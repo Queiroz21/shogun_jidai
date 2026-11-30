@@ -22,6 +22,8 @@ a { color: var(--accent); text-underline-offset: .2em; }
 aside { border-right: 1px solid var(--line); padding-right: 1rem; }
 label { display: block; font-weight: 600; font-size: .9rem; }
 input { display: block; width: 100%; margin: .45rem 0 1rem; padding: .65rem .75rem; border: 1px solid #625c51; border-radius: .35rem; background: var(--surface); color: var(--text); font: inherit; }
+#filters { margin-bottom: 1rem; }
+#filters select { display: block; width: 100%; margin: .25rem 0 .65rem; padding: .35rem .5rem; border: 1px solid #625c51; border-radius: .35rem; background: var(--surface); color: var(--text); font: inherit; }
 nav a { display: block; padding: .4rem .65rem; margin: .15rem 0; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; }
 nav a:hover, nav a[aria-current] { border-color: var(--accent); background: var(--surface); color: var(--accent); }
 #search-status, .category { color: var(--muted); font-size: .875rem; }
@@ -47,6 +49,7 @@ h1 + .japanese-name { margin: -.45rem 0 .75rem; }
   .layout { grid-template-columns: 1fr; padding-top: 1.25rem; }
   aside { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 .75rem; }
   nav { display: flex; flex-wrap: wrap; }
+  #filters { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .3rem .6rem; align-items: center; }
   .content { grid-template-columns: 1fr; gap: .25rem; }
   .facts { grid-column: 1; }
 }
