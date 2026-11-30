@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Conheça o RPG Shogun Jidai e consulte sua wiki de técnicas, Skills e regras de combate.">
   <title>Shogun Jidai | Wiki do RPG</title>
-  <link rel="stylesheet" href="wiki.css">
+  <link rel="stylesheet" href="wiki.css?v=catalogo-separado">
   <script defer src="wiki-fuinjutsu.js"></script>
   <script defer src="wiki-kekkai.js"></script>
   <script defer src="wiki-acervo.js"></script>
   <script defer src="wiki-jutsus-teste.js"></script>
   <script defer src="wiki-estilos.js"></script>
-  <script defer src="wiki.js"></script>
+  <script defer src="wiki.js?v=catalogo-separado"></script>
 </head>
 <body>
   <header class="masthead">
@@ -30,6 +30,10 @@
   </header>
   <div class="layout">
     <aside>
+      <nav class="catalog-sections" aria-label="Seções do catálogo">
+        <a href="#jutsus" id="catalog-jutsus">Jutsus</a>
+        <a href="#skills" id="catalog-skills">Skills</a>
+      </nav>
       <label for="search">Buscar na wiki</label>
       <input id="search" type="search" placeholder="Nome, japonês ou categoria" autocomplete="off">
       <div id="filters">

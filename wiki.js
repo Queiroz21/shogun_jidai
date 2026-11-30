@@ -159,8 +159,16 @@ const articlePanel = document.getElementById("article");
 const navigation = document.getElementById("articles");
 const search = document.getElementById("search");
 const searchStatus = document.getElementById("search-status");
+const filterPanel = document.getElementById("filters");
+const catalogLinks = {
+  jutsus: document.getElementById("catalog-jutsus"),
+  skills: document.getElementById("catalog-skills")
+};
+const queries = { jutsus: "", skills: "" };
 const pageSize = 30;
 let currentPage = 0;
+let currentSection = "jutsus";
+const sectionOf = article => article.category.startsWith("Skill ·") ? "skills" : "jutsus";
 const affinities = article => article.elements ?? (article.element ? [article.element] : []);
 const stateOf = article => article.status ?? "Em revisão";
 const filterOptions = {
@@ -212,27 +220,25 @@ const searchText = new Map(articles.map(article => [
   normalized([article.name, article.japanese, ...(article.aliases ?? []), article.category, article.summary].join(" "))
 ]));
 
-function matchingArticles() {
+function matchingArticles(section = currentSection) {
   const query = normalized(search.value);
   const [style, rank, media, restriction, element, use, status] = Object.keys(filterOptions).map(id => filters[id]?.value);
   return articles.filter(article =>
+    sectionOf(article) === section &&
     searchText.get(article.id).includes(query) &&
+    (section === "skills" || (
     (!style || article.styles?.includes(style)) &&
     (!rank || (article.styles && (article.rank || "Não informado") === rank)) &&
     (!media || article.media?.includes(media)) &&
     (!restriction || (article.styles && Boolean(article.restricted) === (restriction === "Com restrição na fonte"))) &&
     (!element || affinities(article).includes(element)) &&
     (!use || article.uses?.includes(use)) &&
-    (!status || stateOf(article) === status)
+    (!status || stateOf(article) === status)))
   );
 }
 
 function renderNavigation(currentId, matches, currentArticle) {
   navigation.replaceChildren();
-  const home = link("inicio", "Início");
-  if (currentId === "inicio") home.setAttribute("aria-current", "page");
-  navigation.append(home);
-
   const entries = currentArticle ? [currentArticle] : matches.slice(0, 7);
   for (const article of entries) {
     const entry = articleLink(article);
@@ -244,7 +250,9 @@ function renderNavigation(currentId, matches, currentArticle) {
 
 function resetResults() {
   currentPage = 0;
-  if (location.hash && location.hash !== "#inicio") location.hash = "#inicio";
+  queries[currentSection] = search.value;
+  const id = location.hash.slice(1);
+  if (id && !["inicio", "jutsus", "skills"].includes(id)) location.hash = "#" + currentSection;
   renderPage();
 }
 
@@ -272,29 +280,47 @@ function renderPagination(resultCount) {
 function renderPage() {
   const id = location.hash.slice(1) || "inicio";
   const article = articles.find(entry => entry.id === id);
+  const section = article ? sectionOf(article) : id === "skills" ? "skills" : "jutsus";
+  if (section !== currentSection) {
+    queries[currentSection] = search.value;
+    currentSection = section;
+    search.value = queries[section];
+    currentPage = 0;
+  }
+  for (const [name, link] of Object.entries(catalogLinks)) {
+    if (name === currentSection) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  filterPanel.hidden = currentSection === "skills";
+  search.placeholder = currentSection === "skills" ? "Nome da Skill ou área" : "Nome, japonês ou estilo";
   const matches = matchingArticles();
   renderNavigation(id, matches, article);
   articlePanel.replaceChildren();
 
   if (!article) {
-    const isHome = id === "inicio";
-    const selectedStyle = filters["style-filter"]?.value;
+    const isHome = ["inicio", "jutsus", "skills"].includes(id);
+    const selectedStyle = currentSection === "jutsus" ? filters["style-filter"]?.value : "";
     const guide = isHome && selectedStyle ? styleGuides[selectedStyle] : null;
     document.title = "Shogun Jidai | Wiki do RPG";
-    const heading = element("h1", isHome ? selectedStyle || "Crie seu shinobi" : "Artigo não encontrado");
+    const heading = element("h1", !isHome ? "Artigo não encontrado" :
+      currentSection === "skills" ? "Skills" : selectedStyle || (id === "inicio" ? "Crie seu shinobi" : "Jutsus"));
     heading.tabIndex = -1;
     const intro = element("div", "", "home-intro");
     intro.append(heading, element("p", guide?.[0] ?? (selectedStyle && isHome
       ? "Classificação registrada nas fontes do acervo. A ficha de cada técnica descreve seu funcionamento e suas condições."
+      : id === "skills"
+      ? "Consulte as habilidades do personagem e o que muda em cada estágio de domínio."
+      : id === "jutsus"
+      ? "Consulte técnicas do acervo e suas propostas de uso no Shogun Jidai."
       : isHome
       ? "Shogun Jidai é um RPG de shinobi inspirado no universo de Naruto. Escolha um clã, distribua os atributos do seu personagem e desenvolva as Skills e os Jutsus que definem seu jeito de jogar."
       : "Consulte os artigos disponíveis abaixo."), "intro"));
     if (guide) {
       intro.append(element("h2", "Como usar na mesa"), element("p", guide[1], "intro"));
-    } else if (isHome && !selectedStyle) {
+    } else if (id === "inicio" && !selectedStyle) {
       intro.append(element("p", "Em combate, você pode esquivar, bloquear, resistir ou responder com outra técnica, conforme a situação. A Wiki reúne o acervo e mostra como usar os Jutsus nas regras do jogo.", "intro"));
     }
-    articlePanel.append(intro, element("h2", "Catálogo da Wiki"));
+    articlePanel.append(intro, element("h2", currentSection === "skills" ? "Catálogo de Skills" : "Catálogo de Jutsus"));
     const list = element("ul", "", "index");
     const offset = currentPage * pageSize;
     for (const entry of matches.slice(offset, offset + pageSize)) {
@@ -359,6 +385,7 @@ function renderPage() {
 
 search.addEventListener("input", resetResults);
 window.addEventListener("hashchange", () => {
+  currentPage = 0;
   renderPage();
   window.scrollTo(0, 0);
 });
