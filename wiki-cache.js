@@ -1,7 +1,7 @@
 (() => {
   const catalogFiles = [
     "wiki-fuinjutsu.js", "wiki-kekkai.js", "wiki-acervo.js?v=afinidades",
-    "wiki-jutsus-teste.js", "wiki-estilos.js"
+    "wiki-jutsus-teste.js", "wiki-estilos.js?v=guias-de-mesa"
   ];
   const cacheName = "shogun-jidai-catalogo";
   const ttl = 60 * 60 * 1000;
