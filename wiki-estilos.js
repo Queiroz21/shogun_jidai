@@ -68,8 +68,8 @@ const styleGuides = {
     "Confira se a ficha do personagem concede a capacidade exigida e se ela precisa estar ativa. Ao usar a técnica, resolva o confronto conforme o efeito. Uma barreira cristalina, por exemplo, usa as regras de sua própria ficha."
   ],
   "Kekkei Genkai (Melhoria)": [
-    "Esta classificação reúne melhorias vinculadas a uma capacidade hereditária já existente.",
-    "Identifique a capacidade de origem e confira o que muda com a melhoria. Se ela só aumentar a cobertura, use a cobertura nova e consulte a ficha original para os demais efeitos."
+    "O acervo usa este rótulo em duas técnicas de Momoshiki: Faisão Caçador e Rocha do Macaco. As versões originais são de Fogo e Terra, respectivamente. As duas ganham uma variante de Estilo Fusão após a transformação de Momoshiki. Para consultar as técnicas hereditárias em geral, use o filtro Kekkei Genkai.",
+    "Declare qual versão você quer usar. No Faisão Caçador, por exemplo, a versão de Fogo lança chamas e a variante de Fusão cria um projétil de lava. Para usar a variante no RPG, a ficha precisa dizer quem tem acesso a ela e o que muda no alcance, na defesa e no efeito. Essas condições ainda estão em revisão."
   ],
   "Kekkei Moura": [
     "Kekkei Moura é uma classificação rara do acervo associada a capacidades excepcionais de linhagem.",
