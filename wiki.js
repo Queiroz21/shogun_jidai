@@ -6,6 +6,8 @@ const articles = [
     source: "https://naruto.fandom.com/wiki/Water_Release:_Water_Formation_Wall",
     color: "chakra",
     category: "Jutsu · Suiton · Defesa",
+    styles: ["Ninjutsu", "Kekkai"],
+    media: ["Mangá", "Anime", "Jogo"],
     summary: "Ergue uma barreira de água para interceptar ameaças compatíveis.",
     facts: {
       "Rank": "Em revisão",
@@ -29,6 +31,8 @@ const articles = [
     source: "https://naruto.fandom.com/wiki/Water_Release:_Running_Water_Whip",
     color: "chakra",
     category: "Jutsu · Suiton · Ataque sustentado",
+    styles: ["Ninjutsu"],
+    media: ["Jogo"],
     summary: "Mantém um chicote de água ativo para atacar em ações separadas.",
     facts: {
       "Rank e selos": "Em revisão",
@@ -110,13 +114,31 @@ const articles = [
       ["Manutenção e dano", "A ficha de cada Jutsu registra o custo, o limite de duração e o efeito por turno. Quando uma técnica exige uma ação para atacar, manter a técnica apenas a deixa disponível para esse ataque."]
     ],
     related: ["fluxo-de-chakra", "chicote-de-agua"]
-  }
+  },
+  ...(typeof fuinjutsuArticles === "undefined" ? [] : fuinjutsuArticles)
 ];
 
 const articlePanel = document.getElementById("article");
 const navigation = document.getElementById("articles");
 const search = document.getElementById("search");
 const searchStatus = document.getElementById("search-status");
+const filterOptions = {
+  "style-filter": [...new Set(articles.flatMap(article => article.styles ?? []))].sort(),
+  "rank-filter": ["E", "D", "C", "B", "A", "S", "Não informado"],
+  "media-filter": [...new Set(articles.flatMap(article => article.media ?? []))].sort(),
+  "restriction-filter": ["Com restrição na fonte", "Sem restrição informada"]
+};
+const filters = Object.fromEntries(Object.entries(filterOptions).flatMap(([id, options]) => {
+  const select = document.getElementById(id);
+  if (!select) return [];
+  for (const value of ["", ...options]) {
+    const option = element("option", value || "Todos");
+    option.value = value;
+    select.append(option);
+  }
+  select.addEventListener("change", renderPage);
+  return [[id, select]];
+}));
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -141,16 +163,24 @@ function normalized(value) {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
-function renderNavigation(currentId) {
+function matchingArticles() {
+  const query = normalized(search.value);
+  const [style, rank, media, restriction] = Object.keys(filterOptions).map(id => filters[id]?.value);
+  return articles.filter(article =>
+    normalized([article.name, article.japanese, article.category, article.summary].join(" ")).includes(query) &&
+    (!style || article.styles?.includes(style)) &&
+    (!rank || (article.styles && (article.rank || "Não informado") === rank)) &&
+    (!media || article.media?.includes(media)) &&
+    (!restriction || (article.styles && Boolean(article.restricted) === (restriction === "Com restrição na fonte")))
+  );
+}
+
+function renderNavigation(currentId, matches) {
   navigation.replaceChildren();
   const home = link("inicio", "Início");
   if (currentId === "inicio") home.setAttribute("aria-current", "page");
   navigation.append(home);
 
-  const query = normalized(search.value);
-  const matches = articles.filter(({ name, japanese, category, summary }) =>
-    normalized([name, japanese, category, summary].join(" ")).includes(query)
-  );
   for (const article of matches) {
     const entry = articleLink(article);
     if (currentId === article.id) entry.setAttribute("aria-current", "page");
@@ -162,7 +192,8 @@ function renderNavigation(currentId) {
 function renderPage() {
   const id = location.hash.slice(1) || "inicio";
   const article = articles.find(entry => entry.id === id);
-  renderNavigation(id);
+  const matches = matchingArticles();
+  renderNavigation(id, matches);
   articlePanel.replaceChildren();
 
   if (!article) {
@@ -173,7 +204,7 @@ function renderPage() {
       ? "Consulte como as técnicas são executadas, quais respostas cabem em combate e o que ainda está em teste."
       : "Consulte os artigos disponíveis abaixo.", "intro"));
     const list = element("ul", "", "index");
-    for (const entry of articles) {
+    for (const entry of matches) {
       const item = element("li");
       item.append(articleLink(entry));
       if (entry.japanese) item.append(element("div", entry.japanese, "japanese-name"));
@@ -210,15 +241,17 @@ function renderPage() {
   for (const [title, description] of article.sections) {
     details.append(element("h2", title), element("p", description));
   }
-  details.append(element("h2", "Veja também"));
-  const related = element("ul");
-  for (const id of article.related) {
-    const entry = articles.find(candidate => candidate.id === id);
-    const item = element("li");
-    item.append(articleLink(entry));
-    related.append(item);
+  if (article.related.length) {
+    details.append(element("h2", "Veja também"));
+    const related = element("ul");
+    for (const id of article.related) {
+      const entry = articles.find(candidate => candidate.id === id);
+      const item = element("li");
+      item.append(articleLink(entry));
+      related.append(item);
+    }
+    details.append(related);
   }
-  details.append(related);
   if (article.source) {
     const source = element("a", "Nome original na Narutopedia");
     source.href = article.source;
@@ -230,7 +263,7 @@ function renderPage() {
   articlePanel.append(content);
 }
 
-search.addEventListener("input", () => renderNavigation(location.hash.slice(1) || "inicio"));
+search.addEventListener("input", renderPage);
 window.addEventListener("hashchange", () => {
   renderPage();
   window.scrollTo(0, 0);
