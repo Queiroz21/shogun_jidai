@@ -1,161 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - Shogun Jidai</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background: url('assets/stars.png') repeat #000;
-      background-size: cover;
-      color: #fff;
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    .login-container {
-      background: rgba(10, 20, 50, 0.7);
-      border: 2px solid rgba(74, 170, 255, 0.3);
-      border-radius: 12px;
-      padding: 40px;
-      max-width: 400px;
-      width: 100%;
-      backdrop-filter: blur(10px);
-    }
-
-    h1 {
-      text-align: center;
-      color: #4af;
-      margin-bottom: 30px;
-      font-size: 28px;
-      text-shadow: 0 0 10px rgba(74, 170, 255, 0.5);
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    label {
-      color: #4af;
-      margin-bottom: 8px;
-      font-weight: bold;
-    }
-
-    input {
-      padding: 12px;
-      background: rgba(10, 20, 50, 0.5);
-      border: 1px solid rgba(74, 170, 255, 0.3);
-      border-radius: 6px;
-      color: #fff;
-      font-size: 14px;
-      transition: 0.3s;
-    }
-
-    input:focus {
-      outline: none;
-      border-color: #4af;
-      box-shadow: 0 0 10px rgba(74, 170, 255, 0.3);
-      background: rgba(10, 20, 50, 0.8);
-    }
-
-    input::placeholder {
-      color: #888;
-    }
-
-    button {
-      padding: 12px;
-      background: linear-gradient(135deg, #4af, #0f8);
-      border: none;
-      border-radius: 6px;
-      color: #fff;
-      font-weight: bold;
-      font-size: 16px;
-      cursor: pointer;
-      transition: 0.3s;
-      margin-bottom: 15px;
-    }
-
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(74, 170, 255, 0.3);
-    }
-
-    button:active {
-      transform: translateY(0);
-    }
-
-    .links {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    a {
-      color: #4af;
-      text-decoration: none;
-      font-size: 14px;
-      transition: 0.3s;
-    }
-
-    a:hover {
-      color: #0f8;
-      text-decoration: underline;
-    }
-
-    .error-message {
-      color: #f66;
-      background: rgba(255, 100, 100, 0.1);
-      border: 1px solid rgba(255, 100, 100, 0.3);
-      padding: 12px;
-      border-radius: 6px;
-      margin-bottom: 20px;
-      display: none;
-    }
-
-    .error-message.show {
-      display: block;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conheça o RPG Shogun Jidai e consulte sua wiki de técnicas, Skills e regras de combate.">
+  <title>Shogun Jidai | Wiki do RPG</title>
+  <link rel="stylesheet" href="wiki.css">
+  <script defer src="wiki-fuinjutsu.js"></script>
+  <script defer src="wiki-kekkai.js"></script>
+  <script defer src="wiki-acervo.js"></script>
+  <script defer src="wiki-jutsus-teste.js"></script>
+  <script defer src="wiki-estilos.js"></script>
+  <script defer src="wiki.js"></script>
 </head>
 <body>
-
-<div class="login-container">
-  <h1>🌙 Shogun Jidai</h1>
-  
-  <div id="error-message" class="error-message"></div>
-  
-  <div class="form-group">
-    <label for="email">Email</label>
-    <input type="email" id="email" placeholder="seu@email.com">
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <span class="brand-name">Shogun Jidai</span>
+        <span class="brand-japanese" lang="ja">将軍時代</span>
+      </a>
+      <nav class="portal-actions" aria-label="Acesso ao portal">
+        <a href="login.html" data-guest>Login</a>
+        <a href="cadastro.html" class="portal-primary" data-guest>Criar conta</a>
+        <a href="arvore_habilidade.html" class="portal-primary" id="portal-skills" hidden>Árvore de Skills</a>
+      </nav>
+      <span class="torii" aria-hidden="true"></span>
+    </div>
+  </header>
+  <div class="layout">
+    <aside>
+      <label for="search">Buscar na wiki</label>
+      <input id="search" type="search" placeholder="Nome, japonês ou categoria" autocomplete="off">
+      <div id="filters">
+        <label for="style-filter">Estilo</label><select id="style-filter"></select>
+        <label for="rank-filter">Rank na fonte</label><select id="rank-filter"></select>
+        <label for="media-filter">Origem</label><select id="media-filter"></select>
+        <label for="restriction-filter">Restrições</label><select id="restriction-filter"></select>
+        <label for="element-filter">Afinidade</label><select id="element-filter"></select>
+        <label for="use-filter">Tipo de uso</label><select id="use-filter"></select>
+        <label for="status-filter">Estado da ficha</label><select id="status-filter"></select>
+      </div>
+      <nav id="articles" aria-label="Artigos da wiki"></nav>
+      <p id="search-status" role="status"></p>
+    </aside>
+    <main id="article"></main>
   </div>
-
-  <div class="form-group">
-    <label for="senha">Senha</label>
-    <input type="password" id="senha" placeholder="Sua senha">
-  </div>
-
-  <button id="btnLogin">Entrar</button>
-
-  <div class="links">
-    <span style="color: #888; font-size: 12px;">Não tem conta?</span>
-    <a href="cadastro.html">Criar Conta</a>
-  </div>
-</div>
-
-<script type="module" src="oauth.js"></script>
+  <noscript>Ative o JavaScript para consultar os artigos da wiki.</noscript>
+  <script>
+    if (location.protocol !== "file:") {
+      import("./oauth.js").then(({ observeSession }) => {
+        observeSession(user => {
+          document.querySelectorAll("[data-guest]").forEach(link => { link.hidden = Boolean(user); });
+          document.getElementById("portal-skills").hidden = !user;
+        });
+      }).catch(error => console.warn("A sessão do portal não pôde ser consultada", error));
+    }
+  </script>
 </body>
 </html>

@@ -3,34 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Wiki de técnicas e regras de combate do Shogun Jidai.">
   <title>Wiki | Shogun Jidai</title>
-  <link rel="stylesheet" href="wiki.css">
-  <script defer src="wiki-fuinjutsu.js"></script>
-  <script defer src="wiki.js"></script>
+  <link rel="canonical" href="index.html">
+  <script>
+    const home = new URL("index.html", location.href);
+    home.search = location.search;
+    home.hash = location.hash;
+    location.replace(home.href);
+  </script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="masthead-inner">
-      <a class="brand" href="wiki.html">Shogun Jidai <span>Wiki</span></a>
-      <a class="portal" href="arvore_habilidade.html">Árvore de Habilidades</a>
-    </div>
-  </header>
-  <div class="layout">
-    <aside>
-      <label for="search">Buscar na wiki</label>
-      <input id="search" type="search" placeholder="Nome, japonês ou categoria" autocomplete="off">
-      <div id="filters">
-        <label for="style-filter">Estilo</label><select id="style-filter"></select>
-        <label for="rank-filter">Rank na fonte</label><select id="rank-filter"></select>
-        <label for="media-filter">Origem</label><select id="media-filter"></select>
-        <label for="restriction-filter">Restrições</label><select id="restriction-filter"></select>
-      </div>
-      <nav id="articles" aria-label="Artigos da wiki"></nav>
-      <p id="search-status" role="status"></p>
-    </aside>
-    <main id="article"></main>
-  </div>
-  <noscript>Ative o JavaScript para consultar os artigos da wiki.</noscript>
+  <p><a href="index.html">Abrir a Wiki do Shogun Jidai</a></p>
 </body>
 </html>

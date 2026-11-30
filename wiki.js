@@ -1,3 +1,30 @@
+const [wallReference, ...kekkaiEntries] = kekkaiArticles;
+
+const sourceArticles = archiveJutsu.map(entry => {
+  const draft = jutsuDrafts[entry.id];
+  const sourceFacts = {
+    "Rank na fonte": entry.rank || "Não informado",
+    "Origem": entry.media.join(", ") || "Não informada",
+    "Afinidade": entry.elements.join(", ") || "Não informada",
+    ...entry.facts
+  };
+  return {
+    ...entry,
+    ...draft,
+    category: ["Jutsu", ...entry.styles].join(" · "),
+    status: draft ? "Proposta de teste" : "Referência do acervo",
+    restricted: entry.restrictions.length > 0,
+    summary: draft?.summary ?? entry.styles.join(" · "),
+    facts: draft ? { ...sourceFacts, "Rank, custo e dano no RPG": "Em revisão" } : sourceFacts,
+    sections: [
+      ...(draft?.sections ?? []),
+      ...(entry.restrictions.length ? [["Restrições na fonte", entry.restrictions.map(([label, value]) => label + " — " + value).join(". ")]] : []),
+      ["Referência no acervo", entry.reference]
+    ],
+    related: draft?.related ?? []
+  };
+});
+
 const articles = [
   {
     id: "parede-de-agua",
@@ -7,10 +34,16 @@ const articles = [
     color: "chakra",
     category: "Jutsu · Suiton · Defesa",
     styles: ["Ninjutsu", "Kekkai"],
-    media: ["Mangá", "Anime", "Jogo"],
+    media: wallReference.media,
+    rank: wallReference.rank,
+    element: wallReference.element,
+    uses: wallReference.uses,
+    restricted: wallReference.restricted,
     summary: "Ergue uma barreira de água para interceptar ameaças compatíveis.",
     facts: {
       "Rank": "Em revisão",
+      "Rank na fonte": wallReference.facts["Rank na fonte"],
+      "Origem": wallReference.facts.Origem,
       "Selos": "5 na versão de teste",
       "Aplicação": "Barreira",
       "Alcance e duração": "Em revisão",
@@ -20,7 +53,8 @@ const articles = [
     sections: [
       ["Execução", "Na versão de teste, a técnica começa com cinco selos. Distribuição de Selos de Mão 3 reduz a sequência a dois. O estágio 4 reduz a um. A categoria de preparação e a janela de interrupção dependem da regra de tempo de execução, ainda em revisão."],
       ["Confronto", "Se a barreira estiver posicionada para interceptar um ataque, compare a potência ofensiva com a resistência ou potência defensiva da barreira, conforme a propriedade do ataque. A integridade e o efeito de uma ruptura ainda precisam de valores próprios."],
-      ["Exemplo de mesa", "Se o ataque chega enquanto o conjurador ainda está preparando a parede, resolva se existe uma janela para interromper a execução. Se a barreira já estiver ativa, resolva a colisão com ela."]
+      ["Exemplo de mesa", "Se o ataque chega enquanto o conjurador ainda está preparando a parede, resolva se existe uma janela para interromper a execução. Se a barreira já estiver ativa, resolva a colisão com ela."],
+      ...wallReference.sections.slice(0, 3)
     ],
     related: ["selos-de-mao"]
   },
@@ -33,6 +67,7 @@ const articles = [
     category: "Jutsu · Suiton · Ataque sustentado",
     styles: ["Ninjutsu"],
     media: ["Jogo"],
+    element: "Água",
     summary: "Mantém um chicote de água ativo para atacar em ações separadas.",
     facts: {
       "Rank e selos": "Em revisão",
@@ -115,18 +150,27 @@ const articles = [
     ],
     related: ["fluxo-de-chakra", "chicote-de-agua"]
   },
-  ...(typeof fuinjutsuArticles === "undefined" ? [] : fuinjutsuArticles)
+  ...(typeof fuinjutsuArticles === "undefined" ? [] : fuinjutsuArticles),
+  ...kekkaiEntries,
+  ...sourceArticles
 ];
 
 const articlePanel = document.getElementById("article");
 const navigation = document.getElementById("articles");
 const search = document.getElementById("search");
 const searchStatus = document.getElementById("search-status");
+const pageSize = 30;
+let currentPage = 0;
+const affinities = article => article.elements ?? (article.element ? [article.element] : []);
+const stateOf = article => article.status ?? "Em revisão";
 const filterOptions = {
   "style-filter": [...new Set(articles.flatMap(article => article.styles ?? []))].sort(),
   "rank-filter": ["E", "D", "C", "B", "A", "S", "Não informado"],
   "media-filter": [...new Set(articles.flatMap(article => article.media ?? []))].sort(),
-  "restriction-filter": ["Com restrição na fonte", "Sem restrição informada"]
+  "restriction-filter": ["Com restrição na fonte", "Sem restrição informada"],
+  "element-filter": [...new Set(articles.flatMap(affinities))].sort(),
+  "use-filter": [...new Set(articles.flatMap(article => article.uses ?? []))].sort(),
+  "status-filter": [...new Set(articles.map(stateOf))]
 };
 const filters = Object.fromEntries(Object.entries(filterOptions).flatMap(([id, options]) => {
   const select = document.getElementById(id);
@@ -136,7 +180,7 @@ const filters = Object.fromEntries(Object.entries(filterOptions).flatMap(([id, o
     option.value = value;
     select.append(option);
   }
-  select.addEventListener("change", renderPage);
+  select.addEventListener("change", resetResults);
   return [[id, select]];
 }));
 
@@ -163,48 +207,97 @@ function normalized(value) {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
+const searchText = new Map(articles.map(article => [
+  article.id,
+  normalized([article.name, article.japanese, ...(article.aliases ?? []), article.category, article.summary].join(" "))
+]));
+
 function matchingArticles() {
   const query = normalized(search.value);
-  const [style, rank, media, restriction] = Object.keys(filterOptions).map(id => filters[id]?.value);
+  const [style, rank, media, restriction, element, use, status] = Object.keys(filterOptions).map(id => filters[id]?.value);
   return articles.filter(article =>
-    normalized([article.name, article.japanese, article.category, article.summary].join(" ")).includes(query) &&
+    searchText.get(article.id).includes(query) &&
     (!style || article.styles?.includes(style)) &&
     (!rank || (article.styles && (article.rank || "Não informado") === rank)) &&
     (!media || article.media?.includes(media)) &&
-    (!restriction || (article.styles && Boolean(article.restricted) === (restriction === "Com restrição na fonte")))
+    (!restriction || (article.styles && Boolean(article.restricted) === (restriction === "Com restrição na fonte"))) &&
+    (!element || affinities(article).includes(element)) &&
+    (!use || article.uses?.includes(use)) &&
+    (!status || stateOf(article) === status)
   );
 }
 
-function renderNavigation(currentId, matches) {
+function renderNavigation(currentId, matches, currentArticle) {
   navigation.replaceChildren();
   const home = link("inicio", "Início");
   if (currentId === "inicio") home.setAttribute("aria-current", "page");
   navigation.append(home);
 
-  for (const article of matches) {
+  const entries = currentArticle ? [currentArticle] : matches.slice(0, 7);
+  for (const article of entries) {
     const entry = articleLink(article);
     if (currentId === article.id) entry.setAttribute("aria-current", "page");
     navigation.append(entry);
   }
-  searchStatus.textContent = matches.length === 0 ? "Nenhum artigo encontrado." : "";
+  searchStatus.textContent = matches.length === 0 ? "Nenhum artigo encontrado." : `${matches.length} resultados`;
+}
+
+function resetResults() {
+  currentPage = 0;
+  if (location.hash && location.hash !== "#inicio") location.hash = "#inicio";
+  renderPage();
+}
+
+function renderPagination(resultCount) {
+  const pages = Math.ceil(resultCount / pageSize);
+  if (pages < 2) return;
+  const controls = element("nav", "", "pagination");
+  controls.setAttribute("aria-label", "Páginas do catálogo");
+  for (const [label, offset] of [["Anterior", -1], ["Próxima", 1]]) {
+    const button = element("button", label);
+    button.type = "button";
+    button.disabled = currentPage + offset < 0 || currentPage + offset >= pages;
+    button.addEventListener("click", () => {
+      currentPage += offset;
+      renderPage();
+      window.scrollTo(0, 0);
+      articlePanel.querySelector("h1").focus();
+    });
+    controls.append(button);
+  }
+  controls.append(element("span", `Página ${currentPage + 1} de ${pages}`));
+  articlePanel.append(controls);
 }
 
 function renderPage() {
   const id = location.hash.slice(1) || "inicio";
   const article = articles.find(entry => entry.id === id);
   const matches = matchingArticles();
-  renderNavigation(id, matches);
+  renderNavigation(id, matches, article);
   articlePanel.replaceChildren();
 
   if (!article) {
     const isHome = id === "inicio";
-    document.title = "Wiki | Shogun Jidai";
-    articlePanel.append(element("h1", isHome ? "Wiki de combate" : "Artigo não encontrado"));
-    articlePanel.append(element("p", isHome
-      ? "Consulte como as técnicas são executadas, quais respostas cabem em combate e o que ainda está em teste."
-      : "Consulte os artigos disponíveis abaixo.", "intro"));
+    const selectedStyle = filters["style-filter"]?.value;
+    const guide = isHome && selectedStyle ? styleGuides[selectedStyle] : null;
+    document.title = "Shogun Jidai | Wiki do RPG";
+    const heading = element("h1", isHome ? selectedStyle || "Crie seu shinobi" : "Artigo não encontrado");
+    heading.tabIndex = -1;
+    const intro = element("div", "", "home-intro");
+    intro.append(heading, element("p", guide?.[0] ?? (selectedStyle && isHome
+      ? "Classificação registrada nas fontes do acervo. A ficha de cada técnica descreve seu funcionamento e suas condições."
+      : isHome
+      ? "Shogun Jidai é um RPG de shinobi inspirado no universo de Naruto. Escolha um clã, distribua os atributos do seu personagem e desenvolva as Skills e os Jutsus que definem seu jeito de jogar."
+      : "Consulte os artigos disponíveis abaixo."), "intro"));
+    if (guide) {
+      intro.append(element("h2", "Como usar na mesa"), element("p", guide[1], "intro"));
+    } else if (isHome && !selectedStyle) {
+      intro.append(element("p", "Em combate, você pode esquivar, bloquear, resistir ou responder com outra técnica, conforme a situação. A Wiki reúne o acervo e mostra como usar os Jutsus nas regras do jogo.", "intro"));
+    }
+    articlePanel.append(intro, element("h2", "Catálogo da Wiki"));
     const list = element("ul", "", "index");
-    for (const entry of matches) {
+    const offset = currentPage * pageSize;
+    for (const entry of matches.slice(offset, offset + pageSize)) {
       const item = element("li");
       item.append(articleLink(entry));
       if (entry.japanese) item.append(element("div", entry.japanese, "japanese-name"));
@@ -212,6 +305,7 @@ function renderPage() {
       list.append(item);
     }
     articlePanel.append(list);
+    renderPagination(matches.length);
     return;
   }
 
@@ -228,7 +322,7 @@ function renderPage() {
     articlePanel.append(japaneseName);
   }
   articlePanel.append(
-    element("span", "Em revisão", "status"),
+    element("span", stateOf(article), "status"),
     element("p", article.summary, "intro")
   );
 
@@ -253,7 +347,7 @@ function renderPage() {
     details.append(related);
   }
   if (article.source) {
-    const source = element("a", "Nome original na Narutopedia");
+    const source = element("a", "Verbete na Narutopedia");
     source.href = article.source;
     const reference = element("p");
     reference.append(source);
@@ -263,7 +357,7 @@ function renderPage() {
   articlePanel.append(content);
 }
 
-search.addEventListener("input", renderPage);
+search.addEventListener("input", resetResults);
 window.addEventListener("hashchange", () => {
   renderPage();
   window.scrollTo(0, 0);

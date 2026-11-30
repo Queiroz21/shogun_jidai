@@ -389,7 +389,8 @@ background: rgba(20, 40, 90, 0.3);
 border-radius: 10px;
 }
 
-#radarChart {
+#radarChart,
+#baseRadarChart {
 max-width: 350px;
 width: 100%;
 height: auto;
@@ -416,6 +417,8 @@ height: auto;
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
     }
+
+    #ranking-container[hidden] { display: none !important; }
 
     #ranking-container h3 {
       text-align: center;
@@ -499,7 +502,8 @@ height: auto;
 </header>
 
 <div class="profile-container">
-  <aside id="ranking-container" aria-labelledby="ranking-title">
+  <!-- Ranking de XP desativado; estrutura preservada para reativação futura. -->
+  <aside id="ranking-container" aria-labelledby="ranking-title" hidden>
     <h3 id="ranking-title">Leaderboard</h3>
     <ol id="leaderboard"></ol>
     <p id="leaderboard-empty" class="leaderboard-empty" hidden>
@@ -515,11 +519,22 @@ height: auto;
 <div class="ficha-row"><span class="ficha-label">XP Atual:</span><strong id="perfil-xp">—</strong></div>
 <div class="ficha-row"><span class="ficha-label">Pontos disponíveis:</span><strong id="perfil-pontos">—</strong></div>
 <div class="ficha-row"><span class="ficha-label">Ryous:</span><strong id="perfil-ryous">0</strong></div>
+<div class="ficha-row"><span class="ficha-label">Jinchuuriki:</span><strong id="perfil-jinchuriki">Não</strong></div>
 <div class="ficha-row"><span class="ficha-label">Pontos totais de Atributo:</span><strong id="perfil-atributos-totais">—</strong></div>
 </div>
 </div>
 
-<div class="attributes-section">
+<section style="margin:18px 0 28px;padding:16px;background:rgba(74,170,255,.08);border:1px solid rgba(74,170,255,.35);border-radius:10px;text-align:left">
+  <h2 style="margin:0 0 8px;color:#4af;font-size:18px">Contas e fichas vinculadas</h2>
+  <p style="color:#aebbd2;margin:0 0 10px">Use este ID ao escolher “Ficha adicional vinculada” na página de cadastro.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <code id="profile-link-id" style="flex:1;min-width:220px;padding:10px;background:#050a18;border-radius:7px;color:#ffca7a;overflow-wrap:anywhere">Carregando…</code>
+    <button id="btnCopyLinkId" class="btn-save-attr" type="button">Copiar ID</button>
+    <button id="btnCreateLinkedFicha" class="btn-save-attr" type="button" style="background:#087ab8">Criar outra ficha</button>
+  </div>
+</section>
+
+<div class="attributes-section" id="legacy-attributes">
 <h2>Distribuição de Atributos</h2>
 <div class="attributes-info">
 <span>Pontos disponíveis: <strong id="attr-available">0</strong> / <strong id="attr-total">0</strong></span>
@@ -595,6 +610,15 @@ height: auto;
 </div>
 </div>
 
+<section class="attributes-section" id="new-attributes" hidden>
+  <h2>Atributos-base</h2>
+  <dl id="new-attributes-values"></dl>
+  <p id="new-attributes-resources"></p>
+  <div class="attributes-chart-container">
+    <svg id="baseRadarChart" viewBox="-50 -50 400 400" role="img" aria-labelledby="baseRadarTitle" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <p id="base-radar-scale"></p>
+</section>
 <div class="skills-section">
 <h2>Habilidades</h2>
 
@@ -629,8 +653,10 @@ height: auto;
 </div>
 </div>
 
+<script src="site-header.js"></script>
 <script type="module">
-import { auth, db, requireAuth } from "./oauth.js";
+import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
+import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
   import {
     collection,
     doc,
@@ -688,7 +714,6 @@ max: s.max ?? 0
     const emptyState = document.getElementById("leaderboard-empty");
 
     if (!leaderboard || !emptyState) {
-      console.error("Elemento do leaderboard não encontrado no DOM.");
       return;
     }
 
@@ -725,7 +750,6 @@ max: s.max ?? 0
         emptyState.hidden = false;
       }
     } catch (error) {
-      console.error("Erro ao carregar o leaderboard:", error);
       emptyState.hidden = false;
       emptyState.textContent = "Erro ao carregar o leaderboard.";
     }
@@ -783,11 +807,21 @@ await carregarFichasDisponiveis();
 
 renderPerfil();
 renderSkills();
-loadLeaderboard();
+// Ranking de XP desativado no perfil.
+// loadLeaderboard();
 
 // Mostra botão admin se usuário for admin (só da conta principal)
 const principalSnap = await getDoc(doc(db, "fichas", currentUID));
 const principalData = principalSnap.data() ?? {};
+const primaryUID = principalData.linkedTo || currentUID;
+if (primaryUID === currentUID) {
+  const linksRef = doc(db, "user_account_links", currentUID);
+  const linksSnap = await getDoc(linksRef);
+  if (!linksSnap.exists()) {
+    await setDoc(linksRef, { primaryUID: currentUID, fichas: [currentUID], criadoEm: new Date() });
+  }
+}
+document.getElementById("profile-link-id").textContent = primaryUID;
 if (principalData.admin) {
   const btnAdmin = document.getElementById("btnAdmin");
   if (btnAdmin) {
@@ -803,8 +837,7 @@ async function carregarFichasDisponiveis() {
     if (!selectFicha) return;
 
     // Buscar linked accounts do UID autenticado (não da ficha selecionada)
-    const linksSnap = await getDoc(doc(db, "user_account_links", currentUID));
-    const fichasUIDs = linksSnap.exists() ? (linksSnap.data().fichas || []) : [currentUID];
+    const fichasUIDs = await loadLinkedFichaIds(currentUID);
 
     // Carregar dados de todas as fichas
     const fichasCarregadas = [];
@@ -837,7 +870,6 @@ async function carregarFichasDisponiveis() {
     selectFicha.removeEventListener("change", trocaFichaSemReload);
     selectFicha.addEventListener("change", trocaFichaSemReload);
   } catch (err) {
-    console.error("Erro ao carregar fichas:", err);
   }
 }
 
@@ -869,9 +901,35 @@ document.getElementById("perfil-nivel").textContent  = userData.nivel;
 document.getElementById("perfil-xp").textContent     = userData.xp;
 document.getElementById("perfil-pontos").textContent = userData.pontos;
 document.getElementById("perfil-ryous").textContent  = userData.ryous || 0;
-document.getElementById("perfil-atributos-totais").textContent = 250 + (userData.nivel-1)*40 ;
-
-initializeAttributes();
+document.getElementById("perfil-jinchuriki").textContent = userData.biju ? `Sim — ${userData.biju}` : "Não";
+const base = userData.atributosBase;
+document.getElementById("legacy-attributes").hidden = Boolean(base);
+document.getElementById("new-attributes").hidden = !base;
+if (!base) {
+  document.getElementById("perfil-atributos-totais").textContent = 250 + (userData.nivel - 1) * 40;
+  initializeAttributes();
+  return;
+}
+document.getElementById("perfil-atributos-totais").textContent = pontosIniciais + (userData.nivel - 1) * pontosPorAvanco;
+const list = document.getElementById("new-attributes-values");
+list.replaceChildren();
+for (const [id, name] of Object.entries(atributosBase)) {
+  const label = document.createElement("dt");
+  label.textContent = `${id.toUpperCase()} — ${name}`;
+  const value = document.createElement("dd");
+  value.textContent = base[id];
+  list.append(label, value);
+}
+document.getElementById("new-attributes-resources").textContent =
+  Object.entries(recursosDaFicha(base)).map(([name, value]) => `${name} ${value}`).join(" · ");
+const axes = Object.keys(atributosBase).map((id, index) => ({
+  name: id.toUpperCase(),
+  value: base[id],
+  angle: index * 45
+}));
+const scale = Math.max(10, Math.ceil(Math.max(...axes.map(axis => axis.value)) / 10) * 10);
+drawRadarChart(document.getElementById("baseRadarChart"), axes, scale);
+document.getElementById("base-radar-scale").textContent = `Escala do radar: 0 a ${scale} pontos por eixo.`;
 }
 
 function initializeAttributes() {
@@ -934,6 +992,17 @@ document.getElementById("btnCopyBuild").addEventListener("click", copyBuild);
 // Botão de copiar skills
 document.getElementById("btnCopySkills").addEventListener("click", copySkills);
 
+document.getElementById("btnCopyLinkId")?.addEventListener("click", async () => {
+  const value = document.getElementById("profile-link-id").textContent.trim();
+  await navigator.clipboard.writeText(value);
+  alert("ID de vínculo copiado.");
+});
+
+document.getElementById("btnCreateLinkedFicha")?.addEventListener("click", () => {
+  const value = document.getElementById("profile-link-id").textContent.trim();
+  window.location.href = `cadastro.html?linked=${encodeURIComponent(value)}`;
+});
+
 // Inicializar gráfico radar
 initializeRadarChart();
 }
@@ -959,20 +1028,6 @@ pm: parseInt(document.getElementById("attr-pm").value) || 0,
 fo: parseInt(document.getElementById("attr-fo").value) || 0
 };
 
-drawRadarChart(attrValues);
-}
-
-function drawRadarChart(attrValues) {
-// Desenha o gráfico radar SVG com 7 atributos
-// Mostra: grid, eixos, polígono (vermelho), vértices, labels
-// Usado em: updateRadarChart()
-const svg = document.getElementById("radarChart");
-svg.innerHTML = "";
-
-const size = 300;
-const center = size / 2;
-const maxValue = 1000;
-const levels = 5;
 const attributes = [
 { name: "HP", value: attrValues.hp, angle: 0 },
 { name: "STA", value: attrValues.sta, angle: 51.43 },
@@ -982,6 +1037,20 @@ const attributes = [
 { name: "PM", value: attrValues.pm, angle: 257.14 },
 { name: "FO", value: attrValues.fo, angle: 308.57 }
 ];
+drawRadarChart(document.getElementById("radarChart"), attributes, 1000);
+}
+
+function drawRadarChart(svg, attributes, maxValue) {
+svg.replaceChildren();
+if (svg.id === "baseRadarChart") {
+  const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+  title.id = "baseRadarTitle";
+  title.textContent = "Atributos-base — " + attributes.map(({ name, value }) => `${name} ${value}`).join(", ");
+  svg.appendChild(title);
+}
+const size = 300;
+const center = size / 2;
+const levels = 5;
 
 // Desenhar grid circular
 for (let i = 1; i <= levels; i++) {
@@ -1268,9 +1337,6 @@ try {
   savedAttributeValues = { ...attrValues }; // Atualizar valores salvos para impedir redução
   alert("✅ Atributos salvos com sucesso!");
 } catch (error) {
-  console.error("Erro ao salvar atributos:", error);
-  console.error("UID:", currentUID);
-  console.error("Dados tentando salvar:", { atributos: attrValues });
   alert("❌ Erro ao salvar atributos!\n\nDetalhes: " + error.message);
 }
 }

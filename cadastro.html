@@ -47,6 +47,16 @@
       flex-direction: column;
     }
 
+    .base-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .65rem;
+      margin: .75rem 0;
+    }
+    .base-grid label { display: grid; gap: .25rem; }
+    .base-grid input { width: 100%; }
+    .ficha-preview { margin: .6rem 0 1rem; color: #b9d7f5; line-height: 1.5; }
+
     label {
       color: #4af;
       margin-bottom: 8px;
@@ -159,6 +169,14 @@
   <div id="success-message" class="success-message"></div>
 
   <div class="form-group">
+    <label for="tipoCadastro">Tipo de ficha</label>
+    <select id="tipoCadastro">
+      <option value="primary">Minha primeira ficha</option>
+      <option value="secondary">Ficha adicional vinculada</option>
+    </select>
+  </div>
+
+  <div class="form-group">
     <label for="email">Email</label>
     <input type="email" id="email" placeholder="seu@email.com">
   </div>
@@ -179,29 +197,68 @@
   </div>
 
   <div class="form-group">
-    <label for="claSelect">Clã / Aldeia</label>
-    <select id="claSelect">
-      <option value="">Selecione um clã...</option>
+    <label for="claSelect">Clã</label>
+    <select id="claSelect" disabled>
+      <option value="">Carregando clãs...</option>
     </select>
+    <p id="cla-beneficios" class="ficha-preview" aria-live="polite"></p>
   </div>
 
-  <div class="form-group">
-    <label for="uidSecundario">UID da Ficha Principal (Ficha Secundária)</label>
-    <input type="text" id="uidSecundario" placeholder="Deixe vazio para criar ficha principal">
-    <small style="color: #888; display: block; margin-top: 4px;">Peça seu UID ao ADM se quer criar uma ficha secundária</small>
+  <section aria-labelledby="atributos-iniciais">
+    <h2 id="atributos-iniciais">Atributos iniciais</h2>
+    <p id="base-saldo" class="ficha-preview" aria-live="polite">Carregando os atributos...</p>
+    <div id="base-grid" class="base-grid"></div>
+    <p id="base-recursos" class="ficha-preview"></p>
+  </section>
+
+  <div class="form-group" id="secondary-fields" style="display:none">
+    <label for="uidSecundario">ID de vínculo da conta principal</label>
+    <input type="text" id="uidSecundario" placeholder="Cole o ID exibido no Perfil principal">
+    <small style="color: #aaa; display: block; margin-top: 4px; line-height:1.4;">A nova ficha terá login próprio, mas aparecerá junto das demais contas vinculadas.</small>
   </div>
 
-  <button id="btnCriar">Criar Conta</button>
+  <button id="btnCriar" disabled>Criar Conta</button>
 
   <div class="link-section">
-    Já tem uma conta? <a href="index.html">Fazer Login</a>
+    Já tem uma conta? <a href="login.html">Fazer Login</a> · <a href="index.html">Voltar à Wiki</a>
   </div>
 </div>
 
-<script type="module" src="oauth.js"></script>
-<script type="module">
-  import { loadClans } from "./oauth.js";
-  loadClans();
+<script>
+  const typeSelect = document.getElementById("tipoCadastro");
+  const secondaryFields = document.getElementById("secondary-fields");
+  typeSelect.addEventListener("change", () => {
+    const isSecondary = typeSelect.value === "secondary";
+    secondaryFields.style.display = isSecondary ? "flex" : "none";
+    document.getElementById("uidSecundario").required = isSecondary;
+  });
+  const linkedId = new URLSearchParams(location.search).get("linked");
+  if (linkedId) {
+    typeSelect.value = "secondary";
+    typeSelect.dispatchEvent(new Event("change"));
+    document.getElementById("uidSecundario").value = linkedId;
+  }
+
+  const clanSelect = document.getElementById("claSelect");
+  const errorMessage = document.getElementById("error-message");
+  function showStartupError(message) {
+    errorMessage.replaceChildren(message);
+    errorMessage.classList.add("show");
+    clanSelect.options[0].textContent = "Clãs indisponíveis";
+    document.getElementById("base-saldo").textContent = "Atributos indisponíveis.";
+  }
+  if (location.protocol === "file:") {
+    showStartupError("O cadastro precisa ser aberto pelo servidor local. ");
+    const localLink = document.createElement("a");
+    localLink.href = "http://127.0.0.1:8765/cadastro.html" + location.search;
+    localLink.textContent = "Abrir cadastro local";
+    errorMessage.append(localLink);
+  } else {
+    import("./oauth.js").then(({ startRegistration }) => startRegistration()).catch(error => {
+      console.error("Falha ao iniciar cadastro", error);
+      showStartupError("Não foi possível iniciar o cadastro. Confira a conexão e recarregue a página.");
+    });
+  }
 </script>
 </body>
 </html>

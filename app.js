@@ -1,6 +1,7 @@
 // app.js — FINAL CORRIGIDO (XP + LEVEL UP + POPUP)
 
-import { auth, db, requireAuth } from "./oauth.js";
+import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
+import { pontosPorAvanco } from "./ficha-base.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -15,7 +16,7 @@ let skillsState = {};
 let userData = {};
 let skills = [];
 let currentCategory = "fisico";
-let lastScroll = { left: 0, top: 0 }; 
+let lastScroll = { left: 0, top: 0 };
 let openNodes = new Set();
 
 /* =========================================================
@@ -90,7 +91,7 @@ async function loadSkills() {
 
   // 3) se ainda não for array, loga o formato real pra você ver
   if (!Array.isArray(rawSkills)) {
-    console.error("📌 Documento recebido:", data);
+
     throw new Error("Formato inválido: Skills não é array nem objeto");
   }
 
@@ -132,7 +133,7 @@ onAuthStateChanged(auth, async user => {
   userData.nivel ??= 1;
   userData.pontos ??= 0;
   userData.skills ??= {};
-  
+
   // Garantir que os níveis salvos sejam números (evita [object Object])
   const cleanedSkills = Object.fromEntries(
     Object.entries(userData.skills).map(([k,v]) => [k, Number(v) || 0])
@@ -143,7 +144,7 @@ onAuthStateChanged(auth, async user => {
   }
   userData.skills = cleanedSkills;
 
-  console.log("userData após inicialização:", userData);
+
 
   // Carregar fichas disponíveis e popular dropdown
   await carregarFichasDisponiveis();
@@ -177,8 +178,7 @@ async function carregarFichasDisponiveis() {
     if (!selectFicha) return;
 
     // Buscar linked accounts do UID autenticado
-    const linksSnap = await getDoc(doc(db, "user_account_links", currentUID));
-    const fichasUIDs = linksSnap.exists() ? (linksSnap.data().fichas || []) : [currentUID];
+    const fichasUIDs = await loadLinkedFichaIds(currentUID);
 
     // Carregar dados de todas as fichas
     const fichasCarregadas = [];
@@ -203,7 +203,7 @@ async function carregarFichasDisponiveis() {
 
     // Preencher select (aparece apenas se tem múltiplas fichas)
     const selectedFichaUID = localStorage.getItem("selectedFichaUID") || currentUID;
-    selectFicha.innerHTML = fichasCarregadas.map(f => 
+    selectFicha.innerHTML = fichasCarregadas.map(f =>
       `<option value="${f.uid}" ${f.uid === selectedFichaUID ? 'selected' : ''}>${f.nick} - ${f.cla} (Lv ${f.nivel}) ${f.isPrimary ? '⭐' : ''}</option>`
     ).join("");
 
@@ -218,7 +218,7 @@ async function carregarFichasDisponiveis() {
     selectFicha.removeEventListener("change", trocaFichaSemReload);
     selectFicha.addEventListener("change", trocaFichaSemReload);
   } catch (err) {
-    console.error("Erro ao carregar fichas:", err);
+
   }
 }
 
@@ -256,7 +256,7 @@ async function checkLevelUp() {
   if (userData.nivel > oldLevel) {
     const gainedLevels = userData.nivel - oldLevel;
     const gainedTreePoints = gainedLevels * 3; // ✅ 3 pontos por nível na árvore
-    const gainedAttrPoints = gainedLevels * 40; // ✅ 40 pontos por nível de atributo
+    const gainedAttrPoints = gainedLevels * (userData.atributosBase ? pontosPorAvanco : 40);
 
     userData.pontos += gainedTreePoints;
 
@@ -266,7 +266,7 @@ async function checkLevelUp() {
     });
 
     // Mensagem melhorada
-    const message = 
+    const message =
       `🎉 PARABÉNS! LEVEL UP!\n\n` +
       `📈 Nível: ${oldLevel} → ${userData.nivel}\n` +
       `⬆️ Subiu: ${gainedLevels} ${gainedLevels === 1 ? 'nível' : 'níveis'}\n\n` +
@@ -409,16 +409,16 @@ function checkRequirements(skill) {
    PARSER DE NÍVEIS — EXTRAI DESCRIÇÕES E REQUISITOS
    Busca por padrão: "lvl 1 → descrição", "lvl 2 → descrição"
    Separa descrições dos requisitos (seção final do texto)
-   
+
    Formato esperado:
    lvl 1 → Descrição aqui
    lvl 2 → Descrição aqui
    ...
-   
+
    Requisitos:
    • Habilidade: X / Y
    • Nível: X / Y
-   
+
    Retorna: { levels: [{level, desc}], requirements: [...]}
    Retorna: null se não encontrou formato padronizado
    Usado em: renderCarrossel()
@@ -468,13 +468,13 @@ function parseSkillLevels(desc) {
 /* =========================================================
    RENDERIZA CARROSSEL DE NÍVEIS
    Template HTML com setas ◄ ►, nível atual, descrição
-   
+
    Features:
    - Setas navegáveis (prev/next)
    - Cores dinâmicas: verde (desbloqueado), vermelho (bloqueado)
    - Requisitos listados para nível específico
    - Data-attributes para event delegation funcionar
-   
+
    Retorna: HTML string do carrossel
    Retorna: null se formato não-padronizado (fallback pro mega texto)
    Usado em: makeCard() quando skill.desc.includes("lvl 1 →")
@@ -541,8 +541,14 @@ function makeCard(skill) {
     ? `assets/icons/${iconName}_${iconIndex}.png`
     : `assets/icons/${iconName}_locked.png`;
 
+  const level = skill.level ?? 0;
+  const status = skill.max === 0 ? "Guia"
+    : !unlocked ? "Bloqueada"
+    : level === skill.max ? "Dominada"
+    : level > 0 ? "Aprendida" : "Disponível";
   if (!unlocked) el.classList.add("blocked");
-  else if (skill.level > 0) el.classList.add("active");
+  else if (level > 0) el.classList.add("active");
+  if (status === "Dominada") el.classList.add("is-mastered");
 
   /* ========================= TOOLTIP — 3 TIPOS ========================= */
 
@@ -562,11 +568,11 @@ function makeCard(skill) {
     if (carrossel) {
       tooltipHTML += carrossel;
     }
-    
+
     // Adicionar requisitos do Firestore para carrossel
     if (skill.requires?.length) {
       tooltipHTML += `<br><strong>Requisitos (Lvl 1):</strong><br>`;
-      
+
       skill.requires.forEach(req => {
         const type = req.type ?? "skill";
         let label = "";
@@ -677,12 +683,41 @@ function makeCard(skill) {
   }
 
   el.innerHTML = `
-    <img src="${currentIcon}">
-	<div class="skill-name">${skill.name}</div>
+    <img src="${currentIcon}" alt="">
+    <div class="skill-name">${skill.name}</div>
+    <div class="skill-status">${status}${skill.max > 0 ? ` · ${level}/${skill.max}` : ""}</div>
     <div class="tooltip">${tooltipHTML}</div>
   `;
 
-  el.onclick = () => {
+  el.addEventListener("mouseenter", () => {
+    const tooltip = el.querySelector(".tooltip");
+    const viewport = document.getElementById("tree-viewport");
+    if (!tooltip || !viewport) return;
+
+    tooltip.classList.remove("tooltip-below");
+    tooltip.style.setProperty("--tooltip-shift-x", "0px");
+
+    requestAnimationFrame(() => {
+      const viewportRect = viewport.getBoundingClientRect();
+      let tooltipRect = tooltip.getBoundingClientRect();
+
+      if (tooltipRect.top < viewportRect.top + 8) {
+        tooltip.classList.add("tooltip-below");
+        tooltipRect = tooltip.getBoundingClientRect();
+      }
+
+      let shiftX = 0;
+      if (tooltipRect.left < viewportRect.left + 8) {
+        shiftX = viewportRect.left + 8 - tooltipRect.left;
+      } else if (tooltipRect.right > viewportRect.right - 8) {
+        shiftX = viewportRect.right - 8 - tooltipRect.right;
+      }
+      tooltip.style.setProperty("--tooltip-shift-x", `${shiftX}px`);
+    });
+  });
+
+  el.onclick = event => {
+    if (event.target.closest(".tooltip")) return;
     if (!unlocked) return;
     if (skill.max === 0) return; // Impede clique em skills guia
     openConfirm(skill);
@@ -729,7 +764,7 @@ function render() {
   const playerLevel = document.getElementById("player-level");
   if (playerLevel) {
     playerLevel.textContent =
-      `Level: ${userData.nivel}`;
+      `Nível ${userData.nivel}`;
   }
 
   // ===== XP / LEVEL =====
@@ -751,11 +786,11 @@ function render() {
       `XP: ${userData.xp} / ${xpNext}`;
   }
   const playerOnlyPontos = document.getElementById("playerOnlyPontos");
-  console.log("playerOnlyPontos elemento:", playerOnlyPontos);
+
   if (playerOnlyPontos) {
     playerOnlyPontos.textContent =
-      `Pontos: ${userData.pontos || 0}`;
-    console.log("playerOnlyPontos atualizado para:", `Pontos: ${userData.pontos || 0}`);
+      `Pontos disponíveis: ${userData.pontos || 0}`;
+
   }
   const playerXp = document.getElementById("player-xp");
   if (playerXp) {
@@ -778,7 +813,7 @@ function render() {
    Doujutsu: só mostra se o usuário tem no userData.doujutsus
    Usado em: render(), event listeners de categoria
 ========================================================= */
-function renderTreeByCategory() {
+function renderTreeByCategory(focusSkillId = null) {
   const viewport = document.getElementById("tree-viewport");
 
   lastScroll.left = viewport.scrollLeft;
@@ -801,17 +836,17 @@ function renderTreeByCategory() {
   }
 
   if (!catSkills.length) {
-    chart.innerHTML = "<p class='empty'>Nenhuma skill nesta categoria</p>";
+    chart.innerHTML = "<p class='empty'>Nenhuma habilidade nesta categoria.</p>";
     return;
   }
 
   const map = {};
   skills.forEach(s => {
-    s.children = []; 
+    s.children = [];
     map[s.id] = s;
   });
 
-  
+
   skills.forEach(s => {
     if (s.parent && map[s.parent]) {
       map[s.parent].children.push(s);
@@ -831,10 +866,35 @@ function renderTreeByCategory() {
   container.appendChild(rootRow);
   chart.appendChild(container);
 
-  // Restaura scroll
+  // Mantém a posição atual ou centraliza o ramo que acabou de abrir.
   requestAnimationFrame(() => {
-    viewport.scrollLeft = lastScroll.left;
-    viewport.scrollTop = lastScroll.top;
+    if (focusSkillId) {
+      // Aguarda o ramo novo participar do layout antes de calcular o foco.
+      requestAnimationFrame(() => focusTreeNode(focusSkillId));
+    } else {
+      viewport.scrollLeft = lastScroll.left;
+      viewport.scrollTop = lastScroll.top;
+    }
+  });
+}
+
+function focusTreeNode(skillId) {
+  const viewport = document.getElementById("tree-viewport");
+  const node = [...document.querySelectorAll(".tree-node")]
+    .find(item => item.dataset.skillId === skillId);
+
+  if (!viewport || !node) return;
+
+  const viewportRect = viewport.getBoundingClientRect();
+  const nodeRect = node.querySelector(":scope > .node-header")?.getBoundingClientRect();
+  if (!nodeRect) return;
+
+  viewport.scrollTo({
+    left: viewport.scrollLeft + nodeRect.left - viewportRect.left
+      - (viewport.clientWidth - nodeRect.width) / 2,
+    top: viewport.scrollTop + nodeRect.top - viewportRect.top
+      - (viewport.clientHeight - nodeRect.height) / 2,
+    behavior: "smooth"
   });
 }
 
@@ -846,6 +906,7 @@ function renderTreeByCategory() {
 function renderNode(skill) {
   const wrapper = document.createElement("div");
   wrapper.className = "tree-node";
+  wrapper.dataset.skillId = skill.id;
 
   const header = document.createElement("div");
   header.className = "node-header";
@@ -858,6 +919,9 @@ function renderNode(skill) {
   if (skill.children.length) {
     const toggle = document.createElement("button");
     toggle.className = "node-toggle";
+    toggle.type = "button";
+    toggle.setAttribute("aria-label", `Ramo de ${skill.name}`);
+    toggle.setAttribute("aria-expanded", String(openNodes.has(skill.id)));
     toggle.textContent = "+";
 
     header.appendChild(toggle);
@@ -877,16 +941,22 @@ function renderNode(skill) {
 
     childrenBox.appendChild(row);
 
-    toggle.onclick = () => {
+    toggle.onclick = event => {
+      event.stopPropagation();
       const isClosing = !childrenBox.classList.contains("hidden");
       if (isClosing) {
         childrenBox.classList.add("hidden");
         openNodes.delete(skill.id);
         toggle.textContent = "+";
+        toggle.setAttribute("aria-expanded", "false");
       } else {
-        childrenBox.classList.remove("hidden");
+        // Accordion: mantém somente um ramo aberto por nível/pai.
+        const siblings = skills.filter(item => item.parent === skill.parent);
+        siblings.forEach(sibling => {
+          if (sibling.id !== skill.id) openNodes.delete(sibling.id);
+        });
         openNodes.add(skill.id);
-        toggle.textContent = "−";
+        renderTreeByCategory(skill.id);
       }
     };
 
@@ -1035,10 +1105,7 @@ function centerTree() {
   if (!vp || !tree) return;
 
   const centerX = (tree.scrollWidth - vp.clientWidth) / 2;
-  const centerY = (tree.scrollHeight - vp.clientHeight) / 2;
-
   vp.scrollLeft = Math.max(0, centerX);
-  vp.scrollTop = Math.max(0, centerY);
 }
 
 window.addEventListener("load", () => {
@@ -1059,6 +1126,9 @@ const viewport = document.getElementById("tree-viewport");
 if (viewport) {
 
   viewport.addEventListener("mousedown", e => {
+    // Botões, cards e selects continuam recebendo o clique normalmente.
+    if (e.target.closest("button, .skill, select, a, input")) return;
+
     isDragging = true;
     viewport.classList.add("grabbing");
 
@@ -1109,10 +1179,13 @@ document.querySelectorAll(".cat").forEach(btn => {
     const cat = btn.dataset.cat;
     if (!canAccessCategory(cat)) return;
 
-    document.querySelectorAll(".cat").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+    document.querySelectorAll(".cat").forEach(button => {
+      button.classList.toggle("active", button === btn);
+      button.setAttribute("aria-pressed", String(button === btn));
+    });
 
     currentCategory = cat;
+    viewport.scrollTo(0, 0);
     renderTreeByCategory();
   };
 });
@@ -1142,7 +1215,7 @@ async function loadLeaderboard() {
   try {
     const leaderboard = document.getElementById("leaderboard");
     if (!leaderboard) {
-      console.error("O elemento #leaderboard não foi encontrado no DOM.");
+
       return;
     }
 
@@ -1156,7 +1229,7 @@ async function loadLeaderboard() {
     let rank = 1;
     querySnapshot.forEach((doc) => {
       const player = doc.data();
-      
+
       // Cria o item da lista com as informações do jogador
       const listItem = document.createElement("li");
       listItem.innerHTML = `
@@ -1166,14 +1239,19 @@ async function loadLeaderboard() {
       rank++;
     });
 
-    console.log("Ranking carregado com sucesso.");
+
   } catch (error) {
-    console.error("Erro ao carregar o Ranking:", error);
+
   }
 }
 
 // Faz o carregamento ao carregar a página
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("Chamando loadLeaderboard...");
+
   loadLeaderboard();
+});
+
+document.getElementById("btnCollapseTree")?.addEventListener("click", () => {
+  openNodes.clear();
+  renderTreeByCategory();
 });
