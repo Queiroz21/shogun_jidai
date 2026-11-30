@@ -1,6 +1,6 @@
 (() => {
   const catalogFiles = [
-    "wiki-fuinjutsu.js", "wiki-kekkai.js", "wiki-acervo.js",
+    "wiki-fuinjutsu.js", "wiki-kekkai.js", "wiki-acervo.js?v=afinidades",
     "wiki-jutsus-teste.js", "wiki-estilos.js"
   ];
   const cacheName = "shogun-jidai-catalogo";
@@ -53,7 +53,7 @@
     } finally {
       sources.forEach(({ revoke }) => revoke?.());
     }
-    await loadScript("wiki.js?v=filtros-e-cache");
+    await loadScript("wiki.js?v=afinidades");
   }
 
   start().catch(error => {

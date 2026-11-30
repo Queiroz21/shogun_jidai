@@ -169,7 +169,24 @@ const pageSize = 30;
 let currentPage = 0;
 let currentSection = "jutsus";
 const sectionOf = article => article.category.startsWith("Skill ·") ? "skills" : "jutsus";
-const affinities = article => article.elements ?? (article.element ? [article.element] : []);
+const affinities = article => {
+  const elements = article.elements ?? (article.element ? [article.element] : []);
+  return !elements.includes("Areia") && /\bareia\b/.test(normalized(article.name))
+    ? [...elements, "Areia"] : elements;
+};
+const affinityGroups = [
+  ["Elementos básicos", [
+    ["Fogo", "Katon"], ["Água", "Suiton"], ["Raio", "Raiton"], ["Terra", "Doton"], ["Vento", "Fūton"]
+  ]],
+  ["Estilos avançados", [
+    ["Madeira", "Mokuton"], ["Gelo", "Hyōton"], ["Fusão / Lava", "Yōton"], ["Dissolução", "Yōton"],
+    ["Ebulição / Vapor", "Futsuton"], ["Calor / Queimadura", "Shakuton"], ["Magnetismo", "Jiton"],
+    ["Tempestade", "Ranton"], ["Explosão", "Bakuton"], ["Cristal", "Shōton"], ["Chama", "Enton"],
+    ["Escuro", "Meiton"], ["Aço", "Kōton"], ["Rápido / Velocidade", "Rinton"], ["Tufão", "Taiton"],
+    ["Lama", "Deiton"], ["Poeira", "Jinton"]
+  ]],
+  ["Outras naturezas e famílias", [["Yin", "Inton"], ["Yang", "Yōton"], ["Yin-Yang", "In'yōton"], ["Areia", "Suna"]]]
+];
 const stateOf = article => article.status ?? "Em revisão";
 const facetValues = {
   "style-filter": article => article.styles ?? [],
@@ -236,6 +253,10 @@ function updateFilterOptions(selections) {
     const compatible = matchingArticles("jutsus", selections.filter(([filterId]) => filterId !== id));
     const values = new Set(compatible.flatMap(facetValues[id]));
     if (selected) values.add(selected);
+    if (id === "element-filter") {
+      fillAffinitySelect(select, values, selected);
+      continue;
+    }
     const options = id === "rank-filter"
       ? ranks.filter(rank => values.has(rank))
       : [...values].sort((first, second) => first.localeCompare(second, "pt-BR"));
@@ -246,6 +267,34 @@ function updateFilterOptions(selections) {
     }));
     select.value = selected;
   }
+}
+
+function fillAffinitySelect(select, values, selected) {
+  const all = element("option", "Todas");
+  all.value = "";
+  select.replaceChildren(all);
+  for (const [label, affinities] of affinityGroups) {
+    const group = element("optgroup");
+    group.label = label;
+    for (const [value, romanized] of affinities) {
+      if (!values.delete(value)) continue;
+      const option = element("option", value + " - " + romanized);
+      option.value = value;
+      group.append(option);
+    }
+    if (group.childElementCount) select.append(group);
+  }
+  if (values.size) {
+    const group = element("optgroup");
+    group.label = "Outras afinidades do acervo";
+    for (const value of values) {
+      const option = element("option", value);
+      option.value = value;
+      group.append(option);
+    }
+    select.append(group);
+  }
+  select.value = selected;
 }
 
 function renderNavigation(currentId, matches, currentArticle) {

@@ -16,8 +16,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    if (!document.querySelector(".masthead")) {
-      const banner = document.createElement("header");
+    let banner = document.querySelector(".masthead");
+    if (!banner) {
+      banner = document.createElement("header");
       banner.className = "masthead portal-brand-bar";
       banner.innerHTML = '<div class="masthead-inner"><a class="brand" href="index.html" aria-label="Shogun Jidai, início"><img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt=""></a></div>';
       document.body.prepend(banner);
@@ -41,7 +42,7 @@
       });
       controls.append(button);
     }
-    document.body.append(controls);
+    banner.append(controls);
     setTheme(root.dataset.portalTheme);
   });
 

@@ -80,7 +80,7 @@ h1 + .japanese-name { margin: -.45rem 0 .75rem; }
   .content { grid-template-columns: 1fr; gap: .25rem; }
   .facts { grid-column: 1; }
 }
-@media (max-width: 620px) {
+@media (max-width: 800px) {
   .portal-actions { grid-column: 1; }
   .portal-actions { justify-content: center; }
 }

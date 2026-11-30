@@ -16,9 +16,14 @@ MEDIA = {
 ELEMENTS = {
     "agua": "Água", "fogo": "Fogo", "terra": "Terra", "raio": "Raio",
     "vento": "Vento", "madeira": "Madeira", "gelo": "Gelo", "cristal": "Cristal",
-    "lava": "Lava", "fervura": "Fervura", "magnetismo": "Magnetismo",
+    "lava": "Fusão / Lava", "fusao": "Fusão / Lava", "dissolucao": "Dissolução",
+    "fervura": "Ebulição / Vapor", "ebulicao": "Ebulição / Vapor", "vapor": "Ebulição / Vapor",
+    "calor": "Calor / Queimadura", "queimadura": "Calor / Queimadura", "magnetismo": "Magnetismo",
     "explosao": "Explosão", "tempestade": "Tempestade",
-    "poeira": "Poeira", "yin": "Yin", "yang": "Yang",
+    "poeira": "Poeira", "po": "Poeira", "chama": "Chama",
+    "escuro": "Escuro", "aco": "Aço", "rapido": "Rápido / Velocidade",
+    "velocidade": "Rápido / Velocidade", "tufao": "Tufão", "lama": "Lama",
+    "yin yang": "Yin-Yang", "yin": "Yin", "yang": "Yang",
 }
 STYLES = {
     "fuinjutsu": "Fūinjutsu", "juinjutsu": "Juinjutsu",
@@ -91,7 +96,14 @@ def article(title, fields, file):
         for value in fields.get(field, "").split(",") if available(value.strip())
     )
     element_text = fields.get("Elemento / Natureza de Chakra") or fields.get("Elemento", "")
-    elements = [label for value, label in ELEMENTS.items() if re.search(rf"\b{value}\b", key(element_text))]
+    element_key = key(element_text)
+    has_yin_yang = bool(re.search(r"\byin yang\b", element_key))
+    element_key = re.sub(r"\byin yang\b", "", element_key)
+    elements = list_values(label for value, label in ELEMENTS.items() if re.search(rf"\b{value}\b", element_key))
+    if has_yin_yang:
+        elements.append("Yin-Yang")
+    if re.search(r"\bareia\b", key(title)):
+        elements.append("Areia")
     media = list_values(
         label for field, label in MEDIA.items()
         if any(key(k).split(" ")[0] == key(field) and available(v) for k, v in fields.items())
