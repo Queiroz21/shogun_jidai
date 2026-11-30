@@ -1,0 +1,431 @@
+SHOGUN JIDAI — CHECKLIST DE DECISÕES DA ÁRVORE
+
+Referência: comparação MindMeister/Firebase e decisões aplicadas em 30/11/2026.
+Um mesmo nó pode aparecer em mais de um bloco se tiver decisões de texto, posição e pré-requisito.
+Usar os códigos para decidir por mensagem, por exemplo A01 ou C03. Nenhuma regra foi alterada por este checklist.
+
+JÁ RESOLVIDO
+• Canalização Micro mantém nome e alcance de 2–10 m.
+• Moldar Chakra Básico mantém a versão de teste do Firebase. Eficiência vem da maestria do Jutsu.
+• Selos de Mão, Chakra nos Pés, Fluxo de Chakra e Canalização Fluida têm o texto da Wiki no Firebase.
+• Domínio do Katon exige Propagação Ígnea 2, Katon 5 e Combustão Aprimorada 1.
+• Evolução Robótica Simples → Elétrica Intermediária registrada. Estágio 5 registrado. Ambos os nós seguem sem compra habilitada.
+• Três setas já compatíveis: Costurar Tecidos 3 → Regeneração Avançada, Propagação Elétrica 1 → Domínio do Raiton, Corte Aprimorado 5 → Domínio do Fūton.
+• Raiz geral e anotação de equipe excluídas da importação.
+
+A — Mecânica e requisitos (11)
+Decidir nome, efeito, pré-requisito ou campo canônico conforme o ponto.
+
+[x] A01. Moldar Chakra Intermediário — Rank C e efeitos dos cinco estágios. Manter eficiência na maestria do Jutsu.
+[x] A02. Moldar Chakra Avançado — Rank B, formas complexas e participação em Renkei.
+[ ] A03. Mestre do Molde — nome aplicado. Acesso A/S e efeitos dos estágios intermediários seguem para revisão.
+[ ] A04. Jutsu Contínuo 1 — duração inicial das técnicas contínuas e relação com Canalização Fluida.
+[ ] A05. Jutsu Contínuo 2 — repetição sem selos, ação exigida, limite e janela de interrupção.
+[ ] A06. Jutsu Contínuo 3 — decidir o destino do desconto histórico de 20% na manutenção.
+[ ] A07. Jutsu Contínuo 4 — duração máxima, custo e efeito por turno.
+[ ] A08. Jutsu Contínuo 5 — decidir quando se pode repetir o último Jutsu e quais técnicas admitem a repetição.
+[x] A09. Engenharia Elétrica Intermediária exige Engenharia Robótica Simples 5. Compra segue pendente.
+[x] A10. Passos de Duelista usa fisico nos dois campos do Firebase.
+[x] A11. Cacetada exige nível 2 do personagem e Manuseio de Haste 3 nos dois campos do Firebase.
+
+B — Nós retidos (12)
+Decidir se são o mesmo nó, variantes ou guias de ramo. Os cinco guias elementais podem ser decididos juntos.
+
+[x] B01. Chakra Elemental De Agua [3866035994]: guia correspondente ao ramo Suiton, decidir estrutura [suiton].
+[x] B02. Chakra Elemental de Fogo [3866036043]: guia correspondente ao ramo Katon, decidir estrutura [katon].
+[x] B03. Chakra Elemental de Raio [3866036100]: guia correspondente ao ramo Raiton, decidir estrutura [raiton].
+[x] B04. Chakra Elemental de Vento [3866036160]: guia correspondente ao ramo Fūton, decidir estrutura [fuuton].
+[x] B05. Chakra elemental de Terra [3866036191]: guia correspondente ao ramo Doton, decidir estrutura [doton].
+[ ] B06. Melodia Infernal [3866095816]: comparar efeito com Melodia do Pesadelo [melodia_pesadelo].
+[ ] B07. Molde Yin Complexo [3866094009]: comparar com Molde Yin Avançado [molde_yin_3].
+[x] B08. Visao por baixo de roupas (peak [3867507199]: comparar com Visão por de Baixo da Roupa [visao_por_de_baixo_da_roupa].
+[x] B09. Composto Alucinogenos v2 [3906657429]: comparar com Compostos Alucinógenos V2 [compostos_alucinogenos_v2].
+[x] B10. Artesanato [3866182698]: comparar com Artesanato Simples [artesanato_simples].
+[x] B11. Fornalha de Aço Baixo Carbono (E) [3868217541]: comparar com Fornalha de aço baixo carbono [fornalha_baixo_carbono].
+[x] B12. Fornalha de Bronze (E) [3866190370]: comparar com Fornalha de Bronze [fornalha_bronze].
+
+C — Posições divergentes (13)
+Escolher o pai válido. Para ver os dois caminhos, consulte comparativo-skills-mindmeister-firebase.txt.
+
+[x] C01. Nevoa ocultante ↔ nevoa_ocultante | iguais ou ambos sem descrição | posição: mudou
+[x] C02. Selamento de Energias ↔ selamento_energias | texto divergente | posição: mudou
+[x] C03. Memoria Sensorial ↔ memoria_sensorial | iguais ou ambos sem descrição | posição: mudou
+[x] C04. Navegacao Mental ↔ navegacao_mental | iguais ou ambos sem descrição | posição: mudou
+[x] C05. Amaterasu ↔ amaterasu | iguais ou ambos sem descrição | posição: mudou
+[x] C06. Genjutsu Intermediario ↔ genjutsu_intermediario | descrição só no Firebase | posição: mudou
+[x] C07. Leitura Sensorial de Medio Alcance ↔ leitura_sensorial_de_medio_alcance | iguais ou ambos sem descrição | posição: mudou
+[x] C08. Contra Genjutsu - Visual ↔ contra_genjutsu_visual | iguais ou ambos sem descrição | posição: mudou
+[x] C09. Imobilizacao Aerea ↔ imobilizacao_aerea | iguais ou ambos sem descrição | posição: mudou
+[x] C10. Agulhada ↔ agulhada | iguais ou ambos sem descrição | posição: mudou
+[x] C11. Estocada Distânte ↔ estocada_distante | iguais ou ambos sem descrição | posição: mudou
+[x] C12. Combinacao Quimica Basica ↔ combinacao_quimica_basica | iguais ou ambos sem descrição | posição: mudou
+[x] C13. Recuperar Folego ↔ recuperacao_folego | texto divergente | posição: mudou
+
+D — Posições inconclusivas no cruzamento inicial (14)
+O pai do mapa não tinha equivalência clara na comparação anterior à importação. Conferir se algum dos nós importados resolve o caminho.
+
+[ ] D01. Criacao de agua ↔ criacao_de_agua | texto divergente | posição: pai inconclusivo no cruzamento
+[ ] D02. Centelha Interna ↔ centelha_interna | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D03. Pulso Eletrico ↔ pulso_eletrico | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D04. Lamina de Vento ↔ lamina_vento | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D05. Jiton/Magnetismo ↔ magnetismo | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D06. Futton/Ebulicao ↔ futton_ebulicao | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D07. Youton/Dissolução ↔ youton_dissolucao | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D08. Analise de Estrutura ↔ analise_de_estrutura | texto divergente | posição: pai inconclusivo no cruzamento
+[ ] D09. Pegada Basica ↔ pegada_basica | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D10. Linhagem de Mecanismos ↔ linhagem_mecanismos | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D11. Dominio do Suiton ↔ dominio_suiton | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+[ ] D12. Linha de Armas pesadas ↔ linhagem_arma_pesada | descrição só no Firebase | posição: pai inconclusivo no cruzamento
+[ ] D13. Linha de Armas de combate ninja ↔ linha_arma_combate_ninja | descrição só no Firebase | posição: pai inconclusivo no cruzamento
+[ ] D14. Conexao com o Solo ↔ conexao_solo | iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+
+E — Textos a conferir (86)
+Decidir entre texto da fonte, do Firebase ou nova redação. Divergência textual pode ser só formatação.
+
+[ ] E01. Chakra ↔ chakra | descrição só no Firebase
+[ ] E02. Chakra Yang ↔ yang | descrição só no Firebase
+[ ] E03. Regeneracao Superficial ↔ regeneracao_superficial | texto divergente
+[ ] E04. Emendar ossos com itens ↔ emendar_ossos_com_itens | texto divergente
+[ ] E05. Recuperacao Ossea com chakra ↔ recuperacao_ossea_com_chakra | texto divergente
+[ ] E06. Cirurgia isolada ↔ cirurgia_isolada | texto divergente
+[ ] E07. Cirurgia de Guerra ↔ cirurgia_de_guerra | texto divergente
+[ ] E08. Mestre do chakra Bijuu ↔ mestre_do_chakra_bijuu | descrição só no MindMeister
+[ ] E09. Criacao e Alteracao Combinada ↔ criacao_e_alteracao_combinada | descrição só no MindMeister
+[ ] E10. Essencia da Natureza ↔ essencia_natureza | descrição só no Firebase
+[ ] E11. Chakra Elemental ↔ elemental | descrição só no Firebase
+[ ] E12. Criacao de agua ↔ criacao_de_agua | texto divergente
+[ ] E13. Manipulacao de correntes ↔ manipulacao_correntes | texto divergente
+[ ] E14. Areia de Ferro ↔ areia_de_ferro | texto divergente
+[ ] E15. Essencia Espacial ↔ essencia_espacial | descrição só no Firebase
+[ ] E16. Selamento de Energias ↔ selamento_energias | texto divergente
+[ ] E17. Invocação Maior ↔ invocacao_maior | texto divergente
+[ ] E18. Deteccao de Perigo ↔ deteccao_perigo | texto divergente
+[ ] E19. Chakra Yin ↔ yin | descrição só no Firebase
+[ ] E20. Controle de Energia Mental Basica ↔ controle_energia_mental_1 | texto divergente
+[ ] E21. Controle de Chakra Parasitario ↔ controle_chakra_parasitario | texto divergente
+[ ] E22. Genjutsu Visual ↔ genjutsu_visual | texto divergente
+[ ] E23. Interrogatorio Parasitario ↔ interrogatorio_parasitario | texto divergente
+[ ] E24. Doujutsu ↔ doujutsu | descrição só no Firebase
+[ ] E25. Sharingan ↔ sharingan | descrição só no Firebase
+[ ] E26. Olho Esquerdo ↔ olho_esquerdo | descrição só no MindMeister
+[ ] E27. Armadura de Chakra ↔ armadura_de_chakra | descrição só no Firebase
+[ ] E28. Mangekyou Sharingan Eterno ↔ mangekyou_sharingan_eterno | texto divergente
+[ ] E29. Susanoo Intermediario ↔ susanoo_intermediario | descrição só no Firebase
+[ ] E30. Genjutsu Intermediario ↔ genjutsu_intermediario | descrição só no Firebase
+[ ] E31. Byakugan ↔ byakugan | descrição só no Firebase
+[ ] E32. Analise de Estrutura ↔ analise_de_estrutura | texto divergente
+[ ] E33. Akagan ↔ akagan | descrição só no Firebase
+[ ] E34. Ketsuryuugan ↔ ketsuryuugan | descrição só no Firebase
+[ ] E35. Movimentacão Ofensiva ↔ movimentacao_ofensiva | descrição só no Firebase
+[ ] E36. Movimentação Defensiva ↔ movimentacao_defensiva | descrição só no Firebase
+[ ] E37. Punhos de Chakra - Bloqueio ↔ punhos_de_chakra_bloqueio | texto divergente
+[ ] E38. Resistencia Corporal ↔ resistencia_corporal | texto divergente
+[ ] E39. Estamina Olimpica ↔ estamina_olimpica | texto divergente
+[ ] E40. Regeneração Basica ↔ regeneracao_basica | texto divergente
+[ ] E41. Vitalidade Continua ↔ vitalidade_continua | texto divergente
+[ ] E42. Pele de Chakra ↔ pele_de_chakra | texto divergente
+[ ] E43. Shurikenjutsu ↔ shurikenjutsu | descrição só no Firebase
+[ ] E44. Tiros Multiplos ↔ tiros_multiplos | texto divergente
+[ ] E45. Saraivada ↔ saraivada | texto divergente
+[ ] E46. Tempestade de Aco ↔ tempestade_de_aco | texto divergente
+[ ] E47. Precisao ↔ precisao | texto divergente
+[ ] E48. Mira Basica ↔ mira_basica | texto divergente
+[ ] E49. Mira Intermediaria ↔ mira_intermediaria | texto divergente
+[ ] E50. Mira Avancada ↔ mira_avancada | texto divergente
+[ ] E51. Interceptar Projeteis ↔ interceptar_projeteis | texto divergente
+[ ] E52. Precisao Indireta ↔ precisao_indireta | texto divergente
+[ ] E53. Compensacao Do Ambiente ↔ compensacao_do_ambiente | texto divergente
+[ ] E54. Ponto Vital - Assassinato ↔ ponto_vital_assassinato | texto divergente
+[ ] E55. Ponto Vital - Perseguicao ↔ ponto_vital_perseguicao | texto divergente
+[ ] E56. Ponto Vital - Massacre ↔ ponto_vital_massacre | texto divergente
+[ ] E57. Shurikenjutsu com Chakra ↔ shurikenjutsu_com_chakra | texto divergente
+[ ] E58. Aceleracao de Chakra ↔ aceleracao_de_chakra | texto divergente
+[ ] E59. Bukijutsu ↔ bukijutsu | descrição só no Firebase
+[ ] E60. Cacetada ↔ cacetada | texto divergente
+[ ] E61. Mental ↔ mental | descrição só no Firebase
+[ ] E62. Pesquisa Básica ↔ pesquisa_basica | descrição só no Firebase
+[ ] E63. Agente Parasitario ↔ agente_parasitario | texto divergente
+[ ] E64. Composto Necrosante v3 ↔ composto_necrosante_v3 | descrição só no MindMeister
+[ ] E65. Purificador de Gemas ↔ purificador_gemas | texto divergente
+[ ] E66. Forja ↔ forja | descrição só no Firebase
+[ ] E67. Vinculo de ferramentas basicas ↔ vinculo_ferramenta_basica | descrição só no Firebase
+[ ] E68. Foco e Concentracao ↔ foco_concentracao | descrição só no Firebase
+[ ] E69. Artes Nobres ↔ artes_nobres | descrição só no Firebase
+[ ] E70. Pesquisa Futuristica ↔ pesquisa_futuristica | descrição só no Firebase
+[ ] E71. Habilidades Físicas ↔ fisico | descrição só no Firebase
+[ ] E72. Extracao de Mineiro intermediaria ↔ extracao_minerio_intermediaria | texto divergente
+[ ] E73. Recuperar Folego ↔ recuperacao_folego | texto divergente
+[ ] E74. Reconhecimento de Terreno ↔ reconhecimento_terreno | descrição só no Firebase
+[ ] E75. Habilidades Extrassensoriais ↔ habilidades_extrasensoriais | descrição só no Firebase
+[ ] E76. Confecção de peças de reposicao ↔ confeccao_peca_reposicao | descrição só no Firebase
+[ ] E77. Linha de Armas pesadas ↔ linhagem_arma_pesada | descrição só no Firebase
+[ ] E78. Linha de Armas de combate ninja ↔ linha_arma_combate_ninja | descrição só no Firebase
+[ ] E79. Liquido pegasoso ↔ liquido_pegajoso | texto divergente
+[ ] E80. Imbuir Caracteristica ↔ imbuir_caracteristicas | texto divergente
+[ ] E81. Costurar tecidos basico ↔ costurar_tecido_basico | texto divergente
+[ ] E82. jinchuuriki ↔ jinchuriki | descrição só no Firebase
+[ ] E83. Susano'o Inicial ↔ susanoo_inicial | descrição só no Firebase
+[ ] E84. Costurar Tecidos com chakra ↔ costurar_tecido_com_chakra | texto divergente
+[ ] E85. Criacao de Armadilhas ↔ criacao_armadilhas | descrição só no Firebase
+[ ] E86. Precisao Visual ↔ precisao_visual_byakugan | texto divergente
+
+F — Entradas já ativas sem par confirmado no mapa (15)
+Manter, vincular a um alias ou revisar. Algumas também aparecem como alvo em B.
+
+[ ] F01. Kekkei Genkai [KKG] | pai raiz | máximo 0 | requisitos nenhum requisito estruturado
+[ ] F02. Artesanato Simples [artesanato_simples] | pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+[ ] F03. Manipulacao Refinada [manipulacao_refinada] | pai Canalização Fluida [canalizacao_fluida] | máximo 5 | requisitos [{"id":"canalizacao_fluida","lvl":5}]
+[ ] F04. Visão por de Baixo da Roupa [visao_por_de_baixo_da_roupa] | pai Precisão Visual [precisao_visual_byakugan] | máximo 1 | requisitos [{"id":"precisao_visual","lvl":3}]
+[ ] F05. Doton [doton] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+[ ] F06. Fornalha de Bronze [fornalha_bronze] | pai Forja [forja] | máximo 5 | requisitos nenhum requisito estruturado
+[ ] F07. Fuuton [fuuton] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+[ ] F08. Katon [katon] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+[ ] F09. Melodia do Pesadelo [melodia_pesadelo] | pai Genjutsu Sonoro [genjutsu_sonoro] | máximo 5 | requisitos [{"lvl":1,"id":"genjutsu_sonoro"}]
+[ ] F10. Raiton [raiton] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+[ ] F11. Fornalha de aço baixo carbono [fornalha_baixo_carbono] | pai Forja [forja] | máximo 5 | requisitos nenhum requisito estruturado
+[ ] F12. Polem Imperceptivel [polem_imperceptivel] | pai Genjutsu Olfativo [genjutsu_olfativo] | máximo 5 | requisitos [{"id":"genjutsu_olfativo","lvl":1}]
+[ ] F13. Molde Yin Avnçado [molde_yin_3] | pai Molde Yin Intermediário [molde_yin_2] | máximo 5 | requisitos [{"lvl":5,"id":"molde_yin_2"}]
+[ ] F14. Compostos Alucinógenos V2 [compostos_alucinogenos_v2] | pai Agente Químico X [agente_quimico_x] | máximo 5 | requisitos nenhum requisito estruturado
+[ ] F15. Suiton [suiton] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+
+G — Nós cadastrados em revisão (208)
+Para cada nó, decidir: guia ou comprável? Quais estágios, requisitos e efeitos? Compra segue desabilitada.
+
+[ ] G001. Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua > Criacao de agua > Manipulacao de correntes > Liquido pegasoso > Lamina aquática | ID mm_3913687909 | pai liquido_pegajoso | estágios textuais não indicados
+[ ] G002. Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental | ID mm_3917272966 | pai chakra | estágios textuais não indicados
+[ ] G003. Seu Jeito Ninja > Chakra > Kekkei Genkai Física | ID mm_3923925124 | pai chakra | estágios textuais não indicados
+[ ] G004. Seu Jeito Ninja > Chakra > Kekkei Genkai Física > Souma no Kou/Gemeos Demoniacos | ID mm_3923926399 | pai mm_3923925124 | estágios textuais não indicados
+[ ] G005. Seu Jeito Ninja > Chakra > Kekkei Genkai Física > Shikotsumyaku/Veia Ossea do Cadaver | ID mm_3923926426 | pai mm_3923925124 | estágios textuais não indicados
+[ ] G006. Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo > Criação*** | ID mm_3867536533 | pai olho_esquerdo | estágios textuais não indicados
+[ ] G007. Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Direito > Amaterasu | ID mm_3867535857 | pai olho_direito | estágios textuais não indicados
+[ ] G008. Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Direito > Criação*** | ID mm_3867536573 | pai olho_direito | estágios textuais não indicados
+[ ] G009. Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Mangekyou Sharingan Eterno > Rinnegan (Bloq) | ID mm_3867534996 | pai mangekyou_sharingan_eterno | estágios textuais não indicados
+[ ] G010. Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Mangekyou Sharingan Eterno > Rinnegan (Bloq) > Susanoo Perfeito | ID mm_3867331056 | pai mm_3867534996 | estágios textuais não indicados
+[ ] G011. Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Genjutsu Intermediario > Ciclo Mental | ID mm_3866931446 | pai genjutsu_intermediario | estágios textuais não indicados
+[ ] G012. Seu Jeito Ninja > Doujutsu > Rinnegan | ID mm_3867540014 | pai doujutsu | estágios textuais não indicados
+[ ] G013. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial | ID mm_3910238023 | pai mm_3867540014 | estágios textuais não indicados
+[ ] G014. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 | ID mm_3910241506 | pai mm_3910238023 | estágios textuais não indicados
+[ ] G015. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva | ID mm_3910242529 | pai mm_3910241506 | estágios textuais não indicados
+[ ] G016. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Estabilidade Gravitacional | ID mm_3910246386 | pai mm_3910242529 | estágios textuais não indicados
+[ ] G017. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Estabilidade Gravitacional > Inercia Controlada | ID mm_3910253136 | pai mm_3910246386 | estágios textuais não indicados
+[ ] G018. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Ancoragem Espacial | ID mm_3910246953 | pai mm_3910242529 | estágios textuais não indicados
+[ ] G019. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Ancoragem Espacial > Pressao Ambiental | ID mm_3910247458 | pai mm_3910246953 | estágios textuais não indicados
+[ ] G020. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Ancoragem Espacial > Campo de Pressao Local | ID mm_3910253348 | pai mm_3910246953 | estágios textuais não indicados
+[ ] G021. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano | ID mm_3910242641 | pai mm_3910241506 | estágios textuais não indicados
+[ ] G022. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano > Leitura Empatica | ID mm_3910248273 | pai mm_3910242641 | estágios textuais não indicados
+[ ] G023. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano > Presença Dominante | ID mm_3910248317 | pai mm_3910242641 | estágios textuais não indicados
+[ ] G024. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano > Presença Dominante > Fragmentacao Emocional | ID mm_3910253697 | pai mm_3910248317 | estágios textuais não indicados
+[ ] G025. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano > Resistencia Espiritual | ID mm_3910248408 | pai mm_3910242641 | estágios textuais não indicados
+[ ] G026. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta | ID mm_3910243207 | pai mm_3910241506 | estágios textuais não indicados
+[ ] G027. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Neutralizacao de Chakra | ID mm_3910248750 | pai mm_3910243207 | estágios textuais não indicados
+[ ] G028. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Neutralizacao de Chakra > Pele Absorvente | ID mm_3910248932 | pai mm_3910248750 | estágios textuais não indicados
+[ ] G029. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Neutralizacao de Chakra > Pele Absorvente > Resistencia a Ninjutsu | ID mm_3910249086 | pai mm_3910248932 | estágios textuais não indicados
+[ ] G030. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Equilibrio Energetico | ID mm_3910249023 | pai mm_3910243207 | estágios textuais não indicados
+[ ] G031. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Equilibrio Energetico > Reserva Reativa | ID mm_3910253962 | pai mm_3910249023 | estágios textuais não indicados
+[ ] G032. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal | ID mm_3910243617 | pai mm_3910241506 | estágios textuais não indicados
+[ ] G033. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Consciencia Compartilhada | ID mm_3910249252 | pai mm_3910243617 | estágios textuais não indicados
+[ ] G034. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Consciencia Compartilhada > Resiliencia Sincronizada | ID mm_3910249472 | pai mm_3910249252 | estágios textuais não indicados
+[ ] G035. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Coordenacao Instintiva | ID mm_3910249337 | pai mm_3910243617 | estágios textuais não indicados
+[ ] G036. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Coordenacao Instintiva > Presença Multipla | ID mm_3910249779 | pai mm_3910249337 | estágios textuais não indicados
+[ ] G037. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Consciencia Territorial | ID mm_3910254047 | pai mm_3910243617 | estágios textuais não indicados
+[ ] G038. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Instinto de Enxame | ID mm_3910254201 | pai mm_3910243617 | estágios textuais não indicados
+[ ] G039. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Instinto de Enxame > Persistencia Invocada | ID mm_3910254353 | pai mm_3910254201 | estágios textuais não indicados
+[ ] G040. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura | ID mm_3910244045 | pai mm_3910241506 | estágios textuais não indicados
+[ ] G041. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Estrutura Reforcada | ID mm_3910250036 | pai mm_3910244045 | estágios textuais não indicados
+[ ] G042. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Estrutura Reforcada > Tolerancia a Dano | ID mm_3910250443 | pai mm_3910250036 | estágios textuais não indicados
+[ ] G043. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Forca Amplificada | ID mm_3910250115 | pai mm_3910244045 | estágios textuais não indicados
+[ ] G044. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Compatibilidade Mecanica | ID mm_3910250512 | pai mm_3910244045 | estágios textuais não indicados
+[ ] G045. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Precisao Integrada | ID mm_3910254982 | pai mm_3910244045 | estágios textuais não indicados
+[ ] G046. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka | ID mm_3910244174 | pai mm_3910241506 | estágios textuais não indicados
+[ ] G047. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Consciencia do Estado Vital | ID mm_3910250652 | pai mm_3910244174 | estágios textuais não indicados
+[ ] G048. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Estabilidade Corporal | ID mm_3910250730 | pai mm_3910244174 | estágios textuais não indicados
+[ ] G049. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Estabilidade Corporal > Estagnacao da Dor | ID mm_3910255197 | pai mm_3910250730 | estágios textuais não indicados
+[ ] G050. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Resistencia a Morte | ID mm_3910250838 | pai mm_3910244174 | estágios textuais não indicados
+[ ] G051. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Presenca de Julgamento | ID mm_3910251074 | pai mm_3910244174 | estágios textuais não indicados
+[ ] G052. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 | ID mm_3910251441 | pai mm_3910241506 | estágios textuais não indicados
+[ ] G053. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra | ID mm_3910255541 | pai mm_3910251441 | estágios textuais não indicados
+[ ] G054. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Aprendizado Acelerado de Ninjutsu | ID mm_3910255732 | pai mm_3910255541 | estágios textuais não indicados
+[ ] G055. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Aprendizado Acelerado de Ninjutsu > Memoria Operacional | ID mm_3910260537 | pai mm_3910255732 | estágios textuais não indicados
+[ ] G056. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Leitura de Reserva | ID mm_3910259846 | pai mm_3910255541 | estágios textuais não indicados
+[ ] G057. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Discriminacao de Natureza | ID mm_3912399529 | pai mm_3910255541 | estágios textuais não indicados
+[ ] G058. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo | ID mm_3910255606 | pai mm_3910251441 | estágios textuais não indicados
+[ ] G059. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo > Consciencia Espacial Ampliada | ID mm_3910255938 | pai mm_3910255606 | estágios textuais não indicados
+[ ] G060. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo > Multipercepcao | ID mm_3910256426 | pai mm_3910255606 | estágios textuais não indicados
+[ ] G061. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo > Consciencia de Conexoes | ID mm_3910256880 | pai mm_3910255606 | estágios textuais não indicados
+[ ] G062. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo > Correcao Reativa | ID mm_3910260238 | pai mm_3910255606 | estágios textuais não indicados
+[ ] G063. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Supressao de Genjutsu | ID mm_3910255856 | pai mm_3910251441 | estágios textuais não indicados
+[ ] G064. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Supressao de Genjutsu > Imunidade a Ilusoes Visuais Simples | ID mm_3910256754 | pai mm_3910255856 | estágios textuais não indicados
+[ ] G065. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Resistencia a Sobrecarga | ID mm_3910256150 | pai mm_3910251441 | estágios textuais não indicados
+[ ] G066. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Sincronia Corpo–Chakra | ID mm_3910257050 | pai mm_3910251441 | estágios textuais não indicados
+[ ] G067. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Recuperacao Gradual | ID mm_3912399671 | pai mm_3910241506 | estágios textuais não indicados
+[ ] G068. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Recuperacao Gradual > Ciclo de Chakra Estavel | ID mm_3912399718 | pai mm_3912399671 | estágios textuais não indicados
+[ ] G069. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Tolerancia a Dor Sensorial | ID mm_3910257587 | pai mm_3910238023 | estágios textuais não indicados
+[ ] G070. Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Tolerancia a Dor Sensorial > Tolerancia a Dor Sensorial II | ID mm_3910756039 | pai mm_3910257587 | estágios textuais não indicados
+[ ] G071. Seu Jeito Ninja > Doujutsu > Akagan > Sentido Estendido > Analise de Estrutura | ID mm_3912401934 | pai sentido_estendido | estágios textuais não indicados
+[ ] G072. Seu Jeito Ninja > Doujutsu > Akagan > Genjutsu Ocular Basico > Genjutsu Intermediario | ID mm_3912402231 | pai genjutsu_ocular_basico | estágios textuais não indicados
+[ ] G073. Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling | ID mm_3866031146 | pai movimentacao_ofensiva | estágios textuais não indicados
+[ ] G074. Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Arredar Projeteis | ID mm_3867623470 | pai punhos_de_chakra_aparar | estágios textuais não indicados
+[ ] G075. Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Arredar Projeteis > Rebatimento pesado | ID mm_3867626799 | pai mm_3867623470 | estágios textuais não indicados
+[ ] G076. Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Arredar Projeteis > Rebatimento pesado > Rebatimento de Ninjutsu | ID mm_3867626938 | pai mm_3867626799 | estágios textuais não indicados
+[ ] G077. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Longa > Precisao Heroica | ID mm_3915428178 | pai lamina_longa | estágios textuais não indicados
+[ ] G078. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Longa > Precisao Heroica > Divisor de Chamas | ID mm_3915436580 | pai mm_3915428178 | estágios textuais não indicados
+[ ] G079. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Pequena > Aparo Veloz | ID mm_3915344432 | pai lamina_pequena | estágios textuais não indicados
+[ ] G080. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Pequena > Lamina Desonesta | ID mm_3915428347 | pai lamina_pequena | estágios textuais não indicados
+[ ] G081. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Pequena > Lamina Desonesta > Cortar Tendoes | ID mm_3915437377 | pai mm_3915428347 | estágios textuais não indicados
+[ ] G082. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida | ID mm_3866033741 | pai estocada_perfucao | estágios textuais não indicados
+[ ] G083. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura | ID mm_3915372173 | pai mm_3866033741 | estágios textuais não indicados
+[ ] G084. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura > Ponto Vital - Patife | ID mm_3866033745 | pai mm_3915372173 | estágios textuais não indicados
+[ ] G085. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura > Ponto Vital - Patife > Frenesi Assassina | ID mm_3866033746 | pai mm_3866033745 | estágios textuais não indicados
+[ ] G086. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura > Ponto Vital - Monge | ID mm_3866033744 | pai mm_3915372173 | estágios textuais não indicados
+[ ] G087. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura > Ponto Vital - Monge > Espancamento Disciplinar | ID mm_3915373589 | pai mm_3866033744 | estágios textuais não indicados
+[ ] G088. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Esmaga Elmos | ID mm_3915420505 | pai cacetada | estágios textuais não indicados
+[ ] G089. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Esmaga Elmos > Arremessando | ID mm_3915453201 | pai mm_3915420505 | estágios textuais não indicados
+[ ] G090. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Esmaga Elmos > Arremessando > Demolidor de Montanhas | ID mm_3915456856 | pai mm_3915453201 | estágios textuais não indicados
+[ ] G091. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Esmaga Elmos > Rebatendo | ID mm_3915453367 | pai mm_3915420505 | estágios textuais não indicados
+[ ] G092. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Rompe Armaduras | ID mm_3915420598 | pai cacetada | estágios textuais não indicados
+[ ] G093. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Rompe Armaduras > Cortar e Talhar | ID mm_3915453586 | pai mm_3915420598 | estágios textuais não indicados
+[ ] G094. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Rompe Armaduras > Cortar e Talhar > Senhor da Colina | ID mm_3915465642 | pai mm_3915453586 | estágios textuais não indicados
+[ ] G095. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular > Aparar com Haste | ID mm_3915404005 | pai impulso_circular | estágios textuais não indicados
+[ ] G096. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular > Destreza Rotacional | ID mm_3915396865 | pai impulso_circular | estágios textuais não indicados
+[ ] G097. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular > Destreza Rotacional > Manobras de Apoio | ID mm_3915399491 | pai mm_3915396865 | estágios textuais não indicados
+[ ] G098. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular > Destreza Rotacional > Manobras de Apoio > Discipulo do Rei Macaco | ID mm_3915472363 | pai mm_3915399491 | estágios textuais não indicados
+[ ] G099. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Aparar com Armas > Aparar Projeteis com Armas | ID mm_3915482548 | pai aparar_com_armas | estágios textuais não indicados
+[ ] G100. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Aparar com Armas > Aparar Projeteis com Armas > Cortar Projeteis | ID mm_3866033738 | pai mm_3915482548 | estágios textuais não indicados
+[ ] G101. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Aparar com Armas > Duelo de Desarme | ID mm_3915523742 | pai aparar_com_armas | estágios textuais não indicados
+[ ] G102. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Defensor | ID mm_3915475325 | pai guarda_basica | estágios textuais não indicados
+[ ] G103. Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Defensor > Barreira de Aco | ID mm_3915480239 | pai mm_3915475325 | estágios textuais não indicados
+[ ] G104. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Investigacao de Campo | ID mm_3866178587 | pai reconhecimento_terreno | estágios textuais não indicados
+[ ] G105. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Investigacao de Campo > Explorador Ardiloso | ID mm_3866180339 | pai mm_3866178587 | estágios textuais não indicados
+[ ] G106. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Investigacao de Campo > Explorador Ardiloso > Explorador astuto | ID mm_3906616732 | pai mm_3866180339 | estágios textuais não indicados
+[ ] G107. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Investigacao de Campo > Explorador Ardiloso > Explorador astuto > Analitico | ID mm_3906616740 | pai mm_3906616732 | estágios textuais não indicados
+[ ] G108. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador | ID mm_3906612389 | pai reconhecimento_terreno | estágios textuais não indicados
+[ ] G109. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino | ID mm_3906612774 | pai mm_3906612389 | estágios textuais não indicados
+[ ] G110. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza | ID mm_3906612418 | pai mm_3906612774 | estágios textuais não indicados
+[ ] G111. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza > Cacador Felino | ID mm_3906612926 | pai mm_3906612418 | estágios textuais não indicados
+[ ] G112. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza > Cacador Felino > Rastreador avido | ID mm_3906612820 | pai mm_3906612926 | estágios textuais não indicados
+[ ] G113. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza > Cacador Felino > Rastreador avido > Olhos de aguia | ID mm_3906613667 | pai mm_3906612820 | estágios textuais não indicados
+[ ] G114. Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza > Cacador Felino > Rastreador avido > Olhos de aguia > Mestre Elefante | ID mm_3906612959 | pai mm_3906613667 | estágios textuais não indicados
+[ ] G115. Seu Jeito Ninja > Mental > Artesanato > Talhar Gemas | ID mm_3866182893 | pai artesanato_simples | estágios textuais 1, 2, 3, 4, 5
+[ ] G116. Seu Jeito Ninja > Mental > Artesanato > Talhar Gemas > Acessorios Nobres | ID mm_3866192585 | pai mm_3866182893 | estágios textuais não indicados
+[ ] G117. Seu Jeito Ninja > Mental > Artesanato > Talhar Gemas > Acessorios Nobres > Ouvires do Chakra | ID mm_3868109868 | pai mm_3866192585 | estágios textuais 1, 2, 3, 4, 5
+[ ] G118. Seu Jeito Ninja > Mental > Artesanato > Tecer e Costurar | ID mm_3866183185 | pai artesanato_simples | estágios textuais não indicados
+[ ] G119. Seu Jeito Ninja > Mental > Artesanato > Tecer e Costurar > Seda e Veludo | ID mm_3866191477 | pai mm_3866183185 | estágios textuais não indicados
+[ ] G120. Seu Jeito Ninja > Mental > Artesanato > Tecer e Costurar > Seda e Veludo > O Tecelao do Imperador | ID mm_3906614969 | pai mm_3866191477 | estágios textuais não indicados
+[ ] G121. Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto | ID mm_3866183781 | pai artesanato_simples | estágios textuais 1, 2, 3, 4, 5
+[ ] G122. Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto > Carpintaria | ID mm_3866194361 | pai mm_3866183781 | estágios textuais 1, 2, 3, 4, 5
+[ ] G123. Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto > Carpintaria > Carpintaria Naval | ID mm_3924062016 | pai mm_3866194361 | estágios textuais 1, 2, 3, 4, 5
+[ ] G124. Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto > Carpintaria > Carpintaria Naval > Carpintaria naval de carga | ID mm_3927623415 | pai mm_3924062016 | estágios textuais 1, 2, 3, 4, 5
+[ ] G125. Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto > Carpintaria > Carpintaria Naval > Carpintaria naval de guerra | ID mm_3927623549 | pai mm_3924062016 | estágios textuais 1, 2, 3, 4, 5
+[ ] G126. Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) | ID mm_3868218963 | pai linha_arma_combate_ninja | estágios textuais não indicados
+[ ] G127. Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) | ID mm_3868221173 | pai mm_3868218963 | estágios textuais não indicados
+[ ] G128. Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) > Aço Azul (Chakra-Refinado) (B) | ID mm_3868222480 | pai mm_3868221173 | estágios textuais não indicados
+[ ] G129. Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) > Aço Azul (Chakra-Refinado) (B) > Adamantite Cinzenta (A) | ID mm_3868223926 | pai mm_3868222480 | estágios textuais não indicados
+[ ] G130. Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) > Aço Azul (Chakra-Refinado) (B) > Adamantite Cinzenta (A) > Metal Celeste (Ten no Hagane) (S) | ID mm_3868225773 | pai mm_3868223926 | estágios textuais não indicados
+[ ] G131. Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) > Aço Azul (Chakra-Refinado) (B) > Adamantite Cinzenta (A) > Metal Celeste (Ten no Hagane) (S) > "Metal dos Seis Caminhos" (SS) | ID mm_3868233372 | pai mm_3868225773 | estágios textuais não indicados
+[ ] G132. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) | ID mm_3866190480 | pai linhagem_arma_pesada | estágios textuais não indicados
+[ ] G133. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) | ID mm_3868220096 | pai mm_3866190480 | estágios textuais não indicados
+[ ] G134. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) > Aco Damasco Ninja (B) | ID mm_3868222117 | pai mm_3868220096 | estágios textuais não indicados
+[ ] G135. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) > Aco Damasco Ninja (B) > Aco Adamantino (A) | ID mm_3868223740 | pai mm_3868222117 | estágios textuais não indicados
+[ ] G136. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) > Aco Damasco Ninja (B) > Aco Adamantino (A) > Cristal Chakra Puro (S) | ID mm_3868225338 | pai mm_3868223740 | estágios textuais não indicados
+[ ] G137. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) > Aco Damasco Ninja (B) > Aco Adamantino (A) > Cristal Chakra Puro (S) > Adamantino Supremo (SS) | ID mm_3868225144 | pai mm_3868225338 | estágios textuais não indicados
+[ ] G138. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate | ID mm_3868228826 | pai fornalha_bronze | estágios textuais não indicados
+[ ] G139. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra | ID mm_3868228828 | pai mm_3868228826 | estágios textuais não indicados
+[ ] G140. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) | ID mm_3868228829 | pai mm_3868228828 | estágios textuais não indicados
+[ ] G141. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) > Pedra Chakra-Condutora (B) | ID mm_3868228830 | pai mm_3868228829 | estágios textuais não indicados
+[ ] G142. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) > Pedra Chakra-Condutora (B) > Madeira Milenar (A) | ID mm_3868228832 | pai mm_3868228830 | estágios textuais não indicados
+[ ] G143. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) > Pedra Chakra-Condutora (B) > Madeira Milenar (A) > Aco Adamantino Vermelho (S) | ID mm_3868228833 | pai mm_3868228832 | estágios textuais não indicados
+[ ] G144. Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) > Pedra Chakra-Condutora (B) > Madeira Milenar (A) > Aco Adamantino Vermelho (S) > "Reforco Divino de Chakra"(SS) | ID mm_3868230296 | pai mm_3868228833 | estágios textuais não indicados
+[ ] G145. Seu Jeito Ninja > Mental > Criacao de Armadilhas > Fios de Ativacao | ID mm_3868273548 | pai criacao_armadilhas | estágios textuais não indicados
+[ ] G146. Seu Jeito Ninja > Mental > Criacao de Armadilhas > Fios de Ativacao > Fios translucidos | ID mm_3868274004 | pai mm_3868273548 | estágios textuais não indicados
+[ ] G147. Seu Jeito Ninja > Mental > Criacao de Armadilhas > Armadilhas Terrestres Basica | ID mm_3868274125 | pai criacao_armadilhas | estágios textuais não indicados
+[ ] G148. Seu Jeito Ninja > Mental > Criacao de Armadilhas > Armadilhas Terrestres Basica > Armadilhas Terrestres Intermediarias | ID mm_3868274288 | pai mm_3868274125 | estágios textuais não indicados
+[ ] G149. Seu Jeito Ninja > Mental > Criacao de Armadilhas > Mecanismos Simples | ID mm_3868460701 | pai criacao_armadilhas | estágios textuais não indicados
+[ ] G150. Seu Jeito Ninja > Mental > Criacao de Armadilhas > Mecanismos Simples > Mecanismos Avancados | ID mm_3868460851 | pai mm_3868460701 | estágios textuais não indicados
+[ ] G151. Seu Jeito Ninja > Mental > Criacao de Armadilhas > Dispersores de Fumaça | ID mm_3868461064 | pai criacao_armadilhas | estágios textuais não indicados
+[ ] G152. Seu Jeito Ninja > Mental > Criacao de Armadilhas > Dispersores de Fumaça > Dispersores de Fumaca Direcionados | ID mm_3868461205 | pai mm_3868461064 | estágios textuais não indicados
+[ ] G153. Seu Jeito Ninja > Mental > Foco e Concentracao > Determinacao Feroz | ID mm_3866195882 | pai foco_concentracao | estágios textuais não indicados
+[ ] G154. Seu Jeito Ninja > Mental > Foco e Concentracao > Determinacao Feroz > Devoção Inabalavel | ID mm_3866196008 | pai mm_3866195882 | estágios textuais não indicados
+[ ] G155. Seu Jeito Ninja > Mental > Foco e Concentracao > Aquietar a Mente | ID mm_3866197625 | pai foco_concentracao | estágios textuais não indicados
+[ ] G156. Seu Jeito Ninja > Mental > Foco e Concentracao > Aquietar a Mente > Tranquilidade do Sabio | ID mm_3866206917 | pai mm_3866197625 | estágios textuais não indicados
+[ ] G157. Seu Jeito Ninja > Mental > Foco e Concentracao > Estrategista Paciente | ID mm_3866200352 | pai foco_concentracao | estágios textuais não indicados
+[ ] G158. Seu Jeito Ninja > Mental > Foco e Concentracao > Estrategista Paciente > Estrategista Relampago | ID mm_3866207203 | pai mm_3866200352 | estágios textuais não indicados
+[ ] G159. Seu Jeito Ninja > Mental > Artes Nobres > Arquitetura Simples | ID mm_3866199448 | pai artes_nobres | estágios textuais não indicados
+[ ] G160. Seu Jeito Ninja > Mental > Artes Nobres > Arquitetura Simples > Arquitetura intermediaria | ID mm_3866199914 | pai mm_3866199448 | estágios textuais não indicados
+[ ] G161. Seu Jeito Ninja > Mental > Artes Nobres > Arquitetura Simples > Arquitetura intermediaria > Arquiteto Magistral | ID mm_3868109349 | pai mm_3866199914 | estágios textuais não indicados
+[ ] G162. Seu Jeito Ninja > Mental > Artes Nobres > O Menestrel | ID mm_3866201020 | pai artes_nobres | estágios textuais não indicados
+[ ] G163. Seu Jeito Ninja > Mental > Artes Nobres > O Menestrel > O Bardo | ID mm_3866204906 | pai mm_3866201020 | estágios textuais não indicados
+[ ] G164. Seu Jeito Ninja > Mental > Artes Nobres > Destreza de Bailarina | ID mm_3866201681 | pai artes_nobres | estágios textuais não indicados
+[ ] G165. Seu Jeito Ninja > Mental > Artes Nobres > Destreza de Bailarina > A Cortesa | ID mm_3866205502 | pai mm_3866201681 | estágios textuais não indicados
+[ ] G166. Seu Jeito Ninja > Mental > Artes Nobres > Pintor em ascencao | ID mm_3868106762 | pai artes_nobres | estágios textuais não indicados
+[ ] G167. Seu Jeito Ninja > Mental > Artes Nobres > Pintor em ascencao > O Pintor das Mil Formas | ID mm_3868106989 | pai mm_3868106762 | estágios textuais não indicados
+[ ] G168. Seu Jeito Ninja > Mental > Artes Nobres > O Escultor | ID mm_3868107875 | pai artes_nobres | estágios textuais não indicados
+[ ] G169. Seu Jeito Ninja > Mental > Artes Nobres > O Escultor > Escultor de Chakra | ID mm_3868108403 | pai mm_3868107875 | estágios textuais não indicados
+[ ] G170. Seu Jeito Ninja > Mental > Artes Nobres > Cozinheiro Aprendiz | ID mm_3868110645 | pai artes_nobres | estágios textuais não indicados
+[ ] G171. Seu Jeito Ninja > Mental > Artes Nobres > Cozinheiro Aprendiz > Mestre dos Temperos | ID mm_3868111044 | pai mm_3868110645 | estágios textuais não indicados
+[ ] G172. Seu Jeito Ninja > Mental > Artes Nobres > Cozinheiro Aprendiz > Mestre dos Temperos > Chef dos Cinco Sabores | ID mm_3868111135 | pai mm_3868111044 | estágios textuais não indicados
+[ ] G173. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Basicas | ID mm_3895272684 | pai pesquisa_futuristica | estágios textuais não indicados
+[ ] G174. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Basicas > Engenharia Intermediaria | ID mm_3895273481 | pai mm_3895272684 | estágios textuais não indicados
+[ ] G175. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Basicas > Engenharia Intermediaria > Engenharia Avancada | ID mm_3895273916 | pai mm_3895273481 | estágios textuais não indicados
+[ ] G176. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar | ID mm_3895274298 | pai pesquisa_futuristica | estágios textuais não indicados
+[ ] G177. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental | ID mm_3895284146 | pai mm_3895274298 | estágios textuais não indicados
+[ ] G178. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Proto-Gerador | ID mm_3895285068 | pai mm_3895284146 | estágios textuais não indicados
+[ ] G179. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia | ID mm_3895286537 | pai mm_3895284146 | estágios textuais não indicados
+[ ] G180. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica | ID mm_3895287527 | pai mm_3895286537 | estágios textuais não indicados
+[ ] G181. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria | ID mm_3895288194 | pai mm_3895287527 | estágios textuais não indicados
+[ ] G182. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Automacao Simples | ID mm_3895288256 | pai mm_3895288194 | estágios textuais não indicados
+[ ] G183. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Teoria Avancada da Corrente | ID mm_3895289891 | pai mm_3895288194 | estágios textuais não indicados
+[ ] G184. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Materiais Condutores e Isolantes | ID mm_3895290162 | pai mm_3895288194 | estágios textuais não indicados
+[ ] G185. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Materiais Condutores e Isolantes > Armazenamento Energetico Avancado | ID mm_3895292173 | pai mm_3895290162 | estágios textuais não indicados
+[ ] G186. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia | ID mm_3895291882 | pai mm_3895288194 | estágios textuais não indicados
+[ ] G187. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia > Engenharia Eletrica Avancada | ID mm_3895292675 | pai mm_3895291882 | estágios textuais não indicados
+[ ] G188. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia > Engenharia Eletrica Avancada > Ondas, Pulsos e Transmissao | ID mm_3895293192 | pai mm_3895292675 | estágios textuais não indicados
+[ ] G189. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia > Engenharia Eletrica Avancada > Ondas, Pulsos e Transmissao > Integração Sistemica | ID mm_3895293368 | pai mm_3895293192 | estágios textuais não indicados
+[ ] G190. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia > Engenharia Eletrica Avancada > Energia de Alta Densidade | ID mm_3895294857 | pai mm_3895292675 | estágios textuais não indicados
+[ ] G191. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Robotica Simples | ID mm_3895288915 | pai pesquisa_futuristica | estágios textuais não indicados
+[ ] G192. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica | ID mm_3913747915 | pai pesquisa_futuristica | estágios textuais não indicados
+[ ] G193. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Olho do Naturalista | ID mm_3913748822 | pai mm_3913747915 | estágios textuais não indicados
+[ ] G194. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Olho do Naturalista > Percepcao de Fraquezas Biologicas | ID mm_3913753462 | pai mm_3913748822 | estágios textuais não indicados
+[ ] G195. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Maos Suaves | ID mm_3913748922 | pai mm_3913747915 | estágios textuais não indicados
+[ ] G196. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Maos Suaves > Toque do Preservador | ID mm_3913753945 | pai mm_3913748922 | estágios textuais não indicados
+[ ] G197. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Maos Suaves > Extracao de Amostra Sutil | ID mm_3913754171 | pai mm_3913748922 | estágios textuais não indicados
+[ ] G198. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Arquivo Biologico | ID mm_3913749047 | pai mm_3913747915 | estágios textuais não indicados
+[ ] G199. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental | ID mm_3913750039 | pai mm_3913747915 | estágios textuais não indicados
+[ ] G200. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Adaptacao Acelerada | ID mm_3913750242 | pai mm_3913750039 | estágios textuais não indicados
+[ ] G201. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Adaptacao Acelerada > Eco do Ecossistema | ID mm_3913751280 | pai mm_3913750242 | estágios textuais não indicados
+[ ] G202. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Sintese Genetica Avancada | ID mm_3913750512 | pai mm_3913750039 | estágios textuais não indicados
+[ ] G203. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Sintese Genetica Avancada > Legado Genetico | ID mm_3913751503 | pai mm_3913750512 | estágios textuais não indicados
+[ ] G204. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Fusao Instintiva | ID mm_3913754396 | pai mm_3913750039 | estágios textuais não indicados
+[ ] G205. Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Fusao Instintiva > Estabilidade Genetica Inata | ID mm_3913754826 | pai mm_3913754396 | estágios textuais não indicados
+[ ] G206. Seu Jeito Ninja > jinchuuriki > Jinchuuriki do odio | ID mm_3906625213 | pai jinchuriki | estágios textuais não indicados
+[ ] G207. Seu Jeito Ninja > jinchuuriki > Jinchuuriki comum | ID mm_3906625231 | pai jinchuriki | estágios textuais não indicados
+[ ] G208. Seu Jeito Ninja > jinchuuriki > Jinchuriki Perfeito | ID mm_3906625259 | pai jinchuriki | estágios textuais não indicados
+
+RODADA B/C — DECISÕES APLICADAS
+B01–B05: as cinco Skills elementais continuam abrindo os ramos.
+B06: o texto histórico é igual nas duas fontes. Proposta de Pesadelo voltada a um alvo, proposta de Infernal voltada à área. Infernal registrada em revisão sem compra. Pesadelo mantém a regra ativa.
+B07: Complexo e Avançado têm os mesmos cinco estágios. Mantido um ID. Custos, dano real, alcance e resistência serão revisados depois.
+B08: Precisão Visual de Byakugan 4.
+B09: Composto Alucinógeno V2 é o nó existente de Agente Químico X.
+B10: Artesanato é guia sob Mental, com Talhar Gemas, Tecer e Costurar e Talhar Objeto como filhos.
+B11–B12: desenho preservado. Os dois nós recebem grau E no nome. Remodelagem de Forja adiada.
+C05: Amaterasu direito ativo e esquerdo em revisão, com IDs distintos.
+C06: Akagan mantém a ficha existente. Sharingan tem seu próprio nó sob Segundo Tomoe, com Ciclo Mental abaixo.
+C12: Combinação Química Básica ligada diretamente a Pesquisa Básica; Veneno Líquido permanece sob Herbologia Básica.
+C01–C04: posições fechadas na rodada seguinte, conforme registro abaixo.
+C07–C11 e C13, bloco D e itens seguintes: adiar conforme decisão.
+
+RODADA C01–C04
+C01: Névoa Ocultante retirada da árvore jogável, sem compra, com histórico preservado.
+C02: Selamento de Energias sob Compreensão Básica do Espaço. Nenhum pré-requisito novo.
+C03: Memória Sensorial sob Assimilar Assinatura. Requisito Assimilar Assinatura 1 preservado.
+C04: Navegação Mental sob Interrogatório Parasitário. Requisito Interrogatório Parasitário 3 preservado.
+
+RODADA DAS ROTAS C07–C11 E C13
+C07: Leitura Sensorial de Médio Alcance sob Visão de Chakra Avançado. Corrigido também o ID no requisito de Percepção de Fluxo Intermediária, preservando estágio 1.
+C08: Contra Genjutsu Visual sob Quebra de Ilusão Simples e com requisito válido de estágio 5.
+C09: Imobilização Aérea sob Imobilização Negra, estágio 1 preservado.
+C10/C11: Agulhada e Estocada Distante sob Estocada e Perfuração, requisitos de estágios 5 e 3 corrigidos.
+C13: Recuperar Fôlego sob Vitalidade Contínua. O requisito histórico de Chakra Yang 3 foi corrigido para Controle de Energia Espiritual Básica 3.
+
+REQUISITOS DO CHAKRA YANG
+Chakra Yang continua como guia. Controle de Energia Espiritual Básica substitui o guia nos requisitos: Estamina Olímpica 1, Regeneração Básica 1, Vitalidade Contínua 2 e Recuperar Fôlego 3, onde o número indica o estágio exigido da Skill de Controle.

@@ -70,7 +70,7 @@ async function loadInvocacoesAndRegions() {
   try {
     const snap = await getDoc(doc(db, "game_data", "invocacoes_v1"));
     if (!snap.exists()) {
-      console.warn("invocacoes_v1 não encontrado");
+
       return { invocacoes: [], regions: {} };
     }
 
@@ -83,7 +83,7 @@ async function loadInvocacoesAndRegions() {
     }
 
     if (!Array.isArray(raw)) {
-      console.warn("Formato inválido de Invocacoes");
+
       return { invocacoes: [], regions: regionsData };
     }
 
@@ -94,7 +94,7 @@ async function loadInvocacoesAndRegions() {
 
     return { invocacoes: invocacoesWithLevel, regions: regionsData };
   } catch (error) {
-    console.error("Erro ao carregar invocações:", error);
+
     return { invocacoes: [], regions: {} };
   }
 }
@@ -129,15 +129,15 @@ onAuthStateChanged(auth, async user => {
 
   // Extrair regiões únicas das invocações
   const uniqueRegions = [...new Set(invocacoes.map(inv => inv.region || "Sem Região").filter(Boolean))];
-  
+
   invocacoes.forEach(inv => {
     inv.level = userData.invocacoes[inv.id] ?? 0;
   });
 
-  console.log("userData após inicialização:", userData);
-  console.log("invocacoes carregadas:", invocacoes);
-  console.log("regions carregadas:", regions);
-  console.log("regiões únicas:", uniqueRegions);
+
+
+
+
 
   // Mostra botão admin se usuário for admin
   if (userData.admin) {
@@ -295,7 +295,7 @@ function renderInvocacoesByRegion(region) {
 
     const famTitle = document.createElement("h3");
     famTitle.style.cssText = "margin: 0; color: #4af; font-size: 1.1rem;";
-    
+
     // Exibir nome da família (não a chave)
     const famName = familyMeta ? familyMeta.name : famKey;
     famTitle.textContent = famName;
@@ -344,15 +344,15 @@ function renderInvocacoesByRegion(region) {
 function makeCard(inv) {
   const card = document.createElement("div");
   card.className = "skill invocacao-card";
-  
+
   // Determinar se tem na ficha e se é admin
   const hasInFicha = userData.invocacoes && Object.prototype.hasOwnProperty.call(userData.invocacoes, inv.id);
   const isAdmin = userData.admin === true;
-  
+
   const levelDisplay = inv.level ?? 0;
   const maxLevel = inv.max ?? 5;
   const progress = Math.round((Math.max(levelDisplay, 0) / (maxLevel || 1)) * 100);
-  
+
   // Ícone da invocação (padrão se não tiver)
   const iconUrl = inv.icon || "assets/icons/kuchiyose.png";
 
@@ -380,7 +380,7 @@ function makeCard(inv) {
   let buttonText = "Locked";
   let buttonDisabled = true;
   let buttonColor = "#888";
-  
+
   if (isAdmin) {
     // Admin vê tudo desbloqueável
     buttonText = levelDisplay >= maxLevel ? "Máx" : "Desbloquear";

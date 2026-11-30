@@ -1,0 +1,162 @@
+import { auth, db, requireAuth } from "./oauth.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  addDoc, collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+requireAuth();
+let currentUser = null;
+let currentFicha = null;
+let currentFichaId = null;
+let fichas = [];
+let cachedNotifications = [];
+
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+})[char]);
+
+function formatDate(timestamp) {
+  const date = timestamp?.toDate?.() || (timestamp ? new Date(timestamp) : null);
+  return date && !Number.isNaN(date.valueOf()) ? date.toLocaleString("pt-BR") : "agora";
+}
+
+async function loadFichas() {
+  const snapshot = await getDocs(collection(db, "fichas"));
+  fichas = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+    .sort((a, b) => String(a.nick || a.id).localeCompare(String(b.nick || b.id), "pt-BR"));
+
+  document.getElementById("participants-list").innerHTML = fichas.map(ficha => {
+    const isSelf = ficha.id === currentFichaId;
+    return `<label class="participant-option">
+      <input type="checkbox" value="${escapeHtml(ficha.id)}" ${isSelf ? "checked disabled" : ""}>
+      <span>${escapeHtml(ficha.nick || ficha.id)}<small style="display:block;color:#8290a8">${escapeHtml(ficha.cla || "Sem clã")}</small></span>
+    </label>`;
+  }).join("");
+}
+
+async function loadMyRequests() {
+  const snapshot = await getDocs(query(
+    collection(db, "xp_requests"),
+    where("requesterId", "==", currentUser.uid),
+    orderBy("createdAt", "desc"),
+    limit(30)
+  ));
+  const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  const container = document.getElementById("my-requests");
+  if (!requests.length) {
+    container.innerHTML = '<p class="request-help">Nenhuma solicitação.</p>';
+    return;
+  }
+  container.innerHTML = requests.map(request => {
+    const completed = request.status === "completed";
+    const evaluated = (request.participants || []).filter(item => item.status === "evaluated").length;
+    return `<div class="status-item">
+      <span class="status-pill ${completed ? "completed" : ""}">${completed ? "Concluída" : "Em avaliação"}</span>
+      <strong style="display:block;margin:7px 0">${evaluated}/${(request.participants || []).length} participante(s)</strong>
+      <small>${formatDate(request.createdAt)}</small>
+    </div>`;
+  }).join("");
+}
+
+async function loadNotifications() {
+  const snapshot = await getDocs(query(
+    collection(db, "notifications"),
+    where("receiverId", "==", currentFichaId),
+    orderBy("createdAt", "desc"),
+    limit(30)
+  ));
+  cachedNotifications = snapshot.docs.map(item => item.data())
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+    .slice(0, 30);
+  renderNotifications();
+}
+
+function renderNotifications() {
+  const selectedLimit = Number(document.getElementById("notification-limit").value) || 10;
+  const notices = cachedNotifications.slice(0, Math.min(selectedLimit, 30));
+  const container = document.getElementById("notifications-list");
+  if (!notices.length) {
+    container.innerHTML = '<p class="request-help">Nenhuma notificação.</p>';
+    return;
+  }
+  container.innerHTML = notices.map(notice => {
+    const details = notice.details || {};
+    const invocations = (details.invocations || []).map(item => `${escapeHtml(item.name)}: +${Number(item.xp || 0)} afinidade`).join(" · ");
+    const itemsAdded = (details.itemsAdded || []).map(item => `${escapeHtml(item.name || item.itemId)} ×${Number(item.quantidade || 1)}`).join(", ");
+    const itemsRemoved = (details.itemsRemoved || []).map(item => `${escapeHtml(item.name || item.itemId)} ×${Number(item.quantidade || 1)}`).join(", ");
+    const detailLines = [
+      details.xpAmount ? `<span class="notice-positive">XP recebido: +${Number(details.xpAmount)}</span>` : "",
+      details.ryous ? `<span class="notice-positive">Ryous recebidos: +${Number(details.ryous)}</span>` : "",
+      invocations ? `<span>Invocações: ${invocations}</span>` : "",
+      itemsAdded ? `<span class="notice-positive">Itens recebidos: ${itemsAdded}</span>` : "",
+      itemsRemoved ? `<span class="notice-negative">Itens gastos: ${itemsRemoved}</span>` : "",
+      details.treeBonus?.points ? `<span>Bônus de árvore: +${Number(details.treeBonus.points)} em ${escapeHtml(details.treeBonus.treeId)}</span>` : ""
+    ].filter(Boolean).join("");
+    return `<div class="notice-item">
+    <strong>${escapeHtml(notice.title || "XP atualizado")}</strong>
+    <p style="margin:5px 0">${escapeHtml(notice.message)}</p>
+    ${detailLines ? `<div class="notice-details">${detailLines}</div>` : ""}
+    <small>${formatDate(notice.createdAt)}</small>
+  </div>`;
+  }).join("");
+}
+
+document.getElementById("notification-limit").addEventListener("change", renderNotifications);
+
+document.getElementById("request-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  // event.currentTarget é limpo pelo navegador após o primeiro await.
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type=submit]");
+  const message = document.getElementById("request-message");
+  button.disabled = true;
+  message.textContent = "Enviando…";
+
+  try {
+    const selectedIds = [currentFichaId, ...Array.from(
+      document.querySelectorAll('#participants-list input:checked:not(:disabled)')
+    ).map(input => input.value)];
+    const uniqueIds = [...new Set(selectedIds)];
+    const participants = uniqueIds.map(id => {
+      const ficha = fichas.find(item => item.id === id);
+      return { id, nick: ficha?.nick || id, status: "pending" };
+    });
+
+    await addDoc(collection(db, "xp_requests"), {
+      requesterId: currentUser.uid,
+      requesterFichaId: currentFichaId,
+      requesterNick: currentFicha.nick || currentUser.uid,
+      sceneUrl: document.getElementById("scene-url").value.trim(),
+      summary: document.getElementById("scene-summary").value.trim(),
+      participants,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+
+    form.reset();
+    await loadMyRequests();
+    message.textContent = "Solicitação enviada para avaliação.";
+  } catch (error) {
+
+    message.textContent = `Erro: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("btnLogout")?.addEventListener("click", async () => {
+  await signOut(auth);
+  location.href = "index.html";
+});
+
+onAuthStateChanged(auth, async user => {
+  if (!user) return;
+  currentUser = user;
+  currentFichaId = localStorage.getItem("selectedFichaUID") || user.uid;
+  const fichaSnapshot = await getDoc(doc(db, "fichas", currentFichaId));
+  if (!fichaSnapshot.exists()) return;
+  currentFicha = fichaSnapshot.data();
+  document.getElementById("request-app").hidden = false;
+  await Promise.all([loadFichas(), loadMyRequests(), loadNotifications()]);
+});

@@ -1,0 +1,324 @@
+SHOGUN JIDAI — DECISÕES APLICADAS E ANÁLISE B–G
+
+As rotas e requisitos abaixo foram lidos do catálogo após a importação e antes da rodada A. As propostas B–G aguardam decisão.
+Pai determina navegação. Pré-requisito determina acesso. Reparentear uma Skill sem alterar requirements preserva o requisito cadastrado, mas pode esconder, deslocar ou reorganizar a Skill e seus descendentes.
+
+B — 12 NÓS RETIDOS
+
+B01 — Chakra Elemental De Agua ↔ Suiton
+Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua | (sem descrição)
+Firebase: Chakra > Chakra Elemental > Suiton | máximo 5 | Chakra Elemental da Agua
+Decisão: Manter Suiton como entrada comprável ou criar um guia visual separado, acima dele.
+
+B02 — Chakra Elemental de Fogo ↔ Katon
+Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Fogo | (sem descrição)
+Firebase: Chakra > Chakra Elemental > Katon | máximo 5 | FOGO INICIAL
+Decisão: Manter Katon como entrada comprável ou criar guia visual. Preservar o requisito recém-definido de Propagação Ígnea 2.
+
+B03 — Chakra Elemental de Raio ↔ Raiton
+Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Raio | (sem descrição)
+Firebase: Chakra > Chakra Elemental > Raiton | máximo 5 | Raio inicial
+Decisão: Manter Raiton como entrada comprável ou criar guia visual sem alterar seus requisitos.
+
+B04 — Chakra Elemental de Vento ↔ Fuuton
+Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Vento | (sem descrição)
+Firebase: Chakra > Chakra Elemental > Fuuton | máximo 5 | Chakra Elemental do Vento
+Decisão: Manter Fūton como entrada comprável ou criar guia visual; Corte Aprimorado 5 continua ligado ao Domínio.
+
+B05 — Chakra elemental de Terra ↔ Doton
+Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra elemental de Terra | (sem descrição)
+Firebase: Chakra > Chakra Elemental > Doton | máximo 5 | Chakra Elemental da Terra
+Decisão: Manter Doton como entrada comprável ou criar guia visual acima dele.
+
+B06 — Melodia Infernal ↔ Melodia do Pesadelo
+Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Sonoro > Melodia Infernal | Lvl 1: Seus genjutsus sonoros agora conseguem ser potentes o suficiente para alterar toda a realidade percebida em volta de seus alvos, ao invés de afetar apenas o corpo dele e/ou você e sua imagem. Se tornou capaz de criar um mundo fictício inteiro, desde o solo ao horizonte, na mente de sua vítima. Lvl 2: As vibrações sonoras contendo seu chakra parasitário tiram o equilíbrio de seus oponentes,…
+Firebase: Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Sonoro > Melodia do Pesadelo | máximo 5 | lvl 1 → Seus genjutsus sonoros agora conseguem ser potentes o suficiente para alterar toda a realidade percebida em volta de seus alvos, ao invés de afetar apenas o corpo dele e/ou você e sua imagem. Se tornou capaz de criar um mundo fictício inteiro, desde o solo ao horizonte, na mente de sua vítima. lvl 2 → As vibrações sonoras contendo seu chakra parasitário tiram o equilíbrio de seus…
+Decisão: Comparar as ondas sonoras e condições de cada efeito. Decidir se são versões da mesma Skill ou duas técnicas do ramo.
+
+B07 — Molde Yin Complexo ↔ Molde Yin Avnçado
+Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Molde Yin Intermediario > Molde Yin Complexo | Lvl 1: Seu manuseio de energia mental lhe permite gastar 20% a menos de chakra em ninjustus que usem energia Yin. Lvl 2: Seu molde de energia Yin consegue afetar a realidade de forma direta. Lvl 3: Você não precisa mais dividir sua maestria em Chakra Yin para cada oponente que deseja aprisionar. Lvl 4: Aumente seu alcance Yin para 25 metros, e não mais tem restrição da quantidade de alvos. Lvl 5:…
+Firebase: Chakra > Chakra Yin > Controle de Energia Mental Basica > Molde Yin Intermediário > Molde Yin Avnçado | máximo 5 | lvl 1 → Seu manuseio de energia mental lhe permite gastar 20% a menos de chakra em ninjustus que usem energia Yin. lvl 2 → Seu molde de energia Yin consegue afetar a realidade de forma direta. lvl 3 → Você não precisa mais dividir sua maestria em Chakra Yin para cada oponente que deseja aprisionar. lvl 4 → Aumente seu alcance Yin para 25 metros, e não mais tem restrição da quantidade de alvos.…
+Decisão: Comparar custos e capacidade de moldagem. Se for o mesmo grau, escolher o nome e reescrever numa rodada própria.
+
+B08 — Visao por baixo de roupas (peak ↔ Visão por de Baixo da Roupa
+Mapa: Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Precisao Visual > Visao por baixo de roupas (peak | (sem descrição)
+Firebase: Doujutsus > Byakugan > Ativação Inicial > Precisão Visual > Visão por de Baixo da Roupa | máximo 1 | É o que o nome fala, olha por de baixo da roupa das pessoas, use como achar melhor...
+Decisão: O mapa tem somente o rótulo. Confirmar se aponta para a Skill de Byakugan que existe no portal ou se é um lembrete separado.
+
+B09 — Composto Alucinogenos v2 ↔ Compostos Alucinógenos V2
+Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario > Veneno Gasoso > Agente Quimico X > Composto Alucinogenos v2 | (sem descrição)
+Firebase: Aptidões Mentais > Pesquisa Basica > Colheita Feliz > Estudo de Substância Vegetal > Herbologia Básica > Veneno Líquido > Combinação Química Básica > Agente Infectante > Combinação Química Intermediária > Agente Parasitário > Veneno Gasoso > Agente Químico X > Compostos Alucinógenos V2 | máximo 5 | sem descrição
+Decisão: Mesmo ramo químico e mesma versão numérica. Confirmar se é alias antes de ativar um segundo nó.
+
+B10 — Artesanato ↔ Artesanato Simples
+Mapa: Seu Jeito Ninja > Mental > Artesanato | (sem descrição)
+Firebase: Aptidões Mentais > Artesanato Simples | máximo 0 | Arvore Guia para artesãos
+Decisão: O mapa usa Artesanato como galho. Decidir se o guia do Firebase pode representar esse ramo inteiro, sem confundir com uma compra.
+
+B11 — Fornalha de Aço Baixo Carbono (E) ↔ Fornalha de aço baixo carbono
+Mapa: Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) | - Resistente o suficiente para armas simples. - mais simples de 'afiar'
+Firebase: Aptidões Mentais > Forja > Fornalha de aço baixo carbono | máximo 5 | Resistente o suficiente para armas simples.\nmais simples de 'afiar'\npermite criar itens E
+Decisão: O mapa acrescenta a classificação (E) ao mesmo material. Confirmar se o E é grau de fabricação e se deve aparecer no nome ou em campo próprio.
+
+B12 — Fornalha de Bronze (E) ↔ Fornalha de Bronze
+Mapa: Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) | Função: material cru. Enferruja. Pouco controle de chakra. NomeCorFunção **Bronze Comum** Marrom-âmbar Minério genérico, barato **Ferro Verde-Moído** Verde-musgo Resistente ao desgaste, comum em florestas **Pedra-Lama Vulcânica** Cinza-terra Pesada e ruim para arremesso, mas barata **Carvão-Metal** Preto fosco Amacia metal bruto, usado na forja E-D
+Firebase: Aptidões Mentais > Forja > Fornalha de Bronze | máximo 5 | Melhora a qualidade de sua forja, podendo extrair o melhor dos itens (utilizando a passiva do minerais)
+Decisão: O mapa acrescenta (E) e detalha tipos de bronze. Confirmar se é o mesmo nó e se os subtipos viram receitas em vez de novas Skills.
+
+C — 13 MUDANÇAS DE POSIÇÃO
+
+C01 — Nevoa ocultante
+Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua > Criacao de agua > Manipulacao de correntes > Liquido pegasoso > Nevoa ocultante
+Firebase: Chakra > Chakra Elemental > Suiton > Criacao de Agua > Manipulacao de Correntes > Nevoa Ocultante | pai cadastrado: manipulacao_correntes
+Destino no Firebase: Chakra > Chakra Elemental > Suiton > Criacao de Agua > Manipulacao de Correntes > Liquido Pegajoso (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó.
+Acesso: [{"value":"Agua","type":"region"},{"lvl":5,"id":"suiton"}]. Mudar a posição por si só preserva esses requisitos.
+
+C02 — Selamento de Energias
+Mapa: Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Selamento de Energias
+Firebase: Chakra > Essencia Espacial > Selamento de Energias | pai cadastrado: essencia_espacial
+Destino no Firebase: Chakra > Essencia Espacial > Compreensão Básica do Espaço (correspondência confirmada).
+Impacto: 2 descendente(s) passam junto com este nó.
+Acesso: []. Mudar a posição por si só preserva esses requisitos.
+
+C03 — Memoria Sensorial
+Mapa: Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Sentir Chakra > Assimilar Assinatura > Memoria Sensorial
+Firebase: Chakra > Habilidades Extrasensoriais > Sentir Chakra > Assimilar Assinatura | pai cadastrado: sentir_chakra
+Destino no Firebase: Chakra > Habilidades Extrasensoriais > Sentir Chakra > Assimilar Assinatura (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó.
+Acesso: [{"lvl":1,"id":"assimila_assinatura"}]. Mudar a posição por si só preserva esses requisitos.
+
+C04 — Navegacao Mental
+Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Interrogatorio Parasitario > Navegacao Mental
+Firebase: Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Navegacao Mental | pai cadastrado: controle_chakra_parasitario
+Destino no Firebase: Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Interrogatorio Parasitario (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó.
+Acesso: [{"id":"interrogatorio_parasitario","lvl":3}]. Mudar a posição por si só preserva esses requisitos.
+
+C05 — Amaterasu
+Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo > Amaterasu
+Firebase: Doujutsus > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica  > Terceiro Tomoe > Mangekyou Sharingan > Olho Direito > Amaterasu | pai cadastrado: olho_direito
+Destino no Firebase: Doujutsus > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica  > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó. Verificar ficha homônima antes de mover: mm_3867535857.
+Acesso: [{"id":"mangekyou_sharingan","lvl":1}]. Mudar a posição por si só preserva esses requisitos.
+
+C06 — Genjutsu Intermediario
+Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Genjutsu Intermediario
+Firebase: Doujutsus > Akagan > Genjutsu Ocular Basico > Genjutsu Intermediario | pai cadastrado: genjutsu_ocular_basico
+Destino no Firebase: Doujutsus > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe (correspondência confirmada).
+Impacto: 1 descendente(s) passam junto com este nó. Verificar ficha homônima antes de mover: mm_3912402231.
+Acesso: [{"id":"genjutsu_ocular_basico","lvl":5}]. Mudar a posição por si só preserva esses requisitos.
+
+C07 — Leitura Sensorial de Medio Alcance
+Mapa: Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Visão de Chakra Avançado > Leitura Sensorial de Medio Alcance
+Firebase: pai ausente: visao_de_chakra_avancada | pai cadastrado: visao_de_chakra_avancada
+Destino no Firebase: Doujutsus > Byakugan > Ativação Inicial > Byakugan Aprimorado > Visão de Chakra Avançado (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó. A rota atual já contém pai ausente; religar a um pai válido pode recuperar a exibição.
+Acesso: [{"id":"visao_de_chakra_avancado","lvl":1}]. Mudar a posição por si só preserva esses requisitos.
+
+C08 — Contra Genjutsu - Visual
+Mapa: Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu > Visão de Chakra > Quebra de Ilusão Simples > Contra Genjutsu - Visual
+Firebase: pai ausente: quebra_de_ilusao_simples | pai cadastrado: quebra_de_ilusao_simples
+Destino no Firebase: Doujutsus > Ketsuryuugan > Aprimoramento de Genjutsu > Visao de Chakra > Quebra de Ilusão Simples (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó. A rota atual já contém pai ausente; religar a um pai válido pode recuperar a exibição.
+Acesso: [{"lvl":5,"id":"quebra_de_ilusao_simples"}]. Mudar a posição por si só preserva esses requisitos.
+
+C09 — Imobilizacao Aerea
+Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Imobilizacao Negra > Imobilizacao Aerea
+Firebase: pai ausente: imobilização_negra | pai cadastrado: imobilização_negra
+Destino no Firebase: Fisico > Movimentação ofensiva > Pegada Básica > Imobilização > Imobilização Negra (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó. A rota atual já contém pai ausente; religar a um pai válido pode recuperar a exibição.
+Acesso: [{"lvl":1,"id":"imobilizacao_negra"}]. Mudar a posição por si só preserva esses requisitos.
+
+C10 — Agulhada
+Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Agulhada
+Firebase: pai ausente: estocada_perfuracao | pai cadastrado: estocada_perfuracao
+Destino no Firebase: Fisico > Bukijutsu > Estocada e Perfuracao (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó. A rota atual já contém pai ausente; religar a um pai válido pode recuperar a exibição.
+Acesso: [{"id":"estocada_perfuracao","lvl":5}]. Mudar a posição por si só preserva esses requisitos.
+
+C11 — Estocada Distânte
+Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Distânte
+Firebase: pai ausente: estocada_perfuracao | pai cadastrado: estocada_perfuracao
+Destino no Firebase: Fisico > Bukijutsu > Estocada e Perfuracao (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó. A rota atual já contém pai ausente; religar a um pai válido pode recuperar a exibição.
+Acesso: [{"id":"estocada_perfuracao","lvl":3}]. Mudar a posição por si só preserva esses requisitos.
+
+C12 — Combinacao Quimica Basica
+Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica
+Firebase: Aptidões Mentais > Pesquisa Basica > Colheita Feliz > Estudo de Substância Vegetal > Herbologia Básica > Veneno Líquido > Combinação Química Básica | pai cadastrado: veneno_liquido
+Destino no Firebase: Aptidões Mentais > Pesquisa Basica (correspondência confirmada).
+Impacto: 16 descendente(s) passam junto com este nó.
+Acesso: []. Mudar a posição por si só preserva esses requisitos.
+
+C13 — Recuperar Folego
+Mapa: Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Estamina Olimpica > Regeneração Basica > Vitalidade Continua > Recuperar Folego
+Firebase: pai ausente: vitalidade_continua  | pai cadastrado: vitalidade_continua 
+Destino no Firebase: Fisico > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso  > Estamina Olímpica  > Regeneração Básica > Vitalidade Continua  (correspondência confirmada).
+Impacto: 0 descendente(s) passam junto com este nó. A rota atual já contém pai ausente; religar a um pai válido pode recuperar a exibição.
+Acesso: [{"id":"yang","lvl":3},{"lvl":3,"id":"fluxo_chakra"},{"id":"vitalidade_continua","lvl":5}]. Mudar a posição por si só preserva esses requisitos.
+
+D — 14 GALHOS VALIDADOS COM O CATÁLOGO ATUAL
+Resultado: 8 equivalências provisórias de galho, 6 diferenças confirmadas com destino localizado.
+
+D01 — Criacao de agua: mesmo galho por equivalência provisória.
+Pai no mapa: Chakra Elemental De Agua | pai no Firebase: suiton
+Caminho atual: Chakra > Chakra Elemental > Suiton > Criacao de Agua
+Caminho correspondente ao mapa: Chakra > Chakra Elemental > Suiton (equivalência provisória de ramo)
+
+D02 — Centelha Interna: mesmo galho por equivalência provisória.
+Pai no mapa: Chakra Elemental de Fogo | pai no Firebase: katon
+Caminho atual: Chakra > Chakra Elemental > Katon > Centelha Interna
+Caminho correspondente ao mapa: Chakra > Chakra Elemental > Katon (equivalência provisória de ramo)
+
+D03 — Pulso Eletrico: mesmo galho por equivalência provisória.
+Pai no mapa: Chakra Elemental de Raio | pai no Firebase: raiton
+Caminho atual: Chakra > Chakra Elemental > Raiton > Pulso Eletrico
+Caminho correspondente ao mapa: Chakra > Chakra Elemental > Raiton (equivalência provisória de ramo)
+
+D04 — Lamina de Vento: mesmo galho por equivalência provisória.
+Pai no mapa: Chakra Elemental de Vento | pai no Firebase: fuuton
+Caminho atual: Chakra > Chakra Elemental > Fuuton > Lamina de Vento
+Caminho correspondente ao mapa: Chakra > Chakra Elemental > Fuuton (equivalência provisória de ramo)
+
+D05 — Jiton/Magnetismo: posição diferente, com destino localizado.
+Pai no mapa: Kekkei Genkai Elemental | pai no Firebase: KKG
+Caminho atual: Kekkei Genkai > Jiton/Magnetismo
+Caminho correspondente ao mapa: Chakra > Kekkei Genkai Elemental (nó importado)
+
+D06 — Futton/Ebulicao: posição diferente, com destino localizado.
+Pai no mapa: Kekkei Genkai Elemental | pai no Firebase: KKG
+Caminho atual: Kekkei Genkai > Futton / Ebulição
+Caminho correspondente ao mapa: Chakra > Kekkei Genkai Elemental (nó importado)
+
+D07 — Youton/Dissolução: posição diferente, com destino localizado.
+Pai no mapa: Kekkei Genkai Elemental | pai no Firebase: KKG
+Caminho atual: Kekkei Genkai > Youton / Dissolução
+Caminho correspondente ao mapa: Chakra > Kekkei Genkai Elemental (nó importado)
+
+D08 — Analise de Estrutura: posição diferente, com destino localizado.
+Pai no mapa: Aprendizado Acelerado de Ninjutsu | pai no Firebase: sentido_estendido
+Caminho atual: Doujutsus > Akagan > Sentido Estendido > Analise de Estrutura
+Caminho correspondente ao mapa: Doujutsus > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Aprendizado Acelerado de Ninjutsu (nó importado)
+
+D09 — Pegada Basica: posição diferente, com destino localizado.
+Pai no mapa: Agarroes / Grappling | pai no Firebase: movimentacao_ofensiva
+Caminho atual: Fisico > Movimentação ofensiva > Pegada Básica
+Caminho correspondente ao mapa: Fisico > Movimentação ofensiva > Agarroes / Grappling (nó importado)
+
+D10 — Linhagem de Mecanismos: mesmo galho por equivalência provisória.
+Pai no mapa: Fornalha de Aço Baixo Carbono (E) | pai no Firebase: fornalha_baixo_carbono
+Caminho atual: Aptidões Mentais > Forja > Fornalha de aço baixo carbono > Linhagem de Mecanismos
+Caminho correspondente ao mapa: Aptidões Mentais > Forja > Fornalha de aço baixo carbono (equivalência provisória de ramo)
+
+D11 — Dominio do Suiton: posição diferente, com destino localizado.
+Pai no mapa: Lamina aquática | pai no Firebase: liquido_pegajoso
+Caminho atual: Chakra > Chakra Elemental > Suiton > Criacao de Agua > Manipulacao de Correntes > Liquido Pegajoso > Dominio Suiton
+Caminho correspondente ao mapa: Chakra > Chakra Elemental > Suiton > Criacao de Agua > Manipulacao de Correntes > Liquido Pegajoso > Lamina aquática (nó importado)
+
+D12 — Linha de Armas pesadas: mesmo galho por equivalência provisória.
+Pai no mapa: Fornalha de Bronze (E) | pai no Firebase: fornalha_bronze
+Caminho atual: Aptidões Mentais > Forja > Fornalha de Bronze > Linhagem de Armas Pesadas
+Caminho correspondente ao mapa: Aptidões Mentais > Forja > Fornalha de Bronze (equivalência provisória de ramo)
+
+D13 — Linha de Armas de combate ninja: mesmo galho por equivalência provisória.
+Pai no mapa: Fornalha de Aço Baixo Carbono (E) | pai no Firebase: fornalha_baixo_carbono
+Caminho atual: Aptidões Mentais > Forja > Fornalha de aço baixo carbono > Linhagem de Armas de Combate Ninja
+Caminho correspondente ao mapa: Aptidões Mentais > Forja > Fornalha de aço baixo carbono (equivalência provisória de ramo)
+
+D14 — Conexao com o Solo: mesmo galho por equivalência provisória.
+Pai no mapa: Chakra elemental de Terra | pai no Firebase: doton
+Caminho atual: Chakra > Chakra Elemental > Doton > Conexão com Solo
+Caminho correspondente ao mapa: Chakra > Chakra Elemental > Doton (equivalência provisória de ramo)
+
+E — FORMATAÇÃO
+Padronizar quebras de linha e espaços nos textos existentes, preservando redação, valores, requisitos, estágios e conteúdo em Markdown. Textos ausentes ficam para revisão.
+
+F — ENTRADAS DO FIREBASE SEM PAR CONFIRMADO
+
+F01 — Kekkei Genkai [KKG]
+Caminho: Kekkei Genkai | máximo 0 | requisitos: []
+Texto atual: Arvore guia
+Decisão: É a categoria geral Kekkei Genkai do portal. O mapa tem guias Elemental e Física sob Chakra. Aprovar se a aba geral fica, se os guias entram nela ou se cada grupo permanece onde está.
+
+F02 — Artesanato Simples [artesanato_simples]
+Caminho: Aptidões Mentais > Artesanato Simples | máximo 0 | requisitos: []
+Texto atual: Arvore Guia para artesãos
+Decisão: É o guia existente de Artesanato. O mapa chama o galho de Artesanato. Aprovar se o guia é o mesmo, se o nome muda e onde os filhos ficam.
+
+F03 — Manipulacao Refinada [manipulacao_refinada]
+Caminho: Chakra > essencia da natureza > Canalização Micro > Canalização Fluida > Manipulacao Refinada | máximo 5 | requisitos: [{"id":"canalizacao_fluida","lvl":5}]
+Texto atual: seus jutsus estão na melhor forma
+Decisão: Vem depois de Canalização Fluida 5 e fica no mesmo ramo de Jutsu Contínuo. Aprovar se continua como especialização própria após separar manutenção, duração e repetição.
+
+F04 — Visão por de Baixo da Roupa [visao_por_de_baixo_da_roupa]
+Caminho: Doujutsus > Byakugan > Ativação Inicial > Precisão Visual > Visão por de Baixo da Roupa | máximo 1 | requisitos: [{"id":"precisao_visual","lvl":3}]
+Texto atual: É o que o nome fala, olha por de baixo da roupa das pessoas, use como achar melhor...
+Decisão: É uma Skill de Byakugan com máximo 1. O mapa tem um nome parecido sem descrição. Aprovar se é o mesmo nó e conferir se a dependência de Precisão Visual aponta para o ramo correto.
+
+F05 — Doton [doton]
+Caminho: Chakra > Chakra Elemental > Doton | máximo 5 | requisitos: []
+Texto atual: Chakra Elemental da Terra
+Decisão: Entrada comprável do elemento Terra. O mapa usa Chakra Elemental de Terra como guia. Aprovar se guia e compra devem ser um nó ou dois.
+
+F06 — Fornalha de Bronze [fornalha_bronze]
+Caminho: Aptidões Mentais > Forja > Fornalha de Bronze | máximo 5 | requisitos: []
+Texto atual: Melhora a qualidade de sua forja, podendo extrair o melhor dos itens (utilizando a passiva do minerais)
+Decisão: É comprável e está sob Forja. O mapa registra Fornalha de Bronze (E) e descreve variedades de material. Aprovar se o braço de receitas fica dentro da Fornalha existente.
+
+F07 — Fuuton [fuuton]
+Caminho: Chakra > Chakra Elemental > Fuuton | máximo 5 | requisitos: []
+Texto atual: Chakra Elemental do Vento
+Decisão: Entrada comprável do elemento Vento. O mapa usa Chakra Elemental de Vento como guia. Aprovar a divisão mantendo o vínculo já aprovado do Domínio com Corte Aprimorado.
+
+F08 — Katon [katon]
+Caminho: Chakra > Chakra Elemental > Katon | máximo 5 | requisitos: []
+Texto atual: FOGO INICIAL
+Decisão: Entrada comprável do elemento Fogo. O mapa usa Chakra Elemental de Fogo como guia. Aprovar a estrutura preservando Katon 5 e Propagação Ígnea 2 no caminho de Domínio.
+
+F09 — Melodia do Pesadelo [melodia_pesadelo]
+Caminho: Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Sonoro > Melodia do Pesadelo | máximo 5 | requisitos: [{"lvl":1,"id":"genjutsu_sonoro"}]
+Texto atual: lvl 1 → Seus genjutsus sonoros agora conseguem ser potentes o suficiente para alterar toda a realidade percebida em volta de seus alvos, ao invés de afetar apenas o corpo dele e/ou você e sua imagem. Se tornou capaz de criar um mundo fictício inteiro, desde o solo ao horizonte, na mente de sua vítima. lvl 2 → As vibrações sonoras contendo seu chakra parasitário tiram o equilíbrio de seus…
+Decisão: É uma Skill do ramo Genjutsu Sonoro. O mapa tem Melodia Infernal no mesmo ramo. Aprovar depois de comparar alcance, alvos, duração e condição de resistência.
+
+F10 — Raiton [raiton]
+Caminho: Chakra > Chakra Elemental > Raiton | máximo 5 | requisitos: []
+Texto atual: Raio inicial
+Decisão: Entrada comprável do elemento Raio. O mapa usa Chakra Elemental de Raio como guia. Aprovar se haverá um guia além da Skill que o Domínio exige.
+
+F11 — Fornalha de aço baixo carbono [fornalha_baixo_carbono]
+Caminho: Aptidões Mentais > Forja > Fornalha de aço baixo carbono | máximo 5 | requisitos: []
+Texto atual: Resistente o suficiente para armas simples.\nmais simples de 'afiar'\npermite criar itens E
+Decisão: É comprável e está sob Forja. O mapa traz o mesmo material com grau E. Aprovar se é alias e se o grau entra como dado do material.
+
+F12 — Polem Imperceptivel [polem_imperceptivel]
+Caminho: Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Olfativo > Polem Imperceptivel | máximo 5 | requisitos: [{"id":"genjutsu_olfativo","lvl":1}]
+Texto atual: COBREM DESCRICAO
+Decisão: É uma Skill de Genjutsu Olfativo sem par confirmado no mapa. Aprovar se fica como Skill exclusiva do portal, com seu método de aplicação e detecção próprios.
+
+F13 — Molde Yin Avnçado [molde_yin_3]
+Caminho: Chakra > Chakra Yin > Controle de Energia Mental Basica > Molde Yin Intermediário > Molde Yin Avnçado | máximo 5 | requisitos: [{"lvl":5,"id":"molde_yin_2"}]
+Texto atual: lvl 1 → Seu manuseio de energia mental lhe permite gastar 20% a menos de chakra em ninjustus que usem energia Yin. lvl 2 → Seu molde de energia Yin consegue afetar a realidade de forma direta. lvl 3 → Você não precisa mais dividir sua maestria em Chakra Yin para cada oponente que deseja aprisionar. lvl 4 → Aumente seu alcance Yin para 25 metros, e não mais tem restrição da quantidade de alvos.…
+Decisão: É o grau avançado, com requisito de Molde Yin Intermediário 5. O mapa tem Molde Yin Complexo. Aprovar se é renomeação e se seus efeitos passam pela revisão de moldagem Yin.
+
+F14 — Compostos Alucinógenos V2 [compostos_alucinogenos_v2]
+Caminho: Aptidões Mentais > Pesquisa Basica > Colheita Feliz > Estudo de Substância Vegetal > Herbologia Básica > Veneno Líquido > Combinação Química Básica > Agente Infectante > Combinação Química Intermediária > Agente Parasitário > Veneno Gasoso > Agente Químico X > Compostos Alucinógenos V2 | máximo 5 | requisitos: []
+Texto atual: sem descrição
+Decisão: É um nó de Química sob Agente Químico X. O mapa mostra uma versão 2 de nome parecido no mesmo caminho. Aprovar se é um alias e se dano, resistência e custo devem ser definidos na ficha da substância.
+
+F15 — Suiton [suiton]
+Caminho: Chakra > Chakra Elemental > Suiton | máximo 5 | requisitos: []
+Texto atual: Chakra Elemental da Agua
+Decisão: Entrada comprável do elemento Água. O mapa usa Chakra Elemental de Água como guia. Aprovar a estrutura e manter separados o acesso ao elemento e o efeito de cada técnica.
+
+G — HERANÇA DE GALHO
+Os 208 nós novos foram ligados ao pai do MindMeister ou à entrada equivalente no Firebase. Isso traz categoria, posição e contexto. O nó não recebe automaticamente estágio comprável, dado de custo, efeitos novos ou o pré-requisito do pai. Como as setas, essas permissões precisam constar na regra da própria Skill.
+Usar o caminho, os estágios descritos e os efeitos históricos como ponto de partida. Para cada ramo, validar primeiro guias, depois liberar as Skills que têm progressão e requisitos definidos.
+
+RESULTADO DA RODADA A E DA FORMATAÇÃO E
+A01 e A02: novos textos de cinco estágios no Firebase, com eficiência por maestria.
+A03: nome Mestre do Molde aplicado; outros efeitos ainda em revisão.
+A04–A08: abertos para testes com Jutsus.
+A09: Elétrica Intermediária exige Robótica Simples 5. Ambas seguem sem compra.
+A10: ícone fisico. A11: nível mínimo 2 e Manuseio de Haste 3.
+E: 86 descrições verificadas. Apenas Controle de Chakra Parasitário precisou de ajuste de quebras e marcadores; redação e efeitos preservados.

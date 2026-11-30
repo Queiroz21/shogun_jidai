@@ -1,9 +1,9 @@
-﻿// loja.js - Sistema de loja dinâmica com sorteio semanal
+// loja.js - Sistema de loja dinâmica com sorteio semanal
 
-import { auth, db, requireAuth } from "./oauth.js";
+import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
-  query, where, deleteDoc, runTransaction
+  query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged, signOut } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -17,6 +17,7 @@ let itensDisponiveis = [];
 let itensDoJogo = [];
 let itemSelecionado = null;
 let itemSelecionadoParaVenda = null;
+let timerHandle = null;
 
 // flag para prevenir múltiplas compras simultâneas
 let comprando = false;
@@ -24,6 +25,17 @@ let comprando = false;
 // mercado peer-to-peer
 let marketListings = [];
 let myListings = [];
+
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+})[character]);
+
+function safeImageUrl(value) {
+  const url = String(value || "").trim();
+  return /^(https?:\/\/|assets\/|data:image\/(?:png|jpeg|gif|webp);base64,)/i.test(url)
+    ? escapeHTML(url)
+    : "assets/icons/kuchiyose.png";
+}
 
 // FLAG: modo random (true = sorteio semanal, false = tudo disponível)
 const MODO_RANDOM = true; // ← MUDE PARA FALSE PARA MOSTRAR TUDO
@@ -37,11 +49,13 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   currentUID = user.uid;
-  
+
   // Verificar se há ficha selecionada em localStorage (para múltiplas fichas)
   const selectedFichaUID = localStorage.getItem("selectedFichaUID");
-  fichaACarregar = selectedFichaUID || currentUID;
-  
+  const linkedFichaIds = await loadLinkedFichaIds(currentUID);
+  fichaACarregar = selectedFichaUID && linkedFichaIds.includes(selectedFichaUID) ? selectedFichaUID : currentUID;
+  if (selectedFichaUID && selectedFichaUID !== fichaACarregar) localStorage.setItem("selectedFichaUID", fichaACarregar);
+
   // Setup navegação
   const btnPerfil = document.getElementById("btnPerfil");
   const btnInvocacoes = document.getElementById("btnInvocacoes");
@@ -67,7 +81,7 @@ onAuthStateChanged(auth, async (user) => {
       btnAdminEl.style.display = "block";
     }
   }
-  
+
   await carregarDados();
   atualizarDisplay();
   iniciarTimer();
@@ -82,8 +96,7 @@ async function carregarFichasDisponiveisLoja() {
     if (!selectFicha) return;
 
     // Buscar linked accounts do UID autenticado
-    const linksSnap = await getDoc(doc(db, "user_account_links", currentUID));
-    let fichasUIDs = linksSnap.exists() ? (linksSnap.data().fichas || []) : [currentUID];
+    let fichasUIDs = await loadLinkedFichaIds(currentUID);
     // evitar duplicatas caso o documento contenha o mesmo uid mais de uma vez
     if (Array.isArray(fichasUIDs)) {
       fichasUIDs = Array.from(new Set(fichasUIDs));
@@ -112,7 +125,7 @@ async function carregarFichasDisponiveisLoja() {
 
     // Preencher select (aparece apenas se tem múltiplas fichas)
     const selectedFichaUID = localStorage.getItem("selectedFichaUID") || currentUID;
-    selectFicha.innerHTML = fichasCarregadas.map(f => 
+    selectFicha.innerHTML = fichasCarregadas.map(f =>
       `<option value="${f.uid}" ${f.uid === selectedFichaUID ? 'selected' : ''}>${f.nick} - ${f.cla} (Lv ${f.nivel}) ${f.isPrimary ? '⭐' : ''}</option>`
     ).join("");
 
@@ -127,7 +140,7 @@ async function carregarFichasDisponiveisLoja() {
     selectFicha.removeEventListener("change", trocaFichaSemReloadLoja);
     selectFicha.addEventListener("change", trocaFichaSemReloadLoja);
   } catch (err) {
-    console.error("Erro ao carregar fichas:", err);
+
   }
 }
 
@@ -153,9 +166,9 @@ async function carregarDados() {
     const fichSnap = await getDoc(fichRef);
     if (fichSnap.exists()) {
       userData = fichSnap.data();
-      console.log("✅ Ficha carregada:", userData);
+
     } else {
-      console.warn("❌ Ficha não encontrada:", fichaACarregar);
+
     }
 
     // Carregar itens da loja (game_data/loja_v1)
@@ -163,11 +176,11 @@ async function carregarDados() {
     const lojaSnap = await getDoc(lojaRef);
     if (lojaSnap.exists()) {
       const lojaData = lojaSnap.data();
-      console.log("✅ Documento loja_v1 carregado:", lojaData);
+
       itensDoJogo = lojaData.itens || [];
-      console.log(`📦 ${itensDoJogo.length} itens carregados da loja`);
+
     } else {
-      console.warn("❌ Documento loja_v1 não encontrado");
+
       itensDoJogo = [];
     }
 
@@ -179,9 +192,9 @@ async function carregarDados() {
 
     // Determinar quais itens mostrar (sorteio ou tudo)
     await atualizarItensDisponiveis();
-    console.log(`🛍️ ${itensDisponiveis.length} itens disponíveis para exibição`);
+
   } catch (err) {
-    console.error("❌ Erro ao carregar dados:", err);
+
   }
 }
 
@@ -197,7 +210,7 @@ async function carregarInventarioJogador() {
       userData.inventario.push({ id: doc.id, ...doc.data() });
     });
   } catch (err) {
-    console.warn("Inventário não encontrado:", err);
+
     userData.inventario = [];
   }
 }
@@ -210,27 +223,19 @@ async function atualizarItensDisponiveis() {
     // Modo simples: mostrar todos os itens
     itensDisponiveis = [...itensDoJogo];
   } else {
-    // Modo random: buscar/criar sorteio de domingo
-    const lojaRef = doc(db, "game_data", "loja_v1");
-    const lojaSnap = await getDoc(lojaRef);
-    const lojaData = lojaSnap.data() || {};
-
-    const agora = new Date();
-    const proximoDomingo = calcularProximoDomingo();
-
-    // Se última atualização foi antes de domingo às 8h, fazer sorteio novo
-    const ultimaSorteio = lojaData.ultimaSorteio ? new Date(lojaData.ultimaSorteio.toDate()) : null;
-
-    if (!ultimaSorteio || ultimaSorteio < proximoDomingo) {
-      // Fazer sorteio: pega até 20 itens aleatórios
-      itensDisponiveis = (lojaData.itens || []).sort(() => Math.random() - 0.5).slice(0, 20);
-
-      // Salvar data do sorteio no Firestore
-      await updateDoc(lojaRef, { ultimaSorteio: serverTimestamp() });
-    } else {
-      // Usar sorteio anterior
-      itensDisponiveis = lojaData.itensSorteados || itensDoJogo;
-    }
+    // O catálogo já foi lido em carregarDados. A seleção semanal é estável e local:
+    // nenhum segundo getDoc e nenhum navegador tenta gravar em game_data.
+    const weekSeed = Math.floor(Date.now() / 604800000);
+    const score = item => {
+      const text = `${item.id || item.nome || "item"}:${weekSeed}`;
+      let hash = 2166136261;
+      for (let index = 0; index < text.length; index += 1) {
+        hash ^= text.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    };
+    itensDisponiveis = [...itensDoJogo].sort((a, b) => score(a) - score(b)).slice(0, 20);
   }
 }
 
@@ -255,6 +260,7 @@ function calcularProximoDomingo() {
    TIMER PARA PRÓXIMO SORTEIO
 ========================================================= */
 function iniciarTimer() {
+  if (timerHandle) clearTimeout(timerHandle);
   const atualizarTimer = () => {
     const proximoDomingo = calcularProximoDomingo();
     const agora = new Date();
@@ -264,14 +270,14 @@ function iniciarTimer() {
       document.getElementById("nextSorteio").textContent = "Sorteando agora!";
       atualizarItensDisponiveis();
       atualizarDisplay();
-      setTimeout(atualizarTimer, 60000); // atualizar novamente em 1 min
+      timerHandle = setTimeout(atualizarTimer, 60000); // atualizar novamente em 1 min
     } else {
       const dias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
       const horas = Math.floor((diferenca / (1000 * 60 * 60)) % 24);
       const minutos = Math.floor((diferenca / 1000 / 60) % 60);
 
       document.getElementById("nextSorteio").textContent = `${dias}d ${horas}h ${minutos}m`;
-      setTimeout(atualizarTimer, 30000); // atualizar a cada 30s
+      timerHandle = setTimeout(atualizarTimer, 30000); // atualizar a cada 30s
     }
   };
 
@@ -284,7 +290,7 @@ function iniciarTimer() {
 
 async function carregarMarketListings() {
   try {
-    const q = query(collection(db, "market_listings"), where("status", "==", "active"));
+    const q = query(collection(db, "market_listings"), where("status", "==", "active"), limit(100));
     const snap = await getDocs(q);
     marketListings = [];
     snap.forEach(d => marketListings.push({ id: d.id, ...d.data() }));
@@ -292,7 +298,7 @@ async function carregarMarketListings() {
     marketListings.sort((a,b) => (b.dateListed?.toDate?.() || new Date()) - (a.dateListed?.toDate?.() || new Date()));
     myListings = marketListings.filter(l => l.sellerId === fichaACarregar);
   } catch (err) {
-    console.error("Erro ao carregar listings:", err);
+
     marketListings = [];
     myListings = [];
   }
@@ -307,21 +313,21 @@ function renderMarketListings() {
   }
   container.innerHTML = marketListings.map(l => {
     const sellerName = l.sellerNick || l.sellerId;
-    const quantityBadge = (l.quantidade && l.quantidade > 1) ? 
+    const quantityBadge = (l.quantidade && l.quantidade > 1) ?
       `<div style="position:absolute;top:10px;right:10px;background:#0f8;color:#000;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;">×${l.quantidade}</div>` : '';
     return `
       <div class="item-card" style="position:relative;">
         ${quantityBadge}
         <div class="item-icon">
-          ${l.icone ? `<img src="${l.icone}" alt="${l.itemName}">` : "📦"}
+          ${l.icone ? `<img src="${safeImageUrl(l.icone)}" alt="${escapeHTML(l.itemName)}">` : "📦"}
         </div>
-        <div class="item-name">${l.itemName}</div>
-        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${l.type || '—'}</div>
-        <div class="item-price">${l.precoVenda} 💰</div>
-        <div class="item-desc" style="font-size:12px;color:#aaa;">${l.descricao || ''}</div>
-        <div class="item-market" style="font-size:11px;color:#888;">Valor de mercado: ${l.marketPrice || 0} 💰</div>
-        <div class="item-seller" style="font-size:11px;color:#ccc;">Vendedor: ${sellerName}</div>
-        <button class="item-btn" onclick="abrirModalCompra('${l.id}','listing')">Comprar</button>
+        <div class="item-name">${escapeHTML(l.itemName)}</div>
+        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${escapeHTML(l.type || '—')}</div>
+        <div class="item-price">${Number(l.precoVenda || 0)} 💰</div>
+        <div class="item-desc" style="font-size:12px;color:#aaa;">${escapeHTML(l.descricao || '')}</div>
+        <div class="item-market" style="font-size:11px;color:#888;">Valor de mercado: ${Number(l.marketPrice || 0)} 💰</div>
+        <div class="item-seller" style="font-size:11px;color:#ccc;">Vendedor: ${escapeHTML(sellerName)}</div>
+        <button class="item-btn" onclick="abrirModalCompra('${escapeHTML(l.id)}','listing')">Comprar</button>
       </div>
     `;
   }).join("");
@@ -335,17 +341,17 @@ function renderMyListings() {
     return;
   }
   container.innerHTML = myListings.map(l => {
-    const quantityBadge = (l.quantidade && l.quantidade > 1) ? 
+    const quantityBadge = (l.quantidade && l.quantidade > 1) ?
       `<div style="position:absolute;top:10px;right:10px;background:#0f8;color:#000;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;">×${l.quantidade}</div>` : '';
     return `
       <div class="item-card" style="position:relative;">
         ${quantityBadge}
         <div class="item-icon">
-          ${l.icone ? `<img src="${l.icone}" alt="${l.itemName}">` : "📦"}
+          ${l.icone ? `<img src="${safeImageUrl(l.icone)}" alt="${escapeHTML(l.itemName)}">` : "📦"}
         </div>
-        <div class="item-name">${l.itemName}</div>
-        <div class="item-price">${l.precoVenda} 💰</div>
-        <div class="item-desc" style="font-size:12px;color:#aaa;">${l.descricao || ''}</div>
+        <div class="item-name">${escapeHTML(l.itemName)}</div>
+        <div class="item-price">${Number(l.precoVenda || 0)} 💰</div>
+        <div class="item-desc" style="font-size:12px;color:#aaa;">${escapeHTML(l.descricao || '')}</div>
         <div style="font-size:11px;color:#888;">${l.status === 'active' ? '✓ Ativo' : '✕ Vendido'}</div>
         <button class="item-btn" onclick="retirarListing('${l.id}')">Retirar</button>
       </div>
@@ -357,14 +363,12 @@ function renderMyListings() {
    ATUALIZAR DISPLAY (UI)
 ========================================================= */
 function atualizarDisplay() {
-  console.log("🔄 atualizarDisplay() chamado");
-  
   // header exibe XP/Pontos e select, não usamos infoTopo mais
 
   // Atualizar header-left (XP e Pontos)
   const playerXpElement = document.getElementById("playerOnlyXp");
   const playerPontosElement = document.getElementById("playerOnlyPontos");
-  
+
   if (playerXpElement && userData.xp !== undefined) {
     const xpMax = 100 * userData.nivel * (userData.nivel + 1) / 2;
     playerXpElement.textContent = `XP: ${userData.xp} / ${xpMax}`;
@@ -379,24 +383,24 @@ function atualizarDisplay() {
   // Renderizar loja geral
   const lojaGeralDiv = document.getElementById("lojaGeralItens");
   if (!lojaGeralDiv) {
-    console.error("❌ #lojaGeralItens não encontrado no DOM");
+
     return;
   }
 
-  console.log(`📍 Renderizando ${itensDisponiveis.length} itens na loja geral`);
-  
+
+
   if (itensDisponiveis.length === 0) {
     lojaGeralDiv.innerHTML = '<div class="empty-state">Nenhum item disponível no momento</div>';
   } else {
     lojaGeralDiv.innerHTML = itensDisponiveis.map(item => `
       <div class="item-card">
         <div class="item-icon">
-          ${item.icone ? `<img src="${item.icone}" alt="${item.nome}">` : "📦"}
+          ${item.icone ? `<img src="${safeImageUrl(item.icone)}" alt="${escapeHTML(item.nome)}">` : "📦"}
         </div>
-        <div class="item-name">${item.nome}</div>
-        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${item.type || '—'}</div>
-        <div class="item-price">${item.preco} 💰</div>
-        <button class="item-btn" onclick="abrirModalCompra('${item.id}')">Comprar</button>
+        <div class="item-name">${escapeHTML(item.nome)}</div>
+        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${escapeHTML(item.type || '—')}</div>
+        <div class="item-price">${Number(item.preco || 0)} 💰</div>
+        <button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>
       </div>
     `).join("");
   }
@@ -408,13 +412,13 @@ function atualizarDisplay() {
   // Renderizar inventário do player
   const inventDiv = document.getElementById("meuInventario");
   if (!inventDiv) {
-    console.error("❌ #meuInventario não encontrado no DOM");
+
     return;
   }
 
   // filtra inventário para excluir items vendidos ou já listados
   const availableItems = (userData.inventario || []).filter(it => !it.vendido && !it.forSale);
-  
+
   // agrupa items com mesmo nome e soma quantidade
   const groupedItems = {};
   availableItems.forEach(item => {
@@ -430,24 +434,22 @@ function atualizarDisplay() {
       groupedItems[key].allIds.push(item.id);
     }
   });
-  
-  console.log(`🎁 Renderizando ${Object.keys(groupedItems).length} tipos de itens do inventário`);
-  
+
   if (Object.keys(groupedItems).length === 0) {
     inventDiv.innerHTML = '<div class="empty-state">Você não tem itens para vender</div>';
   } else {
     inventDiv.innerHTML = Object.values(groupedItems).map(item => {
       const rank = item.ranking || item.rank || '';
-      const rankHtml = rank ? `<div class="item-rank">[${rank}]</div>` : '';
+      const rankHtml = rank ? `<div class="item-rank">[${escapeHTML(rank)}]</div>` : '';
       const qtyDisplay = item.quantidade > 1 ? `<div style="position:absolute;top:6px;right:6px;background:#f0f;color:#fff;padding:2px 6px;border-radius:3px;font-size:11px;font-weight:bold;">×${item.quantidade}</div>` : '';
       return `
       <div class="item-card" style="position:relative;">
         ${qtyDisplay}
         <div class="item-icon">
-          ${item.icone ? `<img src="${item.icone}" alt="${item.nome}">` : "📦"}
+          ${item.icone ? `<img src="${safeImageUrl(item.icone)}" alt="${escapeHTML(item.nome)}">` : "📦"}
         </div>
-        <div class="item-name">${item.nome} ${rankHtml}</div>
-        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${item.type || '—'}</div>
+        <div class="item-name">${escapeHTML(item.nome)} ${rankHtml}</div>
+        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${escapeHTML(item.type || '—')}</div>
         <button class="item-btn" onclick="abrirModalVenda('${item.allIds[0]}', ${item.quantidade})">Vender</button>
       </div>
     `}).join("");
@@ -463,14 +465,14 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     if (!itemSelecionado) return;
     document.getElementById("modalItemImg").src = itemSelecionado.icone || "assets/icons/kuchiyose.png";
     document.getElementById("modalItemName").textContent = itemSelecionado.itemName;
-    
+
     // mostrar quantidade se há múltiplos itens
     let quantityLabel = '';
     if (itemSelecionado.quantidade && itemSelecionado.quantidade > 1) {
       quantityLabel = ` <span style="color: #0f8; font-size: 12px;">(×${itemSelecionado.quantidade})</span>`;
     }
-    document.getElementById("modalItemName").innerHTML = itemSelecionado.itemName + quantityLabel;
-    
+    document.getElementById("modalItemName").textContent = `${itemSelecionado.itemName}${itemSelecionado.quantidade > 1 ? ` (×${Number(itemSelecionado.quantidade)})` : ""}`;
+
     document.getElementById("modalItemDesc").textContent = itemSelecionado.descricao || "Sem descrição";
     document.getElementById("modalItemPrice").textContent = itemSelecionado.precoVenda + " 💰";
   } else {
@@ -478,7 +480,7 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     if (!itemSelecionado) return;
     document.getElementById("modalItemImg").src = itemSelecionado.icone || "assets/icons/kuchiyose.png";
     document.getElementById("modalItemName").textContent = itemSelecionado.nome;
-    document.getElementById("modalItemName").innerHTML = itemSelecionado.nome;
+    document.getElementById("modalItemName").textContent = itemSelecionado.nome;
     document.getElementById("modalItemDesc").textContent = itemSelecionado.descricao || "Sem descrição";
     document.getElementById("modalItemPrice").textContent = itemSelecionado.preco + " 💰";
   }
@@ -491,13 +493,13 @@ window.abrirModalCompra = function(itemId, type = 'store') {
 ========================================================= */
 window.confirmarCompra = async function() {
   if (!itemSelecionado) return;
-  
+
   // prevenir múltiplos cliques
   if (comprando) {
-    console.log('⚠️ Compra já em andamento, aguarde...');
+
     return;
   }
-  
+
   comprando = true;
 
   const ryousAtuais = userData.ryous || 0;
@@ -506,14 +508,6 @@ window.confirmarCompra = async function() {
   const isListing = !!itemSelecionado.sellerId;
   const preco = isListing ? itemSelecionado.precoVenda : itemSelecionado.preco;
 
-  console.log('🔍 DEBUG COMPRA:', {
-    isListing,
-    sellerId: itemSelecionado.sellerId,
-    itemName: itemSelecionado.nome || itemSelecionado.itemName,
-    preco,
-    itemCompleto: itemSelecionado
-  });
-
   if (ryousAtuais < preco) {
     alert("❌ Você não tem Ryous suficientes!");
     comprando = false;
@@ -521,7 +515,7 @@ window.confirmarCompra = async function() {
   }
 
   // validar que não está comprando seu próprio item
-  console.log('DEBUG - Comparing:', { sellerId: itemSelecionado.sellerId, currentPlayer: fichaACarregar, isListing });
+
   if (isListing && itemSelecionado.sellerId === fichaACarregar) {
     alert("❌ Você não pode comprar seu próprio anúncio!");
     comprando = false;
@@ -543,15 +537,15 @@ window.confirmarCompra = async function() {
     } else {
       // compra de anúncio parceiro – criar transação pendente para aprovação do admin
       const listing = itemSelecionado;
-      
-      console.log('💳 PASSO 1: Debitando ryous do comprador...');
-      // debitar ryous do comprador e bloquear item
-      await updateDoc(doc(db, "fichas", fichaACarregar), { 
-        ryous: ryousAtuais - preco 
-      });
-      console.log('✅ Ryous debitados com sucesso');
 
-      console.log('💳 PASSO 2: Criando transação pendente...');
+
+      // debitar ryous do comprador e bloquear item
+      await updateDoc(doc(db, "fichas", fichaACarregar), {
+        ryous: ryousAtuais - preco
+      });
+
+
+
       // criar transação pendente
       const txDoc = await addDoc(collection(db, "market_transactions"), {
         listingId: listing.id,
@@ -571,15 +565,15 @@ window.confirmarCompra = async function() {
         status: 'pending',
         createdAt: serverTimestamp()
       });
-      console.log('✅ Transação criada com ID:', txDoc.id);
 
-      console.log('💳 PASSO 3: Marcando listing como pendente...');
+
+
       // marcar listing como pendente
       await updateDoc(doc(db, "market_listings", listing.id), {
         status: 'pending',
         pendingBuyer: fichaACarregar
       });
-      console.log('✅ Listing marcado como pendente');
+
 
       alert(`🚨 Pedido enviado! Aguarde aprovação do administrador.\n\nOs ${preco} Ryous foram debitados e serão devolvidos se a compra for rejeitada.`);
 
@@ -602,7 +596,7 @@ window.confirmarCompra = async function() {
     alert(`✅ Item "${itemSelecionado.nome}" comprado com sucesso!`);
     comprando = false;
   } catch (err) {
-    console.error("Erro ao comprar:", err);
+
     // recarregar caso algo tenha sido parcialmente modificado
     await carregarDados();
     atualizarDisplay();
@@ -637,7 +631,7 @@ window.abrirModalVenda = function(itemId, maxQuantidade = 1) {
   document.getElementById('precoVenda').value = Math.floor(itemSelecionadoParaVenda.preco * 0.7);
   document.getElementById('valorMercado').value = itemSelecionadoParaVenda.preco || '';
   document.getElementById('descricaoVenda').value = '';
-  
+
   // configurar selector de quantidade
   const qtyInput = document.getElementById('qtyVenda');
   if (qtyInput) {
@@ -667,7 +661,7 @@ window.confirmarVenda = async function() {
 
   try {
     // encontrar todos os items com esse nome para listar
-    const itemsAVender = (userData.inventario || []).filter(it => 
+    const itemsAVender = (userData.inventario || []).filter(it =>
       it.nome === itemSelecionadoParaVenda.nome && !it.vendido && !it.forSale
     ).slice(0, quantidade);
 
@@ -708,7 +702,7 @@ window.confirmarVenda = async function() {
     const msgItem = itemsAVender.length === 1 ? 'Item' : `${itemsAVender.length} itens`;
     alert(`✅ ${msgItem} "${itemSelecionadoParaVenda.nome}" listado para venda!`);
   } catch (err) {
-    console.error('Erro ao listar item:', err);
+
     alert('❌ Erro ao listar item!');
   }
 };
@@ -744,7 +738,7 @@ window.retirarListing = async function(listingId) {
       const data = snap.data();
       if (data.sellerId === fichaACarregar && data.status === 'active') {
         await updateDoc(listingRef, { status: 'removed', removedDate: serverTimestamp() });
-        
+
         // desmarcar todos os items como forSale (suporta formato antigo e novo)
         let inventoryItemIds = [];
         if (Array.isArray(data.inventoryItemIds) && data.inventoryItemIds.length) {
@@ -765,7 +759,7 @@ window.retirarListing = async function(listingId) {
     renderMyListings();
     alert('Anúncio retirado.');
   } catch (err) {
-    console.error('Erro ao retirar anúncio:', err);
+
     alert('Erro ao retirar anúncio');
   }
 };

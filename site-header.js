@@ -8,8 +8,11 @@
     ["btnLoja", "Loja", "loja.html"],
     ["btnInvocacoes", "Invocações", "invocacoes.html"],
     ["btnHabilidades", "Habilidades", "arvore_habilidade.html"],
+    ["btnSolicitarXP", "Solicitar XP", "solicitar_xp.html"],
+    ["btnMapa", "Mapa", "mapa.html"],
     ["btnWiki", "Wiki", "index.html"],
     ["btnAdmin", "Admin", "admin.html"],
+    ["btnGodMode", "GodMode", "godmode.html"],
     ["btnLogout", "Sair", null]
   ];
   const currentPage = location.pathname.split("/").pop() || "arvore_habilidade.html";

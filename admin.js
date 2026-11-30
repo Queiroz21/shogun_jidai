@@ -1,8 +1,8 @@
 // admin.js — Painel Administrativo para Admins
 
-import { auth, db } from "./oauth.js";
+import { auth, db, loadLinkedFichaIds } from "./oauth.js";
 import {
-  doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, serverTimestamp
+  doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged, signOut } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -21,6 +21,7 @@ let classificationsList = [];
 let regionsObj = {};
 let pendingJutsus = []; // Jutsus sendo adicionados à nova invocação
 let editingJutsus = []; // Jutsus sendo editados na invocação selecionada
+let activeXPRequestContext = null;
 
 /* =========================================================
    AUTH CHECK
@@ -54,7 +55,7 @@ onAuthStateChanged(auth, async user => {
   // Atualizar header com info do admin
   const playerXpElement = document.getElementById("playerOnlyXp");
   const playerPontosElement = document.getElementById("playerOnlyPontos");
-  
+
   if (playerXpElement) {
     const nextLevelXP = 100 * userData.nivel * (userData.nivel + 1) / 2;
     playerXpElement.textContent = `XP: ${userData.xp || 0} / ${nextLevelXP}`;
@@ -68,16 +69,14 @@ onAuthStateChanged(auth, async user => {
 
   // Inicializa a página
   initAdmin();
-  const btnLogout = document.createElement("button");
-  btnLogout.className = "header-btn";
-  btnLogout.textContent = "Sair";
-  btnLogout.style.cssText = "background: #f66; margin-left: 12px;";
+  const btnLogout = document.getElementById("btnLogout");
+  if (!btnLogout) return;
   btnLogout.addEventListener("click", async () => {
     try {
       await signOut(auth);
       window.location.href = "index.html";
     } catch (error) {
-      console.error("Erro ao fazer logout:", error);
+
       window.location.href = "index.html";
     }
   });
@@ -93,8 +92,7 @@ async function carregarFichasDisponiveisAdmin() {
     if (!selectFicha) return;
 
     // Buscar linked accounts do UID autenticado
-    const linksSnap = await getDoc(doc(db, "user_account_links", currentUID));
-    let fichasUIDs = linksSnap.exists() ? (linksSnap.data().fichas || []) : [currentUID];
+    let fichasUIDs = await loadLinkedFichaIds(currentUID);
     // evitar UID duplicado caso o documento de links tenha entradas repetidas
     if (Array.isArray(fichasUIDs)) {
       fichasUIDs = Array.from(new Set(fichasUIDs));
@@ -123,7 +121,7 @@ async function carregarFichasDisponiveisAdmin() {
 
     // Preencher select (aparece apenas se tem múltiplas fichas)
     const selectedFichaUID = localStorage.getItem("selectedFichaUID") || currentUID;
-    selectFicha.innerHTML = fichasCarregadas.map(f => 
+    selectFicha.innerHTML = fichasCarregadas.map(f =>
       `<option value="${f.uid}" ${f.uid === selectedFichaUID ? 'selected' : ''}>${f.nick} - ${f.cla} (Lv ${f.nivel}) ${f.isPrimary ? '⭐' : ''}</option>`
     ).join("");
 
@@ -136,7 +134,7 @@ async function carregarFichasDisponiveisAdmin() {
     selectFicha.removeEventListener("change", trocaFichaSemReloadAdmin);
     selectFicha.addEventListener("change", trocaFichaSemReloadAdmin);
   } catch (err) {
-    console.error("Erro ao carregar fichas:", err);
+
   }
 }
 
@@ -158,6 +156,9 @@ async function initAdmin() {
 
   // Carrega histórico de XP
   await loadXPLogs();
+
+  // Carrega solicitações enviadas pelos jogadores
+  await loadXPRequests();
 
   // Carrega skills para edição
   await loadSkillsForEditing();
@@ -186,8 +187,6 @@ async function initAdmin() {
   // Setup forms for adding invocações and doujutsu to players
   setupAddInvocacaoPlayerForm();
   setupAddDoujutsuForm();
-  // diagnostic button to inspect token claims and own ficha
-  setupAdminDiagnostics();
 }
 
 /* =========================================================
@@ -245,42 +244,6 @@ function getXPFamilyValue() {
   return el ? (el.value || null) : null;
 }
 
-// Diagnostic helper: create a button that inspects token claims and fichas/{uid}
-async function setupAdminDiagnostics() {
-  try {
-    const header = document.getElementById('header-right');
-    if (!header) return;
-    if (document.getElementById('btn-admin-diagnostic')) return;
-    const btn = document.createElement('button');
-    btn.id = 'btn-admin-diagnostic';
-    btn.className = 'header-btn';
-    btn.textContent = 'Diagnóstico Admin';
-    btn.style.cssText = 'margin-left:8px; background: #ffb400; color: #000;';
-    btn.addEventListener('click', async () => {
-      try {
-        const user = auth.currentUser;
-        if (!user) return alert('Nenhum usuário autenticado');
-        const idToken = await user.getIdTokenResult(true);
-        console.log('ID Token Claims:', idToken.claims);
-        const snap = await getDoc(doc(db, 'fichas', user.uid));
-        console.log('fichas/' + user.uid + ':', snap.exists() ? snap.data() : null);
-        const adminClaim = !!idToken.claims.admin;
-        const fichaExists = snap.exists();
-        const fichaAdmin = fichaExists ? !!snap.data().admin : false;
-        alert(
-          `UID: ${user.uid}\nCustomClaim admin: ${adminClaim}\nFicha existe: ${fichaExists}\nFicha.admin: ${fichaAdmin}`
-        );
-      } catch (err) {
-        console.error('Erro no diagnóstico:', err);
-        alert('Erro ao executar diagnóstico: ' + (err.message || err.code || ''));
-      }
-    });
-    header.appendChild(btn);
-  } catch (err) {
-    console.error('Falha ao criar diagnostic button:', err);
-  }
-}
-
 /* =========================================================
    INVOCACOES — CARREGAMENTO E EDIÇÃO
 ========================================================= */
@@ -319,7 +282,7 @@ async function loadInvocationsForEditing() {
     // populate hierarchical selects if present
     populateInvocationHierarchyOptions();
   } catch (err) {
-    console.error("Erro ao carregar invocações para edição:", err);
+
   }
 }
 
@@ -453,16 +416,16 @@ function loadInvocationEditor(idx) {
   document.getElementById("inv-max").value = selectedInv.max || 1;
   document.getElementById("inv-desc").value = selectedInv.desc || "";
   document.getElementById("inv-icon").value = selectedInv.icon || "";
-  
+
   // Set region/family/rank and trigger cascades
   const regionSel = document.getElementById("inv-region");
   const familySel = document.getElementById("inv-family");
   const rankSel = document.getElementById("inv-rank");
-  
+
   const region = selectedInv.region || "";
   const family = selectedInv.family || "";
   const rank = selectedInv.rank || "";
-  
+
   if (regionSel) {
     regionSel.value = region;
     if (familySel && rankSel) {
@@ -478,7 +441,7 @@ function loadInvocationEditor(idx) {
   // Carregar jutsus da invocação
   editingJutsus = selectedInv.jutsus ? JSON.parse(JSON.stringify(selectedInv.jutsus)) : [];
   renderEditJutsusList();
-  
+
   document.getElementById("inv-editor").style.display = "block";
 }
 
@@ -526,13 +489,13 @@ async function saveInvocationChanges() {
         adminId: currentUID, adminNick: currentAdminNick,
         oldData: oldInv, newData: selectedInv, date: new Date()
       });
-      console.log('✅ Log de invocação registrado com sucesso');
+
     } catch (logErr) {
-      console.error('❌ Falha ao registrar invocacao log:', logErr);
-      console.warn('Tentativa falhou com código: ' + logErr.code);
+
+
     }
   } catch (err) {
-    console.error("Erro ao salvar invocação:", err);
+
     document.getElementById("inv-edit-error").textContent = `Erro: ${err.message}`;
     document.getElementById("inv-edit-error").classList.add("show");
     setTimeout(() => document.getElementById("inv-edit-error").classList.remove("show"), 4000);
@@ -703,7 +666,9 @@ async function createNewInvocation(e) {
         adminId: currentUID, adminNick: currentAdminNick,
         newData: newInv, date: new Date()
       });
-    } catch (logErr) { console.error('Falha ao registrar invocacao (create):', logErr); }
+    } catch (logErr) {
+      // O histórico é complementar; uma falha nele não impede a criação.
+    }
 
     document.getElementById("create-inv-message").textContent = `✅ Invocação ${name} criada`;
     document.getElementById("create-inv-message").classList.add("show");
@@ -727,7 +692,7 @@ async function createNewInvocation(e) {
     renderJutsusList();
     await loadInvocationsForEditing();
   } catch (err) {
-    console.error("Erro ao criar invocação:", err);
+
   }
 }
 
@@ -782,7 +747,7 @@ async function uploadExampleToFirestore() {
     // reload into UI
     await loadInvocationsForEditing();
   } catch (err) {
-    console.error('Erro ao gravar exemplo:', err);
+
     errEl.textContent = 'Erro ao gravar no Firestore: ' + (err.message || err.code || 'permission-denied');
     errEl.classList.add('show');
     setTimeout(() => errEl.classList.remove('show'), 5000);
@@ -833,7 +798,6 @@ async function createNewSkill(e) {
         const payload = { [keyName]: payloadSkills };
         await setDoc(ref, payload, { merge: true });
       } catch (errSet) {
-        console.error('Erro ao salvar skill (createNewSkill):', errSet);
         throw errSet;
       }
     }
@@ -847,7 +811,9 @@ async function createNewSkill(e) {
         newData: newSkill,
         date: new Date()
       });
-    } catch (logErr) { console.error('Falha ao registrar skill_logs (create):', logErr); }
+    } catch (logErr) {
+      // O histórico é complementar; uma falha nele não impede a criação.
+    }
 
     document.getElementById("create-skill-message").textContent = `✅ Habilidade ${name} criada`;
     document.getElementById("create-skill-message").classList.add("show");
@@ -860,7 +826,7 @@ async function createNewSkill(e) {
     document.getElementById("new-skill-desc").value = "";
     await loadSkillsForEditing();
   } catch (err) {
-    console.error("Erro ao criar skill:", err);
+
   }
 }
 
@@ -917,19 +883,19 @@ function renderClassificationsList() {
     const chip = document.createElement('div');
     chip.className = 'classification-chip';
     chip.style.cssText = 'display: flex; align-items: stretch; gap: 10px; padding: 12px; background: rgba(170, 136, 255, 0.1); border: 1px solid #a8f; border-radius: 6px;';
-    
+
     // Info section (left)
     const infoDiv = document.createElement('div');
     infoDiv.style.cssText = 'flex: 1; display: flex; flex-direction: column; justify-content: center;';
-    
+
     const title = document.createElement('strong');
     title.textContent = `${c.id} - ${c.name}`;
     title.style.cssText = 'color: #a8f; font-size: 0.95rem; margin-bottom: 4px;';
-    
+
     const desc = document.createElement('div');
     desc.textContent = c.desc || '(sem descrição)';
     desc.style.cssText = 'color: #ccc; font-size: 0.85rem; line-height: 1.4;';
-    
+
     infoDiv.appendChild(title);
     infoDiv.appendChild(desc);
     chip.appendChild(infoDiv);
@@ -1030,9 +996,9 @@ async function saveClassificationsToFirestore() {
         type: 'classifications', action: 'save', adminId: currentUID, adminNick: currentAdminNick,
         newData: classificationsList, date: new Date()
       });
-    } catch (logErr) { console.error('Falha ao registrar classifications log:', logErr); }
+    } catch (logErr) {  }
   } catch (err) {
-    console.error('Erro ao salvar classificações:', err);
+
     alert('Erro ao salvar classificações: ' + (err.message || err.code || ''));
   }
 }
@@ -1193,9 +1159,9 @@ async function saveRegionsToFirestore() {
         adminId: currentUID, adminNick: currentAdminNick,
         newData: regionsObj, date: new Date()
       });
-    } catch (logErr) { console.error('Falha ao registrar regions log:', logErr); }
+    } catch (logErr) {  }
   } catch (err) {
-    console.error('Erro ao salvar regiões:', err);
+
     errEl.textContent = 'Erro ao salvar: ' + (err.message || err.code || ''); errEl.classList.add('show');
     // popup de erro
     try { alert('Erro ao salvar regiões: ' + (err.message || err.code || '')); } catch(e) { /* ignore */ }
@@ -1208,12 +1174,12 @@ async function saveRegionsToFirestore() {
 ========================================================= */
 async function loadSkillsForEditing() {
   try {
-    console.log("🔄 Carregando skills para edição...");
+
     const skillsRef = doc(db, "game_data", "skills_v1");
     const snap = await getDoc(skillsRef);
 
     if (!snap.exists()) {
-      console.error("❌ Documento skills_v1 não encontrado");
+
       skillsList = [];
       showSkillsError("Documento skills_v1 não encontrado no Firebase");
       return;
@@ -1234,9 +1200,9 @@ async function loadSkillsForEditing() {
 
     // 3) Se ainda não for array, loga o formato real pra você ver
     if (!Array.isArray(rawSkills)) {
-      console.error("📌 Documento game_data/skills_v1 recebido:", data);
-      console.error("rawSkills =", rawSkills);
-      showSkillsError("Formato inválido no documento skills_v1. Verifique o console.");
+
+
+      showSkillsError("Formato inválido no documento skills_v1. Revise a estrutura no GodMode.");
       skillsList = [];
       return;
     }
@@ -1244,13 +1210,12 @@ async function loadSkillsForEditing() {
     skillsList = rawSkills.map(normalizeSkillObject);
     // Ordenar A -> Z pelo nome (se houver) ou id
     skillsList.sort((a, b) => (a.name || a.id || '').localeCompare(b.name || b.id || '', 'pt-BR', { sensitivity: 'base' }));
-    console.log(`✅ ${skillsList.length} skills carregadas (ordenadas A→Z)`);
     loadSkillsSelect();
     // setup parent autocomplete using the loaded skills (client-side only)
     try { setupParentAutocomplete(); } catch (e) { /* ignore */ }
 
   } catch (error) {
-    console.error("❌ Erro ao carregar skills:", error);
+
     showSkillsError(`Erro: ${error.message}`);
   }
 }
@@ -1288,7 +1253,7 @@ function loadSkillsSelect() {
 function updateSkillTreeOptions() {
   const category = document.getElementById("skill-category").value;
   const treeSelect = document.getElementById("skill-tree");
-  
+
   if (!category) {
     treeSelect.innerHTML = `<option value="">Selecione uma categoria primeiro</option>`;
     return;
@@ -1380,7 +1345,7 @@ function updateSkillsCombobox() {
 
   // ===== ATUALIZAR LISTA DE PRONTAS (VERDE #0f8) =====
   readySelect.innerHTML = "";
-  
+
   if (ready.length === 0) {
     const option = document.createElement("option");
     option.disabled = true;
@@ -1389,7 +1354,7 @@ function updateSkillsCombobox() {
   } else {
     const optgroup = document.createElement("optgroup");
     optgroup.label = "✅ PRONTAS (Nível Máx: 5)";
-    
+
     ready.forEach((skill) => {
       const option = document.createElement("option");
       option.value = skillsList.indexOf(skill);
@@ -1398,13 +1363,13 @@ function updateSkillsCombobox() {
       option.style.fontWeight = "bold";
       optgroup.appendChild(option);
     });
-    
+
     readySelect.appendChild(optgroup);
   }
 
   // ===== ATUALIZAR LISTA DE MANUTENÇÃO (LARANJA #f8a) =====
   maintenanceSelect.innerHTML = "";
-  
+
   if (maintenance.length === 0) {
     const option = document.createElement("option");
     option.disabled = true;
@@ -1413,15 +1378,15 @@ function updateSkillsCombobox() {
   } else {
     const optgroup = document.createElement("optgroup");
     optgroup.label = "🔧 EM MANUTENÇÃO";
-    
+
     maintenance.forEach((skill) => {
       const option = document.createElement("option");
       option.value = skillsList.indexOf(skill);
-      
+
       // Verificar se está completa: deve ter TODOS os níveis de 1 até max
       const maxLevel = skill.max || 0;
       let isComplete = true;
-      
+
       if (maxLevel > 0) {
         const desc = skill.desc || "";
         // Procurar por padrões: "lvl 1 →", "lvl 1 ->", "lvl 1 -", "nivel 1", "level 1", etc.
@@ -1434,15 +1399,15 @@ function updateSkillsCombobox() {
           }
         }
       }
-      
+
       const status = isComplete ? "✅" : "⚠️";
-      
+
       option.textContent = `${status} ${skill.name || skill.id} (lvl: ${maxLevel})`;
       option.style.color = "#f8a";  // laranja
       option.style.fontWeight = "bold";
       optgroup.appendChild(option);
     });
-    
+
     maintenanceSelect.appendChild(optgroup);
   }
 
@@ -1475,7 +1440,7 @@ function showReadyDescription(skill) {
 
   const name = skill.name || skill.id || "Sem nome";
   const desc = skill.desc || "Sem descrição";
-  
+
   // Parsear descrição no formato "lvl N → conteúdo"
   const formatted = formatSkillDescription(desc);
 
@@ -1492,10 +1457,10 @@ function showMaintenanceDescription(skill) {
   const name = skill.name || skill.id || "Sem nome";
   const desc = skill.desc || "Sem descrição";
   const maxLevel = skill.max || 0;
-  
+
   // Parsear descrição no formato "lvl N → conteúdo"
   const formatted = formatSkillDescription(desc);
-  
+
   // Adicionar indicador de quantos níveis estão definidos
   const lines = (desc || "").split("\n").filter(l => l.trim().match(/^lvl\s+\d+\s*→/i));
   const status = lines.length === maxLevel ? "✅ Completa" : `⚠️ Incompleta (${lines.length}/${maxLevel})`;
@@ -1511,7 +1476,7 @@ function formatSkillDescription(desc) {
 
   // Dividir por linhas e processar formato "lvl N → ..."
   const lines = desc.split("\n").map(l => l.trim()).filter(l => l);
-  
+
   let formatted = "";
   let hasLevelFormat = false;
 
@@ -1540,7 +1505,7 @@ function formatSkillDescription(desc) {
 ========================================================= */
 function loadSkillEditor(skillIndex) {
   selectedSkill = skillsList[skillIndex];
-  
+
   // Guardar estado original para detectar alterações
   window.skillEditorBackup = {
     id: selectedSkill.id,
@@ -1548,17 +1513,17 @@ function loadSkillEditor(skillIndex) {
     desc: selectedSkill.desc || "",
     requires: selectedSkill.requires ?? selectedSkill.requirements ?? selectedSkill.requisitos ?? []
   };
-  
+
   // Suporta múltiplos nomes de campo: requires, requirements, requisitos
   const reqsField = selectedSkill.requires ?? selectedSkill.requirements ?? selectedSkill.requisitos ?? [];
   currentRequirements = Array.isArray(reqsField) ? JSON.parse(JSON.stringify(reqsField)) : [];
-  
-  console.log(`📖 Editando skill: ${selectedSkill.name || selectedSkill.id}`, selectedSkill);
-  console.log(`  Requisitos carregados:`, currentRequirements);
+
+
+
 
   // Campo EDITÁVEL de nome
   document.getElementById("skill-name").value = selectedSkill.name || selectedSkill.id || "";
-  
+
   // Exibe o parent (habilidade pai)
   let parentName = "Nenhuma (Root)";
   if (selectedSkill.parent) {
@@ -1570,14 +1535,14 @@ function loadSkillEditor(skillIndex) {
     }
   }
   document.getElementById("skill-parent").value = parentName;
-  
+
   document.getElementById("skill-desc").value = selectedSkill.desc || "";
-  
+
   renderRequirementsList();
-  
+
   // Preencher o select de skills para requisitos
   populateSkillSelect();
-  
+
   document.getElementById("skill-editor").style.display = "block";
 }
 
@@ -1600,7 +1565,7 @@ function renderRequirementsList() {
 
   let html = `<div style="background: rgba(74, 170, 255, 0.05); border: 1px solid rgba(74, 170, 255, 0.2); border-radius: 4px; padding: 10px; margin-bottom: 12px;">
     <strong style="color: #4af;">📋 Total: ${currentRequirements.length} requisito(s)</strong>`;
-  
+
   if (newCount > 0) {
     html += ` <span style="color: #0f8;"> (+${newCount} novo(s))</span>`;
   }
@@ -1608,10 +1573,10 @@ function renderRequirementsList() {
 
   html += currentRequirements.map((req, idx) => {
     if (!req) {
-      console.warn(`⚠️ Requisito nulo no índice ${idx}`);
+
       return '';
     }
-    
+
     // Se for string, exibir como está
     if (typeof req === 'string') {
       return `
@@ -1623,7 +1588,7 @@ function renderRequirementsList() {
         </div>
       `;
     }
-    
+
     // Se for objeto
     if (typeof req === 'object') {
       let label = "";
@@ -1660,11 +1625,10 @@ function renderRequirementsList() {
         </div>
       `;
     }
-    
-    console.warn(`⚠️ Requisito inválido (não string nem objeto) no índice ${idx}:`, req);
+
     return '';
   }).filter(Boolean).join("");
-  
+
   list.innerHTML = html;
 }
 
@@ -1673,7 +1637,7 @@ window.addNewRequirement = function() {
   const skillSelect = document.getElementById("req-value-skill");
   const textInput = document.getElementById("req-value");
   const levelInput = document.getElementById("req-level");
-  
+
   const type = typeSelect?.value;
   let value = "";
 
@@ -1719,23 +1683,23 @@ window.addNewRequirement = function() {
       name: skillExists.name || skillId,
       lvl: level
     });
-    console.log(`✅ Requisito adicionado: Skill "${skillExists.name}" nível ${level}`);
+
   } else if (type === "clan") {
     currentRequirements.push({
       type: "clan",
       value: value
     });
-    console.log(`✅ Requisito adicionado: Clã "${value}"`);
+
   } else if (type === "playerLevel") {
     currentRequirements.push({
       type: "playerLevel",
       lvl: value
     });
-    console.log(`✅ Requisito adicionado: Nível do Personagem ${value}`);
+
   }
 
   renderRequirementsList();
-  
+
   // Limpar campos
   skillSelect.value = "";
   textInput.value = "";
@@ -1793,7 +1757,7 @@ window.editRequirement = function(idx) {
   // Remover item atual
   currentRequirements.splice(idx, 1);
   renderRequirementsList();
-  
+
   // Scroll para o formulário de requisitos
   document.getElementById("req-type").scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
@@ -1827,7 +1791,7 @@ function setupSkillsEditor() {
       const labelSkill = document.getElementById("label-skill");
       const labelText = document.getElementById("label-text");
       const labelLevel = document.getElementById("label-level");
-      
+
       // Esconder tudo
       if (skillSelect) skillSelect.style.display = "none";
       if (textInput) textInput.style.display = "none";
@@ -1835,7 +1799,7 @@ function setupSkillsEditor() {
       if (labelSkill) labelSkill.style.display = "none";
       if (labelText) labelText.style.display = "none";
       if (labelLevel) labelLevel.style.display = "none";
-      
+
       // Mostrar campos específicos por tipo
       if (e.target.value === "skill") {
         if (skillSelect) skillSelect.style.display = "block";
@@ -1900,7 +1864,7 @@ function setupSkillsEditor() {
 function populateSkillSelect() {
   const skillSelect = document.getElementById("req-value-skill");
   if (!skillSelect) return;
-  
+
   skillSelect.innerHTML = '<option value="">-- Selecione uma skill --</option>';
   skillsList.forEach(skill => {
     const opt = document.createElement("option");
@@ -1927,10 +1891,10 @@ async function saveSkillChanges() {
   try {
     const newName = document.getElementById("skill-name").value.trim();
     const newDesc = document.getElementById("skill-desc").value.trim();
-    
-    console.log("🔄 Iniciando salvar skill...", { selectedSkill: selectedSkill.id, newName, newDesc });
-    console.log("👤 Admin:", { currentUID, currentAdminNick });
-    
+
+
+
+
     // Validar nome não vazio
     if (!newName) {
       alert("❌ O nome da habilidade não pode estar vazio!");
@@ -1961,28 +1925,24 @@ async function saveSkillChanges() {
       return;
     }
 
-    console.log(`💾 Alterações detectadas:`, changes);
+
 
     // Atualizar skill local
     if (changes.name) selectedSkill.name = newName;
     if (changes.desc) selectedSkill.desc = newDesc;
     if (changes.requires) selectedSkill.requires = normalizedCurrentReq;
-    
-    console.log("📚 skillsList antes de salvar:", skillsList.length, "skills");
-    console.log("📝 Skill sendo salva:", selectedSkill);
-    
+
+
+
+
     // ================== SALVAR NO FIREBASE ==================
-    console.log("📤 Enviando para Firestore...");
+
     const skillsRef = doc(db, "game_data", "skills_v1");
-    console.log("📍 Referência do documento:", skillsRef.path);
-    console.log("📊 Dados a enviar (preview):", skillsList.map(s => ({ id: s.id, requiresCount: (s.requires || s.requirements || s.requisitos || []).length })));
 
     // Detectar qual chave o documento atual usa (Skills vs skills)
     const snapBeforeSave = await getDoc(skillsRef);
     const serverDataBefore = snapBeforeSave.exists() ? snapBeforeSave.data() : {};
     const keyName = serverDataBefore && serverDataBefore.Skills ? 'Skills' : 'skills';
-    console.log("🔑 Chave detectada no documento:", Object.keys(serverDataBefore).slice(0,10), "→ usando", keyName);
-
     try {
       // Preparar payload com requisitos normalizados em cada skill
       const payloadSkills = skillsList.map(s => {
@@ -1996,16 +1956,14 @@ async function saveSkillChanges() {
 
       const payload = { [keyName]: payloadSkills };
       await updateDoc(skillsRef, payload);
-      console.log("✅ Document updateDoc completado com sucesso no campo:", keyName);
+
     } catch (dbErr) {
-      console.error("❌ updateDoc falhou:", dbErr);
+
       try {
-        console.log("🔁 Tentando setDoc com merge=true como fallback no campo:", keyName);
+
         const payload = { [keyName]: skillsList };
         await setDoc(skillsRef, payload, { merge: true });
-        console.log("✅ setDoc(merge) completado com sucesso!");
       } catch (setErr) {
-        console.error("❌ setDoc(merge) também falhou:", setErr);
         throw setErr;
       }
     }
@@ -2025,7 +1983,7 @@ async function saveSkillChanges() {
       if (changes.requires) {
         changeSummary.requisitos = `${changes.requires.old.length} → ${changes.requires.new.length} item(ns)`;
       }
-      
+
       const logEntry = {
         type: 'skill',
         action: 'update',
@@ -2045,11 +2003,11 @@ async function saveSkillChanges() {
           return f;
         }).join(', ')
       };
-      
+
       await addDoc(collection(db, "skill_logs"), logEntry);
-      console.log('✅ skill_logs registrado:', logEntry);
+
     } catch (logErr) {
-      console.error("❌ Falha ao registrar skill_logs:", logErr);
+
     }
 
     const fieldLabels = Object.keys(changes).map(f => {
@@ -2058,38 +2016,37 @@ async function saveSkillChanges() {
       if (f === 'requires') return 'Requisitos';
       return f;
     }).join(', ');
-    
+
     showSkillsSuccess(`✅ "${selectedSkill.name}" salvo! (${fieldLabels})`);
-    
+
     // ================== RECARREGAR LISTA ==================
-    console.log("🔄 Recarregando lista de skills do Firestore...");
+
     await loadSkillsForEditing();
-    console.log("✅ Lista recarregada do Firestore!");
+
 
     // Comparar o que o servidor retornou com o que salvamos localmente
     const serverSkill = skillsList.find(s => s.id === selectedSkill.id) || skillsList.find(s => s.id === (window.skillEditorBackup && window.skillEditorBackup.id));
-    console.log("🔎 Servidor - skill após salvar:", serverSkill);
-    console.log("🔎 Client - skill salvo (local):", selectedSkill);
+
     if (serverSkill) {
       const srvReq = serverSkill.requires ?? serverSkill.requirements ?? serverSkill.requisitos ?? [];
       const localReq = selectedSkill.requires ?? selectedSkill.requirements ?? selectedSkill.requisitos ?? [];
-      console.log(`📊 Requisitos - servidor: ${srvReq.length}, local: ${localReq.length}`, { server: srvReq, local: localReq });
+
       if (JSON.stringify(srvReq) !== JSON.stringify(localReq)) {
-        console.warn("⚠️ Mismatch entre local e servidor após salvar — possivelmente regras ou projeto diferente.");
+
         showSkillsError("⚠️ Salvo localmente, mas servidor retornou dados diferentes. Verifique regras/console/network.");
       }
     }
-    
+
     // Limpar backup e fechar editor
     window.skillEditorBackup = null;
     document.getElementById("skill-editor").style.display = "none";
     document.getElementById("skill-editor").innerHTML = "";
-    
+
   } catch (error) {
-    console.error("❌ Erro ao salvar skill:", error);
-    console.error("📋 Stack trace:", error.stack);
-    console.error("🔍 Código de erro:", error.code);
-    console.error("📝 Mensagem completa:", error.message);
+
+
+
+
     showSkillsError(`❌ Erro: ${error.message}\n\nCódigo: ${error.code}\n\nVerifique o console para mais detalhes.`);
   }
 }
@@ -2156,7 +2113,7 @@ function setupTabs() {
 ========================================================= */
 async function loadPlayers() {
   try {
-    console.log("🔄 Carregando jogadores...");
+
     const playersRef = collection(db, "players");
     const snap = await getDocs(playersRef);
 
@@ -2178,7 +2135,7 @@ async function loadPlayers() {
 
     // Se não encontrou players na coleção dedicada, tentar carregar a partir de `fichas`
     if (players.length === 0) {
-      console.log("Nenhum documento em /players, tentando carregar a partir de /fichas...");
+
       try {
         const fichasSnap = await getDocs(collection(db, "fichas"));
         fichasSnap.forEach(docSnap => {
@@ -2192,12 +2149,12 @@ async function loadPlayers() {
             pontos: data.pontos || 0
           });
         });
-        console.log(`✅ ${players.length} jogadores carregados a partir de /fichas`);
+
       } catch (fErr) {
-        console.error("Erro ao carregar fichas como fallback:", fErr);
+
       }
     } else {
-      console.log(`✅ ${players.length} jogadores carregados`);
+
     }
 
     // Ordena por nome A->Z (nick ou id)
@@ -2210,15 +2167,15 @@ async function loadPlayers() {
     renderPlayersGrid();
 
   } catch (error) {
-    console.error("❌ Erro ao carregar jogadores:", error);
-    console.error("Código de erro:", error.code);
-    console.error("Mensagem:", error.message);
+
+
+
 
     // Mostrar mensagem amigável ao usuário
     const container = document.getElementById("players-container");
     if (container) {
       let mensagem = "❌ Erro ao carregar jogadores.\n\n";
-      
+
       if (error.code === "permission-denied") {
         mensagem += "Possíveis causas:\n" +
           "1. Você fez login antes de as regras do Firebase serem atualizadas\n" +
@@ -2308,15 +2265,15 @@ function setupXPForm() {
   // Valida campo XP: apenas números, máximo 50000
   xpAmountField.addEventListener("input", () => {
     let value = xpAmountField.value;
-    
+
     // Remove caracteres não-numéricos
     value = value.replace(/[^0-9]/g, "");
-    
+
     // Limita a 50000
     if (value && parseInt(value) > 50000) {
       value = "50000";
     }
-    
+
     xpAmountField.value = value;
     updateFormValidity();
   });
@@ -2457,7 +2414,7 @@ function setupXPForm() {
   function populateTreeSelect() {
     const treeSelect = document.getElementById("xp-tree");
     treeSelect.innerHTML = `<option value="">-- Selecione --</option>`;
-    
+
     // Adiciona as "guias de árvores" - skills com max === 0
     skillsList.filter(s => s.max === 0).forEach(guide => {
       const opt = document.createElement("option");
@@ -2493,7 +2450,7 @@ function setupXPForm() {
       await updateDoc(fichRef, { treeXp });
       alert(`Adicionados ${points} pontos à árvore ${treeId} do jogador.`);
     } catch (err) {
-      console.error('Erro ao adicionar pontos na árvore:', err);
+
       alert('Erro ao adicionar pontos na árvore: ' + (err.message || err.code || ''));
     }
   });
@@ -2514,7 +2471,7 @@ function setupXPForm() {
       await updateDoc(fichRef, { perks });
       alert(`Adicionados ${points} pontos ao perk ${perkId} do jogador.`);
     } catch (err) {
-      console.error('Erro ao adicionar perk points:', err);
+
       alert('Erro ao adicionar perk points: ' + (err.message || err.code || ''));
     }
   });
@@ -2585,7 +2542,7 @@ function setupXPForm() {
       document.getElementById('xp-new-family-name').value = '';
       alert('Família adicionada com sucesso.');
     } catch (err) {
-      console.error('Erro ao adicionar família:', err);
+
       alert('Erro ao adicionar família: ' + (err.message || err.code || ''));
     }
   });
@@ -2613,7 +2570,7 @@ function setupXPForm() {
       document.getElementById('xp-new-inv-name').value = '';
       alert('Invocação adicionada com sucesso.');
     } catch (err) {
-      console.error('Erro ao adicionar invocação:', err);
+
       alert('Erro ao adicionar invocação: ' + (err.message || err.code || ''));
     }
   });
@@ -2665,7 +2622,7 @@ function setupXPForm() {
     const ryous = parseInt(document.getElementById("xp-ryous").value) || 0;
     const comment = document.getElementById("xp-comment").value;
     const usedInvocation = document.getElementById("xp-used-invocation").checked;
-    
+
     // Coleta múltiplas invocações selecionadas
     let invocationsUsed = [];
     let invocationRegion = null;
@@ -2707,6 +2664,11 @@ function setupXPForm() {
       return;
     }
 
+    if (usedInvocation && invocationsUsed.length === 0) {
+      showXPError("Selecione pelo menos um animal usado na cena!");
+      return;
+    }
+
     // Coleta items adicionados
     let itemsAdicionados = [];
     const itemsList = document.getElementById("xp-items-list");
@@ -2745,36 +2707,41 @@ async function loadPlayerInvocations(playerId) {
     const playerSnap = await getDoc(playerRef);
     if (!playerSnap.exists()) return;
     const playerData = playerSnap.data();
-    
-    // Ler de Familia_Invocação (novo formato)
+
+    // Animais já cadastrados na ficha.
     const familiaInvocacao = playerData.Familia_Invocação || {};
-    const allInvocations = [];
-    
+    const registered = new Set();
+
     for (const familia in familiaInvocacao) {
       if (Array.isArray(familiaInvocacao[familia])) {
-        allInvocations.push(...familiaInvocacao[familia]);
+        familiaInvocacao[familia].forEach(inv => {
+          if (inv?.id) registered.add(inv.id);
+          if (inv?.name) registered.add(inv.name);
+        });
       }
     }
 
     const select = document.getElementById("xp-invocation");
     if (!select) return;
     select.innerHTML = '<option value="">-- Selecione --</option>';
-    
-    if (allInvocations.length === 0) {
-      select.innerHTML = '<option disabled>Sem invocações registradas</option>';
+
+    if (!invocationsList.length) {
+      select.innerHTML = '<option disabled>Nenhum animal disponível no catálogo</option>';
       return;
     }
-    
-    allInvocations.forEach(inv => {
+
+    invocationsList.forEach(inv => {
       const opt = document.createElement("option");
       const val = inv.id || inv.name;
       const label = inv.name || inv.id;
       opt.value = val;
-      opt.textContent = label;
+      opt.textContent = registered.has(inv.id) || registered.has(inv.name)
+        ? `✓ ${label} (cadastrado)`
+        : `＋ ${label} (será cadastrado)`;
       select.appendChild(opt);
     });
   } catch (err) {
-    console.error("Erro ao carregar invocações:", err);
+
   }
 }
 
@@ -2809,41 +2776,41 @@ function setupAddInvocacaoPlayerForm() {
       const fichRef = doc(db, 'fichas', playerId);
       const snap = await getDoc(fichRef);
       const data = snap.exists() ? snap.data() : {};
-      
+
       // Encontrar a invocação para pegar a família
       const invocation = invocationsList.find(i => i.id === invId || i.name === invId);
       if (!invocation) return alert('Invocação não encontrada no banco');
-      
+
       // Criar estrutura Familia_Invocação
       let familiaInvocacao = data.Familia_Invocação || {};
       const familia = invocation.family || 'Sem Família';
-      
+
       if (!familiaInvocacao[familia]) {
         familiaInvocacao[familia] = [];
       }
-      
+
       // Verificar se já existe
       const exists = familiaInvocacao[familia].find(a => a.id === invId || a.name === invocation.name);
       if (exists) return alert('Jogador já possui essa invocação');
-      
+
       // Adicionar novo animal à família com afinidade inicial 1
       familiaInvocacao[familia].push({
         id: invId,
         name: invocation.name,
         afinidade: 1
       });
-      
+
       await updateDoc(fichRef, { Familia_Invocação: familiaInvocacao });
       document.getElementById('add-inv-player-message').textContent = `✅ ${invocation.name} adicionado à família ${familia}.`;
       setTimeout(() => document.getElementById('add-inv-player-message').textContent = '', 3000);
       await loadPlayers();
     } catch (err) {
-      console.error('Erro ao adicionar invocação ao jogador:', err);
+
       const code = err.code || err.message || '';
       if ((code + '').toLowerCase().includes('permission') || (code + '').toLowerCase().includes('missing')) {
         alert('Erro: Permissão negada ao gravar na ficha do jogador.\n\nVerifique no Firestore Console se: \n- Seu usuário (uid) tem o campo `admin: true` em `fichas/{seuUid}`;\n- As regras do Firestore permitem que administradores escrevam em `fichas/*`.');
       } else {
-        alert('Erro ao adicionar invocação ao jogador: ' + (err.message || err.code || '')); 
+        alert('Erro ao adicionar invocação ao jogador: ' + (err.message || err.code || ''));
       }
     }
   });
@@ -2888,7 +2855,7 @@ function setupAddDoujutsuForm() {
       setTimeout(() => document.getElementById('add-doujutsu-message').textContent = '', 3000);
       await loadPlayers();
     } catch (err) {
-      console.error('Erro ao adicionar doujutsu:', err);
+
       alert('Erro: ' + (err.message || err.code || ''));
     }
   });
@@ -2899,6 +2866,7 @@ function setupAddDoujutsuForm() {
 ========================================================= */
 async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = []) {
   try {
+    let invocationXpPerAnimal = 0;
     // Primeiro tenta procurar em /players
     let playerRef = doc(db, "players", playerId);
     let playerSnap = await getDoc(playerRef);
@@ -2907,7 +2875,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
 
     // Se não encontrou em /players, tenta em /fichas
     if (!playerSnap.exists()) {
-      console.log("Jogador não encontrado em /players, tentando em /fichas...");
+
       playerRef = doc(db, "fichas", playerId);
       playerSnap = await getDoc(playerRef);
       playerData = playerSnap.data();
@@ -2936,7 +2904,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         adminNick = adminSnap.data().nick || adminSnap.data().nome || "Admin";
       }
     } catch (err) {
-      console.error("Aviso: não foi possível carregar nick do admin:", err);
+
     }
 
     // Registra no histórico (inclui items adicionados/removidos quando aplicável)
@@ -2965,51 +2933,45 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     // Atualiza invocações com 50% do XP (dividido entre elas, arredondado pra cima)
     if (usedInvocation && invocationsUsed.length > 0) {
       const xpPerInvocation = Math.ceil((amount * 0.5) / invocationsUsed.length);
+      invocationXpPerAnimal = xpPerInvocation;
       try {
-        // Atualizar XP global das invocações
-        for (const invName of invocationsUsed) {
-          const invRef = doc(db, "game_data", "invocacoes_v1");
-          const invSnap = await getDoc(invRef);
-          if (invSnap.exists()) {
-            const data = invSnap.data() || {};
-            // Suporte para array (invocacoes) e objeto (chave-valor)
-            let invocations = data.invocacoes || data.invocations || [];
-            if (!Array.isArray(invocations)) {
-              invocations = Object.entries(invocations).map(([id, obj]) => ({ id, ...(obj || {}) }));
-            }
-            // Procurar e atualizar a invocação pelo id ou name
-            let found = false;
-            for (let i = 0; i < invocations.length; i++) {
-              const inv = invocations[i];
-              if ((inv.id === invName) || (inv.name === invName) || (String(inv) === invName)) {
-                invocations[i].xp = (inv.xp || 0) + xpPerInvocation;
-                found = true;
-                break;
-              }
-            }
-            if (found) {
-              await updateDoc(invRef, { invocacoes: invocations });
-            }
-          }
-        }
-        
-        // Atualizar afinidade de invocações na ficha do jogador (fichas/{uid}.Familia_Invocação)
+        // O catálogo global é somente a definição. Cadastro e progresso ficam na ficha.
         const fichRef = doc(db, "fichas", playerId);
-        const familiaInvocacao = playerData.Familia_Invocação || {};
-        
-        // Procurar cada invocação e incrementar afinidade
-        for (const invName of invocationsUsed) {
-          // Procurar qual família contém essa invocação
-          for (const familia in familiaInvocacao) {
-            if (Array.isArray(familiaInvocacao[familia])) {
-              const animal = familiaInvocacao[familia].find(a => a.name === invName || a.id === invName);
-              if (animal) {
-                animal.afinidade = (animal.afinidade || 0) + xpPerInvocation;
-              }
-            }
+        const fichSnap = await getDoc(fichRef);
+        if (!fichSnap.exists()) throw new Error("Ficha do jogador não encontrada");
+        const fichaData = fichSnap.data() || {};
+        const familiaInvocacao = fichaData.Familia_Invocação || {};
+
+        for (const invocationId of invocationsUsed) {
+          const definition = invocationsList.find(inv =>
+            inv.id === invocationId || inv.name === invocationId
+          );
+          if (!definition) continue;
+
+          const family = definition.family || "Sem Família";
+          if (!Array.isArray(familiaInvocacao[family])) {
+            familiaInvocacao[family] = [];
           }
+
+          let animal = familiaInvocacao[family].find(item =>
+            item.id === definition.id || item.name === definition.name
+          );
+
+          if (!animal) {
+            animal = {
+              id: definition.id || invocationId,
+              name: definition.name || invocationId,
+              afinidade: 0,
+              cadastradoEm: new Date(),
+              cadastradoPor: currentUID
+            };
+            familiaInvocacao[family].push(animal);
+          }
+
+          animal.afinidade = Number(animal.afinidade || 0) + xpPerInvocation;
+          animal.ultimoXpEm = new Date();
         }
-        
+
         await updateDoc(fichRef, { Familia_Invocação: familiaInvocacao });
 
         // Adicionar bonus em árvore especifica se selecionado
@@ -3019,10 +2981,10 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
           await updateDoc(fichRef, { treeXp: currentTreeXp });
         }
       } catch (err) {
-        console.warn("Aviso: erro ao atualizar XP das invocações:", err);
+
       }
     }
-    
+
     // Processar items adicionados (adicionar ao inventário do jogador)
     try {
       if (itemsAdicionados && itemsAdicionados.length > 0) {
@@ -3031,8 +2993,9 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         const lojaItems = (lojaSnap.exists() && lojaSnap.data().itens) ? lojaSnap.data().itens : [];
         for (const it of itemsAdicionados) {
           const def = lojaItems.find(i => (i.id === it.itemId) || (i.nome === it.itemId) || (i.name === it.itemId));
+          it.name = def?.nome || def?.name || it.itemId;
           await addDoc(collection(db, 'player_inventory', playerId, 'items'), {
-            nome: def?.nome || def?.name || it.itemId,
+            nome: it.name,
             descricao: def?.descricao || def?.desc || '',
             icone: def?.icone || '',
             preco: def?.preco || def?.price || 0,
@@ -3043,7 +3006,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         }
       }
     } catch (err) {
-      console.error('Erro ao adicionar items ao inventário:', err);
+
     }
 
     // Processar items removidos (remover ou decrementar quantidade)
@@ -3054,6 +3017,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
           const snap = await getDoc(itemRef);
           if (!snap.exists()) continue;
           const data = snap.data() || {};
+          rem.name = data.nome || data.name || rem.itemId;
           const currentQty = data.quantidade || 1;
           const removeQty = rem.quantidade || 1;
           if (currentQty > removeQty) {
@@ -3064,8 +3028,28 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         }
       }
     } catch (err) {
-      console.error('Erro ao remover items do inventário:', err);
+
     }
+    try {
+      await createXPUpdateNotification(playerId, {
+        xpAmount: amount,
+        ryous,
+        invocationsUsed,
+        invocationXpPerAnimal,
+        treeBonus,
+        itemsAdded: itemsAdicionados,
+        itemsRemoved: itemsRemovidos,
+        requestId: activeXPRequestContext?.playerId === playerId ? activeXPRequestContext.requestId : null
+      });
+    } catch (notificationError) {
+
+    }
+    try {
+      await completeXPRequestEvaluation(playerId, amount);
+    } catch (requestError) {
+
+    }
+
     // Feedback
     showXPSuccess(`✅ ${amount} XP adicionado a ${playerData.nick || playerData.nome || playerId} com sucesso!`);
 
@@ -3080,7 +3064,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     await loadXPLogs();
 
   } catch (error) {
-    console.error("Erro ao adicionar XP:", error);
+
     showXPError("Erro ao adicionar XP. Tente novamente.");
   }
 }
@@ -3105,7 +3089,7 @@ async function carregarItensLojaAdmin() {
       sel.appendChild(opt);
     });
   } catch (err) {
-    console.error('Erro carregar itens da loja (admin):', err);
+    // Mantém o seletor disponível mesmo se os itens não puderem ser carregados.
   }
 }
 
@@ -3133,7 +3117,7 @@ async function carregarInventarioJogadorAdmin(playerId) {
       sel.appendChild(opt);
     });
   } catch (err) {
-    console.error('Erro ao carregar inventário admin:', err);
+
   }
 }
 
@@ -3210,9 +3194,9 @@ function showXPError(message) {
 ========================================================= */
 async function loadXPLogs() {
   try {
-    console.log("🔄 Carregando histórico de XP...");
+
     const logsRef = collection(db, "xp_logs");
-    const logsQuery = query(logsRef, orderBy("dateAdded", "desc"));
+    const logsQuery = query(logsRef, orderBy("dateAdded", "desc"), limit(30));
     const snap = await getDocs(logsQuery);
 
     xpLogs = [];
@@ -3221,10 +3205,10 @@ async function loadXPLogs() {
     });
 
     renderLogs(); // render all combined logs
-    console.log(`✅ ${xpLogs.length} registros de XP carregados`);
+
   } catch (error) {
-    console.error("❌ Erro ao carregar histórico:", error);
-    
+
+
     const container = document.getElementById("logs-container");
     if (container) {
       container.innerHTML = `
@@ -3308,19 +3292,19 @@ async function renderLogs() {
 
   try {
     // Carrega skill_logs (skills, invocações, regiões, classificações)
-    const skillLogsQuery = query(collection(db, "skill_logs"), orderBy("date", "desc"));
+    const skillLogsQuery = query(collection(db, "skill_logs"), orderBy("date", "desc"), limit(30));
     const skillLogSnap = await getDocs(skillLogsQuery);
     const skillLogs = [];
     skillLogSnap.forEach(docSnap => skillLogs.push(docSnap.data()));
 
     // Carrega loja_logs (itens criados/alterados) para exibir no histórico
-    const lojaLogsQuery = query(collection(db, "loja_logs"), orderBy("date", "desc"));
+    const lojaLogsQuery = query(collection(db, "loja_logs"), orderBy("date", "desc"), limit(30));
     const lojaLogSnap = await getDocs(lojaLogsQuery);
     const lojaLogs = [];
     lojaLogSnap.forEach(docSnap => lojaLogs.push(docSnap.data()));
 
     // Carrega market_logs (transações entre jogadores)
-    const marketLogsQuery = query(collection(db, "market_logs"), orderBy("date", "desc"));
+    const marketLogsQuery = query(collection(db, "market_logs"), orderBy("date", "desc"), limit(30));
     const marketLogSnap = await getDocs(marketLogsQuery);
     const marketLogs = [];
     marketLogSnap.forEach(docSnap => marketLogs.push(docSnap.data()));
@@ -3355,7 +3339,7 @@ async function renderLogs() {
         const playerName = log.playerNick || log.playerId || "Jogador?";
         const comment = log.xpComment || "(sem comentário)";
         const ryous = log.ryous || 0;
-        
+
         // Formata invocações usadas
         let invocationsDisplay = '';
         if (log.usedInvocation && log.invocationsUsed && log.invocationsUsed.length > 0) {
@@ -3400,7 +3384,7 @@ async function renderLogs() {
         const action = log.action === 'create' ? 'Criada' : 'Atualizada';
         const skillName = log.itemName || log.skillName || 'Skill?';
         let details = '';
-        
+
         if (log.action === 'create') {
           details = `✨ Nova habilidade: <strong>${skillName}</strong>`;
         } else if (log.action === 'update') {
@@ -3413,9 +3397,9 @@ async function renderLogs() {
             if (f === 'requires') return '🔗 Requisitos';
             return f;
           }).join(' • ');
-          
+
           details = `Alterou <strong>${skillName}</strong>: ${fieldList}`;
-          
+
           // Se tiver sumário de mudanças, mostrar
           if (Object.keys(changeSummary).length > 0) {
             details += '<div style="color: #aaa; font-size: 0.85rem; margin-top: 6px; line-height: 1.5; font-family: monospace;">';
@@ -3427,7 +3411,7 @@ async function renderLogs() {
         } else {
           details = `📝 <strong>${skillName}</strong> modificada`;
         }
-        
+
         html += `
           <div style="background: rgba(74,170,255,0.08); border-left: 4px solid #4af; padding: 12px; border-radius: 6px;">
             <div style="display: flex; justify-content: space-between; align-items: start;">
@@ -3559,7 +3543,7 @@ async function renderLogs() {
     html += "</div>";
     container.innerHTML = html;
   } catch (err) {
-    console.error("Erro ao renderizar logs:", err);
+
     container.innerHTML = `<div style="color: #f88;">Erro ao carregar logs: ${err.message}</div>`;
   }
 }
@@ -3570,7 +3554,7 @@ async function renderLogs() {
 function setupInvocacoesJogadorTab() {
   const select = document.getElementById("inv-jogador-select");
   if (!select) return;
-  
+
   select.innerHTML = `<option value="">-- Selecione um jogador --</option>`;
   players.forEach(player => {
     const opt = document.createElement("option");
@@ -3578,7 +3562,7 @@ function setupInvocacoesJogadorTab() {
     opt.textContent = `${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"}`;
     select.appendChild(opt);
   });
-  
+
   select.addEventListener("change", async (e) => {
     const playerId = e.target.value;
     if (playerId) {
@@ -3593,31 +3577,31 @@ async function renderInvocacoesJogador(playerId) {
   try {
     const playerRef = doc(db, "fichas", playerId);
     const playerSnap = await getDoc(playerRef);
-    
+
     if (!playerSnap.exists()) {
       document.getElementById("inv-jogador-list").innerHTML = `<p style="color: #f88;">Jogador não encontrado</p>`;
       return;
     }
-    
+
     const playerData = playerSnap.data();
     const familiaInvocacao = playerData.Familia_Invocação || {};
-    
+
     if (Object.keys(familiaInvocacao).length === 0) {
       document.getElementById("inv-jogador-list").innerHTML = `<p style="color: #888;">Este jogador não possui invocações.</p>`;
       return;
     }
-    
+
     let html = `<div style="display: flex; flex-direction: column; gap: 16px;">`;
     Object.entries(familiaInvocacao).forEach(([familia, animais]) => {
       html += `<div style="background: rgba(74, 170, 255, 0.05); border: 1px solid rgba(74, 170, 255, 0.2); border-radius: 6px; padding: 12px;">`;
       html += `<div style="color: #4af; font-weight: bold; margin-bottom: 8px;">🐾 ${familia}</div>`;
-      
+
       if (Array.isArray(animais) && animais.length > 0) {
         html += `<div style="display: flex; flex-wrap: wrap; gap: 8px;">`;
         animais.forEach(animal => {
           const afinidade = animal.afinidade || 0;
           html += `<div style="background: rgba(255, 150, 0, 0.1); border: 1px solid #f80; border-radius: 4px; padding: 6px 12px; font-size: 0.9rem;">
-            <span style="color: #ff8; font-weight: bold;">${animal.name}</span> 
+            <span style="color: #ff8; font-weight: bold;">${animal.name}</span>
             <span style="color: #faa;">Afinidade: ${afinidade}</span>
           </div>`;
         });
@@ -3625,14 +3609,14 @@ async function renderInvocacoesJogador(playerId) {
       } else {
         html += `<p style="color: #888; font-size: 0.9rem; margin: 0;">(nenhum animal)</p>`;
       }
-      
+
       html += `</div>`;
     });
     html += `</div>`;
-    
+
     document.getElementById("inv-jogador-list").innerHTML = html;
   } catch (err) {
-    console.error("Erro ao renderizar invocações do jogador:", err);
+
     document.getElementById("inv-jogador-list").innerHTML = `<p style="color: #f88;">Erro ao carregar invocações: ${err.message}</p>`;
   }
 }
@@ -3643,7 +3627,7 @@ async function renderInvocacoesJogador(playerId) {
 function setupSkillsJogadorTab() {
   const select = document.getElementById("skills-jogador-select");
   if (!select) return;
-  
+
   select.innerHTML = `<option value="">-- Selecione um jogador --</option>`;
   players.forEach(player => {
     const opt = document.createElement("option");
@@ -3651,7 +3635,7 @@ function setupSkillsJogadorTab() {
     opt.textContent = `${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"}`;
     select.appendChild(opt);
   });
-  
+
   select.addEventListener("change", async (e) => {
     const playerId = e.target.value;
     if (playerId) {
@@ -3673,14 +3657,14 @@ async function migrateSkillsIfNeeded(playerId, playerSkills) {
       // Converter para objeto estruturado
       const levelValue = parseInt(skillData) || 0;
       const skillDef = skillsList.find(s => s.id === skillId || s.name === skillId);
-      
+
       migratedSkills[skillId] = {
         level: levelValue,
         max: skillDef?.max || 5,
         name: skillDef?.name || skillId
       };
       needsUpdate = true;
-      console.log(`🔄 Migrado ${skillId}: ${skillData} → `, migratedSkills[skillId]);
+
     } else {
       // Já em formato correto
       migratedSkills[skillId] = skillData;
@@ -3690,12 +3674,12 @@ async function migrateSkillsIfNeeded(playerId, playerSkills) {
   // Se houve mudanças, salvar de volta no Firestore
   if (needsUpdate) {
     try {
-      console.log('💾 Salvando skills migrados ao Firestore...');
+
       const fichRef = doc(db, 'fichas', playerId);
       await updateDoc(fichRef, { skills: migratedSkills });
-      console.log('✅ Skills migrados com sucesso!');
+
     } catch (err) {
-      console.error('⚠️ Erro ao salvar skills migrados:', err);
+
     }
   }
 
@@ -3706,51 +3690,45 @@ async function renderSkillsJogador(playerId) {
   try {
     const playerRef = doc(db, "fichas", playerId);
     const playerSnap = await getDoc(playerRef);
-    
+
     if (!playerSnap.exists()) {
       document.getElementById("skills-jogador-list").innerHTML = `<p style="color: #f88;">Jogador não encontrado</p>`;
       return;
     }
-    
+
     const playerData = playerSnap.data();
     let playerSkills = playerData.skills || {};
-    
-    console.log('📊 Skills do jogador (antes migração):', playerSkills);
-    
+
     // Migrar skills legados se necessário
     playerSkills = await migrateSkillsIfNeeded(playerId, playerSkills);
-    
-    console.log('📊 Skills do jogador (após migração):', playerSkills);
-    
+
     if (Object.keys(playerSkills).length === 0) {
       document.getElementById("skills-jogador-list").innerHTML = `<p style="color: #888;">Este jogador não possui skills.</p>`;
       return;
     }
-    
+
     let html = `<div style="display: flex; flex-direction: column; gap: 10px;">`;
     Object.entries(playerSkills).forEach(([skillId, skillData]) => {
-      console.log(`  Skill [${skillId}]:`, skillData);
-      console.log(`    Type: ${typeof skillData}, Keys: ${Object.keys(skillData || {}).join(', ')}`);
-      
+
       // Be tolerant to different field names across versions
       const rawLevel = skillData?.level ?? skillData?.lvl ?? skillData?.value ?? skillData?.points;
       const rawMax = skillData?.max ?? skillData?.maxLevel ?? skillData?.limit;
-      
-      console.log(`    Raw level field: ${rawLevel}, Raw max field: ${rawMax}`);
-      
+
+
+
       const level = (rawLevel !== undefined && rawLevel !== null) ? rawLevel : 0;
       const maxLevel = (rawMax !== undefined && rawMax !== null) ? rawMax : 5;
-      
-      console.log(`    ✓ Final level=${level}, max=${maxLevel}`);
+
+
       const progress = Math.round((Math.max(level, 0) / (maxLevel || 1)) * 100);
-      
+
       // Busca o nome da skill no skillsList se não tiver no skillData
       let skillName = (skillData && (skillData.name || skillData.title)) || null;
       if (!skillName) {
         const skillDef = skillsList.find(s => s.id === skillId || s.name === skillId);
         skillName = skillDef ? (skillDef.name || skillDef.title || skillId) : skillId;
       }
-      
+
       html += `
         <div style="background: rgba(74, 170, 255, 0.1); border: 1px solid #4af; border-radius: 6px; padding: 12px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -3764,11 +3742,10 @@ async function renderSkillsJogador(playerId) {
       `;
     });
     html += `</div>`;
-    
-    console.log('✅ HTML renderizado com', Object.keys(playerSkills).length, 'skills');
+
     document.getElementById("skills-jogador-list").innerHTML = html;
   } catch (err) {
-    console.error("Erro ao renderizar skills do jogador:", err);
+
     document.getElementById("skills-jogador-list").innerHTML = `<p style="color: #f88;">Erro ao carregar skills: ${err.message}</p>`;
   }
 }
@@ -3811,17 +3788,17 @@ async function carregarItensLoja() {
       } else if (raw && typeof raw === 'object') {
         // legacy format may have been an object/map instead of array
         lojaItens = Object.values(raw);
-        console.warn('⚠️ itens da loja eram um objeto; convertendo para array', raw);
+
       } else {
         lojaItens = [];
       }
-      console.log('✅ Itens carregados do Firestore:', lojaItens.length, lojaItens);
+
     } else {
       lojaItens = [];
-      console.log('⚠️ Documento loja_v1 não existe');
+
     }
   } catch (err) {
-    console.error("Erro ao carregar itens da loja:", err);
+
     // se falhar, mantemos variável anterior para evitar sobrescrever com vazio
   }
 }
@@ -3831,9 +3808,9 @@ async function renderizarItensLoja() {
   const container = document.getElementById("item-loja-list");
   if (!container) return;
 
-  console.log('🔁 renderizarItensLoja chamado');
+
   await carregarItensLoja();
-  console.log('🔁 após carregarItensLoja, lojaItens.length =', lojaItens.length);
+
 
   if (lojaItens.length === 0) {
     container.innerHTML = '<p style="color: #888;">Nenhum item cadastrado ainda.</p>';
@@ -3867,7 +3844,7 @@ async function renderizarItensLoja() {
         </div>
       </div>
     `;
-    
+
     container.appendChild(itemBlock);
   });
   // Adiciona listeners para os botões de editar
@@ -3882,15 +3859,14 @@ async function renderizarItensLoja() {
 
 // Abrir edição de item
 window.abrirEditarItemLoja = function(idx, afterElem) {
-  console.log('abrirEditarItemLoja called', { idx, afterElem });
+
   // Remove editor antigo
   const existingEditor = document.getElementById("item-loja-editor");
   if (existingEditor) existingEditor.remove();
   itemLojaEditar = idx;
   const item = lojaItens[idx];
-  console.log('item for edit:', item);
+
   if (!item) {
-    console.error('Item para editar não encontrado (índice):', idx);
     alert('Erro: item não encontrado para edição');
     return;
   }
@@ -3946,13 +3922,13 @@ window.abrirEditarItemLoja = function(idx, afterElem) {
   `;
   // Insere o editor logo após o item clicado
   if (afterElem && afterElem.parentNode) {
-    console.log('Inserindo editor após afterElem', { afterElem, afterElemParent: afterElem.parentNode, nextSibling: afterElem.nextSibling });
+
     afterElem.parentNode.insertBefore(editor, afterElem.nextSibling);
   } else {
-    console.log('Inserindo editor no container');
+
     document.getElementById("item-loja-list").appendChild(editor);
   }
-  console.log('Editor inserido no DOM:', { editor, visible: editor.offsetHeight > 0 });
+
 };
 
 // Salvar edição de item
@@ -3987,13 +3963,13 @@ window.salvarEdicaoItemLoja = async function() {
         date: new Date()
       });
     } catch (logErr) {
-      console.error('❌ Falha ao registrar log de edição de item:', logErr);
+
     }
     alert("✅ Item atualizado com sucesso!");
     fecharEditorItemLoja();
     renderizarItensLoja();
   } catch (err) {
-    console.error("Erro ao salvar:", err);
+
     alert("❌ Erro ao salvar!");
   }
 };
@@ -4016,7 +3992,7 @@ window.deletarItemLoja = async function(idx) {
     alert("✅ Item deletado com sucesso!");
     renderizarItensLoja();
   } catch (err) {
-    console.error("Erro ao deletar:", err);
+
     alert("❌ Erro ao deletar!");
   }
 };
@@ -4072,7 +4048,7 @@ if (createItemForm) {
           date: new Date()
         });
       } catch (logErr) {
-        console.error('❌ Falha ao registrar log de criação de item:', logErr);
+
       }
 
       // Feedback
@@ -4091,14 +4067,14 @@ if (createItemForm) {
       // Atualizar lista de edição
       renderizarItensLoja();
     } catch (err) {
-      console.error("Erro ao criar item:", err);
+
       alert("❌ Erro ao criar item!");
     }
   });
 }
 
 // Inicializar funções relacionadas à loja imediatamente (script está no final do body)
-// garantir que 
+// garantir que
 // 1. `lojaItens` esteja preenchido antes de qualquer criação ou edição
 // 2. listener para a aba de editar seja sempre registrado
 // Não confiamos mais em DOMContentLoaded porque o script é carregado após o evento.
@@ -4120,93 +4096,93 @@ if (createItemForm) {
 async function loadPendingTransactions() {
   const container = document.getElementById('transactions-list');
   const countBadge = document.getElementById('pending-count');
-  
+
   if (!container) return;
-  
+
   container.innerHTML = '<div class="loading">Carregando transações...</div>';
-  
+
   try {
     const q = query(
       collection(db, 'market_transactions'),
       where('status', '==', 'pending')
     );
     const snapshot = await getDocs(q);
-    
+
     const transactions = [];
     snapshot.forEach(doc => {
       transactions.push({ id: doc.id, ...doc.data() });
     });
-    
+
     if (countBadge) {
       countBadge.textContent = transactions.length;
     }
-    
+
     // atualizar contador na aba
     const tabCount = document.getElementById('tab-transaction-count');
     if (tabCount) {
       tabCount.textContent = `(${transactions.length})`;
     }
-    
+
     if (transactions.length === 0) {
       container.innerHTML = '<div style="padding: 20px; text-align: center; color: #888;">Nenhuma transação pendente</div>';
       return;
     }
-    
+
     container.innerHTML = transactions.map(tx => `
       <div class="section-card" style="margin-bottom: 12px;">
         <div style="display: flex; gap: 12px; align-items: start;">
-          <img src="${tx.itemIcon || 'assets/icons/kuchiyose.png'}" alt="${tx.itemName}" 
+          <img src="${/^https?:\/\//i.test(String(tx.itemIcon || "")) || String(tx.itemIcon || "").startsWith("assets/") ? escapeHTML(tx.itemIcon) : 'assets/icons/kuchiyose.png'}" alt="${escapeHTML(tx.itemName)}"
                style="width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(74,170,255,0.3);">
           <div style="flex: 1;">
-            <h4 style="margin: 0 0 8px 0; color: #4af;">${tx.itemName}</h4>
+            <h4 style="margin: 0 0 8px 0; color: #4af;">${escapeHTML(tx.itemName)}</h4>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.9rem;">
-              <div><strong style="color: #0f8;">Comprador:</strong> ${tx.buyerNick}</div>
-              <div><strong style="color: #f80;">Vendedor:</strong> ${tx.sellerNick}</div>
-              <div><strong>Preço:</strong> ${tx.price} 💰</div>
-              <div><strong>Qtd:</strong> ${tx.quantidade || 1}</div>
+              <div><strong style="color: #0f8;">Comprador:</strong> ${escapeHTML(tx.buyerNick)}</div>
+              <div><strong style="color: #f80;">Vendedor:</strong> ${escapeHTML(tx.sellerNick)}</div>
+              <div><strong>Preço:</strong> ${Number(tx.price || 0)} 💰</div>
+              <div><strong>Qtd:</strong> ${Number(tx.quantidade || 1)}</div>
             </div>
-            ${tx.description ? `<p style="margin: 8px 0 0 0; padding: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; font-size: 0.85rem; color: #aaa;">${tx.description}</p>` : ''}
+            ${tx.description ? `<p style="margin: 8px 0 0 0; padding: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; font-size: 0.85rem; color: #aaa;">${escapeHTML(tx.description)}</p>` : ''}
           </div>
         </div>
         <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <button onclick="approveTransaction('${tx.id}')" 
+          <button onclick="approveTransaction('${tx.id}')"
                   style="flex: 1; padding: 10px; background: linear-gradient(135deg, #0f8, #0c6); border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer;">
             ✓ Aprovar
           </button>
-          <button onclick="rejectTransaction('${tx.id}')" 
+          <button onclick="rejectTransaction('${tx.id}')"
                   style="flex: 1; padding: 10px; background: linear-gradient(135deg, #f66, #c44); border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer;">
             ✗ Rejeitar
           </button>
         </div>
       </div>
     `).join('');
-    
+
   } catch (err) {
-    console.error('Erro ao carregar transações:', err);
+
     container.innerHTML = '<div style="padding: 20px; color: #f66;">Erro ao carregar transações</div>';
   }
 }
 
 window.approveTransaction = async function(txId) {
   if (!confirm('Aprovar esta transação?')) return;
-  
+
   try {
     const txRef = doc(db, 'market_transactions', txId);
     const txSnap = await getDoc(txRef);
-    
+
     if (!txSnap.exists()) {
       alert('❌ Transação não encontrada');
       return;
     }
-    
+
     const tx = txSnap.data();
-    
+
     // creditar vendedor
     const sellerRef = doc(db, 'fichas', tx.sellerId);
     const sellerSnap = await getDoc(sellerRef);
     const sellerRyous = (sellerSnap.data()?.ryous || 0) + tx.price;
     await updateDoc(sellerRef, { ryous: sellerRyous });
-    
+
     // marcar item como vendido no inventário do vendedor
     if (tx.inventoryItemIds && tx.inventoryItemIds.length > 0) {
       const itemRef = doc(db, 'player_inventory', tx.sellerId, 'items', tx.inventoryItemIds[0]);
@@ -4216,7 +4192,7 @@ window.approveTransaction = async function(txId) {
         soldTo: tx.buyerId
       });
     }
-    
+
     // adicionar item ao inventário do comprador
     await addDoc(collection(db, 'player_inventory', tx.buyerId, 'items'), {
       nome: tx.itemName,
@@ -4227,12 +4203,12 @@ window.approveTransaction = async function(txId) {
       regiao: tx.regiao || 'Geral',
       adquiridoEm: serverTimestamp()
     });
-    
+
     // atualizar status do listing
     const listingRef = doc(db, 'market_listings', tx.listingId);
     const listingSnap = await getDoc(listingRef);
     const currentQtd = listingSnap.data()?.quantidade || 1;
-    
+
     if (currentQtd > 1) {
       // decrementar quantidade do listing
       const newQtd = currentQtd - 1;
@@ -4252,13 +4228,13 @@ window.approveTransaction = async function(txId) {
         pendingBuyer: null
       });
     }
-    
+
     // buscar nick do admin aprovador
     const adminRef = doc(db, 'fichas', currentUID);
     const adminSnap = await getDoc(adminRef);
     const adminData = adminSnap.data() || {};
     const adminNick = adminData.nick || adminData.nome || 'Admin';
-    
+
     // registrar log
     await addDoc(collection(db, 'market_logs'), {
       sellerId: tx.sellerId,
@@ -4274,61 +4250,61 @@ window.approveTransaction = async function(txId) {
       adminId: currentUID,
       adminNick: adminNick
     });
-    
+
     // marcar transação como aprovada
     await updateDoc(txRef, {
       status: 'approved',
       approvedAt: serverTimestamp(),
       approvedBy: currentUID
     });
-    
+
     alert('✅ Transação aprovada com sucesso!');
     loadPendingTransactions();
-    
+
   } catch (err) {
-    console.error('Erro ao aprovar transação:', err);
+
     alert('❌ Erro ao aprovar transação: ' + err.message);
   }
 };
 
 window.rejectTransaction = async function(txId) {
   if (!confirm('Rejeitar esta transação? O dinheiro será devolvido ao comprador.')) return;
-  
+
   try {
     const txRef = doc(db, 'market_transactions', txId);
     const txSnap = await getDoc(txRef);
-    
+
     if (!txSnap.exists()) {
       alert('❌ Transação não encontrada');
       return;
     }
-    
+
     const tx = txSnap.data();
-    
+
     // devolver ryous ao comprador
     const buyerRef = doc(db, 'fichas', tx.buyerId);
     const buyerSnap = await getDoc(buyerRef);
     const buyerRyous = (buyerSnap.data()?.ryous || 0) + tx.price;
     await updateDoc(buyerRef, { ryous: buyerRyous });
-    
+
     // restaurar status do listing
     await updateDoc(doc(db, 'market_listings', tx.listingId), {
       status: 'active',
       pendingBuyer: null
     });
-    
+
     // marcar transação como rejeitada
     await updateDoc(txRef, {
       status: 'rejected',
       rejectedAt: serverTimestamp(),
       rejectedBy: currentUID
     });
-    
+
     alert('✅ Transação rejeitada. Ryous devolvidos ao comprador.');
     loadPendingTransactions();
-    
+
   } catch (err) {
-    console.error('Erro ao rejeitar transação:', err);
+
     alert('❌ Erro ao rejeitar transação: ' + err.message);
   }
 };
@@ -4341,4 +4317,136 @@ window.rejectTransaction = async function(txId) {
       loadPendingTransactions();
     });
   }
+}
+
+async function createXPUpdateNotification(playerId, update) {
+  const invocations = (update.invocationsUsed || []).map(invocationId => {
+    const definition = invocationsList.find(invocation =>
+      invocation.id === invocationId || invocation.name === invocationId
+    );
+    return {
+      id: definition?.id || invocationId,
+      name: definition?.name || invocationId,
+      xp: update.invocationXpPerAnimal || 0
+    };
+  });
+
+  await addDoc(collection(db, "notifications"), {
+    receiverId: playerId,
+    requestId: update.requestId || null,
+    type: "character_updated",
+    title: "Ficha atualizada",
+    message: `${update.xpAmount} XP foram cadastrados na sua ficha.`,
+    details: {
+      xpAmount: update.xpAmount || 0,
+      ryous: update.ryous || 0,
+      invocations,
+      itemsAdded: (update.itemsAdded || []).map(item => ({ itemId: item.itemId, name: item.name || item.itemId, quantidade: item.quantidade || 1 })),
+      itemsRemoved: (update.itemsRemoved || []).map(item => ({ itemId: item.itemId, name: item.name || item.itemId, quantidade: item.quantidade || 1 })),
+      treeBonus: update.treeBonus || null
+    },
+    read: false,
+    createdAt: serverTimestamp()
+  });
+}
+
+/* =========================================================
+   SOLICITAÇÕES DE XP
+========================================================= */
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  })[character]);
+}
+
+async function loadXPRequests() {
+  const container = document.getElementById("xp-requests-list");
+  if (!container) return;
+
+  try {
+    const snapshot = await getDocs(query(
+      collection(db, "xp_requests"),
+      orderBy("createdAt", "desc"),
+      limit(100)
+    ));
+    const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    const pendingCount = requests.reduce((total, request) =>
+      total + (request.participants || []).filter(item => item.status !== "evaluated").length, 0);
+    const count = document.getElementById("xp-request-count");
+    if (count) count.textContent = `(${pendingCount})`;
+
+    if (!requests.length) {
+      container.innerHTML = '<p style="color:#888">Nenhuma solicitação recebida.</p>';
+      return;
+    }
+
+    container.innerHTML = requests.map(request => {
+      const participants = (request.participants || []).map(participant => {
+        const evaluated = participant.status === "evaluated";
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid rgba(74,170,255,.18);border-radius:7px">
+          <span><strong>${escapeHTML(participant.nick || participant.id)}</strong>${evaluated ? `<small style="display:block;color:#6fda8a">Avaliado: ${Number(participant.xpGranted || 0)} XP</small>` : '<small style="display:block;color:#ffca7a">Pendente</small>'}</span>
+          <button class="btn-evaluate-xp" data-request-id="${escapeHTML(request.id)}" data-player-id="${escapeHTML(participant.id)}" ${evaluated ? "disabled" : ""} style="padding:7px 10px">${evaluated ? "Concluído" : "Avaliar"}</button>
+        </div>`;
+      }).join("");
+
+      return `<article style="background:rgba(5,10,25,.72);border:1px solid rgba(74,170,255,.3);border-radius:10px;padding:14px;margin-bottom:12px" data-xp-request="${escapeHTML(request.id)}">
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+          <strong style="color:#4af">${escapeHTML(request.requesterNick || request.requesterId)}</strong>
+          <a href="${escapeHTML(request.sceneUrl)}" target="_blank" rel="noopener noreferrer" style="color:#ffb347">Abrir cena ↗</a>
+        </div>
+        <p style="white-space:pre-wrap;color:#c7d1e2">${escapeHTML(request.summary || "Sem resumo")}</p>
+        <div style="display:grid;gap:7px">${participants}</div>
+      </article>`;
+    }).join("");
+
+    container.querySelectorAll(".btn-evaluate-xp:not(:disabled)").forEach(button => {
+      button.addEventListener("click", () => prepareXPRequestEvaluation(
+        requests.find(request => request.id === button.dataset.requestId),
+        button.dataset.playerId
+      ));
+    });
+  } catch (error) {
+
+    container.innerHTML = `<p style="color:#f88">Erro: ${escapeHTML(error.message)}</p>`;
+  }
+}
+
+function prepareXPRequestEvaluation(request, playerId) {
+  if (!request) return;
+  const playerSelect = document.getElementById("xp-player");
+  if (![...playerSelect.options].some(option => option.value === playerId)) {
+    alert("Este participante não foi encontrado na lista de jogadores do Admin.");
+    return;
+  }
+
+  activeXPRequestContext = { requestId: request.id, playerId };
+  document.querySelector('[data-tab="xp"]')?.click();
+  playerSelect.value = playerId;
+  playerSelect.dispatchEvent(new Event("change", { bubbles: true }));
+  document.getElementById("xp-comment").value = `Cena: ${request.sceneUrl}\n\n${request.summary}`.slice(0, 500);
+  document.getElementById("xp-comment").dispatchEvent(new Event("input", { bubbles: true }));
+  document.getElementById("xp-amount").focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function completeXPRequestEvaluation(playerId, xpAmount) {
+  if (!activeXPRequestContext || activeXPRequestContext.playerId !== playerId) return;
+  const requestRef = doc(db, "xp_requests", activeXPRequestContext.requestId);
+  const requestSnapshot = await getDoc(requestRef);
+  if (!requestSnapshot.exists()) return;
+
+  const requestData = requestSnapshot.data();
+  const participants = (requestData.participants || []).map(participant =>
+    participant.id === playerId
+      ? { ...participant, status: "evaluated", xpGranted: xpAmount, evaluatedAt: new Date(), evaluatorId: currentUID }
+      : participant
+  );
+  const completed = participants.length > 0 && participants.every(item => item.status === "evaluated");
+  await updateDoc(requestRef, {
+    participants,
+    status: completed ? "completed" : "in_review",
+    updatedAt: serverTimestamp()
+  });
+  activeXPRequestContext = null;
+  await loadXPRequests();
 }

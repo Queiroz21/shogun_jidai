@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mapa do Mundo Ninja - Shogun Jidai</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mapa.css">
+  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <script src="portal-theme.js?v=tema-topo"></script>
+</head>
+<body class="map-page">
+  <header id="top-header">
+    <div id="header-left"><p>Mundo Ninja</p></div>
+    <div id="header-center"><strong>Mapa</strong></div>
+    <div id="header-right"><button class="header-btn" id="btnLogout">Sair</button></div>
+  </header>
+
+  <main id="map-app" hidden>
+    <section class="map-toolbar">
+      <div><h1>Mapa do Mundo Ninja</h1><p>Explore locais oficiais e criações da comunidade.</p></div>
+      <div class="map-tools">
+        <button id="zoom-out" aria-label="Diminuir zoom">−</button>
+        <strong id="zoom-label">100%</strong>
+        <button id="zoom-in" aria-label="Aumentar zoom">+</button>
+        <button id="zoom-reset">Centralizar</button>
+        <button id="export-world-map">Salvar foto do mapa</button>
+        <button id="open-route">Traçar rota</button>
+        <button id="undo-route" hidden>Desfazer ponto</button>
+        <button id="finish-route" class="map-primary" hidden>Concluir rota</button>
+        <button id="open-creation" class="map-primary">Criar local</button>
+      </div>
+    </section>
+
+    <section class="map-layout">
+      <aside class="map-sidebar">
+        <details class="sidebar-collapsible" open>
+          <summary><span>Locais</span><span class="collapse-arrow" aria-hidden="true">⌃</span></summary>
+          <div class="sidebar-collapsible-content">
+            <div class="sidebar-tabs" role="tablist" aria-label="Filtro de locais">
+              <button class="active" type="button" data-location-scope="global">Locais globais</button>
+              <button type="button" data-location-scope="mine">Seus locais</button>
+            </div>
+            <input id="map-search" type="search" placeholder="Buscar vila, dojo, região…">
+            <div id="location-list"><p>Carregando mundo…</p></div>
+          </div>
+        </details>
+        <details class="sidebar-collapsible route-sidebar-section" open>
+          <summary><span>Rotas</span><span class="collapse-arrow" aria-hidden="true">⌃</span></summary>
+          <div class="sidebar-collapsible-content">
+            <div class="sidebar-tabs" role="tablist" aria-label="Filtro de rotas">
+              <button class="active" type="button" data-route-scope="global">Rotas globais</button>
+              <button type="button" data-route-scope="mine">Suas rotas</button>
+            </div>
+            <div id="route-list"><p>Nenhuma rota.</p></div>
+          </div>
+        </details>
+        <section id="admin-map-review" hidden>
+          <h2>Criações pendentes</h2>
+          <div id="pending-list"></div>
+          <details class="sidebar-collapsible secret-sidebar-section" open>
+            <summary><span>Locais secretos</span><span class="collapse-arrow" aria-hidden="true">⌃</span></summary>
+            <div class="sidebar-collapsible-content">
+              <p class="map-hint">Apenas um ponto Bijuu fica ativo. O raio permanece secreto para jogadores.</p>
+              <button id="randomize-bijuu" type="button">Respawnar todos e sortear ativo</button>
+              <p id="bijuu-candidate-count" class="map-hint"></p>
+              <p id="bijuu-draw-status" class="map-hint"></p>
+              <div id="secret-location-list"></div>
+            </div>
+          </details>
+        </section>
+      </aside>
+
+      <div id="map-viewport" aria-label="Mapa interativo do mundo ninja">
+        <div id="map-stage">
+          <svg id="map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Rotas do mundo"></svg>
+          <div id="map-markers"></div>
+          <p id="placement-help" hidden>Clique no mapa para posicionar sua criação.</p>
+          <p id="route-help" hidden>Rota: escolha o ponto de partida.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="route-tooltip" hidden></div>
+
+  <dialog id="route-dialog">
+    <form id="route-form" method="dialog">
+      <header><h2>Nova rota</h2><button type="button" id="close-route-dialog">×</button></header>
+      <label>Nome da rota<input id="route-name" maxlength="60" required placeholder="Ex.: Rota Comercial do Norte"></label>
+      <label>Tipo<select id="route-type"><option value="commercial">Comercial — pública</option><option value="trail">Trilha pessoal — privada</option><option value="sea">Marítima pessoal — privada</option><option value="danger">Perigosa pessoal — privada</option></select></label>
+      <p id="route-visibility-help" class="map-hint">Rotas comerciais tornam-se parte pública do mapa.</p>
+      <p class="map-hint">Depois, clique nos locais ou em pontos livres para formar o percurso.</p>
+      <button class="map-primary" type="submit">Começar a traçar</button>
+    </form>
+  </dialog>
+
+  <dialog id="creation-dialog">
+    <form id="creation-form" method="dialog">
+      <header><h2>Nova criação no mundo</h2><button type="button" id="close-creation">×</button></header>
+      <label>Nome<input id="creation-name" maxlength="60" required></label>
+      <label>Tipo<select id="creation-type"><option value="vila">Vila</option><option value="dojo">Dojo</option><option value="territorio">Território</option><option value="ponto">Ponto de interesse</option><option value="evento">Evento</option><option value="adm" data-admin-only hidden>ADM — privado até publicar</option><option value="bijuu" data-admin-only hidden>Invocação de Bijuu — secreta</option></select></label>
+      <label id="creation-bijuu-field" hidden>Bijuu<select id="creation-bijuu"><option value="shukaku">Shukaku — 1 cauda</option><option value="matatabi">Matatabi — 2 caudas</option><option value="isobu">Isobu / Sanbi — 3 caudas</option><option value="son-goku">Son Gokū — 4 caudas</option><option value="kokuo">Kokuō — 5 caudas</option><option value="saiken">Saiken — 6 caudas</option><option value="chomei">Chōmei — 7 caudas</option><option value="gyuki">Gyūki — 8 caudas</option><option value="kurama">Kurama — 9 caudas</option></select></label>
+      <label>Descrição<textarea id="creation-description" minlength="20" maxlength="500" required></textarea></label>
+      <div class="coordinates"><span id="creation-position">Posição ainda não escolhida</span><button type="button" id="choose-position">Escolher no mapa</button></div>
+      <p class="map-hint">A criação será enviada para aprovação antes de aparecer para todos.</p>
+      <p id="creation-message"></p>
+      <button class="map-primary" type="submit">Enviar criação</button>
+    </form>
+  </dialog>
+
+  <dialog id="bijuu-surprise-dialog">
+    <section class="bijuu-surprise">
+      <span class="bijuu-surprise-icon">✹</span>
+      <h2 id="bijuu-surprise-title">Uma presença colossal respondeu à rota!</h2>
+      <p id="bijuu-surprise-message">O percurso atravessou uma área de invocação ativa.</p>
+      <div class="bijuu-battlemap" aria-label="Mapa do encontro Bijuu"></div>
+      <button type="button" id="close-bijuu-surprise" class="map-primary">Entrar no encontro</button>
+    </section>
+  </dialog>
+
+  <dialog id="region-dialog">
+    <section class="region-window">
+      <header>
+        <div><span id="region-icon"></span><div><h2 id="region-title">Região</h2><p id="region-description"></p><small id="region-coordinates"></small></div></div>
+        <div class="region-header-actions"><button type="button" id="export-region-map">Salvar foto</button><button type="button" id="delete-location" hidden>Excluir local</button><button type="button" id="close-region">×</button></div>
+      </header>
+      <div class="region-legend"><span><i class="tile-grass"></i>Planície</span><span><i class="tile-forest"></i>Floresta</span><span><i class="tile-water"></i>Água</span><span><i class="tile-rock"></i>Elevação</span><small>Arraste ou use as barras para explorar.</small></div>
+      <div id="region-editor" hidden>
+        <strong>Construir:</strong>
+        <div id="piece-palette">
+          <button data-piece="pan">✋ Mover mapa</button>
+          <button data-piece="road">Caminhos</button><button data-piece="house">Casa</button><button data-piece="tree">Árvore</button>
+          <button data-piece="wall">Muro</button><button data-piece="water">Água</button><button data-piece="hall">Prédio principal</button>
+          <button data-piece="erase">Apagar</button>
+        </div>
+        <div id="path-picker" hidden>
+          <label>Material <select id="path-material"></select></label>
+          <div id="path-variants"></div>
+        </div>
+        <button id="save-region" class="map-primary">Salvar vila</button><span id="region-save-message"></span>
+        <small class="builder-help">Escolha uma peça e clique ou arraste sobre os quadrados. Use “Mover mapa” para navegar. Botão direito apaga.</small>
+      </div>
+      <div id="region-viewport"><div id="region-grid"></div></div>
+    </section>
+  </dialog>
+
+  <script src="site-header.js"></script>
+  <script type="module" src="mapa.js"></script>
+</body>
+</html>

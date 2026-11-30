@@ -20,6 +20,7 @@
         <a href="login.html" data-guest>Login</a>
         <a href="cadastro.html" class="portal-primary" data-guest>Criar conta</a>
         <a href="arvore_habilidade.html" class="portal-primary" id="portal-skills" hidden>Árvore de Skills</a>
+        <a href="mapa.html" class="portal-primary" id="portal-map" hidden>Mapa</a>
       </nav>
     </div>
   </header>
@@ -57,6 +58,7 @@
         observeSession(user => {
           document.querySelectorAll("[data-guest]").forEach(link => { link.hidden = Boolean(user); });
           document.getElementById("portal-skills").hidden = !user;
+          document.getElementById("portal-map").hidden = !user;
         });
       }).catch(error => console.warn("A sessão do portal não pôde ser consultada", error));
     }

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitar XP - Shogun Jidai</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { text-align:left; }
+    .request-shell { width:min(980px,calc(100% - 32px)); margin:18px auto 60px; }
+    .request-shell h1 { color:#4af; text-align:center; }
+    .request-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:18px; }
+    .request-card { background:rgba(5,10,25,.9); border:1px solid rgba(74,170,255,.35); border-radius:12px; padding:18px; }
+    .request-card h2 { color:#4af; margin-top:0; font-size:18px; }
+    .request-field { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .request-field input,.request-field textarea { background:#070d1e; color:white; border:1px solid rgba(74,170,255,.5); border-radius:7px; padding:10px; box-sizing:border-box; width:100%; }
+    .request-field textarea { min-height:150px; resize:vertical; }
+    #participants-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; max-height:220px; overflow:auto; padding:8px; background:#050a18; border-radius:8px; }
+    .participant-option { display:flex; gap:8px; align-items:center; padding:8px; border:1px solid rgba(74,170,255,.18); border-radius:7px; cursor:pointer; }
+    .request-submit { width:100%; padding:11px; border:1px solid #4af; border-radius:8px; background:#087ab8; color:white; font-weight:bold; cursor:pointer; }
+    .request-submit:disabled { opacity:.5; }
+    .status-item,.notice-item { border-left:3px solid #4af; background:rgba(74,170,255,.07); border-radius:7px; padding:10px; margin-bottom:9px; }
+    #notifications-list { max-height:420px; overflow-y:auto; padding-right:5px; scrollbar-gutter:stable; }
+    .notice-details { display:grid; gap:4px; margin-top:8px; padding-top:8px; border-top:1px solid rgba(74,170,255,.2); color:#c8d4e8; font-size:12px; }
+    .notice-positive { color:#73e69a; }
+    .notice-negative { color:#ff9a9a; }
+    .status-pill { display:inline-block; border-radius:20px; padding:3px 8px; font-size:11px; background:rgba(255,179,71,.16); color:#ffca7a; }
+    .status-pill.completed { color:#6fda8a; background:rgba(55,190,100,.14); }
+    .request-help { color:#9fb4ce; font-size:12px; line-height:1.5; }
+    @media(max-width:760px){.request-grid{grid-template-columns:1fr;}}
+  </style>
+  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <script src="portal-theme.js?v=tema-topo"></script>
+</head>
+<body>
+  <header id="top-header">
+    <div id="header-left"><p>Solicitação de avaliação</p></div>
+    <div id="header-center"><strong>Solicitar XP</strong></div>
+    <div id="header-right"><button class="header-btn" id="btnLogout">Sair</button></div>
+  </header>
+
+  <main class="request-shell" id="request-app" hidden>
+    <h1>Solicitar XP</h1>
+    <div class="request-grid">
+      <section class="request-card">
+        <h2>Nova solicitação</h2>
+        <form id="request-form">
+          <div class="request-field">
+            <label for="scene-url">Link da cena *</label>
+            <input id="scene-url" type="url" required placeholder="https://…">
+          </div>
+          <div class="request-field">
+            <label>Participantes *</label>
+            <div id="participants-list">Carregando jogadores…</div>
+            <p class="request-help">Você é incluído automaticamente. Marque todos que participaram da mesma cena.</p>
+          </div>
+          <div class="request-field">
+            <label for="scene-summary">Resumo da participação *</label>
+            <textarea id="scene-summary" required minlength="30" maxlength="2000" placeholder="Resuma o que aconteceu e a participação dos jogadores…"></textarea>
+          </div>
+          <button class="request-submit" type="submit">Enviar para avaliação</button>
+          <p id="request-message" class="request-help"></p>
+        </form>
+      </section>
+
+      <aside>
+        <section class="request-card" style="margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <h2>Notificações</h2>
+            <select id="notification-limit" style="background:#070d1e;color:white;border:1px solid #4af;border-radius:6px;padding:5px">
+              <option value="5">5 últimas</option>
+              <option value="10" selected>10 últimas</option>
+              <option value="20">20 últimas</option>
+              <option value="30">30 últimas</option>
+            </select>
+          </div>
+          <div id="notifications-list"><p class="request-help">Nenhuma notificação.</p></div>
+        </section>
+        <section class="request-card">
+          <h2>Minhas solicitações</h2>
+          <div id="my-requests"><p class="request-help">Nenhuma solicitação.</p></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="site-header.js"></script>
+  <script type="module" src="solicitar_xp.js"></script>
+</body>
+</html>

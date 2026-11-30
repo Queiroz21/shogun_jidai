@@ -5,17 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Árvore de Invocações</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="arvore_habilidade.css">
+    <link rel="stylesheet" href="ceu-estrelado.css">
+    <script src="ceu-estrelado.js" defer></script>
     <style>
-        .invocacao-tree {
+        #org-chart.invocacao-tree {
             display: flex;
             flex-direction: row;
-            flex-wrap: wrap;
-            gap: 40px;
+            flex-wrap: nowrap;
+            gap: clamp(24px, 4vw, 64px);
             justify-content: center;
             align-items: flex-start;
             margin-top: 20px;
-            width: 100%;
-            padding: 10px 30px 20px;
+            min-width: 100%;
+            width: max-content;
+            padding: 10px 40px max(160px, 30vh);
+            box-sizing: border-box;
         }
 
         .familia-node {
@@ -23,6 +28,10 @@
             flex-direction: column;
             align-items: center;
             min-width: 160px;
+            width: 160px;
+            flex: 0 0 160px;
+            position: relative;
+            overflow: visible;
         }
 
         .familia-header {
@@ -86,8 +95,29 @@
             display: flex;
             gap: 20px;
             justify-content: center;
-            flex-direction: column;
+            align-items: flex-start;
+            flex-direction: row;
             min-width: max-content;
+            padding-top: 22px;
+            border-top: 1px solid rgba(74, 170, 255, 0.7);
+            position: relative;
+        }
+
+        .animais-grid::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 100%;
+            width: 1px;
+            height: 40px;
+            background: rgba(74, 170, 255, 0.7);
+        }
+
+        @media (max-width: 700px) {
+            #org-chart.invocacao-tree {
+                justify-content: flex-start;
+                gap: 24px;
+            }
         }
 
         .animal-card {
@@ -137,31 +167,35 @@
         }
 
         .region-tabs {
-            display: flex;
-            gap: 8px;
-            margin: 16px 0;
-            flex-wrap: wrap;
+            width: 100%;
         }
 
-        .region-btn {
-            padding: 8px 16px;
-            border: 2px solid #4af;
-            background: rgba(74, 170, 255, 0.1);
-            color: #4af;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-weight: bold;
+        .familia-header,
+        .animal-card {
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #20232b;
+            box-shadow: 0 6px 18px #0003;
         }
 
-        .region-btn:hover {
-            background: rgba(74, 170, 255, 0.2);
+        .familia-header { width: 160px; }
+        .familia-nome, .animal-nome { color: var(--text); white-space: normal; }
+        .familia-icon, .animal-icon { border-color: var(--border); }
+        .familia-header:hover, .animal-card:hover { border-color: var(--accent); transform: none; }
+        .familia-header:hover .familia-icon, .animal-card:hover .animal-icon { filter: none; }
+        .animal-card:hover .animal-icon.bloqueado { filter: grayscale(70%); }
+
+        .familia-toggle {
+            border-color: #77503d;
+            background: #30251f;
+            color: #ffd2b5;
         }
 
-        .region-btn.active {
-            background: #4af;
-            color: #000;
-        }
+        .familia-toggle:hover { background: #523528; color: #ffd2b5; }
+        .animais-grid { border-top-color: #776256; }
+        .animais-grid::before { background: #776256; }
 
         .tooltip {
             position: absolute;
@@ -205,20 +239,19 @@
             margin-left: -6px;
             border-width: 6px;
             border-style: solid;
-            border-color: #4af transparent transparent transparent;
+            border-color: #77503d transparent transparent transparent;
         }
     </style>
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
   <script src="portal-theme.js?v=tema-topo"></script>
 </head>
 
-<body>
+<body class="skills-page ceu-estrelado">
     <header id="top-header">
         <div id="header-left">
-            <p><span id="playerOnlyXp">XP: -- / --</span> - <span id="playerOnlyPontos">Pontos: --</span></p>
         </div>
         <div id="header-center">
-            <select id="selectFicha" style="margin-right: 15px; padding: 8px; background: #222; color: #fff; border: 2px solid #ff6b00; border-radius: 5px; font-weight: bold;"></select>
+            <select id="selectFicha" aria-label="Ficha do personagem"></select>
         </div>
         <div id="header-right">
             <button class="header-btn" id="btnPerfil">Perfil</button>
@@ -229,13 +262,23 @@
         </div>
     </header>
 
-    <h1>Árvore de Invocações</h1>
-
-    <div class="region-tabs" id="region-tabs"></div>
-
-    <div id="tree-viewport">
-        <div id="org-chart" class="invocacao-tree"></div>
-    </div>
+    <main class="skills-main">
+        <div class="skills-overview">
+            <h1>Árvore de Invocações</h1>
+            <div class="skills-progress" aria-label="Progressão da ficha">
+                <span id="playerOnlyXp">XP: — / —</span>
+                <span id="playerOnlyPontos">Pontos: —</span>
+            </div>
+        </div>
+        <section class="skills-board" aria-label="Invocações por região">
+            <div class="skills-board-header">
+                <div class="category-bar region-tabs" id="region-tabs" role="group" aria-label="Regiões"></div>
+            </div>
+            <div id="tree-viewport" tabindex="0" role="region" aria-label="Famílias de invocações">
+                <div id="org-chart" class="invocacao-tree"></div>
+            </div>
+        </section>
+    </main>
 
     <div id="confirmModal" class="modal hidden">
         <div class="modal-box">
@@ -249,7 +292,8 @@
         </div>
     </div>
 
-    <script type="module" src="invocacoes.js"></script>
+    <script src="site-header.js"></script>
+    <script type="module" src="invocacoes.js?v=20261130-1"></script>
 </body>
 
 </html>

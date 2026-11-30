@@ -1,0 +1,1017 @@
+SHOGUN JIDAI — COMPARATIVO DA ÁRVORE DE SKILLS
+
+MindMeister: Seu Jeito Ninja, exportação de 30/11/2026, mapa 3866030716.
+Firestore: game_data/skills_v1, campo Skills. Atualização do documento: 2026-11-30T16:17:38.466017Z.
+Leitura somente. Nenhum dado foi sincronizado.
+
+Totais: 571 nós no mapa, 364 entradas no portal, 349 pares.
+222 nós sem par no mapa (inclui a raiz geral); 15 entradas sem par no Firebase.
+Texto: {'descrição só no Firebase': 34, 'iguais ou ambos sem descrição': 261, 'texto divergente': 50, 'descrição só no MindMeister': 4}.
+Posição: {'igual': 322, 'pai inconclusivo no cruzamento': 14, 'mudou': 13}.
+Setas do mapa: {'como requisito': 3, 'inconclusiva': 1, 'sem vínculo equivalente localizado': 1}.
+
+Método: primeiro nome/ID normalizados; depois aliases manuais e desambiguação por pai.
+Sem par significa sem correspondência confirmada neste cruzamento. Guias, aliases pendentes e categorias também contam.
+Texto igual compara acentos, espaços, quebras, pontuação e placeholders triviais. Texto divergente não indica automaticamente uma diferença de regra nem qual é mais recente.
+Pai representa o lugar exibido na árvore. Requisitos do Firebase podem exigir outra Skill ou uma condição externa.
+Nível no MindMeister é a profundidade do nó. max no Firebase é o máximo de estágios compráveis.
+
+SEQUÊNCIA DE CHAKRA PARA RETOMADA
+• Canalização Básica = Canalização Micro; mesma descrição de 2 a 10 m.
+• Jutsu Contínuo já existe no Firebase. Exige Canalização Fluida 2; a descrição repete os três tipos de benefício do mapa.
+• Moldar Chakra Básico no Firebase é a versão de teste sem desconto geral. O MindMeister preserva a descrição com desconto de 50%.
+• Mestre do Molde de Chakra = Moldar Chakra Natural; os cinco estágios A/S ainda coincidem.
+• Selos de Mão, Chakra nos Pés, Fluxo de Chakra e Canalização Fluida têm propostas revisadas na Wiki. Os textos ativos do Firebase ainda são os históricos.
+• Chakra Elemental de Água, Fogo, Raio, Vento e Terra são guias no mapa; Suiton, Katon, Raiton, Fuuton e Doton são nós compráveis na árvore ativa. São correspondências de ramo para revisão, não equivalências de compra registradas.
+
+PARES COM DIVERGÊNCIA OU ALIAS
+• Chakra [3866035288] ↔ Chakra [chakra]
+  Mapa: Seu Jeito Ninja > Chakra
+  Firebase: pai raiz | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Chakra Yang [3866035812] ↔ Chakra Yang [yang]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang
+  Firebase: pai Chakra [chakra] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Regeneracao Superficial [3866109220] ↔ Regeneração Superficial [regeneracao_superficial]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial
+  Firebase: pai Controle de Energia Espiritual Basica [controle_de_energia_espiritual_basica] | máximo 5 | requisitos [{"id":"fluxo_chakra","lvl":2},{"id":"controle_de_energia_espiritual_basica","lvl":2}]
+  Texto: texto divergente | posição: igual
+• Emendar ossos com itens [3867455309] ↔ Emendar Ossos com Itens [emendar_ossos_com_itens]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Emendar ossos com itens
+  Firebase: pai Regeneração Superficial [regeneracao_superficial] | máximo 5 | requisitos [{"id":"regeneracao_superficial","lvl":1}]
+  Texto: texto divergente | posição: igual
+• Recuperacao Ossea com chakra [3867455456] ↔ Recuperação Ossea com Chakra [recuperacao_ossea_com_chakra]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Emendar ossos com itens > Recuperacao Ossea com chakra
+  Firebase: pai Emendar Ossos com Itens [emendar_ossos_com_itens] | máximo 5 | requisitos [{"lvl":1,"id":"emendar_ossos_com_itens"},{"id":"fluxo_chakra","lvl":4}]
+  Texto: texto divergente | posição: igual
+• Cirurgia isolada [3867456820] ↔ Cirurgia Isolada [cirurgia_isolada]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Emendar ossos com itens > Recuperacao Ossea com chakra > Regeracao avancada > Cirurgia isolada
+  Firebase: pai Regeneração Avançada [regeneracao_avancada] | máximo 5 | requisitos [{"id":"regeneracao_avancada","lvl":1}]
+  Texto: texto divergente | posição: igual
+• Cirurgia de Guerra [3867458071] ↔ Cirurgia de Guerra [cirurgia_de_guerra]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Emendar ossos com itens > Recuperacao Ossea com chakra > Regeracao avancada > Cirurgia isolada > Cirurgia de Guerra
+  Firebase: pai Cirurgia Isolada [cirurgia_isolada] | máximo 5 | requisitos [{"id":"mestre_de_medicina","lvl":3},{"lvl":1,"id":"cirurgia_isolada"},{"id":"infusao_de_chakra","lvl":2}]
+  Texto: texto divergente | posição: igual
+• Mestre do chakra Bijuu [3867450970] ↔ Mestre do Chakra Bijuu [mestre_do_chakra_bijuu]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Transferencia de Chakra > Infusao de chakra > Mestre do chakra Bijuu
+  Firebase: pai Infusão de Chakra [infusao_de_chakra] | máximo 5 | requisitos [{"lvl":1,"id":"infusao_de_chakra"}]
+  Texto: descrição só no MindMeister | posição: igual
+• Criacao e Alteracao Combinada [3866110249] ↔ Criação e Alteração Combinada [criacao_e_alteracao_combinada]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Criacao e Alteracao parcial > Criacao e Alteracao Combinada
+  Firebase: pai Criação e Alteração Parcial [criacao_e_alteracao_parcial] | máximo 5 | requisitos [{"id":"criacao_e_alteracao_parcial","lvl":1}]
+  Texto: descrição só no MindMeister | posição: igual
+• Essencia da Natureza [3866061329] ↔ essencia da natureza [essencia_natureza]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia da Natureza
+  Firebase: pai Chakra [chakra] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Distribuicao de Selos de Mao [3866061563] ↔ Distribuição de Selos de Mão [distribuicao_selo_mao]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia da Natureza > Distribuicao de Selos de Mao
+  Firebase: pai essencia da natureza [essencia_natureza] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: texto divergente | posição: igual
+• Moldar Chakra Basico [3866063241] ↔ Moldar Chakra Basico [moldar_chakra_1]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia da Natureza > Moldar Chakra Basico
+  Firebase: pai essencia da natureza [essencia_natureza] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: texto divergente | posição: igual
+• Chakra Elemental [3866035616] ↔ Chakra Elemental [elemental]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental
+  Firebase: pai Chakra [chakra] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Criacao de agua [3913683968] ↔ Criacao de Agua [criacao_de_agua]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua > Criacao de agua
+  Firebase: pai Suiton [suiton] | máximo 5 | requisitos [{"lvl":2,"id":"suiton"}]
+  Texto: texto divergente | posição: pai inconclusivo no cruzamento
+• Manipulacao de correntes [3913685764] ↔ Manipulacao de Correntes [manipulacao_correntes]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua > Criacao de agua > Manipulacao de correntes
+  Firebase: pai Criacao de Agua [criacao_de_agua] | máximo 5 | requisitos [{"lvl":2,"id":"criacao_de_agua"},{"id":"suiton","lvl":4}]
+  Texto: texto divergente | posição: igual
+• Nevoa ocultante [3913687658] ↔ Nevoa Ocultante [nevoa_ocultante]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua > Criacao de agua > Manipulacao de correntes > Liquido pegasoso > Nevoa ocultante
+  Firebase: pai Manipulacao de Correntes [manipulacao_correntes] | máximo 5 | requisitos [{"value":"Agua","type":"region"},{"lvl":5,"id":"suiton"}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Centelha Interna [3916616330] ↔ Centelha Interna [centelha_interna]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Fogo > Centelha Interna
+  Firebase: pai Katon [katon] | máximo 5 | requisitos [{"lvl":1,"id":"katon"}]
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+• Pulso Eletrico [3917224132] ↔ Pulso Eletrico [pulso_eletrico]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Raio > Pulso Eletrico
+  Firebase: pai Raiton [raiton] | máximo 5 | requisitos [{"id":"raiton","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+• Lamina de Vento [3917254245] ↔ Lamina de Vento [lamina_vento]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Vento > Lamina de Vento
+  Firebase: pai Fuuton [fuuton] | máximo 5 | requisitos [{"id":"fuuton","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+• Jiton/Magnetismo [3917272974] ↔ Jiton/Magnetismo [magnetismo]
+  Mapa: Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Jiton/Magnetismo
+  Firebase: pai Kekkei Genkai [KKG] | máximo 5 | requisitos [{"value":"Vento","type":"region"},{"id":"fuuton","lvl":5},{"id":"doton","lvl":5},{"lvl":5,"id":"pressao_dos_ventos"},{"lvl":5,"id":"duro_como_pedra"}]
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+• Areia de Ferro [3917273126] ↔ Areia de Ferro [areia_de_ferro]
+  Mapa: Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Jiton/Magnetismo > Areia de Ferro
+  Firebase: pai Jiton/Magnetismo [magnetismo] | máximo 5 | requisitos [{"lvl":1,"id":"magnetismo"}]
+  Texto: texto divergente | posição: igual
+• Futton/Ebulicao [3923160356] ↔ Futton / Ebulição [futton_ebulicao]
+  Mapa: Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Futton/Ebulicao
+  Firebase: pai Kekkei Genkai [KKG] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+• Youton/Dissolução [3923161169] ↔ Youton / Dissolução [youton_dissolucao]
+  Mapa: Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Youton/Dissolução
+  Firebase: pai Kekkei Genkai [KKG] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+• Essencia Espacial [3866116634] ↔ Essencia Espacial [essencia_espacial]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia Espacial
+  Firebase: pai Chakra [chakra] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Selamento de Energias [3866119407] ↔ Selamento de Energias [selamento_energias]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Selamento de Energias
+  Firebase: pai Essencia Espacial [essencia_espacial] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: texto divergente | posição: mudou
+• Invocação Maior [3866129433] ↔ Invocação Maior [invocacao_maior]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Invocacao Menor > Invocação Media > Invocação Maior
+  Firebase: pai Invocação Média [invocacao_media] | máximo 5 | requisitos [{"id":"invocacao_media","lvl":4}]
+  Texto: texto divergente | posição: igual
+• Memoria Sensorial [3866071179] ↔ Assimilar Assinatura [memoria_sensorial]
+  Mapa: Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Sentir Chakra > Assimilar Assinatura > Memoria Sensorial
+  Firebase: pai Sentir Chakra [sentir_chakra] | máximo 5 | requisitos [{"lvl":1,"id":"assimila_assinatura"}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Deteccao de Perigo [3866071199] ↔ Detecção de Perigo [deteccao_perigo]
+  Mapa: Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Paladar Agucado > Deteccao de Perigo
+  Firebase: pai Paladar Aguçado [paladar_agucado] | máximo 5 | requisitos [{"id":"paladar_agucado","lvl":2}]
+  Texto: texto divergente | posição: igual
+• Chakra Yin [3866035759] ↔ Chakra Yin [yin]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yin
+  Firebase: pai Chakra [chakra] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Controle de Energia Mental Basica [3866082046] ↔ Controle de Energia Mental Basica [controle_energia_mental_1]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica
+  Firebase: pai Chakra Yin [yin] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: texto divergente | posição: igual
+• Controle de Chakra Parasitario [3866083171] ↔ Controle de Chakra Parasitario [controle_chakra_parasitario]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario
+  Firebase: pai Controle de Energia Mental Basica [controle_energia_mental_1] | máximo 5 | requisitos [{"lvl":2,"id":"controle_energia_mental_1"}]
+  Texto: texto divergente | posição: igual
+• Genjutsu Visual [3866083633] ↔ Genjutsu Visual [genjutsu_visual]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Visual
+  Firebase: pai Controle de Chakra Parasitario [controle_chakra_parasitario] | máximo 5 | requisitos [{"lvl":2,"id":"controle_energia_parasitario"}]
+  Texto: texto divergente | posição: igual
+• Interrogatorio Parasitario [3866103570] ↔ Interrogatorio Parasitario [interrogatorio_parasitario]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Interrogatorio Parasitario
+  Firebase: pai Controle de Chakra Parasitario [controle_chakra_parasitario] | máximo 5 | requisitos [{"lvl":2,"id":"controle_energia_parasitario"}]
+  Texto: texto divergente | posição: igual
+• Navegacao Mental [3866103960] ↔ Navegacao Mental [navegacao_mental]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Interrogatorio Parasitario > Navegacao Mental
+  Firebase: pai Controle de Chakra Parasitario [controle_chakra_parasitario] | máximo 5 | requisitos [{"id":"interrogatorio_parasitario","lvl":3}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Doujutsu [3866929468] ↔ Doujutsus [doujutsu]
+  Mapa: Seu Jeito Ninja > Doujutsu
+  Firebase: pai raiz | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Sharingan [3866929532] ↔ Sharingan [sharingan]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan
+  Firebase: pai Doujutsus [doujutsu] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Olho Esquerdo [3867325435] ↔ Olho Esquerdo [olho_esquerdo]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo
+  Firebase: pai Mangekyou Sharingan [mangekyou_sharingan] | máximo 0 | requisitos [{"lvl":1,"id":"mangekyou_sharingan"}]
+  Texto: descrição só no MindMeister | posição: igual
+• Amaterasu [3867325083] ↔ Amaterasu [amaterasu]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo > Amaterasu
+  Firebase: pai Olho Direito [olho_direito] | máximo 5 | requisitos [{"id":"mangekyou_sharingan","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Armadura de Chakra [3867326477] ↔ Armadura de Chakra [armadura_de_chakra]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Direito > Armadura de Chakra
+  Firebase: pai Olho Direito [olho_direito] | máximo 5 | requisitos [{"id":"mangekyou_sharingan","lvl":1},{"lvl":4,"id":"fluxo_chakra"},{"lvl":3,"id":"moldar_chakra"}]
+  Texto: descrição só no Firebase | posição: igual
+• Mangekyou Sharingan Eterno [3867329776] ↔ Mangekyou Sharingan Eterno [mangekyou_sharingan_eterno]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Mangekyou Sharingan Eterno
+  Firebase: pai Mangekyou Sharingan [mangekyou_sharingan] | máximo 5 | requisitos [{"lvl":5,"id":"mangekyou_sharingan"}]
+  Texto: texto divergente | posição: igual
+• Susanoo Intermediario [3867330112] ↔ Susanoo Intermediario [susanoo_intermediario]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Mangekyou Sharingan Eterno > Susanoo Intermediario
+  Firebase: pai Mangekyou Sharingan Eterno [mangekyou_sharingan_eterno] | máximo 5 | requisitos [{"lvl":1,"id":"mangekyou_sharingan_eterno"},{"id":"susanoo_inicial","lvl":5}]
+  Texto: descrição só no Firebase | posição: igual
+• Genjutsu Intermediario [3866930681] ↔ Genjutsu Intermediario [genjutsu_intermediario]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Genjutsu Intermediario
+  Firebase: pai Genjutsu Ocular Basico [genjutsu_ocular_basico] | máximo 5 | requisitos [{"id":"genjutsu_ocular_basico","lvl":5}]
+  Texto: descrição só no Firebase | posição: mudou
+• Byakugan [3867331999] ↔ Byakugan [byakugan]
+  Mapa: Seu Jeito Ninja > Doujutsu > Byakugan
+  Firebase: pai Doujutsus [doujutsu] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Leitura Sensorial de Medio Alcance [3867501820] ↔ Leitura Sensorial de Medio Alcance [leitura_sensorial_de_medio_alcance]
+  Mapa: Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Visão de Chakra Avançado > Leitura Sensorial de Medio Alcance
+  Firebase: pai visao_de_chakra_avancada [visao_de_chakra_avancada] | máximo 5 | requisitos [{"id":"visao_de_chakra_avancado","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Analise de Estrutura [3910260605] ↔ Analise de Estrutura [analise_de_estrutura]
+  Mapa: Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Aprendizado Acelerado de Ninjutsu > Analise de Estrutura
+  Firebase: pai Sentido Estendido [sentido_estendido] | máximo 5 | requisitos [{"id":"sentido_estendido","lvl":1}]
+  Texto: texto divergente | posição: pai inconclusivo no cruzamento
+• Akagan [3912401337] ↔ Akagan [akagan]
+  Mapa: Seu Jeito Ninja > Doujutsu > Akagan
+  Firebase: pai Doujutsus [doujutsu] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Ketsuryuugan [3919124424] ↔ Ketsuryuugan [ketsuryuugan]
+  Mapa: Seu Jeito Ninja > Doujutsu > Ketsuryuugan
+  Firebase: pai Doujutsus [doujutsu] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Contra Genjutsu - Visual [3923944751] ↔ Contra Genjutsu - Visual [contra_genjutsu_visual]
+  Mapa: Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu > Visão de Chakra > Quebra de Ilusão Simples > Contra Genjutsu - Visual
+  Firebase: pai quebra_de_ilusao_simples [quebra_de_ilusao_simples] | máximo 5 | requisitos [{"lvl":5,"id":"quebra_de_ilusao_simples"}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Movimentacão Ofensiva [3866033252] ↔ Movimentação ofensiva [movimentacao_ofensiva]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva
+  Firebase: pai Fisico [fisico] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Pegada Basica [3906596935] ↔ Pegada Básica [pegada_basica]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica
+  Firebase: pai Movimentação ofensiva [movimentacao_ofensiva] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+• Imobilizacao Aerea [3906606146] ↔ Imobilização Aérea [imobilizacao_aerea]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Imobilizacao Negra > Imobilizacao Aerea
+  Firebase: pai imobilização_negra [imobilização_negra] | máximo 5 | requisitos [{"lvl":1,"id":"imobilizacao_negra"}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Movimentação Defensiva [3915542685] ↔ Movimentação Defensiva [movimentacao_defensiva]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva
+  Firebase: pai Fisico [fisico] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Punhos de Chakra - Bloqueio [3866033126] ↔ Punhos de Chakra: Bloqueio [punhos_de_chakra_bloqueio]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Defesa basica > Mantendo a Guarda > Punhos de Chakra - Bloqueio
+  Firebase: pai Mantendo a Guarda [mantendo_a_guarda] | máximo 5 | requisitos [{"lvl":3,"id":"fluxo_chakra"},{"lvl":1,"id":"mantendo_a_guarda"}]
+  Texto: texto divergente | posição: igual
+• Resistencia Corporal [3915592884] ↔ Resistencia Corporal [resistencia_corporal]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal
+  Firebase: pai Aprimoramentos Fisicos [aprimoramento_fisico] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: texto divergente | posição: igual
+• Estamina Olimpica [3915593622] ↔ Estamina Olímpica  [estamina_olimpica]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Estamina Olimpica
+  Firebase: pai Levantamento de Peso  [levantamento_de_peso] | máximo 5 | requisitos [{"id":"yang","lvl":1}]
+  Texto: texto divergente | posição: igual
+• Regeneração Basica [3915593677] ↔ Regeneração Básica [regeneracao_basica]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Estamina Olimpica > Regeneração Basica
+  Firebase: pai Estamina Olímpica  [estamina_olimpica] | máximo 5 | requisitos [{"id":"yang","lvl":1},{"id":"fluxo_chakra","lvl":2},{"lvl":2,"id":"estamina_olimpica"}]
+  Texto: texto divergente | posição: igual
+• Vitalidade Continua [3915593704] ↔ Vitalidade Continua  [vitalidade_continua]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Estamina Olimpica > Regeneração Basica > Vitalidade Continua
+  Firebase: pai Regeneração Básica [regeneracao_basica] | máximo 5 | requisitos [{"lvl":2,"id":"yang"},{"lvl":2,"id":"regeneracao_basica"}]
+  Texto: texto divergente | posição: igual
+• Pele de Chakra [3915593865] ↔ Pele de Chakra [pele_de_chakra]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Resistencia de Aco > Pele de Chakra
+  Firebase: pai Resistencia de Aço [resistencia_de_aco] | máximo 5 | requisitos [{"lvl":5,"id":"resistencia_de_aco"},{"id":"fluxo_chakra","lvl":2}]
+  Texto: texto divergente | posição: igual
+• Shurikenjutsu [3866033764] ↔ Shurikenjutsu [shurikenjutsu]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu
+  Firebase: pai Fisico [fisico] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Tiros Multiplos [3915032450] ↔ Tiros Multiplos [tiros_multiplos]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Tiros Multiplos
+  Firebase: pai Shurikenjutsu [shurikenjutsu] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: texto divergente | posição: igual
+• Saraivada [3915032529] ↔ Saraivada [saraivada]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Tiros Multiplos > Saraivada
+  Firebase: pai Tiros Multiplos [tiros_multiplos] | máximo 5 | requisitos [{"lvl":1,"id":"tiros_multiplos"}]
+  Texto: texto divergente | posição: igual
+• Tempestade de Aco [3915032644] ↔ Tempestade de Aço [tempestade_de_aco]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Tiros Multiplos > Saraivada > Tempestade de Aco
+  Firebase: pai Saraivada [saraivada] | máximo 5 | requisitos [{"id":"saraivada","lvl":1}]
+  Texto: texto divergente | posição: igual
+• Precisao [3866033765] ↔ Precisão [precisao]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao
+  Firebase: pai Shurikenjutsu [shurikenjutsu] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: texto divergente | posição: igual
+• Mira Basica [3866033766] ↔ Mira Básica [mira_basica]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica
+  Firebase: pai Precisão [precisao] | máximo 5 | requisitos [{"lvl":1,"id":"precisao"}]
+  Texto: texto divergente | posição: igual
+• Mira Intermediaria [3866033768] ↔ Mira Intermediária [mira_intermediaria]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica > Mira Intermediaria
+  Firebase: pai Mira Básica [mira_basica] | máximo 5 | requisitos [{"lvl":5,"id":"mira_basica"}]
+  Texto: texto divergente | posição: igual
+• Mira Avancada [3866033769] ↔ Mira Avançada [mira_avancada]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica > Mira Intermediaria > Mira Avancada
+  Firebase: pai Mira Intermediária [mira_intermediaria] | máximo 5 | requisitos [{"id":"mira_intermediaria","lvl":5}]
+  Texto: texto divergente | posição: igual
+• Interceptar Projeteis [3915001683] ↔ Interceptar Projeteis [interceptar_projeteis]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica > Mira Intermediaria > Interceptar Projeteis
+  Firebase: pai Mira Intermediária [mira_intermediaria] | máximo 5 | requisitos [{"id":"mira_intermediaria","lvl":1}]
+  Texto: texto divergente | posição: igual
+• Precisao Indireta [3915002087] ↔ Precisão Indireta [precisao_indireta]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica > Mira Intermediaria > Interceptar Projeteis > Precisao Indireta
+  Firebase: pai Interceptar Projeteis [interceptar_projeteis] | máximo 5 | requisitos [{"id":"interceptar_projeteis","lvl":1}]
+  Texto: texto divergente | posição: igual
+• Compensacao Do Ambiente [3866033771] ↔ Compensação do Ambiente [compensacao_do_ambiente]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica > Mira Intermediaria > Compensacao Do Ambiente
+  Firebase: pai Mira Intermediária [mira_intermediaria] | máximo 5 | requisitos [{"id":"mira_intermediaria","lvl":1}]
+  Texto: texto divergente | posição: igual
+• Ponto Vital - Assassinato [3866033774] ↔ Ponto Vital: Assassinato [ponto_vital_assassinato]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica > Mira Intermediaria > Ponto Vital - Assassinato
+  Firebase: pai Mira Intermediária [mira_intermediaria] | máximo 5 | requisitos [{"lvl":3,"id":"mira_avancada`"}]
+  Texto: texto divergente | posição: igual
+• Ponto Vital - Perseguicao [3915012005] ↔ Ponto Vital: Perseguição [ponto_vital_perseguicao]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica > Mira Intermediaria > Ponto Vital - Assassinato > Ponto Vital - Perseguicao
+  Firebase: pai Ponto Vital: Assassinato [ponto_vital_assassinato] | máximo 5 | requisitos [{"id":"ponto_vital_assassinato","lvl":3},{"id":"mira_avancada`","lvl":4}]
+  Texto: texto divergente | posição: igual
+• Ponto Vital - Massacre [3915012915] ↔ Ponto Vital: Massacre [ponto_vital_massacre]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Precisao > Mira Basica > Mira Intermediaria > Ponto Vital - Assassinato > Ponto Vital - Perseguicao > Ponto Vital - Massacre
+  Firebase: pai Ponto Vital: Perseguição [ponto_vital_perseguicao] | máximo 5 | requisitos [{"id":"ponto_vital_perseguicao","lvl":4},{"id":"ponto_vital_assassinato","lvl":4},{"lvl":5,"id":"mira_avancada`"}]
+  Texto: texto divergente | posição: igual
+• Shurikenjutsu com Chakra [3866033775] ↔ Shurikenjutsu com Chakra [shurikenjutsu_com_chakra]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Shurikenjutsu com Chakra
+  Firebase: pai Shurikenjutsu [shurikenjutsu] | máximo 5 | requisitos [{"id":"fluxo_chakra","lvl":2}]
+  Texto: texto divergente | posição: igual
+• Aceleracao de Chakra [3866033776] ↔ Aceleração de Chakra [aceleracao_de_chakra]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Shurikenjutsu com Chakra > Aceleracao de Chakra
+  Firebase: pai Shurikenjutsu com Chakra [shurikenjutsu_com_chakra] | máximo 5 | requisitos [{"lvl":1,"id":"shurikenjutsu_com_chakra"}]
+  Texto: texto divergente | posição: igual
+• Bukijutsu [3866033733] ↔ Bukijutsu [bukijutsu]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu
+  Firebase: pai Fisico [fisico] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Agulhada [3915437983] ↔ Agulhada [agulhada]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Agulhada
+  Firebase: pai estocada_perfuracao [estocada_perfuracao] | máximo 5 | requisitos [{"id":"estocada_perfuracao","lvl":5}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Estocada Distânte [3915411143] ↔ Estocada Distante [estocada_distante]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Distânte
+  Firebase: pai estocada_perfuracao [estocada_perfuracao] | máximo 5 | requisitos [{"id":"estocada_perfuracao","lvl":3}]
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Cacetada [3915391218] ↔ Cacetada [cacetada]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada
+  Firebase: pai Manuseio de Haste [manuseio_haste] | máximo 5 | requisitos [{"type":"skill","level":3,"id":"manuseio_haste","name":"Manuseio de Haste"},{"level":2,"type":"playerLevel"}]
+  Texto: texto divergente | posição: igual
+• Mental [3866176526] ↔ Aptidões Mentais [mental]
+  Mapa: Seu Jeito Ninja > Mental
+  Firebase: pai raiz | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Pesquisa Básica [3866177062] ↔ Pesquisa Basica [pesquisa_basica]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica
+  Firebase: pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Combinacao Quimica Basica [3906625771] ↔ Combinação Química Básica [combinacao_quimica_basica]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica
+  Firebase: pai Veneno Líquido [veneno_liquido] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: iguais ou ambos sem descrição | posição: mudou
+• Agente Parasitario [3906630964] ↔ Agente Parasitário [agente_parasitario]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario
+  Firebase: pai Combinação Química Intermediária [combinacao_quimica_intermediaria] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: texto divergente | posição: igual
+• Composto Necrosante v3 [3906657968] ↔ Composto Necrosante V3 [composto_necrosante_v3]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario > Veneno Gasoso > Agente Quimico X > Combinação Quimica Avancada > Composto Necrosante v3
+  Firebase: pai Combinação Química Avançada [combinacao_quimica_avancada] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: descrição só no MindMeister | posição: igual
+• Purificador de Gemas [3918910034] ↔ Purificador de Gemas [purificador_gemas]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Extracao de Minerio Basica > Extracao de Mineiro intermediaria > Purificador de Gemas
+  Firebase: pai Extração de Minério Intermediária [extracao_minerio_intermediaria] | máximo 5 | requisitos [{"id":"extracao_minerio_intermediaria","lvl":5}]
+  Texto: texto divergente | posição: igual
+• Forja [3867936213] ↔ Forja [forja]
+  Mapa: Seu Jeito Ninja > Mental > Forja
+  Firebase: pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Linhagem de Mecanismos [3929051345] ↔ Linhagem de Mecanismos [linhagem_mecanismos]
+  Mapa: Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linhagem de Mecanismos
+  Firebase: pai Fornalha de aço baixo carbono [fornalha_baixo_carbono] | máximo 5 | requisitos [{"lvl":3,"id":"fornalha_baixo_carbono"}]
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento
+• Vinculo de ferramentas basicas [3868234628] ↔ Vinculo De Ferramentas Basicas [vinculo_ferramenta_basica]
+  Mapa: Seu Jeito Ninja > Mental > Forja > Vinculo de ferramentas basicas
+  Firebase: pai Forja [forja] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Foco e Concentracao [3866195793] ↔ Foco e Concentracao [foco_concentracao]
+  Mapa: Seu Jeito Ninja > Mental > Foco e Concentracao
+  Firebase: pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Artes Nobres [3866198613] ↔ Artes Nobres [artes_nobres]
+  Mapa: Seu Jeito Ninja > Mental > Artes Nobres
+  Firebase: pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Pesquisa Futuristica [3895272216] ↔ Pesquisa Futuristica [pesquisa_futuristica]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Futuristica
+  Firebase: pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual
+• Habilidades Físicas [3866031005] ↔ Fisico [fisico]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas
+  Firebase: pai raiz | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual | alias de trabalho
+• Canalizacao Basica [3866061801] ↔ Canalização Micro [canalizacao_micro]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia da Natureza > Canalizacao Basica
+  Firebase: pai essencia da natureza [essencia_natureza] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Mestre do Molde de Chakra [3866063647] ↔ Moldar Chakra Natural [moldar_chakra_4]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia da Natureza > Moldar Chakra Basico > Moldar Chakra Intermediario > Moldar Chakra Avancado > Mestre do Molde de Chakra
+  Firebase: pai Moldar Chakra Avançado [moldar_chakra_3] | máximo 5 | requisitos [{"id":"moldar_chakra_3","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Compreesao Basica de Espaco [3866116891] ↔ Compreensão Básica do Espaço [compreensao_basica_espaco]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco
+  Firebase: pai Essencia Espacial [essencia_espacial] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Extracao de Mineiro intermediaria [3866182485] ↔ Extração de Minério Intermediária [extracao_minerio_intermediaria]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Extracao de Minerio Basica > Extracao de Mineiro intermediaria
+  Firebase: pai Extração de Minério Básica [extracao_minerio_basica] | máximo 5 | requisitos [{"id":"extracao_minerio_basica","lvl":5}]
+  Texto: texto divergente | posição: igual | alias de trabalho
+• Recuperar Folego [3915594069] ↔ Recuperação de Folego [recuperacao_folego]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Estamina Olimpica > Regeneração Basica > Vitalidade Continua > Recuperar Folego
+  Firebase: pai vitalidade_continua  [vitalidade_continua ] | máximo 5 | requisitos [{"id":"yang","lvl":3},{"lvl":3,"id":"fluxo_chakra"},{"id":"vitalidade_continua","lvl":5}]
+  Texto: texto divergente | posição: mudou | alias de trabalho
+• Predicao de Movimentos [3866929947] ↔ Predição de Movimento [predicao_de_movimento]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Predicao de Movimentos
+  Firebase: pai Terceiro Tomoe [terceiro_tomoe] | máximo 5 | requisitos [{"lvl":4,"id":"terceiro_tomoe"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Reconhecimento de Terreno [3866177321] ↔ Reconhecimento Terreno [reconhecimento_terreno]
+  Mapa: Seu Jeito Ninja > Mental > Reconhecimento de Terreno
+  Firebase: pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual | alias de trabalho
+• Dominio do Suiton [3919109277] ↔ Dominio Suiton [dominio_suiton]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua > Criacao de agua > Manipulacao de correntes > Liquido pegasoso > Lamina aquática > Dominio do Suiton
+  Firebase: pai Liquido Pegajoso [liquido_pegajoso] | máximo 5 | requisitos [{"lvl":2,"id":"criacao_de_agua"},{"lvl":5,"id":"liquido_pegajoso"},{"lvl":5,"id":"suiton"}]
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento | alias de trabalho
+• Selamento Basico de Objetos [3866118502] ↔ Selamento Básico [selamento_1]
+  Mapa: Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Selamento Basico de Objetos
+  Firebase: pai Compreensão Básica do Espaço [compreensao_basica_espaco] | máximo 5 | requisitos [{"id":"compreensao_basica_espaco","lvl":2}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Corpo de Chakra - Tanque de Gurra [3916976834] ↔ Corpo de Chakra: Tanque de Guerra [corpo_de_chakra_tanque_de_guerra]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Defesa basica > Mantendo a Guarda > Punhos de Chakra - Bloqueio > Corpo de Chakra - Tanque de Gurra
+  Firebase: pai Punhos de Chakra: Bloqueio [punhos_de_chakra_bloqueio] | máximo 5 | requisitos [{"lvl":1,"id":"punhos_de_chakra_bloqueio"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Ambidestria [3866033749] ↔ Ambidestresia [ambidestresia]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Ambidestria
+  Firebase: pai Guarda Basica [guarda_basica] | máximo 5 | requisitos [{"lvl":1,"id":"guarda_basica"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Habilidades Extrassensoriais [3866071174] ↔ Habilidades Extrasensoriais [habilidades_extrasensoriais]
+  Mapa: Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais
+  Firebase: pai Chakra [chakra] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual | alias de trabalho
+• Confecção de peças de reposicao [3868235165] ↔ Confecçãode Peças de Reposição [confeccao_peca_reposicao]
+  Mapa: Seu Jeito Ninja > Mental > Forja > Confecção de peças de reposicao
+  Firebase: pai Forja [forja] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual | alias de trabalho
+• Linha de Armas pesadas [3868228285] ↔ Linhagem de Armas Pesadas [linhagem_arma_pesada]
+  Mapa: Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas
+  Firebase: pai Fornalha de Bronze [fornalha_bronze] | máximo 5 | requisitos [{"id":"fornalha_bronze","lvl":2}]
+  Texto: descrição só no Firebase | posição: pai inconclusivo no cruzamento | alias de trabalho
+• Linha de Armas de combate ninja [3868225984] ↔ Linhagem de Armas de Combate Ninja [linha_arma_combate_ninja]
+  Mapa: Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja
+  Firebase: pai Fornalha de aço baixo carbono [fornalha_baixo_carbono] | máximo 5 | requisitos [{"lvl":2,"id":"fornalha_baixo_carbono"}]
+  Texto: descrição só no Firebase | posição: pai inconclusivo no cruzamento | alias de trabalho
+• Liquido pegasoso [3913686254] ↔ Liquido Pegajoso [liquido_pegajoso]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua > Criacao de agua > Manipulacao de correntes > Liquido pegasoso
+  Firebase: pai Manipulacao de Correntes [manipulacao_correntes] | máximo 5 | requisitos [{"id":"criacao_de_agua","lvl":2},{"id":"suiton","lvl":5}]
+  Texto: texto divergente | posição: igual | alias de trabalho
+• Imbuir Caracteristica [3914996384] ↔ Imbuir Caracteristicas [imbuir_caracteristicas]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Shurikenjutsu > Shurikenjutsu com Chakra > Aceleracao de Chakra > Imbuir Caracteristica
+  Firebase: pai Aceleração de Chakra [aceleracao_de_chakra] | máximo 5 | requisitos [{"id":"aceleracao_de_chakra","lvl":1}]
+  Texto: texto divergente | posição: igual | alias de trabalho
+• Conexao com o Solo [3917223885] ↔ Conexão com Solo [conexao_solo]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra elemental de Terra > Conexao com o Solo
+  Firebase: pai Doton [doton] | máximo 5 | requisitos [{"lvl":1,"id":"doton"}]
+  Texto: iguais ou ambos sem descrição | posição: pai inconclusivo no cruzamento | alias de trabalho
+• Atordoamento por surpressao [3906606957] ↔ Atordoamento por Supressão [atordoamento_por_supressao]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Imobilizacao Dolorosa > Atordoamento por surpressao
+  Firebase: pai Imobilização Dolorosa [imobilizacao_dolorosa] | máximo 5 | requisitos [{"id":"imobilizacao_dolorosa","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Consumo Redusido [3915633135] ↔ Consumo Reduzido  [consumo_reduzido]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Reforco Muscular > Salto Aprimorado > Treinamento de Menssageiro > Consumo Redusido
+  Firebase: pai Treinamento de Menssageiro  [treinamento_de_menssageiro] | máximo 5 | requisitos [{"id":"treinamento_de_menssageiro","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Composto Paralisante v2 [3906631037] ↔ Compostos Paralisantes V2 [compostos_paralisantes_v2]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Compostos Paralisantes v1 > Composto Paralisante v2
+  Firebase: pai Compostos Paralisantes V1 [compostos_paralisantes_v1] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Costurar tecidos basico [3866109694] ↔ Costurar Tecido Basico [costurar_tecido_basico]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Costurar tecidos basico
+  Firebase: pai Regeneração Superficial [regeneracao_superficial] | máximo 5 | requisitos [{"id":"canalizacao_fluida","lvl":1}]
+  Texto: texto divergente | posição: igual | alias de trabalho
+• Passos do Duelista [3915544243] ↔ Passos de Duelista [passos_duelista]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Passos do Duelista
+  Firebase: pai Guarda Basica [guarda_basica] | máximo 5 | requisitos [{"lvl":1,"id":"guarda_basica"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Atribuicao de Caracteristica [3915485556] ↔ Atribuição de Caracterista [atibuicao_caracteristica]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Revestimento de Chakra > Atribuicao de Caracteristica
+  Firebase: pai Revestimento de Chakra [revestimento_chakra] | máximo 5 | requisitos [{"lvl":1,"id":"revestimento_chakra"},{"id":"fluxo_chakra","lvl":5}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Composto Paralisante v3 [3906657456] ↔ Compostos Paralisantes V3 [compostos_paralisantes_v3]
+  Mapa: Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario > Veneno Gasoso > Agente Quimico X > Composto Paralisante v3
+  Firebase: pai Agente Químico X [agente_quimico_x] | máximo 5 | requisitos nenhum requisito estruturado
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• jinchuuriki [3906625175] ↔ Jinchurikis [jinchuriki]
+  Mapa: Seu Jeito Ninja > jinchuuriki
+  Firebase: pai raiz | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual | alias de trabalho
+• Susano'o Inicial [3867326532] ↔ Susanoo Inicial [susanoo_inicial]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Direito > Armadura de Chakra > Susano'o Inicial
+  Firebase: pai Armadura de Chakra [armadura_de_chakra] | máximo 5 | requisitos [{"lvl":5,"id":"armadura_de_chakra"}]
+  Texto: descrição só no Firebase | posição: igual | alias de trabalho
+• Quebra Defesa Completa [3906595741] ↔ Quebra de Defesa Completa [quebra_de_defesa_completa]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Quebra de Defesa Parcial > Mamilos doloridos > Quebra Defesa Completa
+  Firebase: pai Mamilos Doloridos [mamilos_doloridos] | máximo 5 | requisitos [{"id":"mamilos_doloridos","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Regeracao avancada [3867455637] ↔ Regeneração Avançada [regeneracao_avancada]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Emendar ossos com itens > Recuperacao Ossea com chakra > Regeracao avancada
+  Firebase: pai Recuperação Ossea com Chakra [recuperacao_ossea_com_chakra] | máximo 5 | requisitos [{"lvl":3,"id":"recuperacao_ossea_com_chakra"},{"id":"costurar_tecido_com_chakra","lvl":3},{"lvl":2,"id":"fluxo_chakra"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Costurar Tecidos com chakra [3866110345] ↔ Costurar Tecido com Chakra [costurar_tecido_com_chakra]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Costurar tecidos basico > Costurar Tecidos com chakra
+  Firebase: pai Costurar Tecido Basico [costurar_tecido_basico] | máximo 5 | requisitos [{"id":"costurar_tecido_basico","lvl":3},{"id":"fluxo_chakra","lvl":4}]
+  Texto: texto divergente | posição: igual | alias de trabalho
+• Dominio do Raiton [3917227300] ↔ Dominio Raiton [dominio_raiton]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Raio > Pulso Eletrico > Conducao Nervosa > Descarga Aprimorada > Penetracao Relampago > Dominio do Raiton
+  Firebase: pai Penetração Relampago [penetracao_relampago] | máximo 5 | requisitos [{"id":"descarga_aprimorada","lvl":1},{"id":"raiton","lvl":5},{"id":"propagacao_eletrica","lvl":1}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Criacao de Armadilhas [3866195029] ↔ Criaçãode Armadilhas [criacao_armadilhas]
+  Mapa: Seu Jeito Ninja > Mental > Criacao de Armadilhas
+  Firebase: pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+  Texto: descrição só no Firebase | posição: igual | alias de trabalho
+• Vicao Analitica [3866930145] ↔ Visão Analitica [visao_analitica]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Vicao Analitica
+  Firebase: pai Terceiro Tomoe [terceiro_tomoe] | máximo 5 | requisitos [{"lvl":1,"id":"terceiro_tomoe"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Pa alado [3867627892] ↔ Pé Alado [pe_alado]
+  Mapa: Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Esquiva Acrobatica > As dos Ares > Pa alado
+  Firebase: pai Ás dos Ares [as_dos_ares] | máximo 5 | requisitos [{"lvl":3,"id":"as_dos_ares"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Genjutsus Visual Intuitivo [3867330188] ↔ Genjutsu Visual Intuitivo [genjutsu_visual_intuitivo]
+  Mapa: Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Mangekyou Sharingan Eterno > Genjutsus Visual Intuitivo
+  Firebase: pai Mangekyou Sharingan Eterno [mangekyou_sharingan_eterno] | máximo 5 | requisitos [{"lvl":1,"id":"mangekyou_sharingan_eterno"},{"lvl":5,"id":"genjutsu_avancado"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Liberacao de Tenketsu aprisionado inicial (ver outras versoes plus) [3867496592] ↔ Liberação de Tenketsu Aprisionado Inicial [liberacao_de_tenketsu_aprisionado_inicial]
+  Mapa: Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Deteccao de micro lesoes > Liberacao de Tenketsu aprisionado inicial (ver outras versoes plus)
+  Firebase: pai Detecção de Micro Lesões  [deteccao_de_micro_lesoes] | máximo 5 | requisitos [{"lvl":1,"id":"deteccao_de_micro_lesoes"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• A Lingua da Besta [3866134440] ↔ Lingua da Besta [lingua_da_besta]
+  Mapa: Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Gustativo > A Lingua da Besta
+  Firebase: pai Genjutsu Gustativo [genjutsu_gustativo] | máximo 5 | requisitos [{"lvl":1,"id":"genjutsu_gustativo"}]
+  Texto: iguais ou ambos sem descrição | posição: igual | alias de trabalho
+• Precisao Visual [3867332620] ↔ Precisão Visual [precisao_visual_byakugan]
+  Mapa: Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Precisao Visual
+  Firebase: pai Ativação Inicial [ativacao_inicial] | máximo 5 | requisitos [{"lvl":1,"id":"ativacao_inicial"}]
+  Texto: texto divergente | posição: igual
+
+OUTROS PARES CONFERIDOS
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica [3866109104] ↔ controle_de_energia_espiritual_basica (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Emendar ossos com itens > Recuperacao Ossea com chakra > Regeracao avancada > Amputamento incisivo [3867457642] ↔ amputamento_incisivo (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Emendar ossos com itens > Recuperacao Ossea com chakra > Regeracao avancada > Mestre da Medicina [3867458577] ↔ Mestre da Medicina (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Transferencia de Chakra [3866110962] ↔ transferencia_de_chakra (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Transferencia de Chakra > Infusao de chakra [3867449289] ↔ infusao_de_chakra (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Transferencia de Chakra > Infusao de chakra > Mestre do Senjutsu [3867451495] ↔ mestre_do_senjutsu (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Regeneracao Superficial > Transferencia de Chakra > Infusao de chakra > Mestre das maldicoes [3867451606] ↔ mestre_das_maldicoes (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Criacao e Alteracao parcial [3866109501] ↔ criacao_e_alteracao_parcial (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yang > Controle de Energia espiritual Basica > Criacao e Alteracao parcial > Criacao e Alteracao Combinada > Criacao e Alteracao Completa [3867446116] ↔ criacao_e_alteracao_completa (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia da Natureza > Chakra nos Pes [3866061445] ↔ chakra_pes (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia da Natureza > Canalizacao Basica > Fluxo de Chakra [3866061835] ↔ fluxo_chakra (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia da Natureza > Canalizacao Basica > Canalizacao Fluída [3866063139] ↔ canalizacao_fluida (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia da Natureza > Canalizacao Basica > Canalizacao Fluída > Jutsu Continuo [3866064985] ↔ jutsu_continuo (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia da Natureza > Moldar Chakra Basico > Moldar Chakra Intermediario [3866063437] ↔ moldar_chakra_2 (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia da Natureza > Moldar Chakra Basico > Moldar Chakra Intermediario > Moldar Chakra Avancado [3866063502] ↔ moldar_chakra_3 (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Fogo > Centelha Interna > Fluxo Termico [3916616345] ↔ fluxo_termico (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Fogo > Centelha Interna > Fluxo Termico > Combustao Aprimorada [3916616362] ↔ combustao_aprimorada (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Fogo > Centelha Interna > Fluxo Termico > Combustao Aprimorada > Pressao Incandescente [3916616382] ↔ pressao_incandescente (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Fogo > Centelha Interna > Fluxo Termico > Combustao Aprimorada > Pressao Incandescente > Dominio do Katon [3916616456] ↔ dominio_katon (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Fogo > Centelha Interna > Fluxo Termico > Combustao Aprimorada > Propagaçao Ignea [3916616433] ↔ propagacao_ignea (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Raio > Pulso Eletrico > Conducao Nervosa [3917225240] ↔ conducao_nervosa (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Raio > Pulso Eletrico > Conducao Nervosa > Descarga Aprimorada [3917225723] ↔ descarga_aprimorada (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Raio > Pulso Eletrico > Conducao Nervosa > Descarga Aprimorada > Penetracao Relampago [3917226446] ↔ penetracao_relampago (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Raio > Pulso Eletrico > Conducao Nervosa > Descarga Aprimorada > Propagacao Eletrica [3917226821] ↔ propagacao_eletrica (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Vento > Lamina de Vento > Fluxo Aereo [3917254298] ↔ fluxo_aereo (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Vento > Lamina de Vento > Fluxo Aereo > Pressao dos Ventos [3917254962] ↔ pressao_ventos (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Vento > Lamina de Vento > Fluxo Aereo > Pressao dos Ventos > Propagacao Aerea [3917255010] ↔ propagacao_aerea (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Vento > Lamina de Vento > Fluxo Aereo > Pressao dos Ventos > Propagacao Aerea > Dominio do Fuuton [3917255461] ↔ dominio_fuuton (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Vento > Lamina de Vento > Corte Aprimorado [3917254657] ↔ corte_aprimorado (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra elemental de Terra > Conexao com o Solo > Duro como Pedra [3917225323] ↔ duro_como_pedra (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra elemental de Terra > Conexao com o Solo > Duro como Pedra > Criador de Muralhas [3917226171] ↔ criador_muralhas (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra elemental de Terra > Conexao com o Solo > Duro como Pedra > Criador de Muralhas > Dominio de Doton [3917237600] ↔ dominio_doton (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra elemental de Terra > Conexao com o Solo > Enrijecer e Aprimorar [3917226490] ↔ enrijecer_aprimorar (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra elemental de Terra > Conexao com o Solo > Enrijecer e Aprimorar > Aperto Vampirico [3917227751] ↔ aperto_vampirico (máximo 5)
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Jiton/Magnetismo > Areia de Ferro > Ouro e Sangue [3917273144] ↔ ouro_sangue (máximo 5)
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Futton/Ebulicao > Derretimento dos Arredores [3923166543] ↔ derretimento_arredores (máximo 5)
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Futton/Ebulicao > Força em Ebulição [3923166632] ↔ forca_ebulicao (máximo 5)
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Youton/Dissolução > Lama Corrosiva [3923897906] ↔ lama_corrosiva (máximo 5)
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Youton/Dissolução > Lama Corrosiva > Borracha Vulcanica [3923897835] ↔ borracha_vulcanica (máximo 5)
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Youton/Dissolução > Lama Corrosiva > Calcificação [3923897978] ↔ calcificacao (máximo 5)
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental > Youton/Dissolução > Lama Corrosiva > Calcificação > Lava Derretida [3923897999] ↔ lava_derretida (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Selamento Basico de Objetos > Selamento Intermediario [3866119364] ↔ selamento_2 (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Selamento Basico de Objetos > Selamento Intermediario > Selamento Avancado [3866121279] ↔ selamento_3 (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Selamento de Energias > Selamento de Chakra [3866119480] ↔ selamento_chakra (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Selamento de Energias > Selamento de Chakra > Selo de Confinamento [3866127725] ↔ selamento_confinamento (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Invocacao Menor [3866129302] ↔ invocacao_menor (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Invocacao Menor > Invocação Media [3866129343] ↔ invocacao_media (máximo 5)
+• Seu Jeito Ninja > Chakra > Essencia Espacial > Compreesao Basica de Espaco > Invocacao Menor > Invocação Media > Invocação Multipla [3866129491] ↔ invocacao_multipla (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Sentir Chakra [3866071177] ↔ sentir_chakra (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Visao Agucada [3866071181] ↔ visao_agucado (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Visao Agucada > Precisao Visual > Controle de Retina [3866071183] ↔ controle_retina (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Audicao Aguçada [3866071185] ↔ audicao_agucado (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Audicao Aguçada > Reflexos Auditivos [3866071187] ↔ reflexos_auditivos (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Audicao Aguçada > Reflexos Auditivos > Audicao Descriminatoria [3866071188] ↔ audicao_discriminatoria (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Olfato Agucado [3866071190] ↔ olfato_agucado (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Olfato Agucado > Deteccao por Odor [3866071191] ↔ deteccao_odor (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Olfato Agucado > Deteccao por Odor > Faro Animal [3866071192] ↔ faro_animal (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Tato Agucado [3866071195] ↔ tato_agucado (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Tato Agucado > Reflexos Tateis [3866071196] ↔ reflexos_tateis (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Tato Agucado > Reflexos Tateis > Termocepcao [3866071197] ↔ termocepcao (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Paladar Agucado [3866071198] ↔ paladar_agucado (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Paladar Agucado > Deteccao de Perigo > Paladar Universal [3866071202] ↔ paladar_universal (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Visual > Visao do Pesadelo [3866095763] ↔ visao_pesadelo (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Sonoro [3866083670] ↔ genjutsu_sonoro (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Olfativo [3866133727] ↔ genjutsu_olfativo (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Olfativo > Perfume Demoniaco [3866133933] ↔ perfume_demoniaco (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Gustativo [3866134348] ↔ genjutsu_gustativo (máximo 5)
+• Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Molde Yin Intermediario [3866083488] ↔ molde_yin_2 (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe [3866929629] ↔ primeiro_tomoe (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada [3866929650] ↔ percepcao_aprimorada (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe [3866929722] ↔ segundo_tomoe (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica [3866929844] ↔ visao_cinetica (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe [3866929906] ↔ terceiro_tomoe (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Vicao Analitica > Memorizacao Instantanea [3866938781] ↔ memorizacao_instantanea (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Vicao Analitica > Copiar Selos [3866939182] ↔ copiar_selos (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Vicao Analitica > Adaptacao de Estilo [3866939308] ↔ adaptacao_de_estilo (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Contra-Ataque Instintivo [3866930291] ↔ contra_ataque_instintivo (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Genjutsu Avancado [3866931262] ↔ genjutsu_avancado (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Genjutsu Avancado > Distorcao Sensorial [3866931530] ↔ distorcao_sensorial (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan [3867324846] ↔ mangekyou_sharingan (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo > Tsukuyomi [3867325428] ↔ tsukuyomi (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo > Kamui [3867325425] ↔ kamui (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo > Kagutsuchi [3867535848] ↔ Kagutsuchi (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Direito [3867326422] ↔ olho_direito (máximo 0)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Visao Hipersensorial [3867326877] ↔ visao_hipersensorial (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Resistencia a Genjutsu [3867328262] ↔ resistencia_a_genjutsu (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Mangekyou Sharingan Eterno > Reducao do Custo de Chakra [3867329820] ↔ reducao_do_custo_de_chakra (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Leitura de Chakra Basica [3866929859] ↔ leitura_de_chakra_basica (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Genjutsu Visual Iniciante [3866930470] ↔ genjutsu_visual_iniciante (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Leitura Corporal Basica [3866929688] ↔ leitura_corporal_basica (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial [3867332083] ↔ ativacao_inicial (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Percepcao de Fluxo Basica [3867332679] ↔ percepcao_de_fluxo_basica (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Leitura Sensorial de Baixo Alcance [3867333370] ↔ leitura_sensorial_de_baixo_alcance (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado [3867332878] ↔ byakugan_aprimorado (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Visão de Chakra Avançado [3867332951] ↔ visao_de_chakra_avancado (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Visão de Chakra Avançado > Percepcao de Fluxo Intermediaria [3867494750] ↔ percepcao_de_fluxo_intermediaria (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra [3867333113] ↔ identificacao_de_pontos_de_chakra (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno [3867333569] ↔ precisao_de_golpe_interno (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Fechamento de Tenketsu Basico [3867333651] ↔ fechamento_de_tenketsu_basico (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Liberacao de Chakra por Tenketsu [3867333720] ↔ liberacao_de_chakra_por_tenketsu (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Liberacao de Chakra por Tenketsu > Byakugan Masterizado [3867519792] ↔ byakugan_masterizado (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Liberacao de Chakra por Tenketsu > Byakugan Masterizado > Fechamento de Tenketsu Intermediario [3867520165] ↔ fechamento_de_tenketsu_intermediario (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Liberacao de Chakra por Tenketsu > Byakugan Masterizado > "Juken Avancado" [3867520427] ↔ juken_avancado (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Liberacao de Chakra por Tenketsu > Byakugan Masterizado > "Juken Avancado" > Injeção de Chakra a Distancia [3867520465] ↔ injecao_de_chakra_a_distancia (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Liberacao de Chakra por Tenketsu > Byakugan Masterizado > Liberacao de Chakra por Tenketsu Extremo [3867519899] ↔ liberacao_de_chakra_por_tenketsu_extremo (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Liberacao de Chakra por Tenketsu > Byakugan Masterizado > Liberacao de Chakra por Tenketsu Extremo > Fechamento de Tenketsu Avancado [3867520791] ↔ fechamento_de_tenketsu_avancado (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Precisao de Golpe Interno > Liberacao de Chakra por Tenketsu > Byakugan Masterizado > "Zoom Optico" [3867519955] ↔ zoom_optico (máximo 20)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Impulso de Chakra Focal [3867505199] ↔ impulso_de_chakra_focal (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Impulso de Chakra Focal > Impulso de Chakra Direto [3867333912] ↔ impulso_de_chakra_direto (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Identificacao de Pontos de Chakra > Impulso de Chakra Focal > Sequencia de impulso 'Palmadas' [3867505561] ↔ sequencia_de_impulso_palmadas (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Byakugan Aprimorado > Deteccao de micro lesoes [3867495878] ↔ deteccao_de_micro_lesoes (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Akagan > Fluxo Chakra Visivel [3912401658] ↔ fluxo_chakra_visivel (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Akagan > Fluxo Chakra Visivel > Consciencia de Vida [3912402083] ↔ consciencia_de_vida (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Akagan > Deteccao de Natureza [3912401836] ↔ deteccao_de_natureza (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Akagan > Sentido Estendido [3912401858] ↔ sentido_estendido (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Akagan > Sentido Estendido > Analise de Estrutura > Deteccao de Emanacoes [3912401964] ↔ deteccao_de_emanacoes (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Akagan > Genjutsu Ocular Basico [3912402123] ↔ genjutsu_ocular_basico (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Akagan > Genjutsu Ocular Basico > Distorcao de Chakra [3912402181] ↔ distorcao_de_chakra (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu [3923930123] ↔ aprimoramento_de_genjutsu (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu > Visão Corporal [3923930166] ↔ visao_corporal (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu > Visão Corporal > Controle do Sangue [3923930195] ↔ controle_do_sangue (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu > Visão Corporal > Controle do Sangue > Molde de Sangue [3923933615] ↔ molde_de_sangue (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu > Visão Corporal > Controle do Sangue > Molde de Sangue > Bomba Humana [3923944954] ↔ bomba_humana (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu > Visão de Chakra [3923930329] ↔ visao_de_chakra (máximo 5)
+• Seu Jeito Ninja > Doujutsu > Ketsuryuugan > Aprimoramento de Genjutsu > Visão de Chakra > Quebra de Ilusão Simples [3923944576] ↔ quebra_de_ilusão_simples (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Socos Pesados [3866033473] ↔ socos_pesados (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Socos Pesados > Pugilista Agil [3866033474] ↔ pugilista_agil (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Socos Pesados > Pugilista Agil > Punhos de Chakra - Perfuracao [3866033476] ↔ punhos_de_chakra_perfuracao (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Chutes Pesados [3866033696] ↔ chutes_pesados (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Chutes Pesados > Pes Marciais [3866033697] ↔ pes_marciais (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Chutes Pesados > Pes Marciais > Pes de Chakra - Esmagamento [3916985873] ↔ pes_de_chakra_esmagamento (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao [3906597464] ↔ imobilizacao (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Imobilizacao Dolorosa [3906605979] ↔ imobilizacao_dolorosa (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Imobilizacao Dolorosa > Punho Escanor [3906600272] ↔ punho_escanor (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > El Macho [3906601795] ↔ el_macho (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Imobilizacao Negra [3906597605] ↔ imobilizacao_negra (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Imobilizacao Negra > Imobilizacao Acrobatica [3906598176] ↔ imobilizacao_acrobatica (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Quebra de Defesa Parcial [3866031721] ↔ quebra_de_defesa_parcial (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Imobilizacao > Quebra de Defesa Parcial > Mamilos doloridos [3906595663] ↔ mamilos_doloridos (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Projecao / Arremesso [3866031695] ↔ projecao_arremesso (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Projecao / Arremesso > "Uchi mata" [3906606015] ↔ uchi_mata (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Projecao / Arremesso > Contra Golpe de Arremesso [3906595372] ↔ contra_golpe_de_arremesso (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling > Pegada Basica > Projecao / Arremesso > Contra Golpe de Arremesso > El Luchador [3917003071] ↔ el_luchador (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate [3916966417] ↔ reflexos_de_combate (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Defesa basica [3866033123] ↔ defesa_basica (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Defesa basica > Mantendo a Guarda [3866033125] ↔ mantendo_a_guarda (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas [3866033128] ↔ aparo_de_maos_nuas (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado [3866033127] ↔ aparo_avancado (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco [3915663789] ↔ aparar_o_aco (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar [3915665379] ↔ punhos_de_chakra_aparar (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Aparar Projeteis [3867623380] ↔ aparar_projeteis (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Aparar Projeteis > Repelimento Pesado [3867626082] ↔ repelimento_pesado (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Aparar Projeteis > Repelimento Pesado > Repelimento de Ninjutsu [3867626444] ↔ repelimento_de_ninjutsu (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Aparar Projeteis > Repelimento Continuo [3915667976] ↔ repelimento_continuo (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil [3866032027] ↔ esquiva_agil (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Esquiva Acrobatica [3866032065] ↔ esquiva_acrobatica (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Esquiva Acrobatica > As dos Ares [3867622440] ↔ as_dos_ares (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Esquiva terrestre [3866032258] ↔ esquiva_terrestre (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Esquiva terrestre > Derrapando [3867629457] ↔ derrapando (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Esquiva terrestre > Jogo de Pes [3867629636] ↔ jogo_de_pes (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Esquiva terrestre > Jogo de Pes > Aceleracao [3866033255] ↔ aceleracao (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Mergulhador [3916978496] ↔ mergulhador (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Esquiva Agil > Mergulhador > Guerreiro das Profundezas [3916978815] ↔ guerreiro_das_profundezas  (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos [3866033702] ↔ aprimoramento_fisico (máximo 0)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Reforco Muscular [3915592859] ↔ reforco_muscular (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Reforco Muscular > Salto Aprimorado [3915593067] ↔ salto_aprimorado (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Reforco Muscular > Salto Aprimorado > Treinamento de Menssageiro [3915594234] ↔ treinamento_de_menssageiro (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Reforco Muscular > Salto Aprimorado > Treinamento de Menssageiro > Treinado com Pesos [3915594256] ↔ treinado_com_pesos (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Reforco Muscular > Salto Aprimorado > Treinamento de Menssageiro > Consumo Redusido > Consumo Otimizado [3915634355] ↔ consumo_otimizado (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso [3915593297] ↔ levantamento_de_peso (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Forca nos Ombros [3915593420] ↔ forca_nos_ombros (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Forca nos Ombros > O Exibido [3915593562] ↔ o_exibido (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Forca nos Ombros > O Exibido > O Grande Golias [3915593578] ↔ o_grande_golias (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Estamina Olimpica > Regeneração Basica > Vitalidade Continua > Regeneracao do Sabio [3915593759] ↔ regeneracao_do_sabio (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Resistencia de Aco [3915593810] ↔ resistencia_de_aco (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Aprimoramentos Fisicos > Resistencia Corporal > Levantamento de Peso > Resistencia de Aco > Postura Estoica [3915593887] ↔ postura_estoica (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte [3866033736] ↔ movimento_corte (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Longa [3866033737] ↔ lamina_longa (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Pequena [3915339446] ↔ lamina_pequena (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao [3866033739] ↔ estocada_perfucao (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste [3915360703] ↔ manuseio_haste (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular [3915391407] ↔ impulso_circular (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica [3866033747] ↔ guarda_basica (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Aparar com Armas [3915474876] ↔ aparar_com_armas (máximo 5)
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Revestimento de Chakra [3866033754] ↔ revestimento_chakra (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Colheita Feliz [3866178068] ↔ colheita_feliz (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Colheita Feliz > Mini fazenda [3906624518] ↔ mini_fazenda (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Colheita Feliz > Estudo de Substancia Vegetal [3866181576] ↔ estudo_substancia_vegetal (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Colheita Feliz > Estudo de Substancia Vegetal > Herbologia basica [3866181837] ↔ herbologia_basica (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Colheita Feliz > Estudo de Substancia Vegetal > Herbologia basica > Veneno Liquido [3866184221] ↔ veneno_liquido (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Colheita Feliz > Estudo de Substancia Vegetal > Herbologia basica > Remedio Vegetal [3866184401] ↔ remedio_vegetal (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Colheita Feliz > Estudo de Substancia Vegetal > Herbologia basica > Remedio Vegetal > Pilulas básicas [3925561247] ↔ pilulas_basicas (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Compostos Paralisantes v1 [3906626579] ↔ compostos_paralisantes_v1 (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante [3906630100] ↔ agente_infectante (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria [3906626943] ↔ combinacao_quimica_intermediaria (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Compostos Alucinogenos v1 [3906631139] ↔ compostos_alucinogenos_v1 (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario > Veneno Gasoso [3866184994] ↔ veneno_gasoso (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario > Veneno Gasoso > Agente Quimico X [3906654876] ↔ agente_quimico_x (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario > Veneno Gasoso > Agente Quimico X > Combinação Quimica Avancada [3906654912] ↔ combinacao_quimica_avancada (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario > Veneno Gasoso > Agente Quimico X > Combinação Quimica Avancada > Composto Necrosante v3 > Plague Doctor v1 [3906659024] ↔ plague_doctor_v1 (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Composto Necrosante v2 [3906631015] ↔ composto_necrosante_v2 (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Composto Necrosante v1 [3906629476] ↔ composto_necrosante_v1 (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Composto Necrosante v1 > Agente necrotico [3906647045] ↔ agente_necrotico (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Extracao de Minerio Basica [3866178123] ↔ extracao_minerio_basica (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Extracao de Minerio Basica > Extracao de Mineiro intermediaria > Corrida do Ouro [3918909699] ↔ corrida_ouro (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Extracao de Minerio Basica > Extracao de Mineiro intermediaria > Corrida do Ouro > Explorador das Montanhas [3918974025] ↔ explorador_montanhas (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Experimentos proibidos [3868186493] ↔ experimentos_proibidos (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Experimentos proibidos > Cobaias animais [3868186725] ↔ cobaias_animais (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Experimentos proibidos > Testes de sangue [3868186978] ↔ testes_sangue (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Experimentos proibidos > Testes de sangue > Experimento de guerra [3868187172] ↔ experimento_guerra (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Primeiros Socorros [3866178243] ↔ primeiros_socorros (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Primeiros Socorros > Medicina Intermediaria [3866182552] ↔ medicina_intermediaria (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Primeiros Socorros > Medicina Intermediaria > Cirurgiao de Humanos [3866189466] ↔ cirurgiao_humanos (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Primeiros Socorros > Medicina Veterinaria [3866188378] ↔ medicina_veterinaria (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Primeiros Socorros > Medicina Veterinaria > Cirurgiao de Animais [3866189723] ↔ cirurgiao_animais (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Primeiros Socorros > Anatomia e Medicina-Legista [3866189023] ↔ anatomia_medicina_legista (máximo 5)
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Primeiros Socorros > Anatomia e Medicina-Legista > Extração de Veneno Animal [3866195569] ↔ extracao_veneno_animal (máximo 5)
+• Seu Jeito Ninja > Mental > Forja > Ignicao falha [3868235565] ↔ ignicao_falha (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Sentir Chakra > Assimilar Assinatura [3866071178] ↔ assimila_assinatura (máximo 5)
+• Seu Jeito Ninja > Chakra > Habilidades Extrassensoriais > Visao Agucada > Precisao Visual [3866071182] ↔ precisao_visual (máximo 5)
+
+NÓS SEM PAR CONFIRMADO NO MINDMEISTER
+• Seu Jeito Ninja [3866030716] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua [3866035994] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental De Agua > Criacao de agua > Manipulacao de correntes > Liquido pegasoso > Lamina aquática [3913687909] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Fogo [3866036043] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Raio [3866036100] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra Elemental de Vento [3866036160] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Chakra Elemental > Chakra elemental de Terra [3866036191] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Elemental [3917272966] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Física [3923925124] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Física > Souma no Kou/Gemeos Demoniacos [3923926399] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Kekkei Genkai Física > Shikotsumyaku/Veia Ossea do Cadaver [3923926426] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Controle de Chakra Parasitario > Genjutsu Sonoro > Melodia Infernal [3866095816] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Chakra > Chakra Yin > Controle de Energia Mental Basica > Molde Yin Intermediario > Molde Yin Complexo [3866094009] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Esquerdo > Criação*** [3867536533] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Direito > Amaterasu [3867535857] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Olho Direito > Criação*** [3867536573] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Mangekyou Sharingan Eterno > Rinnegan (Bloq) [3867534996] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Visão Cinetica > Terceiro Tomoe > Mangekyou Sharingan > Mangekyou Sharingan Eterno > Rinnegan (Bloq) > Susanoo Perfeito [3867331056] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Sharingan > Primeiro Tomoe > Percepção Aprimorada > Segundo Tomoe > Genjutsu Intermediario > Ciclo Mental [3866931446] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Byakugan > Ativacao Inicial > Precisao Visual > Visao por baixo de roupas (peak [3867507199] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan [3867540014] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial [3910238023] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 [3910241506] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva [3910242529] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Estabilidade Gravitacional [3910246386] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Estabilidade Gravitacional > Inercia Controlada [3910253136] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Ancoragem Espacial [3910246953] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Ancoragem Espacial > Pressao Ambiental [3910247458] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Deva > Ancoragem Espacial > Campo de Pressao Local [3910253348] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano [3910242641] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano > Leitura Empatica [3910248273] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano > Presença Dominante [3910248317] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano > Presença Dominante > Fragmentacao Emocional [3910253697] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Humano > Resistencia Espiritual [3910248408] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta [3910243207] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Neutralizacao de Chakra [3910248750] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Neutralizacao de Chakra > Pele Absorvente [3910248932] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Neutralizacao de Chakra > Pele Absorvente > Resistencia a Ninjutsu [3910249086] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Equilibrio Energetico [3910249023] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Preta > Equilibrio Energetico > Reserva Reativa [3910253962] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal [3910243617] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Consciencia Compartilhada [3910249252] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Consciencia Compartilhada > Resiliencia Sincronizada [3910249472] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Coordenacao Instintiva [3910249337] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Coordenacao Instintiva > Presença Multipla [3910249779] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Consciencia Territorial [3910254047] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Instinto de Enxame [3910254201] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Animal > Instinto de Enxame > Persistencia Invocada [3910254353] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura [3910244045] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Estrutura Reforcada [3910250036] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Estrutura Reforcada > Tolerancia a Dano [3910250443] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Forca Amplificada [3910250115] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Compatibilidade Mecanica [3910250512] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Ashura > Precisao Integrada [3910254982] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka [3910244174] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Consciencia do Estado Vital [3910250652] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Estabilidade Corporal [3910250730] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Estabilidade Corporal > Estagnacao da Dor [3910255197] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Resistencia a Morte [3910250838] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Caminho Naraka > Presenca de Julgamento [3910251074] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 [3910251441] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra [3910255541] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Aprendizado Acelerado de Ninjutsu [3910255732] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Aprendizado Acelerado de Ninjutsu > Memoria Operacional [3910260537] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Leitura de Reserva [3910259846] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Percepcao Absoluta de Chakra > Discriminacao de Natureza [3912399529] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo [3910255606] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo > Consciencia Espacial Ampliada [3910255938] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo > Multipercepcao [3910256426] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo > Consciencia de Conexoes [3910256880] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Leitura de Fluxo > Correcao Reativa [3910260238] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Supressao de Genjutsu [3910255856] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Supressao de Genjutsu > Imunidade a Ilusoes Visuais Simples [3910256754] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Resistencia a Sobrecarga [3910256150] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Eficiencia de Chakra 2 > Sincronia Corpo–Chakra [3910257050] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Recuperacao Gradual [3912399671] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Eficiencia de Chakra 1 > Recuperacao Gradual > Ciclo de Chakra Estavel [3912399718] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Tolerancia a Dor Sensorial [3910257587] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Rinnegan > Ativacao Inicial > Tolerancia a Dor Sensorial > Tolerancia a Dor Sensorial II [3910756039] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Akagan > Sentido Estendido > Analise de Estrutura [3912401934] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Doujutsu > Akagan > Genjutsu Ocular Basico > Genjutsu Intermediario [3912402231] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Movimentacão Ofensiva > Agarroes / Grappling [3866031146] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Arredar Projeteis [3867623470] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Arredar Projeteis > Rebatimento pesado [3867626799] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Movimentação Defensiva > Reflexos De Combate > Aparo de Maos Nuas > Aparo Avancado > Aparar o Aco > Punhos de Chakra - Aparar > Arredar Projeteis > Rebatimento pesado > Rebatimento de Ninjutsu [3867626938] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Longa > Precisao Heroica [3915428178] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Longa > Precisao Heroica > Divisor de Chamas [3915436580] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Pequena > Aparo Veloz [3915344432] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Pequena > Lamina Desonesta [3915428347] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Movimentos de Corte > Lamina Pequena > Lamina Desonesta > Cortar Tendoes [3915437377] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida [3866033741] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura [3915372173] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura > Ponto Vital - Patife [3866033745] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura > Ponto Vital - Patife > Frenesi Assassina [3866033746] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura > Ponto Vital - Monge [3866033744] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Estocada e Perfuracao > Estocada Rapida > Ignorar Armadura > Ponto Vital - Monge > Espancamento Disciplinar [3915373589] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Esmaga Elmos [3915420505] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Esmaga Elmos > Arremessando [3915453201] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Esmaga Elmos > Arremessando > Demolidor de Montanhas [3915456856] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Esmaga Elmos > Rebatendo [3915453367] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Rompe Armaduras [3915420598] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Rompe Armaduras > Cortar e Talhar [3915453586] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Cacetada > Rompe Armaduras > Cortar e Talhar > Senhor da Colina [3915465642] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular > Aparar com Haste [3915404005] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular > Destreza Rotacional [3915396865] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular > Destreza Rotacional > Manobras de Apoio [3915399491] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Manuseio de Haste > Impulso Circular > Destreza Rotacional > Manobras de Apoio > Discipulo do Rei Macaco [3915472363] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Aparar com Armas > Aparar Projeteis com Armas [3915482548] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Aparar com Armas > Aparar Projeteis com Armas > Cortar Projeteis [3866033738] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Aparar com Armas > Duelo de Desarme [3915523742] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Defensor [3915475325] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Habilidades Físicas > Bukijutsu > Guarda Basica > Defensor > Barreira de Aco [3915480239] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Básica > Combinacao Quimica Basica > Agente Infectante > Combinação Quimica Intermediaria > Agente Parasitario > Veneno Gasoso > Agente Quimico X > Composto Alucinogenos v2 [3906657429] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Investigacao de Campo [3866178587] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Investigacao de Campo > Explorador Ardiloso [3866180339] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Investigacao de Campo > Explorador Ardiloso > Explorador astuto [3906616732] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Investigacao de Campo > Explorador Ardiloso > Explorador astuto > Analitico [3906616740] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador [3906612389] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino [3906612774] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza [3906612418] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza > Cacador Felino [3906612926] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza > Cacador Felino > Rastreador avido [3906612820] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza > Cacador Felino > Rastreador avido > Olhos de aguia [3906613667] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Reconhecimento de Terreno > Caçador amador > Olfato Felino > Sensor da Natureza > Cacador Felino > Rastreador avido > Olhos de aguia > Mestre Elefante [3906612959] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato [3866182698] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Talhar Gemas [3866182893] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Talhar Gemas > Acessorios Nobres [3866192585] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Talhar Gemas > Acessorios Nobres > Ouvires do Chakra [3868109868] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Tecer e Costurar [3866183185] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Tecer e Costurar > Seda e Veludo [3866191477] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Tecer e Costurar > Seda e Veludo > O Tecelao do Imperador [3906614969] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto [3866183781] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto > Carpintaria [3866194361] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto > Carpintaria > Carpintaria Naval [3924062016] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto > Carpintaria > Carpintaria Naval > Carpintaria naval de carga [3927623415] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artesanato > Talhar Objeto > Carpintaria > Carpintaria Naval > Carpintaria naval de guerra [3927623549] | com descrição | 5 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) [3868217541] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) [3868218963] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) [3868221173] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) > Aço Azul (Chakra-Refinado) (B) [3868222480] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) > Aço Azul (Chakra-Refinado) (B) > Adamantite Cinzenta (A) [3868223926] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) > Aço Azul (Chakra-Refinado) (B) > Adamantite Cinzenta (A) > Metal Celeste (Ten no Hagane) (S) [3868225773] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Aço Baixo Carbono (E) > Linha de Armas de combate ninja > Liga de Ferro com Carbono (D) > Ferro Negro (Kuromaru-Tetsu) (C) > Aço Azul (Chakra-Refinado) (B) > Adamantite Cinzenta (A) > Metal Celeste (Ten no Hagane) (S) > "Metal dos Seis Caminhos" (SS) [3868233372] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) [3866190370] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) [3866190480] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) [3868220096] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) > Aco Damasco Ninja (B) [3868222117] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) > Aco Damasco Ninja (B) > Aco Adamantino (A) [3868223740] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) > Aco Damasco Ninja (B) > Aco Adamantino (A) > Cristal Chakra Puro (S) [3868225338] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Armas pesadas > Fornalha de Aco Médio (D) > Aco de Alta Qualidade (C) > Aco Damasco Ninja (B) > Aco Adamantino (A) > Cristal Chakra Puro (S) > Adamantino Supremo (SS) [3868225144] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate [3868228826] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra [3868228828] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) [3868228829] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) > Pedra Chakra-Condutora (B) [3868228830] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) > Pedra Chakra-Condutora (B) > Madeira Milenar (A) [3868228832] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) > Pedra Chakra-Condutora (B) > Madeira Milenar (A) > Aco Adamantino Vermelho (S) [3868228833] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Forja > Fornalha de Bronze (E) > Linha de Artificos de combate > Madeira Endurecida por Chakra > Madeira de Arvores Centenarias (C) > Pedra Chakra-Condutora (B) > Madeira Milenar (A) > Aco Adamantino Vermelho (S) > "Reforco Divino de Chakra"(SS) [3868230296] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Criacao de Armadilhas > Fios de Ativacao [3868273548] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Criacao de Armadilhas > Fios de Ativacao > Fios translucidos [3868274004] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Criacao de Armadilhas > Armadilhas Terrestres Basica [3868274125] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Criacao de Armadilhas > Armadilhas Terrestres Basica > Armadilhas Terrestres Intermediarias [3868274288] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Criacao de Armadilhas > Mecanismos Simples [3868460701] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Criacao de Armadilhas > Mecanismos Simples > Mecanismos Avancados [3868460851] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Criacao de Armadilhas > Dispersores de Fumaça [3868461064] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Criacao de Armadilhas > Dispersores de Fumaça > Dispersores de Fumaca Direcionados [3868461205] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Foco e Concentracao > Determinacao Feroz [3866195882] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Foco e Concentracao > Determinacao Feroz > Devoção Inabalavel [3866196008] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Foco e Concentracao > Aquietar a Mente [3866197625] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Foco e Concentracao > Aquietar a Mente > Tranquilidade do Sabio [3866206917] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Foco e Concentracao > Estrategista Paciente [3866200352] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Foco e Concentracao > Estrategista Paciente > Estrategista Relampago [3866207203] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Arquitetura Simples [3866199448] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Arquitetura Simples > Arquitetura intermediaria [3866199914] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Arquitetura Simples > Arquitetura intermediaria > Arquiteto Magistral [3868109349] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > O Menestrel [3866201020] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > O Menestrel > O Bardo [3866204906] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Destreza de Bailarina [3866201681] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Destreza de Bailarina > A Cortesa [3866205502] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Pintor em ascencao [3868106762] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Pintor em ascencao > O Pintor das Mil Formas [3868106989] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > O Escultor [3868107875] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > O Escultor > Escultor de Chakra [3868108403] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Cozinheiro Aprendiz [3868110645] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Cozinheiro Aprendiz > Mestre dos Temperos [3868111044] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Artes Nobres > Cozinheiro Aprendiz > Mestre dos Temperos > Chef dos Cinco Sabores [3868111135] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Basicas [3895272684] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Basicas > Engenharia Intermediaria [3895273481] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Basicas > Engenharia Intermediaria > Engenharia Avancada [3895273916] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar [3895274298] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental [3895284146] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Proto-Gerador [3895285068] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia [3895286537] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica [3895287527] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria [3895288194] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Automacao Simples [3895288256] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Teoria Avancada da Corrente [3895289891] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Materiais Condutores e Isolantes [3895290162] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Materiais Condutores e Isolantes > Armazenamento Energetico Avancado [3895292173] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia [3895291882] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia > Engenharia Eletrica Avancada [3895292675] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia > Engenharia Eletrica Avancada > Ondas, Pulsos e Transmissao [3895293192] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia > Engenharia Eletrica Avancada > Ondas, Pulsos e Transmissao > Integração Sistemica [3895293368] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Eletrica rudimentar > Eletricidade experimental > Acumulo e Conducao de Energia > Engenharia Eletrica Basica > Engenharia Eletrica Intermediaria > Controle e Regulagem de Energia > Engenharia Eletrica Avancada > Energia de Alta Densidade [3895294857] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Robotica Simples [3895288915] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica [3913747915] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Olho do Naturalista [3913748822] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Olho do Naturalista > Percepcao de Fraquezas Biologicas [3913753462] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Maos Suaves [3913748922] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Maos Suaves > Toque do Preservador [3913753945] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Maos Suaves > Extracao de Amostra Sutil [3913754171] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Arquivo Biologico [3913749047] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental [3913750039] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Adaptacao Acelerada [3913750242] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Adaptacao Acelerada > Eco do Ecossistema [3913751280] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Sintese Genetica Avancada [3913750512] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Sintese Genetica Avancada > Legado Genetico [3913751503] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Fusao Instintiva [3913754396] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Pesquisa Futuristica > Engenharia Genetica Basica > Hibridizador Experimental > Fusao Instintiva > Estabilidade Genetica Inata [3913754826] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > Mental > Galho da Staff Secreta que não é a Mika [3923220658] | com descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > jinchuuriki > Jinchuuriki do odio [3906625213] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > jinchuuriki > Jinchuuriki comum [3906625231] | sem descrição | 0 marcações textuais de estágio
+• Seu Jeito Ninja > jinchuuriki > Jinchuriki Perfeito [3906625259] | sem descrição | 0 marcações textuais de estágio
+
+ENTRADAS SEM PAR CONFIRMADO NO FIREBASE
+• Kekkei Genkai [KKG] | pai raiz | máximo 0 | requisitos nenhum requisito estruturado
+• Artesanato Simples [artesanato_simples] | pai Aptidões Mentais [mental] | máximo 0 | requisitos nenhum requisito estruturado
+• Manipulacao Refinada [manipulacao_refinada] | pai Canalização Fluida [canalizacao_fluida] | máximo 5 | requisitos [{"id":"canalizacao_fluida","lvl":5}]
+• Visão por de Baixo da Roupa [visao_por_de_baixo_da_roupa] | pai Precisão Visual [precisao_visual_byakugan] | máximo 1 | requisitos [{"id":"precisao_visual","lvl":3}]
+• Doton [doton] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+• Fornalha de Bronze [fornalha_bronze] | pai Forja [forja] | máximo 5 | requisitos nenhum requisito estruturado
+• Fuuton [fuuton] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+• Katon [katon] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+• Melodia do Pesadelo [melodia_pesadelo] | pai Genjutsu Sonoro [genjutsu_sonoro] | máximo 5 | requisitos [{"lvl":1,"id":"genjutsu_sonoro"}]
+• Raiton [raiton] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+• Fornalha de aço baixo carbono [fornalha_baixo_carbono] | pai Forja [forja] | máximo 5 | requisitos nenhum requisito estruturado
+• Polem Imperceptivel [polem_imperceptivel] | pai Genjutsu Olfativo [genjutsu_olfativo] | máximo 5 | requisitos [{"id":"genjutsu_olfativo","lvl":1}]
+• Molde Yin Avnçado [molde_yin_3] | pai Molde Yin Intermediário [molde_yin_2] | máximo 5 | requisitos [{"lvl":5,"id":"molde_yin_2"}]
+• Compostos Alucinógenos V2 [compostos_alucinogenos_v2] | pai Agente Químico X [agente_quimico_x] | máximo 5 | requisitos nenhum requisito estruturado
+• Suiton [suiton] | pai Chakra Elemental [elemental] | máximo 5 | requisitos nenhum requisito estruturado
+
+SETAS EXTRAS DO MINDMEISTER
+• Costurar Tecidos com chakra → Regeracao avancada: como requisito.
+• Engenharia Robotica Simples → Engenharia Eletrica Intermediaria: inconclusiva.
+• Propagaçao Ignea → Dominio do Katon: sem vínculo equivalente localizado.
+• Propagacao Eletrica → Dominio do Raiton: como requisito.
+• Corte Aprimorado → Dominio do Fuuton: como requisito.
+
+DIVERGÊNCIAS ENTRE OS CAMPOS Skills E skills DO FIREBASE
+• passos_duelista / icon: Skills = "fisico" | skills = "fisica"
+• cacetada / requires: Skills = [{"type": "skill", "level": 3, "id": "manuseio_haste", "name": "Manuseio de Haste"}, {"level": 2, "type": "playerLevel"}] | skills = [{"type": "skill", "id": "manuseio_haste", "name": "Manuseio de Haste", "level": 3}, {"type": "playerLevel", "level": 1}]

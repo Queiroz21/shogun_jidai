@@ -295,6 +295,7 @@
     <!-- Abas -->
     <div class="tabs-container">
       <button class="tab-btn active" data-tab="xp">Adicionar XP</button>
+      <button class="tab-btn" data-tab="xp-requests">Solicitações XP <span id="xp-request-count" style="opacity:.75">(0)</span></button>
       <button class="tab-btn" data-tab="players">Gerenciar Jogadores</button>
       <button class="tab-btn" data-tab="skills">Editar Skills</button>
       <button class="tab-btn" data-tab="create-skill">Criar Habilidade</button>
@@ -309,6 +310,14 @@
       <button class="tab-btn" data-tab="edit-item-loja">Editar Items Loja</button>
       <button class="tab-btn" data-tab="transactions">Transações P2P <span id="tab-transaction-count" style="opacity: 0.7;">(0)</span></button>
       <button class="tab-btn" data-tab="logs">Histórico</button>
+    </div>
+
+    <div id="xp-requests-tab" class="tab-content">
+      <div class="form-container">
+        <h2 style="margin-top:0; color:#ffb347;">Solicitações de XP</h2>
+        <p style="color:#9fb4ce;">Avalie cada participante separadamente. O formulário de XP será preenchido com a cena e o resumo.</p>
+        <div id="xp-requests-list"><p style="color:#888;">Carregando solicitações…</p></div>
+      </div>
     </div>
 
     <!-- Conteúdo Aba 1: Adicionar XP -->
@@ -354,10 +363,13 @@
 
           <div id="invocation-selector" style="display: none;">
             <div class="form-group">
-              <label for="xp-invocation">Quais invocações foram usadas? (pode selecionar múltiplas)</label>
+              <label for="xp-invocation">Quais animais foram usados? (pode selecionar múltiplos)</label>
               <select id="xp-invocation" multiple>
                 <option value="">Carregando...</option>
               </select>
+              <small style="display:block; margin-top:6px; color:#9fb4ce;">
+                Um animal ainda não cadastrado será adicionado à ficha ao salvar o XP.
+              </small>
             </div>
 
             <!-- Região/Família removidas por solicitação -->
@@ -985,6 +997,7 @@
     </div>
   </div>
 
-  <script type="module" src="admin.js"></script>
+  <script src="site-header.js"></script>
+  <script type="module" src="admin.js?v=20260829-3"></script>
 </body>
 </html>

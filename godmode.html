@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GodMode - Shogun Jidai</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { text-align: left; }
+    .godmode-shell { width: min(1180px, calc(100% - 32px)); margin: 18px auto 60px; }
+    .godmode-title { display:flex; justify-content:space-between; align-items:end; gap:16px; border-bottom:1px solid rgba(74,170,255,.35); }
+    .godmode-title h1 { color:#ffb347; margin:0 0 8px; }
+    .godmode-badge { color:#ffb347; border:1px solid #ff8a2b; border-radius:20px; padding:5px 10px; font-size:12px; margin-bottom:10px; }
+    .godmode-grid { display:grid; grid-template-columns: 320px minmax(0,1fr); gap:18px; margin-top:18px; }
+    .god-card { background:rgba(5,10,25,.9); border:1px solid rgba(74,170,255,.35); border-radius:12px; padding:16px; box-shadow:0 10px 28px rgba(0,0,0,.3); }
+    .god-card h2 { margin:0 0 14px; color:#4af; font-size:18px; }
+    .god-field { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .god-field label { color:#c8d4e8; font-size:13px; }
+    .god-field input, .god-field select, #json-editor { box-sizing:border-box; width:100%; border:1px solid rgba(74,170,255,.5); border-radius:7px; background:#070d1e; color:#eef5ff; padding:10px; }
+    #json-editor { min-height:460px; resize:vertical; font:12px/1.5 Consolas, monospace; white-space:pre; tab-size:2; }
+    .god-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .god-btn { border:1px solid #4af; border-radius:8px; background:rgba(20,40,90,.6); color:white; padding:9px 12px; cursor:pointer; }
+    .god-btn:hover { background:rgba(74,170,255,.35); }
+    .god-btn.primary { background:#087ab8; }
+    .god-btn.danger { border-color:#ff8a2b; background:rgba(255,107,0,.22); }
+    .god-btn:disabled { opacity:.45; cursor:not-allowed; }
+    .god-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0; }
+    .god-stat { background:rgba(74,170,255,.08); border-radius:8px; padding:10px; text-align:center; }
+    .god-stat strong { display:block; font-size:20px; color:#4af; }
+    #god-log { margin-top:14px; min-height:44px; max-height:160px; overflow:auto; background:#030713; border-radius:8px; padding:10px; color:#aebbd2; font:12px/1.5 Consolas, monospace; white-space:pre-wrap; }
+    .god-warning { color:#ffca7a; font-size:12px; line-height:1.5; }
+    @media (max-width:800px) { .godmode-grid { grid-template-columns:1fr; } .god-summary { grid-template-columns:repeat(2,1fr); } }
+  </style>
+  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <script src="portal-theme.js?v=tema-topo"></script>
+</head>
+<body>
+  <header id="top-header">
+    <div id="header-left"><p><span>Ferramentas administrativas</span></p></div>
+    <div id="header-center"><strong>GodMode</strong></div>
+    <div id="header-right">
+      <button class="header-btn" id="btnAdmin">Admin</button>
+      <button class="header-btn" id="btnLogout">Sair</button>
+    </div>
+  </header>
+
+  <main class="godmode-shell" id="godmode-app" hidden>
+    <div class="godmode-title">
+      <div><h1>GodMode</h1><p>Editor em lote do Cloud Firestore</p></div>
+      <span class="godmode-badge">ADMINISTRADOR</span>
+    </div>
+
+    <div class="godmode-grid">
+      <aside class="god-card">
+        <h2>Origem dos dados</h2>
+        <div class="god-field">
+          <label for="collection-select">Coleções detectadas</label>
+          <select id="collection-select"><option value="">Localizando coleções…</option></select>
+          <label for="collection-path" style="margin-top:7px">Caminho selecionado ou subcoleção manual</label>
+          <input id="collection-path" value="fichas" placeholder="Ex.: fichas ou player_inventory/UID/items">
+          <small id="collections-status" style="color:#8290a8">Localizando coleções…</small>
+          <button class="god-btn" id="btn-refresh-collections" type="button" style="margin-top:4px">Atualizar lista</button>
+        </div>
+        <div class="god-field">
+          <label for="write-mode">Modo de importação</label>
+          <select id="write-mode">
+            <option value="merge">Mesclar campos (recomendado)</option>
+            <option value="overwrite">Substituir documento inteiro</option>
+          </select>
+        </div>
+        <div class="god-actions">
+          <button class="god-btn primary" id="btn-load">Carregar</button>
+          <button class="god-btn" id="btn-export" disabled>Exportar JSON</button>
+        </div>
+        <p class="god-warning" style="margin-bottom:0">Selecionar não consulta todos os documentos. A leitura acontece somente ao clicar em “Carregar”.</p>
+        <hr style="border-color:rgba(74,170,255,.15); margin:18px 0;">
+        <p class="god-warning">O GodMode não exclui documentos. Antes de aplicar uma importação, ele baixa automaticamente um backup da coleção atual.</p>
+        <hr style="border-color:rgba(74,170,255,.15); margin:18px 0;">
+        <h2>Manutenção Jinchuuriki</h2>
+        <p id="jinchuuriki-count" class="god-warning">Faça uma auditoria para contar os vínculos atuais.</p>
+        <div class="god-actions">
+          <button class="god-btn" id="btn-audit-jinchuurikis" type="button">Auditar vínculos</button>
+          <button class="god-btn danger" id="btn-clear-jinchuurikis" type="button" disabled>Limpar todos</button>
+        </div>
+        <div id="god-log">Aguardando uma coleção…</div>
+      </aside>
+
+      <section class="god-card">
+        <h2>Conteúdo JSON</h2>
+        <textarea id="json-editor" spellcheck="false" placeholder='[{"id":"documento","data":{}}]'></textarea>
+        <div class="god-summary">
+          <div class="god-stat"><strong id="stat-total">0</strong>Total</div>
+          <div class="god-stat"><strong id="stat-create">0</strong>Criar</div>
+          <div class="god-stat"><strong id="stat-update">0</strong>Atualizar</div>
+          <div class="god-stat"><strong id="stat-same">0</strong>Sem mudança</div>
+        </div>
+        <div class="god-actions">
+          <button class="god-btn" id="btn-preview">Simular alterações</button>
+          <button class="god-btn danger" id="btn-apply" disabled>Aplicar lote</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="site-header.js"></script>
+  <script type="module" src="godmode.js"></script>
+</body>
+</html>
