@@ -21,7 +21,10 @@ const styleGuides = {
   "Kekkei Touta": ["Classificação ligada a transformações avançadas de natureza.", "Consulte as afinidades, a condição de acesso e as propriedades de interação da técnica."],
   "Kenjutsu": ["Combate com espada e armas de lâmina semelhantes.", "Confira o alcance, a arma compatível e a resposta ao golpe ou ao choque entre armas."],
   "Kinjutsu": ["Técnicas classificadas como proibidas na fonte.", "Registre separadamente quem pode aprendê-las, seu custo e as consequências do uso no RPG."],
-  "Konbijutsu": ["Técnicas executadas em combinação.", "Defina o executor principal, os suportes, como cooperam e o que muda no resultado."],
+  "Konbijutsu": [
+    "Konbijutsu é a combinação de técnicas para produzir um efeito em conjunto. Um shinobi executa a técnica principal e os aliados usam técnicas compatíveis para apoiá-la. Um exemplo é o Renkei de Katon com Fūton, em que o vento ajuda a espalhar as chamas.",
+    "Escolham quem executa a técnica principal e descrevam como cada aliado ajuda. Usem a técnica principal como base do confronto e apliquem o efeito de suporte previsto na ficha da combinação. Por exemplo, se o Fūton ampliar a área do Katon, quem estiver na nova área pode precisar se defender. Dano e bônus só mudam quando a ficha indicar quanto mudam."
+  ],
   "Kugutsujutsu": ["Técnicas de controle de marionetes.", "Verifique o número de comandos, o alcance dos fios e quais ações ou reações cabem no turno."],
   "Kyuuinjutsu": ["Técnicas de absorção.", "Identifique o que pode ser absorvido, a capacidade e a resposta quando o efeito excede esse limite."],
   "Ninjutsu": ["Técnicas que moldam ou manipulam Chakra para produzir um efeito.", "Separe preparação, aplicação e confronto. POT pode decidir a colisão quando aplicável. O dano-base vem da ficha do Jutsu."],
