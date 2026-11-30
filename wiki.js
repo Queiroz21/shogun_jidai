@@ -1,0 +1,238 @@
+const articles = [
+  {
+    id: "parede-de-agua",
+    name: "Formação da Parede de Água",
+    japanese: "Suiton: Suijinheki",
+    source: "https://naruto.fandom.com/wiki/Water_Release:_Water_Formation_Wall",
+    color: "chakra",
+    category: "Jutsu · Suiton · Defesa",
+    summary: "Ergue uma barreira de água para interceptar ameaças compatíveis.",
+    facts: {
+      "Rank": "Em revisão",
+      "Selos": "5 na versão de teste",
+      "Aplicação": "Barreira",
+      "Alcance e duração": "Em revisão",
+      "Custo de Chakra": "Em revisão",
+      "Dano-base": "Sem dano direto no cenário de teste"
+    },
+    sections: [
+      ["Execução", "Na versão de teste, a técnica começa com cinco selos. Distribuição de Selos de Mão 3 reduz a sequência a dois. O estágio 4 reduz a um. A categoria de preparação e a janela de interrupção dependem da regra de tempo de execução, ainda em revisão."],
+      ["Confronto", "Se a barreira estiver posicionada para interceptar um ataque, compare a potência ofensiva com a resistência ou potência defensiva da barreira, conforme a propriedade do ataque. A integridade e o efeito de uma ruptura ainda precisam de valores próprios."],
+      ["Exemplo de mesa", "Se o ataque chega enquanto o conjurador ainda está preparando a parede, resolva se existe uma janela para interromper a execução. Se a barreira já estiver ativa, resolva a colisão com ela."]
+    ],
+    related: ["selos-de-mao"]
+  },
+  {
+    id: "chicote-de-agua",
+    name: "Chicote do Fluxo de Água",
+    japanese: "Suiton: Ryūsuiben",
+    source: "https://naruto.fandom.com/wiki/Water_Release:_Running_Water_Whip",
+    color: "chakra",
+    category: "Jutsu · Suiton · Ataque sustentado",
+    summary: "Mantém um chicote de água ativo para atacar em ações separadas.",
+    facts: {
+      "Rank e selos": "Em revisão",
+      "Aplicação": "Técnica externa sustentada",
+      "Alcance": "Em revisão",
+      "Duração de teste": "Turno da conjuração + 1 turno com Canalização Fluida 3",
+      "Chakra de teste": "25 para conjurar, 12,5 para manter",
+      "Dano-base": "Em revisão"
+    },
+    sections: [
+      ["Execução e manutenção", "No teste, o chicote dura até o fim do turno da conjuração. Canalização Fluida 3 habilita uma extensão de um turno, pagando metade do custo inicial. O total é 37,5 Chakra antes de aplicar uma regra de arredondamento."],
+      ["Confronto e dano", "Cada chicotada exige uma ação de ataque. Se a ação acertar, aplica-se o dano da técnica conforme a defesa válida. Manter o chicote ativo deixa a ação disponível para uso durante o turno."],
+      ["Exemplo de mesa", "No segundo turno, o usuário paga para manter o chicote e usa sua ação para outra finalidade. Nesse turno, causa zero dano de chicotada. Se atacar, resolve o acerto e a defesa."]
+    ],
+    related: ["canalizacao-fluida", "fluxo-de-chakra"]
+  },
+  {
+    id: "selos-de-mao",
+    name: "Distribuição de Selos de Mão",
+    category: "Skill · Fundamentos de Chakra",
+    summary: "Reduz a sequência de selos e libera formas específicas de execução.",
+    facts: { "Estágios": "5", "Mínimo normal": "1 selo", "Etapa afetada": "Preparação" },
+    sections: [
+      ["Estágios 1 a 3", "Reduza até um, dois ou três selos, respectivamente, até o mínimo de um."],
+      ["Estágio 4", "Reduza em até quatro os selos da técnica, até o mínimo de um. Quando a ficha de uma invocação, selamento ou deslacre permitir execução por contato, você pode realizá-la encostando a palma na superfície indicada."],
+      ["Estágio 5", "Reduza até cinco selos, até o mínimo de um. Quando a técnica admitir execução com uma mão, use essa opção se restar um único selo."],
+      ["Exemplo de mesa", "Um objeto a dois quadrados está a quatro metros em linha reta. Para usar a exceção de execução pela palma, o personagem precisa primeiro alcançar a superfície indicada."]
+    ],
+    related: ["parede-de-agua"]
+  },
+  {
+    id: "canalizacao-micro",
+    name: "Canalização Micro",
+    category: "Skill · Fundamentos de Chakra",
+    summary: "Define a distância de aplicação direta de Chakra em técnicas compatíveis.",
+    facts: { "Estágios": "5", "Escala de teste": "1 quadrado = 2 m", "Alcance": "1 a 5 quadrados" },
+    sections: [
+      ["Alcance por estágio", "Estágio 1: 2 m. Estágio 2: 4 m. Estágio 3: 6 m. Estágio 4: 8 m. Estágio 5: 10 m."],
+      ["Aplicação", "Use a distância da Skill quando a técnica exigir aplicação direta de Chakra fora do corpo. Técnicas de contato exigem contato. Projéteis usam o alcance registrado na própria ficha."],
+      ["Exemplo de mesa", "Para um alvo a três quadrados em linha reta, uma técnica de aplicação direta fica fora de alcance no estágio 2 e entra no alcance no estágio 3. A medição diagonal ainda está em revisão."]
+    ],
+    related: ["fluxo-de-chakra", "canalizacao-fluida"]
+  },
+  {
+    id: "chakra-nos-pes",
+    name: "Chakra nos Pés",
+    category: "Skill · Fundamentos de Chakra",
+    summary: "Permite atravessar superfícies que exigem aderência ou sustentação com Chakra.",
+    facts: { "Estágios": "5", "Aplicação": "Corporal", "Controle sob pressão": "CTR" },
+    sections: [
+      ["Estágios 1 e 2", "O primeiro estágio permite escalar com aderência. O segundo permite caminhar sobre água calma."],
+      ["Estágios 3 a 5", "No terceiro, aplique aderência com as mãos ou outras partes do corpo. No quarto, atravesse superfícies instáveis. No quinto, corra à velocidade normal em superfícies compatíveis."],
+      ["Exemplo de mesa", "Uma onda ameaça a sustentação e pode exigir CTR. Uma vez firme, a tentativa de escapar de um golpe segue o confronto de evasão aplicável."]
+    ],
+    related: ["fluxo-de-chakra"]
+  },
+  {
+    id: "fluxo-de-chakra",
+    name: "Fluxo de Chakra",
+    category: "Skill · Fundamentos de Chakra",
+    summary: "Define onde o usuário consegue sustentar uma aplicação de Chakra.",
+    facts: { "Estágios": "5", "Pré-requisito atual": "Canalização Micro 3" },
+    sections: [
+      ["Estágios 1 a 3", "Sustente Chakra em ferramenta compatível, depois no próprio corpo e, por fim, em uma técnica contínua pelo tempo previsto na ficha."],
+      ["Estágios 4 e 5", "No quarto estágio, sustente Chakra em outro ser vivo quando a técnica permitir. No quinto, a proposta é mudar o ponto de aplicação no mesmo alvo ou meio quando a ficha prever esse ajuste."],
+      ["Exemplo de mesa", "Sustentar Chakra em uma arma habilita revestimentos compatíveis. Bônus de corte, dano ou efeito elemental vêm da técnica aplicada à arma."]
+    ],
+    related: ["canalizacao-micro", "canalizacao-fluida"]
+  },
+  {
+    id: "canalizacao-fluida",
+    name: "Canalização Fluida",
+    category: "Skill · Fundamentos de Chakra",
+    summary: "Amplia as opções de movimento e duração durante a manutenção externa.",
+    facts: { "Estágios": "5", "Pré-requisito atual": "Canalização Micro 2" },
+    sections: [
+      ["Estágios 1 e 2", "Redirecione uma técnica externa sustentada. No segundo estágio, faça um reposicionamento curto durante a manutenção."],
+      ["Estágios 3 a 5", "No terceiro estágio, libere a primeira extensão de duração prevista pela técnica. No quarto, mantenha a técnica enquanto se desloca normalmente, dentro dos limites dela. No quinto, use as extensões adicionais que a ficha permitir."],
+      ["Manutenção e dano", "A ficha de cada Jutsu registra o custo, o limite de duração e o efeito por turno. Quando uma técnica exige uma ação para atacar, manter a técnica apenas a deixa disponível para esse ataque."]
+    ],
+    related: ["fluxo-de-chakra", "chicote-de-agua"]
+  }
+];
+
+const articlePanel = document.getElementById("article");
+const navigation = document.getElementById("articles");
+const search = document.getElementById("search");
+const searchStatus = document.getElementById("search-status");
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+
+function link(id, name) {
+  const node = element("a", name);
+  node.href = "#" + id;
+  return node;
+}
+
+function articleLink(article) {
+  const node = link(article.id, article.name);
+  if (article.color) node.dataset.color = article.color;
+  return node;
+}
+
+function normalized(value) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+}
+
+function renderNavigation(currentId) {
+  navigation.replaceChildren();
+  const home = link("inicio", "Início");
+  if (currentId === "inicio") home.setAttribute("aria-current", "page");
+  navigation.append(home);
+
+  const query = normalized(search.value);
+  const matches = articles.filter(({ name, japanese, category, summary }) =>
+    normalized([name, japanese, category, summary].join(" ")).includes(query)
+  );
+  for (const article of matches) {
+    const entry = articleLink(article);
+    if (currentId === article.id) entry.setAttribute("aria-current", "page");
+    navigation.append(entry);
+  }
+  searchStatus.textContent = matches.length === 0 ? "Nenhum artigo encontrado." : "";
+}
+
+function renderPage() {
+  const id = location.hash.slice(1) || "inicio";
+  const article = articles.find(entry => entry.id === id);
+  renderNavigation(id);
+  articlePanel.replaceChildren();
+
+  if (!article) {
+    const isHome = id === "inicio";
+    document.title = "Wiki | Shogun Jidai";
+    articlePanel.append(element("h1", isHome ? "Wiki de combate" : "Artigo não encontrado"));
+    articlePanel.append(element("p", isHome
+      ? "Consulte como as técnicas são executadas, quais respostas cabem em combate e o que ainda está em teste."
+      : "Consulte os artigos disponíveis abaixo.", "intro"));
+    const list = element("ul", "", "index");
+    for (const entry of articles) {
+      const item = element("li");
+      item.append(articleLink(entry));
+      if (entry.japanese) item.append(element("div", entry.japanese, "japanese-name"));
+      item.append(element("p", entry.summary));
+      list.append(item);
+    }
+    articlePanel.append(list);
+    return;
+  }
+
+  document.title = article.name + " | Wiki Shogun Jidai";
+  const heading = element("h1", article.name);
+  if (article.color) heading.dataset.color = article.color;
+  articlePanel.append(
+    element("div", article.category, "category"),
+    heading
+  );
+  if (article.japanese) {
+    const japaneseName = element("p", article.japanese, "japanese-name");
+    japaneseName.lang = "ja-Latn";
+    articlePanel.append(japaneseName);
+  }
+  articlePanel.append(
+    element("span", "Em revisão", "status"),
+    element("p", article.summary, "intro")
+  );
+
+  const content = element("div", "", "content");
+  const facts = element("dl", "", "facts");
+  for (const [label, value] of Object.entries(article.facts)) {
+    facts.append(element("dt", label), element("dd", value));
+  }
+  const details = element("div");
+  for (const [title, description] of article.sections) {
+    details.append(element("h2", title), element("p", description));
+  }
+  details.append(element("h2", "Veja também"));
+  const related = element("ul");
+  for (const id of article.related) {
+    const entry = articles.find(candidate => candidate.id === id);
+    const item = element("li");
+    item.append(articleLink(entry));
+    related.append(item);
+  }
+  details.append(related);
+  if (article.source) {
+    const source = element("a", "Nome original na Narutopedia");
+    source.href = article.source;
+    const reference = element("p");
+    reference.append(source);
+    details.append(reference);
+  }
+  content.append(facts, details);
+  articlePanel.append(content);
+}
+
+search.addEventListener("input", () => renderNavigation(location.hash.slice(1) || "inicio"));
+window.addEventListener("hashchange", () => {
+  renderPage();
+  window.scrollTo(0, 0);
+});
+renderPage();
