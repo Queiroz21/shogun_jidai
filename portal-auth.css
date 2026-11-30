@@ -42,7 +42,46 @@
   box-shadow: 0 1.25rem 4rem #09080db3, inset 0 1px #edc1ff20;
 }
 
-.registro-container { width: min(100%, 33rem); }
+.registro-container { width: min(100%, 30rem); }
+
+.auth-leaves { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-leaves {
+    display: block;
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .auth-leaves span {
+    position: absolute;
+    top: -3rem;
+    left: var(--left);
+    width: var(--size, 1.2rem);
+    aspect-ratio: 1;
+    background: linear-gradient(145deg, #dc8269, #a2374c 70%, #68253e);
+    clip-path: polygon(50% 0, 59% 29%, 72% 18%, 69% 43%, 97% 31%, 83% 59%, 93% 66%, 56% 78%, 53% 100%, 48% 100%, 48% 78%, 12% 66%, 21% 57%, 3% 32%, 34% 43%, 31% 20%, 44% 31%);
+    opacity: .58;
+    animation: auth-leaf-fall var(--duration) linear var(--delay) infinite;
+  }
+
+  .auth-leaves span:nth-child(1) { --left: 6%; --duration: 16s; --delay: -5s; }
+  .auth-leaves span:nth-child(2) { --left: 19%; --duration: 22s; --delay: -14s; --size: .9rem; }
+  .auth-leaves span:nth-child(3) { --left: 31%; --duration: 19s; --delay: -3s; --size: .8rem; }
+  .auth-leaves span:nth-child(4) { --left: 71%; --duration: 24s; --delay: -8s; --size: 1.05rem; }
+  .auth-leaves span:nth-child(5) { --left: 85%; --duration: 18s; --delay: -12s; }
+  .auth-leaves span:nth-child(6) { --left: 94%; --duration: 21s; --delay: -2s; --size: .85rem; }
+}
+
+@keyframes auth-leaf-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(-25deg); }
+  33% { transform: translate3d(4vw, 35vh, 0) rotate(100deg) rotateY(25deg); }
+  66% { transform: translate3d(-3vw, 70vh, 0) rotate(215deg) rotateY(55deg); }
+  100% { transform: translate3d(2vw, calc(100vh + 5rem), 0) rotate(370deg); }
+}
 
 .auth-brand {
   position: relative;
