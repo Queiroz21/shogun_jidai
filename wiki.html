@@ -6,6 +6,7 @@
   <meta name="description" content="Wiki de técnicas e regras de combate do Shogun Jidai.">
   <title>Wiki | Shogun Jidai</title>
   <link rel="stylesheet" href="wiki.css">
+  <script defer src="wiki-fuinjutsu.js"></script>
   <script defer src="wiki.js"></script>
 </head>
 <body>
@@ -19,6 +20,12 @@
     <aside>
       <label for="search">Buscar na wiki</label>
       <input id="search" type="search" placeholder="Nome, japonês ou categoria" autocomplete="off">
+      <div id="filters">
+        <label for="style-filter">Estilo</label><select id="style-filter"></select>
+        <label for="rank-filter">Rank na fonte</label><select id="rank-filter"></select>
+        <label for="media-filter">Origem</label><select id="media-filter"></select>
+        <label for="restriction-filter">Restrições</label><select id="restriction-filter"></select>
+      </div>
       <nav id="articles" aria-label="Artigos da wiki"></nav>
       <p id="search-status" role="status"></p>
     </aside>
