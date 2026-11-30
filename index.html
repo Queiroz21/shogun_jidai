@@ -5,13 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Conheça o RPG Shogun Jidai e consulte sua wiki de técnicas, Skills e regras de combate.">
   <title>Shogun Jidai | Wiki do RPG</title>
-  <link rel="stylesheet" href="wiki.css?v=tema-portal">
-  <script defer src="wiki-fuinjutsu.js"></script>
-  <script defer src="wiki-kekkai.js"></script>
-  <script defer src="wiki-acervo.js"></script>
-  <script defer src="wiki-jutsus-teste.js"></script>
-  <script defer src="wiki-estilos.js"></script>
-  <script defer src="wiki.js?v=catalogo-separado"></script>
+  <link rel="stylesheet" href="wiki.css?v=filtros-e-cache">
+  <script defer src="wiki-cache.js"></script>
   <link rel="stylesheet" href="portal-theme.css">
   <script src="portal-theme.js"></script>
 </head>
@@ -34,8 +29,13 @@
         <a href="#jutsus" id="catalog-jutsus">Jutsus</a>
         <a href="#skills" id="catalog-skills">Skills</a>
       </nav>
-      <label for="search">Buscar na wiki</label>
-      <input id="search" type="search" placeholder="Nome, japonês ou categoria" autocomplete="off">
+      <form id="wiki-search">
+        <label for="search">Buscar na wiki</label>
+        <div class="wiki-search-row">
+          <input id="search" type="search" placeholder="Nome, japonês ou categoria" autocomplete="off">
+          <button type="submit">Buscar</button>
+        </div>
+      </form>
       <div id="filters">
         <label for="style-filter">Estilo</label><select id="style-filter"></select>
         <label for="rank-filter">Rank na fonte</label><select id="rank-filter"></select>
@@ -48,7 +48,7 @@
       <nav id="articles" aria-label="Artigos da wiki"></nav>
       <p id="search-status" role="status"></p>
     </aside>
-    <main id="article"></main>
+    <main id="article"><p role="status">Carregando catálogo…</p></main>
   </div>
   <noscript>Ative o JavaScript para consultar os artigos da wiki.</noscript>
   <script>

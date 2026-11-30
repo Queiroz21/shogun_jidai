@@ -171,23 +171,18 @@ let currentSection = "jutsus";
 const sectionOf = article => article.category.startsWith("Skill ·") ? "skills" : "jutsus";
 const affinities = article => article.elements ?? (article.element ? [article.element] : []);
 const stateOf = article => article.status ?? "Em revisão";
-const filterOptions = {
-  "style-filter": [...new Set(articles.flatMap(article => article.styles ?? []))].sort(),
-  "rank-filter": ["E", "D", "C", "B", "A", "S", "Não informado"],
-  "media-filter": [...new Set(articles.flatMap(article => article.media ?? []))].sort(),
-  "restriction-filter": ["Com restrição na fonte", "Sem restrição informada"],
-  "element-filter": [...new Set(articles.flatMap(affinities))].sort(),
-  "use-filter": [...new Set(articles.flatMap(article => article.uses ?? []))].sort(),
-  "status-filter": [...new Set(articles.map(stateOf))]
+const facetValues = {
+  "style-filter": article => article.styles ?? [],
+  "rank-filter": article => [article.rank || "Não informado"],
+  "media-filter": article => article.media ?? [],
+  "restriction-filter": article => [article.restricted ? "Com restrição na fonte" : "Sem restrição informada"],
+  "element-filter": affinities,
+  "use-filter": article => article.uses ?? [],
+  "status-filter": article => [stateOf(article)]
 };
-const filters = Object.fromEntries(Object.entries(filterOptions).flatMap(([id, options]) => {
+const filters = Object.fromEntries(Object.keys(facetValues).flatMap(id => {
   const select = document.getElementById(id);
   if (!select) return [];
-  for (const value of ["", ...options]) {
-    const option = element("option", value || "Todos");
-    option.value = value;
-    select.append(option);
-  }
   select.addEventListener("change", resetResults);
   return [[id, select]];
 }));
@@ -220,21 +215,37 @@ const searchText = new Map(articles.map(article => [
   normalized([article.name, article.japanese, ...(article.aliases ?? []), article.category, article.summary].join(" "))
 ]));
 
-function matchingArticles(section = currentSection) {
-  const query = normalized(search.value);
-  const [style, rank, media, restriction, element, use, status] = Object.keys(filterOptions).map(id => filters[id]?.value);
+function activeFilters() {
+  return Object.entries(filters).filter(([, select]) => select.value)
+    .map(([id, select]) => [id, select.value]);
+}
+
+function matchingArticles(section = currentSection, selections = activeFilters()) {
+  const query = normalized(queries[section]);
   return articles.filter(article =>
     sectionOf(article) === section &&
     searchText.get(article.id).includes(query) &&
-    (section === "skills" || (
-    (!style || article.styles?.includes(style)) &&
-    (!rank || (article.styles && (article.rank || "Não informado") === rank)) &&
-    (!media || article.media?.includes(media)) &&
-    (!restriction || (article.styles && Boolean(article.restricted) === (restriction === "Com restrição na fonte"))) &&
-    (!element || affinities(article).includes(element)) &&
-    (!use || article.uses?.includes(use)) &&
-    (!status || stateOf(article) === status)))
+    (section === "skills" || selections.every(([id, value]) => facetValues[id](article).includes(value)))
   );
+}
+
+function updateFilterOptions(selections) {
+  const ranks = ["E", "D", "C", "B", "A", "S", "Não informado"];
+  for (const [id, select] of Object.entries(filters)) {
+    const selected = select.value;
+    const compatible = matchingArticles("jutsus", selections.filter(([filterId]) => filterId !== id));
+    const values = new Set(compatible.flatMap(facetValues[id]));
+    if (selected) values.add(selected);
+    const options = id === "rank-filter"
+      ? ranks.filter(rank => values.has(rank))
+      : [...values].sort((first, second) => first.localeCompare(second, "pt-BR"));
+    select.replaceChildren(...["", ...options].map(value => {
+      const option = element("option", value || "Todos");
+      option.value = value;
+      return option;
+    }));
+    select.value = selected;
+  }
 }
 
 function renderNavigation(currentId, matches, currentArticle) {
@@ -250,7 +261,6 @@ function renderNavigation(currentId, matches, currentArticle) {
 
 function resetResults() {
   currentPage = 0;
-  queries[currentSection] = search.value;
   const id = location.hash.slice(1);
   if (id && !["inicio", "jutsus", "skills"].includes(id)) location.hash = "#" + currentSection;
   renderPage();
@@ -282,7 +292,6 @@ function renderPage() {
   const article = articles.find(entry => entry.id === id);
   const section = article ? sectionOf(article) : id === "skills" ? "skills" : "jutsus";
   if (section !== currentSection) {
-    queries[currentSection] = search.value;
     currentSection = section;
     search.value = queries[section];
     currentPage = 0;
@@ -293,7 +302,9 @@ function renderPage() {
   }
   filterPanel.hidden = currentSection === "skills";
   search.placeholder = currentSection === "skills" ? "Nome da Skill ou área" : "Nome, japonês ou estilo";
-  const matches = matchingArticles();
+  const selections = activeFilters();
+  const matches = matchingArticles(currentSection, selections);
+  if (currentSection === "jutsus") updateFilterOptions(selections);
   renderNavigation(id, matches, article);
   articlePanel.replaceChildren();
 
@@ -387,7 +398,11 @@ function renderPage() {
   articlePanel.append(content);
 }
 
-search.addEventListener("input", resetResults);
+document.getElementById("wiki-search").addEventListener("submit", event => {
+  event.preventDefault();
+  queries[currentSection] = search.value;
+  resetResults();
+});
 window.addEventListener("hashchange", () => {
   currentPage = 0;
   renderPage();
