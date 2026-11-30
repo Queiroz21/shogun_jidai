@@ -303,7 +303,7 @@ function renderPage() {
     const guide = isHome && selectedStyle ? styleGuides[selectedStyle] : null;
     document.title = "Shogun Jidai | Wiki do RPG";
     const heading = element("h1", !isHome ? "Artigo não encontrado" :
-      currentSection === "skills" ? "Skills" : selectedStyle || (id === "inicio" ? "Crie seu shinobi" : "Jutsus"));
+      currentSection === "skills" ? "Skills" : selectedStyle || (id === "inicio" ? "Bem-vindos ao Shogun Jidai!" : "Jutsus"));
     heading.tabIndex = -1;
     const intro = element("div", "", "home-intro");
     intro.append(heading, element("p", guide?.[0] ?? (selectedStyle && isHome
@@ -313,12 +313,16 @@ function renderPage() {
       : id === "jutsus"
       ? "Consulte técnicas do acervo e suas propostas de uso no Shogun Jidai."
       : isHome
-      ? "Shogun Jidai é um RPG de shinobi inspirado no universo de Naruto. Escolha um clã, distribua os atributos do seu personagem e desenvolva as Skills e os Jutsus que definem seu jeito de jogar."
+      ? "Meus amigos, minhas amigas e meus shinobis de gostos questionáveis, sejam bem-vindos!"
       : "Consulte os artigos disponíveis abaixo."), "intro"));
     if (guide) {
       intro.append(element("h2", "Como usar na mesa"), element("p", guide[1], "intro"));
     } else if (id === "inicio" && !selectedStyle) {
-      intro.append(element("p", "Em combate, você pode esquivar, bloquear, resistir ou responder com outra técnica, conforme a situação. A Wiki reúne o acervo e mostra como usar os Jutsus nas regras do jogo.", "intro"));
+      intro.append(
+        element("p", "O Shogun Jidai nasceu de amigo para amigos. É um RPG de shinobi inspirado em Naruto, feito para a gente disputar boas batalhas, criar histórias juntos e se divertir, com regras claras para todo mundo.", "intro"),
+        element("p", "Fica meu agradecimento a quem jogou, narrou e administrou RPGs comigo ao longo dos anos. Muito do carinho que coloquei aqui veio dessas mesas. E a vocês, que dão vida a esse mundo, obrigado por jogar com a gente.", "intro"),
+        element("p", "Crie seu shinobi, escolha seu clã e explore a Wiki para descobrir as Skills e os Jutsus que vão marcar a sua história.", "intro")
+      );
     }
     articlePanel.append(intro, element("h2", currentSection === "skills" ? "Catálogo de Skills" : "Catálogo de Jutsus"));
     const list = element("ul", "", "index");
