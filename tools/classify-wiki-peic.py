@@ -78,7 +78,7 @@ def rank_for(total, floor):
 def special_stages(article_id):
     if article_id in {"acervo-formacao-dos-oito-portoes-internos", "acervo-modo-dos-oito-portoes-internos"}:
         return [
-            "1º e 2º portões · Rank C (10–11) · 5 a 10 HP + 5 CK/turno · +20% Velocidade/Força",
+            "1º e 2º portões · Rank C (10–11) · 5 a 10 HP + 5 CH/turno · +20% Velocidade/Força",
             "3º e 4º portões · Rank B (13–14) · 15 a 25 HP/turno · +40% atributos físicos",
             "5º e 6º portões · Rank A (16–17) · 40 a 60 HP/turno · +70% atributos físicos e Asa de Ar",
             "7º portão · Rank S (19) · 100 HP/turno · +100% atributos físicos e Suor de Sangue",
@@ -86,10 +86,10 @@ def special_stages(article_id):
         ]
     if article_id == "acervo-modo-de-chakra-do-nove-caudas":
         return [
-            "Vazamento inicial · C (11) · 10 CK da Bijuu/turno · garras, olhos ferais e cura leve",
-            "Versão 1 · B (14) · 25 CK da Bijuu/turno · manto vermelho, braços de Chakra e Mão de Energia",
-            "Versão 2 · A (17) · 50 CK da Bijuu + 10 HP/turno · manto de sangue, exoesqueleto e Mini-Bijūdama",
-            "Modo Bijuu completo / avatar · S (20) · 100 CK da Bijuu/turno · manifestação real e Bijūdama Total",
+            "Vazamento inicial · C (11) · 10 CH da Bijuu/turno · garras, olhos ferais e cura leve",
+            "Versão 1 · B (14) · 25 CH da Bijuu/turno · manto vermelho, braços de Chakra e Mão de Energia",
+            "Versão 2 · A (17) · 50 CH da Bijuu + 10 HP/turno · manto de sangue, exoesqueleto e Mini-Bijūdama",
+            "Modo Bijuu completo / avatar · S (20) · 100 CH da Bijuu/turno · manifestação real e Bijūdama Total",
         ]
     return []
 
@@ -132,8 +132,8 @@ def mechanical_blocks(entry, fields, text, rank, scale):
             f"Classe de ação na fonte · {value('classe', 'classe na fonte')}",
         ],
         "activation": [
-            f"Chakra de conjuração · {cost} CK",
-            f"Manutenção · {'Nenhuma (instantâneo)' if instant else f'{upkeep} CK/turno quando sustentado'}",
+            f"Chakra de conjuração · {cost} CH",
+            f"Manutenção · {'Nenhuma (instantâneo)' if instant else f'{upkeep} CH/turno quando sustentado'}",
             f"Gatilho / selos · {triggers}",
             f"Requisito-base de atributo · {requirement} pontos (atributo indicado pela ficha)",
             f"Requisitos registrados · {'; '.join(requirements) if requirements else explicit}",

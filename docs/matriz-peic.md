@@ -68,8 +68,8 @@ Assim que o Rank PEIC é definido (de 4 a 20 pontos), a tabela abaixo preenche a
 
 | Atributo | E · 4–6 | D · 7–9 | C · 10–12 | B · 13–15 | A · 16–18 | S · 19–20 |
 |---|---:|---:|---:|---:|---:|---:|
-| Ativação (CK) | 5 | 10 | 25 | 50 | 100 | 200 |
-| Manutenção (CK/turno) | 2 | 4 | 10 | 20 | 40 | 80 |
+| Ativação (CH) | 5 | 10 | 25 | 50 | 100 | 200 |
+| Manutenção (CH/turno) | 2 | 4 | 10 | 20 | 40 | 80 |
 | Duração | Instantâneo | 1–2 turnos | 2–3 turnos | 3–4 turnos | 4–5 turnos | Sustentado |
 | Defesa | Fácil | Normal | Difícil | Superior | Esquiva Perfeita | Inesquivável / Kekkai |
 | Recarga (turnos) | 0 | 1 | 2 | 3 | 4 | 6 |
@@ -82,7 +82,7 @@ Técnicas que atuam como estados de poder progressivos utilizam tabelas fixas no
 
 A) Oito Portões Internos (Hachimon Tonkō)
 
-1º Portão (Kaimon) & 2º (Kyūmon): Rank C (10-11 pts) | Custo: 5 a 10 HP + 5 CK/turno | Buff: +20% Velocidade/Força.
+1º Portão (Kaimon) & 2º (Kyūmon): Rank C (10-11 pts) | Custo: 5 a 10 HP + 5 CH/turno | Buff: +20% Velocidade/Força.
 
 3º Portão (Seimon) & 4º (Shōmon): Rank B (13-14 pts) | Custo: 15 a 25 HP/turno | Buff: +40% Atributos Físicos.
 
@@ -94,19 +94,19 @@ A) Oito Portões Internos (Hachimon Tonkō)
 
 B) Marca da Maldição (Juinjutsu de Orochimaru)
 
-Estágio 1 (Marcas no Corpo): Rank B (13 pts) | Custo: 15 CK/turno + Teste de Vontade por turno | Buff: +30% Ninjutsu/Taijutsu + Acesso a Senjutsu.
+Estágio 1 (Marcas no Corpo): Rank B (13 pts) | Custo: 15 CH/turno + Teste de Vontade por turno | Buff: +30% Ninjutsu/Taijutsu + Acesso a Senjutsu.
 
-Estágio 2 (Transformação Corporal): Rank A (16 pts) | Custo: 30 CK/turno + Dano estrutural de 10 HP/turno ao desativar | Buff: +60% Atributos Globais + Alteração de Forma/Voo.
+Estágio 2 (Transformação Corporal): Rank A (16 pts) | Custo: 30 CH/turno + Dano estrutural de 10 HP/turno ao desativar | Buff: +60% Atributos Globais + Alteração de Forma/Voo.
 
 C) Estágios Jinchūriki (Chakra da Bijuu)
 
-Vazamento Inicial: Rank C (11 pts) | Custo: 10 CK Bijuu/turno | Garras, Olhos Feral, Cura Leve.
+Vazamento Inicial: Rank C (11 pts) | Custo: 10 CH Bijuu/turno | Garras, Olhos Feral, Cura Leve.
 
-Versão 1 (Manto Vermelho / 1–3 Caudas): Rank B (14 pts) | Custo: 25 CK Bijuu/turno | Braços de Chakra estendidos, Mão de Energia.
+Versão 1 (Manto Vermelho / 1–3 Caudas): Rank B (14 pts) | Custo: 25 CH Bijuu/turno | Braços de Chakra estendidos, Mão de Energia.
 
-Versão 2 (Manto de Sangue / Exoesqueleto): Rank A (17 pts) | Custo: 50 CK Bijuu + 10 HP/turno (Corrosão) | Alta densidade, Mini-Bijūdama.
+Versão 2 (Manto de Sangue / Exoesqueleto): Rank A (17 pts) | Custo: 50 CH Bijuu + 10 HP/turno (Corrosão) | Alta densidade, Mini-Bijūdama.
 
-Modo Bijuu Completo / Avatar: Rank S (20 pts) | Custo: 100 CK Bijuu/turno | Manifestação Real/Avatar, Bijūdama Total.
+Modo Bijuu Completo / Avatar: Rank S (20 pts) | Custo: 100 CH Bijuu/turno | Manifestação Real/Avatar, Bijūdama Total.
 
 ## 6. Lote de referência
 
@@ -124,7 +124,7 @@ Modo Bijuu Completo / Avatar: Rank S (20 pts) | Custo: 100 CK Bijuu/turno | Mani
 - Rank no RPG (PEIC): Rank C (10 Pontos PEIC: P1=2, P2=3, P3=3, P4=2)
 
 #### 2. Custos e Ativação
-- Custo de Ativação: 25 CK
+- Custo de Ativação: 25 CH
 - Custo de Manutenção: Nenhum (Instantâneo)
 - Tempo de Preparação: 6 Selos Manuais (Cobra → Javali → Cavalo → Tigre → Macaco → Cavalo → Tigre)
 - Requisitos: 50 pts em Ninjutsu/Controle, Afinidade Katon
@@ -152,8 +152,8 @@ Modo Bijuu Completo / Avatar: Rank S (20 pts) | Custo: 100 CK Bijuu/turno | Mani
 - Rank no RPG (PEIC): Rank D (8 Pontos PEIC: P1=2, P2=2, P3=2, P4=2 — Fallbacks Aplicados)
 
 #### 2. Custos e Ativação
-- Custo de Ativação: 10 CK
-- Custo de Manutenção: 4 CK/turno
+- Custo de Ativação: 10 CH
+- Custo de Manutenção: 4 CH/turno
 - Tempo de Preparação: 2 Selos (Cobra → Tigre)
 - Requisitos: 25 pts em Ninjutsu/Controle, Afinidade Suiton
 
@@ -180,8 +180,8 @@ Modo Bijuu Completo / Avatar: Rank S (20 pts) | Custo: 100 CK Bijuu/turno | Mani
 - Rank no RPG (PEIC): Rank B (11 Pontos PEIC — Sobregravação Kekkai: P1=2, P2=2, P3=4, P4=3)
 
 #### 2. Custos e Ativação
-- Custo de Ativação: 50 CK
-- Custo de Manutenção: 20 CK/turno
+- Custo de Ativação: 50 CH
+- Custo de Manutenção: 20 CH/turno
 - Tempo de Preparação: 5 Selos (Completo) ou 1 Selo (Tobirama/Mestres)
 - Requisitos: 100 pts em Ninjutsu/Controle, Fonte de Água ou Maestria Suiton
 
@@ -208,8 +208,8 @@ Modo Bijuu Completo / Avatar: Rank S (20 pts) | Custo: 100 CK Bijuu/turno | Mani
 - Rank no RPG (PEIC): Rank B (13 Pontos PEIC: P1=4, P2=3, P3=3, P4=3)
 
 #### 2. Custos e Ativação
-- Custo de Ativação: 50 CK
-- Custo de Manutenção: 20 CK/turno
+- Custo de Ativação: 50 CH
+- Custo de Manutenção: 20 CH/turno
 - Tempo de Preparação: Tocar a melodia na Flauta (Sem selos manuais)
 - Requisitos: 100 pts em Genjutsu/Controle, Instrumento (Flauta Demoníaca)
 
@@ -234,7 +234,7 @@ Ativação da Sobregravação: P1 é cravado em 5, P3 é cravado em 5, P4 é cra
 
 Cálculo PEIC: P1(5) + P2(2) + P3(5) + P4(5) = 17 Pontos + Gatilho Bijuu.
 
-Resultado Final: RANK S (Cravado - 200 CK de Custo, Ritual Rígido).
+Resultado Final: RANK S (Cravado - 200 CH de Custo, Ritual Rígido).
 
 ## Aplicação no catálogo
 

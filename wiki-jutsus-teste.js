@@ -23,7 +23,7 @@ const jutsuDrafts = {
     uses: ["Ataque"],
     related: ["selos-de-mao", "parede-de-agua"],
     sections: [
-      ["Execução no lote v4", "Custa 25 CK, sem manutenção, com recarga de 2 turnos. A lista de selos do manual está registrada com a contagem em revisão. O efeito se propaga em leque ou esfera expansiva a 5–15 m."],
+      ["Execução no lote v4", "Custa 25 CH, sem manutenção, com recarga de 2 turnos. A lista de selos do manual está registrada com a contagem em revisão. O efeito se propaga em leque ou esfera expansiva a 5–15 m."],
       ["Confronto no lote v4", "Use Teste Difícil de Esquiva contra o dano térmico pesado. Suiton de Rank C ou superior pode mitigar ou anular o ataque."]
     ]
   },
@@ -31,7 +31,7 @@ const jutsuDrafts = {
     summary: "Imobiliza por meio de uma ilusão transmitida pelo som da flauta.",
     uses: ["Contenção"],
     sections: [
-      ["Execução no lote v4", "Toque a flauta para atingir alvos na área auditiva de 5–20 m. Custa 50 CK para ativar e 20 CK por turno para manter. A recarga é de 3 turnos."],
+      ["Execução no lote v4", "Toque a flauta para atingir alvos na área auditiva de 5–20 m. Custa 50 CH para ativar e 20 CH por turno para manter. A recarga é de 3 turnos."],
       ["Confronto no lote v4", "Use Teste Superior de Resistência ou Controle de Chakra. O efeito pode ser quebrado com Kaijutsu Rank B ou superior, dor física grave autoimposta (10 HP) ou interrupção de quem toca."]
     ]
   },

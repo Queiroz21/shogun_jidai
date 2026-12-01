@@ -46,7 +46,7 @@ const articles = [
       "Selos": "5 na versão completa ou 1 na variante de Tobirama",
       "Aplicação": "Barreira",
       "Alcance": "1–5 m",
-      "Custo de Chakra": "50 CK de ativação e 20 CK por turno",
+      "Custo de Chakra": "50 CH de ativação e 20 CH por turno",
       "Durabilidade": "150 HP",
       "Recarga": "3 turnos"
     },
@@ -73,11 +73,11 @@ const articles = [
       "Aplicação": "Técnica externa sustentada",
       "Alcance": "1–5 m",
       "Duração padrão": "1–2 turnos",
-      "Custo de Chakra": "10 CK de ativação e 4 CK por turno",
+      "Custo de Chakra": "10 CH de ativação e 4 CH por turno",
       "Recarga": "1 turno"
     },
     sections: [
-      ["Execução e manutenção", "Ativar e manter por mais um turno custa 14 CK. A ficha base exige 25 pontos em Ninjutsu/Controle e afinidade Suiton."],
+      ["Execução e manutenção", "Ativar e manter por mais um turno custa 14 CH. A ficha base exige 25 pontos em Ninjutsu/Controle e afinidade Suiton."],
       ["Confronto e dano", "O alvo usa Teste Normal de Agilidade ou Esquiva. Dano de interrupção superior a 15 HP desfaz o chicote."]
     ],
     related: ["canalizacao-fluida", "fluxo-de-chakra"]
@@ -431,7 +431,7 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=peic-v4").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
+      import("./wiki-ranks.js?v=peic-v4-ch").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";
