@@ -53,7 +53,7 @@
     } finally {
       sources.forEach(({ revoke }) => revoke?.());
     }
-    await loadScript("wiki.js?v=peic");
+    await loadScript("wiki.js?v=peic-lateral");
   }
 
   start().catch(error => {

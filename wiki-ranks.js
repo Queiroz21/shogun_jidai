@@ -92,9 +92,19 @@ async function showPeic(id, panel) {
     const label = document.createElement("summary");
     label.textContent = "Justificativa da classificação";
     const list = document.createElement("ul");
+    list.className = "peic-reasons";
     for (const note of notes) {
       const item = document.createElement("li");
-      item.textContent = note;
+      const separator = note.indexOf(" — ");
+      if (separator === -1) {
+        item.textContent = note;
+      } else {
+        const pillar = document.createElement("strong");
+        pillar.textContent = note.slice(0, separator);
+        const reason = document.createElement("p");
+        reason.textContent = note.slice(separator + 3);
+        item.append(pillar, reason);
+      }
       list.append(item);
     }
     rationale.append(label, list);
