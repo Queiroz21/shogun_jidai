@@ -40,6 +40,11 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/fichas/$(request.auth.uid)).data.admin == true;
     }
 
+    // As recomendações são publicadas por uma conta de manutenção via IAM.
+    match /wiki_jutsu_peic/{articleId} {
+      allow get: if isAdmin();
+    }
+
     match /user_account_links/{uid} {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.auth.uid == uid;
@@ -198,7 +203,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if collection != 'wiki_jutsu_ranks' && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {

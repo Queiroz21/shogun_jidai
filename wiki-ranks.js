@@ -66,7 +66,46 @@ async function showHistory(history, container) {
   container.replaceChildren(list);
 }
 
-export async function mountJutsuRank(id, container, historyPanel) {
+async function showPeic(id, panel) {
+  panel.hidden = false;
+  const heading = document.createElement("h2");
+  heading.textContent = "Classificação PEIC - IA";
+  const result = document.createElement("p");
+  result.textContent = "Consultando classificação…";
+  panel.append(heading, result);
+
+  try {
+    const snapshot = await getDocFromServer(doc(db, "wiki_jutsu_peic", id));
+    if (!snapshot.exists()) {
+      result.textContent = "Esta técnica ainda não foi processada pela matriz.";
+      return;
+    }
+    const { rank, range, points, floor, notes, version } = snapshot.data();
+    const classification = rank ? `Rank sugerido: ${rank}` : `Rank a revisar · faixa ${range}`;
+    result.textContent = `${classification} · ${points} pontos. Matriz v${version}.`;
+    if (floor) {
+      const minimum = document.createElement("p");
+      minimum.textContent = `Pisos registrados: ${floor}`;
+      panel.append(minimum);
+    }
+    const rationale = document.createElement("details");
+    const label = document.createElement("summary");
+    label.textContent = "Justificativa da classificação";
+    const list = document.createElement("ul");
+    for (const note of notes) {
+      const item = document.createElement("li");
+      item.textContent = note;
+      list.append(item);
+    }
+    rationale.append(label, list);
+    panel.append(rationale);
+  } catch (error) {
+    console.warn("Não foi possível consultar a Classificação PEIC", error);
+    result.textContent = "Classificação indisponível.";
+  }
+}
+
+export async function mountJutsuRank(id, container, historyPanel, peicPanel) {
   const ref = doc(db, "wiki_jutsu_ranks", id);
   const history = collection(ref, "history");
   const refreshHistory = () => showHistory(history, historyPanel).catch(error => {
@@ -78,6 +117,9 @@ export async function mountJutsuRank(id, container, historyPanel) {
   });
   if (historyPanel.parentElement.open) refreshHistory();
   const admin = getAdminUid();
+  admin.then(uid => {
+    if (uid && peicPanel.isConnected) return showPeic(id, peicPanel);
+  });
   let saved = await readRank(id, ref);
   const display = document.createElement("span");
   display.textContent = saved || "Não definido";

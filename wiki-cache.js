@@ -53,7 +53,7 @@
     } finally {
       sources.forEach(({ revoke }) => revoke?.());
     }
-    await loadScript("wiki.js?v=historico-rank");
+    await loadScript("wiki.js?v=peic");
   }
 
   start().catch(error => {

@@ -418,7 +418,10 @@ function renderPage() {
   const content = element("div", "", "content");
   const facts = element("dl", "", "facts");
   let rankHistory;
+  let peicPanel;
   if (section === "jutsus") {
+    peicPanel = element("section", "", "peic-panel");
+    peicPanel.hidden = true;
     rankHistory = element("details", "", "rank-history");
     const historyPanel = element("div", location.protocol === "file:" ? "Histórico disponível no site." : "Consultando…");
     rankHistory.append(element("summary", "Histórico de Rank · horário de Brasília"), historyPanel);
@@ -426,7 +429,7 @@ function renderPage() {
     facts.append(element("dt", "Rank no Shogun Jidai"), rank);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=historico").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel))
+      import("./wiki-ranks.js?v=peic").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";
@@ -478,6 +481,7 @@ function renderPage() {
     details.append(reference);
   }
   if (rankHistory) details.append(rankHistory);
+  if (peicPanel) details.append(peicPanel);
   content.append(facts, details);
   articlePanel.append(content);
 }
