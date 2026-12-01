@@ -46,13 +46,10 @@ const articles = [
       "Selos": "5 na versão completa ou 1 na variante de Tobirama",
       "Aplicação": "Barreira",
       "Alcance": "1–5 m",
-      "Custo de Chakra": "50 CH de ativação e 20 CH por turno",
-      "Durabilidade": "150 HP",
-      "Recarga": "3 turnos"
+      "Aplicação em combate": "Barreira de água para interceptação"
     },
     sections: [
       ["Execução", "Erga uma cúpula ou muralha de água para interceptar ataques do exterior."],
-      ["Confronto", "No lote v4, a parede anula Katon completamente. Raiton ou força física de Rank A ou superior rompem a barreira ao zerar sua durabilidade."],
       ...wallReference.sections.slice(0, 3)
     ],
     related: ["selos-de-mao"]
@@ -72,13 +69,10 @@ const articles = [
       "Selos": "Cobra → Tigre",
       "Aplicação": "Técnica externa sustentada",
       "Alcance": "1–5 m",
-      "Duração padrão": "1–2 turnos",
-      "Custo de Chakra": "10 CH de ativação e 4 CH por turno",
-      "Recarga": "1 turno"
+      "Efeito": "Retenção corporal"
     },
     sections: [
-      ["Execução e manutenção", "Ativar e manter por mais um turno custa 14 CH. A ficha base exige 25 pontos em Ninjutsu/Controle e afinidade Suiton."],
-      ["Confronto e dano", "O alvo usa Teste Normal de Agilidade ou Esquiva. Dano de interrupção superior a 15 HP desfaz o chicote."]
+      ["Execução", "O usuário forma um chicote flexível de água e pode mantê-lo ativo sobre o alvo."]
     ],
     related: ["canalizacao-fluida", "fluxo-de-chakra"]
   },
@@ -431,7 +425,7 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=peic-v4-ch").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
+      import("./wiki-ranks.js?v=peic-v5-import").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";

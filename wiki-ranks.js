@@ -80,7 +80,7 @@ async function showPeic(id, panel) {
       result.textContent = "Esta técnica ainda não foi processada pela matriz.";
       return;
     }
-    const { rank, range, points, floor, notes, version, sourceRank, identity, activation, combat, resolution, stages } = snapshot.data();
+    const { rank, range, points, floor, notes, version, sourceRank, identity, activation, combat, resolution, stages, importId, importTrigger, scoreNotice } = snapshot.data();
     const classification = rank && Number(version) >= 3 ? `Rank calculado no RPG: ${rank}`
       : rank ? `Rank sugerido: ${rank}` : `Rank a revisar · faixa ${range}`;
     result.textContent = `${classification} · ${points} pontos. Matriz v${version}.`;
@@ -89,9 +89,15 @@ async function showPeic(id, panel) {
       minimum.textContent = `Pisos registrados: ${floor}`;
       panel.append(minimum);
     }
+    for (const line of [importId && `NotebookLM · ${importId}`, importTrigger && `Gatilho informado: ${importTrigger}`, scoreNotice]) {
+      if (!line) continue;
+      const detail = document.createElement("p");
+      detail.textContent = line;
+      panel.append(detail);
+    }
     const rationale = document.createElement("details");
     const label = document.createElement("summary");
-    label.textContent = "Justificativa da classificação";
+    label.textContent = importId ? "Pontuação por pilar no arquivo" : "Justificativa da classificação";
     const list = document.createElement("ul");
     list.className = "peic-reasons";
     for (const note of notes) {
@@ -118,7 +124,7 @@ async function showPeic(id, panel) {
       draft.append(title);
       const blocks = [
         ["1. Identificação e elemento", identity],
-        ["2. Métricas de nível", [`Rank na fonte · ${sourceRank || "Não informado"}`, classification, `${points} pontos na matriz`, "Confira o Rank do Shogun Jidai acima e os quatro pilares na justificativa."]],
+        ["2. Métricas de nível", [`Rank na fonte · ${sourceRank || "Não informado"}`, classification, `${points} pontos na matriz`]],
         ["3. Custos e ativação", activation],
         ["4. Combate e efeitos", combat],
         ["5. Defesa e resolução", resolution],

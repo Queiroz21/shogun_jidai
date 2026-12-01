@@ -11,7 +11,7 @@ async function main() {
   const records = Object.entries(JSON.parse(fs.readFileSync(input, "utf8")));
   if (!records.length || records.some(([id, data]) =>
     !/^[a-z0-9-]+$/.test(id) || data.notes.length !== 4
-    || !["", "E", "D", "C", "B", "A", "S"].includes(data.rank))) {
+    || !/^[EDCBAS]$/.test(data.rank) || data.version !== "5" || !/^JUTSU_\d+$/.test(data.importId))) {
     throw new Error("Exportação PEIC inválida.");
   }
 
@@ -37,12 +37,13 @@ async function main() {
     console.log(`${index + writes.length}/${records.length} classificações gravadas.`);
   }
 
-  const example = await firestore.get(`/${documents}/wiki_jutsu_peic/acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo`);
-  const expected = records.find(([id]) => id === "acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo")?.[1];
-  if (example.body.fields.rank.stringValue !== "C" || example.body.fields.points.stringValue !== "10"
-    || example.body.fields.version.stringValue !== expected?.version
-    || (Number(expected?.version) >= 3 && example.body.fields.resolution?.arrayValue?.values?.length !== 4)) {
-    throw new Error("O exemplo de referência não foi confirmado no Firestore.");
+  for (const id of ["acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo", "formula-do-selo-de-oito-trigramas", "chicote-de-agua"]) {
+    const back = (await firestore.get(`/${documents}/wiki_jutsu_peic/${id}`)).body.fields;
+    const expected = records.find(([key]) => key === id)?.[1];
+    if (!expected || ["rank", "points", "version", "importId"].some(field => back[field]?.stringValue !== expected[field])
+      || back.activation?.arrayValue?.values?.[0]?.stringValue !== expected.activation[0]) {
+      throw new Error(`Registro não confirmado no Firestore: ${id}`);
+    }
   }
 }
 

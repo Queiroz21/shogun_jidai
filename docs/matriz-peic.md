@@ -1,5 +1,7 @@
 # Manual definitivo — Sistema P.E.I.C. v4.0
 
+> Referência histórica. O painel da Wiki usa a [base v5 importada do NotebookLM](peic-v5-importacao.md).
+
 ## 1. Arquitetura do sistema
 
 O sistema opera estritamente em duas camadas:
@@ -243,4 +245,3 @@ Resultado Final: RANK S (Cravado - 200 CH de Custo, Ritual Rígido).
 - Os quatro arquétipos e Hakkefuuin usam as pontuações expressas no manual. A Bola de Fogo conserva a sequência escrita de sete entradas para revisão da contagem de seis. Na Wiki, o japonês da Flauta e do Chicote continua associado aos verbetes de origem, enquanto os rótulos deste manual ficam registrados acima.
 - O painel exibe as tabelas dos Portões e do Modo de Chakra do Nove-Caudas nas fichas correspondentes. Os estágios da Marca da Maldição ficam documentados aqui, pois as fichas existentes de ataques com selo não correspondem aos estados de transformação. A tabela de estágio prevalece para aquela forma específica.
 - O Rank da fonte, a decisão manual da staff e seu histórico têm campos próprios. A nova versão substitui a avaliação calculada.
-- Reprocesse com `python -B tools/classify-wiki-peic.py <ZIP> <JSON privado>` e publique a saída com `node tools/publish-wiki-peic.cjs <JSON privado> <pasta firebase-tools>`.
