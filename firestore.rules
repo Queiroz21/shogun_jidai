@@ -1,17 +1,37 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // wiki_jutsu_ranks/{articleId}: rank de jogo (E–S) publicado na Wiki.
-    function isValidWikiJutsuRank() {
+    // Cada edição de Rank publica uma entrada permanente no histórico do jutsu.
+    function isValidWikiJutsuRank(articleId, previous) {
       let data = request.resource.data;
-      return data.keys().hasOnly(['rank'])
-        && data.rank in ['E', 'D', 'C', 'B', 'A', 'S'];
+      let entry = /databases/$(database)/documents/wiki_jutsu_ranks/$(articleId)/history/$(data.historyId);
+      let change = getAfter(entry).data;
+      return data.keys().hasOnly(['rank', 'historyId'])
+        && data.rank in ['', 'E', 'D', 'C', 'B', 'A', 'S']
+        && data.rank != previous
+        && data.historyId is string && data.historyId.matches('^[A-Za-z0-9]{20}$')
+        && !exists(entry)
+        && change.keys().hasOnly(['before', 'after', 'changedAt'])
+        && change.before == previous
+        && change.after == data.rank
+        && change.changedAt == request.time;
     }
 
     match /wiki_jutsu_ranks/{articleId} {
       allow get: if true;
-      allow create, update: if isAdmin() && isValidWikiJutsuRank();
-      allow delete: if isAdmin();
+      allow create: if isAdmin() && isValidWikiJutsuRank(articleId, '');
+      allow update: if isAdmin() && isValidWikiJutsuRank(articleId, resource.data.rank);
+
+      match /history/{changeId} {
+        allow read: if true;
+        allow create: if isAdmin() && isNewWikiRankChange(articleId, changeId);
+      }
+    }
+
+    function isNewWikiRankChange(articleId, changeId) {
+      let rankPath = /databases/$(database)/documents/wiki_jutsu_ranks/$(articleId);
+      return getAfter(rankPath).data.historyId == changeId
+        && (!exists(rankPath) || get(rankPath).data.get('historyId', '') != changeId);
     }
 
     function isAdmin() {

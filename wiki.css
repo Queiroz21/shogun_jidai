@@ -68,6 +68,8 @@ html[data-portal-theme="sol"] #search { border-color: #79678a; }
 .jutsu-styles summary { color: var(--accent); cursor: pointer; }
 .jutsu-styles h3 { font-size: 1rem; margin-bottom: .35rem; }
 .jutsu-styles p { margin: .5rem 0; }
+.rank-history { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .75rem; }
+.rank-history summary { color: var(--accent); cursor: pointer; }
 dt { color: var(--muted); font-size: .875rem; }
 dd { margin: 0 0 .5rem; overflow-wrap: anywhere; }
 dd:last-child { margin-bottom: 0; }

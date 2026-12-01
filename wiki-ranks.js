@@ -1,11 +1,14 @@
 import { auth, db } from "./oauth.js";
 import {
-  deleteDoc, doc, getDocFromServer, setDoc
+  collection, doc, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const ranks = ["E", "D", "C", "B", "A", "S"];
 const cacheTtl = 60 * 60 * 1000;
 const rankCache = new Map();
+const dateFormat = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo"
+});
 let adminSession;
 
 function readRank(id, ref) {
@@ -43,8 +46,37 @@ async function getAdminUid() {
   return await adminSession.isAdmin && auth.currentUser?.uid === uid ? uid : null;
 }
 
-export async function mountJutsuRank(id, container) {
+async function showHistory(history, container) {
+  const entries = await getDocsFromServer(query(history, orderBy("changedAt", "desc")));
+  if (entries.empty) {
+    container.textContent = "Nenhuma alteração registrada.";
+    return;
+  }
+  const list = document.createElement("ol");
+  for (const entry of entries.docs) {
+    const { before, after, changedAt } = entry.data();
+    const date = changedAt.toDate();
+    const item = document.createElement("li");
+    const time = document.createElement("time");
+    time.dateTime = date.toISOString();
+    time.textContent = dateFormat.format(date);
+    item.append(time, ` — ${before || "Não definido"} → ${after || "Não definido"}`);
+    list.append(item);
+  }
+  container.replaceChildren(list);
+}
+
+export async function mountJutsuRank(id, container, historyPanel) {
   const ref = doc(db, "wiki_jutsu_ranks", id);
+  const history = collection(ref, "history");
+  const refreshHistory = () => showHistory(history, historyPanel).catch(error => {
+    console.warn("Não foi possível consultar o histórico do Rank", error);
+    historyPanel.textContent = "Histórico indisponível.";
+  });
+  historyPanel.parentElement.addEventListener("toggle", () => {
+    if (historyPanel.parentElement.open) refreshHistory();
+  });
+  if (historyPanel.parentElement.open) refreshHistory();
   const admin = getAdminUid();
   let saved = await readRank(id, ref);
   const display = document.createElement("span");
@@ -87,12 +119,19 @@ export async function mountJutsuRank(id, container) {
     button.disabled = true;
     status.textContent = "Salvando…";
     try {
-      if (rank) await setDoc(ref, { rank });
-      else await deleteDoc(ref);
+      const change = doc(history);
+      await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(ref);
+        const before = snapshot.data()?.rank ?? "";
+        if (before === rank) return;
+        transaction.set(ref, { rank, historyId: change.id });
+        transaction.set(change, { before, after: rank, changedAt: serverTimestamp() });
+      });
       rankCache.set(id, { value: Promise.resolve(rank), expiresAt: Date.now() + cacheTtl });
       saved = rank;
       display.textContent = rank || "Não definido";
       status.textContent = "Rank salvo.";
+      if (historyPanel.parentElement.open) await refreshHistory();
     } catch (error) {
       console.warn("Não foi possível salvar o Rank do jutsu", error);
       status.textContent = "Não foi possível salvar. Tente novamente.";

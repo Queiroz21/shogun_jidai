@@ -417,15 +417,20 @@ function renderPage() {
 
   const content = element("div", "", "content");
   const facts = element("dl", "", "facts");
+  let rankHistory;
   if (section === "jutsus") {
+    rankHistory = element("details", "", "rank-history");
+    const historyPanel = element("div", location.protocol === "file:" ? "Histórico disponível no site." : "Consultando…");
+    rankHistory.append(element("summary", "Histórico de Rank · horário de Brasília"), historyPanel);
     const rank = element("dd", "Não definido");
     facts.append(element("dt", "Rank no Shogun Jidai"), rank);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank))
+      import("./wiki-ranks.js?v=historico").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";
+          historyPanel.textContent = "Histórico indisponível.";
         });
     }
   }
@@ -472,6 +477,7 @@ function renderPage() {
     reference.append(source);
     details.append(reference);
   }
+  if (rankHistory) details.append(rankHistory);
   content.append(facts, details);
   articlePanel.append(content);
 }
