@@ -1,6 +1,7 @@
 import { auth, db, requireAuth } from "./oauth.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { allowedInZone, buildingAt, drawTile, generateRegionMap, loadTileset, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=tiles1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -27,6 +28,13 @@ let routeListScope = "global";
 let currentRegion = null;
 let regionPieces = new Map();
 let selectedPiece = "pan";
+// Mapa local em tiles: modelo do terreno, atlas carregado e legendas (só dono, grupo e liberados veem).
+let regionModel = null;
+let regionTileset = null;
+let regionLabels = null;
+let regionLabelsDirty = false;
+let regionCanEdit = false;
+let tileCategory = null;
 let paintingRegion = false;
 
 // Uma única configuração controla a escala física do mundo. Os marcadores usam
@@ -103,9 +111,19 @@ const ICON_PATHS = {
   ponto:'<circle cx="12" cy="12" r="8"/><path d="m15 9-2 4-4 2 2-4 4-2Z"/>',
   evento:'<path d="M12 3 9 9l-4 2 4 3-1 7 4-4 4 4-1-7 4-3-4-2-3-6Z"/>',
   adm:'<path d="M12 3 4 7v5c0 4.8 3.2 8 8 9 4.8-1 8-4.2 8-9V7l-8-4Z"/><path d="M9 12h6M12 9v6"/>',
+  bandidos:'<path d="M4 4l10 10M14 14l-2 2 2 2 2-2M20 4 10 14M10 14l2 2-2 2-2-2M5 19l3-3M19 19l-3-3"/>',
+  covil:'<path d="M3 20h18M5 20c0-6 3-11 7-11s7 5 7 11"/><path d="M9.5 20c0-3 1.1-5 2.5-5s2.5 2 2.5 5"/>',
+  esconderijo:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/>',
+  ruinas:'<path d="M4 20h16M6 20V9m4 11V7m4 13v-8m4 8V10M5 9h2m2-2h2"/>',
+  santuario:'<path d="M3 6c4 1 14 1 18 0M5 9h14M7 6v14M17 6v14M10 9v3h4V9"/>',
   bijuu:'<path d="M12 3c1.2 3.2 4.8 3.1 6.2 5.7 1.7 3.2-.2 8-6.2 12.3-6-4.3-7.9-9.1-6.2-12.3C7.2 6.1 10.8 6.2 12 3Z"/><circle cx="12" cy="12" r="2.7"/><path d="M12 9.3V5m2.3 5.7 3.6-2.1m-3.6 4.7 3.6 2.1m-5.9-.7V19m-2.3-5.7-3.6 2.1m3.6-4.7L6.1 8.6"/>'
 };
 
+const TYPE_LABELS = { vila:"Vila", dojo:"Dojo", territorio:"Território", ponto:"Ponto de interesse", evento:"Evento", bandidos:"Território de bandidos", covil:"Covil", esconderijo:"Esconderijo", ruinas:"Ruínas", santuario:"Santuário", adm:"Local da ADM", bijuu:"Ponto Bijuu" };
+const OCCUPANT_LABELS = { pessoas:"👥 Pessoas", inimigos:"⚔ Inimigos", monstros:"👹 Monstros", recursos:"🌿 Recursos" };
+const occupantList = item => (Array.isArray(item?.occupants) ? item.occupants : []).filter(key => OCCUPANT_LABELS[key]);
+const occupantTags = item => occupantList(item).map(key => `<span class="occupant-tag ${key}">${OCCUPANT_LABELS[key]}</span>`).join("");
+const typeLabel = type => TYPE_LABELS[type] || type || "Local";
 function iconType(type) { return ICON_PATHS[type] ? type : "ponto"; }
 function locationIcon(type) {
   const safeType = iconType(type);
@@ -116,28 +134,286 @@ function rpgMiniIcon(type) {
   return `<span class="rpg-mini-icon" data-type="${safeType}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[safeType]}</svg></span>`;
 }
 
-function setZoom(next, center = true) {
-  zoom = Math.max(WORLD_MAP.minZoom, Math.min(WORLD_MAP.maxZoom, next));
+// Zoom mínimo dinâmico: permite afastar até o mundo inteiro caber na tela (útil no celular).
+const fitZoom = () => Math.min(viewport.clientWidth / WORLD_MAP.width, viewport.clientHeight / WORLD_MAP.height);
+const coverZoom = () => Math.max(viewport.clientWidth / WORLD_MAP.width, viewport.clientHeight / WORLD_MAP.height);
+const minZoom = () => Math.min(WORLD_MAP.minZoom, fitZoom());
+const isCompactScreen = () => window.matchMedia("(max-width: 760px)").matches;
+const initialZoom = () => isCompactScreen() ? Math.max(minZoom(), Math.min(1, coverZoom() * 1.15)) : 1;
+
+// Fração (0–1) do mapa que está sob um ponto da tela.
+function stageFractionAt(clientX, clientY) {
+  const rect = stage.getBoundingClientRect();
+  return { fx:(clientX - rect.left) / rect.width, fy:(clientY - rect.top) / rect.height };
+}
+// Rola o mapa para que a fração (fx, fy) fique exatamente sob o ponto da tela.
+function keepFractionUnder(fx, fy, clientX, clientY) {
+  const rect = stage.getBoundingClientRect();
+  viewport.scrollLeft += rect.left + fx * rect.width - clientX;
+  viewport.scrollTop += rect.top + fy * rect.height - clientY;
+}
+function viewportCenter() {
+  const rect = viewport.getBoundingClientRect();
+  return { x:rect.left + rect.width / 2, y:rect.top + rect.height / 2 };
+}
+
+// Aplica o zoom mantendo fixo o ponto "anchor" (dedos, cursor ou centro da tela).
+function setZoom(next, anchor = viewportCenter()) {
+  const { fx, fy } = stageFractionAt(anchor.x, anchor.y);
+  zoom = Math.max(minZoom(), Math.min(WORLD_MAP.maxZoom, next));
   stage.style.width = `${WORLD_MAP.width * zoom}px`;
   stage.style.height = `${WORLD_MAP.height * zoom}px`;
   stage.style.backgroundSize = `${WORLD_MAP.width * zoom}px ${WORLD_MAP.height * zoom}px`;
-  markers.style.transform = `scale(${zoom})`;
-  markers.style.transformOrigin = "top left";
   document.getElementById("map-routes").style.transform = `scale(${zoom})`;
+  document.getElementById("map-routes").style.setProperty("--route-font", `${(.95 / Math.max(zoom, .6)).toFixed(3)}px`);
+  document.getElementById("map-routes").style.setProperty("--route-point", `${(.45 / Math.max(zoom, .6)).toFixed(3)}px`);
   document.getElementById("zoom-label").textContent = `${Math.round(zoom * 100)}%`;
-  if (center) centerMap();
+  stage.classList.toggle("zoom-far", zoom < .55);
+  if (Number.isFinite(fx) && Number.isFinite(fy)) keepFractionUnder(fx, fy, anchor.x, anchor.y);
+  scheduleHereUpdate();
 }
 
 function centerMap() {
   viewport.scrollTo({ left:(viewport.scrollWidth - viewport.clientWidth) / 2, top:(viewport.scrollHeight - viewport.clientHeight) / 2, behavior:"smooth" });
 }
 
-function focusLocation(location) {
+function focusLocation(location, smooth = true) {
   viewport.scrollTo({
     left:(location.x / 100) * WORLD_MAP.width * zoom - viewport.clientWidth / 2,
     top:(location.y / 100) * WORLD_MAP.height * zoom - viewport.clientHeight / 2,
-    behavior:"smooth"
+    behavior:smooth ? "smooth" : "auto"
   });
+}
+
+// ---------- "Onde estou": local atual do jogador e leitura do terreno ----------
+const BIOMES = {
+  snow:{ name:"Região gelada", icon:"❄", tip:"Frio intenso e montanhas de gelo." },
+  desert:{ name:"Deserto", icon:"☀", tip:"Calor forte, dunas e cânions." },
+  volcanic:{ name:"Terras vulcânicas", icon:"🌋", tip:"Rocha quente, cinzas e lava." },
+  forest:{ name:"Floresta temperada", icon:"🌲", tip:"Matas, rios e planícies verdes." },
+  sea:{ name:"Mar aberto", icon:"🌊", tip:"Águas profundas entre as terras." }
+};
+// Rotas e pontos de spawn de cada foto de mapa local, tirados da análise das próprias imagens
+// (assets/battlemap-*.png, grade 50 × 50), revisadas trecho por trecho com a foto ampliada.
+// Todo ponto fica em cima de um caminho que aparece na foto.
+// O primeiro ponto da lista é a entrada principal, onde o jogador chega na primeira visita.
+const REGION_ROUTES = {
+  forest:{
+    // Caminhos reais da foto (estradas, trilhas e pontes), em unidades da grade 0–50 (aceita decimais).
+    paths:[
+      [[13.6,0],[13.8,2.5],[12.5,4.5],[10.5,6],[9,8],[8,10.5],[7.6,13],[7.7,16],[8.7,18.8],[10.3,21.3],[12.3,23.2],[13.3,24.2]],
+      [[13.3,24.2],[16,24.6],[19.5,24.4],[21.5,23.8],[23.5,24.6],[25,25.8],[28,26.5],[31,27],[33.5,28.2],[35.4,29.4]],
+      [[35.4,29.4],[36.5,30.5],[37.8,32.5],[39,34.4],[40.2,35.3],[42.5,36],[45,37],[47.5,38.3],[50,39.7]],
+      [[46.2,0],[46,4],[45.9,7.5],[45.2,10],[43.5,11.5],[41,12.6],[39.2,13.8],[38.2,15.5],[38.4,17.5],[39.8,19.3],[41.8,20.8],[42.7,22.8],[42.5,25],[41,26.5],[38.5,28],[36.6,29.1],[35.4,29.4]],
+      [[13.3,24.2],[13.4,27],[12.8,29.5],[11.6,32],[11.2,34.5],[11.5,36.5]],
+      [[11.5,36.5],[9.2,38],[7,39.5],[5.2,41.8],[4,44],[2.8,46.5],[1.3,48.5],[0,50]],
+      [[11.5,36.5],[13.8,37.8],[16,39.5],[17.6,41.3],[19,43],[21.2,44.8],[22.3,46.8],[23.2,50]],
+      [[13.3,24.2],[10,23.9],[6,23.6],[3,24.2],[0,25.2]],
+      [[7.6,13],[5,12.6],[2.5,12.3],[0,12.2]],
+      [[21.3,23.9],[21.6,22],[21.3,20.3]],
+      [[13.8,2.5],[16,3.5],[18.5,3.7],[21.5,4.6],[24,4.8],[25.8,5.5],[27.4,7],[28.4,9.5],[28.8,12.5],[28.6,15],[28,17]]
+    ],
+    // Entradas (onde o caminho chega na borda da foto) e pontos sobre os caminhos, em quadrantes 0–49.
+    spawns:[
+      { x:13, y:0, name:"Entrada da trilha norte" },
+      { x:46, y:0, name:"Entrada da trilha nordeste" },
+      { x:49, y:39, name:"Entrada leste (depois da ponte)" },
+      { x:22, y:49, name:"Entrada da trilha sul" },
+      { x:0, y:49, name:"Entrada da trilha sudoeste" },
+      { x:0, y:24, name:"Entrada da trilha oeste" },
+      { x:0, y:12, name:"Entrada oeste da mata" },
+      { x:21, y:20, name:"Portão do dojo" },
+      { x:13, y:24, name:"Encruzilhada do dojo" },
+      { x:37, y:31, name:"Ponte do riacho" },
+      { x:11, y:36, name:"Bifurcação sul" },
+      { x:28, y:11, name:"Trilha atrás do dojo" }
+    ]
+  },
+  snow:{
+    // Caminhos reais da foto (estradas, trilhas e pontes), em unidades da grade 0–50 (aceita decimais).
+    paths:[
+      [[19.8,0],[19.4,3],[19.2,6],[19.6,9],[20.6,11.5],[22,13.6],[23.6,15.6],[25.3,17.4],[27,19.2],[28.4,21.2],[29.1,23.5],[29.3,25.8]],
+      [[28.6,21.8],[30.5,20],[32.5,18.6],[35.5,17.4],[38,16.5],[39.4,15.2],[39.6,13.8]],
+      [[0,18.5],[3,19],[6,20],[10.5,21.6],[13,23.4],[15,24.8],[16,25.2]],
+      [[16,25.2],[19,25.4],[22,25.6],[25.5,26.2],[29.3,25.8],[32,26.8],[35,26.6],[38,26],[41,25.5],[45,25.7],[50,26.3]],
+      [[16,25.2],[15.9,27],[16.7,30],[16.3,33],[15.3,36.5],[14.6,40],[13.9,42.5],[13.5,43.3]],
+      [[0,26.6],[2,27.3],[5,29.2],[9,32],[12,35.4],[13.8,38.4],[14.6,40]],
+      [[13.5,43.3],[11,43],[8,44],[5,44.6],[2,45.6],[0,46.3]],
+      [[13.5,43.3],[15.2,44.3],[17.2,46.6],[19.2,48.3],[21,50]]
+    ],
+    // Entradas (onde o caminho chega na borda da foto) e pontos sobre os caminhos, em quadrantes 0–49.
+    spawns:[
+      { x:0, y:18, name:"Entrada oeste" },
+      { x:19, y:0, name:"Entrada da trilha norte" },
+      { x:49, y:26, name:"Entrada leste" },
+      { x:0, y:26, name:"Entrada da trilha do bosque" },
+      { x:0, y:46, name:"Entrada sudoeste" },
+      { x:20, y:49, name:"Entrada sul" },
+      { x:39, y:13, name:"Portão da torre de vigia" },
+      { x:16, y:25, name:"Encruzilhada da floresta" },
+      { x:29, y:25, name:"Cruzamento central" },
+      { x:13, y:43, name:"Bifurcação sul" },
+      { x:21, y:12, name:"Desfiladeiro" }
+    ]
+  },
+  desert:{
+    // Caminhos reais da foto (estradas, trilhas e pontes), em unidades da grade 0–50 (aceita decimais).
+    paths:[
+      [[1.5,0],[2,1],[5,3],[8.5,5.5],[10.5,8.5],[12.5,11],[13.3,12.6],[17,14.5],[21.5,16.5],[23.2,17.6],[25.5,18.9],[27.3,20.6]],
+      [[27.3,20.6],[30,21],[34,21],[38,20.9],[41,20.8],[44,19],[47,16.5],[50,14.8]],
+      [[31.5,21],[33.2,20.2],[34.4,19.2]],
+      [[27.3,20.6],[29.5,22.5],[31.5,24],[33,25.5],[33.4,28],[33.1,30.5],[33,32.5]],
+      [[33,32.5],[31,32],[28,32.8],[25.5,34.3],[24,36.5],[22,39],[20,41.5],[18,44],[16,46.5],[14.6,50]],
+      [[33,32.5],[36,34.5],[38.5,36.5],[41,38.8]],
+      [[41,38.8],[43,38.2],[46,37.5],[50,36.3]],
+      [[41,38.8],[41.5,41],[41,43.5],[39.5,46],[37.8,48.5],[37.3,50]],
+      [[27.3,20.6],[26,18.5],[25.3,15.5],[25.2,12],[25.6,8.5],[26.8,6.2],[28.8,5],[31.5,4.4],[35,4.3],[38.5,4.6],[41.5,5.4],[44,6.8],[45.6,9],[46.4,12],[46.8,15.2],[47,16.5]]
+    ],
+    // Entradas (onde o caminho chega na borda da foto) e pontos sobre os caminhos, em quadrantes 0–49.
+    spawns:[
+      { x:1, y:0, name:"Entrada noroeste" },
+      { x:49, y:14, name:"Entrada leste" },
+      { x:49, y:36, name:"Entrada sudeste" },
+      { x:14, y:49, name:"Entrada sudoeste" },
+      { x:37, y:49, name:"Entrada sul" },
+      { x:17, y:14, name:"Ponte de madeira" },
+      { x:34, y:19, name:"Escada do forte" },
+      { x:27, y:20, name:"Encruzilhada do cânion" },
+      { x:33, y:32, name:"Bifurcação da mesa" },
+      { x:41, y:38, name:"Cruzamento sul" },
+      { x:35, y:4, name:"Trilha atrás do forte" }
+    ]
+  }
+};
+const REGION_SPAWNS = Object.fromEntries(Object.entries(REGION_ROUTES).map(([biome, data]) => [biome, data.spawns]));
+const routePathsFor = location => regionModel && location === currentRegion ? (regionModel.routePaths || []) : [];
+const isEntrance = spawn => spawn.x <= 2 || spawn.y <= 2 || spawn.x >= 47 || spawn.y >= 47;
+const spawnsFor = location => regionModel && location === currentRegion && regionModel.spawns?.length ? regionModel.spawns : (REGION_SPAWNS[regionBiome(location) === "volcanic" ? "desert" : regionBiome(location)] || REGION_SPAWNS.forest);
+const spawnKey = location => `shogun-jidai:mapa:spawn:${currentUser?.uid || "anon"}:${location.id}`;
+let currentSpawn = null;
+function pickSpawn(location) {
+  const spawns = spawnsFor(location);
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(spawnKey(location)) || "null"); } catch {}
+  const known = saved && spawns.find(spawn => spawn.x === saved.x && spawn.y === saved.y);
+  if (known) return known;
+  const spawn = spawns.find(isEntrance) || spawns[0];
+  try { localStorage.setItem(spawnKey(location), JSON.stringify({ x:spawn.x, y:spawn.y })); } catch {}
+  return spawn;
+}
+function renderSpawns() {
+  if (!currentRegion) return;
+  const grid = document.getElementById("region-grid");
+  grid.querySelectorAll(".region-spawn,.region-here-marker,.region-routes").forEach(item => item.remove());
+  const routePoints = path => path.map(([x, y]) => `${x},${y}`).join(" ");
+  grid.insertAdjacentHTML("afterbegin", `<svg class="region-routes" viewBox="0 0 50 50" preserveAspectRatio="none" aria-hidden="true">${routePathsFor(currentRegion).map(path => `<polyline points="${routePoints(path)}"/>`).join("")}</svg>`);
+  grid.querySelectorAll(".region-tile.is-spawn,.region-tile.is-here").forEach(item => item.classList.remove("is-spawn", "is-here"));
+  spawnsFor(currentRegion).forEach(spawn => {
+    const tile = grid.querySelector(`[data-x="${spawn.x}"][data-y="${spawn.y}"]`);
+    if (!tile) return;
+    const here = spawn === currentSpawn;
+    tile.classList.add(here ? "is-here" : "is-spawn");
+    tile.title = `${spawn.name} · ${here ? "você está aqui" : `${isEntrance(spawn) ? "entrada" : "ponto da rota"} (toque para ir)`}`;
+    tile.insertAdjacentHTML("beforeend", here
+      ? `<span class="region-here-marker">${rpgMiniIcon(currentRegion.type)}<em class="region-here-badge">Você está aqui</em></span>`
+      : `<span class="region-spawn${isEntrance(spawn) ? " entrance" : ""}" aria-hidden="true"></span>`);
+  });
+  const chip = spawn => `<button type="button" class="spawn-chip${spawn === currentSpawn ? " active" : ""}" data-spawn-x="${spawn.x}" data-spawn-y="${spawn.y}">${spawn === currentSpawn ? "◎ " : isEntrance(spawn) ? "⇥ " : "• "}${escapeHtml(spawn.name)}</button>`;
+  const spawns = spawnsFor(currentRegion);
+  document.getElementById("region-spawn-list").innerHTML = `<strong>Entradas:</strong>${spawns.filter(isEntrance).map(chip).join("")}<strong>Na rota:</strong>${spawns.filter(spawn => !isEntrance(spawn)).map(chip).join("")}`;
+  const zone = regionZone(currentRegion);
+  document.getElementById("region-biome").innerHTML = `${zone.icon} ${zone.name} · Você está em: ${escapeHtml(currentSpawn.name)}`;
+}
+function scrollToSpawn(spawn, smooth = true) {
+  const regionViewport = document.getElementById("region-viewport");
+  regionViewport.scrollTo({
+    left:regionTileSize * (spawn.x + .5) - regionViewport.clientWidth / 2,
+    top:regionTileSize * (spawn.y + .5) - regionViewport.clientHeight / 2,
+    behavior:smooth ? "smooth" : "auto"
+  });
+}
+function moveToSpawn(spawn) {
+  currentSpawn = spawn;
+  try { localStorage.setItem(spawnKey(currentRegion), JSON.stringify({ x:spawn.x, y:spawn.y })); } catch {}
+  renderSpawns();
+  document.getElementById("region-tile-info").innerHTML = `Você foi para <strong>${escapeHtml(spawn.name)}</strong>.`;
+  scrollToSpawn(spawn);
+}
+
+const TERRAINS = {
+  grass:{ name:"Planície", tip:"Campo aberto, fácil de atravessar." },
+  forest:{ name:"Floresta", tip:"Mata fechada, boa para se esconder." },
+  water:{ name:"Água", tip:"Rio ou lago: atravesse andando com chakra." },
+  rock:{ name:"Elevação", tip:"Rochas e morros com visão ampla." },
+  sand:{ name:"Areia", tip:"Dunas quentes que cansam quem passa." },
+  snow:{ name:"Neve", tip:"Chão gelado onde pegadas ficam marcadas." },
+  lava:{ name:"Lava", tip:"Rocha derretida: perigo mortal." }
+};
+const hereKey = () => `shogun-jidai:mapa:aqui:${currentUser?.uid || "anon"}`;
+let hereLocationId = null;
+function readHere() { try { hereLocationId = localStorage.getItem(hereKey()); } catch { hereLocationId = null; } }
+function saveHere(location) {
+  if (!location || String(location.id).startsWith("pending-")) return;
+  hereLocationId = location.id;
+  try { localStorage.setItem(hereKey(), location.id); } catch {}
+  document.querySelectorAll(".map-marker.is-here").forEach(item => item.classList.remove("is-here"));
+  markers.querySelector(`.map-marker[data-id="${CSS.escape(location.id)}"]`)?.classList.add("is-here");
+  document.getElementById("go-here").hidden = false;
+  scheduleHereUpdate();
+}
+const hereLocation = () => locations.find(item => item.id === hereLocationId);
+
+// Amostra pequena da imagem do mapa para saber se um ponto é mar ou terra.
+let mapSample = null;
+loadCanvasImage("assets/ninja-world-map.png").then(image => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 320; canvas.height = 213;
+  const context = canvas.getContext("2d", { willReadFrequently:true });
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  mapSample = { width:canvas.width, height:canvas.height, data:context.getImageData(0, 0, canvas.width, canvas.height).data };
+  scheduleHereUpdate();
+}).catch(() => {});
+function isSeaAt(point) {
+  if (!mapSample) return false;
+  let water = 0, total = 0;
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const px = Math.round(point.x / 100 * (mapSample.width - 1)) + dx;
+    const py = Math.round(point.y / 100 * (mapSample.height - 1)) + dy;
+    if (px < 0 || py < 0 || px >= mapSample.width || py >= mapSample.height) continue;
+    const index = (py * mapSample.width + px) * 4;
+    const [r, g, b] = [mapSample.data[index], mapSample.data[index + 1], mapSample.data[index + 2]];
+    total++;
+    if (b > r + 18 && b >= g - 6) water++;
+  }
+  return total > 0 && water / total > .6;
+}
+function biomeAt(point) { return isSeaAt(point) ? "sea" : regionBiome(point); }
+
+let herePending = false;
+function scheduleHereUpdate() {
+  if (herePending) return;
+  herePending = true;
+  requestAnimationFrame(() => { herePending = false; updateHereChip(); });
+}
+function updateHereChip() {
+  const chip = document.getElementById("map-here");
+  if (!chip || !stage.offsetWidth) return;
+  const center = viewportCenter();
+  const { fx, fy } = stageFractionAt(center.x, center.y);
+  const point = { x:Math.max(0, Math.min(100, fx * 100)), y:Math.max(0, Math.min(100, fy * 100)) };
+  const nearest = locations
+    .filter(item => !item.privateSecret)
+    .map(item => ({ item, distance:pointDistanceKm(point, item) }))
+    .sort((first, second) => first.distance - second.distance)[0];
+  const biome = BIOMES[biomeAt(point)];
+  const here = hereLocation();
+  const viewing = nearest && nearest.distance <= 220
+    ? `Vendo: <strong>${escapeHtml(nearest.item.name)}</strong> · ${biome.name}`
+    : `Vendo: <strong>${biome.name}</strong> · ${escapeHtml(biome.tip)}`;
+  const hereLine = here
+    ? `<span class="map-here-you">◎ Você está em <strong>${escapeHtml(here.name)}</strong> · ${BIOMES[regionBiome(here)].name}${pointDistanceKm(point, here) > 60 ? ` · a ≈ ${pointDistanceKm(point, here).toLocaleString("pt-BR")} km daqui` : ""}</span>`
+    : `<span class="map-here-you">Toque num local para entrar nele.</span>`;
+  chip.innerHTML = `<span class="map-here-biome" title="${escapeHtml(biome.tip)}">${biome.icon}</span><span><span class="map-here-view">${viewing}</span>${hereLine}</span>`;
 }
 
 function renderLocations(filter = "") {
@@ -147,9 +423,9 @@ function renderLocations(filter = "") {
     : !item.privateSecret && !String(item.id).startsWith("pending-"));
   const radiusWidth = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.widthKm) * WORLD_MAP.width;
   const radiusHeight = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.heightKm) * WORLD_MAP.height;
-  const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth}px;height:${radiusHeight}px" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
-  markers.innerHTML = activeRadius + visible.map(item => `<button class="map-marker" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type)}<span>${escapeHtml(item.name)}</span></button>`).join("");
-  document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.type)} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small><small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
+  const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth / WORLD_MAP.width * 100}%;height:${radiusHeight / WORLD_MAP.height * 100}%" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
+  markers.innerHTML = activeRadius + visible.map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
+  document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(typeLabel(item.type))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
   document.querySelectorAll("[data-id]").forEach(button => button.addEventListener("click", event => {
     if (placing) return;
     if (routeMode) {
@@ -160,8 +436,10 @@ function renderLocations(filter = "") {
     }
     event.stopPropagation();
     const item = locations.find(location => location.id === button.dataset.id);
-    if (item) { focusLocation(item); openRegion(item); }
+    if (item) { closeSheet(); focusLocation(item); saveHere(item); openRegion(item); }
   }));
+  document.getElementById("go-here").hidden = !hereLocation();
+  scheduleHereUpdate();
 }
 
 function legacyRouteCurve(start, end) {
@@ -232,7 +510,7 @@ function renderRoutes() {
     path.addEventListener("pointermove", showTooltip);
     path.addEventListener("pointerleave", () => { tooltip.hidden=true; });
   });
-  if (routeDraft.length) svg.insertAdjacentHTML("beforeend", `<path class="world-route-draft" d="${routePath(routeDraft)}"/>${routeDraft.map(point => `<circle cx="${point.x}" cy="${point.y}" r=".55" fill="#fff"/>`).join("")}`);
+  if (routeDraft.length) svg.insertAdjacentHTML("beforeend", `<path class="world-route-draft" d="${routePath(routeDraft)}"/>${routeDraft.map(point => `<circle class="route-draft-point" cx="${point.x}" cy="${point.y}" r=".55" fill="#fff"/>`).join("")}`);
   const routeList = document.getElementById("route-list");
   routeList.innerHTML = scopedRoutes.length ? scopedRoutes.map(route => {
     const points = route.points?.length >= 2 ? route.points : [route.start,route.end].filter(Boolean);
@@ -352,11 +630,15 @@ async function exportRegionMap() {
     const cell = 40, size = cell * 50;
     const canvas = document.createElement("canvas"); canvas.width = size; canvas.height = size;
     const context = canvas.getContext("2d");
-    const biome = regionBiome(currentRegion);
-    const backgroundSource = biome === "snow" ? "assets/battlemap-snow.png" : ["desert", "volcanic"].includes(biome) ? "assets/battlemap-desert.png" : "assets/battlemap-forest.png";
-    const background = await loadCanvasImage(backgroundSource);
-    context.drawImage(background, 0, 0, size, size);
-    context.strokeStyle = "rgba(235,245,230,.22)"; context.lineWidth = 1;
+    context.imageSmoothingEnabled = false;
+    const tileCanvas = document.querySelector("#region-grid canvas.region-base");
+    if (tileCanvas) context.drawImage(tileCanvas, 0, 0, size, size);
+    else {
+      const biome = regionBiome(currentRegion);
+      const backgroundSource = biome === "snow" ? "assets/battlemap-snow.png" : ["desert", "volcanic"].includes(biome) ? "assets/battlemap-desert.png" : "assets/battlemap-forest.png";
+      context.drawImage(await loadCanvasImage(backgroundSource), 0, 0, size, size);
+    }
+    context.strokeStyle = tileCanvas ? "rgba(0,0,0,.12)" : "rgba(235,245,230,.22)"; context.lineWidth = 1;
     for (let line = 0; line <= 50; line++) {
       context.beginPath(); context.moveTo(line * cell, 0); context.lineTo(line * cell, size); context.stroke();
       context.beginPath(); context.moveTo(0, line * cell); context.lineTo(size, line * cell); context.stroke();
@@ -367,6 +649,7 @@ async function exportRegionMap() {
     regionPieces.forEach((type, key) => {
       const [x, y] = key.split(":").map(Number), px = x * cell, py = y * cell;
       if (pathImages.has(type)) { context.drawImage(pathImages.get(type), px, py, cell, cell); return; }
+      if (type.startsWith("t:") && regionTileset) { drawTile(context, regionTileset, type.slice(2), x, y, cell); return; }
       context.save(); context.textAlign = "center"; context.textBaseline = "middle"; context.font = "bold 32px Georgia";
       if (type === "house") { context.fillStyle = "#783f27"; context.fillRect(px + 5, py + 8, 30, 25); context.fillStyle = "#ffe0a3"; context.fillText("⌂", px + 20, py + 21); }
       else if (type === "tree") { context.fillStyle = "#b7ef93"; context.fillText("♠", px + 20, py + 20); }
@@ -488,7 +771,12 @@ function renderRegionPiece(tile, type) {
   if (!type) return;
   const piece = document.createElement("span");
   const pathMatch = /^path-(\d+)-(\d+)$/.exec(type);
-  if (pathMatch) {
+  const atlasPos = type.startsWith("t:") && regionTileset?.manifest.pos[type.slice(2)];
+  if (atlasPos) {
+    piece.className = "region-piece tile-sprite";
+    piece.style.setProperty("--c", atlasPos[0]);
+    piece.style.setProperty("--r", atlasPos[1]);
+  } else if (pathMatch) {
     const row = Number(pathMatch[1]), column = Number(pathMatch[2]);
     piece.className = "region-piece path-sprite";
     piece.style.backgroundImage = `url("assets/path-tiles/path-${row}-${column}.png")`;
@@ -498,10 +786,146 @@ function renderRegionPiece(tile, type) {
   tile.appendChild(piece);
 }
 
+// ---------- Mapa local em tiles ----------
+function regionZone(location) {
+  if (regionModel && location === currentRegion) return zoneById(regionModel.zone);
+  return zoneFor(location) || zoneById("floresta");
+}
+// Os 3 locais-base com foto usam os caminhos e spawns já aprovados; o resto é gerado pela região (X-Y).
+const BASE_TILE_MAPS = { "base-coroa":{ zone:"neve", routes:"snow" }, "base-deserto":{ zone:"deserto", routes:"desert" } };
+let forestPreset = null;
+async function buildRegionModel(location, tileset) {
+  if (location.id === "base-bosque") {
+    forestPreset ||= await fetch("assets/map-tiles/forest-preset.json?v=1").then(response => response.json());
+    return { ...forestPreset, zone:"floresta", spawns:REGION_ROUTES.forest.spawns, routePaths:REGION_ROUTES.forest.paths };
+  }
+  const base = BASE_TILE_MAPS[location.id];
+  if (base) {
+    const data = REGION_ROUTES[base.routes];
+    return { ...generateRegionMap(location, tileset.manifest, { zone:zoneById(base.zone), paths:data.paths, spawns:data.spawns }), routePaths:data.paths };
+  }
+  return generateRegionMap(location, tileset.manifest);
+}
+const buildingNames = () => Object.keys(regionTileset?.manifest.buildings || {});
+// Peça `t:casa-1-2-0` → construção casa-1, linha 2, coluna 0
+function buildingPieceInfo(type) {
+  if (!type?.startsWith("t:")) return null;
+  const match = /^t:(.+)-(\d+)-(\d+)$/.exec(type);
+  if (!match || !regionTileset?.manifest.buildings[match[1]]) return null;
+  return { name:match[1], row:Number(match[2]), col:Number(match[3]), ...regionTileset.manifest.buildings[match[1]] };
+}
+function pieceLabel(type) {
+  if (!type) return "";
+  const building = buildingPieceInfo(type);
+  if (building) return building.nome;
+  if (type.startsWith("t:")) return regionTileset?.manifest.tiles[type.slice(2)]?.n || "peça";
+  return { house:"casa", tree:"árvore", wall:"muro", water:"água construída", hall:"prédio principal", road:"caminho" }[type] || (type.startsWith("path-") ? "caminho" : "");
+}
+// Área que a legenda cobre: a construção inteira (do mapa ou colocada no editor) ou só o quadrado.
+function labelAreaAt(x, y) {
+  const building = buildingPieceInfo(regionPieces.get(`${x}:${y}`));
+  if (building) return { x:x - building.col, y:y - building.row, w:building.w, h:building.h };
+  const base = regionModel && regionTileset && !regionPieces.has(`${x}:${y}`) ? buildingAt(regionModel, regionTileset.manifest, x, y) : null;
+  if (base) { const info = regionTileset.manifest.buildings[base.name]; return { x:base.x, y:base.y, w:info.w, h:info.h }; }
+  return { x, y, w:1, h:1 };
+}
+
+// ---------- Legendas dos lugares ----------
+// Só o dono do lugar, o clã dele (se ele ligar) e as pessoas que ele liberar conseguem ler (regra no Firestore).
+async function loadRegionLabels(location) {
+  regionLabels = null; regionLabelsDirty = false;
+  try {
+    const snapshot = await getDoc(doc(db, "map_place_labels", location.id));
+    if (snapshot.exists()) regionLabels = snapshot.data();
+  } catch (error) { /* sem permissão: a pessoa não vê as legendas */ }
+  hideLabelTip();
+}
+const labelList = () => regionLabels?.labels || [];
+function labelAt(x, y) { return labelList().find(label => x >= label.x && y >= label.y && x < label.x + (label.w || 1) && y < label.y + (label.h || 1)) || null; }
+function ensureLabelDraft() {
+  regionLabels ||= { labels:[], shareClan:false, sharedWith:[], sharedNicks:[] };
+  regionLabels.labels ||= []; regionLabels.sharedWith ||= []; regionLabels.sharedNicks ||= [];
+  return regionLabels;
+}
+function showLabelTip(x, y) {
+  const tip = document.getElementById("region-label-tip");
+  const label = labelAt(x, y);
+  if (!tip) return;
+  if (!label) { tip.hidden = true; return; }
+  tip.style.setProperty("--lx", label.x); tip.style.setProperty("--ly", label.y);
+  tip.style.setProperty("--lw", label.w || 1); tip.style.setProperty("--lh", label.h || 1);
+  tip.dataset.name = label.name;
+  tip.hidden = false;
+}
+function hideLabelTip() { const tip = document.getElementById("region-label-tip"); if (tip) tip.hidden = true; }
+function addLabelAt(x, y) {
+  const input = document.getElementById("label-name");
+  const name = input.value.trim().slice(0, 40);
+  const message = document.getElementById("label-message");
+  if (!name) { message.textContent = "Escreva o nome do lugar antes de tocar no mapa."; input.focus(); return; }
+  const draft = ensureLabelDraft();
+  if (draft.labels.length >= 60) { message.textContent = "Limite de 60 legendas por mapa."; return; }
+  const area = labelAreaAt(x, y);
+  draft.labels = draft.labels.filter(label => !(label.x === area.x && label.y === area.y));
+  draft.labels.push({ ...area, name });
+  regionLabelsDirty = true;
+  input.value = "";
+  message.textContent = `“${name}” marcado. Clique em Salvar vila para gravar.`;
+  renderLabelPanel();
+  showLabelTip(x, y);
+}
+function renderLabelPanel() {
+  const panel = document.getElementById("label-panel");
+  if (!panel) return;
+  const draft = regionLabels || { labels:[], shareClan:false, sharedNicks:[] };
+  document.getElementById("label-list").innerHTML = draft.labels.length
+    ? draft.labels.map((label, index) => `<span class="label-chip">${escapeHtml(label.name)} <small>(${label.x + 1}, ${label.y + 1})</small><button type="button" data-remove-label="${index}" aria-label="Tirar legenda">×</button></span>`).join("")
+    : `<small>Nenhuma legenda ainda.</small>`;
+  document.getElementById("label-clan").checked = !!draft.shareClan;
+  document.getElementById("label-clan-name").textContent = currentFicha?.cla ? ` (${currentFicha.cla})` : "";
+  document.getElementById("label-shared").innerHTML = (draft.sharedNicks || []).map((nick, index) => `<span class="label-chip">${escapeHtml(nick)}<button type="button" data-remove-share="${index}" aria-label="Tirar acesso">×</button></span>`).join("");
+}
+
+// ---------- Paleta de tiles do editor (filtrada pela região do mapa-mundi) ----------
+const buildingPreviews = new Map();
+function buildingPreview(name) {
+  if (buildingPreviews.has(name)) return buildingPreviews.get(name);
+  const info = regionTileset.manifest.buildings[name];
+  const canvas = document.createElement("canvas");
+  canvas.width = info.w * 34; canvas.height = info.h * 34;
+  const context = canvas.getContext("2d");
+  for (let r = 0; r < info.h; r++) for (let c = 0; c < info.w; c++) drawTile(context, regionTileset, `${name}-${r}-${c}`, c, r);
+  const url = canvas.toDataURL();
+  buildingPreviews.set(name, url);
+  return url;
+}
+function renderTileVariants() {
+  const container = document.getElementById("tile-variants");
+  if (!container || !regionTileset || !tileCategory) return;
+  const zone = regionZone(currentRegion || {});
+  const showAll = isAdmin && document.getElementById("tile-show-all").checked;
+  document.getElementById("tile-show-all-label").hidden = !isAdmin;
+  const { manifest } = regionTileset;
+  let items;
+  if (tileCategory === "construcao") {
+    items = buildingNames().filter(name => showAll || allowedInZone(zone, name)).map(name => {
+      const info = manifest.buildings[name];
+      return `<button type="button" class="tile-variant building-variant${selectedPiece === `b:${name}` ? " active" : ""}" data-tile-piece="b:${name}" title="${escapeHtml(info.nome)} (${info.w}×${info.h})" style="background-image:url('${buildingPreview(name)}')"><span>${escapeHtml(info.nome)}</span></button>`;
+    });
+  } else {
+    items = Object.entries(manifest.tiles)
+      .filter(([name, meta]) => meta.c === tileCategory && (showAll || allowedInZone(zone, name)))
+      .map(([name, meta]) => { const pos = manifest.pos[name]; return `<button type="button" class="tile-variant${selectedPiece === `t:${name}` ? " active" : ""}" data-tile-piece="t:${name}" title="${escapeHtml(meta.n)}" style="--c:${pos[0]};--r:${pos[1]}"></button>`; });
+  }
+  document.getElementById("tile-zone-note").textContent = showAll ? "Mostrando peças de todas as regiões." : `Peças de ${zone.name}${tileCategory === "construcao" ? ". Toque no mapa onde fica o canto de cima, à esquerda." : "."}`;
+  container.innerHTML = items.join("") || `<small>Essa região não tem peças desse tipo.</small>`;
+}
+
 async function openRegion(location) {
   currentRegion = location;
   document.getElementById("region-title").textContent = location.name;
   document.getElementById("region-description").textContent = location.description || "Região do Mundo Ninja";
+  document.getElementById("region-occupants").innerHTML = occupantTags(location);
   document.getElementById("region-coordinates").textContent = `Posição no mundo: ${formatPoint(location)}`;
   document.getElementById("region-icon").innerHTML = locationIcon(location.type);
   const deleteButton = document.getElementById("delete-location");
@@ -515,14 +939,30 @@ async function openRegion(location) {
   const tiles = [];
   for (let y = 0; y < 50; y++) {
     for (let x = 0; x < 50; x++) {
-      const terrain = terrainFor(location, x, y);
-      const isLandmark = x === 25 && y === 25;
-      tiles.push(`<button class="region-tile ${terrain}${isLandmark ? " region-landmark" : ""}" data-x="${x}" data-y="${y}" title="Quadrante ${x + 1}, ${y + 1} · ${terrain}">${isLandmark ? rpgMiniIcon(location.type) : ""}</button>`);
+      tiles.push(`<button class="region-tile" data-x="${x}" data-y="${y}" title="Quadrante ${x + 1}, ${y + 1}"></button>`);
     }
   }
   const grid = document.getElementById("region-grid");
-  grid.className = `biome-${regionBiome(location)}${selectedPiece !== "pan" ? " building" : ""}`;
-  grid.innerHTML = tiles.join("");
+  grid.className = selectedPiece !== "pan" ? "building" : "";
+  grid.innerHTML = tiles.join("") + `<div id="region-label-tip" class="region-label-tip" hidden></div>`;
+  regionModel = null;
+  try {
+    regionTileset = await loadTileset();
+    regionModel = await buildRegionModel(location, regionTileset);
+    const canvas = document.createElement("canvas");
+    canvas.className = "region-base";
+    renderRegionMap(canvas, regionModel, regionTileset);
+    grid.prepend(canvas);
+    grid.classList.add("tiled");
+  } catch (error) {
+    regionModel = null;
+    grid.classList.add(`biome-${regionBiome(location)}`);
+  }
+  const showRoutes = document.getElementById("toggle-routes").getAttribute("aria-pressed") === "true";
+  grid.classList.toggle("hide-routes", !showRoutes);
+  document.getElementById("toggle-routes").hidden = !routePathsFor(location).length;
+  const zone = regionZone(location);
+  document.getElementById("region-tile-info").textContent = `${zone.tip} Os círculos são as entradas e os pontos do caminho: toque num deles para ir até lá. Passe o mouse (ou toque) num lugar para ver o nome dele, se o dono liberou para você.`;
   regionPieces = new Map();
   try {
     const designSnapshot = await getDoc(doc(db, "map_region_designs", location.id));
@@ -538,10 +978,45 @@ async function openRegion(location) {
     if (tile) renderRegionPiece(tile, type);
   });
   const canEdit = isAdmin || (!String(location.id).startsWith("pending-") && location.creatorId === currentUser.uid);
+  regionCanEdit = canEdit;
   document.getElementById("region-editor").hidden = !canEdit;
-  const regionViewport = document.getElementById("region-viewport");
+  await loadRegionLabels(location);
+  renderLabelPanel();
+  if (tileCategory) renderTileVariants();
+  currentSpawn = pickSpawn(location);
+  renderSpawns();
   document.getElementById("region-dialog").showModal();
-  requestAnimationFrame(() => regionViewport.scrollTo({ left:(regionViewport.scrollWidth-regionViewport.clientWidth)/2, top:(regionViewport.scrollHeight-regionViewport.clientHeight)/2 }));
+  requestAnimationFrame(() => scrollToSpawn(currentSpawn, false));
+}
+
+function centerRegion() {
+  const regionViewport = document.getElementById("region-viewport");
+  regionViewport.scrollTo({ left:(regionViewport.scrollWidth-regionViewport.clientWidth)/2, top:(regionViewport.scrollHeight-regionViewport.clientHeight)/2 });
+}
+
+// Zoom do mapa local: muda o tamanho dos quadrados mantendo o centro da visão.
+let regionTileSize = 34;
+function setRegionTileSize(next) {
+  const regionViewport = document.getElementById("region-viewport");
+  const grid = document.getElementById("region-grid");
+  const centerX = (regionViewport.scrollLeft + regionViewport.clientWidth / 2) / (regionTileSize * 50);
+  const centerY = (regionViewport.scrollTop + regionViewport.clientHeight / 2) / (regionTileSize * 50);
+  regionTileSize = Math.max(20, Math.min(60, Math.round(next)));
+  grid.style.setProperty("--tile", `${regionTileSize}px`);
+  regionViewport.scrollLeft = centerX * regionTileSize * 50 - regionViewport.clientWidth / 2;
+  regionViewport.scrollTop = centerY * regionTileSize * 50 - regionViewport.clientHeight / 2;
+}
+
+function showTileInfo(tile) {
+  const x = Number(tile.dataset.x), y = Number(tile.dataset.y);
+  const spawn = currentRegion && spawnsFor(currentRegion).find(item => item.x === x && item.y === y);
+  const piece = regionPieces.get(`${x}:${y}`);
+  const pieceName = pieceLabel(piece);
+  const label = labelAt(x, y);
+  const distance = currentSpawn ? Math.round(Math.hypot(x - currentSpawn.x, y - currentSpawn.y)) : 0;
+  document.getElementById("region-tile-info").innerHTML = `Quadrante ${x + 1}, ${y + 1}${spawn ? ` · ponto de spawn <strong>${escapeHtml(spawn.name)}</strong>` : ""}${currentSpawn && distance ? ` · ${distance} quadrado(s) de onde você está` : " · você está aqui"}${pieceName ? ` · peça: ${pieceName}` : ""}${label ? ` · <strong>🏷 ${escapeHtml(label.name)}</strong>` : ""}`;
+  document.querySelectorAll(".region-tile.is-inspected").forEach(item => item.classList.remove("is-inspected"));
+  tile.classList.add("is-inspected");
 }
 
 function renderPathVariants(row = 0) {
@@ -558,22 +1033,97 @@ materialSelect.innerHTML = PATH_ATLAS.materials.map((name,row) => `<option value
 materialSelect.addEventListener("change", event => { selectedPiece=`path-${event.target.value}-0`; renderPathVariants(Number(event.target.value)); });
 renderPathVariants(0);
 
-document.querySelectorAll("#piece-palette [data-piece]").forEach(button => button.addEventListener("click", () => {
+document.querySelectorAll("#piece-palette [data-piece],#piece-palette [data-cat]").forEach(button => button.addEventListener("click", () => {
   const requestedPiece = button.dataset.piece;
+  const category = button.dataset.cat;
   const choosingPath = requestedPiece === "road";
   document.getElementById("path-picker").hidden = !choosingPath;
-  selectedPiece = choosingPath ? (selectedPiece.startsWith("path-") ? selectedPiece : `path-${materialSelect.value}-0`) : requestedPiece;
-  if (choosingPath) renderPathVariants(Number(materialSelect.value));
-  document.querySelectorAll("#piece-palette [data-piece]").forEach(item => item.classList.toggle("active", item === button));
+  document.getElementById("tile-picker").hidden = !category;
+  document.getElementById("label-panel").hidden = requestedPiece !== "label";
+  if (category) {
+    const sameCategory = tileCategory === category;
+    tileCategory = category;
+    if (!sameCategory || !/^[tb]:/.test(selectedPiece)) selectedPiece = "pan";
+    renderTileVariants();
+  } else {
+    selectedPiece = choosingPath ? (selectedPiece.startsWith("path-") ? selectedPiece : `path-${materialSelect.value}-0`) : requestedPiece;
+    if (choosingPath) renderPathVariants(Number(materialSelect.value));
+  }
+  document.querySelectorAll("#piece-palette [data-piece],#piece-palette [data-cat]").forEach(item => item.classList.toggle("active", item === button));
   document.getElementById("region-grid").classList.toggle("building", selectedPiece !== "pan");
 }));
+document.getElementById("tile-variants").addEventListener("click", event => {
+  const button = event.target.closest("[data-tile-piece]");
+  if (!button) return;
+  selectedPiece = button.dataset.tilePiece;
+  document.querySelectorAll("#tile-variants .tile-variant").forEach(item => item.classList.toggle("active", item === button));
+  document.getElementById("region-grid").classList.add("building");
+});
+document.getElementById("tile-show-all").addEventListener("change", renderTileVariants);
+document.getElementById("label-list").addEventListener("click", event => {
+  const button = event.target.closest("[data-remove-label]");
+  if (!button || !regionLabels) return;
+  regionLabels.labels.splice(Number(button.dataset.removeLabel), 1);
+  regionLabelsDirty = true; hideLabelTip(); renderLabelPanel();
+});
+document.getElementById("label-shared").addEventListener("click", event => {
+  const button = event.target.closest("[data-remove-share]");
+  if (!button || !regionLabels) return;
+  const index = Number(button.dataset.removeShare);
+  regionLabels.sharedNicks.splice(index, 1); regionLabels.sharedWith.splice(index, 1);
+  regionLabelsDirty = true; renderLabelPanel();
+});
+document.getElementById("label-clan").addEventListener("change", event => {
+  ensureLabelDraft().shareClan = event.target.checked;
+  regionLabelsDirty = true;
+});
+document.getElementById("label-share-add").addEventListener("click", async () => {
+  const input = document.getElementById("label-share-nick");
+  const message = document.getElementById("label-message");
+  const nick = input.value.trim();
+  if (!nick) return;
+  message.textContent = "Procurando…";
+  try {
+    const snapshot = await getDocs(query(collection(db, "fichas"), where("nick", "==", nick), limit(1)));
+    if (!snapshot.docs.length) { message.textContent = `Não achei ninguém com o nick “${nick}”.`; return; }
+    const draft = ensureLabelDraft();
+    const uid = snapshot.docs[0].id;
+    if (!draft.sharedWith.includes(uid)) { draft.sharedWith.push(uid); draft.sharedNicks.push(snapshot.docs[0].data().nick || nick); }
+    regionLabelsDirty = true; input.value = "";
+    message.textContent = `${nick} vai poder ver as legendas depois que você salvar.`;
+    renderLabelPanel();
+  } catch (error) { message.textContent = `Erro: ${error.message}`; }
+});
 document.querySelector('#piece-palette [data-piece="pan"]').classList.add("active");
 
+function setRegionPiece(x, y, type) {
+  if (x < 0 || y < 0 || x > 49 || y > 49) return;
+  const tile = document.querySelector(`#region-grid [data-x="${x}"][data-y="${y}"]`);
+  if (type) regionPieces.set(`${x}:${y}`, type); else regionPieces.delete(`${x}:${y}`);
+  if (tile) renderRegionPiece(tile, type);
+}
 function paintRegionTile(tile, erase = false) {
   if (document.getElementById("region-editor").hidden) return;
-  const key = `${tile.dataset.x}:${tile.dataset.y}`;
-  if (erase || selectedPiece === "erase") { regionPieces.delete(key); renderRegionPiece(tile, null); }
-  else { regionPieces.set(key, selectedPiece); renderRegionPiece(tile, selectedPiece); }
+  const x = Number(tile.dataset.x), y = Number(tile.dataset.y);
+  const key = `${x}:${y}`;
+  if (selectedPiece === "label") { addLabelAt(x, y); return; }
+  if (erase || selectedPiece === "erase") {
+    const building = buildingPieceInfo(regionPieces.get(key));
+    if (building) {  // apaga a construção inteira
+      for (let r = 0; r < building.h; r++) for (let c = 0; c < building.w; c++) {
+        const bx = x - building.col + c, by = y - building.row + r;
+        if (regionPieces.get(`${bx}:${by}`) === `t:${building.name}-${r}-${c}`) setRegionPiece(bx, by, null);
+      }
+    } else setRegionPiece(x, y, null);
+    return;
+  }
+  if (selectedPiece.startsWith("b:")) {  // construção inteira a partir do canto de cima, à esquerda
+    const name = selectedPiece.slice(2), info = regionTileset?.manifest.buildings[name];
+    if (!info) return;
+    for (let r = 0; r < info.h; r++) for (let c = 0; c < info.w; c++) setRegionPiece(x + c, y + r, `t:${name}-${r}-${c}`);
+    return;
+  }
+  setRegionPiece(x, y, selectedPiece);
 }
 
 document.getElementById("region-grid").addEventListener("pointerdown", event => {
@@ -584,19 +1134,49 @@ document.getElementById("region-grid").addEventListener("pointerdown", event => 
   paintingRegion = true;
   paintRegionTile(tile);
 });
-document.getElementById("region-grid").addEventListener("pointerover", event => {
-  if (!paintingRegion || selectedPiece === "pan") return;
-  const tile = event.target.closest(".region-tile");
-  if (tile) paintRegionTile(tile);
+document.getElementById("region-grid").addEventListener("pointermove", event => {
+  if (!paintingRegion || selectedPiece === "pan" || selectedPiece === "label" || selectedPiece.startsWith("b:")) {
+    if (event.pointerType === "mouse") {
+      const hovered = event.target.closest(".region-tile");
+      if (hovered) { showTileInfo(hovered); showLabelTip(Number(hovered.dataset.x), Number(hovered.dataset.y)); }
+    }
+    return;
+  }
+  const tile = document.elementFromPoint(event.clientX, event.clientY)?.closest(".region-tile");
+  if (tile && tile.closest("#region-grid")) paintRegionTile(tile);
 });
+document.getElementById("region-grid").addEventListener("click", event => {
+  const tile = event.target.closest(".region-tile");
+  if (!tile || regionWasDragged) return;
+  const spawn = currentRegion && spawnsFor(currentRegion).find(item => item.x === Number(tile.dataset.x) && item.y === Number(tile.dataset.y));
+  const building = !document.getElementById("region-editor").hidden && selectedPiece !== "pan";
+  if (spawn && spawn !== currentSpawn && !building) { moveToSpawn(spawn); return; }
+  showTileInfo(tile);
+  showLabelTip(Number(tile.dataset.x), Number(tile.dataset.y));
+});
+document.getElementById("region-spawn-list").addEventListener("click", event => {
+  const chip = event.target.closest("[data-spawn-x]");
+  if (!chip || !currentRegion) return;
+  const spawn = spawnsFor(currentRegion).find(item => item.x === Number(chip.dataset.spawnX) && item.y === Number(chip.dataset.spawnY));
+  if (spawn) moveToSpawn(spawn);
+});
+document.getElementById("region-zoom-in").addEventListener("click", () => setRegionTileSize(regionTileSize + 8));
+document.getElementById("region-zoom-out").addEventListener("click", () => setRegionTileSize(regionTileSize - 8));
+document.getElementById("region-go-here").addEventListener("click", () => { if (currentSpawn) scrollToSpawn(currentSpawn); });
+document.getElementById("toggle-routes").addEventListener("click", event => {
+  const show = event.currentTarget.getAttribute("aria-pressed") !== "true";
+  event.currentTarget.setAttribute("aria-pressed", String(show));
+  document.getElementById("region-grid").classList.toggle("hide-routes", !show);
+});
+document.getElementById("region-grid").addEventListener("pointerleave", event => { if (event.pointerType === "mouse") hideLabelTip(); });
 window.addEventListener("pointerup", () => { paintingRegion = false; });
+window.addEventListener("pointercancel", () => { paintingRegion = false; });
 document.getElementById("region-grid").addEventListener("contextmenu", event => {
   if (document.getElementById("region-editor").hidden) return;
   const tile = event.target.closest(".region-tile");
   if (!tile) return;
   event.preventDefault();
-  regionPieces.delete(`${tile.dataset.x}:${tile.dataset.y}`);
-  renderRegionPiece(tile, null);
+  paintRegionTile(tile, true);
 });
 document.getElementById("save-region").addEventListener("click", async event => {
   if (!currentRegion) return;
@@ -612,7 +1192,22 @@ document.getElementById("save-region").addEventListener("click", async event => 
       locationId:currentRegion.id, ownerId:currentRegion.creatorId || currentUser.uid,
       pieces, updatedBy:currentUser.uid, updatedAt:serverTimestamp()
     });
-    message.textContent = `Vila salva com ${pieces.length} peça(s).`;
+    let labelNote = "";
+    if (regionLabelsDirty && regionLabels) {
+      const ownerId = regionLabels.ownerId || currentRegion.creatorId || currentUser.uid;
+      await setDoc(doc(db, "map_place_labels", currentRegion.id), {
+        locationId:currentRegion.id, ownerId,
+        labels:regionLabels.labels.slice(0, 60).map(({ x, y, w, h, name }) => ({ x, y, w:w || 1, h:h || 1, name })),
+        shareClan:!!regionLabels.shareClan,
+        clan:ownerId === currentUser.uid ? (currentFicha?.cla || "") : (regionLabels.clan || ""),
+        sharedWith:regionLabels.sharedWith.slice(0, 40), sharedNicks:regionLabels.sharedNicks.slice(0, 40),
+        updatedAt:serverTimestamp()
+      });
+      regionLabels.ownerId = ownerId;
+      regionLabelsDirty = false;
+      labelNote = ` e ${regionLabels.labels.length} legenda(s)`;
+    }
+    message.textContent = `Vila salva com ${pieces.length} peça(s)${labelNote}.${regionPieces.size > 500 ? " Só cabem 500 peças: as últimas não foram salvas." : ""}`;
   } catch (error) { message.textContent = `Erro: ${error.message}`; }
   finally { button.disabled = false; }
 });
@@ -657,6 +1252,7 @@ async function loadAdminSecrets() {
     return `<article class="secret-location-card ${pointIsActive ? "is-active" : ""}">
     <header><strong>${locationIcon(item.type)} <span>${escapeHtml(item.name)}</span></strong>${item.type === "bijuu" ? `<b class="secret-state ${pointIsActive ? "active" : "inactive"}">${pointIsActive ? "ATIVO" : "INATIVO"}</b>` : ""}</header>
     <small>${item.type === "bijuu" ? `${escapeHtml(item.bijuuName || "Bijuu não identificada")} · ${formatPoint(item)}<br>Raio de ativação: ${BIJUU_ACTIVATION_RADIUS_KM} km` : item.visible ? "Publicado no mapa" : "Privado — somente Administração"}</small>
+    ${occupantList(item).length ? `<div class="region-occupants">${occupantTags(item)}</div>` : ""}
     ${item.type === "adm" && !item.visible ? `<button data-publish-secret="${escapeHtml(item.id)}">Tornar visível</button>` : ""}
     ${item.type === "bijuu" ? `<div class="secret-actions"><button data-toggle-bijuu="${escapeHtml(item.id)}">${pointIsActive ? "Desativar" : "Ativar"}</button><button data-reroll-bijuu="${escapeHtml(item.id)}">Resortear</button><button class="danger" data-delete-secret="${escapeHtml(item.id)}">Excluir</button></div>` : `<button class="danger" data-delete-secret="${escapeHtml(item.id)}">Excluir</button>`}
   </article>`}).join("") : "<p>Nenhum ponto secreto cadastrado.</p>";
@@ -684,7 +1280,8 @@ async function loadAdminSecrets() {
     if (!secret) return;
     button.disabled = true;
     const publicRef = await addDoc(collection(db, "map_locations"), {
-      name:secret.name, type:"adm", description:secret.description, x:secret.x, y:secret.y,
+      name:secret.name, type:secret.placeType || "adm", description:secret.description, x:secret.x, y:secret.y,
+      ...(occupantList(secret).length ? { occupants:occupantList(secret) } : {}),
       creatorId:secret.createdBy, creatorNick:"Administração", sourceSecretId:secret.id,
       publishedBy:currentUser.uid, createdAt:serverTimestamp()
     });
@@ -774,9 +1371,25 @@ async function loadAdminReview() {
   }));
 }
 
-document.getElementById("zoom-in").addEventListener("click", () => setZoom(zoom + .15));
-document.getElementById("zoom-out").addEventListener("click", () => setZoom(zoom - .15));
-document.getElementById("zoom-reset").addEventListener("click", () => { setZoom(1, false); centerMap(); });
+document.getElementById("zoom-in").addEventListener("click", () => setZoom(zoom * 1.3));
+document.getElementById("zoom-out").addEventListener("click", () => setZoom(zoom / 1.3));
+document.getElementById("zoom-reset").addEventListener("click", () => { setZoom(fitZoom()); centerMap(); });
+document.getElementById("go-here").addEventListener("click", () => {
+  const here = hereLocation();
+  if (!here) return;
+  if (zoom < .8) setZoom(Math.min(1, WORLD_MAP.maxZoom));
+  focusLocation(here);
+});
+
+// Painel de locais/rotas vira uma "gaveta" no celular.
+const mapLayout = document.querySelector(".map-layout");
+const sheetToggle = document.getElementById("toggle-sheet");
+function closeSheet() { mapLayout.classList.remove("sheet-open"); sheetToggle.setAttribute("aria-expanded", "false"); sheetToggle.textContent = "☰ Locais e rotas"; }
+sheetToggle.addEventListener("click", () => {
+  const open = mapLayout.classList.toggle("sheet-open");
+  sheetToggle.setAttribute("aria-expanded", String(open));
+  sheetToggle.textContent = open ? "✕ Fechar lista" : "☰ Locais e rotas";
+});
 document.getElementById("export-world-map").addEventListener("click", exportWorldMap);
 document.getElementById("export-region-map").addEventListener("click", exportRegionMap);
 document.getElementById("map-search").addEventListener("input", event => renderLocations(event.target.value));
@@ -790,10 +1403,38 @@ document.querySelectorAll("[data-route-scope]").forEach(button => button.addEven
   document.querySelectorAll("[data-route-scope]").forEach(item => item.classList.toggle("active", item === button));
   renderRoutes();
 }));
-document.getElementById("open-creation").addEventListener("click", () => dialog.showModal());
-document.getElementById("creation-type").addEventListener("change", event => {
-  document.getElementById("creation-bijuu-field").hidden = event.target.value !== "bijuu";
-});
+// Dois jeitos de criar local: o do jogador (vai para aprovação) e o da ADM (publica direto ou fica secreto).
+let creationMode = "player";
+function syncCreationForm() {
+  const admin = creationMode === "admin" && isAdmin;
+  const typeSelect = document.getElementById("creation-type");
+  const adminGroup = document.getElementById("admin-type-group");
+  adminGroup.disabled = !admin; adminGroup.hidden = !admin;
+  if (!admin && adminGroup.contains(typeSelect.selectedOptions[0])) typeSelect.value = "vila";
+  document.querySelectorAll("#creation-dialog .admin-field").forEach(field => { field.hidden = !admin; });
+  dialog.classList.toggle("admin-mode", admin);
+  document.getElementById("creation-title").textContent = admin ? "Novo local (ADM)" : "Novo local";
+  const hasBijuu = admin && document.getElementById("creation-bijuu").value !== "";
+  const visibility = document.getElementById("creation-visibility");
+  if (hasBijuu) visibility.value = "secret";
+  visibility.disabled = hasBijuu;
+  const secret = admin && visibility.value === "secret";
+  document.getElementById("creation-hint").textContent = !admin
+    ? "O local será enviado para aprovação da ADM antes de aparecer para todos."
+    : hasBijuu ? "Locais com Bijuu ficam sempre secretos: os jogadores só descobrem chegando perto."
+    : secret ? "Fica na lista de locais secretos da ADM até você publicar."
+    : "Aparece no mapa para todos assim que você salvar, sem precisar de aprovação.";
+  document.getElementById("creation-submit").textContent = !admin ? "Enviar para aprovação" : secret ? "Salvar como secreto" : "Publicar no mapa";
+}
+function openCreation(mode) {
+  creationMode = mode;
+  document.getElementById("creation-message").textContent = "";
+  syncCreationForm();
+  dialog.showModal();
+}
+document.getElementById("open-creation").addEventListener("click", () => openCreation("player"));
+document.getElementById("open-admin-creation").addEventListener("click", () => openCreation("admin"));
+["creation-type", "creation-bijuu", "creation-visibility"].forEach(id => document.getElementById(id).addEventListener("change", syncCreationForm));
 document.getElementById("randomize-bijuu").addEventListener("click", randomizeBijuuPoint);
 document.getElementById("close-bijuu-surprise").addEventListener("click", () => document.getElementById("bijuu-surprise-dialog").close());
 document.getElementById("open-route").addEventListener("click", () => {
@@ -806,7 +1447,7 @@ document.getElementById("route-form").addEventListener("submit", event => {
   routeDraftName = document.getElementById("route-name").value.trim();
   routeDraftType = document.getElementById("route-type").value;
   document.getElementById("route-dialog").close();
-  routeMode = true; routeDraft = []; placing = false;
+  routeMode = true; routeDraft = []; placing = false; closeSheet();
   document.getElementById("placement-help").hidden = true;
   document.getElementById("route-help").hidden = false;
   document.getElementById("route-help").textContent = `${routeDraftName}: escolha o ponto de partida.`;
@@ -854,7 +1495,7 @@ document.getElementById("delete-location").addEventListener("click", async event
     button.disabled = false;
   }
 });
-document.getElementById("choose-position").addEventListener("click", () => { placing = true; dialog.close(); document.getElementById("placement-help").hidden = false; });
+document.getElementById("choose-position").addEventListener("click", () => { placing = true; dialog.close(); closeSheet(); document.getElementById("placement-help").hidden = false; });
 
 stage.addEventListener("click", event => {
   if (routeMode) {
@@ -880,38 +1521,129 @@ document.getElementById("creation-form").addEventListener("submit", async event 
   submit.disabled = true;
   try {
     const type = document.getElementById("creation-type").value;
-    const payload = {
-      name:document.getElementById("creation-name").value.trim(), type,
-      description:document.getElementById("creation-description").value.trim(), ...chosenPosition,
-      createdBy:currentUser.uid, creatorNick:currentFicha.nick || currentUser.uid, status:"pending", createdAt:serverTimestamp()
+    const base = {
+      name:document.getElementById("creation-name").value.trim(),
+      description:document.getElementById("creation-description").value.trim(), ...chosenPosition
     };
-    if (type === "bijuu") {
-      const bijuu = BIJUU_CATALOG.find(item => item.id === document.getElementById("creation-bijuu").value);
-      if (!bijuu) throw new Error("Selecione uma Bijuu válida.");
-      Object.assign(payload, { bijuuId:bijuu.id, bijuuName:bijuu.name, tails:bijuu.tails });
-    }
-    if (isAdmin && ["adm", "bijuu"].includes(type)) {
-      await addDoc(collection(db, "map_secret_locations"), { ...payload, visible:false });
-      await loadAdminSecrets();
+    if (creationMode === "admin" && isAdmin) {
+      const bijuuId = document.getElementById("creation-bijuu").value;
+      const bijuu = BIJUU_CATALOG.find(item => item.id === bijuuId);
+      if (bijuuId && !bijuu) throw new Error("Selecione uma Bijuu válida.");
+      const secret = Boolean(bijuu) || document.getElementById("creation-visibility").value === "secret";
+      const occupants = [...form.querySelectorAll('input[name="occupants"]:checked')].map(input => input.value);
+      if (occupants.length) base.occupants = occupants;
+      if (secret) {
+        await addDoc(collection(db, "map_secret_locations"), {
+          ...base, type:bijuu ? "bijuu" : "adm", placeType:type,
+          ...(bijuu ? { bijuuId:bijuu.id, bijuuName:bijuu.name, tails:bijuu.tails } : {}),
+          createdBy:currentUser.uid, creatorNick:currentFicha.nick || currentUser.uid, visible:false, createdAt:serverTimestamp()
+        });
+        await loadAdminSecrets();
+      } else {
+        await addDoc(collection(db, "map_locations"), {
+          ...base, type, creatorId:currentUser.uid, creatorNick:"Administração", publishedBy:currentUser.uid, createdAt:serverTimestamp()
+        });
+      }
     } else {
-      await addDoc(collection(db, "map_submissions"), payload);
+      if (!["vila", "dojo", "territorio", "ponto", "evento"].includes(type)) throw new Error("Escolha um tipo de local válido.");
+      await addDoc(collection(db, "map_submissions"), {
+        ...base, type, createdBy:currentUser.uid, creatorNick:currentFicha.nick || currentUser.uid, status:"pending", createdAt:serverTimestamp()
+      });
     }
     form.reset(); chosenPosition = null; dialog.close();
+    document.getElementById("creation-position").textContent = "Posição ainda não escolhida";
     await loadMyPending(); await loadLocations();
   } catch (error) { message.textContent = `Erro: ${error.message}`; }
   finally { submit.disabled = false; }
 });
 
-let drag;
-viewport.addEventListener("pointerdown", event => { if (placing || routeMode || event.target.closest("button")) return; drag={x:event.clientX,y:event.clientY,left:viewport.scrollLeft,top:viewport.scrollTop}; viewport.classList.add("dragging"); viewport.setPointerCapture(event.pointerId); });
-viewport.addEventListener("pointermove", event => { if (!drag) return; viewport.scrollLeft=drag.left-(event.clientX-drag.x); viewport.scrollTop=drag.top-(event.clientY-drag.y); });
-viewport.addEventListener("pointerup", () => { drag=null; viewport.classList.remove("dragging"); });
+// ---------- Gestos do mapa-mundi: arrastar (mouse ou dedo), pinça, dois toques e Ctrl+roda ----------
+// Um toque curto continua sendo "clique" (abrir local, marcar rota, posicionar criação);
+// só vira arrasto depois de mover alguns pixels, então dá para mover o mapa em qualquer modo.
+const TAP_SLOP = 8;
+const activePointers = new Map();
+let gesture = null;
+let suppressClick = false;
+let lastTap = null;
+let pinchFrame = null;
+
+function startPan(pointerId, point, alreadyMoved = false) {
+  gesture = { type:"pan", pointerId, x:point.x, y:point.y, left:viewport.scrollLeft, top:viewport.scrollTop, moved:alreadyMoved };
+}
+function startPinch() {
+  const [first, second] = [...activePointers.values()];
+  const middle = { x:(first.x + second.x) / 2, y:(first.y + second.y) / 2 };
+  gesture = { type:"pinch", distance:Math.hypot(first.x - second.x, first.y - second.y) || 1, zoom, ...stageFractionAt(middle.x, middle.y) };
+  suppressClick = true;
+  viewport.classList.add("dragging");
+}
+viewport.addEventListener("pointerdown", event => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  if (!event.target.closest(".world-route")) document.getElementById("route-tooltip").hidden = true;
+  activePointers.set(event.pointerId, { x:event.clientX, y:event.clientY });
+  if (activePointers.size === 1) { suppressClick = false; startPan(event.pointerId, { x:event.clientX, y:event.clientY }); }
+  else if (activePointers.size === 2) startPinch();
+});
+viewport.addEventListener("pointermove", event => {
+  if (!activePointers.has(event.pointerId)) return;
+  activePointers.set(event.pointerId, { x:event.clientX, y:event.clientY });
+  if (gesture?.type === "pan" && gesture.pointerId === event.pointerId) {
+    const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+    if (!gesture.moved && Math.hypot(dx, dy) > TAP_SLOP) {
+      gesture.moved = true; suppressClick = true;
+      viewport.classList.add("dragging");
+      try { viewport.setPointerCapture(event.pointerId); } catch {}
+    }
+    if (gesture.moved) { viewport.scrollLeft = gesture.left - dx; viewport.scrollTop = gesture.top - dy; }
+  } else if (gesture?.type === "pinch" && activePointers.size >= 2 && !pinchFrame) {
+    pinchFrame = requestAnimationFrame(() => {
+      pinchFrame = null;
+      if (gesture?.type !== "pinch" || activePointers.size < 2) return;
+      const [first, second] = [...activePointers.values()];
+      const middle = { x:(first.x + second.x) / 2, y:(first.y + second.y) / 2 };
+      const distance = Math.hypot(first.x - second.x, first.y - second.y);
+      setZoom(gesture.zoom * distance / gesture.distance, middle);
+      keepFractionUnder(gesture.fx, gesture.fy, middle.x, middle.y);
+    });
+  }
+});
+function endPointer(event) {
+  if (!activePointers.delete(event.pointerId)) return;
+  if (activePointers.size === 1 && gesture?.type === "pinch") {
+    const [[pointerId, point]] = [...activePointers.entries()];
+    startPan(pointerId, point, true);
+    return;
+  }
+  if (activePointers.size === 0) { gesture = null; viewport.classList.remove("dragging"); }
+}
+viewport.addEventListener("pointerup", endPointer);
+viewport.addEventListener("pointercancel", endPointer);
+// Depois de arrastar, o "clique" que o navegador gera ao soltar é ignorado.
+viewport.addEventListener("click", event => {
+  if (suppressClick) { event.stopPropagation(); event.preventDefault(); suppressClick = false; return; }
+  if (routeMode || placing || event.target.closest("button")) { lastTap = null; return; }
+  const now = Date.now();
+  if (lastTap && now - lastTap.time < 320 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 30) {
+    setZoom(zoom * 1.8, { x:event.clientX, y:event.clientY });
+    lastTap = null;
+  } else lastTap = { time:now, x:event.clientX, y:event.clientY };
+}, true);
+// Ctrl + roda do mouse (ou pinça no touchpad) aproxima no ponto do cursor. A roda sozinha continua rolando.
+viewport.addEventListener("wheel", event => {
+  if (!event.ctrlKey) return;
+  event.preventDefault();
+  setZoom(zoom * Math.exp(-event.deltaY * .004), { x:event.clientX, y:event.clientY });
+}, { passive:false });
+viewport.addEventListener("scroll", scheduleHereUpdate, { passive:true });
+window.addEventListener("resize", () => { if (zoom < minZoom()) setZoom(minZoom()); scheduleHereUpdate(); });
 const regionViewport = document.getElementById("region-viewport");
 let regionDrag;
 let regionWasDragged = false;
-regionViewport.addEventListener("pointerdown", event => { if (!document.getElementById("region-editor").hidden && selectedPiece !== "pan") return; regionWasDragged=false; regionDrag={x:event.clientX,y:event.clientY,left:regionViewport.scrollLeft,top:regionViewport.scrollTop}; regionViewport.classList.add("dragging"); regionViewport.setPointerCapture(event.pointerId); });
-regionViewport.addEventListener("pointermove", event => { if (!regionDrag) return; if (Math.abs(event.clientX-regionDrag.x)+Math.abs(event.clientY-regionDrag.y)>5) regionWasDragged=true; regionViewport.scrollLeft=regionDrag.left-(event.clientX-regionDrag.x); regionViewport.scrollTop=regionDrag.top-(event.clientY-regionDrag.y); });
+regionViewport.addEventListener("pointerdown", event => { regionWasDragged=false; if (event.pointerType === "touch") return; if (!document.getElementById("region-editor").hidden && selectedPiece !== "pan") return; regionDrag={x:event.clientX,y:event.clientY,left:regionViewport.scrollLeft,top:regionViewport.scrollTop,pointerId:event.pointerId}; regionViewport.classList.add("dragging"); });
+regionViewport.addEventListener("pointermove", event => { if (!regionDrag) return; if (!regionWasDragged && Math.abs(event.clientX-regionDrag.x)+Math.abs(event.clientY-regionDrag.y)>5) { regionWasDragged=true; try { regionViewport.setPointerCapture(regionDrag.pointerId); } catch {} } regionViewport.scrollLeft=regionDrag.left-(event.clientX-regionDrag.x); regionViewport.scrollTop=regionDrag.top-(event.clientY-regionDrag.y); });
 regionViewport.addEventListener("pointerup", () => { regionDrag=null; regionViewport.classList.remove("dragging"); });
+regionViewport.addEventListener("pointercancel", () => { regionDrag=null; regionViewport.classList.remove("dragging"); });
+regionViewport.addEventListener("wheel", event => { if (!event.ctrlKey) return; event.preventDefault(); setRegionTileSize(regionTileSize * Math.exp(-event.deltaY * .004)); }, { passive:false });
 document.getElementById("btnLogout")?.addEventListener("click", async () => { await signOut(auth); location.href="index.html"; });
 
 onAuthStateChanged(auth, async user => {
@@ -920,11 +1652,16 @@ onAuthStateChanged(auth, async user => {
   const ficha = await getDoc(doc(db, "fichas", user.uid));
   if (!ficha.exists()) return;
   currentFicha = ficha.data(); isAdmin = currentFicha.admin === true;
-  document.querySelectorAll("[data-admin-only]").forEach(option => { option.hidden = !isAdmin; });
+  document.getElementById("open-admin-creation").hidden = !isAdmin;
   document.getElementById("map-app").hidden = false;
-  setZoom(1, false);
+  readHere();
+  setZoom(initialZoom());
   await loadMyPending();
   await loadAdminSecrets();
   await Promise.all([loadLocations(), loadAdminReview(), loadRoutes()]);
-  requestAnimationFrame(centerMap);
+  requestAnimationFrame(() => {
+    const here = hereLocation();
+    if (here) focusLocation(here, false); else centerMap();
+    scheduleHereUpdate();
+  });
 });

@@ -330,6 +330,41 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Legendas dos lugares no mapa local: só o dono, o clã dele (se ligar), quem ele liberar e ADM leem.
+    function isValidPlaceLabels(locationId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['locationId', 'ownerId', 'labels', 'shareClan', 'clan', 'sharedWith', 'sharedNicks', 'updatedAt'])
+        && data.locationId == locationId
+        && data.ownerId == request.auth.uid
+        && data.labels is list && data.labels.size() <= 60
+        && data.shareClan is bool
+        && data.clan is string
+        && data.sharedWith is list && data.sharedWith.size() <= 40
+        && data.sharedNicks is list && data.sharedNicks.size() <= 40;
+    }
+
+    match /map_place_labels/{locationId} {
+      allow read: if request.auth != null && (
+        resource.data.ownerId == request.auth.uid
+        || request.auth.uid in resource.data.sharedWith
+        || ownsFicha(resource.data.ownerId)
+        || (
+          resource.data.shareClan == true
+          && resource.data.clan != ''
+          && exists(/databases/$(database)/documents/fichas/$(request.auth.uid))
+          && get(/databases/$(database)/documents/fichas/$(request.auth.uid)).data.get('cla', '') == resource.data.clan
+        )
+        || isAdmin()
+      );
+      allow create: if request.auth != null
+        && get(/databases/$(database)/documents/map_locations/$(locationId)).data.creatorId == request.auth.uid
+        && isValidPlaceLabels(locationId);
+      allow update: if request.auth != null
+        && resource.data.ownerId == request.auth.uid
+        && isValidPlaceLabels(locationId);
+      allow delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
+    }
+
     match /map_routes/{routeId} {
       allow read: if request.auth != null && (
         resource.data.type == 'commercial' ||

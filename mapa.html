@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mapa.css">
+  <link rel="stylesheet" href="mapa.css?v=tiles1">
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
   <script src="portal-theme.js?v=tema-topo"></script>
 </head>
@@ -20,15 +20,12 @@
     <section class="map-toolbar">
       <div><h1>Mapa do Mundo Ninja</h1><p>Explore locais oficiais e criações da comunidade.</p></div>
       <div class="map-tools">
-        <button id="zoom-out" aria-label="Diminuir zoom">−</button>
-        <strong id="zoom-label">100%</strong>
-        <button id="zoom-in" aria-label="Aumentar zoom">+</button>
-        <button id="zoom-reset">Centralizar</button>
-        <button id="export-world-map">Salvar foto do mapa</button>
         <button id="open-route">Traçar rota</button>
         <button id="undo-route" hidden>Desfazer ponto</button>
         <button id="finish-route" class="map-primary" hidden>Concluir rota</button>
         <button id="open-creation" class="map-primary">Criar local</button>
+        <button id="open-admin-creation" class="map-admin-button" hidden>Criar local (ADM)</button>
+        <button id="export-world-map">Salvar foto do mapa</button>
       </div>
     </section>
 
@@ -71,13 +68,25 @@
         </section>
       </aside>
 
-      <div id="map-viewport" aria-label="Mapa interativo do mundo ninja">
-        <div id="map-stage">
-          <svg id="map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Rotas do mundo"></svg>
-          <div id="map-markers"></div>
-          <p id="placement-help" hidden>Clique no mapa para posicionar sua criação.</p>
-          <p id="route-help" hidden>Rota: escolha o ponto de partida.</p>
+      <div class="map-view">
+        <div id="map-viewport" aria-label="Mapa interativo do mundo ninja">
+          <div id="map-stage">
+            <svg id="map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Rotas do mundo"></svg>
+            <div id="map-markers"></div>
+          </div>
         </div>
+        <div id="map-here" class="map-here" aria-live="polite"></div>
+        <p id="placement-help" class="map-overlay-help" hidden>Toque no mapa para posicionar sua criação.</p>
+        <p id="route-help" class="map-overlay-help" hidden>Rota: escolha o ponto de partida.</p>
+        <div class="map-float-controls" role="group" aria-label="Controles do mapa">
+          <button id="zoom-in" type="button" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>
+          <strong id="zoom-label">100%</strong>
+          <button id="zoom-out" type="button" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>
+          <button id="zoom-reset" type="button" aria-label="Ver o mundo inteiro" title="Ver o mundo inteiro">⤢</button>
+          <button id="go-here" type="button" aria-label="Ir para onde você está" title="Ir para onde você está" hidden>◎</button>
+        </div>
+        <button id="toggle-sheet" class="map-sheet-toggle" type="button" aria-expanded="false">☰ Locais e rotas</button>
+        <p class="map-gesture-hint"><span class="hint-touch">Arraste para mover · pinça ou dois toques para zoom</span><span class="hint-mouse">Arraste para mover · Ctrl + roda ou duplo clique para zoom</span></p>
       </div>
     </section>
   </main>
@@ -96,15 +105,17 @@
 
   <dialog id="creation-dialog">
     <form id="creation-form" method="dialog">
-      <header><h2>Nova criação no mundo</h2><button type="button" id="close-creation">×</button></header>
+      <header><h2 id="creation-title">Novo local</h2><button type="button" id="close-creation">×</button></header>
       <label>Nome<input id="creation-name" maxlength="60" required></label>
-      <label>Tipo<select id="creation-type"><option value="vila">Vila</option><option value="dojo">Dojo</option><option value="territorio">Território</option><option value="ponto">Ponto de interesse</option><option value="evento">Evento</option><option value="adm" data-admin-only hidden>ADM — privado até publicar</option><option value="bijuu" data-admin-only hidden>Invocação de Bijuu — secreta</option></select></label>
-      <label id="creation-bijuu-field" hidden>Bijuu<select id="creation-bijuu"><option value="shukaku">Shukaku — 1 cauda</option><option value="matatabi">Matatabi — 2 caudas</option><option value="isobu">Isobu / Sanbi — 3 caudas</option><option value="son-goku">Son Gokū — 4 caudas</option><option value="kokuo">Kokuō — 5 caudas</option><option value="saiken">Saiken — 6 caudas</option><option value="chomei">Chōmei — 7 caudas</option><option value="gyuki">Gyūki — 8 caudas</option><option value="kurama">Kurama — 9 caudas</option></select></label>
+      <label>Tipo<select id="creation-type"><option value="vila">Vila</option><option value="dojo">Dojo</option><option value="territorio">Território</option><option value="ponto">Ponto de interesse</option><option value="evento">Evento</option><optgroup label="Só ADM" id="admin-type-group"><option value="bandidos">Território de bandidos</option><option value="covil">Covil</option><option value="esconderijo">Esconderijo</option><option value="ruinas">Ruínas</option><option value="santuario">Santuário</option><option value="adm">Outro local da ADM</option></optgroup></select></label>
+      <label id="creation-bijuu-field" class="admin-field" hidden>Bijuu neste local<select id="creation-bijuu"><option value="">Não</option><option value="shukaku">Shukaku — 1 cauda</option><option value="matatabi">Matatabi — 2 caudas</option><option value="isobu">Isobu / Sanbi — 3 caudas</option><option value="son-goku">Son Gokū — 4 caudas</option><option value="kokuo">Kokuō — 5 caudas</option><option value="saiken">Saiken — 6 caudas</option><option value="chomei">Chōmei — 7 caudas</option><option value="gyuki">Gyūki — 8 caudas</option><option value="kurama">Kurama — 9 caudas</option></select></label>
       <label>Descrição<textarea id="creation-description" minlength="20" maxlength="500" required></textarea></label>
       <div class="coordinates"><span id="creation-position">Posição ainda não escolhida</span><button type="button" id="choose-position">Escolher no mapa</button></div>
-      <p class="map-hint">A criação será enviada para aprovação antes de aparecer para todos.</p>
+      <fieldset id="creation-occupants-field" class="admin-field occupants-field" hidden><legend>O que tem no local</legend><label><input type="checkbox" name="occupants" value="pessoas"> 👥 Pessoas</label><label><input type="checkbox" name="occupants" value="inimigos"> ⚔ Inimigos</label><label><input type="checkbox" name="occupants" value="monstros"> 👹 Monstros</label><label><input type="checkbox" name="occupants" value="recursos"> 🌿 Recursos</label></fieldset>
+      <label id="creation-visibility-field" class="admin-field" hidden>Quem pode ver<select id="creation-visibility"><option value="public">Todos — aparece no mapa na hora</option><option value="secret">Só a ADM — fica secreto até publicar</option></select></label>
+      <p id="creation-hint" class="map-hint">O local será enviado para aprovação da ADM antes de aparecer para todos.</p>
       <p id="creation-message"></p>
-      <button class="map-primary" type="submit">Enviar criação</button>
+      <button class="map-primary" type="submit" id="creation-submit">Enviar para aprovação</button>
     </form>
   </dialog>
 
@@ -121,30 +132,45 @@
   <dialog id="region-dialog">
     <section class="region-window">
       <header>
-        <div><span id="region-icon"></span><div><h2 id="region-title">Região</h2><p id="region-description"></p><small id="region-coordinates"></small></div></div>
+        <div><span id="region-icon"></span><div><h2 id="region-title">Região</h2><span id="region-biome" class="region-biome"></span><p id="region-description"></p><div id="region-occupants" class="region-occupants"></div><small id="region-coordinates"></small></div></div>
         <div class="region-header-actions"><button type="button" id="export-region-map">Salvar foto</button><button type="button" id="delete-location" hidden>Excluir local</button><button type="button" id="close-region">×</button></div>
       </header>
-      <div class="region-legend"><span><i class="tile-grass"></i>Planície</span><span><i class="tile-forest"></i>Floresta</span><span><i class="tile-water"></i>Água</span><span><i class="tile-rock"></i>Elevação</span><small>Arraste ou use as barras para explorar.</small></div>
+      <div class="region-legend"><div id="region-spawn-list"></div><div class="region-zoom" role="group" aria-label="Zoom do mapa local"><button type="button" id="region-zoom-out" aria-label="Diminuir zoom do mapa local">−</button><button type="button" id="region-zoom-in" aria-label="Aumentar zoom do mapa local">+</button><button type="button" id="toggle-routes" aria-pressed="false" title="Mostrar ou esconder os caminhos">┅ Caminhos</button><button type="button" id="region-go-here" title="Mostrar onde você está">◎ Onde estou</button></div></div>
+      <p id="region-tile-info" class="region-tile-info">Arraste para explorar.</p>
       <div id="region-editor" hidden>
         <strong>Construir:</strong>
         <div id="piece-palette">
           <button data-piece="pan">✋ Mover mapa</button>
-          <button data-piece="road">Caminhos</button><button data-piece="house">Casa</button><button data-piece="tree">Árvore</button>
-          <button data-piece="wall">Muro</button><button data-piece="water">Água</button><button data-piece="hall">Prédio principal</button>
+          <button data-cat="chao">Chão</button><button data-cat="natureza">Natureza</button><button data-cat="agua">Água</button>
+          <button data-cat="cerca">Cercas</button><button data-cat="objeto">Objetos</button><button data-cat="construcao">Construções</button>
+          <button data-piece="road">Caminhos</button><button data-piece="label">🏷 Legenda</button>
           <button data-piece="erase">Apagar</button>
         </div>
         <div id="path-picker" hidden>
           <label>Material <select id="path-material"></select></label>
           <div id="path-variants"></div>
         </div>
+        <div id="tile-picker" hidden>
+          <div class="tile-picker-head"><small id="tile-zone-note"></small><label id="tile-show-all-label" hidden><input type="checkbox" id="tile-show-all"> Mostrar peças de todas as regiões</label></div>
+          <div id="tile-variants"></div>
+        </div>
+        <div id="label-panel" hidden>
+          <label>Nome do lugar <input id="label-name" maxlength="40" placeholder="Ex.: Dojo do clã"></label>
+          <small>Escreva o nome e toque no lugar do mapa. Numa construção, a legenda pega ela inteira. As legendas aparecem só ao passar o mouse (ou tocar), e só para você e quem você liberar.</small>
+          <div id="label-list"></div>
+          <label class="label-check"><input type="checkbox" id="label-clan"> Meu clã pode ver<span id="label-clan-name"></span></label>
+          <div class="label-share"><input id="label-share-nick" placeholder="Nick de quem pode ver"><button type="button" id="label-share-add">Liberar</button></div>
+          <div id="label-shared"></div>
+          <small id="label-message"></small>
+        </div>
         <button id="save-region" class="map-primary">Salvar vila</button><span id="region-save-message"></span>
-        <small class="builder-help">Escolha uma peça e clique ou arraste sobre os quadrados. Use “Mover mapa” para navegar. Botão direito apaga.</small>
+        <small class="builder-help">Escolha uma categoria e uma peça, depois toque/clique ou arraste sobre os quadrados. As peças mostradas são as da região deste lugar no mapa-mundi. Use “Mover mapa” para navegar. No computador, o botão direito apaga (uma construção sai inteira).</small>
       </div>
       <div id="region-viewport"><div id="region-grid"></div></div>
     </section>
   </dialog>
 
   <script src="site-header.js"></script>
-  <script type="module" src="mapa.js"></script>
+  <script type="module" src="mapa.js?v=tiles1"></script>
 </body>
 </html>
