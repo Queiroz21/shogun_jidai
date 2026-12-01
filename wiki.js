@@ -43,16 +43,17 @@ const articles = [
     facts: {
       "Rank na fonte": wallReference.facts["Rank na fonte"],
       "Origem": wallReference.facts.Origem,
-      "Selos": "5 na versão de teste",
+      "Selos": "5 na versão completa ou 1 na variante de Tobirama",
       "Aplicação": "Barreira",
-      "Alcance e duração": "Em revisão",
-      "Custo de Chakra": "Em revisão",
-      "Dano-base": "Sem dano direto no cenário de teste"
+      "Alcance": "1–5 m",
+      "Custo de Chakra": "50 CK de ativação e 20 CK por turno",
+      "Durabilidade": "150 HP",
+      "Recarga": "3 turnos"
     },
     sections: [
-      ["Execução", "Na versão de teste, a técnica começa com cinco selos. Distribuição de Selos de Mão 3 reduz a sequência a dois. O estágio 4 reduz a um. A categoria de preparação e a janela de interrupção dependem da regra de tempo de execução, ainda em revisão."],
-      ["Confronto", "Se a barreira estiver posicionada para interceptar um ataque, compare a potência ofensiva com a resistência ou potência defensiva da barreira, conforme a propriedade do ataque. A integridade e o efeito de uma ruptura ainda precisam de valores próprios."],
-      ["Exemplo de mesa", "Se o ataque chega enquanto o conjurador ainda está preparando a parede, resolva se existe uma janela para interromper a execução. Se a barreira já estiver ativa, resolva a colisão com ela."],
+      ["Execução", "Erga uma cúpula ou muralha de água para interceptar ataques do exterior."],
+      ["Confronto", "No lote de teste v3, a parede reduz à metade o dano de Katon que recebe. Raiton pode desfazer a barreira e transmitir o choque para o interior. Força bruta Rank A ou superior pode romper a parede ao zerar a durabilidade."],
+      ["Exemplo de mesa", "Se um ataque de Katon de 60 de dano for interceptado, a parede recebe 30 e fica com 120 HP."],
       ...wallReference.sections.slice(0, 3)
     ],
     related: ["selos-de-mao"]
@@ -67,19 +68,18 @@ const articles = [
     styles: ["Ninjutsu"],
     media: ["Jogo"],
     element: "Água",
-    summary: "Mantém um chicote de água ativo para atacar em ações separadas.",
+    summary: "Sustenta um chicote de água que causa dano por turno e restringe levemente o movimento do alvo retido.",
     facts: {
-      "Selos": "Em revisão",
+      "Selos": "Cobra → Tigre",
       "Aplicação": "Técnica externa sustentada",
-      "Alcance": "Em revisão",
-      "Duração de teste": "Turno da conjuração + 1 turno com Canalização Fluida 3",
-      "Chakra de teste": "25 para conjurar, 12,5 para manter",
-      "Dano-base": "Em revisão"
+      "Alcance": "1–5 m",
+      "Duração padrão": "1–2 turnos",
+      "Custo de Chakra": "10 CK de ativação e 4 CK por turno",
+      "Recarga": "1 turno"
     },
     sections: [
-      ["Execução e manutenção", "No teste, o chicote dura até o fim do turno da conjuração. Canalização Fluida 3 habilita uma extensão de um turno, pagando metade do custo inicial. O total é 37,5 Chakra antes de aplicar uma regra de arredondamento."],
-      ["Confronto e dano", "Cada chicotada exige uma ação de ataque. Se a ação acertar, aplica-se o dano da técnica conforme a defesa válida. Manter o chicote ativo deixa a ação disponível para uso durante o turno."],
-      ["Exemplo de mesa", "No segundo turno, o usuário paga para manter o chicote e usa sua ação para outra finalidade. Nesse turno, causa zero dano de chicotada. Se atacar, resolve o acerto e a defesa."]
+      ["Execução e manutenção", "Ativar e manter por mais um turno custa 14 CK. Com Canalização Fluida, o cenário de teste usa alcance de 10 m e manutenção de 2 CK por turno."],
+      ["Confronto e dano", "O alvo usa Teste Normal de Esquiva. Dano direto que interrompa o conjurador desfaz o chicote. No teste com Canalização Fluida, dano abaixo de 20 HP não rompe a sustentação."]
     ],
     related: ["canalizacao-fluida", "fluxo-de-chakra"]
   },
@@ -432,7 +432,7 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=peic-360").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
+      import("./wiki-ranks.js?v=peic-v3").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";

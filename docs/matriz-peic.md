@@ -1,66 +1,85 @@
-# Matriz P.E.I.C. para classificação de jutsus
+# Manual de regras — Sistema P.E.I.C. v3.0
 
-Versão 2 · Referência do Shogun Jidai para propostas de Rank e revisão da staff.
+## Duas camadas
 
-Avalie cada técnica e variante em quatro pilares independentes, com **1 a 5 pontos inteiros** por pilar. Some P1, P2, P3 e P4. Enquadre a soma na tabela e aplique o maior piso comprovado. A Classificação PEIC - IA é uma recomendação privada da staff. O Rank na fonte registra a obra de origem. O Rank no Shogun Jidai é a decisão salva pela staff.
+- **Ficha base do jutsu** — Rank na fonte, Rank calculado pelo P.E.I.C., custo de tabela, alcance, efeito ou dano base e requisitos.
+- **Ficha do ninja** — Skills e Perks aplicam modificadores de preparação, selos, Chakra, alcance, área e manutenção durante o combate. O Rank P.E.I.C. permanece igual.
 
-## Pontuação dos pilares
+## Ficha 360°
 
-| Pontos | P1 · Pré-requisitos e complexidade | P2 · Escala e alcance | P3 · Impacto e letalidade | P4 · Custo e risco ao usuário |
-|---|---|---|---|---|
-| 1 | Técnica de academia, movimento básico ou execução simples sem transformação de natureza e sem controle fino. | Pessoal ou alcance de até 1 m. | Utilidade sem dano direto, como distração, mobilidade simples ou ocultação leve. | Consumo mínimo, com repetição ou manutenção contínua sem fadiga. |
-| 2 | Uma natureza básica ou controle intermediário com uma sequência de selos. | Mais de 1 m até 5 m, normalmente um alvo próximo ou projétil individual. | Cortes superficiais, queimaduras pequenas, rastreamento ou cura básica. | Custo baixo de combate, com cansaço após dezenas de repetições. |
-| 3 | Mudança de forma complexa, infusão elemental em arma ou combinação de selos com controle refinado. | Mais de 5 m até 20 m, cúpula, rajada média ou grupo reduzido. | Dano pesado, paralisia temporária, cegueira ou destruição de madeira ou pedra. | Gasto perceptível, pausa para recuperar ou restrição ao uso simultâneo de técnicas. |
-| 4 | Hiden, barreira complexa, absorção de chakra ou ferramenta ou marionete especial. | Mais de 20 m até 50 m, quarteirões, estruturas grandes ou ondas massivas. | Risco crítico de morte, órgãos vitais, bloqueio de tenketsu, paralisia total ou destruição massiva. | Consumo massivo, exaustão, dor muscular intensa ou preparação longa. |
-| 5 | Kekkei Genkai, Kekkei Tōta, Senjutsu, Dōjutsu, Ninjutsu Espaço-Tempo ou canalização direta de chakra de Bijuu. | Mais de 50 m, vila inteira, mudança regional de clima ou geografia ou vários campos de batalha. | Desintegração, corrosão celular, selamento permanente de alma ou Bijuu ou dano irreparável ao sistema de chakra. | Lesão permanente, vida encurtada, cegueira progressiva, mutilação ou morte inevitável do usuário. |
+Identifique nome em português e japonês romanizado, classificação, elemento e classe de ação (ofensivo, defensivo, suplementar, controle ou armadilha).
 
-## Enquadramento da soma
+1. **Métricas de nível** — Rank na fonte, Rank no RPG calculado e soma dos quatro pilares.
+2. **Custos e ativação** — Chakra da conjuração, manutenção por turno ou nenhuma para técnicas instantâneas, preparação e requisitos de atributo, elemento, dōjutsu, item ou fonte preexistente.
+3. **Alcance, área e combate** — alcance, duração, formato, alvos e efeito base de dano, retenção ou condição.
+4. **Defesa e resolução** — defesa permitida, interação elemental, cancelamento e recarga.
 
-| Soma | Rank | Categoria | Perfil recomendado |
-|---|---|---|---|
-| 4–6 | E | Academia / Básico | Estudantes da Academia |
-| 7–9 | D | Iniciante | Genins recém-formados |
-| 10–12 | C | Intermediário | Chūnins e Chūnins Especiais |
-| 13–15 | B | Avançado | Chūnins veteranos e Jōnins |
-| 16–18 | A | Elite | Jōnins de Elite, líderes de clã e ANBU |
-| 19–20 | S | Supremo / Proibido | Kages, renegados de Rank S e lendas |
+O quadro da staff registra o Rank calculado nesta rodada. O editor de Rank continua registrando a decisão manual e seu histórico. A tabela automatiza os valores que define. Selos, dano numérico, atributo específico, formato ou forma de quebra sem regra própria aparecem como **Não consta**. Indícios extraídos do texto da fonte ficam identificados como tal.
 
-## Pisos mínimos
+## Matriz e fallbacks
 
-- **S** para Kekkei Tōta, poder de Rikudou ou morte inevitável do usuário.
-- **A** para Ninjutsu Espaço-Tempo ou manipulação direta de mente ou almas.
-- **B** para Kekkei Genkai elemental ou Hiden de clã. Um jutsu catalogado de treinamento infantil do clã tem piso **C**.
+Some os quatro pilares. Cada pilar recebe um inteiro de 1 a 5.
 
-Em caso de vários gatilhos, vale o piso mais alto. A exceção de treino altera o piso e a soma ainda pode determinar um Rank maior. Confirme a categoria da própria técnica. Somar três elementos de uma ação cooperativa, por exemplo, não comprova Kekkei Tōta.
+| Pontos | P1 · Complexidade | P2 · Escala | P3 · Impacto | P4 · Custo e risco |
+|---:|---|---|---|---|
+| 1 | Básico ou sem elemento | Corporal, até 1 m | Utilitário ou sem dano | Irrisório |
+| 2 | Um elemento básico | Curto, acima de 1 até 5 m | Dano leve ou golpe comum | Baixo ou padrão |
+| 3 | Forma avançada ou infusão | Médio, acima de 5 até 20 m | Dano moderado ou controle | Moderado |
+| 4 | Hiden, Kyūinjutsu ou Kekkai | Longo, acima de 20 até 50 m | Dano alto, incapacitação ou tenketsu | Alto ou exaustão |
+| 5 | Kekkei Genkai, Kekkei Tōta, Senjutsu, Dōjutsu ou Espaço-Tempo | Massivo, acima de 50 m | Aniquilação, selamento permanente ou morte | Kinjutsu, cegueira ou morte do usuário |
 
-## Aplicação no catálogo
+- **P1 omisso** — 2 para um elemento básico sem fusão e 1 para técnica sem elemento ou sem requisito avançado identificado.
+- **P2 omisso** — use a infobox. Curto = 2, médio = 3 e longo = 4. Sem medida ou categoria, use 2.
+- **P3 omisso** — 2 para dano padrão quando a descrição não indicar efeito mais específico.
+- **P4 omisso** — 2 quando não houver Kinjutsu, cegueira ou risco de morte do usuário.
+- **Pisos** — S para Kekkei Tōta, poder de Rikudou ou morte inevitável do usuário. A para Espaço-Tempo ou manipulação direta de mente e alma. B para Kekkei Genkai elemental ou Hiden de clã, com piso C para treino infantil. Vale o maior piso aplicável.
+- **Parede de Água** — o lote de teste fixa esta técnica em B pela sobregravação Kekkai. Essa sobregravação se aplica à ficha de referência.
 
-- Use a ficha e a descrição da variante no acervo como evidência. Registre os quatro pilares, motivo por pilar, soma, gatilhos e Rank resultante. Para alcance categórico, use curto = 2, médio = 3 e longo = 4 como leitura do porte registrado. Use área ou alvos quando a fonte descrever uma escala maior.
-- Quando a evidência for parcial, indique o intervalo de pontos que ainda precisa de revisão. Use **1–5** quando a fonte não informar o pilar. Calcule os Ranks nas duas pontas e aplique o piso comprovado em ambas. Mostre um Rank único se as pontas coincidirem. Quando divergirem, mostre a faixa e o que falta confirmar.
-- Use consumo e risco narrativos ou mecânicos independentes para P4. A tabela de custos calculada a partir do Rank entra depois da classificação. Um rótulo de Kinjutsu, sozinho, não determina lesão permanente ou morte.
-- O trabalho em lote é uma triagem automatizada com a matriz. A staff pode corrigir evidência, variantes e pisos antes de gravar o Rank oficial da ficha.
+## Conversão automática
 
-## Ficha 360° de Jutsu
+| Soma | Rank | Ativação (CK) | Manutenção (CK/turno) | Duração padrão | Defesa padrão | Recarga (turnos) | Requisito de atributo |
+|---|---|---:|---:|---|---|---:|---:|
+| 4–6 | E | 5 | 2 | Instantâneo | Teste Fácil | 0 | 10 |
+| 7–9 | D | 10 | 4 | 1–2 turnos | Teste Normal | 1 | 25 |
+| 10–12 | C | 25 | 10 | 2–3 turnos | Teste Difícil | 2 | 50 |
+| 13–15 | B | 50 | 20 | 3–4 turnos | Teste Superior | 3 | 100 |
+| 16–18 | A | 100 | 40 | 4–5 turnos | Esquiva Perfeita | 4 | 175 |
+| 19–20 | S | 200 | 80 | Sustentado | Inesquivável / Kekkai | 6 | 250 |
 
-Registre a variante em cinco blocos. Identifique o que vem da fonte, o que é proposta e o que depende de decisão da staff. Um campo ausente fica **A definir**. Use **Não se aplica** quando a regra ou a descrição excluir o campo.
+Use os valores do Rank após aplicar o piso. A manutenção se aplica à sustentação. Técnicas declaradas instantâneas ficam sem manutenção. As regras específicas da variante prevalecem sobre a duração ou defesa padrão. Esta tabela substitui as referências de custo de versões anteriores do P.E.I.C.
 
-1. **Identificação e elemento.** Nome em português, japonês romanizado, natureza de chakra, classificações (por exemplo Ninjutsu, Fūinjutsu e Hiden) e classe de ação (ofensiva, defensiva, suplementar, armadilha, suporte, cura, invocação ou sensorial). A classificação descreve a família da técnica. A classe indica sua função na ação.
-2. **Métricas de nível.** Rank na fonte, sugestão P.E.I.C., quatro notas, piso e Rank do Shogun Jidai. Aplique a tabela de pontuação e os fallbacks desta matriz. Um Rank externo pode ajudar na revisão. O Rank usado na mesa é o que a staff salva no campo do Shogun Jidai.
-3. **Custos e ativação.** Separe Chakra de conjuração e Chakra de manutenção por turno. Registre também o gatilho, como selos, toque, olhar, som ou fórmula, e os requisitos de graduação, atributos, clã, linhagem, ferramenta ou ambiente. Use a régua de custos do projeto após a definição do Rank e preserve o pagamento integral em Vigor quando faltar Chakra, conforme a regra vigente. O P4 usa evidência de esforço ou risco independente do custo derivado do Rank.
-4. **Combate e efeitos.** Registre alcance, área ou formato (projétil, cone, linha, cúpula ou terreno), alvos, duração e efeito. Diferencie controle (paralisia, atordoamento, cegueira, veneno ou bloqueio de tenketsu), movimento (repulsão, lentidão ou imobilização) e dano contínuo (queimadura, corrosão ou sangramento). Confirme condições, duração e repetição de cada efeito antes de aplicar na mesa.
-5. **Defesa e resolução.** Registre esquiva, substituição, bloqueio e a interação elemental que realmente se aplica à variante. Indique formas de quebra, interrupção, cancelamento, recarga e fadiga. Água contra fogo e vento alimentando fogo são interações contextuais. Liberação, dor e chakra externo são candidatos a quebra de Genjutsu. Vértices, selos simultâneos e interrupção são candidatos para barreiras e selamentos. Cada ficha indica quais respostas funcionam, em que momento e sob qual confronto.
+## Lote de referência
 
-## Cruzamento com Skills
-
-Para cada Skill, registre família, estágios, requisitos de compra, gatilho de uso, efeito e limites. Na ficha do Jutsu, referencie a Skill e o estágio somente quando o vínculo estiver documentado. Skills que abrem ramos ou dão permissões gerais continuam na árvore. A matriz pontua jutsus e variantes conjuráveis. A revisão de Skills identifica quais delas afetam os cinco blocos e quais ainda precisam de texto ou parâmetros de mesa.
-
-Para reprocessar o catálogo atualizado, execute `python -B tools/classify-wiki-peic.py <ZIP de fontes> <JSON privado fora do repositório>`. Compare as contagens e revise amostras de cada estilo antes de rodar `node tools/publish-wiki-peic.cjs <JSON privado> <pasta firebase-tools>` com uma conta de manutenção do projeto. A publicação grava somente a coleção privada de recomendações.
-
-O ZIP desta rodada contém 2.754 registros gerais e 112 registros de Genjutsu, com sobreposição entre bases. A ficha 360° foi gerada para os 2.737 IDs publicados na Wiki. Ativação, formato e efeitos inferidos por busca textual aparecem como **Indícios a revisar**.
-
-## Exemplos de referência
-
-| Técnica | P1 | P2 | P3 | P4 | Soma e Rank |
+| Jutsu | Rank na fonte | P1 / P2 / P3 / P4 | Rank P.E.I.C. | Ativação / manutenção | Recarga |
 |---|---|---|---|---|---|
-| Katon: Gōkakyū no Jutsu | 2 · uma natureza e selos | 3 · escala média, 5 a 15 m no exemplo | 3 · dano térmico pesado | 2 · custo padrão no exemplo | **10 → C** |
-| Jinton: Genkai Hakuri no Jutsu · forma cúpula simples | 5 · Kekkei Tōta | 4 · alcance longo no exemplo | 5 · desintegração | 4 · consumo massivo | **18 → A na soma → S pelo piso** |
+| Grande Bola de Fogo | C | 2 / 3 / 3 / 2 = 10 | C | 25 CK / nenhuma | 2 turnos |
+| Chicote do Fluxo de Água | Não consta | 2 / 2 / 2 / 2 = 8 | D | 10 CK / 4 CK por turno | 1 turno |
+| Formação da Parede de Água | B | 2 / 2 / 4 / 3 = 11 | B pelo piso do exemplo | 50 CK / 20 CK por turno | 3 turnos |
+| Flauta Demoníaca: Correntes Ilusórias de Som | B | 4 / 3 / 3 / 3 = 13 | B | 50 CK / 20 CK por turno | 3 turnos |
+
+- **Grande Bola de Fogo** — Katon ofensivo, instantâneo, leque ou esfera expansiva a 5–15 m. Causa dano térmico pesado. Defesa por Teste Difícil de Esquiva. Suiton Rank C+ pode mitigar ou anular. O manual chama a preparação de seis selos, mas enumera sete entradas: Cobra → Javali → Cavalo → Tigre → Macaco → Cavalo → Tigre. A ficha exibe a sequência e deixa a contagem para confirmação.
+- **Chicote do Fluxo de Água** — Suiton ofensivo e de controle, linha flexível de 1–5 m. Dano físico/aquático por turno e restrição leve ao alvo retido. Teste Normal de Esquiva. Dano direto de interrupção pode desfazer o chicote.
+- **Formação da Parede de Água** — Suiton defensivo, cinco selos ou um na variante de Tobirama. Cúpula ou muralha de 1–5 m, com 150 HP e interceptação do exterior. Raiton pode desfazer a parede e conduzir o choque. Força bruta Rank A+ pode zerar sua durabilidade. No cenário de teste Katon, a parede intercepta o ataque e recebe metade do dano.
+- **Flauta Demoníaca** — Genjutsu de som, Inton, 5–20 m auditivos. Tocar a flauta sem selos. Imobilização mental ilusória e Teste Superior de Resistência ou Controle de Chakra. Kaijutsu Rank B+, dor grave ou interrupção do tocador podem quebrar o efeito.
+
+## Perks, Skills e empilhamento
+
+| Modificador | Jutsu | Efeito no teste |
+|---|---|---|
+| Mestre em Katon | Grande Bola de Fogo | Ativação 25 → 18 CK; preparação rápida no cenário correspondente |
+| Canalização Fluida | Chicote do Fluxo de Água | Alcance 5 → 10 m e manutenção 4 → 2 CK |
+| Selo Único / Agilidade | Formação da Parede de Água | Preparação 5 → 1 selo |
+| Imersão Sonora | Flauta Demoníaca | Kaijutsu exigido passa de Rank B para A |
+
+Multiplique os fatores de desconto de especialização elemental e economia geral, com desconto total limitado a 50%. Some as ampliações de alcance e área aos valores base. Esses modificadores não recalculam os pilares.
+
+## Cenários de mesa
+
+- **Bola de Fogo** — 40 CK rendem 15 CK após conjurar sem Perk ou 22 CK com Mestre em Katon. Com 10 CK a conjuração por Chakra falha. Um alvo a 25 m fica fora do alcance de 15 m.
+- **Chicote** — ativar e manter no turno seguinte custa 14 CK sem Perk e 12 CK com Canalização Fluida. Nesse cenário, com Canalização Fluida, dano abaixo de 20 HP não interrompe a sustentação.
+- **Parede** — 60 de dano de Katon se tornam 30 na interação do teste, deixando a parede com 120 HP. Raiton pode desfazer a parede e transmitir o choque para o interior.
+- **Flauta** — a 15 m, uma falha na defesa causa imobilização. O teste prevê Kaijutsu B ou 10 pontos de dano físico autoimposto para a quebra. A 25 m ou com proteção acústica vedada, o efeito não é transmitido.
+
+## Reprocessamento do catálogo
+
+Gere a saída privada com `python -B tools/classify-wiki-peic.py <ZIP> <JSON fora do repositório>`. Publique somente em `wiki_jutsu_peic` com `node tools/publish-wiki-peic.cjs <JSON privado> <pasta firebase-tools>`.

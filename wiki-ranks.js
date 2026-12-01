@@ -81,7 +81,8 @@ async function showPeic(id, panel) {
       return;
     }
     const { rank, range, points, floor, notes, version, sourceRank, identity, activation, combat, resolution } = snapshot.data();
-    const classification = rank ? `Rank sugerido: ${rank}` : `Rank a revisar · faixa ${range}`;
+    const classification = version === "3" ? `Rank calculado no RPG: ${rank}`
+      : rank ? `Rank sugerido: ${rank}` : `Rank a revisar · faixa ${range}`;
     result.textContent = `${classification} · ${points} pontos. Matriz v${version}.`;
     if (floor) {
       const minimum = document.createElement("p");

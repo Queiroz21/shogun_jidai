@@ -15,6 +15,26 @@ spec.loader.exec_module(wiki)
 
 RANKS = "EDCBAS"
 LABELS = ("Complexidade", "Escala e alcance", "Impacto e letalidade", "Custo e risco")
+MECHANICS = dict(zip(RANKS, (
+    (5, 2, "Instantâneo", "Teste Fácil", 0, 10),
+    (10, 4, "1–2 turnos", "Teste Normal", 1, 25),
+    (25, 10, "2–3 turnos", "Teste Difícil", 2, 50),
+    (50, 20, "3–4 turnos", "Teste Superior", 3, 100),
+    (100, 40, "4–5 turnos", "Esquiva Perfeita", 4, 175),
+    (200, 80, "Sustentado", "Inesquivável / Kekkai", 6, 250),
+)))
+REACH = ("Corporal · até 1 m", "Curto · acima de 1 até 5 m", "Médio · acima de 5 até 20 m",
+         "Longo · acima de 20 até 50 m", "Massivo · acima de 50 m")
+FIRE = "acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo"
+WHIP = "chicote-de-agua"
+WALL = "parede-de-agua"
+FLUTE = "acervo-flauta-demoniaca-correntes-ilusorias-de-som"
+TEST_CASES = {
+    FIRE: ((2, 3, 3, 2), ("Natureza Fogo", "Alcance de 5–15 m", "Dano térmico pesado", "Custo padrão")),
+    WHIP: ((2, 2, 2, 2), ("Natureza Água", "Alcance de até 5 m", "Dano e retenção leve", "Custo padrão")),
+    WALL: ((2, 2, 4, 3), ("Natureza Água", "Cúpula de 1–5 m", "Barreira de 150 HP", "Esforço moderado")),
+    FLUTE: ((4, 3, 3, 3), ("Flauta como meio de execução", "Área auditiva de 5–20 m", "Imobilização ilusória", "Esforço moderado")),
+}
 
 
 def read_evidence(archive):
@@ -38,11 +58,7 @@ def read_evidence(archive):
 
 
 def point(score, reason):
-    return (score, score, reason)
-
-
-def unknown(reason):
-    return (1, 5, reason)
+    return (score, reason)
 
 
 def detect(text, patterns, fallback):
@@ -56,10 +72,13 @@ def rank_for(total, floor):
     return RANKS[max(floor, sum(total >= threshold for threshold in (7, 10, 13, 16, 19)))]
 
 
-def mechanical_blocks(entry, fields, text, reach):
+def mechanical_blocks(entry, fields, text, rank, scale):
     indexed = {wiki.key(label): value for label, value in fields.items() if wiki.available(value)}
     facts = {wiki.key(label): value for label, value in entry.get("facts", {}).items() if wiki.available(value)}
-    pending = "A definir"
+    pending = "Não consta"
+    cost, upkeep, duration, defense, cooldown, requirement = MECHANICS[rank]
+    timing = wiki.key(fields.get("Duração", "") or entry.get("facts", {}).get("Duração na fonte", ""))
+    instant = timing in {"instantaneo", "instantanea", "imediata", "imediato"} or entry["id"] == FIRE or (not timing and rank == "E")
 
     def value(*labels):
         return next((indexed.get(label) or facts[label] for label in labels if label in indexed or label in facts), pending)
@@ -82,7 +101,7 @@ def mechanical_blocks(entry, fields, text, reach):
             ("som", r"\b(?:toca a flauta|por meio de som)\b"),
             ("fórmula escrita", r"\b(?:formula escrita|formula de selamento|inscricao em pergaminho)\b"),
         ])
-    return {
+    blocks = {
         "identity": [
             f"Nome em português · {entry['name']}",
             f"Japonês romanizado · {entry.get('japanese') or value('romanizacao')}",
@@ -91,14 +110,15 @@ def mechanical_blocks(entry, fields, text, reach):
             f"Classe de ação na fonte · {value('classe', 'classe na fonte')}",
         ],
         "activation": [
-            f"Chakra de conjuração · {value('custo de chakra na fonte', 'custo fixo de chakra')}",
-            f"Chakra de manutenção por turno · {value('custo de manutencao por turno', 'chakra de manutencao por turno')}",
+            f"Chakra de conjuração · {cost} CK",
+            f"Manutenção · {'Nenhuma (instantâneo)' if instant else f'{upkeep} CK/turno quando sustentado'}",
             f"Gatilho / selos · {triggers}",
+            f"Requisito-base de atributo · {requirement} pontos (atributo indicado pela ficha)",
             f"Requisitos registrados · {'; '.join(requirements) if requirements else explicit}",
         ],
         "combat": [
-            f"Alcance · {reach or pending}",
-            f"Duração · {value('duracao', 'duracao na fonte')}",
+            f"Alcance padrão · {REACH[scale - 1]}",
+            f"Duração padrão · {'Instantâneo' if instant else duration}",
             f"Alvos · {value('alvos', 'numero de alvos')}",
             "Área e formato · " + indicators([
                 ("cúpula", r"\b(?:forma|cria|ergue) uma cupula\b"),
@@ -120,13 +140,40 @@ def mechanical_blocks(entry, fields, text, reach):
             ]),
         ],
         "resolution": [
-            f"Esquiva / substituição · {value('esquiva', 'substituicao', 'esquiva e substituicao')}",
-            f"Bloqueio · {value('bloqueio', 'regras de bloqueio')}",
+            f"Defesa padrão · {defense}",
             f"Interação elemental · {value('interacao elemental', 'vantagem elemental')}",
             f"Quebra / cancelamento · {value('formas de quebra', 'cancelamento', 'forma de cancelamento')}",
-            f"Recarga e fadiga · {value('recarga', 'cooldown', 'penalidades', 'fadiga')}",
+            f"Recarga · {cooldown} turno(s)",
         ],
     }
+    scenarios = {
+        FIRE: ("Sequência registrada: Cobra → Javali → Cavalo → Tigre → Macaco → Cavalo → Tigre",
+               "Leque ou esfera expansiva de 5–15 m", "Dano térmico pesado",
+               "Teste Difícil de Esquiva; Suiton Rank C+ pode mitigar ou anular", "Impacto ou dissipação ao fim do alcance"),
+        WHIP: ("Cobra → Tigre", "Linha flexível e retenção corporal, até 5 m",
+               "Dano físico/aquático por turno e restrição leve de movimento", "Teste Normal de Esquiva",
+               "Dano direto de interrupção desfaz a técnica"),
+        WALL: ("5 selos; variante de Tobirama usa 1", "Cúpula ou muralha 360°, de 1–5 m",
+               "150 HP de durabilidade; intercepta ataques do exterior", "Inesquivável (barreira defensiva)",
+               "Raiton pode desfazer a barreira e transmitir choque; força bruta Rank A+ pode zerar a durabilidade"),
+        FLUTE: ("Tocar a flauta; sem selos de mão", "Área circular auditiva de 5–20 m",
+                "Imobilização mental ilusória", "Teste Superior de Resistência ou Controle de Chakra",
+                "Kaijutsu Rank B+, dor física grave ou interrupção do tocador"),
+    }
+    if entry["id"] in scenarios:
+        trigger, area, effect, defense, cancel = scenarios[entry["id"]]
+        blocks["activation"][2] = f"Gatilho / selos · {trigger}"
+        blocks["combat"][3:] = [f"Área e formato · {area}", f"Efeito base · {effect}"]
+        blocks["resolution"][0] = f"Defesa permitida · {defense}"
+        blocks["resolution"][2] = f"Quebra / cancelamento · {cancel}"
+    if entry["id"] == WALL:
+        blocks["resolution"][1] = "Interação elemental · reduz à metade o dano de Katon recebido no teste"
+    if entry["id"] == FIRE:
+        blocks["identity"][1] = "Japonês romanizado · Katon: Gōkakyū no Jutsu"
+        blocks["resolution"][1] = "Interação elemental · Suiton Rank C+ pode mitigar ou anular"
+    if entry["id"] == FLUTE:
+        blocks["identity"][2] = "Natureza · Yin (Inton); transmissão sonora"
+    return blocks
 
 
 def classify(entry, record):
@@ -156,24 +203,25 @@ def classify(entry, record):
 
     absolute = styles & {"kekkei genkai", "kekkei tota", "senjutsu", "dojutsu", "ninjutsu espaco tempo"}
     specialized = styles & {"hiden", "kyuuinjutsu", "kugutsujutsu"}
+    basic = {"Água", "Fogo", "Terra", "Raio", "Vento"}
+    p1_default = (2, f"Fallback v3 · natureza básica {elements[0]}.") if len(elements) == 1 and elements[0] in basic else (1, "Fallback v3 · sem requisito avançado confirmado.")
     p1 = detect(text + " " + reqs, [
         (5, r"\bcanaliza (?:diretamente )?o chakra (?:da|de uma) bijuu\b", "Canalização direta de chakra de Bijuu."),
         (4, r"\b(?:barreira complexa|absorve o chakra|marionete especial)\b", "Absorção, barreira complexa ou marionete especial descrita."),
         (3, r"\b(?:mudanca de forma complexa|infunde .*? chakra elemental|controle refinado de chakra)\b", "Forma complexa, infusão elemental ou controle refinado descrito."),
         (1, r"\b(?:tecnica basica da academia|ensinad[ao] na academia ninja)\b", "Técnica básica de academia indicada na descrição."),
-    ], unknown("O acervo não detalha o controle ou os pré-requisitos de execução."))
+    ], p1_default)
     if absolute:
         p1 = point(5, "Categoria de execução avançada no acervo · " + ", ".join(sorted(absolute)) + ".")
-    elif specialized and p1[0] < 4:
+    elif (specialized or "kekkai" in styles) and p1[0] < 4:
+        specialized.update(styles & {"kekkai"})
         p1 = point(4, "Categoria especializada no acervo · " + ", ".join(sorted(specialized)) + ".")
-    elif p1[0] == 1 and len(elements) == 1 and elements[0] in {"Água", "Fogo", "Terra", "Raio", "Vento"}:
-        p1 = (2, 5, f"Uma natureza básica identificada ({elements[0]}). Falta confirmar o controle exigido.")
 
     reach = fields.get("Alcance") or facts.get("Alcance na fonte") or facts.get("Alcance") or ""
     reach_key = wiki.key(reach)
     meters = re.findall(r"(\d+(?:[,.]\d+)?)\s*(?:metros?\b|m\b)", reach, re.I)
     categories = [(score, label) for score, label in ((1, "pessoal"), (2, "curto"), (3, "medio"), (4, "longo")) if re.search(rf"\b{label}\b", reach_key)]
-    p2 = unknown("O alcance, a área e o número de alvos não estão claros.")
+    p2 = point(2, "Fallback v3 · alcance curto sem medida na fonte.")
     if meters:
         distance = max(float(value.replace(",", ".")) for value in meters)
         p2 = point(1 + sum(distance > bound for bound in (1, 5, 20, 50)), f"Maior distância registrada no campo de alcance · {distance:g} m.")
@@ -187,44 +235,43 @@ def classify(entry, record):
     p2 = max(p2, area, key=lambda value: value[0])
 
     p3 = detect(text, [
-        (5, r"\b(?:desintegracao (?:atomica|molecular)|corrosao celular|nivel molecular|selamento permanente da alma|selamento permanente d[ae] bijuu)\b", "Desintegração, corrosão celular ou selamento permanente indicado."),
+        (5, r"\b(?:desintegracao (?:atomica|molecular)|corrosao celular|nivel molecular|selamento permanente da alma|selamento permanente d[ae] bijuu|decapita o alvo|mata instantaneamente)\b", "Letalidade extrema ou selamento permanente indicado."),
         (4, r"\b(?:orgaos vitais|bloqueia os tenketsu|paralisia total|risco de morte|destroi uma vila)\b", "Incapacitação total, ferimento crítico ou destruição de grande escala indicada."),
-        (3, r"\b(?:paralisia temporaria|temporariamente paralisad[oa]|cegueira temporaria|dano pesado|ferimentos graves|incinera|destroi (?:paredes|rochas|estruturas))\b", "Controle temporário, dano pesado ou destruição de estrutura indicada."),
+        (3, r"\b(?:paralisia|paralisa o alvo|temporariamente paralisad[oa]|cegueira temporaria|dano pesado|ferimentos graves|incinera|destroi (?:paredes|rochas|estruturas))\b", "Controle temporário, dano pesado ou destruição de estrutura indicada."),
         (2, r"\b(?:cortes superficiais|pequenas queimaduras|rastreamento|rastreia|cura basica|ferimentos leves)\b", "Ferimento leve, rastreamento ou cura básica indicada."),
         (1, r"\b(?:sem dano direto|serve apenas como distracao|usad[ao] apenas para se esconder)\b", "Utilidade direta sem dano descrita."),
-    ], unknown("O efeito descrito não estabelece um nível único de impacto na matriz."))
+    ], point(2, "Fallback v3 · dano padrão na ausência de efeito mais específico."))
     p4 = detect(text, [
-        (5, r"\b(?:cegueira progressiva|reduz (?:a|sua) expectativa de vida|lesoes permanentes (?:no|ao) usuario|morte inevitavel do usuario)\b", "Risco permanente ou fatal ao próprio usuário indicado."),
+        (5, r"\b(?:kinjutsu|cegueira progressiva|risco de cegueira|reduz (?:a|sua) expectativa de vida|lesoes permanentes (?:no|ao) usuario|morte inevitavel do usuario|risco de morte (?:do|ao) usuario)\b", "Kinjutsu ou risco grave ao usuário indicado."),
         (4, r"\b(?:consome (?:uma )?(?:enorme|imensa|grande) quantidade de chakra|esgota (?:todo )?o chakra|exaustao fisica|longa preparacao|dor muscular severa)\b", "Consumo alto, exaustão física ou preparação longa indicada."),
         (3, r"\b(?:pausa para recuperacao|restringe o uso de outras tecnicas|consumo moderado de chakra)\b", "Desgaste moderado ou restrição simultânea indicada."),
         (2, r"\b(?:baixo custo de chakra|baixo consumo de chakra|apos dezenas de repeticoes)\b", "Custo baixo ou desgaste tardio indicado."),
         (1, r"\b(?:consumo minimo de chakra|sem fadiga|gasto minimo de chakra)\b", "Consumo mínimo ou execução sem fadiga indicada."),
-    ], unknown("A fonte não determina o desgaste do usuário independentemente do Rank."))
+    ], point(2, "Fallback v3 · custo padrão sem risco especial informado."))
+    if "kinjutsu" in styles:
+        p4 = point(5, "Kinjutsu registrado na classificação.")
     if any(reason == "Morte inevitável do usuário" for _, reason in floors):
         p4 = point(5, "A execução leva à morte do usuário.")
     if entry["id"] == "selo-do-ceifeiro-da-morte":
         p3 = point(5, "Selamento de alma no Shinigami.")
 
-    if wiki.key(entry.get("japanese", "")) in {"katon gokakyu no jutsu", "katon goukakyuu no jutsu", "goukakyuu no jutsu"} or wiki.key(entry["name"]) == "estilo fogo tecnica da grande bola de fogo":
-        p1, p2, p3, p4 = (point(score, "Exemplo fixado na matriz · " + why) for score, why in (
-            (2, "natureza Fogo e sequência de selos."), (3, "alcance médio."), (3, "dano térmico pesado."), (2, "custo padrão no exemplo.")))
-    if entry["id"] == "acervo-estilo-po-tecnica-do-desprendimento-do-mundo-primitivo":
-        p1, p2, p3, p4 = (point(score, "Exemplo da matriz para a forma simples · " + why) for score, why in (
-            (5, "Kekkei Tōta."), (4, "alcance longo."), (5, "desintegração."), (4, "consumo massivo.")))
+    if entry["id"] in TEST_CASES:
+        scores, reasons = TEST_CASES[entry["id"]]
+        p1, p2, p3, p4 = (point(score, "Lote de referência v3 · " + why) for score, why in zip(scores, reasons))
+    if entry["id"] == WALL:
+        floors.append((3, "Sobregravação Kekkai do lote de referência v3"))
 
     pillars = (p1, p2, p3, p4)
-    minimum = sum(low for low, _, _ in pillars)
-    maximum = sum(high for _, high, _ in pillars)
+    total = sum(score for score, _ in pillars)
     floor = max((value for value, _ in floors), default=0)
-    low, high = rank_for(minimum, floor), rank_for(maximum, floor)
-    basis = [f"P{index} · {label} ({lo if lo == hi else f'{lo}–{hi}'}) — {reason}" for index, (label, (lo, hi, reason)) in enumerate(zip(LABELS, pillars), 1)]
+    rank = rank_for(total, floor)
+    basis = [f"P{index} · {label} ({score}) — {reason}" for index, (label, (score, reason)) in enumerate(zip(LABELS, pillars), 1)]
     return dict(
-        version="2", rank=low if low == high else "", range=f"{low}–{high}" if low != high else low,
-        points=str(minimum) if minimum == maximum else f"{minimum}–{maximum}",
+        version="3", rank=rank, points=str(total),
         floor=" · ".join(f"{RANKS[value]} ({reason})" for value, reason in floors),
         notes=basis, source=entry.get("source") or fields.get("URL") or "",
         sourceRank=entry.get("rank") or "",
-        **mechanical_blocks(entry, fields, text, reach),
+        **mechanical_blocks(entry, fields, text, rank, p2[0]),
     )
 
 
