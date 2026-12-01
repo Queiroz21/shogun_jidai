@@ -53,7 +53,7 @@
     } finally {
       sources.forEach(({ revoke }) => revoke?.());
     }
-    await loadScript("wiki.js?v=afinidades");
+    await loadScript("wiki.js?v=rank-jutsu");
   }
 
   start().catch(error => {

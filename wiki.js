@@ -15,7 +15,7 @@ const sourceArticles = archiveJutsu.map(entry => {
     status: draft ? "Proposta de teste" : "Referência do acervo",
     restricted: entry.restrictions.length > 0,
     summary: draft?.summary ?? entry.styles.join(" · "),
-    facts: draft ? { ...sourceFacts, "Rank, custo e dano no RPG": "Em revisão" } : sourceFacts,
+    facts: draft ? { ...sourceFacts, "Custo e dano no RPG": "Em revisão" } : sourceFacts,
     sections: [
       ...(draft?.sections ?? []),
       ...(entry.restrictions.length ? [["Restrições na fonte", entry.restrictions.map(([label, value]) => label + " — " + value).join(". ")]] : []),
@@ -41,7 +41,6 @@ const articles = [
     restricted: wallReference.restricted,
     summary: "Ergue uma barreira de água para interceptar ameaças compatíveis.",
     facts: {
-      "Rank": "Em revisão",
       "Rank na fonte": wallReference.facts["Rank na fonte"],
       "Origem": wallReference.facts.Origem,
       "Selos": "5 na versão de teste",
@@ -70,7 +69,7 @@ const articles = [
     element: "Água",
     summary: "Mantém um chicote de água ativo para atacar em ações separadas.",
     facts: {
-      "Rank e selos": "Em revisão",
+      "Selos": "Em revisão",
       "Aplicação": "Técnica externa sustentada",
       "Alcance": "Em revisão",
       "Duração de teste": "Turno da conjuração + 1 turno com Canalização Fluida 3",
@@ -418,12 +417,42 @@ function renderPage() {
 
   const content = element("div", "", "content");
   const facts = element("dl", "", "facts");
+  if (section === "jutsus") {
+    const rank = element("dd", "Não definido");
+    facts.append(element("dt", "Rank no Shogun Jidai"), rank);
+    if (location.protocol !== "file:") {
+      rank.textContent = "Consultando…";
+      import("./wiki-ranks.js").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank))
+        .catch(error => {
+          console.warn("Não foi possível consultar o Rank do jutsu", error);
+          rank.textContent = "Indisponível";
+        });
+    }
+  }
   for (const [label, value] of Object.entries(article.facts)) {
+    if (section === "jutsus" && label === "Rank no RPG") continue;
     facts.append(element("dt", label), element("dd", value));
   }
   const details = element("div");
   for (const [title, description] of article.sections) {
     details.append(element("h2", title), element("p", description));
+  }
+  if (section === "jutsus" && article.styles?.length) {
+    const styles = element("section", "", "jutsu-styles");
+    styles.append(element("h2", "Estilos da técnica"));
+    for (const name of article.styles) {
+      const guide = styleGuides[name];
+      if (!guide) continue;
+      const entry = element("details");
+      entry.append(
+        element("summary", name),
+        element("p", guide[0]),
+        element("h3", "Como usar na mesa"),
+        element("p", guide[1])
+      );
+      styles.append(entry);
+    }
+    details.append(styles);
   }
   if (article.related.length) {
     details.append(element("h2", "Veja também"));

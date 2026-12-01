@@ -59,6 +59,15 @@ html[data-portal-theme="sol"] #search { border-color: #79678a; }
 .status { display: inline-block; border: 1px solid #735335; color: var(--accent); border-radius: .3rem; padding: .12rem .55rem; font-size: .875rem; }
 .content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem); gap: 2rem; align-items: start; border-top: 1px solid var(--line); margin-top: 1.5rem; }
 .facts { grid-column: 2; grid-row: 1; margin: 1.5rem 0 0; border: 1px solid var(--line); background: var(--surface); padding: .85rem 1rem; }
+.rank-editor { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+.rank-editor :is(select, button) { max-width: 100%; padding: .3rem .45rem; border: 1px solid var(--line); border-radius: .3rem; background: var(--surface); color: var(--text); font: inherit; }
+.rank-editor button { color: var(--accent); cursor: pointer; }
+.rank-editor button:disabled { opacity: .6; cursor: default; }
+.rank-editor [role="status"] { flex-basis: 100%; font-size: .875rem; }
+.jutsu-styles details { border-bottom: 1px solid var(--line); padding: .55rem 0; }
+.jutsu-styles summary { color: var(--accent); cursor: pointer; }
+.jutsu-styles h3 { font-size: 1rem; margin-bottom: .35rem; }
+.jutsu-styles p { margin: .5rem 0; }
 dt { color: var(--muted); font-size: .875rem; }
 dd { margin: 0 0 .5rem; overflow-wrap: anywhere; }
 dd:last-child { margin-bottom: 0; }
