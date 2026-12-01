@@ -1,85 +1,246 @@
-# Manual de regras — Sistema P.E.I.C. v3.0
+# Manual definitivo — Sistema P.E.I.C. v4.0
 
-## Duas camadas
+## 1. Arquitetura do sistema
 
-- **Ficha base do jutsu** — Rank na fonte, Rank calculado pelo P.E.I.C., custo de tabela, alcance, efeito ou dano base e requisitos.
-- **Ficha do ninja** — Skills e Perks aplicam modificadores de preparação, selos, Chakra, alcance, área e manutenção durante o combate. O Rank P.E.I.C. permanece igual.
+O sistema opera estritamente em duas camadas:
 
-## Ficha 360°
+Camada Estática (Ficha Base PEIC v4.0): Mede o Jutsu em um vácuo neutro. Define o Rank da Fonte (oficial), o Rank no RPG (calculado via PEIC v4), custos brutos, alcance, dano/efeito base e requisitos. Nenhuma Perk ou Skill altera o Rank PEIC da técnica.
 
-Identifique nome em português e japonês romanizado, classificação, elemento e classe de ação (ofensivo, defensivo, suplementar, controle ou armadilha).
+Camada Dinâmica (Ficha do Ninja — Perks, Skills & MDA): Aplica os modificadores do personagem durante a cena (descontos de chakra, redução de selos/preparação, ampliação de alcance, resistência à interrupção e bônus de empilhamento).
 
-1. **Métricas de nível** — Rank na fonte, Rank no RPG calculado e soma dos quatro pilares.
-2. **Custos e ativação** — Chakra da conjuração, manutenção por turno ou nenhuma para técnicas instantâneas, preparação e requisitos de atributo, elemento, dōjutsu, item ou fonte preexistente.
-3. **Alcance, área e combate** — alcance, duração, formato, alvos e efeito base de dano, retenção ou condição.
-4. **Defesa e resolução** — defesa permitida, interação elemental, cancelamento e recarga.
+## 2. Gatilhos rígidos
 
-O quadro da staff registra o Rank calculado nesta rodada. O editor de Rank continua registrando a decisão manual e seu histórico. A tabela automatiza os valores que define. Selos, dano numérico, atributo específico, formato ou forma de quebra sem regra própria aparecem como **Não consta**. Indícios extraídos do texto da fonte ficam identificados como tal.
+Antes de rodar a soma numérica dos pilares, o algoritmo passa pelo Filtro de Gatilhos Sensíveis. Se o texto do jutsu contiver qualquer uma das palavras-chave abaixo, a sobregravação é acionada e o jutsu recebe um piso mínimo e notas fixas de complexidade/impacto:
 
-## Matriz e fallbacks
+```text
+┌─────────────────────────────────────────────────────────────────────────────────────────────┐
+│                             ENGINE DE SOBREGRAVAÇÃO RÍGIDA v4.0                             │
+├───────────────────────────────────────┬──────────────┬──────────────┬───────────────────────┤
+│ Gatilho / Palavra-Chave Detectada     │ P1 (Compl.)  │ P3 (Impacto) │ Piso Mínimo de Rank   │
+├───────────────────────────────────────┼──────────────┼──────────────┼───────────────────────┤
+│ Selamento Bijuu / Jinchūriki / Alma   │ 5 Pontos     │ 5 Pontos     │ Rank S (17-20 pts)    │
+│ (ex: Hakkefuuin, Shiki Fūjin)         │              │              │                       │
+├───────────────────────────────────────┼──────────────┼──────────────┼───────────────────────┤
+│ Kekkei Tōta / Poder do Rikudou        │ 5 Pontos     │ 5 Pontos     │ Rank S (19-20 pts)    │
+│ (ex: Jinton, Mutsu Ryūjin, Gudōdama)  │              │              │                       │
+├───────────────────────────────────────┼──────────────┼──────────────┼───────────────────────┤
+│ Ninjutsu Espaço-Tempo / Alma / Mente  │ 5 Pontos     │ 4 Pontos     │ Rank A (16-18 pts)    │
+│ (ex: Kamui, Hiraishin, Kotoamatsukami)│              │              │                       │
+├───────────────────────────────────────┼──────────────┼──────────────┼───────────────────────┤
+│ Kinjutsu com Morte do Usuário         │ 4 Pontos     │ 5 Pontos     │ Rank S (20 pts)       │
+├───────────────────────────────────────┼──────────────┼──────────────┼───────────────────────┤
+│ Kekkei Genkai Elementar / Hiden       │ 4 Pontos     │ 3 Pontos     │ Rank B (13-15 pts)*   │
+└───────────────────────────────────────┴──────────────┴──────────────┴───────────────────────┘
+```
 
-Some os quatro pilares. Cada pilar recebe um inteiro de 1 a 5.
 
-| Pontos | P1 · Complexidade | P2 · Escala | P3 · Impacto | P4 · Custo e risco |
-|---:|---|---|---|---|
-| 1 | Básico ou sem elemento | Corporal, até 1 m | Utilitário ou sem dano | Irrisório |
-| 2 | Um elemento básico | Curto, acima de 1 até 5 m | Dano leve ou golpe comum | Baixo ou padrão |
-| 3 | Forma avançada ou infusão | Médio, acima de 5 até 20 m | Dano moderado ou controle | Moderado |
-| 4 | Hiden, Kyūinjutsu ou Kekkai | Longo, acima de 20 até 50 m | Dano alto, incapacitação ou tenketsu | Alto ou exaustão |
-| 5 | Kekkei Genkai, Kekkei Tōta, Senjutsu, Dōjutsu ou Espaço-Tempo | Massivo, acima de 50 m | Aniquilação, selamento permanente ou morte | Kinjutsu, cegueira ou morte do usuário |
+*Exceção: Jutsus catalogados como "treino infantil/iniciante de clã" descritos nas fontes caem para Rank C.
 
-- **P1 omisso** — 2 para um elemento básico sem fusão e 1 para técnica sem elemento ou sem requisito avançado identificado.
-- **P2 omisso** — use a infobox. Curto = 2, médio = 3 e longo = 4. Sem medida ou categoria, use 2.
-- **P3 omisso** — 2 para dano padrão quando a descrição não indicar efeito mais específico.
-- **P4 omisso** — 2 quando não houver Kinjutsu, cegueira ou risco de morte do usuário.
-- **Pisos** — S para Kekkei Tōta, poder de Rikudou ou morte inevitável do usuário. A para Espaço-Tempo ou manipulação direta de mente e alma. B para Kekkei Genkai elemental ou Hiden de clã, com piso C para treino infantil. Vale o maior piso aplicável.
-- **Parede de Água** — o lote de teste fixa esta técnica em B pela sobregravação Kekkai. Essa sobregravação se aplica à ficha de referência.
 
-## Conversão automática
+## 3. Matriz e fallbacks
 
-| Soma | Rank | Ativação (CK) | Manutenção (CK/turno) | Duração padrão | Defesa padrão | Recarga (turnos) | Requisito de atributo |
-|---|---|---:|---:|---|---|---:|---:|
-| 4–6 | E | 5 | 2 | Instantâneo | Teste Fácil | 0 | 10 |
-| 7–9 | D | 10 | 4 | 1–2 turnos | Teste Normal | 1 | 25 |
-| 10–12 | C | 25 | 10 | 2–3 turnos | Teste Difícil | 2 | 50 |
-| 13–15 | B | 50 | 20 | 3–4 turnos | Teste Superior | 3 | 100 |
-| 16–18 | A | 100 | 40 | 4–5 turnos | Esquiva Perfeita | 4 | 175 |
-| 19–20 | S | 200 | 80 | Sustentado | Inesquivável / Kekkai | 6 | 250 |
+A pontuação é calculada pela soma:
+$$\text{Pontuação PEIC} = \mathbf{P1} + \mathbf{P2} + \mathbf{P3} + \mathbf{P4}$$
 
-Use os valores do Rank após aplicar o piso. A manutenção se aplica à sustentação. Técnicas declaradas instantâneas ficam sem manutenção. As regras específicas da variante prevalecem sobre a duração ou defesa padrão. Esta tabela substitui as referências de custo de versões anteriores do P.E.I.C.
+Pilares de Pontuação (1 a 5 Pontos Cada):
 
-## Lote de referência
+P1 · Complexidade Técnica: 1 (Sem elemento/Taijutsu básico) | 2 (1 Elemento básico) | 3 (Forma avançada/infusão) | 4 (Hiden/Kekkai/Kyuuin) | 5 (Kekkei Genkai/Tōta/Senjutsu/Dōjutsu/Espaço-Tempo/Bijuu).
 
-| Jutsu | Rank na fonte | P1 / P2 / P3 / P4 | Rank P.E.I.C. | Ativação / manutenção | Recarga |
-|---|---|---|---|---|---|
-| Grande Bola de Fogo | C | 2 / 3 / 3 / 2 = 10 | C | 25 CK / nenhuma | 2 turnos |
-| Chicote do Fluxo de Água | Não consta | 2 / 2 / 2 / 2 = 8 | D | 10 CK / 4 CK por turno | 1 turno |
-| Formação da Parede de Água | B | 2 / 2 / 4 / 3 = 11 | B pelo piso do exemplo | 50 CK / 20 CK por turno | 3 turnos |
-| Flauta Demoníaca: Correntes Ilusórias de Som | B | 4 / 3 / 3 / 3 = 13 | B | 50 CK / 20 CK por turno | 3 turnos |
+P2 · Escala e Alcance: 1 (Corporal 1m) | 2 (Curto 1–5m) | 3 (Médio 5–20m) | 4 (Longo 20–50m) | 5 (Massivo 50m+).
 
-- **Grande Bola de Fogo** — Katon ofensivo, instantâneo, leque ou esfera expansiva a 5–15 m. Causa dano térmico pesado. Defesa por Teste Difícil de Esquiva. Suiton Rank C+ pode mitigar ou anular. O manual chama a preparação de seis selos, mas enumera sete entradas: Cobra → Javali → Cavalo → Tigre → Macaco → Cavalo → Tigre. A ficha exibe a sequência e deixa a contagem para confirmação.
-- **Chicote do Fluxo de Água** — Suiton ofensivo e de controle, linha flexível de 1–5 m. Dano físico/aquático por turno e restrição leve ao alvo retido. Teste Normal de Esquiva. Dano direto de interrupção pode desfazer o chicote.
-- **Formação da Parede de Água** — Suiton defensivo, cinco selos ou um na variante de Tobirama. Cúpula ou muralha de 1–5 m, com 150 HP e interceptação do exterior. Raiton pode desfazer a parede e conduzir o choque. Força bruta Rank A+ pode zerar sua durabilidade. No cenário de teste Katon, a parede intercepta o ataque e recebe metade do dano.
-- **Flauta Demoníaca** — Genjutsu de som, Inton, 5–20 m auditivos. Tocar a flauta sem selos. Imobilização mental ilusória e Teste Superior de Resistência ou Controle de Chakra. Kaijutsu Rank B+, dor grave ou interrupção do tocador podem quebrar o efeito.
+P3 · Impacto e Letalidade: 1 (Utilitário/Sem dano) | 2 (Dano Leve/Golpe comum) | 3 (Dano Moderado/Controle) | 4 (Dano Alto/Incapacitação/Tenketsu) | 5 (Aniquilação/Selamento Bijuu ou Alma/Morte).
 
-## Perks, Skills e empilhamento
+P4 · Custo e Risco ao Usuário: 1 (Irrisório) | 2 (Baixo/Padrão) | 3 (Moderado) | 4 (Alto/Exaustão) | 5 (Kinjutsu/Cegueira/Morte do Usuário).
 
-| Modificador | Jutsu | Efeito no teste |
-|---|---|---|
-| Mestre em Katon | Grande Bola de Fogo | Ativação 25 → 18 CK; preparação rápida no cenário correspondente |
-| Canalização Fluida | Chicote do Fluxo de Água | Alcance 5 → 10 m e manutenção 4 → 2 CK |
-| Selo Único / Agilidade | Formação da Parede de Água | Preparação 5 → 1 selo |
-| Imersão Sonora | Flauta Demoníaca | Kaijutsu exigido passa de Rank B para A |
+Regras Absolutas de Fallback para Fontes Omissas:Se a descrição da Wiki for vaga, o scanner DEVE travar nos seguintes valores padrão (proibido gerar faixas como 6–17):
 
-Multiplique os fatores de desconto de especialização elemental e economia geral, com desconto total limitado a 50%. Some as ampliações de alcance e área aos valores base. Esses modificadores não recalculam os pilares.
+P1 Omisso: 1 Elemento básico sem fusão = 2 pts; sem elemento = 1 pt.
 
-## Cenários de mesa
+P2 Omisso: Seguir a Infobox (Curto = 2 pts; Médio = 3 pts; Longo = 4 pts). Se sem Infobox = 2 pts.
 
-- **Bola de Fogo** — 40 CK rendem 15 CK após conjurar sem Perk ou 22 CK com Mestre em Katon. Com 10 CK a conjuração por Chakra falha. Um alvo a 25 m fica fora do alcance de 15 m.
-- **Chicote** — ativar e manter no turno seguinte custa 14 CK sem Perk e 12 CK com Canalização Fluida. Nesse cenário, com Canalização Fluida, dano abaixo de 20 HP não interrompe a sustentação.
-- **Parede** — 60 de dano de Katon se tornam 30 na interação do teste, deixando a parede com 120 HP. Raiton pode desfazer a parede e transmitir o choque para o interior.
-- **Flauta** — a 15 m, uma falha na defesa causa imobilização. O teste prevê Kaijutsu B ou 10 pontos de dano físico autoimposto para a quebra. A 25 m ou com proteção acústica vedada, o efeito não é transmitido.
+P3 Omisso: Sem menção explícita de mutilação, paralisia ou destruição de área no texto = 2 pts (Dano Padrão).
 
-## Reprocessamento do catálogo
+P4 Omisso: Sem as palavras Kinjutsu, Morte ou Cegueira no texto = 2 pts (Custo Padrão).
 
-Gere a saída privada com `python -B tools/classify-wiki-peic.py <ZIP> <JSON fora do repositório>`. Publique somente em `wiki_jutsu_peic` com `node tools/publish-wiki-peic.cjs <JSON privado> <pasta firebase-tools>`.
+## 4. Conversão automática
+
+Assim que o Rank PEIC é definido (de 4 a 20 pontos), a tabela abaixo preenche automaticamente todos os campos mecânicos da ficha:
+
+| Atributo | E · 4–6 | D · 7–9 | C · 10–12 | B · 13–15 | A · 16–18 | S · 19–20 |
+|---|---:|---:|---:|---:|---:|---:|
+| Ativação (CK) | 5 | 10 | 25 | 50 | 100 | 200 |
+| Manutenção (CK/turno) | 2 | 4 | 10 | 20 | 40 | 80 |
+| Duração | Instantâneo | 1–2 turnos | 2–3 turnos | 3–4 turnos | 4–5 turnos | Sustentado |
+| Defesa | Fácil | Normal | Difícil | Superior | Esquiva Perfeita | Inesquivável / Kekkai |
+| Recarga (turnos) | 0 | 1 | 2 | 3 | 4 | 6 |
+| Atributo mínimo (pontos) | 10 | 25 | 50 | 100 | 175 | 250 |
+
+
+## 5. Transformações sustentadas
+
+Técnicas que atuam como estados de poder progressivos utilizam tabelas fixas no sistema:
+
+A) Oito Portões Internos (Hachimon Tonkō)
+
+1º Portão (Kaimon) & 2º (Kyūmon): Rank C (10-11 pts) | Custo: 5 a 10 HP + 5 CK/turno | Buff: +20% Velocidade/Força.
+
+3º Portão (Seimon) & 4º (Shōmon): Rank B (13-14 pts) | Custo: 15 a 25 HP/turno | Buff: +40% Atributos Físicos.
+
+5º Portão (Tōmon) & 6º (Keimon): Rank A (16-17 pts) | Custo: 40 a 60 HP/turno | Buff: +70% Atributos Físicos + Asa de Ar.
+
+7º Portão (Kyōmon): Rank S (19 pts) | Custo: 100 HP/turno | Buff: +100% Atributos Físicos + Suor de Sangue.
+
+8º Portão (Shimon): Rank S Absolute (20 pts) | Custo: Consome todo o HP | Gatilho Kinjutsu: Morte inevitável ao fim da cena.
+
+B) Marca da Maldição (Juinjutsu de Orochimaru)
+
+Estágio 1 (Marcas no Corpo): Rank B (13 pts) | Custo: 15 CK/turno + Teste de Vontade por turno | Buff: +30% Ninjutsu/Taijutsu + Acesso a Senjutsu.
+
+Estágio 2 (Transformação Corporal): Rank A (16 pts) | Custo: 30 CK/turno + Dano estrutural de 10 HP/turno ao desativar | Buff: +60% Atributos Globais + Alteração de Forma/Voo.
+
+C) Estágios Jinchūriki (Chakra da Bijuu)
+
+Vazamento Inicial: Rank C (11 pts) | Custo: 10 CK Bijuu/turno | Garras, Olhos Feral, Cura Leve.
+
+Versão 1 (Manto Vermelho / 1–3 Caudas): Rank B (14 pts) | Custo: 25 CK Bijuu/turno | Braços de Chakra estendidos, Mão de Energia.
+
+Versão 2 (Manto de Sangue / Exoesqueleto): Rank A (17 pts) | Custo: 50 CK Bijuu + 10 HP/turno (Corrosão) | Alta densidade, Mini-Bijūdama.
+
+Modo Bijuu Completo / Avatar: Rank S (20 pts) | Custo: 100 CK Bijuu/turno | Manifestação Real/Avatar, Bijūdama Total.
+
+## 6. Lote de referência
+
+
+
+1. Ataque Instantâneo: Estilo Fogo: Técnica da Grande Bola de Fogo
+
+### Estilo Fogo: Técnica da Grande Bola de Fogo (Katon: Gōkakyū no Jutsu)
+- Classificação: Ninjutsu (Ofensivo)
+- Elemento: Katon (Fogo)
+- Classificação de Ação: Ofensivo
+
+#### 1. Métricas de Nível
+- Rank na Fonte: Rank C
+- Rank no RPG (PEIC): Rank C (10 Pontos PEIC: P1=2, P2=3, P3=3, P4=2)
+
+#### 2. Custos e Ativação
+- Custo de Ativação: 25 CK
+- Custo de Manutenção: Nenhum (Instantâneo)
+- Tempo de Preparação: 6 Selos Manuais (Cobra → Javali → Cavalo → Tigre → Macaco → Cavalo → Tigre)
+- Requisitos: 50 pts em Ninjutsu/Controle, Afinidade Katon
+
+#### 3. Alcance, Área e Combate
+- Alcance: Médio (5 a 15 metros)
+- Área e Formato: Leque Expansivo / Esfera de Fogo
+- Efeito Base: Dano térmico pesado de Fogo na área de impacto.
+
+#### 4. Resposta Defensiva e Resolução
+- Defesa Permitida: Teste Difícil de Agilidade / Esquiva
+- Interação Elemental: Mitigado por Suiton de Rank C+; fortalecido se combinado com Fūton.
+- Cooldown: 2 Turnos
+
+
+2. Ataque Sustentado: Estilo Água: Chicote do Fluxo de Água
+
+### Estilo Água: Chicote do Fluxo de Água (Suiton: Mizuame Naburi)
+- Classificação: Ninjutsu (Ofensivo / Controle)
+- Elemento: Suiton (Água)
+- Classificação de Ação: Ofensivo
+
+#### 1. Métricas de Nível
+- Rank na Fonte: Não consta
+- Rank no RPG (PEIC): Rank D (8 Pontos PEIC: P1=2, P2=2, P3=2, P4=2 — Fallbacks Aplicados)
+
+#### 2. Custos e Ativação
+- Custo de Ativação: 10 CK
+- Custo de Manutenção: 4 CK/turno
+- Tempo de Preparação: 2 Selos (Cobra → Tigre)
+- Requisitos: 25 pts em Ninjutsu/Controle, Afinidade Suiton
+
+#### 3. Alcance, Área e Combate
+- Alcance: Curto (1 a 5 metros)
+- Área e Formato: Linha Flexível / Chicotada Fisiológica
+- Efeito Base: Dano físico/aquático contínuo por turno e retenção corporal de movimento do alvo.
+
+#### 4. Resposta Defensiva e Resolução
+- Defesa Permitida: Teste Normal de Agilidade / Esquiva
+- Resolução de Quebra: Quebrado se o usuário sofrer dano de interrupção superior a 15 HP.
+- Cooldown: 1 Turno
+
+
+3. Barreira Defensiva: Estilo Água: Formação da Parede de Água
+
+### Estilo Água: Formação da Parede de Água (Suiton: Suijinheki)
+- Classificação: Kekkai Ninjutsu / Ninjutsu (Defensivo)
+- Elemento: Suiton (Água)
+- Classificação de Ação: Defensivo
+
+#### 1. Métricas de Nível
+- Rank na Fonte: Rank B
+- Rank no RPG (PEIC): Rank B (11 Pontos PEIC — Sobregravação Kekkai: P1=2, P2=2, P3=4, P4=3)
+
+#### 2. Custos e Ativação
+- Custo de Ativação: 50 CK
+- Custo de Manutenção: 20 CK/turno
+- Tempo de Preparação: 5 Selos (Completo) ou 1 Selo (Tobirama/Mestres)
+- Requisitos: 100 pts em Ninjutsu/Controle, Fonte de Água ou Maestria Suiton
+
+#### 3. Alcance, Área e Combate
+- Alcance: Curto (1 a 5 metros em torno do usuário)
+- Área e Formato: Cúpula / Muralha Circular 360°
+- Efeito Base: Absorve até 150 HP de dano vindo do exterior; anula jutsus de Katon completamente.
+
+#### 4. Resposta Defensiva e Resolução
+- Defesa Permitida: Inesquivável (Estrutura Protetora)
+- Resolução de Quebra: Destruída se a durabilidade (HP da parede) for zerada por Raiton ou força física de Rank A+.
+- Cooldown: 3 Turnos
+
+
+4. Efeito de Controle: Flauta Demoníaca: Correntes Ilusórias de Som
+
+### Flauta Demoníaca: Correntes Ilusórias de Som (Mateki: Gensōzuri)
+- Classificação: Genjutsu / Sound Ninjutsu (Controle)
+- Elemento: Inton / Som
+- Classificação de Ação: Controle / Suplementar
+
+#### 1. Métricas de Nível
+- Rank na Fonte: Rank B
+- Rank no RPG (PEIC): Rank B (13 Pontos PEIC: P1=4, P2=3, P3=3, P4=3)
+
+#### 2. Custos e Ativação
+- Custo de Ativação: 50 CK
+- Custo de Manutenção: 20 CK/turno
+- Tempo de Preparação: Tocar a melodia na Flauta (Sem selos manuais)
+- Requisitos: 100 pts em Genjutsu/Controle, Instrumento (Flauta Demoníaca)
+
+#### 3. Alcance, Área e Combate
+- Alcance: Médio (5 a 20 metros auditivo)
+- Área e Formato: Onda Sonora Circular / Esfera Acústica
+- Efeito Base: Imobilização mental ilusória (alvo sente os membros amarrados por cordas pesadas).
+
+#### 4. Resposta Defensiva e Resolução
+- Defesa Permitida: Teste Superior de Resistência MENTAL / Controle de Chakra
+- Resolução de Quebra: Cancelado via Kaijutsu de Rank B+, dor física grave autoimposta (10 HP) ou interrupção do tocador.
+- Cooldown: 3 Turnos
+
+
+## 7. Fórmula do Selo de Oito Trigramas
+
+Com a Engine de Gatilhos Rígidos v4.0, o teste do Hakkefuuin roda assim:
+
+Detecção de Palavras-Chave: Sela Bijuu / Nove-Caudas / Kurama / Jinchūriki.
+
+Ativação da Sobregravação: P1 é cravado em 5, P3 é cravado em 5, P4 é cravado em 5.
+
+Cálculo PEIC: P1(5) + P2(2) + P3(5) + P4(5) = 17 Pontos + Gatilho Bijuu.
+
+Resultado Final: RANK S (Cravado - 200 CK de Custo, Ritual Rígido).
+
+## Aplicação no catálogo
+
+- O maior piso aplicável prevalece. Em empate, a engine aplica nesta ordem selamento, Tōta/Rikudou e morte inevitável. Morte inevitável também fixa P4 = 5. A soma registra os pilares efetivos, mesmo quando o piso eleva o Rank.
+- Para evitar disparos por semelhança, a engine procura o efeito do próprio jutsu, a classificação ou nomes identificadores. Uma menção isolada a alma ou jinchūriki não basta. A sobregravação B da Parede de Água é específica do exemplo.
+- Os quatro arquétipos e Hakkefuuin usam as pontuações expressas no manual. A Bola de Fogo conserva a sequência escrita de sete entradas para revisão da contagem de seis. Na Wiki, o japonês da Flauta e do Chicote continua associado aos verbetes de origem, enquanto os rótulos deste manual ficam registrados acima.
+- O painel exibe as tabelas dos Portões e do Modo de Chakra do Nove-Caudas nas fichas correspondentes. Os estágios da Marca da Maldição ficam documentados aqui, pois as fichas existentes de ataques com selo não correspondem aos estados de transformação. A tabela de estágio prevalece para aquela forma específica.
+- O Rank da fonte, a decisão manual da staff e seu histórico têm campos próprios. A nova versão substitui a avaliação calculada.
+- Reprocesse com `python -B tools/classify-wiki-peic.py <ZIP> <JSON privado>` e publique a saída com `node tools/publish-wiki-peic.cjs <JSON privado> <pasta firebase-tools>`.

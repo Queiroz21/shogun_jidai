@@ -41,7 +41,7 @@ async function main() {
   const expected = records.find(([id]) => id === "acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo")?.[1];
   if (example.body.fields.rank.stringValue !== "C" || example.body.fields.points.stringValue !== "10"
     || example.body.fields.version.stringValue !== expected?.version
-    || (expected?.version === "3" && example.body.fields.resolution?.arrayValue?.values?.length !== 4)) {
+    || (Number(expected?.version) >= 3 && example.body.fields.resolution?.arrayValue?.values?.length !== 4)) {
     throw new Error("O exemplo de referência não foi confirmado no Firestore.");
   }
 }

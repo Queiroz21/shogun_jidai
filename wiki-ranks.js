@@ -80,8 +80,8 @@ async function showPeic(id, panel) {
       result.textContent = "Esta técnica ainda não foi processada pela matriz.";
       return;
     }
-    const { rank, range, points, floor, notes, version, sourceRank, identity, activation, combat, resolution } = snapshot.data();
-    const classification = version === "3" ? `Rank calculado no RPG: ${rank}`
+    const { rank, range, points, floor, notes, version, sourceRank, identity, activation, combat, resolution, stages } = snapshot.data();
+    const classification = rank && Number(version) >= 3 ? `Rank calculado no RPG: ${rank}`
       : rank ? `Rank sugerido: ${rank}` : `Rank a revisar · faixa ${range}`;
     result.textContent = `${classification} · ${points} pontos. Matriz v${version}.`;
     if (floor) {
@@ -123,6 +123,7 @@ async function showPeic(id, panel) {
         ["4. Combate e efeitos", combat],
         ["5. Defesa e resolução", resolution],
       ];
+      if (stages?.length) blocks.push(["Transformação · parâmetros por estágio", stages]);
       for (const [name, lines] of blocks) {
         const heading = document.createElement("h3");
         heading.textContent = name;

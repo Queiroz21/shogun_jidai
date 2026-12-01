@@ -52,8 +52,7 @@ const articles = [
     },
     sections: [
       ["Execução", "Erga uma cúpula ou muralha de água para interceptar ataques do exterior."],
-      ["Confronto", "No lote de teste v3, a parede reduz à metade o dano de Katon que recebe. Raiton pode desfazer a barreira e transmitir o choque para o interior. Força bruta Rank A ou superior pode romper a parede ao zerar a durabilidade."],
-      ["Exemplo de mesa", "Se um ataque de Katon de 60 de dano for interceptado, a parede recebe 30 e fica com 120 HP."],
+      ["Confronto", "No lote v4, a parede anula Katon completamente. Raiton ou força física de Rank A ou superior rompem a barreira ao zerar sua durabilidade."],
       ...wallReference.sections.slice(0, 3)
     ],
     related: ["selos-de-mao"]
@@ -78,8 +77,8 @@ const articles = [
       "Recarga": "1 turno"
     },
     sections: [
-      ["Execução e manutenção", "Ativar e manter por mais um turno custa 14 CK. Com Canalização Fluida, o cenário de teste usa alcance de 10 m e manutenção de 2 CK por turno."],
-      ["Confronto e dano", "O alvo usa Teste Normal de Esquiva. Dano direto que interrompa o conjurador desfaz o chicote. No teste com Canalização Fluida, dano abaixo de 20 HP não rompe a sustentação."]
+      ["Execução e manutenção", "Ativar e manter por mais um turno custa 14 CK. A ficha base exige 25 pontos em Ninjutsu/Controle e afinidade Suiton."],
+      ["Confronto e dano", "O alvo usa Teste Normal de Agilidade ou Esquiva. Dano de interrupção superior a 15 HP desfaz o chicote."]
     ],
     related: ["canalizacao-fluida", "fluxo-de-chakra"]
   },
@@ -432,7 +431,7 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=peic-v3").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
+      import("./wiki-ranks.js?v=peic-v4").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";

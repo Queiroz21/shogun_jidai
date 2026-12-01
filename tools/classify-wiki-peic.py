@@ -29,11 +29,14 @@ FIRE = "acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo"
 WHIP = "chicote-de-agua"
 WALL = "parede-de-agua"
 FLUTE = "acervo-flauta-demoniaca-correntes-ilusorias-de-som"
+HAKKE = "formula-do-selo-de-oito-trigramas"
+SHIKI = "selo-do-ceifeiro-da-morte"
 TEST_CASES = {
     FIRE: ((2, 3, 3, 2), ("Natureza Fogo", "Alcance de 5–15 m", "Dano térmico pesado", "Custo padrão")),
     WHIP: ((2, 2, 2, 2), ("Natureza Água", "Alcance de até 5 m", "Dano e retenção leve", "Custo padrão")),
     WALL: ((2, 2, 4, 3), ("Natureza Água", "Cúpula de 1–5 m", "Barreira de 150 HP", "Esforço moderado")),
     FLUTE: ((4, 3, 3, 3), ("Flauta como meio de execução", "Área auditiva de 5–20 m", "Imobilização ilusória", "Esforço moderado")),
+    HAKKE: ((5, 2, 5, 5), ("Gatilho de selamento de Bijuu", "Alcance curto do exemplo", "Confinamento de Bijuu", "Ritual rígido do exemplo corrigido")),
 }
 
 
@@ -70,6 +73,25 @@ def detect(text, patterns, fallback):
 
 def rank_for(total, floor):
     return RANKS[max(floor, sum(total >= threshold for threshold in (7, 10, 13, 16, 19)))]
+
+
+def special_stages(article_id):
+    if article_id in {"acervo-formacao-dos-oito-portoes-internos", "acervo-modo-dos-oito-portoes-internos"}:
+        return [
+            "1º e 2º portões · Rank C (10–11) · 5 a 10 HP + 5 CK/turno · +20% Velocidade/Força",
+            "3º e 4º portões · Rank B (13–14) · 15 a 25 HP/turno · +40% atributos físicos",
+            "5º e 6º portões · Rank A (16–17) · 40 a 60 HP/turno · +70% atributos físicos e Asa de Ar",
+            "7º portão · Rank S (19) · 100 HP/turno · +100% atributos físicos e Suor de Sangue",
+            "8º portão · Rank S absoluto (20) · todo o HP · morte inevitável ao fim da cena",
+        ]
+    if article_id == "acervo-modo-de-chakra-do-nove-caudas":
+        return [
+            "Vazamento inicial · C (11) · 10 CK da Bijuu/turno · garras, olhos ferais e cura leve",
+            "Versão 1 · B (14) · 25 CK da Bijuu/turno · manto vermelho, braços de Chakra e Mão de Energia",
+            "Versão 2 · A (17) · 50 CK da Bijuu + 10 HP/turno · manto de sangue, exoesqueleto e Mini-Bijūdama",
+            "Modo Bijuu completo / avatar · S (20) · 100 CK da Bijuu/turno · manifestação real e Bijūdama Total",
+        ]
+    return []
 
 
 def mechanical_blocks(entry, fields, text, rank, scale):
@@ -150,15 +172,17 @@ def mechanical_blocks(entry, fields, text, rank, scale):
         FIRE: ("Sequência registrada: Cobra → Javali → Cavalo → Tigre → Macaco → Cavalo → Tigre",
                "Leque ou esfera expansiva de 5–15 m", "Dano térmico pesado",
                "Teste Difícil de Esquiva; Suiton Rank C+ pode mitigar ou anular", "Impacto ou dissipação ao fim do alcance"),
-        WHIP: ("Cobra → Tigre", "Linha flexível e retenção corporal, até 5 m",
-               "Dano físico/aquático por turno e restrição leve de movimento", "Teste Normal de Esquiva",
-               "Dano direto de interrupção desfaz a técnica"),
+        WHIP: ("Cobra → Tigre", "Linha flexível e retenção corporal, 1–5 m",
+               "Dano físico/aquático por turno e retenção do movimento", "Teste Normal de Agilidade / Esquiva",
+               "Dano de interrupção superior a 15 HP desfaz a técnica"),
         WALL: ("5 selos; variante de Tobirama usa 1", "Cúpula ou muralha 360°, de 1–5 m",
                "150 HP de durabilidade; intercepta ataques do exterior", "Inesquivável (barreira defensiva)",
-               "Raiton pode desfazer a barreira e transmitir choque; força bruta Rank A+ pode zerar a durabilidade"),
+               "Raiton ou força física Rank A+ pode romper a barreira ao zerar sua durabilidade"),
         FLUTE: ("Tocar a flauta; sem selos de mão", "Área circular auditiva de 5–20 m",
-                "Imobilização mental ilusória", "Teste Superior de Resistência ou Controle de Chakra",
-                "Kaijutsu Rank B+, dor física grave ou interrupção do tocador"),
+                "Imobilização mental ilusória", "Teste Superior de Resistência Mental ou Controle de Chakra",
+                "Kaijutsu Rank B+, dor física grave autoimposta (10 HP) ou interrupção"),
+        HAKKE: ("Ritual de selamento rígido", "Alcance curto", "Sela uma Bijuu no jinchūriki",
+                "Inesquivável / Kekkai", "Não consta"),
     }
     if entry["id"] in scenarios:
         trigger, area, effect, defense, cancel = scenarios[entry["id"]]
@@ -167,12 +191,17 @@ def mechanical_blocks(entry, fields, text, rank, scale):
         blocks["resolution"][0] = f"Defesa permitida · {defense}"
         blocks["resolution"][2] = f"Quebra / cancelamento · {cancel}"
     if entry["id"] == WALL:
-        blocks["resolution"][1] = "Interação elemental · reduz à metade o dano de Katon recebido no teste"
+        blocks["resolution"][1] = "Interação elemental · anula Katon completamente"
+        blocks["activation"][3:] = ["Requisito-base · 100 pontos em Ninjutsu/Controle", "Requisitos · fonte de água ou maestria Suiton"]
     if entry["id"] == FIRE:
         blocks["identity"][1] = "Japonês romanizado · Katon: Gōkakyū no Jutsu"
-        blocks["resolution"][1] = "Interação elemental · Suiton Rank C+ pode mitigar ou anular"
+        blocks["resolution"][1] = "Interação elemental · Suiton Rank C+ mitiga; Fūton combinado fortalece"
+        blocks["activation"][3:] = ["Requisito-base · 50 pontos em Ninjutsu/Controle", "Requisitos · afinidade Katon"]
+    if entry["id"] == WHIP:
+        blocks["activation"][3:] = ["Requisito-base · 25 pontos em Ninjutsu/Controle", "Requisitos · afinidade Suiton"]
     if entry["id"] == FLUTE:
         blocks["identity"][2] = "Natureza · Yin (Inton); transmissão sonora"
+        blocks["activation"][3:] = ["Requisito-base · 100 pontos em Genjutsu/Controle", "Requisitos · Flauta Demoníaca"]
     return blocks
 
 
@@ -185,21 +214,21 @@ def classify(entry, record):
     text = wiki.key(" ".join([entry.get("summary", ""), prose]))
     reqs = wiki.key(" ".join(value for _, value in entry.get("restrictions", []) if value))
     facts = entry.get("facts", {})
-    floors = []
-    if "kekkei tota" in styles:
-        floors.append((5, "Kekkei Tōta"))
-    if re.search(r"\bpoder(?:es)? (?:do|de) rikudou\b|\bsen(in|nin) modo dos seis caminhos\b", text):
-        floors.append((5, "Poder de Rikudou"))
-    if re.search(r"\b(?:morte inevitavel (?:do|de seu) usuario|usuario inevitavelmente morre|a custo da propria vida|ao custo da propria vida|sacrifica a propria vida)\b", text) or entry["id"] == "selo-do-ceifeiro-da-morte":
-        floors.append((5, "Morte inevitável do usuário"))
-    if "ninjutsu espaco tempo" in styles:
-        floors.append((4, "Classificação Espaço-Tempo no acervo"))
-    if re.search(r"\b(?:controla diretamente (?:a mente|a alma)|transfere a propria mente|possui o corpo do alvo|arranca a alma|extrai a alma|sela a alma|sequestra a alma)\b", text):
-        floors.append((4, "Manipulação direta de mente ou alma"))
+    name = wiki.key(entry["name"] + " " + (entry.get("japanese") or ""))
+    sealed = entry["id"] in {HAKKE, SHIKI} or bool(re.search(
+        r"\b(?:selamento|sela|selar|selada|selado|confinar) (?:permanente )?(?:(?:a|o|uma|um|as|os|de|da|do|das|dos|propria|proprio) ){0,4}(?:biju{1,2}s?|jinch[uū]+rikis?|alma?s?|kurama|nove caudas)\b",
+        name + " " + text))
+    six_paths = "kekkei tota" in styles or "Pó / Poeira" in elements or bool(re.search(
+        r"\b(?:jinton|mutsu ryujin|gudodama|esferas do caminho da verdade|poder (?:do|de) rikudou)\b",
+        name)) or bool(re.search(r"\b(?:usa|utiliza|manipula|canaliza) (?:o )?poder (?:do|de) rikudou\b", text))
+    fatal = entry["id"] == SHIKI or bool(re.search(
+        r"\b(?:morte inevitavel (?:do|de seu) usuario|usuario inevitavelmente morre|ao custo da propria vida|sacrifica a propria vida)\b", text))
+    space_mind = "ninjutsu espaco tempo" in styles or bool(re.search(
+        r"\b(?:kamui|hiraishin|raijin voador|kotoamatsukami|manipulacao (?:da mente|de almas))\b", name)) or bool(re.search(
+        r"\b(?:controla diretamente (?:a mente|a alma)|manipula (?:a mente|a alma)|transfere a propria mente|possui o corpo do alvo|arranca a alma|extrai a alma|sequestra a alma)\b", text))
     elemental = {"Madeira", "Gelo", "Fusão / Lava", "Dissolução", "Ebulição / Vapor", "Calor / Queimadura", "Magnetismo", "Tempestade", "Explosão", "Cristal", "Chama", "Escuro", "Aço", "Rápido / Velocidade", "Tufão", "Lama"}
-    if "hiden" in styles or ("kekkei genkai" in styles and elemental.intersection(elements)):
-        training = re.search(r"\b(?:treinamento infantil|treino infantil|ensinad[ao] as criancas do cla)\b", text)
-        floors.append((2 if training else 3, "Treino infantil catalogado" if training else "Hiden ou Kekkei Genkai elemental"))
+    clan = "hiden" in styles or ("kekkei genkai" in styles and elemental.intersection(elements))
+    training = bool(re.search(r"\b(?:treinamento infantil|treino infantil|iniciante de cla|ensinad[ao] as criancas do cla)\b", text))
 
     absolute = styles & {"kekkei genkai", "kekkei tota", "senjutsu", "dojutsu", "ninjutsu espaco tempo"}
     specialized = styles & {"hiden", "kyuuinjutsu", "kugutsujutsu"}
@@ -250,27 +279,36 @@ def classify(entry, record):
     ], point(2, "Fallback v3 · custo padrão sem risco especial informado."))
     if "kinjutsu" in styles:
         p4 = point(5, "Kinjutsu registrado na classificação.")
-    if any(reason == "Morte inevitável do usuário" for _, reason in floors):
-        p4 = point(5, "A execução leva à morte do usuário.")
-    if entry["id"] == "selo-do-ceifeiro-da-morte":
-        p3 = point(5, "Selamento de alma no Shinigami.")
-
+    trigger = next((rule for active, rule in (
+        (sealed, (5, 5, 5, "Selamento de Bijuu, jinchūriki ou alma")),
+        (six_paths, (5, 5, 5, "Kekkei Tōta ou poder do Rikudou")),
+        (fatal, (5, 4, 5, "Kinjutsu com morte inevitável do usuário")),
+        (space_mind, (4, 5, 4, "Espaço-Tempo ou manipulação direta de mente ou alma")),
+        (clan, (2 if training else 3, 4, 3, "Treino infantil de clã" if training else "Kekkei Genkai elemental ou Hiden")),
+    ) if active), None)
+    floor, floor_label = 0, ""
+    if trigger:
+        floor, complexity, impact, reason = trigger
+        p1, p3 = point(complexity, reason), point(impact, reason)
+        floor_label = f"{RANKS[floor]} ({reason})"
+    if fatal:
+        p4 = point(5, "Morte inevitável do usuário.")
     if entry["id"] in TEST_CASES:
         scores, reasons = TEST_CASES[entry["id"]]
-        p1, p2, p3, p4 = (point(score, "Lote de referência v3 · " + why) for score, why in zip(scores, reasons))
-    if entry["id"] == WALL:
-        floors.append((3, "Sobregravação Kekkai do lote de referência v3"))
+        p1, p2, p3, p4 = (point(score, "Lote de referência v4 · " + why) for score, why in zip(scores, reasons))
+        floor = 5 if entry["id"] == HAKKE else 3 if entry["id"] == WALL else 0
+        floor_label = "S (Selamento de Bijuu)" if entry["id"] == HAKKE else "B (Sobregravação Kekkai do lote v4)" if entry["id"] == WALL else ""
 
     pillars = (p1, p2, p3, p4)
     total = sum(score for score, _ in pillars)
-    floor = max((value for value, _ in floors), default=0)
     rank = rank_for(total, floor)
     basis = [f"P{index} · {label} ({score}) — {reason}" for index, (label, (score, reason)) in enumerate(zip(LABELS, pillars), 1)]
     return dict(
-        version="3", rank=rank, points=str(total),
-        floor=" · ".join(f"{RANKS[value]} ({reason})" for value, reason in floors),
+        version="4", rank=rank, points=str(total),
+        floor=floor_label,
         notes=basis, source=entry.get("source") or fields.get("URL") or "",
         sourceRank=entry.get("rank") or "",
+        stages=special_stages(entry["id"]),
         **mechanical_blocks(entry, fields, text, rank, p2[0]),
     )
 
