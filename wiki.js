@@ -432,7 +432,7 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=peic-lateral").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
+      import("./wiki-ranks.js?v=peic-360").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";

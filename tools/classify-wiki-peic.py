@@ -56,6 +56,79 @@ def rank_for(total, floor):
     return RANKS[max(floor, sum(total >= threshold for threshold in (7, 10, 13, 16, 19)))]
 
 
+def mechanical_blocks(entry, fields, text, reach):
+    indexed = {wiki.key(label): value for label, value in fields.items() if wiki.available(value)}
+    facts = {wiki.key(label): value for label, value in entry.get("facts", {}).items() if wiki.available(value)}
+    pending = "A definir"
+
+    def value(*labels):
+        return next((indexed.get(label) or facts[label] for label in labels if label in indexed or label in facts), pending)
+
+    def listed(items):
+        return ", ".join(items) if items else pending
+
+    def indicators(patterns):
+        hits = [label for label, pattern in patterns if re.search(pattern, text)]
+        return "Indícios a revisar · " + ", ".join(hits) if hits else pending
+
+    elements = entry.get("elements") or ([entry["element"]] if entry.get("element") else [])
+    requirements = [f"{label} — {description}" for label, description in entry.get("restrictions", [])]
+    explicit = value("requisitos gerais", "habilidade necessaria", "condicao especial", "equipamento necessario")
+    triggers = value("selos manuais", "selos na fonte", "meio de transmissao", "meio de transmissao na fonte", "gatilho de execucao")
+    if triggers == pending:
+        triggers = indicators([
+            ("toque direto", r"\b(?:por toque|ao tocar o alvo|contato direto com o alvo)\b"),
+            ("contato visual", r"\b(?:exige|requer|por meio de) contato visual\b"),
+            ("som", r"\b(?:toca a flauta|por meio de som)\b"),
+            ("fórmula escrita", r"\b(?:formula escrita|formula de selamento|inscricao em pergaminho)\b"),
+        ])
+    return {
+        "identity": [
+            f"Nome em português · {entry['name']}",
+            f"Japonês romanizado · {entry.get('japanese') or value('romanizacao')}",
+            f"Natureza · {listed(elements)}",
+            f"Classificações · {listed(entry.get('styles'))}",
+            f"Classe de ação na fonte · {value('classe', 'classe na fonte')}",
+        ],
+        "activation": [
+            f"Chakra de conjuração · {value('custo de chakra na fonte', 'custo fixo de chakra')}",
+            f"Chakra de manutenção por turno · {value('custo de manutencao por turno', 'chakra de manutencao por turno')}",
+            f"Gatilho / selos · {triggers}",
+            f"Requisitos registrados · {'; '.join(requirements) if requirements else explicit}",
+        ],
+        "combat": [
+            f"Alcance · {reach or pending}",
+            f"Duração · {value('duracao', 'duracao na fonte')}",
+            f"Alvos · {value('alvos', 'numero de alvos')}",
+            "Área e formato · " + indicators([
+                ("cúpula", r"\b(?:forma|cria|ergue) uma cupula\b"),
+                ("cone ou leque", r"\bem forma de (?:cone|leque)\b"),
+                ("projétil", r"\b(?:lanca|dispara) (?:um|uma|varios) projeti(?:l|s)\b"),
+                ("linha", r"\b(?:dispara|avanca|se propaga) em linha reta\b"),
+                ("terreno", r"\b(?:altera o terreno|transforma o terreno|modifica o terreno)\b"),
+            ]),
+            "Condições e efeitos · " + indicators([
+                ("paralisia", r"\b(?:paralisia|paralisa o alvo)\b"),
+                ("atordoamento", r"\b(?:atordoamento|atordoa o alvo)\b"),
+                ("cegueira", r"\bcegueira\b"), ("veneno", r"\b(?:envenena|envenenamento)\b"),
+                ("bloqueio de tenketsu", r"\b(?:bloqueia|sela) os tenketsu\b"),
+                ("repulsão", r"\b(?:repele|empurra|arremessa) o (?:alvo|oponente)\b"),
+                ("lentidão", r"\b(?:lentidao|desacelera o alvo)\b"),
+                ("imobilização", r"\b(?:imobiliza|imobilizacao)\b"),
+                ("queimadura", r"\bqueimaduras?\b"), ("corrosão", r"\bcorrosao\b"),
+                ("sangramento", r"\bsangramento\b"),
+            ]),
+        ],
+        "resolution": [
+            f"Esquiva / substituição · {value('esquiva', 'substituicao', 'esquiva e substituicao')}",
+            f"Bloqueio · {value('bloqueio', 'regras de bloqueio')}",
+            f"Interação elemental · {value('interacao elemental', 'vantagem elemental')}",
+            f"Quebra / cancelamento · {value('formas de quebra', 'cancelamento', 'forma de cancelamento')}",
+            f"Recarga e fadiga · {value('recarga', 'cooldown', 'penalidades', 'fadiga')}",
+        ],
+    }
+
+
 def classify(entry, record):
     fields, prose = record
     styles = {wiki.key(value) for value in entry.get("styles", [])}
@@ -146,10 +219,12 @@ def classify(entry, record):
     low, high = rank_for(minimum, floor), rank_for(maximum, floor)
     basis = [f"P{index} · {label} ({lo if lo == hi else f'{lo}–{hi}'}) — {reason}" for index, (label, (lo, hi, reason)) in enumerate(zip(LABELS, pillars), 1)]
     return dict(
-        version="1", rank=low if low == high else "", range=f"{low}–{high}" if low != high else low,
+        version="2", rank=low if low == high else "", range=f"{low}–{high}" if low != high else low,
         points=str(minimum) if minimum == maximum else f"{minimum}–{maximum}",
         floor=" · ".join(f"{RANKS[value]} ({reason})" for value, reason in floors),
         notes=basis, source=entry.get("source") or fields.get("URL") or "",
+        sourceRank=entry.get("rank") or "",
+        **mechanical_blocks(entry, fields, text, reach),
     )
 
 

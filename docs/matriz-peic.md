@@ -1,6 +1,6 @@
 # Matriz P.E.I.C. para classificação de jutsus
 
-Versão 1 · Referência do Shogun Jidai para propostas de Rank e revisão da staff.
+Versão 2 · Referência do Shogun Jidai para propostas de Rank e revisão da staff.
 
 Avalie cada técnica e variante em quatro pilares independentes, com **1 a 5 pontos inteiros** por pilar. Some P1, P2, P3 e P4. Enquadre a soma na tabela e aplique o maior piso comprovado. A Classificação PEIC - IA é uma recomendação privada da staff. O Rank na fonte registra a obra de origem. O Rank no Shogun Jidai é a decisão salva pela staff.
 
@@ -40,7 +40,23 @@ Em caso de vários gatilhos, vale o piso mais alto. A exceção de treino altera
 - Use consumo e risco narrativos ou mecânicos independentes para P4. A tabela de custos calculada a partir do Rank entra depois da classificação. Um rótulo de Kinjutsu, sozinho, não determina lesão permanente ou morte.
 - O trabalho em lote é uma triagem automatizada com a matriz. A staff pode corrigir evidência, variantes e pisos antes de gravar o Rank oficial da ficha.
 
+## Ficha 360° de Jutsu
+
+Registre a variante em cinco blocos. Identifique o que vem da fonte, o que é proposta e o que depende de decisão da staff. Um campo ausente fica **A definir**. Use **Não se aplica** quando a regra ou a descrição excluir o campo.
+
+1. **Identificação e elemento.** Nome em português, japonês romanizado, natureza de chakra, classificações (por exemplo Ninjutsu, Fūinjutsu e Hiden) e classe de ação (ofensiva, defensiva, suplementar, armadilha, suporte, cura, invocação ou sensorial). A classificação descreve a família da técnica. A classe indica sua função na ação.
+2. **Métricas de nível.** Rank na fonte, sugestão P.E.I.C., quatro notas, piso e Rank do Shogun Jidai. Aplique a tabela de pontuação e os fallbacks desta matriz. Um Rank externo pode ajudar na revisão. O Rank usado na mesa é o que a staff salva no campo do Shogun Jidai.
+3. **Custos e ativação.** Separe Chakra de conjuração e Chakra de manutenção por turno. Registre também o gatilho, como selos, toque, olhar, som ou fórmula, e os requisitos de graduação, atributos, clã, linhagem, ferramenta ou ambiente. Use a régua de custos do projeto após a definição do Rank e preserve o pagamento integral em Vigor quando faltar Chakra, conforme a regra vigente. O P4 usa evidência de esforço ou risco independente do custo derivado do Rank.
+4. **Combate e efeitos.** Registre alcance, área ou formato (projétil, cone, linha, cúpula ou terreno), alvos, duração e efeito. Diferencie controle (paralisia, atordoamento, cegueira, veneno ou bloqueio de tenketsu), movimento (repulsão, lentidão ou imobilização) e dano contínuo (queimadura, corrosão ou sangramento). Confirme condições, duração e repetição de cada efeito antes de aplicar na mesa.
+5. **Defesa e resolução.** Registre esquiva, substituição, bloqueio e a interação elemental que realmente se aplica à variante. Indique formas de quebra, interrupção, cancelamento, recarga e fadiga. Água contra fogo e vento alimentando fogo são interações contextuais. Liberação, dor e chakra externo são candidatos a quebra de Genjutsu. Vértices, selos simultâneos e interrupção são candidatos para barreiras e selamentos. Cada ficha indica quais respostas funcionam, em que momento e sob qual confronto.
+
+## Cruzamento com Skills
+
+Para cada Skill, registre família, estágios, requisitos de compra, gatilho de uso, efeito e limites. Na ficha do Jutsu, referencie a Skill e o estágio somente quando o vínculo estiver documentado. Skills que abrem ramos ou dão permissões gerais continuam na árvore. A matriz pontua jutsus e variantes conjuráveis. A revisão de Skills identifica quais delas afetam os cinco blocos e quais ainda precisam de texto ou parâmetros de mesa.
+
 Para reprocessar o catálogo atualizado, execute `python -B tools/classify-wiki-peic.py <ZIP de fontes> <JSON privado fora do repositório>`. Compare as contagens e revise amostras de cada estilo antes de rodar `node tools/publish-wiki-peic.cjs <JSON privado> <pasta firebase-tools>` com uma conta de manutenção do projeto. A publicação grava somente a coleção privada de recomendações.
+
+O ZIP desta rodada contém 2.754 registros gerais e 112 registros de Genjutsu, com sobreposição entre bases. A ficha 360° foi gerada para os 2.737 IDs publicados na Wiki. Ativação, formato e efeitos inferidos por busca textual aparecem como **Indícios a revisar**.
 
 ## Exemplos de referência
 

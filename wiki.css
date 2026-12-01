@@ -76,6 +76,9 @@ html[data-portal-theme="sol"] #search { border-color: #79678a; }
 .peic-panel h2 { margin: 0 0 .3rem; font-size: 1.1rem; }
 .peic-panel p { margin: .25rem 0; }
 .peic-panel summary { color: var(--accent); cursor: pointer; }
+.peic-panel details + details { margin-top: .6rem; }
+.peic-panel h3 { font-size: .95rem; margin: .65rem 0 .2rem; }
+.peic-panel h3 + ul { margin: 0; padding-left: 1.1rem; }
 .peic-reasons { list-style: none; padding: 0; margin: .35rem 0 0; }
 .peic-reasons li { padding: .55rem 0; }
 .peic-reasons li + li { border-top: 1px solid var(--line); }

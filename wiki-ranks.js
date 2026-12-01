@@ -80,7 +80,7 @@ async function showPeic(id, panel) {
       result.textContent = "Esta técnica ainda não foi processada pela matriz.";
       return;
     }
-    const { rank, range, points, floor, notes, version } = snapshot.data();
+    const { rank, range, points, floor, notes, version, sourceRank, identity, activation, combat, resolution } = snapshot.data();
     const classification = rank ? `Rank sugerido: ${rank}` : `Rank a revisar · faixa ${range}`;
     result.textContent = `${classification} · ${points} pontos. Matriz v${version}.`;
     if (floor) {
@@ -109,6 +109,32 @@ async function showPeic(id, panel) {
     }
     rationale.append(label, list);
     panel.append(rationale);
+
+    if (identity && activation && combat && resolution) {
+      const draft = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = "Ficha 360° · revisão da staff";
+      draft.append(title);
+      const blocks = [
+        ["1. Identificação e elemento", identity],
+        ["2. Métricas de nível", [`Rank na fonte · ${sourceRank || "Não informado"}`, classification, `${points} pontos na matriz`, "Confira o Rank do Shogun Jidai acima e os quatro pilares na justificativa."]],
+        ["3. Custos e ativação", activation],
+        ["4. Combate e efeitos", combat],
+        ["5. Defesa e resolução", resolution],
+      ];
+      for (const [name, lines] of blocks) {
+        const heading = document.createElement("h3");
+        heading.textContent = name;
+        const items = document.createElement("ul");
+        for (const line of lines) {
+          const item = document.createElement("li");
+          item.textContent = line;
+          items.append(item);
+        }
+        draft.append(heading, items);
+      }
+      panel.append(draft);
+    }
   } catch (error) {
     console.warn("Não foi possível consultar a Classificação PEIC", error);
     result.textContent = "Classificação indisponível.";
