@@ -246,3 +246,15 @@ body.map-page #top-header { position:sticky; }
 .label-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 4px 3px 9px; border:1px solid rgba(255,207,113,.5); border-radius:999px; background:#191a22; color:#f3e3c0; }
 .label-chip button { border:0; background:none; color:#ff9b8a; font-size:15px; cursor:pointer; }
 #label-message { color:#9fdaae; }
+.region-label-tip.selecting { border-style:solid; border-color:#4af; background:rgba(68,170,255,.18); z-index:9; }
+.region-label-tip.selecting::after { border-color:#4af; background:#071a30; color:#cfe8ff; }
+.label-coords { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.label-coords input { width:46px; padding:5px; border:1px solid #4af; border-radius:6px; background:#0b1730; color:#fff; }
+#label-area-add { margin-left:4px; border:1px solid #ffcf71; border-radius:7px; background:#2a2310; color:#ffe0a3; padding:6px 10px; cursor:pointer; }
+@media (max-width: 760px) {
+  /* com o editor aberto o mapa não pode sumir: o painel rola e o mapa fica com pelo menos 42% da tela */
+  .region-window { overflow-y:auto; }
+  .region-window > :not(#region-viewport) { flex-shrink:0; }
+  #region-editor { flex-shrink:0; max-height:34vh; overflow-y:auto; }
+  #region-viewport { flex:1 1 0; min-height:42vh; }
+}

@@ -858,28 +858,51 @@ function showLabelTip(x, y) {
   tip.hidden = false;
 }
 function hideLabelTip() { const tip = document.getElementById("region-label-tip"); if (tip) tip.hidden = true; }
-function addLabelAt(x, y) {
+// Texto da área como o jogador vê (quadrantes começam em 1): "25,26" ou "25,26 até 27,28"
+const labelRangeText = label => (label.w || 1) === 1 && (label.h || 1) === 1
+  ? `${label.x + 1},${label.y + 1}`
+  : `${label.x + 1},${label.y + 1} até ${label.x + (label.w || 1)},${label.y + (label.h || 1)}`;
+function addLabelArea(area) {
   const input = document.getElementById("label-name");
   const name = input.value.trim().slice(0, 40);
   const message = document.getElementById("label-message");
-  if (!name) { message.textContent = "Escreva o nome do lugar antes de tocar no mapa."; input.focus(); return; }
+  if (!name) { message.textContent = "Escreva o nome do lugar antes de marcar no mapa."; input.focus(); return false; }
   const draft = ensureLabelDraft();
-  if (draft.labels.length >= 60) { message.textContent = "Limite de 60 legendas por mapa."; return; }
-  const area = labelAreaAt(x, y);
-  draft.labels = draft.labels.filter(label => !(label.x === area.x && label.y === area.y));
-  draft.labels.push({ ...area, name });
+  if (draft.labels.length >= 60) { message.textContent = "Limite de 60 legendas por mapa."; return false; }
+  draft.labels = draft.labels.filter(label => !(label.x === area.x && label.y === area.y && (label.w || 1) === area.w && (label.h || 1) === area.h));
+  const label = { ...area, name };
+  draft.labels.push(label);
   regionLabelsDirty = true;
   input.value = "";
-  message.textContent = `“${name}” marcado. Clique em Salvar vila para gravar.`;
+  message.textContent = `“${name}” marcado em ${labelRangeText(label)}. Clique em Salvar vila para gravar.`;
   renderLabelPanel();
-  showLabelTip(x, y);
+  showLabelTip(area.x, area.y);
+  return true;
+}
+function addLabelAt(x, y) { return addLabelArea(labelAreaAt(x, y)); }
+// Área entre dois cantos (em qualquer ordem). Um quadrado só numa construção pega a construção inteira.
+function labelAreaBetween(a, b) {
+  if (a.x === b.x && a.y === b.y) return labelAreaAt(a.x, a.y);
+  const x = Math.max(0, Math.min(a.x, b.x)), y = Math.max(0, Math.min(a.y, b.y));
+  return { x, y, w:Math.min(49, Math.max(a.x, b.x)) - x + 1, h:Math.min(49, Math.max(a.y, b.y)) - y + 1 };
+}
+// Seleção arrastando no mapa (mouse ou dedo)
+let labelDrag = null;
+function showLabelSelection(area) {
+  const box = document.getElementById("region-label-select");
+  if (!box) return;
+  if (!area) { box.hidden = true; return; }
+  box.style.setProperty("--lx", area.x); box.style.setProperty("--ly", area.y);
+  box.style.setProperty("--lw", area.w); box.style.setProperty("--lh", area.h);
+  box.dataset.name = labelRangeText(area);
+  box.hidden = false;
 }
 function renderLabelPanel() {
   const panel = document.getElementById("label-panel");
   if (!panel) return;
   const draft = regionLabels || { labels:[], shareClan:false, sharedNicks:[] };
   document.getElementById("label-list").innerHTML = draft.labels.length
-    ? draft.labels.map((label, index) => `<span class="label-chip">${escapeHtml(label.name)} <small>(${label.x + 1}, ${label.y + 1})</small><button type="button" data-remove-label="${index}" aria-label="Tirar legenda">×</button></span>`).join("")
+    ? draft.labels.map((label, index) => `<span class="label-chip">${escapeHtml(label.name)} <small>(${labelRangeText(label)})</small><button type="button" data-remove-label="${index}" aria-label="Tirar legenda">×</button></span>`).join("")
     : `<small>Nenhuma legenda ainda.</small>`;
   document.getElementById("label-clan").checked = !!draft.shareClan;
   document.getElementById("label-clan-name").textContent = currentFicha?.cla ? ` (${currentFicha.cla})` : "";
@@ -944,7 +967,7 @@ async function openRegion(location) {
   }
   const grid = document.getElementById("region-grid");
   grid.className = selectedPiece !== "pan" ? "building" : "";
-  grid.innerHTML = tiles.join("") + `<div id="region-label-tip" class="region-label-tip" hidden></div>`;
+  grid.innerHTML = tiles.join("") + `<div id="region-label-tip" class="region-label-tip" hidden></div><div id="region-label-select" class="region-label-tip selecting" hidden></div>`;
   regionModel = null;
   try {
     regionTileset = await loadTileset();
@@ -1106,7 +1129,7 @@ function paintRegionTile(tile, erase = false) {
   if (document.getElementById("region-editor").hidden) return;
   const x = Number(tile.dataset.x), y = Number(tile.dataset.y);
   const key = `${x}:${y}`;
-  if (selectedPiece === "label") { addLabelAt(x, y); return; }
+  if (selectedPiece === "label") return;
   if (erase || selectedPiece === "erase") {
     const building = buildingPieceInfo(regionPieces.get(key));
     if (building) {  // apaga a construção inteira
@@ -1131,10 +1154,21 @@ document.getElementById("region-grid").addEventListener("pointerdown", event => 
   const tile = event.target.closest(".region-tile");
   if (!tile) return;
   event.preventDefault();
+  if (selectedPiece === "label") {
+    labelDrag = { x:Number(tile.dataset.x), y:Number(tile.dataset.y) };
+    hideLabelTip();
+    showLabelSelection(labelAreaBetween(labelDrag, labelDrag));
+    return;
+  }
   paintingRegion = true;
   paintRegionTile(tile);
 });
 document.getElementById("region-grid").addEventListener("pointermove", event => {
+  if (labelDrag) {
+    const over = document.elementFromPoint(event.clientX, event.clientY)?.closest("#region-grid .region-tile");
+    if (over) { labelDrag.end = { x:Number(over.dataset.x), y:Number(over.dataset.y) }; showLabelSelection(labelAreaBetween(labelDrag, labelDrag.end)); }
+    return;
+  }
   if (!paintingRegion || selectedPiece === "pan" || selectedPiece === "label" || selectedPiece.startsWith("b:")) {
     if (event.pointerType === "mouse") {
       const hovered = event.target.closest(".region-tile");
@@ -1169,8 +1203,24 @@ document.getElementById("toggle-routes").addEventListener("click", event => {
   document.getElementById("region-grid").classList.toggle("hide-routes", !show);
 });
 document.getElementById("region-grid").addEventListener("pointerleave", event => { if (event.pointerType === "mouse") hideLabelTip(); });
-window.addEventListener("pointerup", () => { paintingRegion = false; });
-window.addEventListener("pointercancel", () => { paintingRegion = false; });
+window.addEventListener("pointerup", () => {
+  paintingRegion = false;
+  if (!labelDrag) return;
+  const area = labelAreaBetween(labelDrag, labelDrag.end || labelDrag);
+  labelDrag = null;
+  showLabelSelection(null);
+  addLabelArea(area);
+});
+document.getElementById("label-area-add").addEventListener("click", () => {
+  const read = id => Number(document.getElementById(id).value);
+  const values = ["label-x1", "label-y1", "label-x2", "label-y2"].map(read);
+  const message = document.getElementById("label-message");
+  if (values.some(value => !Number.isInteger(value) || value < 1 || value > 50)) { message.textContent = "Use números de 1 a 50 nos dois cantos."; return; }
+  const [x1, y1, x2, y2] = values.map(value => value - 1);
+  const x = Math.min(x1, x2), y = Math.min(y1, y2);
+  if (addLabelArea({ x, y, w:Math.abs(x2 - x1) + 1, h:Math.abs(y2 - y1) + 1 })) ["label-x1", "label-y1", "label-x2", "label-y2"].forEach(id => { document.getElementById(id).value = ""; });
+});
+window.addEventListener("pointercancel", () => { paintingRegion = false; labelDrag = null; showLabelSelection(null); });
 document.getElementById("region-grid").addEventListener("contextmenu", event => {
   if (document.getElementById("region-editor").hidden) return;
   const tile = event.target.closest(".region-tile");

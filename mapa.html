@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mapa.css?v=tiles1">
+  <link rel="stylesheet" href="mapa.css?v=tiles2">
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
   <script src="portal-theme.js?v=tema-topo"></script>
 </head>
@@ -156,7 +156,8 @@
         </div>
         <div id="label-panel" hidden>
           <label>Nome do lugar <input id="label-name" maxlength="40" placeholder="Ex.: Dojo do clã"></label>
-          <small>Escreva o nome e toque no lugar do mapa. Numa construção, a legenda pega ela inteira. As legendas aparecem só ao passar o mouse (ou tocar), e só para você e quem você liberar.</small>
+          <small>Escreva o nome e <strong>arraste no mapa</strong> de um canto até o outro para marcar a área inteira (tocar num quadrado só de uma construção pega ela toda). As legendas aparecem só ao passar o mouse (ou tocar), e só para você e quem você liberar.</small>
+          <div class="label-coords">Ou pelos quadrantes: de <input id="label-x1" type="number" min="1" max="50" placeholder="x">,<input id="label-y1" type="number" min="1" max="50" placeholder="y"> até <input id="label-x2" type="number" min="1" max="50" placeholder="x">,<input id="label-y2" type="number" min="1" max="50" placeholder="y"> <button type="button" id="label-area-add">Marcar área</button></div>
           <div id="label-list"></div>
           <label class="label-check"><input type="checkbox" id="label-clan"> Meu clã pode ver<span id="label-clan-name"></span></label>
           <div class="label-share"><input id="label-share-nick" placeholder="Nick de quem pode ver"><button type="button" id="label-share-add">Liberar</button></div>
@@ -171,6 +172,6 @@
   </dialog>
 
   <script src="site-header.js"></script>
-  <script type="module" src="mapa.js?v=tiles1"></script>
+  <script type="module" src="mapa.js?v=tiles2"></script>
 </body>
 </html>
