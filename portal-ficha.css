@@ -1,0 +1,87 @@
+/* Visual da tela "Criar personagem" (portal-auth.css) para as páginas internas.
+   body.ficha-look  → cabeçalho e botões na paleta vinho/roxo/azul
+   body.ficha-art   → também o fundo com a arte do topo e as folhas caindo (Perfil) */
+:root {
+  --ficha-text: #f8efff;
+  --ficha-soft: #e2caef;
+  --ficha-muted: #c9b6d6;
+  --ficha-line: #9569a1;
+  --ficha-line-soft: #79678a;
+  --ficha-field: #131426;
+  --ficha-panel: linear-gradient(150deg, #20132bef, #141a31f5);
+  --ficha-button: linear-gradient(108deg, #8e2d50, #663c90 58%, #315c99);
+  --ficha-rose: #f0a7bd;
+  --ficha-sky: #c2d6ff;
+  --ficha-bg: radial-gradient(ellipse at 3% 37%, #7b213b7d, transparent 57%),
+    radial-gradient(ellipse at 99% 30%, #24528782, transparent 56%),
+    linear-gradient(155deg, #140d1c, #291836 53%, #111a31);
+}
+
+/* ---------- Cabeçalho ---------- */
+body.ficha-look #top-header { background: #160f20f2; border-bottom-color: var(--ficha-line); }
+body.ficha-look .header-btn { border-color: var(--ficha-line); background: #2a1a3a99; color: var(--ficha-text); }
+body.ficha-look .header-btn:hover { background: #663c90b3; }
+body.ficha-look .header-btn.active,
+body.ficha-look .header-btn:disabled { background: #4d385e80; border-color: #bc9ad3; color: var(--ficha-soft); }
+body.ficha-look .header-menu-toggle { border-color: var(--ficha-line); background: #2a1a3a; }
+@media (max-width: 1050px) {
+  body.ficha-look #header-right { border-color: var(--ficha-line); background: #1a1226fa; }
+}
+body.ficha-look #selectFicha { background: var(--ficha-field) !important; color: var(--ficha-text) !important; border-color: #c9789a !important; }
+
+/* ---------- Fundo com arte e folhas (igual à criação de ficha) ---------- */
+html body.ficha-art,
+html[data-portal-theme] body.ficha-art { background: var(--ficha-bg) fixed; color: var(--ficha-text); isolation: isolate; }
+.ficha-leaves { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ficha-leaves { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+  .ficha-leaves span {
+    position: absolute; top: -3rem; left: var(--left);
+    width: var(--size, 1.2rem); aspect-ratio: 1;
+    background: var(--leaf, linear-gradient(145deg, #dc8269, #a2374c 70%, #68253e));
+    clip-path: polygon(50% 0, 59% 29%, 72% 18%, 69% 43%, 97% 31%, 83% 59%, 93% 66%, 56% 78%, 53% 100%, 48% 100%, 48% 78%, 12% 66%, 21% 57%, 3% 32%, 34% 43%, 31% 20%, 44% 31%);
+    opacity: var(--leaf-opacity, .58);
+    animation: ficha-leaf-fall var(--duration) linear var(--delay) infinite;
+  }
+  .ficha-leaves span:nth-child(1) { --left: 4%; --duration: 16s; --delay: -5s; }
+  .ficha-leaves span:nth-child(2) { --left: 15%; --duration: 22s; --delay: -14s; --size: .9rem; }
+  .ficha-leaves span:nth-child(3) { --left: 27%; --duration: 19s; --delay: -3s; --size: .8rem; }
+  .ficha-leaves span:nth-child(4) { --left: 48%; --duration: 26s; --delay: -18s; --size: .75rem; }
+  .ficha-leaves span:nth-child(5) { --left: 71%; --duration: 24s; --delay: -8s; --size: 1.05rem; }
+  .ficha-leaves span:nth-child(6) { --left: 85%; --duration: 18s; --delay: -12s; }
+  .ficha-leaves span:nth-child(7) { --left: 94%; --duration: 21s; --delay: -2s; --size: .85rem; }
+  .ficha-leaves span:nth-child(8) { --left: 60%; --duration: 20s; --delay: -10s; --size: .95rem; }
+}
+@keyframes ficha-leaf-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(-25deg); }
+  33% { transform: translate3d(4vw, 35vh, 0) rotate(100deg) rotateY(25deg); }
+  66% { transform: translate3d(-3vw, 70vh, 0) rotate(215deg) rotateY(55deg); }
+  100% { transform: translate3d(2vw, calc(100vh + 5rem), 0) rotate(370deg); }
+}
+
+/* Títulos com a mesma fonte da criação de ficha */
+body.ficha-art h1, body.ficha-art h2 { font-family: Georgia, serif; color: #f6e7fd; }
+
+/* Com muitos botões no topo, o seletor de ficha não fica mais por baixo deles */
+@media (min-width: 1051px) {
+  body.ficha-art #top-header { grid-template-columns: max-content minmax(160px, 1fr) max-content; gap: 12px; }
+  body.ficha-art #header-center { justify-self: stretch; }
+}
+
+/* Arte de fundo da criação de ficha (bordo, torii, lua), esmaecendo para baixo e fixa ao rolar */
+body.ficha-art::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: clamp(14rem, 48vh, 30rem);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #6b2c4766, #45285f45 53%, #28568d66),
+    url("assets/shogun-jidai-panorama.jpg") center 52% / 100% 425% no-repeat;
+  -webkit-mask-image: linear-gradient(#000 38%, transparent);
+  mask-image: linear-gradient(#000 38%, transparent);
+}
+@media (max-width: 480px) {
+  body.ficha-art::before { background-size: auto, 220% 360%; }
+}
