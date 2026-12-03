@@ -60,13 +60,17 @@ async function showHistory(history, container) {
   }
   const list = document.createElement("ol");
   for (const entry of entries.docs) {
-    const { before, after, changedAt, reason } = entry.data();
+    const { before, after, changedAt, reason, adminName } = entry.data();
     const date = changedAt.toDate();
     const item = document.createElement("li");
     const time = document.createElement("time");
     time.dateTime = date.toISOString();
     time.textContent = dateFormat.format(date);
     item.append(time, ` — ${before || "Não definido"} → ${after || "Não definido"}`);
+    const author = document.createElement("span");
+    author.className = "rank-history-author";
+    author.textContent = adminName ? `Por ${adminName}` : "Admin não registrado nesta alteração";
+    item.append(author);
     if (reason) {
       const note = document.createElement("p");
       note.className = "rank-history-reason";
@@ -231,13 +235,17 @@ export async function mountJutsuRank(id, container, historyPanel, peicPanel, onR
     button.disabled = true;
     status.textContent = "Salvando…";
     try {
+      const adminSnapshot = await getDocFromServer(doc(db, "fichas", uid));
+      const adminData = adminSnapshot.data();
+      const adminName = adminData?.nick || adminData?.nome || auth.currentUser?.email;
+      if (!adminData?.admin || !adminName) throw new Error("Conta administradora sem identificação");
       const change = doc(history);
       const changed = await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(ref);
         const before = snapshot.data()?.rank ?? "";
         if (before === rank) return false;
         transaction.set(ref, { rank, historyId: change.id });
-        transaction.set(change, { before, after: rank, changedAt: serverTimestamp(), reason });
+        transaction.set(change, { before, after: rank, changedAt: serverTimestamp(), reason, adminUid: uid, adminName });
         return true;
       });
       rankCache.set(id, { value: Promise.resolve(rank), expiresAt: Date.now() + cacheTtl });
