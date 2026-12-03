@@ -11,10 +11,13 @@ service cloud.firestore {
         && data.rank != previous
         && data.historyId is string && data.historyId.matches('^[A-Za-z0-9]{20}$')
         && !exists(entry)
-        && change.keys().hasOnly(['before', 'after', 'changedAt'])
+        && change.keys().hasOnly(['before', 'after', 'changedAt', 'reason'])
         && change.before == previous
         && change.after == data.rank
-        && change.changedAt == request.time;
+        && change.changedAt == request.time
+        && change.reason is string
+        && change.reason.size() <= 600
+        && change.reason.matches('(?s).*[^[:space:]].*');
     }
 
     match /wiki_jutsu_ranks/{articleId} {

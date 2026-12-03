@@ -66,6 +66,10 @@ html[data-portal-theme="sol"] #search { border-color: #79678a; }
 .rank-editor button { color: var(--accent); cursor: pointer; }
 .rank-editor button:disabled { opacity: .6; cursor: default; }
 .rank-editor [role="status"] { flex-basis: 100%; font-size: .875rem; }
+.rank-editor label { display: grid; gap: .3rem; flex-basis: 100%; font-size: .85rem; }
+.rank-editor textarea { box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: .3rem; padding: .45rem; background: var(--background); color: var(--text); font: inherit; }
+.rank-editor small { color: var(--muted); }
+.rank-history-reason { margin: .15rem 0 .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .jutsu-styles details { border-bottom: 1px solid var(--line); padding: .55rem 0; }
 .jutsu-styles summary { color: var(--accent); cursor: pointer; }
 .jutsu-styles h3 { font-size: 1rem; margin-bottom: .35rem; }

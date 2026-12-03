@@ -60,13 +60,19 @@ async function showHistory(history, container) {
   }
   const list = document.createElement("ol");
   for (const entry of entries.docs) {
-    const { before, after, changedAt } = entry.data();
+    const { before, after, changedAt, reason } = entry.data();
     const date = changedAt.toDate();
     const item = document.createElement("li");
     const time = document.createElement("time");
     time.dateTime = date.toISOString();
     time.textContent = dateFormat.format(date);
     item.append(time, ` — ${before || "Não definido"} → ${after || "Não definido"}`);
+    if (reason) {
+      const note = document.createElement("p");
+      note.className = "rank-history-reason";
+      note.textContent = reason;
+      item.append(note);
+    }
     list.append(item);
   }
   container.replaceChildren(list);
@@ -185,44 +191,60 @@ export async function mountJutsuRank(id, container, historyPanel, peicPanel, onR
   select.append(new Option("Não definido", ""), ...ranks.map(rank => new Option(rank, rank)));
   select.value = saved;
 
+  const reasonLabel = document.createElement("label");
+  reasonLabel.textContent = "Justificativa da staff";
+  const reasonInput = document.createElement("textarea");
+  reasonInput.required = true;
+  reasonInput.maxLength = 600;
+  reasonInput.rows = 3;
+  reasonInput.placeholder = "Explique por que este Rank foi escolhido.";
+  const visibility = document.createElement("small");
+  visibility.textContent = "A justificativa aparece no histórico público da técnica.";
+  reasonLabel.append(reasonInput, visibility);
+
   const button = document.createElement("button");
   button.type = "submit";
   button.textContent = "Salvar Rank";
   button.disabled = true;
   const status = document.createElement("span");
   status.setAttribute("role", "status");
-  form.append(select, button, status);
+  form.append(select, reasonLabel, button, status);
   container.append(form);
 
-  select.addEventListener("change", () => {
-    status.textContent = "";
-    button.disabled = select.value === saved;
-  });
+  const updateButton = () => {
+    button.disabled = select.disabled || select.value === saved || !reasonInput.value.trim();
+  };
+  select.addEventListener("change", updateButton);
+  reasonInput.addEventListener("input", updateButton);
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const rank = select.value;
-    if (select.disabled || rank === saved || (rank && !ranks.includes(rank))) return;
+    const reason = reasonInput.value.trim();
+    if (select.disabled || rank === saved || (rank && !ranks.includes(rank)) || !reason || reason.length > 600) return;
     if (auth.currentUser?.uid !== uid) {
       status.textContent = "Entre novamente com sua conta de admin.";
       return;
     }
 
     select.disabled = true;
+    reasonInput.disabled = true;
     button.disabled = true;
     status.textContent = "Salvando…";
     try {
       const change = doc(history);
-      await runTransaction(db, async transaction => {
+      const changed = await runTransaction(db, async transaction => {
         const snapshot = await transaction.get(ref);
         const before = snapshot.data()?.rank ?? "";
-        if (before === rank) return;
+        if (before === rank) return false;
         transaction.set(ref, { rank, historyId: change.id });
-        transaction.set(change, { before, after: rank, changedAt: serverTimestamp() });
+        transaction.set(change, { before, after: rank, changedAt: serverTimestamp(), reason });
+        return true;
       });
       rankCache.set(id, { value: Promise.resolve(rank), expiresAt: Date.now() + cacheTtl });
       saved = rank;
       display.textContent = rank || "Não definido";
-      status.textContent = "Rank salvo.";
+      if (changed) reasonInput.value = "";
+      status.textContent = changed ? "Rank e justificativa salvos." : "O Rank já foi atualizado. Nenhuma nova entrada foi criada.";
       onRankSaved(rank);
       if (historyPanel.parentElement.open) await refreshHistory();
     } catch (error) {
@@ -230,7 +252,8 @@ export async function mountJutsuRank(id, container, historyPanel, peicPanel, onR
       status.textContent = "Não foi possível salvar. Tente novamente.";
     } finally {
       select.disabled = false;
-      button.disabled = select.value === saved;
+      reasonInput.disabled = false;
+      updateButton();
     }
   });
 }
