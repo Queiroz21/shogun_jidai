@@ -1,13 +1,11 @@
-export function formatSheetText({ name, summary, attributes, resources }) {
+export function formatSheetText({ name, summary, attributesLabel, attributes, resources }) {
   return [
     `FICHA SHINOBI — ${name}`,
     summary,
     "",
-    "Atributos-base",
-    ...attributes.map(({ code, name, value }) => `${code} — ${name}: ${value}`),
-    "",
-    "Recursos derivados",
-    ...resources.map(([name, value]) => `${name}: ${value}`)
+    attributesLabel,
+    ...attributes.map(({ code, name, value }) => `${code === name ? code : `${code} — ${name}`}: ${value}`),
+    ...(resources.length ? ["", "Recursos derivados", ...resources.map(([name, value]) => `${name}: ${value}`)] : [])
   ].join("\n");
 }
 
@@ -64,15 +62,16 @@ export async function downloadSheetImage(sheet, radar) {
     ctx.textAlign = "left";
     ctx.fillStyle = "#263e34";
     ctx.font = "bold 30px Georgia";
-    ctx.fillText("Atributos-base", 52, 340);
+    const offset = sheet.resources.length ? 0 : -90;
+    ctx.fillText(sheet.attributesLabel, 52, 340 + offset);
     sheet.attributes.forEach(({ code, name, value }, index) => {
-      const y = 388 + index * 45;
+      const y = 388 + index * 45 + offset;
       ctx.fillStyle = "#6f3744";
       ctx.font = "bold 20px system-ui";
       ctx.fillText(code, 52, y);
       ctx.fillStyle = "#263e34";
       ctx.font = "20px system-ui";
-      ctx.fillText(name, 113, y, 300);
+      if (code !== name) ctx.fillText(name, 113, y, 300);
       ctx.textAlign = "right";
       ctx.font = "bold 22px system-ui";
       ctx.fillText(value, 490, y);
@@ -80,11 +79,11 @@ export async function downloadSheetImage(sheet, radar) {
       ctx.fillStyle = "#bcc6af";
       ctx.fillRect(52, y + 12, 438, 1);
     });
-    ctx.drawImage(image, 568, 304, 415, 415);
+    ctx.drawImage(image, 568, 304 + offset, 415, 415);
     ctx.textAlign = "center";
     ctx.fillStyle = "#536255";
     ctx.font = "18px system-ui";
-    ctx.fillText(sheet.scaleLabel, 775, 740);
+    ctx.fillText(sheet.scaleLabel, 775, 740 + offset);
   } finally {
     URL.revokeObjectURL(radarUrl);
   }

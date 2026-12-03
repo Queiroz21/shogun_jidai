@@ -4,7 +4,7 @@ import { auth, db, loadLinkedFichaIds } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { onAuthStateChanged, signOut } from
+import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 let currentUID = null;
@@ -69,18 +69,6 @@ onAuthStateChanged(auth, async user => {
 
   // Inicializa a página
   initAdmin();
-  const btnLogout = document.getElementById("btnLogout");
-  if (!btnLogout) return;
-  btnLogout.addEventListener("click", async () => {
-    try {
-      await signOut(auth);
-      window.location.href = "index.html";
-    } catch (error) {
-
-      window.location.href = "index.html";
-    }
-  });
-  document.getElementById("header-right")?.appendChild(btnLogout);
 });
 
 /* =========================================================

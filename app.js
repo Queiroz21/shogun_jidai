@@ -5,7 +5,7 @@ import { pontosPorAvanco } from "./ficha-base.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { onAuthStateChanged, signOut } from
+import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 // ======== PROTEÇÃO: Verificar se usuário está logado ========
@@ -1206,10 +1206,6 @@ document.getElementById("btnAdmin")?.addEventListener("click", () => {
   window.open("admin.html", "_self");
 });
 
-document.getElementById("btnLogout")?.addEventListener("click", async () => {
-  await signOut(auth);
-  window.location.href = "index.html";
-});
 
 async function loadLeaderboard() {
   try {

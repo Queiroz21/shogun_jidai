@@ -50,6 +50,8 @@
   margin: 1rem 0;
 }
 
+.base-resources[hidden] { display: none; }
+
 .base-resources div {
   padding: .55rem .25rem;
   background: #e1e5d0;

@@ -1,5 +1,5 @@
 import { auth, db, requireAuth } from "./oauth.js";
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   Bytes, DocumentReference, GeoPoint, Timestamp, collection, deleteField, doc, getDoc,
   getDocs, writeBatch
@@ -306,10 +306,6 @@ document.getElementById("btn-clear-jinchuurikis").addEventListener("click", () =
 [editor, pathInput, modeInput].forEach(element => element.addEventListener("input", invalidatePreview));
 
 document.getElementById("btnAdmin")?.addEventListener("click", () => location.href = "admin.html");
-document.getElementById("btnLogout")?.addEventListener("click", async () => {
-  await signOut(auth);
-  location.href = "index.html";
-});
 
 onAuthStateChanged(auth, async user => {
   if (!user) return;

@@ -1,5 +1,5 @@
 import { auth, db, requireAuth } from "./oauth.js";
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   addDoc, collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -145,10 +145,6 @@ document.getElementById("request-form").addEventListener("submit", async event =
   }
 });
 
-document.getElementById("btnLogout")?.addEventListener("click", async () => {
-  await signOut(auth);
-  location.href = "index.html";
-});
 
 onAuthStateChanged(auth, async user => {
   if (!user) return;

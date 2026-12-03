@@ -5,7 +5,7 @@ import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { onAuthStateChanged, signOut } from
+import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 requireAuth();
@@ -61,13 +61,11 @@ onAuthStateChanged(auth, async (user) => {
   const btnInvocacoes = document.getElementById("btnInvocacoes");
   const btnHabilidades = document.getElementById("btnHabilidades");
   const btnAdmin = document.getElementById("btnAdmin");
-  const btnLogout = document.getElementById("btnLogout");
 
   if (btnPerfil) btnPerfil.addEventListener("click", () => window.location.href = "perfil.html");
   if (btnInvocacoes) btnInvocacoes.addEventListener("click", () => window.location.href = "invocacoes.html");
   if (btnHabilidades) btnHabilidades.addEventListener("click", () => window.location.href = "arvore_habilidade.html");
   if (btnAdmin) btnAdmin.addEventListener("click", () => window.location.href = "admin.html");
-  if (btnLogout) btnLogout.addEventListener("click", async () => { await signOut(auth); window.location.href = 'index.html'; });
 
   // Carregar fichas disponíveis e popular dropdown
   await carregarFichasDisponiveisLoja();

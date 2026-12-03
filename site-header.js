@@ -25,10 +25,11 @@
       wasCreated = true;
       button.id = id;
       button.className = "header-btn";
-      button.textContent = label;
       if (id === "btnAdmin" || id === "btnGodMode") button.hidden = true;
-      actions.appendChild(button);
     }
+    button.type = "button";
+    button.textContent = label;
+    actions.appendChild(button);
 
     if (wasCreated && page) {
       button.addEventListener("click", () => {
@@ -40,6 +41,19 @@
       button.classList.add("active");
       button.setAttribute("aria-current", "page");
       button.disabled = true;
+    }
+  });
+
+  const logoutButton = document.getElementById("btnLogout");
+  logoutButton.addEventListener("click", async () => {
+    logoutButton.disabled = true;
+    try {
+      const { logout } = await import("./oauth.js");
+      await logout();
+    } catch (error) {
+      console.error("Falha ao encerrar a sessão", error);
+      window.alert("Não foi possível sair. Tente novamente.");
+      logoutButton.disabled = false;
     }
   });
 

@@ -84,6 +84,11 @@ export function observeSession(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
+export async function logout() {
+  await signOut(auth);
+  window.location.href = "index.html";
+}
+
 /* =========================================================
    AUTENTICAÇÃO OBRIGATÓRIA
    Todas as páginas de jogo devem chamar requireAuth()

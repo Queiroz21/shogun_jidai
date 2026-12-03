@@ -539,6 +539,36 @@ height: auto;
   </div>
 </section>
 
+<section id="new-attributes" aria-labelledby="base-sheet-title" hidden>
+  <div class="base-sheet">
+    <header class="base-sheet-heading">
+      <div>
+        <p>Ficha Shinobi</p>
+        <h2 id="base-sheet-title"></h2>
+        <p id="base-sheet-summary"></p>
+      </div>
+      <span class="base-sheet-seal" aria-hidden="true">忍</span>
+    </header>
+    <dl id="new-attributes-resources" class="base-resources" aria-label="Recursos derivados"></dl>
+    <div class="base-sheet-details">
+      <table class="base-attributes-table">
+        <caption id="base-sheet-attributes-label">Atributos-base</caption>
+        <thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead>
+        <tbody id="new-attributes-values"></tbody>
+      </table>
+      <figure class="base-radar">
+        <svg id="baseRadarChart" viewBox="-50 -50 400 400" role="img" aria-labelledby="baseRadarTitle" xmlns="http://www.w3.org/2000/svg"></svg>
+        <figcaption id="base-radar-scale"></figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="base-sheet-actions">
+    <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
+    <button type="button" id="btnCopyBaseSheet">Copiar ficha em texto</button>
+    <button type="button" id="btnCopyBaseSkills">Copiar Skills</button>
+    <p id="base-sheet-feedback" role="status"></p>
+  </div>
+</section>
 <div class="attributes-section" id="legacy-attributes">
 <h2>Distribuição de Atributos</h2>
 <div class="attributes-info">
@@ -615,36 +645,6 @@ height: auto;
 </div>
 </div>
 
-<section id="new-attributes" aria-labelledby="base-sheet-title" hidden>
-  <div class="base-sheet">
-    <header class="base-sheet-heading">
-      <div>
-        <p>Ficha Shinobi</p>
-        <h2 id="base-sheet-title"></h2>
-        <p id="base-sheet-summary"></p>
-      </div>
-      <span class="base-sheet-seal" aria-hidden="true">忍</span>
-    </header>
-    <dl id="new-attributes-resources" class="base-resources" aria-label="Recursos derivados"></dl>
-    <div class="base-sheet-details">
-      <table class="base-attributes-table">
-        <caption>Atributos-base</caption>
-        <thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead>
-        <tbody id="new-attributes-values"></tbody>
-      </table>
-      <figure class="base-radar">
-        <svg id="baseRadarChart" viewBox="-50 -50 400 400" role="img" aria-labelledby="baseRadarTitle" xmlns="http://www.w3.org/2000/svg"></svg>
-        <figcaption id="base-radar-scale"></figcaption>
-      </figure>
-    </div>
-  </div>
-  <div class="base-sheet-actions">
-    <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
-    <button type="button" id="btnCopyBaseSheet">Copiar ficha em texto</button>
-    <button type="button" id="btnCopyBaseSkills">Copiar Skills</button>
-    <p id="base-sheet-feedback" role="status"></p>
-  </div>
-</section>
 <div class="skills-section">
 <h2>Habilidades</h2>
 
@@ -931,25 +931,34 @@ document.getElementById("perfil-ryous").textContent  = userData.ryous || 0;
 document.getElementById("perfil-jinchuriki").textContent = userData.biju ? `Sim — ${userData.biju}` : "Não";
 const base = userData.atributosBase;
 document.getElementById("legacy-attributes").hidden = Boolean(base);
-document.getElementById("new-attributes").hidden = !base;
 if (!base) {
   document.getElementById("perfil-atributos-totais").textContent = 250 + (userData.nivel - 1) * 40;
   initializeAttributes();
-  return;
+} else {
+  document.getElementById("perfil-atributos-totais").textContent = pontosIniciais + (userData.nivel - 1) * pontosPorAvanco;
 }
-document.getElementById("perfil-atributos-totais").textContent = pontosIniciais + (userData.nivel - 1) * pontosPorAvanco;
-const attributes = Object.entries(atributosBase).map(([id, name]) => ({
-  code: id.toUpperCase(), name, value: Number(base[id]) || 0
+renderAttributeSheet();
+}
+
+function renderAttributeSheet() {
+const base = userData.atributosBase;
+const legacyLabels = { hp: "HP", sta: "STA", ag: "AG", ch: "CH", vl: "VL", pm: "PM", fo: "FO" };
+const values = base ?? userData.atributos ?? {};
+const attributes = Object.entries(base ? atributosBase : legacyLabels).map(([id, name]) => ({
+  code: id.toUpperCase(), name, value: Number(values[id]) || 0
 }));
-const resources = Object.entries(recursosDaFicha(
+const resources = base ? Object.entries(recursosDaFicha(
   Object.fromEntries(attributes.map(({ code, value }) => [code.toLowerCase(), value]))
-));
+)) : [];
 const sheet = {
   name: userData.nick,
   summary: `Clã ${userData.cla} · Nível ${userData.nivel} · ${userData.xp} XP`,
+  attributesLabel: base ? "Atributos-base" : "Atributos da ficha antiga",
   attributes,
   resources
 };
+document.getElementById("new-attributes").hidden = false;
+document.getElementById("base-sheet-attributes-label").textContent = sheet.attributesLabel;
 document.getElementById("base-sheet-title").textContent = sheet.name;
 document.getElementById("base-sheet-summary").textContent = sheet.summary;
 
@@ -961,12 +970,14 @@ for (const { code, name, value } of attributes) {
   label.scope = "row";
   const abbreviation = document.createElement("span");
   abbreviation.textContent = code;
-  label.append(abbreviation, name);
+  label.append(abbreviation);
+  if (code !== name) label.append(name);
   row.append(label);
   row.insertCell().textContent = value;
 }
 const resourceList = document.getElementById("new-attributes-resources");
 resourceList.replaceChildren();
+resourceList.hidden = !resources.length;
 for (const [name, value] of resources) {
   const group = document.createElement("div");
   const term = document.createElement("dt");
@@ -981,7 +992,7 @@ const axes = attributes.map(({ code, value }, index) => ({
 }));
 const scale = Math.max(10, Math.ceil(Math.max(...axes.map(axis => axis.value)) / 10) * 10);
 const radar = document.getElementById("baseRadarChart");
-drawRadarChart(radar, axes, scale);
+drawRadarChart(radar, axes, scale, sheet.attributesLabel);
 sheet.scaleLabel = `Escala do radar: 0 a ${scale} pontos por eixo`;
 document.getElementById("base-radar-scale").textContent = sheet.scaleLabel;
 const feedback = document.getElementById("base-sheet-feedback");
@@ -1114,13 +1125,13 @@ const attributes = [
 drawRadarChart(document.getElementById("radarChart"), attributes, 1000);
 }
 
-function drawRadarChart(svg, attributes, maxValue) {
+function drawRadarChart(svg, attributes, maxValue, titleLabel) {
 svg.replaceChildren();
 const isBase = svg.id === "baseRadarChart";
 if (isBase) {
   const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
   title.id = "baseRadarTitle";
-  title.textContent = "Atributos-base — " + attributes.map(({ name, value }) => `${name} ${value}`).join(", ");
+  title.textContent = titleLabel + " — " + attributes.map(({ name, value }) => `${name} ${value}`).join(", ");
   svg.appendChild(title);
 }
 const size = 300;
@@ -1409,6 +1420,7 @@ try {
   }, { merge: true });
 
   userData.atributos = attrValues;
+  renderAttributeSheet();
   savedAttributeValues = { ...attrValues }; // Atualizar valores salvos para impedir redução
   alert("✅ Atributos salvos com sucesso!");
 } catch (error) {

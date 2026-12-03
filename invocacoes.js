@@ -4,7 +4,7 @@ import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { onAuthStateChanged, signOut } from
+import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 // Proteção: Verificar se usuário está logado
@@ -494,8 +494,6 @@ function setupButtons() {
       window.location.href = "admin.html";
     });
   }
-  const btnLogout = document.getElementById("btnLogout");
-  if (btnLogout) btnLogout.addEventListener("click", async () => { await signOut(auth); window.location.href = 'index.html'; });
 }
 
 /* =========================================================
