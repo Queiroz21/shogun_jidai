@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mapa.css?v=predios2">
+  <link rel="stylesheet" href="mapa.css?v=assentamento1">
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=tema-topo"></script>
@@ -116,7 +116,7 @@
       <div class="coordinates"><span id="creation-position">Posição ainda não escolhida</span><button type="button" id="choose-position">Escolher no mapa</button></div>
       <fieldset id="creation-occupants-field" class="admin-field occupants-field" hidden><legend>O que tem no local</legend><label><input type="checkbox" name="occupants" value="pessoas"> 👥 Pessoas</label><label><input type="checkbox" name="occupants" value="inimigos"> ⚔ Inimigos</label><label><input type="checkbox" name="occupants" value="monstros"> 👹 Monstros</label><label><input type="checkbox" name="occupants" value="recursos"> 🌿 Recursos</label></fieldset>
       <label id="creation-visibility-field" class="admin-field" hidden>Quem pode ver<select id="creation-visibility"><option value="public">Todos — aparece no mapa na hora</option><option value="secret">Só a ADM — fica secreto até publicar</option></select></label>
-      <p id="creation-hint" class="map-hint">O local será enviado para aprovação da ADM antes de aparecer para todos.</p>
+      <p id="creation-hint" class="map-hint">O local será enviado para aprovação da ADM antes de aparecer para todos. Toda vila começa como Assentamento. Perto dos lugares principais do mundo só dá para criar Ponto de interesse ou Evento.</p>
       <p id="creation-message"></p>
       <button class="map-primary" type="submit" id="creation-submit">Enviar para aprovação</button>
     </form>
@@ -176,6 +176,6 @@
   </dialog>
 
   <script src="site-header.js"></script>
-  <script type="module" src="mapa.js?v=predios2"></script>
+  <script type="module" src="mapa.js?v=assentamento1"></script>
 </body>
 </html>

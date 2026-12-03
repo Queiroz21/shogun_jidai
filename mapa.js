@@ -152,7 +152,8 @@ function villageTerritory(item) {
   const width = (scale.radiusKm * 2 / WORLD_MAP.widthKm) * 100, height = (scale.radiusKm * 2 / WORLD_MAP.heightKm) * 100;
   return `<span class="village-territory" style="left:${Number(item.x)}%;top:${Number(item.y)}%;width:${width}%;height:${height}%;--territory:${villageColor(item).ring || villageColor(item).hex}" title="Território de ${escapeHtml(item.name)}: ${scale.radiusKm} km"></span>`;
 }
-// Fronteiras em disputa: pares de vilas cujos territórios se cruzam.
+// Fronteiras em disputa: pares de vilas cujos territórios se cruzam. (pedidos "em análise" e locais secretos não contam).
+const countsForBorders = item => !String(item.id).startsWith("pending-") && !item.privateSecret;
 function territoryConflicts(villages) {
   const pairs = [];
   for (let i = 0; i < villages.length; i++) for (let j = i + 1; j < villages.length; j++) {
@@ -168,7 +169,7 @@ function territoryConflicts(villages) {
 function territoryLayer(villages) {
   if (!villages.length) return "";
   const shape = item => { const r = villageScale(item).radiusKm; return `cx="${Number(item.x)}" cy="${Number(item.y)}" rx="${r / WORLD_MAP.widthKm * 100}" ry="${r / WORLD_MAP.heightKm * 100}"`; };
-  const conflicts = territoryConflicts(villages);
+  const conflicts = territoryConflicts(villages.filter(countsForBorders));
   const color = item => villageColor(item).ring || villageColor(item).hex;
   const svg = `<svg class="territory-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
     <pattern id="territory-hatch" width=".45" height=".45" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".18" height=".45" fill="rgba(255,64,64,.6)"/></pattern>
@@ -178,6 +179,12 @@ function territoryLayer(villages) {
   </svg>`;
   const labels = conflicts.map(pair => `<span class="territory-conflict-label" style="left:${pair.x}%;top:${pair.y}%" title="${escapeHtml(pair.a.name)} × ${escapeHtml(pair.b.name)}: ${pair.depthKm} km de território em comum">⚔ Fronteira em disputa</span>`).join("");
   return svg + labels;
+}
+// Lugares principais do mundo (os 8 da base): ninguém reivindica. Jogador só cria ponto ou evento perto deles (descanso, pausa).
+const MAIN_PLACE_RADIUS_KM = 30;
+const PLAYER_TYPES_NEAR_MAIN = ["ponto", "evento"];
+function mainPlaceNear(point) {
+  return BASE_LOCATIONS.find(item => pointDistanceKm(item, point) < MAIN_PLACE_RADIUS_KM) || null;
 }
 // Vila cujo território cobre o ponto (para não deixar criar vila dentro do raio de outra).
 function villageCovering(point) {
@@ -1847,11 +1854,11 @@ async function loadAdminReview() {
   panel.hidden = false;
   const snapshot = await getDocs(query(collection(db, "map_submissions"), where("status", "==", "pending"), limit(50)));
   const pending = snapshot.docs.map(item => ({ id:item.id, ...item.data() }));
-  document.getElementById("pending-list").innerHTML = pending.length ? pending.map(item => `<article class="pending-card"><strong>${escapeHtml(item.name)}</strong><p>${escapeHtml(item.description)}</p><div class="pending-actions"><button data-approve="${escapeHtml(item.id)}">Publicar</button><button data-reject="${escapeHtml(item.id)}">Recusar</button></div></article>`).join("") : "<p>Nenhuma pendência.</p>";
+  document.getElementById("pending-list").innerHTML = pending.length ? pending.map(item => `<article class="pending-card"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "")}</small><p>${escapeHtml(item.description)}</p><div class="pending-actions"><button data-approve="${escapeHtml(item.id)}">Publicar</button><button data-reject="${escapeHtml(item.id)}">Recusar</button></div></article>`).join("") : "<p>Nenhuma pendência.</p>";
   document.querySelectorAll("[data-approve]").forEach(button => button.addEventListener("click", async () => {
     const item = pending.find(entry => entry.id === button.dataset.approve);
     button.disabled = true;
-    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" && item.color ? { color:villageColor(item).id } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, publishedBy:currentUser.uid, createdAt:serverTimestamp() });
+    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" ? { scale:"assentamento", ...(item.color ? { color:villageColor(item).id } : {}) } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, publishedBy:currentUser.uid, createdAt:serverTimestamp() });
     await updateDoc(doc(db, "map_submissions", item.id), { status:"approved", reviewedBy:currentUser.uid, reviewedAt:serverTimestamp() });
     await Promise.all([loadAdminReview(), loadLocations()]);
   }));
@@ -1903,6 +1910,7 @@ function syncCreationForm() {
   adminGroup.disabled = !admin; adminGroup.hidden = !admin;
   if (!admin && adminGroup.contains(typeSelect.selectedOptions[0])) typeSelect.value = "vila";
   document.querySelectorAll("#creation-dialog .admin-field").forEach(field => { field.hidden = !admin; });
+  typeSelect.querySelector('option[value="vila"]').textContent = admin ? "Vila" : "Assentamento (começo de uma vila)";
   document.getElementById("creation-scale-field").hidden = !admin || typeSelect.value !== "vila";
   document.getElementById("creation-color-field").hidden = typeSelect.value !== "vila";
   dialog.classList.toggle("admin-mode", admin);
@@ -1913,7 +1921,7 @@ function syncCreationForm() {
   visibility.disabled = hasBijuu;
   const secret = admin && visibility.value === "secret";
   document.getElementById("creation-hint").textContent = !admin
-    ? "O local será enviado para aprovação da ADM antes de aparecer para todos."
+    ? `Vai para aprovação da ADM antes de aparecer para todos. Toda vila começa como Assentamento. A menos de ${MAIN_PLACE_RADIUS_KM} km dos lugares principais do mundo só dá para criar Ponto de interesse ou Evento.`
     : hasBijuu ? "Locais com Bijuu ficam sempre secretos: os jogadores só descobrem chegando perto."
     : secret ? "Fica na lista de locais secretos da ADM até você publicar."
     : "Aparece no mapa para todos assim que você salvar, sem precisar de aprovação.";
@@ -1972,7 +1980,7 @@ function syncRegionScale(location) {
   if (!isVillage) return;
   const scale = villageScale(location);
   document.getElementById("region-scale-label").textContent = `${scale.label} — ${scale.rule}`;
-  const disputes = territoryConflicts(locations.filter(item => item.type === "vila")).filter(pair => pair.a.id === location.id || pair.b.id === location.id).map(pair => (pair.a.id === location.id ? pair.b : pair.a).name);
+  const disputes = territoryConflicts(locations.filter(item => item.type === "vila" && countsForBorders(item))).filter(pair => pair.a.id === location.id || pair.b.id === location.id).map(pair => (pair.a.id === location.id ? pair.b : pair.a).name);
   document.getElementById("region-disputes").textContent = disputes.length ? `⚔ Fronteira em disputa com ${disputes.join(", ")}` : "";
   document.getElementById("region-territory").textContent = scale.claims
     ? `Território: ${scale.radiusKm} km de base + o que reivindicar e conseguir manter · até ${scale.lots} lotes`
@@ -2081,7 +2089,11 @@ document.getElementById("creation-form").addEventListener("submit", async event 
       name:document.getElementById("creation-name").value.trim(),
       description:document.getElementById("creation-description").value.trim(), ...chosenPosition
     };
+    const playerMode = !(creationMode === "admin" && isAdmin);
+    const mainPlace = mainPlaceNear(chosenPosition);
+    if (playerMode && mainPlace && !PLAYER_TYPES_NEAR_MAIN.includes(type)) throw new Error(`Esse ponto fica em ${mainPlace.name}, um lugar principal do mundo: ninguém reivindica ali. Perto dele dá para criar só Ponto de interesse ou Evento (descanso, pausa). Escolha um lugar a mais de ${MAIN_PLACE_RADIUS_KM} km.`);
     if (type === "vila") {
+      if (playerMode) base.scale = "assentamento";
       base.color = villageColor({ color:document.getElementById("creation-color").value }).id;
       const neighbor = villageCovering(chosenPosition);
       if (neighbor && !(creationMode === "admin" && isAdmin)) throw new Error(`Esse ponto fica dentro do território de ${neighbor.name} (${villageScale(neighbor).radiusKm} km). Escolha um lugar mais longe.`);
