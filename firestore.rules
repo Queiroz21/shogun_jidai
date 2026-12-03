@@ -251,6 +251,34 @@ service cloud.firestore {
     match /map_locations/{locationId} {
       allow read: if request.auth != null;
       allow create, update, delete: if isAdmin();
+      // O dono da vila pode trocar só a cor do ícone e qual lote é o central (★, "dx,dy").
+      allow update: if request.auth != null
+        && resource.data.creatorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['color', 'centerLot'])
+        && (!('color' in request.resource.data) || request.resource.data.color in ['vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'preto', 'rosa'])
+        && (!('centerLot' in request.resource.data) || (request.resource.data.centerLot is string
+            && request.resource.data.centerLot.matches('^-?[0-9]{1,2},-?[0-9]{1,2}$')));
+    }
+
+    // Lotes da vila: mapas vizinhos ao mapa central, abertos pelo dono da vila (ou ADM).
+    match /map_village_lots/{lotId} {
+      allow read: if request.auth != null;
+      allow create: if isAdmin() || (
+        request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.dx is int && request.resource.data.dy is int
+        && lotId == request.resource.data.locationId + '_' + string(request.resource.data.dx) + '_' + string(request.resource.data.dy)
+        && get(/databases/$(database)/documents/map_locations/$(request.resource.data.locationId)).data.creatorId == request.auth.uid
+        && request.resource.data.terrain is list && request.resource.data.terrain.size() == 50
+        && request.resource.data.pieces is list && request.resource.data.pieces.size() == 0
+      );
+      allow update: if isAdmin() || (
+        request.auth != null
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pieces', 'updatedBy', 'updatedAt'])
+        && request.resource.data.pieces is list && request.resource.data.pieces.size() <= 500
+      );
+      allow delete: if isAdmin();
     }
 
     match /map_submissions/{submissionId} {

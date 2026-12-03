@@ -317,3 +317,114 @@ export function renderRegionMap(canvas, model, tileset) {
 export function buildingAt(model, manifest, x, y) {
   return (model.buildings || []).find(item => { const info = manifest.buildings[item.name]; return info && x >= item.x && y >= item.y && x < item.x + info.w && y < item.y + info.h; }) || null;
 }
+
+// ---------- Lotes da vila: cada lote é um mapa 50x50 que encaixa nas bordas dos vizinhos ----------
+// neighbors: { N, S, E, W } com o terreno (50 linhas) do lote vizinho daquele lado, ou null.
+// A borda que encosta no vizinho copia a borda dele, e caminhos/rios que chegam nela continuam aqui.
+export const MINE_CHANCE = 0.08;
+const MINE_KINDS = [["ferro", "Mina de ferro", 40], ["cobre", "Mina de cobre", 28], ["prata", "Mina de prata", 16], ["ouro", "Mina de ouro", 10], ["cristal", "Veio de cristal de chakra", 6]];
+const EDGE_KEEP = { g:"g", s:"s", m:"m", w:"w", p:"p", b:"p", t:"g", B:"g", f:"g", a:"g", r:"g" };
+function facingEdge(side, neighbor) {  // a borda do vizinho que encosta neste lote
+  if (side === "N") return [...neighbor[GRID - 1]];
+  if (side === "S") return [...neighbor[0]];
+  if (side === "W") return neighbor.map(row => row[GRID - 1]);
+  return neighbor.map(row => row[0]);  // E
+}
+const edgeCell = (side, i) => side === "N" ? [i, 0] : side === "S" ? [i, GRID - 1] : side === "W" ? [0, i] : [GRID - 1, i];
+const inward = (side, i, depth) => side === "N" ? [i, depth] : side === "S" ? [i, GRID - 1 - depth] : side === "W" ? [depth, i] : [GRID - 1 - depth, i];
+function runsOf(edge, letters) {  // trechos seguidos de certas letras na borda → posição do meio de cada um
+  const runs = []; let start = -1;
+  edge.forEach((value, i) => {
+    const hit = letters.includes(value);
+    if (hit && start < 0) start = i;
+    if ((!hit || i === edge.length - 1) && start >= 0) { const end = hit ? i : i - 1; runs.push(Math.round((start + end) / 2)); start = -1; }
+  });
+  return runs;
+}
+
+export function generateLotMap(home, manifest, { dx, dy, neighbors = {}, zone:forcedZone } = {}) {
+  const zone = forcedZone || zoneFor(home);
+  const random = seededRandom(`${home.id}:lote:${dx},${dy}`);
+  const terrain = Array.from({ length:GRID }, () => Array(GRID).fill("g"));
+  const set = (x, y, value) => { if (inside(x, y)) terrain[y][x] = value; };
+  const at = (x, y) => inside(x, y) ? terrain[y][x] : null;
+  const objects = {};
+  const hub = { x:20 + Math.floor(random() * 10), y:20 + Math.floor(random() * 10) };
+  const patchNoise = valueNoise(random, 6), forestNoise = valueNoise(random, 7);
+  for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) {
+    if (patchNoise(x, y) > .7) terrain[y][x] = "s";
+    if (zone.canopy && forestNoise(x, y) > .8) terrain[y][x] = "m";
+  }
+  const pathStarts = [], waterStarts = [];
+  ["N", "S", "E", "W"].forEach(side => {
+    const neighbor = neighbors[side];
+    if (!neighbor) return;
+    const edge = facingEdge(side, neighbor).map(value => EDGE_KEEP[value] || "g");
+    edge.forEach((value, i) => { const [x, y] = edgeCell(side, i); set(x, y, value === "p" ? "g" : value); });
+    runsOf(edge, ["p"]).forEach(i => pathStarts.push({ side, i }));
+    runsOf(edge, ["w"]).forEach(i => waterStarts.push({ side, i }));
+  });
+  // rios/lagos que chegam pela borda continuam para dentro
+  waterStarts.forEach(({ side, i }) => {
+    if (zone.water === "agua") {
+      const points = [];
+      for (let depth = 0; depth <= GRID; depth += 5) {
+        const wobble = Math.sin(depth / 7 + random() * 2) * 5;
+        const along = Math.max(1, Math.min(GRID - 2, i + wobble * (depth / GRID)));
+        points.push(inward(side, along, depth));
+      }
+      rasterize(points, []).forEach(([x, y]) => { set(x, y, "w"); set(x + 1, y, "w"); set(x, y + 1, "w"); });
+    } else {
+      const [cx, cy] = inward(side, i, 3), r = 3 + random() * 3;
+      for (let y = Math.floor(cy - r - 2); y <= cy + r + 2; y++) for (let x = Math.floor(cx - r - 2); x <= cx + r + 2; x++)
+        if (Math.hypot(x - cx, (y - cy) * 1.2) < r) set(x, y, "w");
+    }
+  });
+  // caminhos: os que chegam dos vizinhos + saídas novas nos lados livres (para a vila continuar crescendo)
+  const pathCells = [];
+  const freeSides = ["N", "S", "E", "W"].filter(side => !neighbors[side]);
+  freeSides.forEach(side => { if (random() < .55) pathStarts.push({ side, i:8 + Math.floor(random() * 34) }); });
+  if (!pathStarts.length) pathStarts.push({ side:freeSides[0] || "N", i:25 });
+  pathStarts.forEach(({ side, i }) => {
+    const start = edgeCell(side, i), first = inward(side, i, 3);
+    const mid = [(first[0] + hub.x) / 2 + (random() - .5) * 8, (first[1] + hub.y) / 2 + (random() - .5) * 8];
+    rasterize([start, first, mid, [hub.x, hub.y]], pathCells);
+  });
+  pathCells.forEach(([x, y]) => set(x, y, at(x, y) === "w" ? "b" : "p"));
+  for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) if (terrain[y][x] === "b") {
+    const vertical = ["p", "b"].includes(at(x, y - 1)) || ["p", "b"].includes(at(x, y + 1));
+    const horizontal = ["p", "b"].includes(at(x - 1, y)) || ["p", "b"].includes(at(x + 1, y));
+    if (vertical && horizontal) set(x, y, "p");
+  }
+  // mina de recurso (chance baixa)
+  let mine = null;
+  if (random() < MINE_CHANCE) {
+    const total = MINE_KINDS.reduce((sum, kind) => sum + kind[2], 0);
+    let roll = random() * total, kind = MINE_KINDS[0];
+    for (const item of MINE_KINDS) { roll -= item[2]; if (roll <= 0) { kind = item; break; } }
+    for (let tries = 0; tries < 200 && !mine; tries++) {
+      const x = 6 + Math.floor(random() * 38), y = 6 + Math.floor(random() * 38);
+      let ok = true;
+      for (let yy = y - 2; yy <= y + 2 && ok; yy++) for (let xx = x - 2; xx <= x + 2; xx++) if (["p", "b", "w"].includes(at(xx, yy))) { ok = false; break; }
+      if (!ok) continue;
+      for (let yy = y - 2; yy <= y + 2; yy++) for (let xx = x - 2; xx <= x + 2; xx++) set(xx, yy, Math.abs(xx - x) + Math.abs(yy - y) <= 3 ? "t" : at(xx, yy));
+      objects[`${x},${y}`] = "cristais";
+      [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -2]].forEach(([ox, oy], n) => { objects[`${x + ox},${y + oy}`] = `pedra-obj-${1 + (n % 5)}`; });
+      if (manifest.pos?.carroca) objects[`${x + 2},${y + 1}`] = "carroca";
+      mine = { x, y, kind:kind[0], name:kind[1] };
+    }
+  }
+  // natureza (mais rala que no centro, para sobrar espaço para construir)
+  for (let y = 1; y < GRID - 1; y++) for (let x = 1; x < GRID - 1; x++) {
+    if (!["g", "s"].includes(terrain[y][x]) || objects[`${x},${y}`]) continue;
+    const roll = random();
+    if (roll < .035 && zone.trees.length) objects[`${x},${y}`] = pick(random, zone.trees);
+    else if (roll < .06 && zone.bushes.length) objects[`${x},${y}`] = pick(random, zone.bushes);
+    else if (roll < .075 && zone.rocks.length) objects[`${x},${y}`] = pick(random, zone.rocks);
+    else if (roll < .1 && zone.flowers.length) objects[`${x},${y}`] = pick(random, zone.flowers);
+  }
+  const spawns = pathStarts.map(({ side, i }) => { const [x, y] = edgeCell(side, i); return { x, y, name:`Entrada ${SIDE_NAMES[side]}` }; });
+  if (["p", "t", "g"].includes(at(hub.x, hub.y))) spawns.push({ x:hub.x, y:hub.y, name:"Centro do lote" });
+  if (mine) spawns.push({ x:mine.x, y:Math.min(GRID - 1, mine.y + 3), name:mine.name });
+  return { zone:zone.id, terrain:terrain.map(row => row.join("")), objects, buildings:[], pathRow:zone.pathRow, spawns:spawns.filter((spawn, index, list) => list.findIndex(other => other.x === spawn.x && other.y === spawn.y) === index), mine };
+}

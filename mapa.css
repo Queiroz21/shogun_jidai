@@ -148,6 +148,12 @@ body.map-page #top-header { position:sticky; }
 .region-piece::before { font-size:23px; line-height:1; }.region-piece.house::before{content:"⌂";color:#ffe0a3;background:#783f27;border:2px solid #e9bd78;width:25px;height:21px;text-align:center}.region-piece.tree::before{content:"♠";color:#b7ef93;font-size:28px}.region-piece.wall::before{content:"";width:29px;height:10px;background:repeating-linear-gradient(90deg,#8d8171 0 7px,#574f47 8px 9px);border:1px solid #c2b7a6}.region-piece.water::before{content:"≋";font-size:31px;color:#8ee7ff}.region-piece.road{inset:0;background:rgba(99,67,37,.78);box-shadow:inset 0 0 7px #402b18}.region-piece.hall::before{content:"♜";font-size:29px;color:#ffd27b;background:#713b25;border-radius:4px;padding:1px 4px}
 .region-piece.path-sprite { inset:0; width:var(--tile); height:var(--tile); background-position:center; background-size:var(--tile) var(--tile); background-repeat:no-repeat; }
 #region-grid.building { touch-action:none; }
+.region-piece.village-building { inset:auto; left:0; top:calc(var(--tile) * (var(--rows) - var(--bh))); width:calc(var(--tile) * var(--bw)); height:calc(var(--tile) * var(--bh)); display:block; filter:none; }
+.region-piece.village-building img { display:block; width:100%; height:100%; }
+#region-grid .region-tile { overflow:visible; }
+.tile-variant.village-variant { width:110px; height:94px; background-color:#2b3b22; background-size:contain; background-position:center 30%; image-rendering:auto; }
+#tile-variants .village-group { grid-column:1 / -1; margin:8px 0 2px; font-size:12px; color:#ead6a0; }
+.tile-variant.village-variant:disabled { opacity:.45; cursor:not-allowed; filter:grayscale(.7); }
 /* Caminhos e pontos de spawn da foto do local */
 #region-grid { position:relative; }
 .region-routes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; fill:none; stroke:#ffcf71; stroke-width:3; stroke-dasharray:7 6; stroke-linecap:round; stroke-linejoin:round; opacity:.85; filter:drop-shadow(0 1px 2px #000); }
@@ -258,3 +264,90 @@ body.map-page #top-header { position:sticky; }
   #region-editor { flex-shrink:0; max-height:34vh; overflow-y:auto; }
   #region-viewport { flex:1 1 0; min-height:42vh; }
 }
+
+/* ---------- Ícones de tiles (v=icones1): construções no lugar dos pinos quadrados ---------- */
+.map-location-icon.tile-icon { width:44px; height:44px; padding:0; border:0; border-radius:9px; transform:none; background:none; box-shadow:0 2px 0 rgba(0,0,0,.35); position:relative; }
+.map-location-icon.tile-icon img { display:block; width:100%; height:100%; border-radius:9px; pointer-events:none; user-select:none; }
+.map-marker .map-location-icon.tile-icon::after { content:""; position:absolute; left:50%; bottom:-7px; width:0; height:0; transform:translateX(-50%); border:7px solid transparent; border-bottom:0; border-top-color:#ead6a0; }
+.map-location-icon.tile-icon[data-scale="assentamento"] { width:38px; height:38px; }
+.map-location-icon.tile-icon[data-scale="povoado"] { width:42px; height:42px; }
+.map-location-icon.tile-icon[data-scale="vilarejo"] { width:46px; height:46px; }
+.map-location-icon.tile-icon[data-scale="aldeia"] { width:52px; height:52px; }
+.map-location-icon.tile-icon[data-scale="aldeia-oculta"] { width:58px; height:58px; }
+.map-location-icon.tile-icon[data-scale="pais"] { width:64px; height:64px; }
+.map-location-icon.tile-icon[data-scale="reino"] { width:72px; height:72px; }
+.map-location-icon.tile-icon[data-type="adm"] img { box-shadow:0 0 0 2px #ffb347; }
+.map-marker.is-here .map-location-icon.tile-icon { box-shadow:0 0 0 3px #ffe08a,0 0 18px #ffcf71; border-radius:10px; }
+.map-marker:hover .map-location-icon.tile-icon, .map-marker:focus-visible .map-location-icon.tile-icon { transform:translateY(-2px); }
+.map-marker .map-location-icon.tile-icon + span { margin-top:9px; }
+.location-card .map-location-icon.tile-icon, .location-card .map-location-icon.tile-icon[data-scale] { width:34px; height:34px; border-radius:7px; }
+.location-card .map-location-icon.tile-icon img { border-radius:7px; }
+#region-icon .map-location-icon.tile-icon, #region-icon .map-location-icon.tile-icon[data-scale] { width:54px; height:54px; }
+.secret-location-card .map-location-icon.tile-icon { display:inline-block; width:26px; height:26px; vertical-align:middle; }
+.region-scale { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:6px; font-size:13px; }
+.region-scale select { padding:4px 6px; border-radius:6px; }
+@media (max-width:640px) {
+  .region-window #region-icon .map-location-icon.tile-icon { width:44px; height:44px; }
+}
+
+/* ---------- Vilas com os sprites do Sr. Queiroz (v=icones3; tamanhos proporcionais a tamanhos.json): 7 escalas x 7 cores, sem moldura ---------- */
+.map-location-icon.village-icon { height:auto; border-radius:0; box-shadow:none; background:none; filter:drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.map-location-icon.village-icon img { height:auto; border-radius:0; }
+.map-marker .map-location-icon.village-icon::after { display:none; }
+.map-location-icon.village-icon[data-scale="assentamento"] { width:46px; height:auto; }
+.map-location-icon.village-icon[data-scale="povoado"] { width:66px; height:auto; }
+.map-location-icon.village-icon[data-scale="vilarejo"] { width:83px; height:auto; }
+.map-location-icon.village-icon[data-scale="aldeia"] { width:93px; height:auto; }
+.map-location-icon.village-icon[data-scale="aldeia-oculta"] { width:93px; height:auto; }
+.map-location-icon.village-icon[data-scale="pais"] { width:92px; height:auto; }
+.map-location-icon.village-icon[data-scale="reino"] { width:93px; height:auto; }
+.map-marker .map-location-icon.village-icon + span { margin-top:3px; }
+.map-marker.is-here .map-location-icon.village-icon { box-shadow:none; filter:drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 12px #ffcf71); }
+.location-card .map-location-icon.village-icon, .location-card .map-location-icon.village-icon[data-scale] { display:grid; place-items:center; width:40px; height:34px; filter:none; }
+.location-card .map-location-icon.village-icon img { width:100%; height:100%; object-fit:contain; }
+#region-icon .map-location-icon.village-icon, #region-icon .map-location-icon.village-icon[data-scale] { width:84px; height:auto; }
+.village-colors { display:flex; gap:6px; flex-wrap:wrap; }
+.region-window .village-colors .village-color-swatch, .village-color-swatch { width:22px; min-width:0; min-height:0; height:22px; padding:0; border:2px solid rgba(255,255,255,.35); border-radius:50%; background:var(--swatch) !important; cursor:pointer; }
+.village-color-swatch.active { border-color:#ffe08a; box-shadow:0 0 0 2px rgba(255,224,138,.4); }
+.village-color-swatch:disabled { opacity:.5; cursor:wait; }
+@media (max-width:640px) {
+  .region-window #region-icon .map-location-icon.village-icon { width:60px; height:auto; }
+}
+
+/* ---------- Território das vilas (v=territorio1) ---------- */
+.village-territory { position:absolute; z-index:1; transform:translate(-50%,-50%); box-sizing:border-box; border:2px dashed var(--territory); border-radius:50%; background:color-mix(in srgb, var(--territory) 14%, transparent); pointer-events:none; }
+.region-scale small { display:block; width:100%; opacity:.9; }
+#region-lots.full { color:#ffb36b; font-weight:600; }
+
+/* ---------- Lotes da vila (v=lotes1) ---------- */
+.village-lots { display:grid; gap:6px; margin:6px 0; padding:8px 10px; border:1px solid rgba(234,214,160,.35); border-radius:10px; background:rgba(10,16,30,.72); font-size:13px; }
+.village-lots .lot-head { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.village-lots .lot-head span { opacity:.8; font-size:12px; }
+.village-lots .lot-body { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.lot-grid { display:grid; grid-template-columns:repeat(var(--cols), 22px); gap:3px; flex:0 0 auto; }
+.lot-cell { box-sizing:border-box; min-width:0; width:22px; height:22px; padding:0; border-radius:4px; font-size:12px; line-height:1; display:grid; place-items:center; }
+.lot-cell.empty { background:rgba(255,255,255,.04); border:1px dashed rgba(234,214,160,.18); }
+.lot-cell.open { border:1px solid #6d8b4a; background:#3f5a2c; color:#ffe9a8; cursor:pointer; }
+.lot-cell.open.mine { background:#5b4a2a; border-color:#d9a441; }
+.lot-cell.current { outline:2px solid #ffe08a; outline-offset:1px; }
+.lot-cell.new { border:1px dashed #ead6a0; background:transparent; color:#ead6a0; cursor:pointer; }
+.lot-arrows { display:grid; grid-template-columns:repeat(3, 44px); grid-template-areas:". n ." "w . e" ". s ."; gap:3px; }
+.lot-arrow { display:grid; place-items:center; padding:2px 0; font-size:15px; line-height:1.1; }
+.lot-arrow small { font-size:9px; opacity:.8; }
+.lot-arrow:nth-child(1) { grid-area:n; } .lot-arrow:nth-child(2) { grid-area:w; } .lot-arrow:nth-child(3) { grid-area:e; } .lot-arrow:nth-child(4) { grid-area:s; }
+.lot-arrow:disabled { opacity:.35; cursor:not-allowed; }
+.village-lots .lot-here { margin:0; }
+.village-lots .lot-actions { display:flex; flex-wrap:wrap; gap:6px; }
+#export-village-map { justify-self:start; }
+#village-lots-message { color:#ffd98a; }
+
+/* ---------- Territórios em SVG e fronteiras em disputa (v=fronteira1) ---------- */
+.territory-layer { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; overflow:visible; }
+.territory-area { fill:color-mix(in srgb, var(--territory) 14%, transparent); stroke:var(--territory); stroke-width:2; stroke-dasharray:7 5; vector-effect:non-scaling-stroke; }
+.territory-conflict { fill:url(#territory-hatch); stroke:#ff4b4b; stroke-width:2.5; vector-effect:non-scaling-stroke; }
+.territory-conflict-label { position:absolute; z-index:5; transform:translate(-50%,-50%); padding:3px 8px; border:1px solid #ff6b6b; border-radius:999px; background:rgba(60,8,8,.88); color:#ffd2d2; font-size:12px; font-weight:700; white-space:nowrap; pointer-events:auto; }
+#map-stage.zoom-far .territory-conflict-label { font-size:10px; padding:2px 6px; }
+.region-disputes { color:#ff9c9c; font-weight:600; }
+.region-disputes:empty { display:none; }
+.lot-grid.compact { grid-template-columns:repeat(var(--cols), 16px); gap:2px; }
+.lot-grid.compact .lot-cell { width:16px; height:16px; font-size:10px; }

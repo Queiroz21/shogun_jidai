@@ -1,7 +1,7 @@
 import { auth, db, requireAuth } from "./oauth.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { allowedInZone, buildingAt, drawTile, generateRegionMap, loadTileset, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=tiles1";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=predios2";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -125,8 +125,373 @@ const occupantList = item => (Array.isArray(item?.occupants) ? item.occupants : 
 const occupantTags = item => occupantList(item).map(key => `<span class="occupant-tag ${key}">${OCCUPANT_LABELS[key]}</span>`).join("");
 const typeLabel = type => TYPE_LABELS[type] || type || "Local";
 function iconType(type) { return ICON_PATHS[type] ? type : "ponto"; }
-function locationIcon(type) {
+// Escalas de evolução das vilas (docs/escalas-de-evolucao-do-mapa.md). A vila cresce conforme os clãs que se juntam nela.
+const VILLAGE_SCALES = [
+  // radiusKm = território no mapa mundi; lots = quantos lotes (mapas locais) a vila pode abrir.
+  // País e Reino não têm raio fixo: partem de 300 km e crescem reivindicando território (que precisam manter).
+  { id:"assentamento", label:"Assentamento", rule:"1 clã solo", radiusKm:5, lots:2 },
+  { id:"povoado", label:"Povoado", rule:"2 clãs", radiusKm:15, lots:4 },
+  { id:"vilarejo", label:"Vilarejo", rule:"2 clãs com mais de 3 players cada, ou 3 clãs", radiusKm:30, lots:8 },
+  { id:"aldeia", label:"Aldeia", rule:"3 clãs com 4 pessoas cada, ou 4 clãs", radiusKm:75, lots:16 },
+  { id:"aldeia-oculta", label:"Aldeia Oculta", rule:"4 clãs com 5 pessoas cada, ou +5 clãs, com prédios avançados", radiusKm:150, lots:32 },
+  { id:"pais", label:"País", rule:"mais de 6 clãs", radiusKm:300, lots:64, claims:true },
+  { id:"reino", label:"Reino", rule:"domina mais da metade de outra região, além da sua", radiusKm:300, lots:128, claims:true }
+];
+const villageScale = item => VILLAGE_SCALES.find(scale => scale.id === item?.scale) || VILLAGE_SCALES[0];
+// Cor da vila (folha de ícones do Sr. Queiroz: 7 escalas x 7 cores). O dono do local escolhe.
+const VILLAGE_COLORS = [
+  { id:"vermelho", label:"Vermelho", hex:"#c8392e" }, { id:"laranja", label:"Laranja", hex:"#e07a2a" },
+  { id:"amarelo", label:"Amarelo", hex:"#e0b52a" }, { id:"verde", label:"Verde", hex:"#3f9a4f" },
+  { id:"azul", label:"Azul", hex:"#2f6fc4" }, { id:"roxo", label:"Roxo", hex:"#7a4bc0" }, { id:"preto", label:"Preto", hex:"#2b2d35", ring:"#d4d7e0" },
+  { id:"rosa", label:"Rosa", hex:"#e0609e" }
+];
+const villageColor = item => VILLAGE_COLORS.find(color => color.id === item?.color) || VILLAGE_COLORS[0];
+// Círculo do território da vila no mapa mundi (em % do mapa, pra acompanhar o zoom).
+function villageTerritory(item) {
+  const scale = villageScale(item);
+  const width = (scale.radiusKm * 2 / WORLD_MAP.widthKm) * 100, height = (scale.radiusKm * 2 / WORLD_MAP.heightKm) * 100;
+  return `<span class="village-territory" style="left:${Number(item.x)}%;top:${Number(item.y)}%;width:${width}%;height:${height}%;--territory:${villageColor(item).ring || villageColor(item).hex}" title="Território de ${escapeHtml(item.name)}: ${scale.radiusKm} km"></span>`;
+}
+// Fronteiras em disputa: pares de vilas cujos territórios se cruzam.
+function territoryConflicts(villages) {
+  const pairs = [];
+  for (let i = 0; i < villages.length; i++) for (let j = i + 1; j < villages.length; j++) {
+    const a = villages[i], b = villages[j];
+    const ra = villageScale(a).radiusKm, rb = villageScale(b).radiusKm, d = Math.hypot(((a.x - b.x) / 100) * WORLD_MAP.widthKm, ((a.y - b.y) / 100) * WORLD_MAP.heightKm);
+    if (d >= ra + rb) continue;
+    const t = d ? Math.min(1, Math.max(0, (d - rb + ra) / 2 / d)) : 0;  // meio da faixa em comum, a partir de a
+    pairs.push({ a, b, i, j, depthKm:Math.round(ra + rb - d), x:Number(a.x) + (b.x - a.x) * t, y:Number(a.y) + (b.y - a.y) * t });
+  }
+  return pairs;
+}
+// Camada SVG (0–100 = % do mapa) com os territórios e as fronteiras em disputa hachuradas em vermelho.
+function territoryLayer(villages) {
+  if (!villages.length) return "";
+  const shape = item => { const r = villageScale(item).radiusKm; return `cx="${Number(item.x)}" cy="${Number(item.y)}" rx="${r / WORLD_MAP.widthKm * 100}" ry="${r / WORLD_MAP.heightKm * 100}"`; };
+  const conflicts = territoryConflicts(villages);
+  const color = item => villageColor(item).ring || villageColor(item).hex;
+  const svg = `<svg class="territory-layer" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+    <pattern id="territory-hatch" width=".45" height=".45" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".18" height=".45" fill="rgba(255,64,64,.6)"/></pattern>
+    ${conflicts.map(pair => `<clipPath id="territory-clip-${pair.i}-${pair.j}"><ellipse ${shape(pair.a)}/></clipPath>`).join("")}</defs>
+    ${villages.map(item => `<ellipse class="territory-area" ${shape(item)} style="--territory:${color(item)}"/>`).join("")}
+    ${conflicts.map(pair => `<ellipse class="territory-conflict" ${shape(pair.b)} clip-path="url(#territory-clip-${pair.i}-${pair.j})"/>`).join("")}
+  </svg>`;
+  const labels = conflicts.map(pair => `<span class="territory-conflict-label" style="left:${pair.x}%;top:${pair.y}%" title="${escapeHtml(pair.a.name)} × ${escapeHtml(pair.b.name)}: ${pair.depthKm} km de território em comum">⚔ Fronteira em disputa</span>`).join("");
+  return svg + labels;
+}
+// Vila cujo território cobre o ponto (para não deixar criar vila dentro do raio de outra).
+function villageCovering(point) {
+  return locations.find(item => item.type === "vila" && pointDistanceKm(item, point) < villageScale(item).radiusKm) || null;
+}
+// ---------- Prédios da vila (sprites do usuário, por fase; o telhado segue a cor da vila) ----------
+// Peça `v:<id>` guardada só no canto de cima, à esquerda; ocupa ceil(w/34) × ceil(h/34) quadrados.
+// fase 0 = livre (qualquer fase). Níveis (`family` + `nivel`) melhoram o prédio no mesmo lugar.
+const VILLAGE_BUILDINGS = [
+  { id:"residencia-do-lider", nome:"Residência do Líder", fase:1, w:162, h:102, grupo:"fase" },
+  { id:"area-de-treinamento-basica", nome:"Área de Treinamento Básica", fase:1, w:174, h:102, grupo:"fase" },
+  { id:"armazem-pequeno", nome:"Armazém Pequeno", fase:1, w:146, h:96, grupo:"fase" },
+  { id:"predio-do-lider", nome:"Prédio do Líder", fase:2, w:158, h:134, grupo:"fase" },
+  { id:"sala-do-conselho", nome:"Sala do Conselho", fase:2, w:217, h:113, grupo:"fase" },
+  { id:"arquivo-da-vila", nome:"Arquivo da Vila", fase:2, w:192, h:127, grupo:"fase" },
+  { id:"central-de-missoes", nome:"Central de Missões", fase:2, w:193, h:99, grupo:"fase" },
+  { id:"residencias-dos-ninjas", nome:"Residências dos Ninjas", fase:2, w:221, h:87, grupo:"fase" },
+  { id:"loja-de-suprimentos", nome:"Loja de Suprimentos", fase:2, w:185, h:104, grupo:"fase" },
+  { id:"predio-do-kage", nome:"Prédio do Kage", fase:3, w:225, h:173, grupo:"fase" },
+  { id:"departamento-de-inteligencia", nome:"Departamento de Inteligência", fase:3, w:185, h:129, grupo:"fase" },
+  { id:"academia-ninja", nome:"Academia Ninja", fase:3, w:237, h:138, grupo:"fase" },
+  { id:"campos-de-treino", nome:"Campos de Treino", fase:3, w:258, h:133, grupo:"fase" },
+  { id:"mercado-central", nome:"Mercado Central", fase:3, w:240, h:129, grupo:"fase" },
+  { id:"tesouraria-da-vila", nome:"Tesouraria da Vila", fase:4, w:259, h:146, grupo:"fase" },
+  { id:"dojo-de-taijutsu", nome:"Dojo de Taijutsu", fase:4, w:255, h:137, grupo:"fase" },
+  { id:"hospital-ninja", nome:"Hospital Ninja", fase:4, w:260, h:188, grupo:"fase" },
+  { id:"distrito-dos-clas", nome:"Distrito dos Clãs", fase:4, w:257, h:131, grupo:"fase" },
+  { id:"loja-de-armas-e-pergaminhos", nome:"Loja de Armas e Pergaminhos", fase:4, w:237, h:124, grupo:"fase" },
+  { id:"laboratorio-cientifico-ninja", nome:"Laboratório Científico Ninja", fase:5, w:253, h:165, grupo:"fase" },
+  { id:"muros-e-torres-de-vigia", nome:"Muros da Vila / Torres de Vigia", fase:5, w:273, h:124, grupo:"fase" },
+  { id:"quartel-anbu", nome:"Quartel ANBU", fase:5, w:279, h:169, grupo:"fase" },
+  { id:"centro-de-comunicacao-ninja", nome:"Centro de Comunicação Ninja", fase:5, w:243, h:187, grupo:"fase" },
+  { id:"centro-de-alarme-ninja", nome:"Centro de Alarme Ninja", fase:6, w:246, h:174, grupo:"fase" },
+  { id:"base-anbu", nome:"Base ANBU", fase:6, w:271, h:200, grupo:"fase" },
+  { id:"campos-elementais", nome:"Campos Elementais", fase:6, w:236, h:160, grupo:"fase" },
+  { id:"santuario-espiritual", nome:"Santuário Espiritual", fase:6, w:250, h:153, grupo:"fase" },
+  { id:"salao-dos-herois-da-vila", nome:"Salão dos Heróis da Vila", fase:6, w:244, h:179, grupo:"fase" },
+  { id:"sala-do-chakra-central", nome:"Sala do Chakra Central", fase:7, w:279, h:227, grupo:"fase" },
+  { id:"torre-dos-selos-antigos", nome:"Torre dos Selos Antigos", fase:7, w:209, h:244, grupo:"fase" },
+  { id:"centro-de-treinamento-secreto", nome:"Centro de Treinamento Secreto", fase:7, w:279, h:222, grupo:"fase" },
+  { id:"distrito-subterraneo", nome:"Distrito Subterrâneo", fase:7, w:259, h:214, grupo:"fase" },
+  { id:"sala-do-conselho-nivel-2", nome:"Sala do Conselho · nível 2", fase:3, w:262, h:170, grupo:"nivel", family:"sala-do-conselho", nivel:2 },
+  { id:"central-de-missoes-nivel-2", nome:"Central de Missões · nível 2", fase:3, w:241, h:153, grupo:"nivel", family:"central-de-missoes", nivel:2 },
+  { id:"armazem-nivel-2-suprimentos", nome:"Armazém de Suprimentos · nível 2", fase:3, w:257, h:122, grupo:"nivel", family:"armazem-pequeno", nivel:2 },
+  { id:"armazem-nivel-3-deposito-de-armas", nome:"Depósito de Armas · nível 3", fase:4, w:275, h:210, grupo:"nivel", family:"armazem-pequeno", nivel:3 },
+  { id:"departamento-de-inteligencia-nivel-2", nome:"Departamento de Inteligência · nível 2", fase:4, w:242, h:182, grupo:"nivel", family:"departamento-de-inteligencia", nivel:2 },
+  { id:"departamento-de-inteligencia-nivel-3", nome:"Departamento de Inteligência · nível 3", fase:5, w:265, h:228, grupo:"nivel", family:"departamento-de-inteligencia", nivel:3 },
+  { id:"academia-ninja-nivel-2", nome:"Academia Ninja · nível 2", fase:5, w:264, h:177, grupo:"nivel", family:"academia-ninja", nivel:2 },
+  { id:"hospital-ninja-nivel-2", nome:"Hospital Ninja · nível 2", fase:5, w:277, h:225, grupo:"nivel", family:"hospital-ninja", nivel:2 },
+  { id:"campo-de-ninjutsu", nome:"Campo de Ninjutsu", fase:0, w:253, h:129, grupo:"Treino" },
+  { id:"area-de-genjutsu", nome:"Área de Genjutsu", fase:0, w:246, h:199, grupo:"Treino" },
+  { id:"arena-de-combate", nome:"Arena de Combate", fase:0, w:240, h:124, grupo:"Treino" },
+  { id:"zona-de-testes-proibidos", nome:"Zona de Testes Proibidos", fase:0, w:272, h:135, grupo:"Treino" },
+  { id:"floresta-de-treinamento", nome:"Floresta de Treinamento", fase:0, w:278, h:143, grupo:"Treino" },
+  { id:"sala-de-fuinjutsu", nome:"Sala de Fūinjutsu", fase:0, w:228, h:137, grupo:"Pesquisa" },
+  { id:"centro-medico-experimental", nome:"Centro Médico Experimental", fase:0, w:251, h:174, grupo:"Pesquisa" },
+  { id:"departamento-de-armas-ninja", nome:"Departamento de Armas Ninja", fase:0, w:246, h:159, grupo:"Pesquisa" },
+  { id:"centro-de-regeneracao-de-chakra", nome:"Centro de Regeneração de Chakra", fase:0, w:271, h:195, grupo:"Saúde" },
+  { id:"ala-de-cirurgia-avancada", nome:"Ala de Cirurgia Avançada", fase:0, w:275, h:160, grupo:"Saúde" },
+  { id:"casa-de-reabilitacao", nome:"Casa de Reabilitação", fase:0, w:237, h:130, grupo:"Saúde" },
+  { id:"pousada", nome:"Pousada", fase:0, w:259, h:158, grupo:"Vida civil" },
+  { id:"restaurante-e-casa-de-cha", nome:"Restaurante e Casa de Chá", fase:0, w:250, h:163, grupo:"Vida civil" },
+  { id:"oficina-de-ferreiro", nome:"Oficina de Ferreiro", fase:0, w:237, h:165, grupo:"Vida civil" },
+  { id:"banca-de-informacoes", nome:"Banca de Informações", fase:0, w:242, h:159, grupo:"Vida civil" },
+  { id:"biblioteca-ninja", nome:"Biblioteca Ninja", fase:0, w:264, h:202, grupo:"Vida civil" },
+  { id:"portoes-fortificados", nome:"Portões Fortificados", fase:0, w:264, h:114, grupo:"Defesa" },
+  { id:"posto-de-sentinelas", nome:"Posto de Sentinelas", fase:0, w:221, h:124, grupo:"Defesa" },
+  { id:"barreiras-sensoriais", nome:"Barreiras Sensoriais", fase:0, w:252, h:145, grupo:"Defesa" },
+  { id:"sala-de-interrogatorio", nome:"Sala de Interrogatório", fase:0, w:207, h:134, grupo:"Operações" },
+  { id:"base-de-rastreamento", nome:"Base de Rastreamento", fase:0, w:278, h:127, grupo:"Operações" },
+  { id:"departamento-de-criptografia", nome:"Departamento de Criptografia", fase:0, w:251, h:151, grupo:"Operações" },
+  { id:"zona-de-invocacao", nome:"Zona de Invocação", fase:0, w:236, h:222, grupo:"Especiais" },
+  { id:"sala-dos-pergaminhos-proibidos", nome:"Sala dos Pergaminhos Proibidos", fase:0, w:232, h:197, grupo:"Especiais" },
+  { id:"estabulos-ninja", nome:"Estábulos Ninja", fase:0, w:253, h:156, grupo:"Logística" },
+  { id:"centro-de-transporte", nome:"Centro de Transporte", fase:0, w:269, h:141, grupo:"Logística" }
+].map(item => ({ ...item, cols:Math.ceil(item.w / 34), rows:Math.ceil(item.h / 34) }));
+const VILLAGE_BUILDING_BY_ID = new Map(VILLAGE_BUILDINGS.map(item => [item.id, item]));
+VILLAGE_BUILDING_BY_ID.set("base-anbu-avancada", VILLAGE_BUILDING_BY_ID.get("base-anbu"));  // nome antigo
+const buildingFamily = info => info.family || info.id;
+const villagePhase = home => VILLAGE_SCALES.indexOf(villageScale(home)) + 1;
+const villageBuildingOf = type => type?.startsWith("v:") ? VILLAGE_BUILDING_BY_ID.get(type.slice(2)) || null : null;
+const villageBuildingSrc = (id, home) => `assets/predios/${id}-${villageColor(home).id}.png?v=predios2`;
+// Prédio da vila que cobre o quadrado (x,y), se houver: { x, y (canto), info }.
+function villageBuildingAt(pieces, x, y) {
+  for (const [key, type] of pieces) {
+    const info = villageBuildingOf(type);
+    if (!info) continue;
+    const [bx, by] = key.split(":").map(Number);
+    if (x >= bx && x < bx + info.cols && y >= by && y < by + info.rows) return { x:bx, y:by, info };
+  }
+  return null;
+}
+async function drawVillageBuildings(context, pieces, cell, home) {
+  const list = [...pieces.entries()].map(([key, type]) => [key.split(":").map(Number), villageBuildingOf(type)]).filter(([, info]) => info);
+  list.sort((a, b) => (a[0][1] + a[1].rows) - (b[0][1] + b[1].rows));
+  for (const [[x, y], info] of list) {
+    try {
+      const image = await loadCanvasImage(villageBuildingSrc(info.id, home));
+      const width = info.w / 34 * cell, height = info.h / 34 * cell;
+      context.drawImage(image, x * cell, (y + info.rows) * cell - height, width, height);
+    } catch (error) { /* sprite ausente: pula */ }
+  }
+}
+// ---------- Lotes da vila: o mapa central + mapas vizinhos abertos pelo dono, que encaixam nas bordas ----------
+let villageHome = null;          // a vila (map_locations) cujos lotes estão carregados
+let villageLots = new Map();     // "dx,dy" → documento de map_village_lots
+const lotKey = (dx, dy) => `${dx},${dy}`;
+const lotDocId = (home, dx, dy) => `${home.id}_${dx}_${dy}`;
+const homeOf = location => location?.home || location;
+const lotOf = location => location?.lot || { dx:0, dy:0 };
+const openLotCount = () => 1 + villageLots.size;
+// Lote central (★): o líder escolhe qual lote aberto é o centro da vila. A vila abre nele.
+// Fica em map_locations.centerLot como "dx,dy"; sem o campo, o central é o lote de origem (0,0).
+function centerOf(home) {
+  const match = /^(-?\d+),(-?\d+)$/.exec(home?.centerLot || "");
+  return match ? { dx:Number(match[1]), dy:Number(match[2]) } : { dx:0, dy:0 };
+}
+const isCenterLot = (home, dx, dy) => { const c = centerOf(home); return c.dx === dx && c.dy === dy; };
+function lotName(dx, dy) {
+  if (!dx && !dy) return isCenterLot(villageHome, 0, 0) ? "central" : "de origem";
+  const parts = [];
+  if (dy) parts.push(`${Math.abs(dy)} ao ${dy < 0 ? "norte" : "sul"}`);
+  if (dx) parts.push(`${Math.abs(dx)} a ${dx > 0 ? "leste" : "oeste"}`);
+  return parts.join(", ");
+}
+function lotLocation(home, dx, dy) {
+  if (!dx && !dy) return home;
+  return { ...home, id:lotDocId(home, dx, dy), lot:{ dx, dy }, home, name:`${home.name} · lote ${lotName(dx, dy)}` };
+}
+const isRealVillage = location => location?.type === "vila" && !String(location.id).startsWith("base-") && !String(location.id).startsWith("pending-") && !location.privateSecret;
+const canManageVillage = home => isRealVillage(home) && currentUser && (isAdmin || home.creatorId === currentUser.uid);
+async function loadVillageLots(home) {
+  villageHome = home; villageLots = new Map();
+  if (!isRealVillage(home)) return;
+  try {
+    const snapshot = await getDocs(query(collection(db, "map_village_lots"), where("locationId", "==", home.id), limit(200)));
+    snapshot.docs.forEach(item => { const data = { id:item.id, ...item.data() }; villageLots.set(lotKey(data.dx, data.dy), data); });
+  } catch (error) { /* sem a coleção ainda (regras não publicadas): fica só o lote central */ }
+}
+const hasLot = (dx, dy) => (!dx && !dy) || villageLots.has(lotKey(dx, dy));
+const touchesVillage = (dx, dy) => [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([ox, oy]) => hasLot(dx + ox, dy + oy));
+async function lotTerrain(dx, dy) {
+  if (!dx && !dy) return (await buildRegionModel(villageHome, regionTileset)).terrain;
+  return villageLots.get(lotKey(dx, dy))?.terrain || null;
+}
+async function createLot(dx, dy) {
+  const home = villageHome;
+  const message = document.getElementById("village-lots-message");
+  if (!canManageVillage(home) || hasLot(dx, dy)) return;
+  const scale = villageScale(home);
+  if (!isAdmin && openLotCount() >= scale.lots) { message.textContent = `${scale.label} só pode ter ${scale.lots} lotes. Suba a vila de escala para abrir mais.`; return; }
+  if (!touchesVillage(dx, dy)) { message.textContent = "O lote novo precisa encostar num lote que já existe."; return; }
+  message.textContent = "Abrindo o lote…";
+  try {
+    regionTileset ||= await loadTileset();
+    const neighbors = { N:await lotTerrain(dx, dy - 1), S:await lotTerrain(dx, dy + 1), W:await lotTerrain(dx - 1, dy), E:await lotTerrain(dx + 1, dy) };
+    const model = generateLotMap(home, regionTileset.manifest, { dx, dy, neighbors });
+    const data = {
+      locationId:home.id, ownerId:home.creatorId || currentUser.uid, dx, dy,
+      zone:model.zone, pathRow:model.pathRow ?? null, terrain:model.terrain, objects:model.objects, spawns:model.spawns, mine:model.mine || null,
+      pieces:[], createdBy:currentUser.uid, createdAt:serverTimestamp()
+    };
+    await setDoc(doc(db, "map_village_lots", lotDocId(home, dx, dy)), data);
+    villageLots.set(lotKey(dx, dy), { id:lotDocId(home, dx, dy), ...data });
+    await openRegion(lotLocation(home, dx, dy), { exact:true });
+    document.getElementById("village-lots-message").textContent = model.mine ? `⛏ Sorte! Esse lote tem uma ${model.mine.name.toLowerCase()}.` : "Lote aberto. Ele encaixa nas bordas dos lotes vizinhos.";
+  } catch (error) { message.textContent = `Erro ao abrir o lote: ${error.message}`; }
+}
+function goToLot(dx, dy) {
+  if (!villageHome) return;
+  if (hasLot(dx, dy)) openRegion(lotLocation(villageHome, dx, dy), { exact:true });
+  else createLot(dx, dy);
+}
+function renderLotNav() {
+  const box = document.getElementById("village-lots");
+  const home = homeOf(currentRegion);
+  if (!box) return;
+  const labelTool = document.querySelector('#piece-palette [data-piece="label"]');
+  if (labelTool) labelTool.hidden = Boolean(currentRegion?.lot);  // legendas só no lote central
+  const buildingsTool = document.querySelector('#piece-palette [data-cat="predios"]');
+  if (buildingsTool) buildingsTool.hidden = !isRealVillage(home) && !(isAdmin && home?.type === "vila");
+  if (!isRealVillage(home)) { box.hidden = true; return; }
+  box.hidden = false;
+  const { dx:cx, dy:cy } = lotOf(currentRegion);
+  const scale = villageScale(home);
+  const manage = canManageVillage(home);
+  const room = isAdmin || openLotCount() < scale.lots;
+  const keys = [[0, 0], ...[...villageLots.values()].map(lot => [lot.dx, lot.dy])];
+  const xs = keys.map(k => k[0]), ys = keys.map(k => k[1]);
+  // Mostra a área toda que a escala permite (quadrado em volta do lote central) + uma volta em torno dos lotes abertos.
+  let side = 3; while (side * side < scale.lots) side += 2;
+  const half = (side - 1) / 2;
+  const minX = Math.min(Math.min(...xs) - 1, -half), maxX = Math.max(Math.max(...xs) + 1, half);
+  const minY = Math.min(Math.min(...ys) - 1, -half), maxY = Math.max(Math.max(...ys) + 1, half);
+  const cells = [];
+  for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
+    const lot = villageLots.get(lotKey(x, y));
+    const current = x === cx && y === cy;
+    if (hasLot(x, y)) cells.push(`<button type="button" class="lot-cell open${current ? " current" : ""}${lot?.mine ? " mine" : ""}" data-lot="${x},${y}" title="Lote ${lotName(x, y)}${isCenterLot(home, x, y) ? " · central ★" : ""}${lot?.mine ? ` · ${lot.mine.name}` : ""}">${isCenterLot(home, x, y) ? "★" : lot?.mine ? "⛏" : ""}</button>`);
+    else if (manage && room && touchesVillage(x, y)) cells.push(`<button type="button" class="lot-cell new" data-lot="${x},${y}" title="Abrir lote ${lotName(x, y)}">+</button>`);
+    else cells.push(`<span class="lot-cell empty" title="Espaço para um lote futuro"></span>`);
+  }
+  const arrow = (label, ox, oy, text) => {
+    const x = cx + ox, y = cy + oy;
+    const enabled = hasLot(x, y) || (manage && room);
+    return `<button type="button" class="lot-arrow" data-lot="${x},${y}" ${enabled ? "" : "disabled"} title="${hasLot(x, y) ? "Ir para" : "Abrir"} o lote ${lotName(x, y)}">${label}<small>${text}</small></button>`;
+  };
+  const lot = villageLots.get(lotKey(cx, cy));
+  box.innerHTML = `
+    <div class="lot-head"><strong>Lotes da vila</strong><span>${openLotCount()} de ${scale.lots} abertos · chance de mina ${Math.round(MINE_CHANCE * 100)}% por lote</span></div>
+    <div class="lot-body">
+      <div class="lot-grid${maxX - minX + 1 > 9 ? " compact" : ""}" style="--cols:${maxX - minX + 1}">${cells.join("")}</div>
+      <div class="lot-arrows">${arrow("↑", 0, -1, "norte")}${arrow("←", -1, 0, "oeste")}${arrow("→", 1, 0, "leste")}${arrow("↓", 0, 1, "sul")}</div>
+    </div>
+    <p class="lot-here">Você está no lote <b>${lotName(cx, cy)}</b>${isCenterLot(home, cx, cy) ? " · ★ central da vila" : ""}${lot?.mine ? ` · ⛏ ${escapeHtml(lot.mine.name)}` : ""}</p>
+    <div class="lot-actions">
+      ${manage && !isCenterLot(home, cx, cy) ? `<button type="button" id="set-center-lot" title="A vila passa a abrir neste lote">★ Tornar este lote o central</button>` : ""}
+      <button type="button" id="export-village-map">Foto da vila inteira</button>
+    </div>
+    <small id="village-lots-message"></small>`;
+}
+document.getElementById("village-lots").addEventListener("click", event => {
+  if (event.target.closest("#export-village-map")) { exportVillageMap(); return; }
+  if (event.target.closest("#set-center-lot")) { setCenterLot(event.target.closest("#set-center-lot")); return; }
+  const button = event.target.closest("[data-lot]");
+  if (!button || button.disabled) return;
+  const [dx, dy] = button.dataset.lot.split(",").map(Number);
+  goToLot(dx, dy);
+});
+async function setCenterLot(button) {
+  const home = villageHome;
+  const { dx, dy } = lotOf(currentRegion);
+  if (!canManageVillage(home) || !hasLot(dx, dy) || isCenterLot(home, dx, dy)) return;
+  button.disabled = true;
+  try {
+    const centerLot = lotKey(dx, dy);
+    await updateDoc(doc(db, "map_locations", home.id), { centerLot });
+    home.centerLot = centerLot; if (currentRegion !== home) currentRegion.centerLot = centerLot;
+    const item = locations.find(location => location.id === home.id); if (item) item.centerLot = centerLot;
+    renderLotNav();
+    document.getElementById("village-lots-message").textContent = "★ Pronto: a vila agora abre neste lote.";
+  } catch (error) {
+    button.disabled = false;
+    document.getElementById("village-lots-message").textContent = `Não foi possível mudar o lote central: ${error.message}`;
+  }
+}
+function updateLotsInfo() {
+  const info = document.getElementById("region-lots");
+  const home = homeOf(currentRegion);
+  if (!info) return;
+  if (home?.type !== "vila") { info.textContent = ""; return; }
+  const { lots } = villageScale(home);
+  info.textContent = `Lotes abertos: ${openLotCount()} de ${lots}`;
+  info.classList.toggle("full", openLotCount() >= lots);
+}
+// Desenha as peças colocadas pelo dono (caminhos, tiles, construções) por cima do mapa base.
+async function drawPieces(context, pieces, cell) {
+  const uniquePaths = [...new Set([...pieces.values()].filter(type => type.startsWith("path-")))];
+  const pathImages = new Map(await Promise.all(uniquePaths.map(async type => [type, await loadCanvasImage(`assets/path-tiles/${type}.png`)])));
+  pieces.forEach((type, key) => {
+    const [x, y] = key.split(":").map(Number);
+    if (pathImages.has(type)) context.drawImage(pathImages.get(type), x * cell, y * cell, cell, cell);
+    else if (type.startsWith("t:") && regionTileset) drawTile(context, regionTileset, type.slice(2), x, y, cell);
+  });
+  await drawVillageBuildings(context, pieces, cell, villageHome || homeOf(currentRegion));
+}
+// Foto única com todos os lotes da vila lado a lado.
+async function exportVillageMap() {
+  const home = villageHome;
+  const button = document.getElementById("export-village-map");
+  if (!home || !button) return;
+  const originalText = button.textContent;
+  button.disabled = true; button.textContent = "Montando a foto…";
+  try {
+    regionTileset ||= await loadTileset();
+    const keys = [[0, 0], ...[...villageLots.values()].map(lot => [lot.dx, lot.dy])];
+    const xs = keys.map(k => k[0]), ys = keys.map(k => k[1]);
+    const minX = Math.min(...xs), minY = Math.min(...ys), spanX = Math.max(...xs) - minX + 1, spanY = Math.max(...ys) - minY + 1;
+    const cell = Math.max(6, Math.min(34, Math.floor(9000 / (50 * Math.max(spanX, spanY)))));
+    const canvas = document.createElement("canvas"); canvas.width = spanX * 50 * cell; canvas.height = spanY * 50 * cell;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#101826"; context.fillRect(0, 0, canvas.width, canvas.height);
+    for (const [dx, dy] of keys) {
+      const lot = villageLots.get(lotKey(dx, dy));
+      const model = lot ? { zone:lot.zone, terrain:lot.terrain, objects:lot.objects, buildings:[], pathRow:lot.pathRow ?? undefined } : await buildRegionModel(home, regionTileset);
+      const tile = document.createElement("canvas");
+      renderRegionMap(tile, model, regionTileset);
+      let pieces = new Map();
+      if (lot) (lot.pieces || []).forEach(piece => pieces.set(`${piece.x}:${piece.y}`, piece.type));
+      else if (currentRegion === home) pieces = regionPieces;
+      else {
+        try { const snap = await getDoc(doc(db, "map_region_designs", home.id)); if (snap.exists()) (snap.data().pieces || []).forEach(piece => pieces.set(`${piece.x}:${piece.y}`, piece.type)); } catch {}
+      }
+      if (lot && currentRegion?.lot && currentRegion.lot.dx === dx && currentRegion.lot.dy === dy) pieces = regionPieces;
+      const tileContext = tile.getContext("2d"); tileContext.imageSmoothingEnabled = false;
+      await drawPieces(tileContext, pieces, 34);
+      context.drawImage(tile, (dx - minX) * 50 * cell, (dy - minY) * 50 * cell, 50 * cell, 50 * cell);
+    }
+    downloadCanvas(canvas, `${safeMapFileName(home.name)}-vila-inteira.png`);
+  } catch (error) { alert(`Não foi possível montar a foto da vila: ${error.message}`); }
+  finally { button.disabled = false; button.textContent = originalText; }
+}
+// Ícones montados com as construções dos tiles (assets/map-icons, gerados por gerar-icones.py).
+const TILE_ICONS = { dojo:1, territorio:1, ponto:1, evento:1, bandidos:1, covil:1, esconderijo:1, ruinas:1, santuario:1, adm:1 };
+function placeLabel(item) {
+  return item?.type === "vila" ? villageScale(item).label : typeLabel(item?.type);
+}
+function locationIcon(type, item = null) {
   const safeType = iconType(type);
+  if (safeType === "vila") {
+    const scale = villageScale(item);
+    return `<span class="map-location-icon tile-icon village-icon" data-type="vila" data-scale="${scale.id}"><img src="assets/map-icons/vilas/${scale.id}-${villageColor(item).id}.png?v=predios2" alt="" draggable="false"></span>`;
+  }
+  if (TILE_ICONS[safeType]) return `<span class="map-location-icon tile-icon" data-type="${safeType}"><img src="assets/map-icons/tipo-${safeType}.png?v=icones1" alt="" draggable="false"></span>`;
   return `<span class="map-location-icon" data-type="${safeType}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[safeType]}</svg></span>`;
 }
 function rpgMiniIcon(type) {
@@ -424,8 +789,9 @@ function renderLocations(filter = "") {
   const radiusWidth = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.widthKm) * WORLD_MAP.width;
   const radiusHeight = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.heightKm) * WORLD_MAP.height;
   const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth / WORLD_MAP.width * 100}%;height:${radiusHeight / WORLD_MAP.height * 100}%" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
-  markers.innerHTML = activeRadius + visible.map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
-  document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(typeLabel(item.type))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
+  const territories = territoryLayer(visible.filter(item => item.type === "vila"));
+  markers.innerHTML = territories + activeRadius + visible.map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
+  document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type, item)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
   document.querySelectorAll("[data-id]").forEach(button => button.addEventListener("click", event => {
     if (placing) return;
     if (routeMode) {
@@ -659,6 +1025,7 @@ async function exportRegionMap() {
       else if (type === "road") { context.fillStyle = "rgba(99,67,37,.85)"; context.fillRect(px, py, cell, cell); }
       context.restore();
     });
+    await drawVillageBuildings(context, regionPieces, cell, homeOf(currentRegion));
     downloadCanvas(canvas, `${safeMapFileName(currentRegion.name)}-mapa-local.png`);
   } catch (error) { alert(`Não foi possível gerar a foto do mapa local: ${error.message}`); }
   finally { button.disabled = false; button.textContent = originalText; }
@@ -772,7 +1139,18 @@ function renderRegionPiece(tile, type) {
   const piece = document.createElement("span");
   const pathMatch = /^path-(\d+)-(\d+)$/.exec(type);
   const atlasPos = type.startsWith("t:") && regionTileset?.manifest.pos[type.slice(2)];
-  if (atlasPos) {
+  const villageBuilding = villageBuildingOf(type);
+  if (villageBuilding) {
+    const image = document.createElement("img");
+    image.src = villageBuildingSrc(villageBuilding.id, homeOf(currentRegion)); image.alt = ""; image.draggable = false;
+    piece.className = "region-piece village-building";
+    piece.style.setProperty("--bw", villageBuilding.w / 34);
+    piece.style.setProperty("--bh", villageBuilding.h / 34);
+    piece.style.setProperty("--rows", villageBuilding.rows);
+    piece.style.zIndex = 4 + Number(tile.dataset.y) + villageBuilding.rows;
+    piece.title = villageBuilding.nome;
+    piece.appendChild(image);
+  } else if (atlasPos) {
     piece.className = "region-piece tile-sprite";
     piece.style.setProperty("--c", atlasPos[0]);
     piece.style.setProperty("--r", atlasPos[1]);
@@ -795,6 +1173,10 @@ function regionZone(location) {
 const BASE_TILE_MAPS = { "base-coroa":{ zone:"neve", routes:"snow" }, "base-deserto":{ zone:"deserto", routes:"desert" } };
 let forestPreset = null;
 async function buildRegionModel(location, tileset) {
+  if (location.lot) {
+    const lot = villageLots.get(lotKey(location.lot.dx, location.lot.dy));
+    if (lot) return { zone:lot.zone, terrain:lot.terrain, objects:lot.objects || {}, buildings:[], pathRow:lot.pathRow ?? undefined, spawns:lot.spawns || [] };
+  }
   if (location.id === "base-bosque") {
     forestPreset ||= await fetch("assets/map-tiles/forest-preset.json?v=1").then(response => response.json());
     return { ...forestPreset, zone:"floresta", spawns:REGION_ROUTES.forest.spawns, routePaths:REGION_ROUTES.forest.paths };
@@ -818,6 +1200,7 @@ function pieceLabel(type) {
   if (!type) return "";
   const building = buildingPieceInfo(type);
   if (building) return building.nome;
+  if (villageBuildingOf(type)) return villageBuildingOf(type).nome;
   if (type.startsWith("t:")) return regionTileset?.manifest.tiles[type.slice(2)]?.n || "peça";
   return { house:"casa", tree:"árvore", wall:"muro", water:"água construída", hall:"prédio principal", road:"caminho" }[type] || (type.startsWith("path-") ? "caminho" : "");
 }
@@ -825,6 +1208,8 @@ function pieceLabel(type) {
 function labelAreaAt(x, y) {
   const building = buildingPieceInfo(regionPieces.get(`${x}:${y}`));
   if (building) return { x:x - building.col, y:y - building.row, w:building.w, h:building.h };
+  const placed = villageBuildingAt(regionPieces, x, y);
+  if (placed) return { x:placed.x, y:placed.y, w:placed.info.cols, h:placed.info.rows };
   const base = regionModel && regionTileset && !regionPieces.has(`${x}:${y}`) ? buildingAt(regionModel, regionTileset.manifest, x, y) : null;
   if (base) { const info = regionTileset.manifest.buildings[base.name]; return { x:base.x, y:base.y, w:info.w, h:info.h }; }
   return { x, y, w:1, h:1 };
@@ -930,6 +1315,23 @@ function renderTileVariants() {
   document.getElementById("tile-show-all-label").hidden = !isAdmin;
   const { manifest } = regionTileset;
   let items;
+  if (tileCategory === "predios") {
+    const home = homeOf(currentRegion), phase = villagePhase(home);
+    const scaleLabel = fase => VILLAGE_SCALES[fase - 1]?.label || "";
+    const button = info => {
+      const locked = !isAdmin && info.fase > phase;
+      return `<button type="button" class="tile-variant building-variant village-variant${selectedPiece === `v:${info.id}` ? " active" : ""}" data-tile-piece="v:${info.id}" ${locked ? "disabled" : ""} title="${escapeHtml(info.nome)} · ${info.fase ? `fase ${info.fase} (${scaleLabel(info.fase)})` : "livre"} · ${info.cols}×${info.rows}${locked ? " · bloqueado" : ""}" style="background-image:url('${villageBuildingSrc(info.id, home)}')"><span>${escapeHtml(info.nome)}${locked ? ` 🔒 ${scaleLabel(info.fase)}` : ""}</span></button>`;
+    };
+    const section = (title, list) => list.length ? `<h4 class="village-group">${escapeHtml(title)}</h4>${list.map(button).join("")}` : "";
+    items = [
+      ...VILLAGE_SCALES.map((scale, index) => section(`Fase ${index + 1} · ${scale.label}`, VILLAGE_BUILDINGS.filter(info => info.grupo === "fase" && info.fase === index + 1))),
+      section("Melhorias (toque em cima do prédio que já existe)", VILLAGE_BUILDINGS.filter(info => info.grupo === "nivel")),
+      ...[...new Set(VILLAGE_BUILDINGS.filter(info => !info.fase).map(info => info.grupo))].map(group => section(`Livres · ${group}`, VILLAGE_BUILDINGS.filter(info => !info.fase && info.grupo === group)))
+    ];
+    document.getElementById("tile-zone-note").textContent = `Prédios até a fase ${phase} (${villageScale(home).label}); os das fases seguintes liberam quando a vila sobe. Os livres podem ser feitos em qualquer fase. Toque no mapa onde fica o canto de cima, à esquerda; para melhorar, escolha o nível e toque em cima do prédio.`;
+    container.innerHTML = items.join("");
+    return;
+  }
   if (tileCategory === "construcao") {
     items = buildingNames().filter(name => showAll || allowedInZone(zone, name)).map(name => {
       const info = manifest.buildings[name];
@@ -944,18 +1346,27 @@ function renderTileVariants() {
   container.innerHTML = items.join("") || `<small>Essa região não tem peças desse tipo.</small>`;
 }
 
-async function openRegion(location) {
+async function openRegion(location, { exact = false } = {}) {
+  const home = homeOf(location);
+  if (!location.lot || villageHome?.id !== home.id) await loadVillageLots(home);
+  // Entrando pela vila (mapa mundi), vai direto ao lote central escolhido pelo líder.
+  if (!exact && !location.lot && isRealVillage(home)) {
+    const center = centerOf(home);
+    if ((center.dx || center.dy) && hasLot(center.dx, center.dy)) location = lotLocation(home, center.dx, center.dy);
+  }
   currentRegion = location;
   document.getElementById("region-title").textContent = location.name;
   document.getElementById("region-description").textContent = location.description || "Região do Mundo Ninja";
   document.getElementById("region-occupants").innerHTML = occupantTags(location);
   document.getElementById("region-coordinates").textContent = `Posição no mundo: ${formatPoint(location)}`;
-  document.getElementById("region-icon").innerHTML = locationIcon(location.type);
+  document.getElementById("region-icon").innerHTML = locationIcon(home.type, home);
+  syncRegionScale(home);
   const deleteButton = document.getElementById("delete-location");
   const canDeleteLocation = isAdmin
     && !String(location.id).startsWith("base-")
     && !String(location.id).startsWith("pending-")
-    && !location.privateSecret;
+    && !location.privateSecret
+    && !location.lot;
   deleteButton.hidden = !canDeleteLocation;
   deleteButton.dataset.locationId = canDeleteLocation ? location.id : "";
   deleteButton.dataset.sourceSecretId = canDeleteLocation ? (location.sourceSecretId || "") : "";
@@ -988,10 +1399,15 @@ async function openRegion(location) {
   document.getElementById("region-tile-info").textContent = `${zone.tip} Os círculos são as entradas e os pontos do caminho: toque num deles para ir até lá. Passe o mouse (ou toque) num lugar para ver o nome dele, se o dono liberou para você.`;
   regionPieces = new Map();
   try {
-    const designSnapshot = await getDoc(doc(db, "map_region_designs", location.id));
-    if (designSnapshot.exists()) {
-      (designSnapshot.data().pieces || []).forEach(piece => regionPieces.set(`${piece.x}:${piece.y}`, piece.type));
+    if (location.lot) {
+      (villageLots.get(lotKey(location.lot.dx, location.lot.dy))?.pieces || []).forEach(piece => regionPieces.set(`${piece.x}:${piece.y}`, piece.type));
+    } else {
+      const designSnapshot = await getDoc(doc(db, "map_region_designs", location.id));
+      if (designSnapshot.exists()) {
+        (designSnapshot.data().pieces || []).forEach(piece => regionPieces.set(`${piece.x}:${piece.y}`, piece.type));
+      }
     }
+    updateLotsInfo();
   } catch (error) {
 
   }
@@ -1000,15 +1416,16 @@ async function openRegion(location) {
     const tile = grid.querySelector(`[data-x="${x}"][data-y="${y}"]`);
     if (tile) renderRegionPiece(tile, type);
   });
-  const canEdit = isAdmin || (!String(location.id).startsWith("pending-") && location.creatorId === currentUser.uid);
+  const canEdit = isAdmin || (!String(home.id).startsWith("pending-") && home.creatorId === currentUser.uid);
   regionCanEdit = canEdit;
   document.getElementById("region-editor").hidden = !canEdit;
-  await loadRegionLabels(location);
+  if (location.lot) { regionLabels = null; regionLabelsDirty = false; } else await loadRegionLabels(location);
   renderLabelPanel();
+  renderLotNav();
   if (tileCategory) renderTileVariants();
   currentSpawn = pickSpawn(location);
   renderSpawns();
-  document.getElementById("region-dialog").showModal();
+  if (!document.getElementById("region-dialog").open) document.getElementById("region-dialog").showModal();
   requestAnimationFrame(() => scrollToSpawn(currentSpawn, false));
 }
 
@@ -1066,7 +1483,7 @@ document.querySelectorAll("#piece-palette [data-piece],#piece-palette [data-cat]
   if (category) {
     const sameCategory = tileCategory === category;
     tileCategory = category;
-    if (!sameCategory || !/^[tb]:/.test(selectedPiece)) selectedPiece = "pan";
+    if (!sameCategory || !/^[tbv]:/.test(selectedPiece)) selectedPiece = "pan";
     renderTileVariants();
   } else {
     selectedPiece = choosingPath ? (selectedPiece.startsWith("path-") ? selectedPiece : `path-${materialSelect.value}-0`) : requestedPiece;
@@ -1131,6 +1548,8 @@ function paintRegionTile(tile, erase = false) {
   const key = `${x}:${y}`;
   if (selectedPiece === "label") return;
   if (erase || selectedPiece === "erase") {
+    const placed = villageBuildingAt(regionPieces, x, y);
+    if (placed) { setRegionPiece(placed.x, placed.y, null); return; }
     const building = buildingPieceInfo(regionPieces.get(key));
     if (building) {  // apaga a construção inteira
       for (let r = 0; r < building.h; r++) for (let c = 0; c < building.w; c++) {
@@ -1138,6 +1557,22 @@ function paintRegionTile(tile, erase = false) {
         if (regionPieces.get(`${bx}:${by}`) === `t:${building.name}-${r}-${c}`) setRegionPiece(bx, by, null);
       }
     } else setRegionPiece(x, y, null);
+    return;
+  }
+  if (selectedPiece.startsWith("v:")) {  // prédio da vila: tira os que ficariam por baixo
+    const info = villageBuildingOf(selectedPiece);
+    if (!info) return;
+    let px = Math.min(x, 50 - info.cols), py = Math.min(y, 50 - info.rows);
+    const under = villageBuildingAt(regionPieces, x, y);
+    if (under && buildingFamily(under.info) === buildingFamily(info)) {  // melhoria/troca de nível no mesmo lugar (mesma base)
+      px = Math.min(under.x, 50 - info.cols); py = Math.max(0, Math.min(under.y + under.info.rows - info.rows, 50 - info.rows));
+    }
+    for (const [key2, type] of [...regionPieces]) {
+      const other = villageBuildingOf(type); if (!other) continue;
+      const [ox, oy] = key2.split(":").map(Number);
+      if (ox < px + info.cols && px < ox + other.cols && oy < py + info.rows && py < oy + other.rows) setRegionPiece(ox, oy, null);
+    }
+    setRegionPiece(px, py, selectedPiece);
     return;
   }
   if (selectedPiece.startsWith("b:")) {  // construção inteira a partir do canto de cima, à esquerda
@@ -1169,7 +1604,7 @@ document.getElementById("region-grid").addEventListener("pointermove", event => 
     if (over) { labelDrag.end = { x:Number(over.dataset.x), y:Number(over.dataset.y) }; showLabelSelection(labelAreaBetween(labelDrag, labelDrag.end)); }
     return;
   }
-  if (!paintingRegion || selectedPiece === "pan" || selectedPiece === "label" || selectedPiece.startsWith("b:")) {
+  if (!paintingRegion || selectedPiece === "pan" || selectedPiece === "label" || /^[bv]:/.test(selectedPiece)) {
     if (event.pointerType === "mouse") {
       const hovered = event.target.closest(".region-tile");
       if (hovered) { showTileInfo(hovered); showLabelTip(Number(hovered.dataset.x), Number(hovered.dataset.y)); }
@@ -1238,12 +1673,16 @@ document.getElementById("save-region").addEventListener("click", async event => 
       const [x, y] = key.split(":").map(Number);
       return { x, y, type };
     });
-    await setDoc(doc(db, "map_region_designs", currentRegion.id), {
+    if (currentRegion.lot) {
+      await updateDoc(doc(db, "map_village_lots", currentRegion.id), { pieces, updatedBy:currentUser.uid, updatedAt:serverTimestamp() });
+      const cached = villageLots.get(lotKey(currentRegion.lot.dx, currentRegion.lot.dy));
+      if (cached) cached.pieces = pieces;
+    } else await setDoc(doc(db, "map_region_designs", currentRegion.id), {
       locationId:currentRegion.id, ownerId:currentRegion.creatorId || currentUser.uid,
       pieces, updatedBy:currentUser.uid, updatedAt:serverTimestamp()
     });
     let labelNote = "";
-    if (regionLabelsDirty && regionLabels) {
+    if (regionLabelsDirty && regionLabels && !currentRegion.lot) {
       const ownerId = regionLabels.ownerId || currentRegion.creatorId || currentUser.uid;
       await setDoc(doc(db, "map_place_labels", currentRegion.id), {
         locationId:currentRegion.id, ownerId,
@@ -1300,7 +1739,7 @@ async function loadAdminSecrets() {
   container.innerHTML = secrets.length ? secrets.map(item => {
     const pointIsActive = activeBijuuState?.sourceId === item.id;
     return `<article class="secret-location-card ${pointIsActive ? "is-active" : ""}">
-    <header><strong>${locationIcon(item.type)} <span>${escapeHtml(item.name)}</span></strong>${item.type === "bijuu" ? `<b class="secret-state ${pointIsActive ? "active" : "inactive"}">${pointIsActive ? "ATIVO" : "INATIVO"}</b>` : ""}</header>
+    <header><strong>${locationIcon(item.type === "adm" && item.placeType ? item.placeType : item.type, item)} <span>${escapeHtml(item.name)}</span></strong>${item.type === "bijuu" ? `<b class="secret-state ${pointIsActive ? "active" : "inactive"}">${pointIsActive ? "ATIVO" : "INATIVO"}</b>` : ""}</header>
     <small>${item.type === "bijuu" ? `${escapeHtml(item.bijuuName || "Bijuu não identificada")} · ${formatPoint(item)}<br>Raio de ativação: ${BIJUU_ACTIVATION_RADIUS_KM} km` : item.visible ? "Publicado no mapa" : "Privado — somente Administração"}</small>
     ${occupantList(item).length ? `<div class="region-occupants">${occupantTags(item)}</div>` : ""}
     ${item.type === "adm" && !item.visible ? `<button data-publish-secret="${escapeHtml(item.id)}">Tornar visível</button>` : ""}
@@ -1331,6 +1770,8 @@ async function loadAdminSecrets() {
     button.disabled = true;
     const publicRef = await addDoc(collection(db, "map_locations"), {
       name:secret.name, type:secret.placeType || "adm", description:secret.description, x:secret.x, y:secret.y,
+      ...(secret.scale && (secret.placeType || "adm") === "vila" ? { scale:secret.scale } : {}),
+      ...(secret.color && (secret.placeType || "adm") === "vila" ? { color:secret.color } : {}),
       ...(occupantList(secret).length ? { occupants:occupantList(secret) } : {}),
       creatorId:secret.createdBy, creatorNick:"Administração", sourceSecretId:secret.id,
       publishedBy:currentUser.uid, createdAt:serverTimestamp()
@@ -1410,7 +1851,7 @@ async function loadAdminReview() {
   document.querySelectorAll("[data-approve]").forEach(button => button.addEventListener("click", async () => {
     const item = pending.find(entry => entry.id === button.dataset.approve);
     button.disabled = true;
-    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, creatorId:item.createdBy, creatorNick:item.creatorNick, publishedBy:currentUser.uid, createdAt:serverTimestamp() });
+    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" && item.color ? { color:villageColor(item).id } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, publishedBy:currentUser.uid, createdAt:serverTimestamp() });
     await updateDoc(doc(db, "map_submissions", item.id), { status:"approved", reviewedBy:currentUser.uid, reviewedAt:serverTimestamp() });
     await Promise.all([loadAdminReview(), loadLocations()]);
   }));
@@ -1462,6 +1903,8 @@ function syncCreationForm() {
   adminGroup.disabled = !admin; adminGroup.hidden = !admin;
   if (!admin && adminGroup.contains(typeSelect.selectedOptions[0])) typeSelect.value = "vila";
   document.querySelectorAll("#creation-dialog .admin-field").forEach(field => { field.hidden = !admin; });
+  document.getElementById("creation-scale-field").hidden = !admin || typeSelect.value !== "vila";
+  document.getElementById("creation-color-field").hidden = typeSelect.value !== "vila";
   dialog.classList.toggle("admin-mode", admin);
   document.getElementById("creation-title").textContent = admin ? "Novo local (ADM)" : "Novo local";
   const hasBijuu = admin && document.getElementById("creation-bijuu").value !== "";
@@ -1520,6 +1963,69 @@ document.getElementById("undo-route").addEventListener("click", () => {
 document.getElementById("finish-route").addEventListener("click", finishRoute);
 document.getElementById("close-creation").addEventListener("click", () => dialog.close());
 document.getElementById("close-region").addEventListener("click", () => document.getElementById("region-dialog").close());
+// Escala da vila: todo mundo vê; só a ADM muda (map_locations só aceita escrita da ADM).
+function syncRegionScale(location) {
+  const box = document.getElementById("region-scale");
+  const select = document.getElementById("region-scale-select");
+  const isVillage = location?.type === "vila";
+  box.hidden = !isVillage;
+  if (!isVillage) return;
+  const scale = villageScale(location);
+  document.getElementById("region-scale-label").textContent = `${scale.label} — ${scale.rule}`;
+  const disputes = territoryConflicts(locations.filter(item => item.type === "vila")).filter(pair => pair.a.id === location.id || pair.b.id === location.id).map(pair => (pair.a.id === location.id ? pair.b : pair.a).name);
+  document.getElementById("region-disputes").textContent = disputes.length ? `⚔ Fronteira em disputa com ${disputes.join(", ")}` : "";
+  document.getElementById("region-territory").textContent = scale.claims
+    ? `Território: ${scale.radiusKm} km de base + o que reivindicar e conseguir manter · até ${scale.lots} lotes`
+    : `Território: ${scale.radiusKm} km de raio · até ${scale.lots} lotes (mapas) para construir`;
+  updateLotsInfo();
+  const realLocation = !String(location.id).startsWith("base-") && !String(location.id).startsWith("pending-") && !location.privateSecret;
+  const canEdit = isAdmin && realLocation;
+  select.hidden = !canEdit;
+  select.value = scale.id;
+  // Cor: o dono da vila (quem criou) ou a ADM podem trocar.
+  const canColor = realLocation && currentUser && (isAdmin || location.creatorId === currentUser.uid);
+  const current = villageColor(location).id;
+  const colors = document.getElementById("region-colors");
+  colors.hidden = !canColor;
+  colors.innerHTML = canColor ? VILLAGE_COLORS.map(color => `<button type="button" class="village-color-swatch${color.id === current ? " active" : ""}" data-village-color="${color.id}" style="--swatch:${color.hex}" title="${color.label}" aria-label="Cor ${color.label}"></button>`).join("") : "";
+}
+document.getElementById("region-colors").addEventListener("click", async event => {
+  const button = event.target.closest("[data-village-color]");
+  const home = homeOf(currentRegion);
+  if (!button || !home) return;
+  const color = villageColor({ color:button.dataset.villageColor }).id;
+  if (color === villageColor(home).id) return;
+  const box = event.currentTarget;
+  box.querySelectorAll("button").forEach(item => { item.disabled = true; });
+  try {
+    await updateDoc(doc(db, "map_locations", home.id), { color });
+    home.color = color; if (currentRegion !== home) currentRegion.color = color;
+    document.getElementById("region-icon").innerHTML = locationIcon(home.type, home);
+    syncRegionScale(home);
+    await loadLocations();
+  } catch (error) {
+    alert(`Não foi possível trocar a cor: ${error.message}`);
+    syncRegionScale(home);
+  }
+});
+document.getElementById("region-scale-select").addEventListener("change", async event => {
+  const select = event.currentTarget;
+  const home = homeOf(currentRegion);
+  if (!isAdmin || !home) return;
+  select.disabled = true;
+  try {
+    const scale = villageScale({ scale:select.value });
+    await updateDoc(doc(db, "map_locations", home.id), { scale:scale.id });
+    home.scale = scale.id; if (currentRegion !== home) currentRegion.scale = scale.id;
+    document.getElementById("region-icon").innerHTML = locationIcon(home.type, home);
+    syncRegionScale(home);
+    renderLotNav();
+    await loadLocations();
+  } catch (error) {
+    alert(`Não foi possível mudar a escala: ${error.message}`);
+    syncRegionScale(home);
+  } finally { select.disabled = false; }
+});
 document.getElementById("delete-location").addEventListener("click", async event => {
   const button = event.currentTarget;
   const locationId = button.dataset.locationId;
@@ -1575,6 +2081,11 @@ document.getElementById("creation-form").addEventListener("submit", async event 
       name:document.getElementById("creation-name").value.trim(),
       description:document.getElementById("creation-description").value.trim(), ...chosenPosition
     };
+    if (type === "vila") {
+      base.color = villageColor({ color:document.getElementById("creation-color").value }).id;
+      const neighbor = villageCovering(chosenPosition);
+      if (neighbor && !(creationMode === "admin" && isAdmin)) throw new Error(`Esse ponto fica dentro do território de ${neighbor.name} (${villageScale(neighbor).radiusKm} km). Escolha um lugar mais longe.`);
+    }
     if (creationMode === "admin" && isAdmin) {
       const bijuuId = document.getElementById("creation-bijuu").value;
       const bijuu = BIJUU_CATALOG.find(item => item.id === bijuuId);
@@ -1582,6 +2093,7 @@ document.getElementById("creation-form").addEventListener("submit", async event 
       const secret = Boolean(bijuu) || document.getElementById("creation-visibility").value === "secret";
       const occupants = [...form.querySelectorAll('input[name="occupants"]:checked')].map(input => input.value);
       if (occupants.length) base.occupants = occupants;
+      if (type === "vila") base.scale = villageScale({ scale:document.getElementById("creation-scale").value }).id;
       if (secret) {
         await addDoc(collection(db, "map_secret_locations"), {
           ...base, type:bijuu ? "bijuu" : "adm", placeType:type,
