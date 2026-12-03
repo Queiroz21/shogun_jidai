@@ -483,6 +483,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="perfil-ficha.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=tema-topo"></script>
 </head>
@@ -614,14 +615,35 @@ height: auto;
 </div>
 </div>
 
-<section class="attributes-section" id="new-attributes" hidden>
-  <h2>Atributos-base</h2>
-  <dl id="new-attributes-values"></dl>
-  <p id="new-attributes-resources"></p>
-  <div class="attributes-chart-container">
-    <svg id="baseRadarChart" viewBox="-50 -50 400 400" role="img" aria-labelledby="baseRadarTitle" xmlns="http://www.w3.org/2000/svg"></svg>
+<section id="new-attributes" aria-labelledby="base-sheet-title" hidden>
+  <div class="base-sheet">
+    <header class="base-sheet-heading">
+      <div>
+        <p>Ficha Shinobi</p>
+        <h2 id="base-sheet-title"></h2>
+        <p id="base-sheet-summary"></p>
+      </div>
+      <span class="base-sheet-seal" aria-hidden="true">忍</span>
+    </header>
+    <dl id="new-attributes-resources" class="base-resources" aria-label="Recursos derivados"></dl>
+    <div class="base-sheet-details">
+      <table class="base-attributes-table">
+        <caption>Atributos-base</caption>
+        <thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead>
+        <tbody id="new-attributes-values"></tbody>
+      </table>
+      <figure class="base-radar">
+        <svg id="baseRadarChart" viewBox="-50 -50 400 400" role="img" aria-labelledby="baseRadarTitle" xmlns="http://www.w3.org/2000/svg"></svg>
+        <figcaption id="base-radar-scale"></figcaption>
+      </figure>
+    </div>
   </div>
-  <p id="base-radar-scale"></p>
+  <div class="base-sheet-actions">
+    <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
+    <button type="button" id="btnCopyBaseSheet">Copiar ficha em texto</button>
+    <button type="button" id="btnCopyBaseSkills">Copiar Skills</button>
+    <p id="base-sheet-feedback" role="status"></p>
+  </div>
 </section>
 <div class="skills-section">
 <h2>Habilidades</h2>
@@ -661,6 +683,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
+import { downloadSheetImage, formatSheetText } from "./perfil-ficha.js";
   import {
     collection,
     doc,
@@ -915,25 +938,72 @@ if (!base) {
   return;
 }
 document.getElementById("perfil-atributos-totais").textContent = pontosIniciais + (userData.nivel - 1) * pontosPorAvanco;
+const attributes = Object.entries(atributosBase).map(([id, name]) => ({
+  code: id.toUpperCase(), name, value: Number(base[id]) || 0
+}));
+const resources = Object.entries(recursosDaFicha(
+  Object.fromEntries(attributes.map(({ code, value }) => [code.toLowerCase(), value]))
+));
+const sheet = {
+  name: userData.nick,
+  summary: `Clã ${userData.cla} · Nível ${userData.nivel} · ${userData.xp} XP`,
+  attributes,
+  resources
+};
+document.getElementById("base-sheet-title").textContent = sheet.name;
+document.getElementById("base-sheet-summary").textContent = sheet.summary;
+
 const list = document.getElementById("new-attributes-values");
 list.replaceChildren();
-for (const [id, name] of Object.entries(atributosBase)) {
-  const label = document.createElement("dt");
-  label.textContent = `${id.toUpperCase()} — ${name}`;
-  const value = document.createElement("dd");
-  value.textContent = base[id];
-  list.append(label, value);
+for (const { code, name, value } of attributes) {
+  const row = list.insertRow();
+  const label = document.createElement("th");
+  label.scope = "row";
+  const abbreviation = document.createElement("span");
+  abbreviation.textContent = code;
+  label.append(abbreviation, name);
+  row.append(label);
+  row.insertCell().textContent = value;
 }
-document.getElementById("new-attributes-resources").textContent =
-  Object.entries(recursosDaFicha(base)).map(([name, value]) => `${name} ${value}`).join(" · ");
-const axes = Object.keys(atributosBase).map((id, index) => ({
-  name: id.toUpperCase(),
-  value: base[id],
-  angle: index * 45
+const resourceList = document.getElementById("new-attributes-resources");
+resourceList.replaceChildren();
+for (const [name, value] of resources) {
+  const group = document.createElement("div");
+  const term = document.createElement("dt");
+  const number = document.createElement("dd");
+  term.textContent = name;
+  number.textContent = value;
+  group.append(term, number);
+  resourceList.append(group);
+}
+const axes = attributes.map(({ code, value }, index) => ({
+  name: code, value, angle: index * 360 / attributes.length
 }));
 const scale = Math.max(10, Math.ceil(Math.max(...axes.map(axis => axis.value)) / 10) * 10);
-drawRadarChart(document.getElementById("baseRadarChart"), axes, scale);
-document.getElementById("base-radar-scale").textContent = `Escala do radar: 0 a ${scale} pontos por eixo.`;
+const radar = document.getElementById("baseRadarChart");
+drawRadarChart(radar, axes, scale);
+sheet.scaleLabel = `Escala do radar: 0 a ${scale} pontos por eixo`;
+document.getElementById("base-radar-scale").textContent = sheet.scaleLabel;
+const feedback = document.getElementById("base-sheet-feedback");
+feedback.textContent = "";
+document.getElementById("btnExportBaseImage").onclick = async () => {
+  try {
+    await downloadSheetImage(sheet, radar);
+    feedback.textContent = "Ficha em PNG pronta para baixar.";
+  } catch {
+    feedback.textContent = "Não foi possível gerar a imagem da ficha.";
+  }
+};
+document.getElementById("btnCopyBaseSheet").onclick = async () => {
+  const text = formatSheetText(sheet);
+  try {
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = "Ficha copiada.";
+  } catch {
+    window.prompt("Copie o texto da ficha:", text);
+  }
+};
+document.getElementById("btnCopyBaseSkills").onclick = copySkills;
 }
 
 function initializeAttributes() {
@@ -1046,7 +1116,8 @@ drawRadarChart(document.getElementById("radarChart"), attributes, 1000);
 
 function drawRadarChart(svg, attributes, maxValue) {
 svg.replaceChildren();
-if (svg.id === "baseRadarChart") {
+const isBase = svg.id === "baseRadarChart";
+if (isBase) {
   const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
   title.id = "baseRadarTitle";
   title.textContent = "Atributos-base — " + attributes.map(({ name, value }) => `${name} ${value}`).join(", ");
@@ -1064,7 +1135,7 @@ circle.setAttribute("cx", center);
 circle.setAttribute("cy", center);
 circle.setAttribute("r", radius);
 circle.setAttribute("fill", "none");
-circle.setAttribute("stroke", "rgba(177,138,187, 0.2)");
+circle.setAttribute("stroke", isBase ? "#bdc5ab" : "rgba(177,138,187, 0.2)");
 circle.setAttribute("stroke-width", "1");
 svg.appendChild(circle);
 }
@@ -1080,7 +1151,7 @@ line.setAttribute("x1", center);
 line.setAttribute("y1", center);
 line.setAttribute("x2", x);
 line.setAttribute("y2", y);
-line.setAttribute("stroke", "rgba(177,138,187, 0.3)");
+line.setAttribute("stroke", isBase ? "#a0ad97" : "rgba(177,138,187, 0.3)");
 line.setAttribute("stroke-width", "1");
 svg.appendChild(line);
 });
@@ -1097,8 +1168,8 @@ return [x, y];
 const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
 const pointsStr = points.map(p => p.join(",")).join(" ");
 polygon.setAttribute("points", pointsStr);
-polygon.setAttribute("fill", "rgba(255, 0, 0, 0.2)");
-polygon.setAttribute("stroke", "#f00");
+polygon.setAttribute("fill", isBase ? "#a33c4e44" : "rgba(255, 0, 0, 0.2)");
+polygon.setAttribute("stroke", isBase ? "#a33c4e" : "#f00");
 polygon.setAttribute("stroke-width", "2");
 svg.appendChild(polygon);
 
@@ -1108,7 +1179,7 @@ const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
 circle.setAttribute("cx", point[0]);
 circle.setAttribute("cy", point[1]);
 circle.setAttribute("r", "4");
-circle.setAttribute("fill", "#e58aa8");
+circle.setAttribute("fill", isBase ? "#a33c4e" : "#e58aa8");
 circle.setAttribute("stroke", "#fff");
 circle.setAttribute("stroke-width", "1.5");
 svg.appendChild(circle);
@@ -1123,7 +1194,7 @@ let y = center + labelRadius * Math.sin(angle);
 
 const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
 text.setAttribute("dominant-baseline", "middle");
-text.setAttribute("fill", "#f0c6d6");
+text.setAttribute("fill", isBase ? "#304539" : "#f0c6d6");
 text.setAttribute("font-size", "14");
 text.setAttribute("font-weight", "700");
 
