@@ -9,6 +9,35 @@ export function formatSheetText({ name, summary, attributesLabel, attributes, re
   ].join("\n");
 }
 
+export async function prepareAvatar(file) {
+  if (file.size > 10 * 1024 * 1024) throw new Error("Escolha uma imagem de até 10 MB.");
+  const signature = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const png = [137, 80, 78, 71, 13, 10, 26, 10];
+  const isPng = png.every((byte, index) => signature[index] === byte);
+  const isJpeg = signature[0] === 255 && signature[1] === 216 && signature[2] === 255;
+  if (!isPng && !isJpeg) throw new Error("Escolha uma imagem JPG ou PNG válida.");
+
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const size = Math.min(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 192;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#f2eedc";
+    ctx.fillRect(0, 0, 192, 192);
+    ctx.drawImage(image, (image.naturalWidth - size) / 2, (image.naturalHeight - size) / 2,
+      size, size, 0, 0, 192, 192);
+    return canvas.toDataURL("image/jpeg", .86);
+  } catch {
+    throw new Error("Não foi possível abrir essa imagem. Escolha outro JPG ou PNG.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export async function downloadSheetImage(sheet, radar) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -47,6 +76,18 @@ export async function downloadSheetImage(sheet, radar) {
     ctx.fillStyle = "#fff5ea";
     ctx.font = "34px serif";
     ctx.fillText("忍", 981, 105);
+    if (/^data:image\/(jpeg|png);base64,/.test(sheet.avatar ?? "")) {
+      const avatar = new Image();
+      avatar.src = sheet.avatar;
+      await avatar.decode().then(() => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(981, 93, 34, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(avatar, 947, 59, 68, 68);
+        ctx.restore();
+      }, () => {});
+    }
 
     sheet.resources.forEach(([name, value], index) => {
       const x = 52 + index * 246;

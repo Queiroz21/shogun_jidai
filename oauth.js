@@ -207,18 +207,28 @@ if (document.getElementById("btnLogin")) {
 if (document.getElementById("btnCriar")) {
   const createButton = document.getElementById("btnCriar");
   createButton.onclick = async () => {
+    const additionalFicha = new URLSearchParams(location.search).get("mode") === "additional";
+    const sessionUser = additionalFicha ? auth.currentUser : null;
+    if (additionalFicha && !sessionUser) {
+      window.location.href = "login.html";
+      return;
+    }
     const email = document.getElementById("email").value;
     const senha = document.getElementById("senha").value;
     const nick  = document.getElementById("nick").value.trim();
     const idade = Number(document.getElementById("idade").value);
     const cla   = document.getElementById("claSelect").value;
-    const isSecondaryRegistration = document.getElementById("tipoCadastro")?.value === "secondary";
+    const isSecondaryRegistration = !additionalFicha && document.getElementById("tipoCadastro")?.value === "secondary";
     const uidSecundario = isSecondaryRegistration
       ? (document.getElementById("uidSecundario")?.value.trim() || "")
       : "";
 
-    if (!email || senha.length < 6 || !nick || !Number.isInteger(idade) || idade < 1 || idade > 120 || !registrationClans.has(cla)) {
-      alert("Preencha email, senha (mínimo de 6 caracteres), nome, idade e clã.");
+    if (!nick || !Number.isInteger(idade) || idade < 1 || idade > 120 || !registrationClans.has(cla)) {
+      alert("Preencha nome, idade e clã.");
+      return;
+    }
+    if (!additionalFicha && (!email || senha.length < 6)) {
+      alert("Preencha email e senha (mínimo de 6 caracteres).");
       return;
     }
     const atributos = readBaseAttributes();
@@ -235,6 +245,24 @@ if (document.getElementById("btnCriar")) {
     let createdUser;
     let fichaSaved = false;
     try {
+      if (additionalFicha) {
+        const fichaRef = doc(collection(db, "fichas"));
+        const linksRef = doc(db, "user_account_links", sessionUser.uid);
+        const batch = writeBatch(db);
+        batch.set(fichaRef, {
+          nick, idade, cla,
+          xp: 0, nivel: 1, pontos: 0, skills: {},
+          atributosBase: atributos,
+          isPrimary: false,
+          linkedTo: sessionUser.uid,
+          createdAt: new Date()
+        });
+        batch.set(linksRef, { fichas: arrayUnion(sessionUser.uid, fichaRef.id) }, { merge: true });
+        await batch.commit();
+        localStorage.setItem("selectedFichaUID", fichaRef.id);
+        window.location.href = "perfil.html";
+        return;
+      }
       let newUID;
       let mainUID;
 
@@ -334,7 +362,7 @@ if (document.getElementById("btnCriar")) {
         // email já vinculado a outra conta; não mostrar alerta genérico
         alert("❌ Este email já está em uso. Faça login ou escolha outro email.");
       } else {
-        alert("Erro ao criar conta: " + e.message);
+        alert((additionalFicha ? "Erro ao criar ficha: " : "Erro ao criar conta: ") + e.message);
       }
     } finally {
       createButton.disabled = false;
@@ -346,7 +374,14 @@ if (document.getElementById("btnCriar")) {
    DOM READY
 ========================================================= */
 
-export async function startRegistration() {
+export async function startRegistration({ additionalFicha = false } = {}) {
+  if (additionalFicha) {
+    await auth.authStateReady();
+    if (!auth.currentUser) {
+      window.location.href = "login.html";
+      return;
+    }
+  }
   setupBaseAttributes();
   const clansLoaded = await loadClans();
   document.getElementById("btnCriar").disabled = !clansLoaded;

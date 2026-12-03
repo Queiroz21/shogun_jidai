@@ -16,7 +16,7 @@
   <div id="error-message" class="error-message"></div>
   <div id="success-message" class="success-message"></div>
 
-  <div class="form-group">
+  <div class="form-group" id="registration-type">
     <label for="tipoCadastro">Tipo de ficha</label>
     <select id="tipoCadastro">
       <option value="primary">Minha primeira ficha</option>
@@ -24,12 +24,12 @@
     </select>
   </div>
 
-  <div class="form-group">
+  <div class="form-group" id="registration-email">
     <label for="email">Email</label>
     <input type="email" id="email" placeholder="seu@email.com">
   </div>
 
-  <div class="form-group">
+  <div class="form-group" id="registration-password">
     <label for="senha">Senha</label>
     <input type="password" id="senha" placeholder="Sua senha (min 6 caracteres)">
   </div>
@@ -67,13 +67,25 @@
 
   <button id="btnCriar" disabled>Criar Conta</button>
 
-  <div class="link-section">
+  <div class="link-section" id="registration-links">
     Já tem uma conta? <a href="login.html">Fazer Login</a> · <a href="index.html">Voltar à Wiki</a>
   </div>
 </main>
 
 <script>
   const typeSelect = document.getElementById("tipoCadastro");
+  const additionalFicha = new URLSearchParams(location.search).get("mode") === "additional";
+  if (additionalFicha) {
+    for (const id of ["registration-type", "registration-email", "registration-password"]) {
+      document.getElementById(id).hidden = true;
+    }
+    document.querySelector("h1").textContent = "Criar outra ficha";
+    document.getElementById("btnCriar").textContent = "Criar ficha";
+    const back = document.createElement("a");
+    back.href = "perfil.html";
+    back.textContent = "Voltar ao perfil";
+    document.getElementById("registration-links").replaceChildren(back);
+  }
   const secondaryFields = document.getElementById("secondary-fields");
   typeSelect.addEventListener("change", () => {
     const isSecondary = typeSelect.value === "secondary";
@@ -81,7 +93,7 @@
     document.getElementById("uidSecundario").required = isSecondary;
   });
   const linkedId = new URLSearchParams(location.search).get("linked");
-  if (linkedId) {
+  if (linkedId && !additionalFicha) {
     typeSelect.value = "secondary";
     typeSelect.dispatchEvent(new Event("change"));
     document.getElementById("uidSecundario").value = linkedId;
@@ -102,7 +114,7 @@
     localLink.textContent = "Abrir cadastro local";
     errorMessage.append(localLink);
   } else {
-    import("./oauth.js").then(({ startRegistration }) => startRegistration()).catch(error => {
+    import("./oauth.js").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
       console.error("Falha ao iniciar cadastro", error);
       showStartupError("Não foi possível iniciar o cadastro. Confira a conexão e recarregue a página.");
     });

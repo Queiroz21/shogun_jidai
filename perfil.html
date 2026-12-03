@@ -517,6 +517,13 @@ height: auto;
   </aside>
 <div class="ficha-header">
 <h1>Ficha do Personagem</h1>
+<div class="profile-avatar-control">
+  <span class="profile-avatar" id="profile-avatar-fallback" aria-hidden="true">忍</span>
+  <img class="profile-avatar" id="profile-avatar" alt="Foto do personagem" hidden>
+  <label for="profile-avatar-file">Foto do personagem (JPG ou PNG)</label>
+  <input type="file" id="profile-avatar-file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" disabled>
+  <p id="profile-avatar-feedback" role="status"></p>
+</div>
 <div class="ficha-info-grid">
 <div class="ficha-row"><span class="ficha-label">Nome/Nick:</span><strong id="perfil-nick">Carregando...</strong></div>
 <div class="ficha-row"><span class="ficha-label">Clã:</span><strong id="perfil-cla">—</strong></div>
@@ -531,36 +538,25 @@ height: auto;
 
 <section style="margin:18px 0 28px;padding:16px;background:rgba(177,138,187,.08);border:1px solid rgba(177,138,187,.35);border-radius:10px;text-align:left">
   <h2 style="margin:0 0 8px;color: #f6e7fd;font-size:18px">Contas e fichas vinculadas</h2>
-  <p style="color:#aebbd2;margin:0 0 10px">Use este ID ao escolher “Ficha adicional vinculada” na página de cadastro.</p>
+  <p style="color:#aebbd2;margin:0 0 10px">Crie outra ficha com esta conta. Use o ID de vínculo para cadastrar uma ficha com login próprio.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <code id="profile-link-id" style="flex:1;min-width:220px;padding:10px;background:#131426;border-radius:7px;color:#ffca7a;overflow-wrap:anywhere">Carregando…</code>
     <button id="btnCopyLinkId" class="btn-save-attr" type="button">Copiar ID</button>
-    <button id="btnCreateLinkedFicha" class="btn-save-attr" type="button" style="background:rgba(42,26,58,.7)">Criar outra ficha</button>
+    <a href="cadastro.html?mode=additional" class="btn-save-attr">Criar outra ficha</a>
   </div>
 </section>
 
-<section id="new-attributes" aria-labelledby="base-sheet-title" hidden>
-  <div class="base-sheet">
-    <header class="base-sheet-heading">
-      <div>
-        <p>Ficha Shinobi</p>
-        <h2 id="base-sheet-title"></h2>
-        <p id="base-sheet-summary"></p>
-      </div>
-      <span class="base-sheet-seal" aria-hidden="true">忍</span>
-    </header>
+<section id="new-attributes" aria-label="Atributos e exportação da ficha" hidden>
+  <div class="attributes-section" id="profile-base-values" hidden>
     <dl id="new-attributes-resources" class="base-resources" aria-label="Recursos derivados"></dl>
-    <div class="base-sheet-details">
       <table class="base-attributes-table">
         <caption id="base-sheet-attributes-label">Atributos-base</caption>
         <thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead>
         <tbody id="new-attributes-values"></tbody>
       </table>
-      <figure class="base-radar">
-        <svg id="baseRadarChart" viewBox="-50 -50 400 400" role="img" aria-labelledby="baseRadarTitle" xmlns="http://www.w3.org/2000/svg"></svg>
-        <figcaption id="base-radar-scale"></figcaption>
-      </figure>
-    </div>
+  </div>
+  <div hidden>
+    <svg id="baseRadarChart" viewBox="-50 -50 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
   <div class="base-sheet-actions">
     <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
@@ -683,7 +679,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
-import { downloadSheetImage, formatSheetText } from "./perfil-ficha.js";
+import { downloadSheetImage, formatSheetText, prepareAvatar } from "./perfil-ficha.js";
   import {
     collection,
     doc,
@@ -833,6 +829,7 @@ skill.level = userData.skills[skill.id] ?? 0;
 await carregarFichasDisponiveis();
 
 renderPerfil();
+setupProfileAvatar(fichaACarregar);
 renderSkills();
 // Ranking de XP desativado no perfil.
 // loadLeaderboard();
@@ -958,9 +955,8 @@ const sheet = {
   resources
 };
 document.getElementById("new-attributes").hidden = false;
+document.getElementById("profile-base-values").hidden = !base;
 document.getElementById("base-sheet-attributes-label").textContent = sheet.attributesLabel;
-document.getElementById("base-sheet-title").textContent = sheet.name;
-document.getElementById("base-sheet-summary").textContent = sheet.summary;
 
 const list = document.getElementById("new-attributes-values");
 list.replaceChildren();
@@ -994,12 +990,11 @@ const scale = Math.max(10, Math.ceil(Math.max(...axes.map(axis => axis.value)) /
 const radar = document.getElementById("baseRadarChart");
 drawRadarChart(radar, axes, scale, sheet.attributesLabel);
 sheet.scaleLabel = `Escala do radar: 0 a ${scale} pontos por eixo`;
-document.getElementById("base-radar-scale").textContent = sheet.scaleLabel;
 const feedback = document.getElementById("base-sheet-feedback");
 feedback.textContent = "";
 document.getElementById("btnExportBaseImage").onclick = async () => {
   try {
-    await downloadSheetImage(sheet, radar);
+    await downloadSheetImage({ ...sheet, avatar: userData.avatar }, radar);
     feedback.textContent = "Ficha em PNG pronta para baixar.";
   } catch {
     feedback.textContent = "Não foi possível gerar a imagem da ficha.";
@@ -1015,6 +1010,40 @@ document.getElementById("btnCopyBaseSheet").onclick = async () => {
   }
 };
 document.getElementById("btnCopyBaseSkills").onclick = copySkills;
+}
+
+function setupProfileAvatar(fichaId) {
+  const input = document.getElementById("profile-avatar-file");
+  const image = document.getElementById("profile-avatar");
+  const fallback = document.getElementById("profile-avatar-fallback");
+  const feedback = document.getElementById("profile-avatar-feedback");
+  const show = () => {
+    const avatar = userData.avatar;
+    const hasAvatar = typeof avatar === "string" && /^data:image\/(jpeg|png);base64,/.test(avatar);
+    if (hasAvatar) image.src = avatar;
+    image.hidden = !hasAvatar;
+    fallback.hidden = hasAvatar;
+  };
+  show();
+  input.disabled = false;
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    input.disabled = true;
+    feedback.textContent = "Salvando foto…";
+    try {
+      const avatar = await prepareAvatar(file);
+      await updateDoc(doc(db, "fichas", fichaId), { avatar });
+      userData.avatar = avatar;
+      show();
+      feedback.textContent = "Foto salva.";
+    } catch (error) {
+      feedback.textContent = error.code ? "Não foi possível salvar a foto." : error.message;
+    } finally {
+      input.value = "";
+      input.disabled = false;
+    }
+  };
 }
 
 function initializeAttributes() {
@@ -1081,11 +1110,6 @@ document.getElementById("btnCopyLinkId")?.addEventListener("click", async () => 
   const value = document.getElementById("profile-link-id").textContent.trim();
   await navigator.clipboard.writeText(value);
   alert("ID de vínculo copiado.");
-});
-
-document.getElementById("btnCreateLinkedFicha")?.addEventListener("click", () => {
-  const value = document.getElementById("profile-link-id").textContent.trim();
-  window.location.href = `cadastro.html?linked=${encodeURIComponent(value)}`;
 });
 
 // Inicializar gráfico radar
