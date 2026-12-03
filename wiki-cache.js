@@ -53,7 +53,7 @@
     } finally {
       sources.forEach(({ revoke }) => revoke?.());
     }
-    await loadScript("wiki.js?v=peic-v5-import");
+    await loadScript("wiki.js?v=sem-rank");
   }
 
   start().catch(error => {

@@ -160,6 +160,10 @@ const queries = { jutsus: "", skills: "" };
 const pageSize = 30;
 let currentPage = 0;
 let currentSection = "jutsus";
+const unranked = "Sem Rank";
+let rankedJutsus;
+let rankListState = "idle";
+const rankChangesDuringLoad = new Map();
 const sectionOf = article => article.category.startsWith("Skill ·") ? "skills" : "jutsus";
 const affinities = article => {
   const elements = article.elements ?? (article.element ? [article.element] : []);
@@ -182,7 +186,7 @@ const affinityGroups = [
 const stateOf = article => article.status ?? "Em revisão";
 const facetValues = {
   "style-filter": article => article.styles ?? [],
-  "rank-filter": article => [article.rank || "Não informado"],
+  "rank-filter": article => article.rank ? [article.rank] : rankedJutsus?.has(article.id) ? [] : [unranked],
   "media-filter": article => article.media ?? [],
   "restriction-filter": article => [article.restricted ? "Com restrição na fonte" : "Sem restrição informada"],
   "element-filter": affinities,
@@ -192,7 +196,10 @@ const facetValues = {
 const filters = Object.fromEntries(Object.keys(facetValues).flatMap(id => {
   const select = document.getElementById(id);
   if (!select) return [];
-  select.addEventListener("change", resetResults);
+  select.addEventListener("change", () => {
+    if (id === "rank-filter" && select.value === unranked) loadRankedJutsus();
+    resetResults();
+  });
   return [[id, select]];
 }));
 
@@ -230,6 +237,8 @@ function activeFilters() {
 }
 
 function matchingArticles(section = currentSection, selections = activeFilters()) {
+  if (section === "jutsus" && !rankedJutsus
+    && selections.some(([id, value]) => id === "rank-filter" && value === unranked)) return [];
   const query = normalized(queries[section]);
   return articles.filter(article =>
     sectionOf(article) === section &&
@@ -238,8 +247,47 @@ function matchingArticles(section = currentSection, selections = activeFilters()
   );
 }
 
+function wantsUnranked() {
+  return currentSection === "jutsus" && filters["rank-filter"].value === unranked;
+}
+
+function loadRankedJutsus() {
+  if (rankListState === "loading") return;
+  rankListState = "loading";
+  rankedJutsus = undefined;
+  rankChangesDuringLoad.clear();
+  import("./wiki-ranks.js?v=sem-rank").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
+    .then(ids => {
+      for (const [id, rank] of rankChangesDuringLoad) {
+        if (rank) ids.add(id);
+        else ids.delete(id);
+      }
+      rankedJutsus = ids;
+      rankListState = "ready";
+    })
+    .catch(error => {
+      console.warn("Não foi possível consultar os Ranks do RPG", error);
+      rankListState = "error";
+    })
+    .finally(() => {
+      if (wantsUnranked()) refreshRankResults();
+    });
+}
+
+function refreshRankResults() {
+  const id = location.hash.slice(1);
+  const article = articles.find(entry => entry.id === id);
+  if (!article) {
+    renderPage();
+    return;
+  }
+  const selections = activeFilters();
+  updateFilterOptions(selections);
+  renderNavigation(id, matchingArticles(currentSection, selections), article);
+}
+
 function updateFilterOptions(selections) {
-  const ranks = ["E", "D", "C", "B", "A", "S", "Não informado"];
+  const ranks = ["E", "D", "C", "B", "A", "S", unranked];
   for (const [id, select] of Object.entries(filters)) {
     const selected = select.value;
     const compatible = matchingArticles("jutsus", selections.filter(([filterId]) => filterId !== id));
@@ -291,13 +339,16 @@ function fillAffinitySelect(select, values, selected) {
 
 function renderNavigation(currentId, matches, currentArticle) {
   navigation.replaceChildren();
-  const entries = currentArticle ? [currentArticle] : matches.slice(0, 7);
+  const entries = currentArticle && (!wantsUnranked() || matches.includes(currentArticle))
+    ? [currentArticle] : matches.slice(0, 7);
   for (const article of entries) {
     const entry = articleLink(article);
     if (currentId === article.id) entry.setAttribute("aria-current", "page");
     navigation.append(entry);
   }
-  searchStatus.textContent = matches.length === 0 ? "Nenhum artigo encontrado." : `${matches.length} resultados`;
+  searchStatus.textContent = wantsUnranked() && !rankedJutsus
+    ? rankListState === "error" ? "Ranks indisponíveis. Selecione Sem Rank novamente para tentar." : "Consultando Ranks do RPG…"
+    : matches.length === 0 ? "Nenhum artigo encontrado." : `${matches.length} resultados`;
 }
 
 function resetResults() {
@@ -344,6 +395,7 @@ function renderPage() {
   filterPanel.hidden = currentSection === "skills";
   search.placeholder = currentSection === "skills" ? "Nome da Skill ou área" : "Nome, japonês ou estilo";
   const selections = activeFilters();
+  if (wantsUnranked() && rankListState === "idle") loadRankedJutsus();
   const matches = matchingArticles(currentSection, selections);
   if (currentSection === "jutsus") updateFilterOptions(selections);
   renderNavigation(id, matches, article);
@@ -425,7 +477,12 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=peic-v5-import").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel))
+      import("./wiki-ranks.js?v=sem-rank").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
+        if (rankListState === "loading") rankChangesDuringLoad.set(article.id, saved);
+        if (saved) rankedJutsus?.add(article.id);
+        else rankedJutsus?.delete(article.id);
+        if (wantsUnranked()) refreshRankResults();
+      }))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";

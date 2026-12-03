@@ -1,6 +1,6 @@
 import { auth, db } from "./oauth.js";
 import {
-  collection, doc, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp
+  collection, doc, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const ranks = ["E", "D", "C", "B", "A", "S"];
@@ -10,6 +10,12 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo"
 });
 let adminSession;
+
+export async function listClassifiedJutsus() {
+  const ranked = query(collection(db, "wiki_jutsu_ranks"), where("rank", "in", ranks));
+  const snapshot = await getDocsFromServer(ranked);
+  return new Set(snapshot.docs.map(entry => entry.id));
+}
 
 function readRank(id, ref) {
   const cached = rankCache.get(id);
@@ -149,7 +155,7 @@ async function showPeic(id, panel) {
   }
 }
 
-export async function mountJutsuRank(id, container, historyPanel, peicPanel) {
+export async function mountJutsuRank(id, container, historyPanel, peicPanel, onRankSaved) {
   const ref = doc(db, "wiki_jutsu_ranks", id);
   const history = collection(ref, "history");
   const refreshHistory = () => showHistory(history, historyPanel).catch(error => {
@@ -217,6 +223,7 @@ export async function mountJutsuRank(id, container, historyPanel, peicPanel) {
       saved = rank;
       display.textContent = rank || "Não definido";
       status.textContent = "Rank salvo.";
+      onRankSaved(rank);
       if (historyPanel.parentElement.open) await refreshHistory();
     } catch (error) {
       console.warn("Não foi possível salvar o Rank do jutsu", error);

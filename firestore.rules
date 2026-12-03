@@ -19,6 +19,7 @@ service cloud.firestore {
 
     match /wiki_jutsu_ranks/{articleId} {
       allow get: if true;
+      allow list: if resource.data.rank in ['E', 'D', 'C', 'B', 'A', 'S'];
       allow create: if isAdmin() && isValidWikiJutsuRank(articleId, '');
       allow update: if isAdmin() && isValidWikiJutsuRank(articleId, resource.data.rank);
 
