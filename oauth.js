@@ -1,6 +1,7 @@
 // oauth.js — Firebase v10+ (VERSÃO FINAL CORRETA)
 
 import { atributosBase, categoriasDeBonus, distribuicaoInicialValida, pontosIniciais, recursosDaFicha, totalDistribuido } from "./ficha-base.js";
+import { prepareAvatar } from "./perfil-ficha.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getAuth,
@@ -245,6 +246,8 @@ if (document.getElementById("btnCriar")) {
     let createdUser;
     let fichaSaved = false;
     try {
+      const photo = document.getElementById("registration-avatar")?.files[0];
+      const avatarFields = photo ? { avatar: await prepareAvatar(photo) } : {};
       if (additionalFicha) {
         const fichaRef = doc(collection(db, "fichas"));
         const linksRef = doc(db, "user_account_links", sessionUser.uid);
@@ -253,6 +256,7 @@ if (document.getElementById("btnCriar")) {
           nick, idade, cla,
           xp: 0, nivel: 1, pontos: 0, skills: {},
           atributosBase: atributos,
+          ...avatarFields,
           isPrimary: false,
           linkedTo: sessionUser.uid,
           createdAt: new Date()
@@ -300,6 +304,7 @@ if (document.getElementById("btnCriar")) {
           pontos: 0,
           skills: {},
           atributosBase: atributos,
+          ...avatarFields,
           isPrimary: false,
           linkedTo: mainUID,
           createdAt: new Date()
@@ -335,6 +340,7 @@ if (document.getElementById("btnCriar")) {
           pontos: 0,
           skills: {},
           atributosBase: atributos,
+          ...avatarFields,
           isPrimary: true,
           linkedTo: newUID,
           createdAt: new Date()

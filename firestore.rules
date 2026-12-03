@@ -118,8 +118,9 @@ service cloud.firestore {
         && (request.auth.uid == userId || isNewSessionFicha(userId, request.resource.data))
         && request.resource.data.keys().hasOnly([
           'nick', 'idade', 'cla', 'xp', 'nivel', 'pontos', 'skills',
-          'isPrimary', 'linkedTo', 'createdAt', 'atributosBase'
+          'isPrimary', 'linkedTo', 'createdAt', 'atributosBase', 'avatar'
         ])
+        && (!request.resource.data.keys().hasAny(['avatar']) || isValidFichaAvatar(request.resource.data))
         && (!request.resource.data.keys().hasAny(['atributosBase'])
           || (isValidInitialAttributes(request.resource.data.atributosBase)
             && request.resource.data.cla is string
