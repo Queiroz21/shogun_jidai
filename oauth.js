@@ -8,6 +8,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   setPersistence,
+  browserLocalPersistence,
   browserSessionPersistence,
   signOut,
   onAuthStateChanged,
@@ -54,32 +55,13 @@ export async function loadLinkedFichaIds(uid) {
   return [...new Set([uid, ...(ownData.fichas || [])])];
 }
 
-/* =========================================================
-   AUTH — SESSION ONLY (NÃO VAZA ENTRE PCS)
-========================================================= */
-await setPersistence(auth, browserSessionPersistence);
-
-/* =========================================================
-   AUTO LOGOUT POR INATIVIDADE
-========================================================= */
-let timeout;
-
-function resetTimer() {
-  clearTimeout(timeout);
-  if (!auth.currentUser) return;
-  timeout = setTimeout(async () => {
-    await signOut(auth);
-    alert("Sessão expirada por inatividade.");
-    window.location.href = "index.html";
-  }, 30 * 60 * 1000); // 30 min
+/* A conta permanece conectada neste navegador até o logout explícito. */
+try {
+  await setPersistence(auth, browserLocalPersistence);
+} catch (error) {
+  console.warn("Persistência local indisponível; usando a sessão desta aba", error);
+  await setPersistence(auth, browserSessionPersistence);
 }
-
-["click", "mousemove", "keydown"].forEach(evt =>
-  window.addEventListener(evt, resetTimer)
-);
-
-resetTimer();
-onAuthStateChanged(auth, resetTimer);
 
 export function observeSession(callback) {
   return onAuthStateChanged(auth, callback);
