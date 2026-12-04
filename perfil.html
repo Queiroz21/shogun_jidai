@@ -483,7 +483,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
-  <link rel="stylesheet" href="perfil-ficha.css">
+  <link rel="stylesheet" href="perfil-ficha.css?v=retrato-quadrado">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=tema-topo"></script>
 </head>
@@ -679,7 +679,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
-import { downloadSheetImage, formatSheetText, prepareAvatar } from "./perfil-ficha.js";
+import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
   import {
     collection,
     doc,
@@ -950,6 +950,8 @@ const resources = base ? Object.entries(recursosDaFicha(
 const sheet = {
   name: userData.nick,
   summary: `Clã ${userData.cla} · Nível ${userData.nivel} · ${userData.xp} XP`,
+  specialty: getSheetSpecialty(allSkills),
+  affiliation: typeof userData.filiacao === "string" && userData.filiacao.trim() || "—",
   attributesLabel: base ? "Atributos-base" : "Atributos da ficha antiga",
   attributes,
   resources

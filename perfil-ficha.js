@@ -1,7 +1,37 @@
-export function formatSheetText({ name, summary, attributesLabel, attributes, resources }) {
+export function getSheetSpecialty(skills) {
+  const categories = new Set(["fisico", "chakra", "mental", "kkg", "doujutsu", "jinchuuriki"]);
+  const byId = new Map(skills.map(skill => [skill.id, skill]));
+  const pointsByBranch = new Map();
+  for (const skill of skills) {
+    const level = Number(skill.level);
+    if (!Number.isFinite(level) || level <= 0) continue;
+
+    let branch = skill;
+    const seen = new Set();
+    while (branch && !seen.has(branch.id)) {
+      seen.add(branch.id);
+      if (categories.has(String(branch.parent).toLowerCase())) {
+        pointsByBranch.set(branch.id, (pointsByBranch.get(branch.id) ?? 0) + level);
+        break;
+      }
+      branch = byId.get(branch.parent);
+    }
+  }
+  const highest = Math.max(0, ...pointsByBranch.values());
+  const leaders = [...pointsByBranch].filter(([, points]) => points === highest);
+  return leaders.map(([id]) => byId.get(id).name || id).sort((a, b) => a.localeCompare(b, "pt-BR")).join(" / ") || "—";
+}
+
+function sheetDetails({ specialty, affiliation }) {
+  return [["Especialidade", specialty], ["Rank", "-"], ["Filiação", affiliation]];
+}
+
+export function formatSheetText(sheet) {
+  const { name, summary, attributesLabel, attributes, resources } = sheet;
   return [
     `FICHA SHINOBI — ${name}`,
     summary,
+    ...sheetDetails(sheet).map(([label, value]) => `${label}: ${value}`),
     "",
     attributesLabel,
     ...attributes.map(({ code, name, value }) => `${code === name ? code : `${code} — ${name}`}: ${value}`),
@@ -41,7 +71,7 @@ export async function prepareAvatar(file) {
 export async function downloadSheetImage(sheet, radar) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
-  canvas.height = 790;
+  canvas.height = 1080;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas indisponível");
 
@@ -56,57 +86,63 @@ export async function downloadSheetImage(sheet, radar) {
     await image.decode();
 
     ctx.fillStyle = "#668572";
-    ctx.fillRect(0, 0, 1080, 790);
+    ctx.fillRect(0, 0, 1080, 1080);
     ctx.fillStyle = "#f2eedc";
-    ctx.fillRect(12, 12, 1056, 766);
+    ctx.fillRect(12, 12, 1056, 1056);
     ctx.fillStyle = "#536255";
     ctx.font = "600 22px system-ui";
     ctx.fillText("Ficha Shinobi", 52, 62);
     ctx.fillStyle = "#263e34";
     ctx.font = "bold 52px Georgia";
-    ctx.fillText(sheet.name, 52, 119, 865);
+    ctx.fillText(sheet.name, 52, 119, 710);
     ctx.font = "22px system-ui";
-    ctx.fillText(sheet.summary, 52, 157, 965);
+    ctx.fillText(sheet.summary, 52, 157, 710);
 
-    ctx.fillStyle = "#a33c4e";
-    ctx.beginPath();
-    ctx.arc(981, 93, 34, 0, Math.PI * 2);
-    ctx.fill();
+    sheetDetails(sheet).forEach(([label, value], index) => {
+      const y = 181 + index * 36;
+      ctx.fillStyle = "#e1e5d0";
+      ctx.fillRect(52, y, 705, 30);
+      ctx.fillStyle = "#263e34";
+      ctx.font = "bold 18px system-ui";
+      ctx.fillText(label, 64, y + 21);
+      ctx.font = "20px system-ui";
+      ctx.fillText(value, 190, y + 22, 550);
+    });
+
+    ctx.fillStyle = "#668572";
+    ctx.fillRect(800, 52, 228, 228);
+    ctx.fillStyle = "#dedfc9";
+    ctx.fillRect(806, 58, 216, 216);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#fff5ea";
-    ctx.font = "34px serif";
-    ctx.fillText("忍", 981, 105);
+    ctx.fillStyle = "#a33c4e";
+    ctx.font = "80px serif";
+    ctx.fillText("忍", 914, 195);
     if (/^data:image\/(jpeg|png);base64,/.test(sheet.avatar ?? "")) {
       const avatar = new Image();
       avatar.src = sheet.avatar;
       await avatar.decode().then(() => {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(981, 93, 34, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(avatar, 947, 59, 68, 68);
-        ctx.restore();
+        ctx.drawImage(avatar, 806, 58, 216, 216);
       }, () => {});
     }
 
     sheet.resources.forEach(([name, value], index) => {
       const x = 52 + index * 246;
       ctx.fillStyle = "#e1e5d0";
-      ctx.fillRect(x, 190, 230, 92);
+      ctx.fillRect(x, 321, 230, 92);
       ctx.fillStyle = "#263e34";
       ctx.font = "20px system-ui";
-      ctx.fillText(name, x + 115, 225);
+      ctx.fillText(name, x + 115, 356);
       ctx.font = "bold 27px system-ui";
-      ctx.fillText(value, x + 115, 261);
+      ctx.fillText(value, x + 115, 392);
     });
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#263e34";
     ctx.font = "bold 30px Georgia";
-    const offset = sheet.resources.length ? 0 : -90;
+    const offset = sheet.resources.length ? 160 : 95;
     ctx.fillText(sheet.attributesLabel, 52, 340 + offset);
     sheet.attributes.forEach(({ code, name, value }, index) => {
-      const y = 388 + index * 45 + offset;
+      const y = 388 + index * 53 + offset;
       ctx.fillStyle = "#6f3744";
       ctx.font = "bold 20px system-ui";
       ctx.fillText(code, 52, y);
@@ -120,11 +156,11 @@ export async function downloadSheetImage(sheet, radar) {
       ctx.fillStyle = "#bcc6af";
       ctx.fillRect(52, y + 12, 438, 1);
     });
-    ctx.drawImage(image, 568, 304 + offset, 415, 415);
+    ctx.drawImage(image, 538, 326 + offset, 478, 478);
     ctx.textAlign = "center";
     ctx.fillStyle = "#536255";
     ctx.font = "18px system-ui";
-    ctx.fillText(sheet.scaleLabel, 775, 740 + offset);
+    ctx.fillText(sheet.scaleLabel, 777, 835 + offset);
   } finally {
     URL.revokeObjectURL(radarUrl);
   }
