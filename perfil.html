@@ -483,7 +483,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
-  <link rel="stylesheet" href="perfil-ficha.css?v=retrato-quadrado">
+  <link rel="stylesheet" href="perfil-ficha.css?v=radar-escuro">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=tema-topo"></script>
 </head>
@@ -549,14 +549,17 @@ height: auto;
 <section id="new-attributes" aria-label="Atributos e exportação da ficha" hidden>
   <div class="attributes-section" id="profile-base-values" hidden>
     <dl id="new-attributes-resources" class="base-resources" aria-label="Recursos derivados"></dl>
+    <div class="profile-attribute-layout">
       <table class="base-attributes-table">
         <caption id="base-sheet-attributes-label">Atributos-base</caption>
         <thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead>
         <tbody id="new-attributes-values"></tbody>
       </table>
-  </div>
-  <div hidden>
-    <svg id="baseRadarChart" viewBox="-50 -50 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
+      <figure class="profile-attribute-radar">
+        <svg id="baseRadarChart" viewBox="-50 -50 400 400" role="img" aria-labelledby="baseRadarTitle" xmlns="http://www.w3.org/2000/svg"></svg>
+        <figcaption id="profile-radar-scale"></figcaption>
+      </figure>
+    </div>
   </div>
   <div class="base-sheet-actions">
     <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
@@ -992,6 +995,7 @@ const scale = Math.max(10, Math.ceil(Math.max(...axes.map(axis => axis.value)) /
 const radar = document.getElementById("baseRadarChart");
 drawRadarChart(radar, axes, scale, sheet.attributesLabel);
 sheet.scaleLabel = `Escala do radar: 0 a ${scale} pontos por eixo`;
+document.getElementById("profile-radar-scale").textContent = sheet.scaleLabel;
 const feedback = document.getElementById("base-sheet-feedback");
 feedback.textContent = "";
 document.getElementById("btnExportBaseImage").onclick = async () => {
