@@ -484,6 +484,7 @@ height: auto;
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
   <link rel="stylesheet" href="perfil-ficha.css?v=radar-escuro">
+  <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=tema-topo"></script>
 </head>
@@ -567,6 +568,14 @@ height: auto;
     <button type="button" id="btnCopyBaseSkills">Copiar Skills</button>
     <p id="base-sheet-feedback" role="status"></p>
   </div>
+  <section class="attributes-section" id="initial-attributes-setup" hidden>
+    <h2>Definir atributos iniciais</h2>
+    <p id="base-saldo" aria-live="polite"></p>
+    <div id="base-grid" class="base-grid"></div>
+    <p id="base-recursos"></p>
+    <button id="save-initial-attributes" class="btn-save-attr" type="button">Salvar distribuição inicial</button>
+    <p id="initial-attributes-feedback" role="status"></p>
+  </section>
 </section>
 <div class="attributes-section" id="legacy-attributes">
 <h2>Distribuição de Atributos</h2>
@@ -680,8 +689,8 @@ height: auto;
 
 <script src="site-header.js"></script>
 <script type="module">
-import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
-import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
+import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=atributos-iniciais";
+import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
 import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
   import {
     collection,
@@ -833,6 +842,7 @@ await carregarFichasDisponiveis();
 
 renderPerfil();
 setupProfileAvatar(fichaACarregar);
+setupDeferredAttributes(fichaACarregar);
 renderSkills();
 // Ranking de XP desativado no perfil.
 // loadLeaderboard();
@@ -938,6 +948,35 @@ if (!base) {
   document.getElementById("perfil-atributos-totais").textContent = pontosIniciais + (userData.nivel - 1) * pontosPorAvanco;
 }
 renderAttributeSheet();
+}
+
+function setupDeferredAttributes(fichaId) {
+  const base = userData.atributosBase;
+  if (!base || !Object.keys(atributosBase).every(id => base[id] === 0)) return;
+  const panel = document.getElementById("initial-attributes-setup");
+  const button = document.getElementById("save-initial-attributes");
+  const feedback = document.getElementById("initial-attributes-feedback");
+  panel.hidden = false;
+  setupBaseAttributes();
+  button.onclick = async () => {
+    const values = readBaseAttributes();
+    if (!distribuicaoInicialValida(values)) {
+      feedback.textContent = `Distribua exatamente ${pontosIniciais} pontos inteiros.`;
+      return;
+    }
+    button.disabled = true;
+    try {
+      await updateDoc(doc(db, "fichas", fichaId), { atributosBase: values });
+      userData.atributosBase = values;
+      renderAttributeSheet();
+      panel.hidden = true;
+    } catch (error) {
+      console.error("Falha ao salvar atributos iniciais", error);
+      feedback.textContent = "Não foi possível salvar. Recarregue a página e tente novamente.";
+    } finally {
+      button.disabled = false;
+    }
+  };
 }
 
 function renderAttributeSheet() {

@@ -92,7 +92,7 @@ service cloud.firestore {
     }
 
     // Fichas novas podem informar atributosBase, a distribuição inicial do jogador.
-    function isValidInitialAttributes(values) {
+    function isValidInitialAttributes(values, total) {
       let keys = ['for', 'agi', 'per', 'con', 'int', 'esp', 'ctr', 'pot'];
       return values is map && values.keys().hasAll(keys) && values.keys().hasOnly(keys)
         && values.for is int && values.for >= 0
@@ -104,7 +104,11 @@ service cloud.firestore {
         && values.ctr is int && values.ctr >= 0
         && values.pot is int && values.pot >= 0
         && values.for + values.agi + values.per + values.con
-          + values.int + values.esp + values.ctr + values.pot == 100;
+          + values.int + values.esp + values.ctr + values.pot == total;
+    }
+
+    function isValidStartingAttributes(values) {
+      return isValidInitialAttributes(values, 100) || isValidInitialAttributes(values, 0);
     }
 
     function isNewSessionFicha(userId, data) {
@@ -114,7 +118,7 @@ service cloud.firestore {
         && data.isPrimary == false && data.linkedTo == uid
         && data.nick is string && data.nick.size() > 0
         && data.idade is int && data.idade >= 1 && data.idade <= 120
-        && isValidInitialAttributes(data.atributosBase)
+        && isValidStartingAttributes(data.atributosBase)
         && getAfter(linksPath).data.fichas.hasAny([userId]);
     }
 
@@ -133,7 +137,7 @@ service cloud.firestore {
         ])
         && (!request.resource.data.keys().hasAny(['avatar']) || isValidFichaAvatar(request.resource.data))
         && (!request.resource.data.keys().hasAny(['atributosBase'])
-          || (isValidInitialAttributes(request.resource.data.atributosBase)
+          || (isValidStartingAttributes(request.resource.data.atributosBase)
             && request.resource.data.cla is string
             && exists(/databases/$(database)/documents/clas/$(request.resource.data.cla))
             && request.resource.data.skills == {}))
@@ -145,7 +149,11 @@ service cloud.firestore {
           isAdmin() ||
           (
             ownsFicha(userId)
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'atributosBase'])
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin'])
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['atributosBase'])
+              || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['atributosBase'])
+                && isValidInitialAttributes(resource.data.get('atributosBase', {}), 0)
+                && isValidInitialAttributes(request.resource.data.atributosBase, 100)))
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['avatar'])
               || ((request.auth.uid == userId || resource.data.get('linkedTo', '') == request.auth.uid)
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])

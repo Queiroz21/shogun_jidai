@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cadastro - Shogun Jidai</title>
   <link rel="stylesheet" href="portal-auth.css?v=folhas2">
+  <link rel="stylesheet" href="atributos-ajuda.css">
 </head>
 <body class="portal-auth">
 <div class="auth-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -52,6 +53,7 @@
 
   <div class="form-group">
     <label for="claSelect">Clã</label>
+    <input type="search" id="cla-search" placeholder="Digite para buscar um clã" aria-label="Buscar clã" autocomplete="off" disabled>
     <select id="claSelect" disabled>
       <option value="">Carregando clãs...</option>
     </select>
@@ -62,6 +64,7 @@
     <h2 id="atributos-iniciais">Atributos iniciais</h2>
     <p id="base-saldo" class="ficha-preview" aria-live="polite">Carregando os atributos...</p>
     <div id="base-grid" class="base-grid"></div>
+    <p class="ficha-preview">Distribua os 100 pontos agora ou deixe todos em zero para definir no perfil depois de <a href="index.html">consultar a Wiki</a>.</p>
     <p id="base-recursos" class="ficha-preview"></p>
   </section>
 
@@ -120,7 +123,7 @@
     localLink.textContent = "Abrir cadastro local";
     errorMessage.append(localLink);
   } else {
-    import("./oauth.js").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
+    import("./oauth.js?v=atributos-iniciais").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
       console.error("Falha ao iniciar cadastro", error);
       showStartupError("Não foi possível iniciar o cadastro. Confira a conexão e recarregue a página.");
     });

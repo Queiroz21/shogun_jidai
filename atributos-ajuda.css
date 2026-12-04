@@ -1,0 +1,33 @@
+.base-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.base-grid > div { position: relative; text-align: left; }
+.base-grid > div > label { display: inline; }
+.base-grid input { display: block; box-sizing: border-box; width: 100%; margin-top: .3rem; }
+.attribute-help { display: inline-block; margin-left: .35rem; }
+.attribute-help summary {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  aspect-ratio: 1;
+  border: 1px solid #be9ad0;
+  border-radius: 50%;
+  color: #f2dafa;
+  cursor: pointer;
+  list-style: none;
+}
+.attribute-help summary::-webkit-details-marker { display: none; }
+.attribute-help p {
+  position: absolute;
+  inset: auto 0 auto;
+  z-index: 2;
+  margin: .3rem 0 0;
+  padding: .55rem;
+  border: 1px solid #be9ad0;
+  border-radius: 6px;
+  background: #271a37;
+  color: #fff3ff;
+  font-size: .85rem;
+}

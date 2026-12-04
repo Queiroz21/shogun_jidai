@@ -1,6 +1,6 @@
 // oauth.js — Firebase v10+ (VERSÃO FINAL CORRETA)
 
-import { atributosBase, categoriasDeBonus, distribuicaoInicialValida, pontosIniciais, recursosDaFicha, totalDistribuido } from "./ficha-base.js";
+import { ajudaAtributos, atributosBase, categoriasDeBonus, distribuicaoInicialValida, pontosIniciais, recursosDaFicha, totalDistribuido } from "./ficha-base.js?v=ajuda";
 import { prepareAvatar } from "./perfil-ficha.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
@@ -109,8 +109,25 @@ async function loadClans() {
     snap.forEach(docSnap => {
       const data = docSnap.data();
       registrationClans.set(docSnap.id, data);
-      select.add(new Option(data.nome ?? docSnap.id, docSnap.id));
     });
+    const search = document.getElementById("cla-search");
+    const normalize = text => String(text).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+    const clans = [...registrationClans].sort(([a, first], [b, second]) =>
+      String(first.nome ?? a).localeCompare(String(second.nome ?? b), "pt-BR"));
+    const filter = () => {
+      const selected = select.value;
+      const query = normalize(search.value);
+      const matches = clans.filter(([id, clan]) =>
+        normalize(clan.nome ?? id).includes(query) || normalize(id).includes(query));
+      select.replaceChildren(new Option(matches.length ? "Selecione um clã" : "Nenhum clã encontrado", ""));
+      for (const [id, clan] of matches) {
+        const name = clan.nome ?? id;
+        const context = id === "Hyuga" ? " · Byakugan" : id === "Hyuuga" ? " · Fogo" : "";
+        select.add(new Option(name + context, id));
+      }
+      select.value = matches.some(([id]) => id === selected) ? selected : "";
+      select.dispatchEvent(new Event("change"));
+    };
     const preview = document.getElementById("cla-beneficios");
     select.addEventListener("change", () => {
       const clan = registrationClans.get(select.value);
@@ -125,6 +142,9 @@ async function loadClans() {
       ].filter(Boolean).join(" · ") || "Sem benefícios iniciais estruturados neste registro." : "";
     });
     select.disabled = false;
+    search.disabled = false;
+    search.addEventListener("input", filter);
+    filter();
     return true;
   } catch (error) {
     console.error("Falha ao consultar clãs", error);
@@ -134,22 +154,32 @@ async function loadClans() {
   }
 }
 
-function readBaseAttributes() {
+export function readBaseAttributes() {
   return Object.fromEntries(Object.keys(atributosBase).map(id => [
     id, document.getElementById(`base-${id}`).valueAsNumber
   ]));
 }
 
-function setupBaseAttributes() {
+export function setupBaseAttributes() {
   const grid = document.getElementById("base-grid");
   if (!grid) return;
   for (const [id, name] of Object.entries(atributosBase)) {
     const label = document.createElement("label");
+    label.htmlFor = `base-${id}`;
     label.textContent = `${id.toUpperCase()} — ${name}`;
     const input = document.createElement("input");
     Object.assign(input, { id: `base-${id}`, type: "number", min: 0, max: pontosIniciais, step: 1, value: 0 });
-    label.append(input);
-    grid.append(label);
+    const field = document.createElement("div");
+    const help = document.createElement("details");
+    help.className = "attribute-help";
+    const trigger = document.createElement("summary");
+    trigger.textContent = "?";
+    trigger.setAttribute("aria-label", `Sobre ${name}`);
+    const description = document.createElement("p");
+    description.textContent = ajudaAtributos[id];
+    help.append(trigger, description);
+    field.append(label, help, input);
+    grid.append(field);
   }
   const refresh = () => {
     const values = readBaseAttributes();
@@ -215,8 +245,8 @@ if (document.getElementById("btnCriar")) {
       return;
     }
     const atributos = readBaseAttributes();
-    if (!distribuicaoInicialValida(atributos)) {
-      alert(`Distribua exatamente ${pontosIniciais} pontos inteiros entre os oito atributos.`);
+    if (!Object.values(atributos).every(value => value === 0) && !distribuicaoInicialValida(atributos)) {
+      alert(`Distribua exatamente ${pontosIniciais} pontos inteiros ou deixe todos em zero para definir depois.`);
       return;
     }
     if (isSecondaryRegistration && !uidSecundario) {
