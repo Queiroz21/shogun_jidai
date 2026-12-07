@@ -1,0 +1,1412 @@
+{
+ "versao": "coleta1",
+ "fonte": "Proposta 07/12: faixas de rank por área, 13 minas do Guia 3 (Localização de Minerais) e locais novos para ervas sem local.",
+ "regra_errante": "Territórios errantes têm itens D–C das categorias vizinhas, com mais perigo.",
+ "faixas": [
+  {
+   "categoria": "fogo",
+   "area": "floresta-do-fogo",
+   "ranks": [
+    "E",
+    "D",
+    "C",
+    "B"
+   ]
+  },
+  {
+   "categoria": "fogo",
+   "area": "ilhas-rubras",
+   "ranks": [
+    "B",
+    "A"
+   ]
+  },
+  {
+   "categoria": "fogo",
+   "area": "ilhas-vulcanicas",
+   "ranks": [
+    "A",
+    "S"
+   ]
+  },
+  {
+   "categoria": "agua",
+   "area": "pantanos-das-mares",
+   "ranks": [
+    "E",
+    "D",
+    "C",
+    "B"
+   ]
+  },
+  {
+   "categoria": "agua",
+   "area": "cascatas-do-oeste",
+   "ranks": [
+    "B",
+    "A"
+   ]
+  },
+  {
+   "categoria": "agua",
+   "area": "mar-do-redemoinho",
+   "ranks": [
+    "S"
+   ]
+  },
+  {
+   "categoria": "ventos",
+   "area": "deserto-dos-ventos",
+   "ranks": [
+    "E",
+    "D",
+    "C",
+    "B",
+    "A"
+   ]
+  },
+  {
+   "categoria": "ventos",
+   "area": "tundra-dos-ventos-gelados",
+   "ranks": [
+    "A",
+    "S"
+   ]
+  },
+  {
+   "categoria": "relampago",
+   "area": "picos-do-oeste",
+   "ranks": [
+    "E",
+    "D",
+    "C"
+   ]
+  },
+  {
+   "categoria": "relampago",
+   "area": "cordilheira-nevada",
+   "ranks": [
+    "B",
+    "A",
+    "S"
+   ]
+  },
+  {
+   "categoria": "pedra",
+   "area": "planalto-central",
+   "ranks": [
+    "E",
+    "D",
+    "C",
+    "B"
+   ]
+  },
+  {
+   "categoria": "pedra",
+   "area": "penhascos-do-oeste",
+   "ranks": [
+    "B",
+    "A"
+   ]
+  },
+  {
+   "categoria": "pedra",
+   "area": "ilha-rochosa-do-sul",
+   "ranks": [
+    "S"
+   ]
+  },
+  {
+   "categoria": "fogo",
+   "area": "refugio-do-degelo",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "pedra",
+   "area": "refugio-do-degelo",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "relampago",
+   "area": "refugio-do-degelo",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "ventos",
+   "area": "refugio-do-degelo",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "fogo",
+   "area": "estreito-dos-renegados",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "pedra",
+   "area": "estreito-dos-renegados",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "relampago",
+   "area": "estreito-dos-renegados",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "agua",
+   "area": "vale-dos-foragidos",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "fogo",
+   "area": "vale-dos-foragidos",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "pedra",
+   "area": "vale-dos-foragidos",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "agua",
+   "area": "savana-dos-sem-cla",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "fogo",
+   "area": "savana-dos-sem-cla",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "pedra",
+   "area": "savana-dos-sem-cla",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "ventos",
+   "area": "savana-dos-sem-cla",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "agua",
+   "area": "ilhotas-dos-contrabandistas",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "fogo",
+   "area": "ilhotas-dos-contrabandistas",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  }
+ ],
+ "locais_guia": {
+  "bosque-velho": {
+   "area": "floresta-do-fogo",
+   "posicao": {
+    "x": 35.0,
+    "y": 39.0
+   }
+  },
+  "colinas-do-fogo": {
+   "area": "floresta-do-fogo",
+   "posicao": {
+    "x": 27.0,
+    "y": 47.0
+   }
+  },
+  "lago-igneo": {
+   "area": "floresta-do-fogo",
+   "posicao": {
+    "x": 41.0,
+    "y": 46.0
+   }
+  },
+  "garganta-quente": {
+   "area": "ilhas-rubras",
+   "posicao": {
+    "x": 58.0,
+    "y": 85.0
+   }
+  },
+  "fenda-das-brasas": {
+   "area": "ilhas-vulcanicas",
+   "posicao": {
+    "x": 88.0,
+    "y": 31.0
+   }
+  },
+  "pantano-nebuloso": {
+   "area": "pantanos-das-mares",
+   "posicao": {
+    "x": 73.0,
+    "y": 68.0
+   }
+  },
+  "ilha-dos-juncos": {
+   "area": "pantanos-das-mares",
+   "posicao": {
+    "x": 83.0,
+    "y": 77.0
+   }
+  },
+  "floresta-brumosa": {
+   "area": "pantanos-das-mares",
+   "posicao": {
+    "x": 65.0,
+    "y": 65.0
+   }
+  },
+  "caverna-salina": {
+   "area": "cascatas-do-oeste",
+   "posicao": {
+    "x": 7.0,
+    "y": 72.0
+   }
+  },
+  "poco-submerso": {
+   "area": "cascatas-do-oeste",
+   "posicao": {
+    "x": 15.0,
+    "y": 66.0
+   }
+  },
+  "vale-das-pedras-frias": {
+   "area": "planalto-central",
+   "posicao": {
+    "x": 53.0,
+    "y": 43.0
+   }
+  },
+  "tunel-da-rocha-umida": {
+   "area": "planalto-central",
+   "posicao": {
+    "x": 47.0,
+    "y": 54.0
+   }
+  },
+  "pilar-abissal": {
+   "area": "penhascos-do-oeste",
+   "posicao": {
+    "x": 9.0,
+    "y": 50.0
+   }
+  },
+  "dunas-cortantes": {
+   "area": "deserto-dos-ventos",
+   "posicao": {
+    "x": 71.0,
+    "y": 44.0
+   }
+  },
+  "oasis-sombrio": {
+   "area": "deserto-dos-ventos",
+   "posicao": {
+    "x": 64.5,
+    "y": 48.0
+   }
+  },
+  "terraco-dos-trovoes": {
+   "area": "picos-do-oeste",
+   "posicao": {
+    "x": 15.0,
+    "y": 28.0
+   }
+  },
+  "pico-raio-purpura": {
+   "area": "cordilheira-nevada",
+   "posicao": {
+    "x": 36.0,
+    "y": 18.0
+   }
+  }
+ },
+ "minas": [
+  {
+   "id": "mina-duna-cantante",
+   "nome": "Mina Duna Cantante",
+   "tipo": "mina",
+   "area": "deserto-dos-ventos",
+   "categoria": "ventos",
+   "posicao": {
+    "x": 63.2,
+    "y": 49.3
+   },
+   "descricao": "Mina sob dunas que vibram com o vento; os veios ressoam e ajudam a navegar no escuro.",
+   "recursos": [
+    {
+     "item": "bronze-comum",
+     "rank": "E"
+    },
+    {
+     "item": "ferro-verde-moido",
+     "rank": "E"
+    },
+    {
+     "item": "aco-esmeralda",
+     "rank": "D"
+    },
+    {
+     "item": "bronze-temperado",
+     "rank": "D"
+    },
+    {
+     "item": "aco-do-vento-lucido",
+     "rank": "C"
+    },
+    {
+     "item": "aco-de-fogo-vermelho",
+     "rank": "C"
+    },
+    {
+     "item": "luar-frio-estelar",
+     "rank": "S"
+    },
+    {
+     "item": "cristal-de-chakra-puro",
+     "rank": "S"
+    }
+   ]
+  },
+  {
+   "id": "abismo-da-cobra-de-vidro",
+   "nome": "Abismo da Cobra de Vidro",
+   "tipo": "mina",
+   "area": "deserto-dos-ventos",
+   "categoria": "ventos",
+   "posicao": {
+    "x": 75.0,
+    "y": 36.0
+   },
+   "descricao": "Precipício com miragens nos veios. Profundo, perigoso e muito rico; exige cordas.",
+   "recursos": [
+    {
+     "item": "pedra-lama-vulcanica",
+     "rank": "E"
+    },
+    {
+     "item": "carvao-metal",
+     "rank": "E"
+    },
+    {
+     "item": "aco-medio",
+     "rank": "D"
+    },
+    {
+     "item": "ferro-azulado-refletivo",
+     "rank": "D"
+    },
+    {
+     "item": "jaspe-da-mare-arcana",
+     "rank": "B"
+    },
+    {
+     "item": "onix-terroso-runico",
+     "rank": "B"
+    },
+    {
+     "item": "aco-onirico-dos-seis-caminhos",
+     "rank": "S"
+    },
+    {
+     "item": "cristal-de-chakra-puro",
+     "rank": "S"
+    }
+   ]
+  },
+  {
+   "id": "mina-da-nevoa-silenciosa",
+   "nome": "Mina da Névoa Silenciosa",
+   "tipo": "mina",
+   "area": "pantanos-das-mares",
+   "categoria": "agua",
+   "posicao": {
+    "x": 84.0,
+    "y": 72.0
+   },
+   "descricao": "Poço costeiro parcialmente inundado, com rumor de fantasmas. Lâminas D- enferrujam aqui.",
+   "recursos": [
+    {
+     "item": "aco-esmeralda",
+     "rank": "D"
+    },
+    {
+     "item": "ferro-azulado-refletivo",
+     "rank": "D"
+    },
+    {
+     "item": "aco-da-cachoeira",
+     "rank": "C"
+    },
+    {
+     "item": "aco-do-vento-lucido",
+     "rank": "C"
+    },
+    {
+     "item": "jaspe-da-mare-arcana",
+     "rank": "B"
+    },
+    {
+     "item": "cobalto-dos-ventos",
+     "rank": "B"
+    }
+   ]
+  },
+  {
+   "id": "raizes-da-terra-antiga",
+   "nome": "Raízes da Terra Antiga",
+   "tipo": "mina",
+   "area": "floresta-do-fogo",
+   "categoria": "fogo",
+   "posicao": {
+    "x": 37.0,
+    "y": 36.0
+   },
+   "descricao": "Subsolo profundo sob a floresta densa, nas raízes da árvore gigante.",
+   "recursos": [
+    {
+     "item": "bronze-comum",
+     "rank": "E"
+    },
+    {
+     "item": "ferro-verde-moido",
+     "rank": "E"
+    },
+    {
+     "item": "aco-medio",
+     "rank": "D"
+    },
+    {
+     "item": "ferro-azulado-refletivo",
+     "rank": "D"
+    },
+    {
+     "item": "bronze-de-rocha-densa",
+     "rank": "C"
+    },
+    {
+     "item": "aco-da-cachoeira",
+     "rank": "C"
+    }
+   ]
+  },
+  {
+   "id": "pico-rubro-de-karyu",
+   "nome": "Pico Rubro de Karyū",
+   "tipo": "mina",
+   "area": "floresta-do-fogo",
+   "categoria": "fogo",
+   "posicao": {
+    "x": 30.0,
+    "y": 29.0
+   },
+   "descricao": "Cordilheira rochosa ao norte, acima das copas das árvores.",
+   "recursos": [
+    {
+     "item": "aco-de-fogo-vermelho",
+     "rank": "C"
+    },
+    {
+     "item": "aco-do-vento-lucido",
+     "rank": "C"
+    },
+    {
+     "item": "aco-flamejante-vivo",
+     "rank": "B"
+    },
+    {
+     "item": "damasco-ninja",
+     "rank": "B"
+    },
+    {
+     "item": "lamina-rubra-draconica",
+     "rank": "A"
+    },
+    {
+     "item": "adamantino",
+     "rank": "A"
+    }
+   ]
+  },
+  {
+   "id": "caminho-das-rochas-foscas",
+   "nome": "Caminho das Rochas Foscas",
+   "tipo": "mina",
+   "area": "campos-dos-rios",
+   "categoria": "terra",
+   "posicao": {
+    "x": 49.0,
+    "y": 62.0
+   },
+   "descricao": "Caverna aberta por caravanas; entrada ideal para aprendizes.",
+   "recursos": [
+    {
+     "item": "pedra-lama-vulcanica",
+     "rank": "E"
+    },
+    {
+     "item": "carvao-metal",
+     "rank": "E"
+    },
+    {
+     "item": "bronze-temperado",
+     "rank": "D"
+    },
+    {
+     "item": "aco-medio",
+     "rank": "D"
+    }
+   ]
+  },
+  {
+   "id": "labirinto-de-kitaishi",
+   "nome": "Labirinto de Kitaishi",
+   "tipo": "mina",
+   "area": "planalto-central",
+   "categoria": "pedra",
+   "posicao": {
+    "x": 49.0,
+    "y": 48.0
+   },
+   "descricao": "Rede de túneis naturais; com um mapa mal feito, você nunca mais volta.",
+   "recursos": [
+    {
+     "item": "bronze-temperado",
+     "rank": "D"
+    },
+    {
+     "item": "aco-esmeralda",
+     "rank": "D"
+    },
+    {
+     "item": "bronze-de-rocha-densa",
+     "rank": "C"
+    },
+    {
+     "item": "aco-do-vento-lucido",
+     "rank": "C"
+    },
+    {
+     "item": "onix-terroso-runico",
+     "rank": "B"
+    },
+    {
+     "item": "damasco-ninja",
+     "rank": "B"
+    }
+   ]
+  },
+  {
+   "id": "sala-dos-gigantes-adormecidos",
+   "nome": "Sala dos Gigantes Adormecidos",
+   "tipo": "mina",
+   "area": "penhascos-do-oeste",
+   "categoria": "pedra",
+   "posicao": {
+    "x": 6.0,
+    "y": 47.0
+   },
+   "descricao": "Salões com colunas naturais; dizem que a rocha respira quando ninguém olha.",
+   "recursos": [
+    {
+     "item": "bronze-de-rocha-densa",
+     "rank": "C"
+    },
+    {
+     "item": "aco-da-cachoeira",
+     "rank": "C"
+    },
+    {
+     "item": "jaspe-da-mare-arcana",
+     "rank": "B"
+    },
+    {
+     "item": "onix-terroso-runico",
+     "rank": "B"
+    },
+    {
+     "item": "rochaluz-obsidiana",
+     "rank": "A"
+    },
+    {
+     "item": "agua-profunda-ressonante",
+     "rank": "A"
+    }
+   ]
+  },
+  {
+   "id": "nucleo-de-terra-negra",
+   "nome": "Núcleo de Terra Negra",
+   "tipo": "mina",
+   "area": "ilha-rochosa-do-sul",
+   "categoria": "pedra",
+   "posicao": {
+    "x": 17.0,
+    "y": 89.0
+   },
+   "descricao": "Perto do manto rochoso; calor extremo, os minérios pulsam como coração.",
+   "recursos": [
+    {
+     "item": "onix-terroso-runico",
+     "rank": "B"
+    },
+    {
+     "item": "damasco-ninja",
+     "rank": "B"
+    },
+    {
+     "item": "rochaluz-obsidiana",
+     "rank": "A"
+    },
+    {
+     "item": "adamantino",
+     "rank": "A"
+    },
+    {
+     "item": "luar-frio-estelar",
+     "rank": "S"
+    },
+    {
+     "item": "cristal-de-chakra-puro",
+     "rank": "S"
+    }
+   ]
+  },
+  {
+   "id": "mina-do-pico-quebrado",
+   "nome": "Mina do Pico Quebrado",
+   "tipo": "mina",
+   "area": "picos-do-oeste",
+   "categoria": "relampago",
+   "posicao": {
+    "x": 9.0,
+    "y": 21.0
+   },
+   "descricao": "Meio da montanha, vento cortante; o metal canta ao toque. Vantagem para Raiton.",
+   "recursos": [
+    {
+     "item": "aco-esmeralda",
+     "rank": "D"
+    },
+    {
+     "item": "ferro-azulado-refletivo",
+     "rank": "D"
+    },
+    {
+     "item": "aco-de-raio-estatico",
+     "rank": "C"
+    },
+    {
+     "item": "aco-do-vento-lucido",
+     "rank": "C"
+    },
+    {
+     "item": "cristal-tempestuoso",
+     "rank": "B"
+    },
+    {
+     "item": "cobalto-dos-ventos",
+     "rank": "B"
+    }
+   ]
+  },
+  {
+   "id": "fenda-tonante",
+   "nome": "Fenda Tonante",
+   "tipo": "mina",
+   "area": "picos-do-oeste",
+   "categoria": "relampago",
+   "posicao": {
+    "x": 17.0,
+    "y": 33.0
+   },
+   "descricao": "Fenda cheia de eco elétrico; relâmpagos internos derretem pedra.",
+   "recursos": [
+    {
+     "item": "aco-de-raio-estatico",
+     "rank": "C"
+    },
+    {
+     "item": "aco-da-cachoeira",
+     "rank": "C"
+    },
+    {
+     "item": "cristal-tempestuoso",
+     "rank": "B"
+    },
+    {
+     "item": "cobalto-dos-ventos",
+     "rank": "B"
+    },
+    {
+     "item": "raio-da-fenda-sangue",
+     "rank": "A"
+    },
+    {
+     "item": "vento-da-aurora-dividida",
+     "rank": "A"
+    }
+   ]
+  },
+  {
+   "id": "covil-da-tempestade-antiga",
+   "nome": "Covil da Tempestade Antiga",
+   "tipo": "mina",
+   "area": "cordilheira-nevada",
+   "categoria": "relampago",
+   "posicao": {
+    "x": 30.0,
+    "y": 16.0
+   },
+   "descricao": "Galeria gigantesca com estruturas cristalizadas. Dizem que um bijuu já dormiu ali.",
+   "recursos": [
+    {
+     "item": "cristal-tempestuoso",
+     "rank": "B"
+    },
+    {
+     "item": "cobalto-dos-ventos",
+     "rank": "B"
+    },
+    {
+     "item": "raio-da-fenda-sangue",
+     "rank": "A"
+    },
+    {
+     "item": "quartzo-confundente",
+     "rank": "A"
+    },
+    {
+     "item": "cristal-de-chakra-puro",
+     "rank": "S"
+    },
+    {
+     "item": "nagare-negro-de-bijuu",
+     "rank": "S"
+    }
+   ]
+  },
+  {
+   "id": "poco-de-dragao-dos-trovoes",
+   "nome": "Poço de Dragão dos Trovões",
+   "tipo": "mina",
+   "area": "cordilheira-nevada",
+   "categoria": "relampago",
+   "posicao": {
+    "x": 46.0,
+    "y": 9.0
+   },
+   "descricao": "Abismo quase vertical; zona proibida para civis.",
+   "recursos": [
+    {
+     "item": "raio-da-fenda-sangue",
+     "rank": "A"
+    },
+    {
+     "item": "adamantino",
+     "rank": "A"
+    },
+    {
+     "item": "nagare-negro-de-bijuu",
+     "rank": "S"
+    },
+    {
+     "item": "aco-onirico-dos-seis-caminhos",
+     "rank": "S"
+    }
+   ]
+  }
+ ],
+ "locais_novos": [
+  {
+   "id": "estufa-dos-renegados",
+   "nome": "Estufa dos Renegados",
+   "tipo": "ervas",
+   "area": "estreito-dos-renegados",
+   "categoria": "errante",
+   "posicao": {
+    "x": 19.0,
+    "y": 39.0
+   },
+   "descricao": "Canteiros escondidos dos ex-ninjas do Relâmpago e do Fogo.",
+   "recursos": [
+    {
+     "item": "picada-cega",
+     "rank": "E"
+    },
+    {
+     "item": "lingua-acida",
+     "rank": "E"
+    },
+    {
+     "item": "nervos-torcidos",
+     "rank": "B"
+    }
+   ],
+   "proposta": true
+  },
+  {
+   "id": "charco-dos-foragidos",
+   "nome": "Charco dos Foragidos",
+   "tipo": "ervas",
+   "area": "vale-dos-foragidos",
+   "categoria": "errante",
+   "posicao": {
+    "x": 34.0,
+    "y": 60.0
+   },
+   "descricao": "Brejo entre os rios onde os foragidos cultivam venenos baratos.",
+   "recursos": [
+    {
+     "item": "po-tosseiro",
+     "rank": "E"
+    },
+    {
+     "item": "espinho-louco",
+     "rank": "E"
+    },
+    {
+     "item": "fio-amargo",
+     "rank": "D"
+    }
+   ],
+   "proposta": true
+  },
+  {
+   "id": "mercado-de-ervas-proibidas",
+   "nome": "Mercado de Ervas Proibidas",
+   "tipo": "ervas",
+   "area": "savana-dos-sem-cla",
+   "categoria": "errante",
+   "posicao": {
+    "x": 71.0,
+    "y": 58.0
+   },
+   "descricao": "Feira nômade dos clãs foragidos; venenos raros trocam de mão aqui.",
+   "recursos": [
+    {
+     "item": "murcha-chakra",
+     "rank": "D"
+    },
+    {
+     "item": "neblina-torta",
+     "rank": "D"
+    },
+    {
+     "item": "veneno-da-harpa",
+     "rank": "B"
+    }
+   ],
+   "proposta": true
+  },
+  {
+   "id": "covas-geladas-do-degelo",
+   "nome": "Covas Geladas do Degelo",
+   "tipo": "ervas",
+   "area": "refugio-do-degelo",
+   "categoria": "errante",
+   "posicao": {
+    "x": 52.0,
+    "y": 24.0
+   },
+   "descricao": "Grutas de gelo onde os foragidos guardam ervas que só crescem no frio.",
+   "recursos": [
+    {
+     "item": "fibra-travada",
+     "rank": "C"
+    },
+    {
+     "item": "po-ferrao",
+     "rank": "C"
+    },
+    {
+     "item": "coracao-ardente",
+     "rank": "A"
+    },
+    {
+     "item": "miragem-profunda",
+     "rank": "A"
+    }
+   ],
+   "proposta": true
+  },
+  {
+   "id": "doca-dos-venenos",
+   "nome": "Doca dos Venenos",
+   "tipo": "ervas",
+   "area": "ilhotas-dos-contrabandistas",
+   "categoria": "errante",
+   "posicao": {
+    "x": 50.0,
+    "y": 73.0
+   },
+   "descricao": "Doca escondida de contrabando entre as ilhotas.",
+   "recursos": [
+    {
+     "item": "corte-vermelho",
+     "rank": "D"
+    },
+    {
+     "item": "nevoa-morta",
+     "rank": "S"
+    },
+    {
+     "item": "sangue-sombrio",
+     "rank": "S"
+    }
+   ],
+   "proposta": true
+  },
+  {
+   "id": "santuario-das-petalas-eternas",
+   "nome": "Santuário das Pétalas Eternas",
+   "tipo": "ervas",
+   "area": "ilha-das-cerejeiras",
+   "categoria": "terra",
+   "posicao": {
+    "x": 37.0,
+    "y": 82.0
+   },
+   "descricao": "Santuário no coração da ilha das cerejeiras; ervas que curam tudo.",
+   "recursos": [
+    {
+     "item": "alma-renascida",
+     "rank": "SS"
+    },
+    {
+     "item": "nevoa-divina",
+     "rank": "SS"
+    }
+   ],
+   "proposta": true
+  },
+  {
+   "id": "geleira-da-aurora",
+   "nome": "Geleira da Aurora",
+   "tipo": "ervas",
+   "area": "tundra-dos-ventos-gelados",
+   "categoria": "ventos",
+   "posicao": {
+    "x": 70.0,
+    "y": 12.0
+   },
+   "descricao": "Geleira onde a aurora toca o chão; frio extremo e fendas no gelo.",
+   "recursos": [
+    {
+     "item": "luz-imortal",
+     "rank": "SS"
+    }
+   ],
+   "proposta": true
+  },
+  {
+   "id": "cratera-fumegante",
+   "nome": "Cratera Fumegante",
+   "tipo": "ervas",
+   "area": "ilhas-vulcanicas",
+   "categoria": "fogo",
+   "posicao": {
+    "x": 87.0,
+    "y": 20.0
+   },
+   "descricao": "Cratera ativa; gases e rocha quente.",
+   "recursos": [
+    {
+     "item": "beijo-final",
+     "rank": "SS"
+    },
+    {
+     "item": "grito-nada",
+     "rank": "SS"
+    }
+   ],
+   "proposta": true
+  },
+  {
+   "id": "olho-do-redemoinho",
+   "nome": "Olho do Redemoinho",
+   "tipo": "ervas",
+   "area": "mar-do-redemoinho",
+   "categoria": "agua",
+   "posicao": {
+    "x": 24.0,
+    "y": 77.0
+   },
+   "descricao": "Centro do grande redemoinho; só se chega na calmaria.",
+   "recursos": [
+    {
+     "item": "mar-seco-interno",
+     "rank": "SS"
+    },
+    {
+     "item": "ossos-que-choram",
+     "rank": "SS"
+    }
+   ],
+   "proposta": true
+  }
+ ],
+ "minerios": [
+  {
+   "id": "bronze-comum",
+   "nome": "Bronze Comum",
+   "tipo": "minerio",
+   "rank": "E",
+   "cor": "Marrom-âmbar",
+   "funcao": "Genérico, barato",
+   "afinidade": null,
+   "ja_existe": false
+  },
+  {
+   "id": "ferro-verde-moido",
+   "nome": "Ferro Verde-Moído",
+   "tipo": "minerio",
+   "rank": "E",
+   "cor": "Verde-musgo",
+   "funcao": "Resistente ao desgaste, comum em florestas",
+   "afinidade": null,
+   "ja_existe": false
+  },
+  {
+   "id": "pedra-lama-vulcanica",
+   "nome": "Pedra-Lama Vulcânica",
+   "tipo": "minerio",
+   "rank": "E",
+   "cor": "Cinza-terra",
+   "funcao": "Pesada e ruim para arremesso, mas barata",
+   "afinidade": null,
+   "ja_existe": false
+  },
+  {
+   "id": "carvao-metal",
+   "nome": "Carvão-Metal",
+   "tipo": "minerio",
+   "rank": "E",
+   "cor": "Preto fosco",
+   "funcao": "Fácil de moldar, mas frágil; bom para emboscadas",
+   "afinidade": null,
+   "ja_existe": false
+  },
+  {
+   "id": "aco-medio",
+   "nome": "Aço Médio",
+   "tipo": "minerio",
+   "rank": "D",
+   "cor": "Cinza polido",
+   "funcao": "Resistente, base das regiões",
+   "afinidade": null,
+   "ja_existe": false
+  },
+  {
+   "id": "aco-esmeralda",
+   "nome": "Aço Esmeralda",
+   "tipo": "minerio",
+   "rank": "D",
+   "cor": "Verde-claro",
+   "funcao": "Mais leve, ótimo para shuriken",
+   "afinidade": null,
+   "ja_existe": false
+  },
+  {
+   "id": "bronze-temperado",
+   "nome": "Bronze Temperado",
+   "tipo": "minerio",
+   "rank": "D",
+   "cor": "Cobre queimado",
+   "funcao": "Fio melhor, bom para kunai",
+   "afinidade": null,
+   "ja_existe": false
+  },
+  {
+   "id": "ferro-azulado-refletivo",
+   "nome": "Ferro Azulado Refletivo",
+   "tipo": "minerio",
+   "rank": "D",
+   "cor": "Azul-aço",
+   "funcao": "Ideal para armas grandes, bem resistente",
+   "afinidade": null,
+   "ja_existe": false
+  },
+  {
+   "id": "aco-de-fogo-vermelho",
+   "nome": "Aço de Fogo Vermelho",
+   "tipo": "minerio",
+   "rank": "C",
+   "cor": "Vermelho-ferrugem",
+   "funcao": "Mantém calor e propaga ignição",
+   "afinidade": "Katon",
+   "ja_existe": false
+  },
+  {
+   "id": "aco-do-vento-lucido",
+   "nome": "Aço do Vento Lúcido",
+   "tipo": "minerio",
+   "rank": "C",
+   "cor": "Cinza-prateado",
+   "funcao": "Afiado e leve",
+   "afinidade": "Fuuton",
+   "ja_existe": false
+  },
+  {
+   "id": "aco-da-cachoeira",
+   "nome": "Aço da Cachoeira",
+   "tipo": "minerio",
+   "rank": "C",
+   "cor": "Azul-aço",
+   "funcao": "Dissipa calor e desliza na água",
+   "afinidade": "Suiton",
+   "ja_existe": false
+  },
+  {
+   "id": "bronze-de-rocha-densa",
+   "nome": "Bronze de Rocha Densa",
+   "tipo": "minerio",
+   "rank": "C",
+   "cor": "Marrom-escuro",
+   "funcao": "Muito resistente",
+   "afinidade": "Doton",
+   "ja_existe": false
+  },
+  {
+   "id": "aco-de-raio-estatico",
+   "nome": "Aço de Raio Estático",
+   "tipo": "minerio",
+   "rank": "C",
+   "cor": "Azul-claro elétrico",
+   "funcao": "Vibração ao toque",
+   "afinidade": "Raiton",
+   "ja_existe": false
+  },
+  {
+   "id": "damasco-ninja",
+   "nome": "Dâmasco Ninja",
+   "tipo": "minerio",
+   "rank": "B",
+   "cor": "Cinza estampado",
+   "funcao": "Durabilidade alta, sem igual na categoria",
+   "afinidade": "Neutro",
+   "ja_existe": false
+  },
+  {
+   "id": "aco-flamejante-vivo",
+   "nome": "Aço Flamejante Vivo",
+   "tipo": "minerio",
+   "rank": "B",
+   "cor": "Vermelho incandescente",
+   "funcao": "Mantém calor por mais turnos",
+   "afinidade": "Katon",
+   "ja_existe": false
+  },
+  {
+   "id": "cobalto-dos-ventos",
+   "nome": "Cobalto dos Ventos",
+   "tipo": "minerio",
+   "rank": "B",
+   "cor": "Azul-turquesa",
+   "funcao": "Fio quase impossível de bloquear",
+   "afinidade": "Fuuton",
+   "ja_existe": false
+  },
+  {
+   "id": "jaspe-da-mare-arcana",
+   "nome": "Jaspe da Maré Arcana",
+   "tipo": "minerio",
+   "rank": "B",
+   "cor": "Azul-mar profundo",
+   "funcao": "Repele chakra Katon",
+   "afinidade": "Suiton",
+   "ja_existe": false
+  },
+  {
+   "id": "onix-terroso-runico",
+   "nome": "Ónix Terroso Rúnico",
+   "tipo": "minerio",
+   "rank": "B",
+   "cor": "Preto-terra",
+   "funcao": "Eleva o peso no impacto",
+   "afinidade": "Doton",
+   "ja_existe": false
+  },
+  {
+   "id": "cristal-tempestuoso",
+   "nome": "Cristal Tempestuoso",
+   "tipo": "minerio",
+   "rank": "B",
+   "cor": "Lavanda elétrico",
+   "funcao": "Estalos de chakra ao toque",
+   "afinidade": "Raiton",
+   "ja_existe": false
+  },
+  {
+   "id": "adamantino",
+   "nome": "Adamantino",
+   "tipo": "minerio",
+   "rank": "A",
+   "cor": "Prateado luminoso",
+   "funcao": "Arma indestrutível para usuários comuns",
+   "afinidade": "Neutro",
+   "ja_existe": false
+  },
+  {
+   "id": "lamina-rubra-draconica",
+   "nome": "Lâmina Rubra Dracônica",
+   "tipo": "minerio",
+   "rank": "A",
+   "cor": "Vermelho-rubi",
+   "funcao": "Absorve chakra e emite ondas de calor",
+   "afinidade": "Katon",
+   "ja_existe": false
+  },
+  {
+   "id": "vento-da-aurora-dividida",
+   "nome": "Vento da Aurora Dividida",
+   "tipo": "minerio",
+   "rank": "A",
+   "cor": "Branco-azulado",
+   "funcao": "Corta chakra moldado",
+   "afinidade": "Fuuton",
+   "ja_existe": false
+  },
+  {
+   "id": "agua-profunda-ressonante",
+   "nome": "Água-Profunda Ressonante",
+   "tipo": "minerio",
+   "rank": "A",
+   "cor": "Azul-escuro com brilho",
+   "funcao": "Liquefaz chakra inimigo (só jutsus inferiores)",
+   "afinidade": "Suiton",
+   "ja_existe": false
+  },
+  {
+   "id": "rochaluz-obsidiana",
+   "nome": "Rochaluz Obsidiana",
+   "tipo": "minerio",
+   "rank": "A",
+   "cor": "Cinza-roxo",
+   "funcao": "Aumenta a massa sob comando",
+   "afinidade": "Doton",
+   "ja_existe": false
+  },
+  {
+   "id": "raio-da-fenda-sangue",
+   "nome": "Raio da Fenda Sangue",
+   "tipo": "minerio",
+   "rank": "A",
+   "cor": "Amarelo-claro",
+   "funcao": "Surta eletricidade no contato",
+   "afinidade": "Raiton",
+   "ja_existe": false
+  },
+  {
+   "id": "quartzo-confundente",
+   "nome": "Quartzo Confundente",
+   "tipo": "minerio",
+   "rank": "A",
+   "cor": "Multicolor",
+   "funcao": "Suporta infusão de afinidades (lava, gelo, magma, vapor)",
+   "afinidade": "Kekkei Genkai",
+   "ja_existe": false
+  },
+  {
+   "id": "cristal-de-chakra-puro",
+   "nome": "Cristal de Chakra Puro",
+   "tipo": "minerio",
+   "rank": "S",
+   "cor": "Transparente brilhante",
+   "funcao": "Canaliza chakra durante um duelo inteiro",
+   "afinidade": "Neutro",
+   "ja_existe": false
+  },
+  {
+   "id": "aco-onirico-dos-seis-caminhos",
+   "nome": "Aço Onírico dos Seis Caminhos",
+   "tipo": "minerio",
+   "rank": "S",
+   "cor": "Branco-dourado",
+   "funcao": "Suporta chakra senjutsu",
+   "afinidade": "Senjutsu",
+   "ja_existe": false
+  },
+  {
+   "id": "nagare-negro-de-bijuu",
+   "nome": "Nagare-Negro de Bijuu",
+   "tipo": "minerio",
+   "rank": "S",
+   "cor": "Preto com fumaça",
+   "funcao": "Retém chakra bijuu sem explodir",
+   "afinidade": "Bijuu",
+   "ja_existe": false
+  },
+  {
+   "id": "luar-frio-estelar",
+   "nome": "Luar Frio Estelar",
+   "tipo": "minerio",
+   "rank": "S",
+   "cor": "Azul-prateado",
+   "funcao": "Não quebra sem jutsu S",
+   "afinidade": "Neutro",
+   "ja_existe": false
+  }
+ ]
+}

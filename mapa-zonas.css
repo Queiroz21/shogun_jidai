@@ -1,27 +1,40 @@
 /* Camadas de regiões e locais de coleta no mapa mundi (mapa-zonas.js). */
 #map-zones { position:absolute; inset:0; z-index:1; pointer-events:none; }
 #map-zones .map-zones-svg { position:absolute; inset:0; width:100%; height:100%; }
-#map-zones .map-zone { fill:color-mix(in srgb, var(--zone) 16%, transparent); stroke:var(--zone); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-opacity:.85; }
-#map-zones .map-zone.errante { stroke-dasharray:8 5; fill:color-mix(in srgb, var(--zone) 22%, transparent); }
+/* Neutro (pergaminho): as cores ficam só para os territórios das vilas. */
+#map-zones .map-zone { fill:transparent; stroke:#f1e4c3; stroke-width:1.6; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-opacity:.75; filter:drop-shadow(0 0 1.5px #000); }
+#map-zones .map-zone.errante { stroke-dasharray:8 5; }
 #map-zones button { pointer-events:auto; position:absolute; cursor:pointer; font:inherit; }
-.map-zone-label { transform:translate(-50%,-50%); padding:3px 10px; border-radius:6px; border:1px solid var(--zone); background:#000b; color:#fff; font-size:15px !important; white-space:nowrap; }
+.map-zone-label { transform:translate(-50%,-50%); padding:3px 10px; border-radius:6px; border:1px solid #f1e4c3aa; background:#1d1810d9; color:#fff; font-size:15px !important; white-space:nowrap; }
 .map-zone-label.errante { border-style:dashed; }
-.map-zone-label:hover, .map-zone-label:focus-visible { background:color-mix(in srgb, var(--zone) 45%, #000); }
+.map-zone-label:hover, .map-zone-label:focus-visible { background:#3a2f1c; }
 #map-stage.zoom-far .map-zone-label { font-size:11px !important; padding:1px 6px; }
 .map-collect-pin { transform:translate(-50%,-100%); border:0; background:none; padding:0; font-size:20px; line-height:1; filter:drop-shadow(0 2px 3px #000); }
-.map-collect-pin::after { content:""; position:absolute; left:50%; bottom:-3px; width:7px; height:7px; margin-left:-3.5px; border-radius:50%; background:var(--zone); box-shadow:0 0 0 2px #000a; }
+.map-collect-pin::after { content:""; position:absolute; left:50%; bottom:-3px; width:7px; height:7px; margin-left:-3.5px; border-radius:50%; background:#f1e4c3; box-shadow:0 0 0 2px #000a; }
 .map-collect-pin span { display:none; position:absolute; left:50%; top:100%; transform:translateX(-50%); margin-top:6px; padding:2px 6px; border-radius:4px; background:#000d; color:#fff; font-size:12px; white-space:nowrap; }
 .map-collect-pin:hover span, .map-collect-pin:focus-visible span { display:block; }
 #map-stage.zoom-far .map-collect-pin { font-size:15px; }
 #map-zones.sem-regioes .map-zones-svg, #map-zones.sem-regioes .map-zone-labels { display:none; }
-#map-zones.sem-coleta .map-collect-pins { display:none; }
+#map-zones .map-zone.apagada { fill:#0007; stroke-opacity:.25; }
+#map-zones.com-filtro .map-zone:not(.apagada) { fill:#f1e4c31a; stroke-width:2.4; stroke-opacity:1; }
+.map-zone-label.apagada { opacity:.35; }
+.map-collect-pin[hidden] { display:none; }
+.map-collect-pin.kind-mina { font-size:19px; }
+.map-collect-pin.kind-novo { color:#ff5aaa; font-size:18px; }
+.map-tools { position:relative; }
+#map-filter-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:30; display:grid; gap:6px; min-width:220px; padding:10px 12px; border-radius:8px; background:#111; color:#eee; border:1px solid #fff3; box-shadow:0 6px 20px #000a; font-size:14px; }
+#map-filter-panel[hidden] { display:none; }
+#map-filter-panel label { display:flex; align-items:center; gap:6px; }
+#map-filter-panel select { margin-left:auto; }
+.map-filter-title { margin:0 0 2px; font-weight:700; }
+.map-layer-toggle.ativo { outline:2px solid #ffc46b; }
 #map-zone-card { position:absolute; z-index:5; transform:translate(12px,-50%); width:min(280px, 80vw); padding:10px 12px; border-radius:8px; background:#111; color:#eee; border:1px solid #fff3; box-shadow:0 6px 20px #000a; font-size:14px; }
 #map-zone-card.abre-esquerda { transform:translate(calc(-100% - 12px),-50%); }
 #map-zone-card h3 { margin:2px 0 6px; font-size:16px; }
 #map-zone-card p, #map-zone-card ul { margin:4px 0; }
 #map-zone-card ul { padding-left:16px; }
 #map-zone-card a { color:#ffc46b; }
-.map-zone-card-cat { color:var(--zone); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+.map-zone-card-cat { color:#e8d4a2; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
 .map-zone-card-small { color:#aaa; font-size:12px; }
 .map-zone-card-close { position:absolute; top:4px; right:6px; border:0; background:none; color:#ccc; font-size:18px; cursor:pointer; }
 .map-layer-toggle[aria-pressed="false"] { opacity:.55; }

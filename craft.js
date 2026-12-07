@@ -1,7 +1,8 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
-// Rotas: #regioes, #zona/<id>, #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
+// Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=craft1";
-const ZONES_URL = "data/zonas-mundo.json?v=zonas1";  // 7 categorias e 22 regiões cobrindo o mapa todo
+const ZONES_URL = "data/zonas-mundo.json?v=zonas1";
+const COLETA_URL = "data/coleta-mundo.json?v=coleta1";  // faixas de rank por área, minas, minérios e locais novos  // 7 categorias e 22 regiões cobrindo o mapa todo
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‑-]/g, " ").toLowerCase();
 
@@ -20,7 +21,7 @@ const regionFilter = document.getElementById("region-filter");
 const typeFilter = document.getElementById("type-filter");
 const rankFilter = document.getElementById("rank-filter");
 
-let data, zones, item, region, place, recipe, building, area;
+let data, zones, coleta, item, region, place, recipe, building, area;
 
 const rankTag = rank => rank ? `<span class="rank">${esc(rank)}</span>` : "";
 const pend = text => `<span class="pill pendente">${esc(text)}</span>`;
@@ -32,6 +33,10 @@ const recipeLink = id => recipe.get(id) ? link("receita", id, item.get(recipe.ge
 
 const areaLink = id => area.get(id) ? link("zona", id, area.get(id).nome) : esc(id);
 const areasOf = categoryId => zones.areas.filter(entry => entry.categoria === categoryId);
+const RANK_ORDER = ["E", "D", "C", "B", "A", "S", "SS"];
+// Áreas onde um recurso/madeira aparece, pelas faixas de rank de data/coleta-mundo.json.
+const itemAreas = entry => coleta.faixas.filter(f => entry.regioes.includes(f.categoria) && f.ranks.includes(entry.rank)).map(f => f.area);
+const PIN_ICON = { mina:"⛏", ervas:"🌿" };
 
 function insidePolygon(x, y, ring) {
   let inside = false;
@@ -72,7 +77,7 @@ function worldMap({ regions = [], places = [], areas = [] } = {}) {
   const pins = data.locais.map(entry => {
     const pos = placePosition(entry), on = places.includes(entry.id);
     if ((places.length || regions.length || areas.length) && !on && !regions.includes(entry.regiao)) return "";
-    return `<a class="pin${on ? " ativa" : ""}${on && places.length === 1 ? " solo" : ""}" href="#local/${entry.id}" style="left:${pos.x}%;top:${pos.y}%" aria-label="${esc(entry.nome)}">📍<span>${esc(entry.nome)}</span></a>`;
+    return `<a class="pin${on ? " ativa" : ""}${on && places.length === 1 ? " solo" : ""}" href="#local/${entry.id}" style="left:${pos.x}%;top:${pos.y}%" aria-label="${esc(entry.nome)}">${PIN_ICON[entry.tipo] || "📍"}<span>${esc(entry.nome)}</span></a>`;
   }).join("");
   const anyProvisional = data.locais.some(entry => !entry.posicao);
   const legend = zones.categorias.map(entry => `<a href="#regiao/${entry.id}" style="--zone:${entry.cor}"${regions.includes(entry.id) ? ' class="ativa"' : ""}>${esc(entry.nome)}</a>`).join("");
@@ -130,20 +135,23 @@ function regionPage(entry) {
 
 function areaPage(entry) {
   const category = region.get(entry.categoria);
-  const places = data.locais.filter(other => other.regiao === entry.categoria && insideArea(placePosition(other).x, placePosition(other).y, entry));
+  const places = data.locais.filter(other => other.area ? other.area === entry.id : other.regiao === entry.categoria && insideArea(placePosition(other).x, placePosition(other).y, entry));
+  const bands = coleta.faixas.filter(f => f.area === entry.id);
+  const byRank = RANK_ORDER.map(rank => [rank, data.itens.filter(it => ["recurso", "madeira"].includes(it.tipo) && it.rank === rank && bands.some(f => f.ranks.includes(rank) && it.regioes.includes(f.categoria)))]).filter(([, rows]) => rows.length);
   return `<p class="category">Região · ${regionLink(entry.categoria)}</p><h1>${entry.categoria === "errante" ? "◇ " : ""}${esc(entry.nome)}</h1><p class="intro">${esc(entry.descricao)}</p>
     ${worldMap({ areas:[entry.id], places:places.map(other => other.id) })}
     <div class="content"><div>
       ${entry.categoria === "errante" ? `<h2>Território errante</h2><p>Nenhum clã de região manda aqui. É onde vivem os ninjas sem afiliação e os que renegaram o próprio clã. ${link("regiao", "errante", "Regras dos errantes")}.</p>` : ""}
-      <h2>Locais de coleta</h2>${places.length ? `<ul class="chain">${places.map(other => `<li>${placeLink(other.id)}${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}</li>`).join("")}</ul>` : `<p>${pend("nenhum local definido nesta região ainda")}</p>`}
+      <h2>Locais de coleta e minas</h2>${places.length ? `<ul class="chain">${places.map(other => `<li>${PIN_ICON[other.tipo] || "📍"} ${placeLink(other.id)}${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}<ul>${other.recursos.map(r => `<li>${rankTag(r.rank)} ${itemLink(r.item)}</li>`).join("")}</ul></li>`).join("")}</ul>` : `<p>${pend("nenhum local definido nesta região ainda")}</p>`}
+      <h2>Recursos e madeiras</h2>${byRank.length ? `${entry.categoria === "errante" ? `<p>${esc(coleta.regra_errante)}</p>` : ""}<ul class="chain">${byRank.map(([rank, rows]) => `<li>${rankTag(rank)} ${rows.map(it => itemLink(it.id)).join(", ")}</li>`).join("")}</ul>` : `<p>${pend("sem recursos nesta região")}</p>`}
       <h2>Faz divisa com</h2><p>${entry.vizinhas.map(areaLink).join(", ")}</p>
     </div>${facts([["Categoria", regionLink(entry.categoria)], ["Área do mundo", `${entry.area_pct}%`], ["Id", `<code>${esc(entry.id)}</code>`]])}</div>`;
 }
 
 function placePage(entry) {
   const pos = placePosition(entry);
-  return `<p class="category">Local de coleta · ${regionLink(entry.regiao)}</p><h1>${esc(entry.nome)}</h1><p class="intro">${esc(entry.descricao)}</p>
-    ${worldMap({ regions:[entry.regiao], places:[entry.id] })}
+  return `<p class="category">${entry.tipo === "mina" ? "Mina" : "Local de coleta"} · ${entry.area ? `${areaLink(entry.area)} · ` : ""}${regionLink(entry.regiao)}${entry.proposta ? ` <span class="pill sugerido">local novo</span>` : ""}</p><h1>${PIN_ICON[entry.tipo] || ""} ${esc(entry.nome)}</h1><p class="intro">${esc(entry.descricao)}</p>
+    ${entry.area ? worldMap({ areas:[entry.area], places:[entry.id] }) : worldMap({ regions:[entry.regiao], places:[entry.id] })}
     <div class="content"><div><h2>O que se coleta</h2>
       <table class="craft"><thead><tr><th>Rank</th><th>Item</th><th>Tipo</th><th>Chance</th></tr></thead><tbody>
       ${entry.recursos.map(r => { const other = item.get(r.item); return `<tr><td>${rankTag(r.rank)}</td><td>${itemLink(r.item)}</td><td class="${other.tipo === "erva-venenosa" ? "veneno" : ""}">${esc(TYPE_LABEL[other.tipo])}</td><td>${esc(r.chance || "—")}</td></tr>`; }).join("")}
@@ -156,14 +164,15 @@ function itemPage(entry) {
   const cures = data.itens.filter(other => other.antidoto === entry.id);
   const produced = entry.receita ? recipe.get(entry.receita) : null;
   const where = [...entry.locais.map(placeLink)];
+  const areas = ["recurso", "madeira"].includes(entry.tipo) ? itemAreas(entry) : [...new Set(entry.locais.map(id => place.get(id)?.area).filter(Boolean))];
   return `<p class="category">${esc(TYPE_LABEL[entry.tipo] || entry.tipo)}${entry.subtipo ? ` · ${esc(entry.subtipo)}` : ""}</p>
     <img class="sprite" src="${esc(entry.loja?.icone || "")}" alt="" onerror="this.hidden=true">
     <h1>${esc(entry.nome)} ${rankTag(entry.rank)}</h1>
     ${entry.funcao ? `<p class="intro">${esc(entry.funcao)}</p>` : ""}
-    ${entry.regioes.length ? worldMap({ regions:entry.regioes, places:entry.locais }) : ""}
+    ${areas.length ? worldMap({ areas, places:entry.locais }) : entry.locais.length || entry.regioes.length ? worldMap({ regions:entry.regioes, places:entry.locais }) : ""}
     <div class="content"><div>
       ${produced ? `<h2>Como criar</h2>${recipeBody(produced)}` : ""}
-      ${where.length ? `<h2>Onde coletar</h2><p>${where.join(", ")}</p>` : entry.regioes.length ? `<h2>Onde coletar</h2><p>Em qualquer ponto da ${entry.regioes.map(regionLink).join(", ")} (o guia não dá um local específico).</p>` : ""}
+      ${where.length ? `<h2>Onde coletar</h2><p>${where.join(", ")}</p>` : areas.length && ["recurso", "madeira"].includes(entry.tipo) ? `<h2>Onde coletar</h2><p>${areas.map(areaLink).join(", ")}</p>` : entry.regioes.length ? `<h2>Onde coletar</h2><p>Em qualquer ponto da ${entry.regioes.map(regionLink).join(", ")} (o guia não dá um local específico).</p>` : ""}
       ${entry.origem ? `<h2>Origem</h2><p>${entry.origem === "pendente" ? pend("o guia não diz de onde vem") : esc(entry.origem)}</p>` : ""}
       ${entry.tipo === "erva-venenosa" ? `<h2>Antídoto</h2><p>${entry.antidoto ? itemLink(entry.antidoto) : entry.antidoto_regra ? esc(entry.antidoto_regra) : pend("o guia não define")}</p>` : ""}
       ${cures.length ? `<h2>Neutraliza</h2><p class="veneno">${cures.map(other => itemLink(other.id)).join(", ")}</p>` : ""}
@@ -261,8 +270,8 @@ function fillSelect(select, label, options) {
 }
 
 const getJson = url => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); });
-Promise.all([getJson(DATA_URL), getJson(ZONES_URL)]).then(([json, zoneJson]) => {
-  data = json; zones = zoneJson;
+Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL)]).then(([json, zoneJson, coletaJson]) => {
+  data = json; zones = zoneJson; coleta = coletaJson;
   // Categorias que o Guia 3 não tem (Terra, Errante) entram como regiões sem itens.
   zones.categorias.forEach(cat => {
     REGION_COLOR[cat.id] = cat.cor;
@@ -270,6 +279,16 @@ Promise.all([getJson(DATA_URL), getJson(ZONES_URL)]).then(([json, zoneJson]) => 
     if (!known) data.regioes.push({ id:cat.id, nome:{ terra:"Região da Terra", errante:"Territórios Errantes" }[cat.id] || cat.nome, bioma:cat.descricao, zonas:[], local_base:null, ancora:areasOf(cat.id)[0]?.rotulo || { x:50, y:50 } });
   });
   area = new Map(zones.areas.map(e => [e.id, e]));
+  // Coleta: posições fixas dos locais do guia, minérios do guia, minas e locais novos.
+  Object.entries(coleta.locais_guia).forEach(([id, pos]) => Object.assign(data.locais.find(e => e.id === id) || {}, pos, { tipo:"ervas" }));
+  const known = new Set(data.itens.map(e => e.id));
+  coleta.minerios.filter(e => !known.has(e.id)).forEach(e => data.itens.push({ id:e.id, nome:e.nome, aliases:[], regioes:[], locais:[], usado_em:[], tipo:"minerio",
+    subtipo:e.afinidade ? `afinidade ${e.afinidade}` : "", rank:e.rank, funcao:e.funcao, visual:e.cor, loja:{ preco:null, icone:`assets/itens/${e.id}.png` } }));
+  [...coleta.minas, ...coleta.locais_novos].forEach(e => {
+    data.locais.push({ id:e.id, nome:e.nome, tipo:e.tipo, regiao:e.categoria, area:e.area, descricao:e.descricao, perigo:null, posicao:e.posicao, recursos:e.recursos, proposta:!!e.proposta });
+    e.recursos.forEach(r => { const it = data.itens.find(x => x.id === r.item); if (!it) return;
+      if (!it.locais.includes(e.id)) it.locais.push(e.id); if (!it.regioes.includes(e.categoria)) it.regioes.push(e.categoria); });
+  });
   item = new Map(data.itens.map(e => [e.id, e]));
   region = new Map(data.regioes.map(e => [e.id, e]));
   place = new Map(data.locais.map(e => [e.id, e]));

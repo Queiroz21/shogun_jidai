@@ -186,6 +186,13 @@ const PLAYER_TYPES_NEAR_MAIN = ["ponto", "evento"];
 function mainPlaceNear(point) {
   return BASE_LOCATIONS.find(item => pointDistanceKm(item, point) < MAIN_PLACE_RADIUS_KM) || null;
 }
+// Pontos especiais de coleta (ervas, minas, locais novos) vêm de mapa-zonas.js. Regra do Sr. Queiroz:
+// ninguém constrói em cima deles; vila, dojo e território só a partir de 10 km.
+const COLLECT_SPOT_RADIUS_KM = 10;
+const TYPES_BLOCKED_ON_COLLECT = ["vila", "dojo", "territorio"];
+function collectSpotNear(point) {
+  return (window.SHOGUN_COLETA_PONTOS || []).find(item => pointDistanceKm(item, point) < COLLECT_SPOT_RADIUS_KM) || null;
+}
 // Vila cujo território cobre o ponto (para não deixar criar vila dentro do raio de outra).
 function villageCovering(point) {
   return locations.find(item => item.type === "vila" && pointDistanceKm(item, point) < villageScale(item).radiusKm) || null;
@@ -2212,6 +2219,8 @@ document.getElementById("creation-form").addEventListener("submit", async event 
     const playerMode = !(creationMode === "admin" && isAdmin);
     const mainPlace = mainPlaceNear(chosenPosition);
     if (playerMode && mainPlace && !PLAYER_TYPES_NEAR_MAIN.includes(type)) throw new Error(`Esse ponto fica em ${mainPlace.name}, um lugar principal do mundo: ninguém reivindica ali. Perto dele dá para criar só Ponto de interesse ou Evento (descanso, pausa). Escolha um lugar a mais de ${MAIN_PLACE_RADIUS_KM} km.`);
+    const collectSpot = TYPES_BLOCKED_ON_COLLECT.includes(type) ? collectSpotNear(chosenPosition) : null;
+    if (collectSpot) throw new Error(`Esse ponto fica em cima de ${collectSpot.nome}, um ponto especial de coleta. Dá para construir perto, mas a pelo menos ${COLLECT_SPOT_RADIUS_KM} km dele.`);
     if (type === "vila") {
       if (playerMode) base.scale = "assentamento";
       base.color = villageColor({ color:document.getElementById("creation-color").value }).id;
