@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wiki de craft e coleta do Shogun Jidai: recursos, madeiras, ervas, venenos, locais de coleta, receitas e prédios.">
+  <title>Craft e coleta | Wiki Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=rank-autor">
+  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="craft.css?v=craft1">
+  <script src="portal-theme.js?v=tema-topo"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+      <nav class="portal-actions" aria-label="Acesso ao portal">
+        <a href="index.html">Wiki</a>
+        <a href="mapa.html" class="portal-primary">Mapa</a>
+      </nav>
+    </div>
+  </header>
+  <div class="layout">
+    <aside>
+      <nav class="craft-tabs" aria-label="Seções de craft">
+        <a href="#regioes" data-tab="regioes">Regiões</a>
+        <a href="#itens" data-tab="itens">Itens</a>
+        <a href="#receitas" data-tab="receitas">Receitas</a>
+        <a href="#predios" data-tab="predios">Prédios</a>
+      </nav>
+      <form id="craft-search" role="search">
+        <label for="search">Buscar item, local ou prédio</label>
+        <input id="search" type="search" placeholder="Ex.: Folha-Clara, madeira, Lago Ígneo" autocomplete="off">
+      </form>
+      <div id="filters">
+        <label for="region-filter">Região</label><select id="region-filter"></select>
+        <label for="type-filter">Tipo</label><select id="type-filter"></select>
+        <label for="rank-filter">Rank</label><select id="rank-filter"></select>
+      </div>
+      <p id="search-status" role="status"></p>
+      <nav id="list" aria-label="Resultados"></nav>
+    </aside>
+    <main id="article"><p role="status">Carregando dados de craft…</p></main>
+  </div>
+  <noscript>Ative o JavaScript para consultar a wiki de craft.</noscript>
+  <script type="module" src="craft.js?v=craft1"></script>
+</body>
+</html>

@@ -1,0 +1,7474 @@
+{
+ "versao": 1,
+ "fonte": "Guia 3 — Craft e Coleta (Facebook, extraído 2026-12-03) + VILLAGE_BUILDINGS de mapa.js",
+ "ranks": [
+  "E",
+  "D",
+  "C",
+  "B",
+  "A",
+  "S",
+  "SS"
+ ],
+ "zonas_mapa": [
+  "vulcanico",
+  "neve",
+  "montanha",
+  "deserto",
+  "cerejeira",
+  "outono",
+  "pantano",
+  "costa",
+  "planalto",
+  "floresta"
+ ],
+ "regioes": [
+  {
+   "id": "fogo",
+   "nome": "Região do Fogo",
+   "bioma": "Floresta Temperada Interna",
+   "zonas": [
+    "floresta"
+   ],
+   "ancora": {
+    "x": 34,
+    "y": 44
+   },
+   "local_base": "base-bosque",
+   "mapeamento": "sugerido"
+  },
+  {
+   "id": "ventos",
+   "nome": "Região dos Ventos",
+   "bioma": "Zonas Semiáridas e Oásis Seco",
+   "zonas": [
+    "deserto"
+   ],
+   "ancora": {
+    "x": 68,
+    "y": 42
+   },
+   "local_base": "base-deserto",
+   "mapeamento": "sugerido"
+  },
+  {
+   "id": "relampago",
+   "nome": "Região do Relâmpago",
+   "bioma": "Montanhas dos Picos Estrondosos",
+   "zonas": [
+    "montanha"
+   ],
+   "ancora": {
+    "x": 13,
+    "y": 24
+   },
+   "local_base": null,
+   "mapeamento": "sugerido"
+  },
+  {
+   "id": "agua",
+   "nome": "Região da Água",
+   "bioma": "Arquipélago das Marés Vivas",
+   "zonas": [
+    "pantano",
+    "costa"
+   ],
+   "ancora": {
+    "x": 72,
+    "y": 72
+   },
+   "local_base": "base-pantano",
+   "mapeamento": "sugerido"
+  },
+  {
+   "id": "pedra",
+   "nome": "Região da Pedra",
+   "bioma": "Terras das Rochas Antigas",
+   "zonas": [
+    "planalto"
+   ],
+   "ancora": {
+    "x": 50,
+    "y": 49
+   },
+   "local_base": "base-planalto",
+   "mapeamento": "sugerido"
+  }
+ ],
+ "locais": [
+  {
+   "id": "bosque-velho",
+   "nome": "Bosque Velho",
+   "regiao": "fogo",
+   "descricao": "bosque antigo, chão úmido. Perigo leve: insetos e raízes escorregadias.",
+   "perigo": "insetos e raízes escorregadias",
+   "recursos": [
+    {
+     "item": "seda-musgo",
+     "rank": "E",
+     "chance": null
+    },
+    {
+     "item": "folha-clara",
+     "rank": "E",
+     "chance": null
+    },
+    {
+     "item": "raiz-doce",
+     "rank": "E",
+     "chance": null
+    },
+    {
+     "item": "balsamo-brilhante",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "alma-branca",
+     "rank": "A",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "colinas-do-fogo",
+   "nome": "Colinas do Fogo",
+   "regiao": "fogo",
+   "descricao": "morros verdes, brisa constante. Exige caminhar e escalar barrancos.",
+   "perigo": null,
+   "recursos": [
+    {
+     "item": "broto-de-fogo-fraco",
+     "rank": "E",
+     "chance": null
+    },
+    {
+     "item": "folha-fria-restauradora",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "gomo-tonico",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "sopro-estelar",
+     "rank": "A",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "lago-igneo",
+   "nome": "Lago Ígneo",
+   "regiao": "fogo",
+   "descricao": "lago cercado de rochas quentes. Riscos: quedas nas rochas e escaldões leves.",
+   "perigo": "quedas nas rochas e escaldões leves",
+   "recursos": [
+    {
+     "item": "raiz-curativa-densa",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "erva-de-chakra-manso",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "semente-de-passo-longo",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "sangue-verde",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "pulso-de-ferro",
+     "rank": "A",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "garganta-quente",
+   "nome": "Garganta Quente",
+   "regiao": "fogo",
+   "descricao": "ravina estreita, ar quente e seco. Perigo: animais territorialistas e calor excessivo.",
+   "perigo": "animais territorialistas e calor excessivo",
+   "recursos": [
+    {
+     "item": "balsamo-brilhante",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "gota-pedra",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "flor-sopro-vindo",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "flor-ressonante",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "alma-branca",
+     "rank": "A",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "fenda-das-brasas",
+   "nome": "Fenda das Brasas",
+   "regiao": "fogo",
+   "descricao": "abrigo entre rochas vulcânicas, perigo real de rochas soltas e mini-erupções de vapor.",
+   "perigo": "rochas soltas e mini-erupções de vapor",
+   "recursos": [
+    {
+     "item": "erva-brasa-clara",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "gomo-tonico",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "semente-de-passo-longo",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "balsamo-nobre",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "sopro-estelar",
+     "rank": "A",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "pantano-nebuloso",
+   "nome": "Pântano Nebuloso",
+   "regiao": "agua",
+   "descricao": "área pantanosa com névoa constante. Perigo: lama e insetos.",
+   "perigo": "lama e insetos",
+   "recursos": [
+    {
+     "item": "raiz-doce",
+     "rank": "E",
+     "chance": "100%"
+    },
+    {
+     "item": "folha-fria-restauradora",
+     "rank": "D",
+     "chance": "60%"
+    },
+    {
+     "item": "gota-pedra",
+     "rank": "C",
+     "chance": "30%"
+    },
+    {
+     "item": "sangue-verde",
+     "rank": "B",
+     "chance": "5%"
+    },
+    {
+     "item": "pomada-perola",
+     "rank": "A",
+     "chance": "5%"
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "ilha-dos-juncos",
+   "nome": "Ilha dos Juncos",
+   "regiao": "agua",
+   "descricao": "ilha de água calma. Perigo: a maré sobe rápido.",
+   "perigo": "a maré sobe rápido",
+   "recursos": [
+    {
+     "item": "seda-musgo",
+     "rank": "E",
+     "chance": null
+    },
+    {
+     "item": "erva-de-chakra-manso",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "flor-sopro-vindo",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "flor-ressonante",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "sopro-estelar",
+     "rank": "A",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "caverna-salina",
+   "nome": "Caverna Salina",
+   "regiao": "agua",
+   "descricao": "cavernas úmidas com cristais de sal. Perigo: teto instável.",
+   "perigo": "teto instável",
+   "recursos": [
+    {
+     "item": "raiz-curativa-densa",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "folha-fria-restauradora",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "dreno-lento",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "sangue-cinza",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "noite-viva",
+     "rank": "A",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "floresta-brumosa",
+   "nome": "Floresta Brumosa",
+   "regiao": "agua",
+   "descricao": "floresta coberta por névoa. Cuidado: desorientação.",
+   "perigo": "desorientação",
+   "recursos": [
+    {
+     "item": "folha-clara",
+     "rank": "E",
+     "chance": null
+    },
+    {
+     "item": "balsamo-brilhante",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "flor-sopro-vindo",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "balsamo-nobre",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "alma-branca",
+     "rank": "A",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "poco-submerso",
+   "nome": "Poço Submerso",
+   "regiao": "agua",
+   "descricao": "abertura onde a água sobe e desce com a maré do rio subterrâneo. Perigo alto: escorregões e correnteza.",
+   "perigo": "escorregões e correnteza",
+   "recursos": [
+    {
+     "item": "erva-de-chakra-manso",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "semente-de-passo-longo",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "raiz-perola",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "pulso-de-ferro",
+     "rank": "A",
+     "chance": null
+    },
+    {
+     "item": "nectar-biju",
+     "rank": "S",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "vale-das-pedras-frias",
+   "nome": "Vale das Pedras Frias",
+   "regiao": "pedra",
+   "descricao": "ar gelado e úmido. Perigo: hipotermia leve em dias nublados.",
+   "perigo": "hipotermia leve em dias nublados",
+   "recursos": [
+    {
+     "item": "folha-fria-restauradora",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "gota-pedra",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "sangue-verde",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "pomada-perola",
+     "rank": "A",
+     "chance": null
+    },
+    {
+     "item": "raiz-astral",
+     "rank": "S",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "tunel-da-rocha-umida",
+   "nome": "Túnel da Rocha Úmida",
+   "regiao": "pedra",
+   "descricao": "galeria subterrânea. Perigo: cavernas laterais sem saída.",
+   "perigo": "cavernas laterais sem saída",
+   "recursos": [
+    {
+     "item": "raiz-curativa-densa",
+     "rank": "D",
+     "chance": null
+    },
+    {
+     "item": "flor-sopro-vindo",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "raiz-perola",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "alma-branca",
+     "rank": "A",
+     "chance": null
+    },
+    {
+     "item": "folha-eterna",
+     "rank": "S",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "pilar-abissal",
+   "nome": "Pilar Abissal",
+   "regiao": "pedra",
+   "descricao": "cânion vertical. Desafio: escalada ou cordas improvisadas. Perigo: quedas e pedras.",
+   "perigo": "escalada ou cordas improvisadas; quedas e pedras",
+   "recursos": [
+    {
+     "item": "gomo-tonico",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "sangue-verde",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "flor-ressonante",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "pomada-perola",
+     "rank": "A",
+     "chance": null
+    },
+    {
+     "item": "essencia-nova",
+     "rank": "S",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "dunas-cortantes",
+   "nome": "Dunas Cortantes",
+   "regiao": "ventos",
+   "descricao": "montes de areia instáveis. Perigo: tempestades de areia.",
+   "perigo": "tempestades de areia",
+   "recursos": [
+    {
+     "item": "agulha-de-areia",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "grito-vermelho",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "sangue-cinza",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "noite-viva",
+     "rank": "A",
+     "chance": null
+    },
+    {
+     "item": "lamento-silencioso",
+     "rank": "S",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "oasis-sombrio",
+   "nome": "Oásis Sombrio",
+   "regiao": "ventos",
+   "descricao": "oásis com lagoa negra. Perigo: calor mortal longe da sombra.",
+   "perigo": "calor mortal longe da sombra",
+   "recursos": [
+    {
+     "item": "coracao-do-deserto",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "flor-sopro-vindo",
+     "rank": "C",
+     "chance": null
+    },
+    {
+     "item": "sangue-verde",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "sopro-estelar",
+     "rank": "A",
+     "chance": null
+    },
+    {
+     "item": "nectar-biju",
+     "rank": "S",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "terraco-dos-trovoes",
+   "nome": "Terraço dos Trovões",
+   "regiao": "relampago",
+   "descricao": "planalto varrido por ventos eletrificados. Efeito: formigamento ao tocar o solo. Risco: tempestades sem aviso.",
+   "perigo": "tempestades sem aviso",
+   "recursos": [
+    {
+     "item": "folha-raiada",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "raiz-perola",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "pulso-de-ferro",
+     "rank": "A",
+     "chance": null
+    },
+    {
+     "item": "raiz-astral",
+     "rank": "S",
+     "chance": null
+    },
+    {
+     "item": "vida-profunda",
+     "rank": "SS",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  },
+  {
+   "id": "pico-raio-purpura",
+   "nome": "Pico Raio Púrpura",
+   "regiao": "relampago",
+   "descricao": "montanha atingida por raios. Perigo extremo: quedas e trovões repentinos.",
+   "perigo": "quedas e trovões repentinos",
+   "recursos": [
+    {
+     "item": "lingua-de-tempestade",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "grito-salgado",
+     "rank": "B",
+     "chance": null
+    },
+    {
+     "item": "sangue-nublado",
+     "rank": "A",
+     "chance": null
+    },
+    {
+     "item": "parasita-invisivel",
+     "rank": "S",
+     "chance": null
+    },
+    {
+     "item": "flor-da-eternidade",
+     "rank": "SS",
+     "chance": null
+    }
+   ],
+   "posicao": null,
+   "posicao_status": "pendente (o guia não dá X-Y; a página desenha perto da região)"
+  }
+ ],
+ "itens": [
+  {
+   "id": "antidoto-leve",
+   "nome": "Antídoto Leve",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "antidoto",
+   "rank": "E",
+   "funcao": "remove veneno Rank E",
+   "receita": "receita-antidoto-leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/antidoto-leve.png"
+   }
+  },
+  {
+   "id": "pomada-simples",
+   "nome": "Pomada Simples",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pomada",
+   "rank": "E",
+   "funcao": "cura 70 HP instantâneo (≈10% HP médio)",
+   "receita": "receita-pomada-simples",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pomada-simples.png"
+   }
+  },
+  {
+   "id": "veneno-irritante",
+   "nome": "Veneno Irritante",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "veneno",
+   "rank": "E",
+   "funcao": "25 HP/turno por 2T (50 total)",
+   "receita": "receita-veneno-irritante",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/veneno-irritante.png"
+   }
+  },
+  {
+   "id": "antidoto-denso",
+   "nome": "Antídoto Denso",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "antidoto",
+   "rank": "D",
+   "funcao": "remove venenos até Rank D",
+   "receita": "receita-antidoto-denso",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/antidoto-denso.png"
+   }
+  },
+  {
+   "id": "pomada-avancada",
+   "nome": "Pomada Avançada",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pomada",
+   "rank": "D",
+   "funcao": "cura 140 HP instantâneo",
+   "receita": "receita-pomada-avancada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pomada-avancada.png"
+   }
+  },
+  {
+   "id": "pilula-menor-de-chakra",
+   "nome": "Pílula Menor de Chakra",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pilula",
+   "rank": "D",
+   "funcao": "recupera 15% do Chakra máximo",
+   "receita": "receita-pilula-menor-de-chakra",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pilula-menor-de-chakra.png"
+   }
+  },
+  {
+   "id": "veneno-redutor-de-chakra",
+   "nome": "Veneno Redutor de Chakra",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "veneno",
+   "rank": "D",
+   "funcao": "drena 8% Chakra/turno por 3T (24%)",
+   "receita": "receita-veneno-redutor-de-chakra",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/veneno-redutor-de-chakra.png"
+   }
+  },
+  {
+   "id": "antidoto-cintilante",
+   "nome": "Antídoto Cintilante",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "antidoto",
+   "rank": "C",
+   "funcao": "remove venenos até Rank C",
+   "receita": "receita-antidoto-cintilante",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/antidoto-cintilante.png"
+   }
+  },
+  {
+   "id": "pomada-regenerativa-3t",
+   "nome": "Pomada Regenerativa (3T)",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pomada",
+   "rank": "C",
+   "funcao": "60 HP/turno por 3T (180 total)",
+   "receita": "receita-pomada-regenerativa-3t",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pomada-regenerativa-3t.png"
+   }
+  },
+  {
+   "id": "pilula-pequena-de-stamina",
+   "nome": "Pílula Pequena de Stamina",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pilula",
+   "rank": "C",
+   "funcao": "recupera 20% da Stamina máxima",
+   "receita": "receita-pilula-pequena-de-stamina",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pilula-pequena-de-stamina.png"
+   }
+  },
+  {
+   "id": "veneno-muscular",
+   "nome": "Veneno Muscular",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "veneno",
+   "rank": "C",
+   "funcao": "25 HP/turno por 3T (75)",
+   "receita": "receita-veneno-muscular",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/veneno-muscular.png"
+   }
+  },
+  {
+   "id": "antidoto-estrutural",
+   "nome": "Antídoto Estrutural",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "antidoto",
+   "rank": "B",
+   "funcao": "remove venenos até Rank B",
+   "receita": "receita-antidoto-estrutural",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/antidoto-estrutural.png"
+   }
+  },
+  {
+   "id": "pomada-ninja-5t",
+   "nome": "Pomada Ninja (5T)",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pomada",
+   "rank": "B",
+   "funcao": "55 HP/turno por 5T (275 total)",
+   "receita": "receita-pomada-ninja-5t",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pomada-ninja-5t.png"
+   }
+  },
+  {
+   "id": "pilulas-duplas-de-recuperacao",
+   "nome": "Pílulas Duplas de Recuperação",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pilula",
+   "rank": "B",
+   "funcao": "recupera Chakra + Stamina por 2T",
+   "receita": "receita-pilulas-duplas-de-recuperacao",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pilulas-duplas-de-recuperacao.png"
+   }
+  },
+  {
+   "id": "veneno-nervoso-dose-forte",
+   "nome": "Veneno Nervoso (dose forte)",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "veneno",
+   "rank": "B",
+   "funcao": "35 HP/turno por 4T (140)",
+   "receita": "receita-veneno-nervoso-dose-forte",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/veneno-nervoso-dose-forte.png"
+   }
+  },
+  {
+   "id": "antidoto-borbulhante",
+   "nome": "Antídoto Borbulhante",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "antidoto",
+   "rank": "A",
+   "funcao": "remove venenos até Rank A",
+   "receita": "receita-antidoto-borbulhante",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/antidoto-borbulhante.png"
+   }
+  },
+  {
+   "id": "pomada-restauradora-5t",
+   "nome": "Pomada Restauradora (5T)",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pomada",
+   "rank": "A",
+   "funcao": "220 HP instantâneo + 55 HP/turno por 5T (495 total)",
+   "receita": "receita-pomada-restauradora-5t",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pomada-restauradora-5t.png"
+   }
+  },
+  {
+   "id": "pilula-media-total",
+   "nome": "Pílula Média Total",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pilula",
+   "rank": "A",
+   "funcao": "180 HP + 25% Chakra + 25% Stamina",
+   "receita": "receita-pilula-media-total",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pilula-media-total.png"
+   }
+  },
+  {
+   "id": "veneno-alucinogeno-mortal",
+   "nome": "Veneno Alucinógeno Mortal",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "veneno",
+   "rank": "A",
+   "funcao": "60 HP/turno por 3T (180)",
+   "receita": "receita-veneno-alucinogeno-mortal",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/veneno-alucinogeno-mortal.png"
+   }
+  },
+  {
+   "id": "antidoto-somatico",
+   "nome": "Antídoto Somático",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "antidoto",
+   "rank": "S",
+   "funcao": "remove venenos até Rank S (inclui Silencioso)",
+   "receita": "receita-antidoto-somatico",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/antidoto-somatico.png"
+   }
+  },
+  {
+   "id": "pomada-heroica-5t",
+   "nome": "Pomada Heroica (5T)",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pomada",
+   "rank": "S",
+   "funcao": "80 HP/turno por 5T (400)",
+   "receita": "receita-pomada-heroica-5t",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pomada-heroica-5t.png"
+   }
+  },
+  {
+   "id": "pilula-suprema",
+   "nome": "Pílula Suprema",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "pilula",
+   "rank": "S",
+   "funcao": "50% Chakra + 50% Stamina",
+   "receita": "receita-pilula-suprema",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pilula-suprema.png"
+   }
+  },
+  {
+   "id": "veneno-silencioso",
+   "nome": "Veneno Silencioso",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "veneno",
+   "rank": "S",
+   "funcao": "sem sintomas no 1º turno; depois 70 HP/turno por 4T (280)",
+   "receita": "receita-veneno-silencioso",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/veneno-silencioso.png"
+   }
+  },
+  {
+   "id": "antidoto-perfeito",
+   "nome": "Antídoto Perfeito",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "antidoto",
+   "rank": "SS",
+   "funcao": "remove qualquer veneno (inclusive SS) e remove Colapso",
+   "receita": "receita-antidoto-perfeito",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/antidoto-perfeito.png"
+   }
+  },
+  {
+   "id": "elixir-da-vida-curta",
+   "nome": "Elixir da Vida Curta",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "elixir",
+   "rank": "SS",
+   "funcao": "600 HP instantâneo + 30% Chakra + 30% Stamina",
+   "receita": "receita-elixir-da-vida-curta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/elixir-da-vida-curta.png"
+   }
+  },
+  {
+   "id": "veneno-da-ruptura",
+   "nome": "Veneno da Ruptura",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "consumivel",
+   "subtipo": "veneno",
+   "rank": "SS",
+   "funcao": "120 HP/turno por 5T (600)",
+   "receita": "receita-veneno-da-ruptura",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/veneno-da-ruptura.png"
+   }
+  },
+  {
+   "id": "erva-brasa-clara",
+   "nome": "Erva Brasa-Clara",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [
+    "fenda-das-brasas"
+   ],
+   "usado_em": [],
+   "tipo": "erva",
+   "rank": "D",
+   "funcao": null,
+   "so_no_local": true,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/erva-brasa-clara.png"
+   }
+  },
+  {
+   "id": "folha-raiada",
+   "nome": "Folha-Raiada",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [
+    "terraco-dos-trovoes"
+   ],
+   "usado_em": [],
+   "tipo": "erva",
+   "rank": "B",
+   "funcao": null,
+   "so_no_local": true,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/folha-raiada.png"
+   }
+  },
+  {
+   "id": "flor-da-eternidade",
+   "nome": "Flor da Eternidade",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [
+    "pico-raio-purpura"
+   ],
+   "usado_em": [
+    "receita-elixir-da-vida-curta",
+    "receita-veneno-da-ruptura",
+    "receita-antidoto-perfeito"
+   ],
+   "tipo": "erva",
+   "rank": "SS",
+   "funcao": null,
+   "so_no_local": true,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/flor-da-eternidade.png"
+   }
+  },
+  {
+   "id": "broto-de-fogo-fraco",
+   "nome": "Broto de Fogo Fraco",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [
+    "colinas-do-fogo"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "E",
+   "funcao": "anti-inflamatório",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/broto-de-fogo-fraco.png"
+   }
+  },
+  {
+   "id": "folha-clara",
+   "nome": "Folha-Clara",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua"
+   ],
+   "locais": [
+    "bosque-velho",
+    "floresta-brumosa"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "E",
+   "funcao": "cura leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/folha-clara.png"
+   }
+  },
+  {
+   "id": "raiz-doce",
+   "nome": "Raiz-Doce",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua"
+   ],
+   "locais": [
+    "bosque-velho",
+    "pantano-nebuloso"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "E",
+   "funcao": "alívio de dor",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-doce.png"
+   }
+  },
+  {
+   "id": "seda-musgo",
+   "nome": "Seda-Musgo",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua"
+   ],
+   "locais": [
+    "bosque-velho",
+    "ilha-dos-juncos"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "E",
+   "funcao": "pomada cicatrizante",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/seda-musgo.png"
+   }
+  },
+  {
+   "id": "balsamo-brilhante",
+   "nome": "Bálsamo Brilhante",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua"
+   ],
+   "locais": [
+    "bosque-velho",
+    "garganta-quente",
+    "floresta-brumosa"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "D",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/balsamo-brilhante.png"
+   }
+  },
+  {
+   "id": "erva-de-chakra-manso",
+   "nome": "Erva de Chakra Manso",
+   "aliases": [
+    "Erva Chakra Manso"
+   ],
+   "regioes": [
+    "fogo",
+    "agua"
+   ],
+   "locais": [
+    "lago-igneo",
+    "ilha-dos-juncos",
+    "poco-submerso"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "D",
+   "funcao": "pílula fraca",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/erva-de-chakra-manso.png"
+   }
+  },
+  {
+   "id": "folha-fria-restauradora",
+   "nome": "Folha-Fria Restauradora",
+   "aliases": [
+    "Folha-Fria"
+   ],
+   "regioes": [
+    "fogo",
+    "agua",
+    "pedra"
+   ],
+   "locais": [
+    "colinas-do-fogo",
+    "pantano-nebuloso",
+    "caverna-salina",
+    "vale-das-pedras-frias"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "D",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/folha-fria-restauradora.png"
+   }
+  },
+  {
+   "id": "raiz-curativa-densa",
+   "nome": "Raiz-Curativa Densa",
+   "aliases": [
+    "Raiz-Curativa"
+   ],
+   "regioes": [
+    "fogo",
+    "agua",
+    "pedra"
+   ],
+   "locais": [
+    "lago-igneo",
+    "caverna-salina",
+    "tunel-da-rocha-umida"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "D",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-curativa-densa.png"
+   }
+  },
+  {
+   "id": "coracao-do-deserto",
+   "nome": "Coração-do-Deserto",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [
+    "oasis-sombrio"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "C",
+   "funcao": "cura",
+   "so_no_local": true,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/coracao-do-deserto.png"
+   }
+  },
+  {
+   "id": "flor-sopro-vindo",
+   "nome": "Flor Sopro Vindo",
+   "aliases": [
+    "Sopro-Vindo",
+    "Flor Sopro-Vindo"
+   ],
+   "regioes": [
+    "fogo",
+    "agua",
+    "pedra",
+    "ventos"
+   ],
+   "locais": [
+    "garganta-quente",
+    "ilha-dos-juncos",
+    "floresta-brumosa",
+    "tunel-da-rocha-umida",
+    "oasis-sombrio"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "C",
+   "funcao": "pomada leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/flor-sopro-vindo.png"
+   }
+  },
+  {
+   "id": "gomo-tonico",
+   "nome": "Gomo Tônico",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "pedra"
+   ],
+   "locais": [
+    "colinas-do-fogo",
+    "fenda-das-brasas",
+    "pilar-abissal"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "C",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/gomo-tonico.png"
+   }
+  },
+  {
+   "id": "gota-pedra",
+   "nome": "Gota-Pedra",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua",
+    "pedra"
+   ],
+   "locais": [
+    "garganta-quente",
+    "pantano-nebuloso",
+    "vale-das-pedras-frias"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "C",
+   "funcao": "estamina",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/gota-pedra.png"
+   }
+  },
+  {
+   "id": "semente-de-passo-longo",
+   "nome": "Semente de Passo Longo",
+   "aliases": [
+    "Semente Passo Longo",
+    "Semente Passo-Longo"
+   ],
+   "regioes": [
+    "fogo",
+    "agua"
+   ],
+   "locais": [
+    "lago-igneo",
+    "fenda-das-brasas",
+    "poco-submerso"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "C",
+   "funcao": "stamina por 3 turnos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/semente-de-passo-longo.png"
+   }
+  },
+  {
+   "id": "balsamo-nobre",
+   "nome": "Bálsamo-Nobre",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua"
+   ],
+   "locais": [
+    "fenda-das-brasas",
+    "floresta-brumosa"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "B",
+   "funcao": "pomada estável",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/balsamo-nobre.png"
+   }
+  },
+  {
+   "id": "flor-ressonante",
+   "nome": "Flor-Ressonante",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua",
+    "pedra"
+   ],
+   "locais": [
+    "garganta-quente",
+    "ilha-dos-juncos",
+    "pilar-abissal"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "B",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/flor-ressonante.png"
+   }
+  },
+  {
+   "id": "raiz-perola",
+   "nome": "Raiz-Pérola",
+   "aliases": [],
+   "regioes": [
+    "agua",
+    "pedra",
+    "relampago"
+   ],
+   "locais": [
+    "poco-submerso",
+    "tunel-da-rocha-umida",
+    "terraco-dos-trovoes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "B",
+   "funcao": "chakra + estamina",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-perola.png"
+   }
+  },
+  {
+   "id": "sangue-verde",
+   "nome": "Sangue-Verde",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua",
+    "pedra",
+    "ventos"
+   ],
+   "locais": [
+    "lago-igneo",
+    "pantano-nebuloso",
+    "vale-das-pedras-frias",
+    "pilar-abissal",
+    "oasis-sombrio"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "B",
+   "funcao": "cura em 5 turnos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/sangue-verde.png"
+   }
+  },
+  {
+   "id": "alma-branca",
+   "nome": "Alma-Branca",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua",
+    "pedra"
+   ],
+   "locais": [
+    "bosque-velho",
+    "garganta-quente",
+    "floresta-brumosa",
+    "tunel-da-rocha-umida"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "A",
+   "funcao": "cura alta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/alma-branca.png"
+   }
+  },
+  {
+   "id": "pomada-perola",
+   "nome": "Pomada-Pérola",
+   "aliases": [],
+   "regioes": [
+    "agua",
+    "pedra"
+   ],
+   "locais": [
+    "pantano-nebuloso",
+    "vale-das-pedras-frias",
+    "pilar-abissal"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "A",
+   "funcao": "regeneração de 20 HP + 10 CH por 5 turnos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pomada-perola.png"
+   }
+  },
+  {
+   "id": "pulso-de-ferro",
+   "nome": "Pulso-de-Ferro",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua",
+    "relampago"
+   ],
+   "locais": [
+    "lago-igneo",
+    "poco-submerso",
+    "terraco-dos-trovoes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "A",
+   "funcao": "chakra/estamina +50",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/pulso-de-ferro.png"
+   }
+  },
+  {
+   "id": "sopro-estelar",
+   "nome": "Sopro-Estelar",
+   "aliases": [],
+   "regioes": [
+    "fogo",
+    "agua",
+    "ventos"
+   ],
+   "locais": [
+    "colinas-do-fogo",
+    "fenda-das-brasas",
+    "ilha-dos-juncos",
+    "oasis-sombrio"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "A",
+   "funcao": "calma e foco",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/sopro-estelar.png"
+   }
+  },
+  {
+   "id": "essencia-nova",
+   "nome": "Essência-Nova",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [
+    "pilar-abissal"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "S",
+   "funcao": "pomada 40 HP / 25 CH",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/essencia-nova.png"
+   }
+  },
+  {
+   "id": "folha-eterna",
+   "nome": "Folha-Eterna",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [
+    "tunel-da-rocha-umida"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "S",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/folha-eterna.png"
+   }
+  },
+  {
+   "id": "nectar-biju",
+   "nome": "Néctar-Biju",
+   "aliases": [
+    "Néctar Biju"
+   ],
+   "regioes": [
+    "agua",
+    "ventos"
+   ],
+   "locais": [
+    "poco-submerso",
+    "oasis-sombrio"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "S",
+   "funcao": "forte, raro",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/nectar-biju.png"
+   }
+  },
+  {
+   "id": "raiz-astral",
+   "nome": "Raiz-Astral",
+   "aliases": [],
+   "regioes": [
+    "pedra",
+    "relampago"
+   ],
+   "locais": [
+    "vale-das-pedras-frias",
+    "terraco-dos-trovoes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "S",
+   "funcao": "pílula grande, +100",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-astral.png"
+   }
+  },
+  {
+   "id": "alma-renascida",
+   "nome": "Alma-Renascida",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "SS",
+   "funcao": "cura total 1x por dia",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/alma-renascida.png"
+   }
+  },
+  {
+   "id": "luz-imortal",
+   "nome": "Luz-Imortal",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "SS",
+   "funcao": "remove veneno S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/luz-imortal.png"
+   }
+  },
+  {
+   "id": "nevoa-divina",
+   "nome": "Névoa-Divina",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "SS",
+   "funcao": "cura a equipe",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/nevoa-divina.png"
+   }
+  },
+  {
+   "id": "vida-profunda",
+   "nome": "Vida-Profunda",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [
+    "terraco-dos-trovoes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "SS",
+   "funcao": "revive 1 alvo inconsciente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/vida-profunda.png"
+   }
+  },
+  {
+   "id": "espinho-louco",
+   "nome": "Espinho Louco",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "E",
+   "funcao": "distração mental",
+   "antidoto": "broto-de-fogo-fraco",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/espinho-louco.png"
+   }
+  },
+  {
+   "id": "lingua-acida",
+   "nome": "Língua-Ácida",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "E",
+   "funcao": "ardor local",
+   "antidoto": "seda-musgo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/lingua-acida.png"
+   }
+  },
+  {
+   "id": "picada-cega",
+   "nome": "Picada-Cega",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "E",
+   "funcao": "coceira e embaça a visão",
+   "antidoto": "folha-clara",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/picada-cega.png"
+   }
+  },
+  {
+   "id": "po-tosseiro",
+   "nome": "Pó-Tosseiro",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "E",
+   "funcao": "tosse e espirros",
+   "antidoto": "raiz-doce",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/po-tosseiro.png"
+   }
+  },
+  {
+   "id": "corte-vermelho",
+   "nome": "Corte-Vermelho",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "D",
+   "funcao": "ardor forte",
+   "antidoto": "folha-fria-restauradora",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/corte-vermelho.png"
+   }
+  },
+  {
+   "id": "fio-amargo",
+   "nome": "Fio-Amargo",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "D",
+   "funcao": "enjoo",
+   "antidoto": "raiz-curativa-densa",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fio-amargo.png"
+   }
+  },
+  {
+   "id": "murcha-chakra",
+   "nome": "Murcha-Chakra",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "D",
+   "funcao": "-chakra por 1 turno",
+   "antidoto": "erva-de-chakra-manso",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/murcha-chakra.png"
+   }
+  },
+  {
+   "id": "neblina-torta",
+   "nome": "Neblina-Torta",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "D",
+   "funcao": "atordoa leve",
+   "antidoto": "balsamo-brilhante",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/neblina-torta.png"
+   }
+  },
+  {
+   "id": "agulha-de-areia",
+   "nome": "Agulha-de-Areia",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [
+    "dunas-cortantes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "C",
+   "funcao": null,
+   "so_no_local": true,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/agulha-de-areia.png"
+   }
+  },
+  {
+   "id": "dreno-lento",
+   "nome": "Dreno-Lento",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [
+    "caverna-salina"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "C",
+   "funcao": "cansaço",
+   "antidoto": "gomo-tonico",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/dreno-lento.png"
+   }
+  },
+  {
+   "id": "fibra-travada",
+   "nome": "Fibra-Travada",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "C",
+   "funcao": "rigidez",
+   "antidoto": "flor-sopro-vindo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fibra-travada.png"
+   }
+  },
+  {
+   "id": "grito-vermelho",
+   "nome": "Grito-Vermelho",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [
+    "dunas-cortantes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "C",
+   "funcao": "dor muscular",
+   "antidoto": "gota-pedra",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/grito-vermelho.png"
+   }
+  },
+  {
+   "id": "po-ferrao",
+   "nome": "Pó-Ferrão",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "C",
+   "funcao": "picada forte",
+   "antidoto": "semente-de-passo-longo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/po-ferrao.png"
+   }
+  },
+  {
+   "id": "grito-salgado",
+   "nome": "Grito-Salgado",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [
+    "pico-raio-purpura"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "B",
+   "funcao": "respiração pesada",
+   "antidoto": "balsamo-nobre",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/grito-salgado.png"
+   }
+  },
+  {
+   "id": "lingua-de-tempestade",
+   "nome": "Língua-de-Tempestade",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [
+    "pico-raio-purpura"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "B",
+   "funcao": null,
+   "so_no_local": true,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/lingua-de-tempestade.png"
+   }
+  },
+  {
+   "id": "nervos-torcidos",
+   "nome": "Nervos-Torcidos",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "B",
+   "funcao": null,
+   "antidoto": "sangue-verde",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/nervos-torcidos.png"
+   }
+  },
+  {
+   "id": "sangue-cinza",
+   "nome": "Sangue-Cinza",
+   "aliases": [],
+   "regioes": [
+    "agua",
+    "ventos"
+   ],
+   "locais": [
+    "caverna-salina",
+    "dunas-cortantes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "B",
+   "funcao": "degenera em 2 turnos",
+   "antidoto": "raiz-perola",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/sangue-cinza.png"
+   }
+  },
+  {
+   "id": "veneno-da-harpa",
+   "nome": "Veneno da Harpa",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "B",
+   "funcao": "treme as mãos",
+   "antidoto": "flor-ressonante",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/veneno-da-harpa.png"
+   }
+  },
+  {
+   "id": "coracao-ardente",
+   "nome": "Coração-Ardente",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "A",
+   "funcao": "falta de ar",
+   "antidoto": "pulso-de-ferro",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/coracao-ardente.png"
+   }
+  },
+  {
+   "id": "miragem-profunda",
+   "nome": "Miragem Profunda",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "A",
+   "funcao": "alucinações",
+   "antidoto": "sopro-estelar",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/miragem-profunda.png"
+   }
+  },
+  {
+   "id": "noite-viva",
+   "nome": "Noite-Viva",
+   "aliases": [],
+   "regioes": [
+    "agua",
+    "ventos"
+   ],
+   "locais": [
+    "caverna-salina",
+    "dunas-cortantes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "A",
+   "funcao": "suor e febre",
+   "antidoto": "alma-branca",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/noite-viva.png"
+   }
+  },
+  {
+   "id": "sangue-nublado",
+   "nome": "Sangue-Nublado",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [
+    "pico-raio-purpura"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "A",
+   "funcao": "quase letal",
+   "antidoto": "pomada-perola",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/sangue-nublado.png"
+   }
+  },
+  {
+   "id": "lamento-silencioso",
+   "nome": "Lamento-Silencioso",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [
+    "dunas-cortantes"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "S",
+   "funcao": "mata em 24h",
+   "antidoto": "nectar-biju",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/lamento-silencioso.png"
+   }
+  },
+  {
+   "id": "nevoa-morta",
+   "nome": "Névoa Morta",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "S",
+   "funcao": null,
+   "antidoto": "essencia-nova",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/nevoa-morta.png"
+   }
+  },
+  {
+   "id": "parasita-invisivel",
+   "nome": "Parasita-Invisível",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [
+    "pico-raio-purpura"
+   ],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "S",
+   "funcao": null,
+   "antidoto": "folha-eterna",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/parasita-invisivel.png"
+   }
+  },
+  {
+   "id": "sangue-sombrio",
+   "nome": "Sangue-Sombrio",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "S",
+   "funcao": null,
+   "antidoto": "raiz-astral",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/sangue-sombrio.png"
+   }
+  },
+  {
+   "id": "beijo-final",
+   "nome": "Beijo-Final",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "SS",
+   "funcao": null,
+   "antidoto": null,
+   "antidoto_regra": "qualquer erva medicinal SS (par combinável livre)",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/beijo-final.png"
+   }
+  },
+  {
+   "id": "grito-nada",
+   "nome": "Grito-Nada",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "SS",
+   "funcao": null,
+   "antidoto": null,
+   "antidoto_regra": "qualquer erva medicinal SS (par combinável livre)",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/grito-nada.png"
+   }
+  },
+  {
+   "id": "mar-seco-interno",
+   "nome": "Mar-Seco Interno",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "SS",
+   "funcao": null,
+   "antidoto": null,
+   "antidoto_regra": "qualquer erva medicinal SS (par combinável livre)",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/mar-seco-interno.png"
+   }
+  },
+  {
+   "id": "ossos-que-choram",
+   "nome": "Ossos-que-Choram",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "SS",
+   "funcao": null,
+   "antidoto": null,
+   "antidoto_regra": "qualquer erva medicinal SS (par combinável livre)",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/ossos-que-choram.png"
+   }
+  },
+  {
+   "id": "argila",
+   "nome": "Argila",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pomada-avancada"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/argila.png"
+   }
+  },
+  {
+   "id": "argila-refinada",
+   "nome": "Argila refinada",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pomada-regenerativa-3t"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/argila-refinada.png"
+   }
+  },
+  {
+   "id": "base",
+   "nome": "Base",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pilula-media-total"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/base.png"
+   }
+  },
+  {
+   "id": "clara-da-aurora",
+   "nome": "Clara da Aurora",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-antidoto-perfeito"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/clara-da-aurora.png"
+   }
+  },
+  {
+   "id": "farelo",
+   "nome": "Farelo",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pilula-suprema"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/farelo.png"
+   }
+  },
+  {
+   "id": "farinha",
+   "nome": "Farinha",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pilula-menor-de-chakra"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/farinha.png"
+   }
+  },
+  {
+   "id": "farinha-verde",
+   "nome": "Farinha verde",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pilula-pequena-de-stamina"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/farinha-verde.png"
+   }
+  },
+  {
+   "id": "fluido",
+   "nome": "Fluido",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-veneno-silencioso"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fluido.png"
+   }
+  },
+  {
+   "id": "po-estabilizante",
+   "nome": "Pó estabilizante",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pilulas-duplas-de-recuperacao"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/po-estabilizante.png"
+   }
+  },
+  {
+   "id": "resina",
+   "nome": "Resina",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pomada-ninja-5t"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/resina.png"
+   }
+  },
+  {
+   "id": "resina-pura",
+   "nome": "Resina pura",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pomada-restauradora-5t"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/resina-pura.png"
+   }
+  },
+  {
+   "id": "semente-fantasma",
+   "nome": "Semente Fantasma",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-elixir-da-vida-curta",
+    "receita-veneno-da-ruptura"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/semente-fantasma.png"
+   }
+  },
+  {
+   "id": "solvente",
+   "nome": "Solvente",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-veneno-muscular",
+    "receita-veneno-alucinogeno-mortal"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/solvente.png"
+   }
+  },
+  {
+   "id": "agua",
+   "nome": "Água",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pomada-simples",
+    "receita-antidoto-leve"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/agua.png"
+   }
+  },
+  {
+   "id": "agua-forte",
+   "nome": "Água forte",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-antidoto-borbulhante"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/agua-forte.png"
+   }
+  },
+  {
+   "id": "agua-mineral",
+   "nome": "Água mineral",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-antidoto-estrutural"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/agua-mineral.png"
+   }
+  },
+  {
+   "id": "agua-pura",
+   "nome": "Água pura",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-antidoto-cintilante"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/agua-pura.png"
+   }
+  },
+  {
+   "id": "agua-ritual",
+   "nome": "Água ritual",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-antidoto-somatico"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/agua-ritual.png"
+   }
+  },
+  {
+   "id": "alcool",
+   "nome": "Álcool",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-antidoto-denso"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/alcool.png"
+   }
+  },
+  {
+   "id": "oleo",
+   "nome": "Óleo",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-veneno-irritante",
+    "receita-veneno-redutor-de-chakra"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/oleo.png"
+   }
+  },
+  {
+   "id": "oleo-frio",
+   "nome": "Óleo frio",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-veneno-nervoso-dose-forte"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/oleo-frio.png"
+   }
+  },
+  {
+   "id": "oleo-raro",
+   "nome": "Óleo raro",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [
+    "receita-pomada-heroica-5t"
+   ],
+   "tipo": "insumo",
+   "rank": null,
+   "origem": "pendente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/oleo-raro.png"
+   }
+  },
+  {
+   "id": "madeira-clara",
+   "nome": "Madeira Clara",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-clara.png"
+   }
+  },
+  {
+   "id": "madeira-clara-costeira",
+   "nome": "Madeira Clara Costeira",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "clara, levemente esbranquiçada, porosa",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-clara-costeira.png"
+   }
+  },
+  {
+   "id": "madeira-clara-petrificada",
+   "nome": "Madeira Clara Petrificada",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "clara, rígida, aparência ressecada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-clara-petrificada.png"
+   }
+  },
+  {
+   "id": "madeira-clara-de-encosta",
+   "nome": "Madeira Clara de Encosta",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "clara, levemente acinzentada, veios finos; lasca fácil",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-clara-de-encosta.png"
+   }
+  },
+  {
+   "id": "madeira-clara-seca",
+   "nome": "Madeira Clara-Seca",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-clara-seca.png"
+   }
+  },
+  {
+   "id": "madeira-jovem",
+   "nome": "Madeira Jovem",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-jovem.png"
+   }
+  },
+  {
+   "id": "madeira-jovem-serrana",
+   "nome": "Madeira Jovem Serrana",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "clara e flexível, nós pequenos, aparência \"crua\"",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-jovem-serrana.png"
+   }
+  },
+  {
+   "id": "madeira-jovem-de-mangue",
+   "nome": "Madeira Jovem de Mangue",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "flexível, nós pequenos, aparência viva",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-jovem-de-mangue.png"
+   }
+  },
+  {
+   "id": "madeira-jovem-de-ravina",
+   "nome": "Madeira Jovem de Ravina",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "simples, nós visíveis, fibras expostas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-jovem-de-ravina.png"
+   }
+  },
+  {
+   "id": "madeira-jovem-do-oasis",
+   "nome": "Madeira Jovem do Oásis",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-jovem-do-oasis.png"
+   }
+  },
+  {
+   "id": "madeira-musgosa",
+   "nome": "Madeira Musgosa",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-musgosa.png"
+   }
+  },
+  {
+   "id": "madeira-musgosa-marinha",
+   "nome": "Madeira Musgosa Marinha",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "escura, coberta por musgo verde-azulado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-musgosa-marinha.png"
+   }
+  },
+  {
+   "id": "madeira-musgosa-de-rocha",
+   "nome": "Madeira Musgosa de Rocha",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "escura com manchas verdes, sempre fria ao toque",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-musgosa-de-rocha.png"
+   }
+  },
+  {
+   "id": "madeira-musgosa-de-vale",
+   "nome": "Madeira Musgosa de Vale",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "visual": "escura com musgo acinzentado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-musgosa-de-vale.png"
+   }
+  },
+  {
+   "id": "madeira-rasteira",
+   "nome": "Madeira Rasteira",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-rasteira.png"
+   }
+  },
+  {
+   "id": "madeira-densa",
+   "nome": "Madeira Densa",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-densa.png"
+   }
+  },
+  {
+   "id": "madeira-densa-salinizada",
+   "nome": "Madeira Densa Salinizada",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "marrom escura, pesada, resistente à água",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-densa-salinizada.png"
+   }
+  },
+  {
+   "id": "madeira-densa-de-altitude",
+   "nome": "Madeira Densa de Altitude",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "marrom-escura, pesada, veios fechados",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-densa-de-altitude.png"
+   }
+  },
+  {
+   "id": "madeira-densa-de-canion",
+   "nome": "Madeira Densa de Cânion",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "marrom-escura, pesada, veios fechados",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-densa-de-canion.png"
+   }
+  },
+  {
+   "id": "madeira-densa-arida",
+   "nome": "Madeira Densa-Árida",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-densa-arida.png"
+   }
+  },
+  {
+   "id": "madeira-listrada",
+   "nome": "Madeira Listrada",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-listrada.png"
+   }
+  },
+  {
+   "id": "madeira-listrada-mineral",
+   "nome": "Madeira Listrada Mineral",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "faixas naturais causadas por minerais",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-listrada-mineral.png"
+   }
+  },
+  {
+   "id": "madeira-listrada-de-canion",
+   "nome": "Madeira Listrada de Cânion",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-listrada-de-canion.png"
+   }
+  },
+  {
+   "id": "madeira-listrada-de-mare",
+   "nome": "Madeira Listrada de Maré",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "marcas onduladas causadas por submersão",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-listrada-de-mare.png"
+   }
+  },
+  {
+   "id": "madeira-listrada-de-pico",
+   "nome": "Madeira Listrada de Pico",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "faixas claras e escuras causadas pelo vento",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-listrada-de-pico.png"
+   }
+  },
+  {
+   "id": "madeira-ambar",
+   "nome": "Madeira Âmbar",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ambar.png"
+   }
+  },
+  {
+   "id": "madeira-ambar-nebulosa",
+   "nome": "Madeira Âmbar Nebulosa",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "âmbar opaco, parece úmida mesmo seca",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ambar-nebulosa.png"
+   }
+  },
+  {
+   "id": "madeira-ambar-rochosa",
+   "nome": "Madeira Âmbar Rochosa",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "âmbar opaco, aspecto fossilizado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ambar-rochosa.png"
+   }
+  },
+  {
+   "id": "madeira-ambar-umida",
+   "nome": "Madeira Âmbar Úmida",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "visual": "âmbar translúcido, brilho natural",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ambar-umida.png"
+   }
+  },
+  {
+   "id": "madeira-ambar-ressecada",
+   "nome": "Madeira Âmbar-Ressecada",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ambar-ressecada.png"
+   }
+  },
+  {
+   "id": "madeira-escura",
+   "nome": "Madeira Escura",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-escura.png"
+   }
+  },
+  {
+   "id": "madeira-escura-abissal",
+   "nome": "Madeira Escura Abissal",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "quase negra, superfície áspera",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-escura-abissal.png"
+   }
+  },
+  {
+   "id": "madeira-escura-alagada",
+   "nome": "Madeira Escura Alagada",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "quase negra, superfície lisa e fria",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-escura-alagada.png"
+   }
+  },
+  {
+   "id": "madeira-escura-tempestuosa",
+   "nome": "Madeira Escura Tempestuosa",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "quase negra, superfície áspera",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-escura-tempestuosa.png"
+   }
+  },
+  {
+   "id": "madeira-escura-do-deserto",
+   "nome": "Madeira Escura do Deserto",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-escura-do-deserto.png"
+   }
+  },
+  {
+   "id": "madeira-flexivel",
+   "nome": "Madeira Flexível",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-flexivel.png"
+   }
+  },
+  {
+   "id": "madeira-flexivel-marinha",
+   "nome": "Madeira Flexível Marinha",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "veios longos, dobra antes de partir",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-flexivel-marinha.png"
+   }
+  },
+  {
+   "id": "madeira-flexivel-de-altura",
+   "nome": "Madeira Flexível de Altura",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "veios longos, dobra antes de quebrar",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-flexivel-de-altura.png"
+   }
+  },
+  {
+   "id": "madeira-flexivel-de-fenda",
+   "nome": "Madeira Flexível de Fenda",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "veios longos, dobra antes de quebrar",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-flexivel-de-fenda.png"
+   }
+  },
+  {
+   "id": "madeira-flexivel-seca",
+   "nome": "Madeira Flexível-Seca",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-flexivel-seca.png"
+   }
+  },
+  {
+   "id": "madeira-nodosa",
+   "nome": "Madeira Nodosa",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-nodosa.png"
+   }
+  },
+  {
+   "id": "madeira-nodosa-antiga",
+   "nome": "Madeira Nodosa Antiga",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "muitos nós grossos e irregulares",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-nodosa-antiga.png"
+   }
+  },
+  {
+   "id": "madeira-nodosa-da-serra",
+   "nome": "Madeira Nodosa da Serra",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "nós duros e irregulares",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-nodosa-da-serra.png"
+   }
+  },
+  {
+   "id": "madeira-nodosa-de-mangue-antigo",
+   "nome": "Madeira Nodosa de Mangue Antigo",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "visual": "nós grossos e irregulares",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-nodosa-de-mangue-antigo.png"
+   }
+  },
+  {
+   "id": "madeira-nodosa-quebravento",
+   "nome": "Madeira Nodosa-Quebravento",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-nodosa-quebravento.png"
+   }
+  },
+  {
+   "id": "madeira-antiga",
+   "nome": "Madeira Antiga",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-antiga.png"
+   }
+  },
+  {
+   "id": "madeira-antiga-monolitica",
+   "nome": "Madeira Antiga Monolítica",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "rachaduras profundas, aparência ancestral",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-antiga-monolitica.png"
+   }
+  },
+  {
+   "id": "madeira-antiga-submersa",
+   "nome": "Madeira Antiga Submersa",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "aparência fossilizada, muito resistente",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-antiga-submersa.png"
+   }
+  },
+  {
+   "id": "madeira-antiga-do-oasis",
+   "nome": "Madeira Antiga do Oásis",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-antiga-do-oasis.png"
+   }
+  },
+  {
+   "id": "madeira-antiga-dos-penhascos",
+   "nome": "Madeira Antiga dos Penhascos",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "rachaduras naturais, aparência muito velha",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-antiga-dos-penhascos.png"
+   }
+  },
+  {
+   "id": "madeira-resinosa",
+   "nome": "Madeira Resinosa",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-resinosa.png"
+   }
+  },
+  {
+   "id": "madeira-resinosa-condutora",
+   "nome": "Madeira Resinosa Condutora",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "brilho oleoso, resina escorre nos cortes",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-resinosa-condutora.png"
+   }
+  },
+  {
+   "id": "madeira-resinosa-mineralizada",
+   "nome": "Madeira Resinosa Mineralizada",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "resina espessa, brilho fosco",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-resinosa-mineralizada.png"
+   }
+  },
+  {
+   "id": "madeira-resinosa-das-ilhas",
+   "nome": "Madeira Resinosa das Ilhas",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "brilho oleoso, resina escorre mesmo molhada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-resinosa-das-ilhas.png"
+   }
+  },
+  {
+   "id": "madeira-resinosa-solar",
+   "nome": "Madeira Resinosa-Solar",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-resinosa-solar.png"
+   }
+  },
+  {
+   "id": "madeira-vermelha",
+   "nome": "Madeira Vermelha",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-vermelha.png"
+   }
+  },
+  {
+   "id": "madeira-vermelha-coralina",
+   "nome": "Madeira Vermelha Coralina",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "vermelho-escuro, lembra corais antigos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-vermelha-coralina.png"
+   }
+  },
+  {
+   "id": "madeira-vermelha-ferruginosa",
+   "nome": "Madeira Vermelha Ferruginosa",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "vermelho-escuro, aspecto oxidado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-vermelha-ferruginosa.png"
+   }
+  },
+  {
+   "id": "madeira-vermelha-trovejante",
+   "nome": "Madeira Vermelha Trovejante",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "visual": "vermelho escuro, marcas de impacto do vento",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-vermelha-trovejante.png"
+   }
+  },
+  {
+   "id": "madeira-vermelha-rachada",
+   "nome": "Madeira Vermelha-Rachada",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-vermelha-rachada.png"
+   }
+  },
+  {
+   "id": "madeira-ancestra",
+   "nome": "Madeira Ancestra",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ancestra.png"
+   }
+  },
+  {
+   "id": "madeira-ancestral-da-tempestade",
+   "nome": "Madeira Ancestral da Tempestade",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "cinza-escura com veios claros como relâmpagos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ancestral-da-tempestade.png"
+   }
+  },
+  {
+   "id": "madeira-ancestral-da-terra-profunda",
+   "nome": "Madeira Ancestral da Terra Profunda",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "veios largos, textura extremamente densa",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ancestral-da-terra-profunda.png"
+   }
+  },
+  {
+   "id": "madeira-ancestral-das-mares",
+   "nome": "Madeira Ancestral das Marés",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "veios claros como ondas, textura densa",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ancestral-das-mares.png"
+   }
+  },
+  {
+   "id": "madeira-ancestral-do-canion",
+   "nome": "Madeira Ancestral-do-Cânion",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-ancestral-do-canion.png"
+   }
+  },
+  {
+   "id": "madeira-negra-polida",
+   "nome": "Madeira Negra Polida",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-negra-polida.png"
+   }
+  },
+  {
+   "id": "madeira-negra-polida-pela-agua",
+   "nome": "Madeira Negra Polida pela Água",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "lisa, quase espelhada quando molhada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-negra-polida-pela-agua.png"
+   }
+  },
+  {
+   "id": "madeira-negra-polida-pelo-tempo",
+   "nome": "Madeira Negra Polida pelo Tempo",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "lisa, pesada, quase pétrea",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-negra-polida-pelo-tempo.png"
+   }
+  },
+  {
+   "id": "madeira-negra-polida-pelo-vento",
+   "nome": "Madeira Negra Polida pelo Vento",
+   "aliases": [],
+   "regioes": [
+    "ventos",
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "lisa, quase metálica ao toque",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-negra-polida-pelo-vento.png"
+   }
+  },
+  {
+   "id": "madeira-de-raiz-viva",
+   "nome": "Madeira de Raiz Viva",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-raiz-viva.png"
+   }
+  },
+  {
+   "id": "madeira-de-raiz-viva-marinha",
+   "nome": "Madeira de Raiz Viva Marinha",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "veios retorcidos, aparência orgânica",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-raiz-viva-marinha.png"
+   }
+  },
+  {
+   "id": "madeira-de-raiz-viva-rochosa",
+   "nome": "Madeira de Raiz Viva Rochosa",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "veios retorcidos, aparência \"viva\"",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-raiz-viva-rochosa.png"
+   }
+  },
+  {
+   "id": "madeira-de-raiz-viva-serrana",
+   "nome": "Madeira de Raiz Viva Serrana",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "visual": "veios retorcidos, aparência \"viva\"",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-raiz-viva-serrana.png"
+   }
+  },
+  {
+   "id": "madeira-de-raiz-viva-arida",
+   "nome": "Madeira de Raiz Viva-Árida",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-raiz-viva-arida.png"
+   }
+  },
+  {
+   "id": "madeira-primeva",
+   "nome": "Madeira Primeva",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-primeva.png"
+   }
+  },
+  {
+   "id": "madeira-primeva-do-arquipelago",
+   "nome": "Madeira Primeva do Arquipélago",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "visual": "maciça, pesada, marcas naturais profundas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-primeva-do-arquipelago.png"
+   }
+  },
+  {
+   "id": "madeira-primeva-do-nucleo-da-terra",
+   "nome": "Madeira Primeva do Núcleo da Terra",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "visual": "maciça, muito pesada, marcas naturais profundas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-primeva-do-nucleo-da-terra.png"
+   }
+  },
+  {
+   "id": "madeira-primeva-dos-picos-estrondosos",
+   "nome": "Madeira Primeva dos Picos Estrondosos",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "visual": "maciça, pesada, marcas naturais profundas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-primeva-dos-picos-estrondosos.png"
+   }
+  },
+  {
+   "id": "madeira-primeva-das-tempestades",
+   "nome": "Madeira Primeva-das-Tempestades",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-primeva-das-tempestades.png"
+   }
+  },
+  {
+   "id": "madeira-silenciosa",
+   "nome": "Madeira Silenciosa",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-silenciosa.png"
+   }
+  },
+  {
+   "id": "madeira-silenciosa-abissal",
+   "nome": "Madeira Silenciosa Abissal",
+   "aliases": [],
+   "regioes": [
+    "agua",
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "visual": "fosca, absorve som e vibração",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-silenciosa-abissal.png"
+   }
+  },
+  {
+   "id": "madeira-silenciosa-da-tempestade",
+   "nome": "Madeira Silenciosa da Tempestade",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "visual": "fosca, absorve som, não estala ao quebrar",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-silenciosa-da-tempestade.png"
+   }
+  },
+  {
+   "id": "madeira-silenciosa-do-deserto",
+   "nome": "Madeira Silenciosa-do-Deserto",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-silenciosa-do-deserto.png"
+   }
+  },
+  {
+   "id": "cobre",
+   "nome": "Cobre",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "minerio",
+   "rank": null,
+   "origem": "mina em lote de vila (8% por lote novo)",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cobre.png"
+   }
+  },
+  {
+   "id": "cristal-de-chakra",
+   "nome": "Cristal de Chakra",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "minerio",
+   "rank": null,
+   "origem": "mina em lote de vila (8% por lote novo)",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cristal-de-chakra.png"
+   }
+  },
+  {
+   "id": "ferro",
+   "nome": "Ferro",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "minerio",
+   "rank": null,
+   "origem": "mina em lote de vila (8% por lote novo)",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/ferro.png"
+   }
+  },
+  {
+   "id": "ouro",
+   "nome": "Ouro",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "minerio",
+   "rank": null,
+   "origem": "mina em lote de vila (8% por lote novo)",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/ouro.png"
+   }
+  },
+  {
+   "id": "prata",
+   "nome": "Prata",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "minerio",
+   "rank": null,
+   "origem": "mina em lote de vila (8% por lote novo)",
+   "funcao": null,
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/prata.png"
+   }
+  },
+  {
+   "id": "baga-palida-de-encosta",
+   "nome": "Baga-Pálida de Encosta",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "baga",
+   "rank": "E",
+   "funcao": "alimento rápido, pouco suculento",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/baga-palida-de-encosta.png"
+   }
+  },
+  {
+   "id": "cogumelo-cinza-raso",
+   "nome": "Cogumelo-Cinza-Raso",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "E",
+   "funcao": "alimento simples, cresce em pedras úmidas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-cinza-raso.png"
+   }
+  },
+  {
+   "id": "cogumelo-pedra-palido",
+   "nome": "Cogumelo-Pedra-Pálido",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "E",
+   "funcao": "alimento simples, cresce em fendas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-pedra-palido.png"
+   }
+  },
+  {
+   "id": "cogumelo-palido",
+   "nome": "Cogumelo-Pálido",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "E",
+   "funcao": "base alimentar simples (bentô comum)",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-palido.png"
+   }
+  },
+  {
+   "id": "cogumelo-salino-palido",
+   "nome": "Cogumelo-Salino-Pálido",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "E",
+   "funcao": "alimento simples, sabor salgado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-salino-palido.png"
+   }
+  },
+  {
+   "id": "cogumelo-seco-palido",
+   "nome": "Cogumelo-Seco-Pálido",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "E",
+   "funcao": "base alimentar simples, baixo teor de água",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-seco-palido.png"
+   }
+  },
+  {
+   "id": "fruto-aquoso",
+   "nome": "Fruto-Aquoso",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "E",
+   "funcao": "alimento rápido, rico em água",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-aquoso.png"
+   }
+  },
+  {
+   "id": "fruto-miudo",
+   "nome": "Fruto-Miúdo",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "E",
+   "funcao": "alimento rápido de trilha",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-miudo.png"
+   }
+  },
+  {
+   "id": "fruto-ressequido",
+   "nome": "Fruto-Ressequido",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "E",
+   "funcao": "alimento rápido, longa durabilidade",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-ressequido.png"
+   }
+  },
+  {
+   "id": "fruto-seco-duro",
+   "nome": "Fruto-Seco-Duro",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "E",
+   "funcao": "alimento simples, longa durabilidade",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-seco-duro.png"
+   }
+  },
+  {
+   "id": "musgo-aderente",
+   "nome": "Musgo-Aderente",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "E",
+   "funcao": "estabilizante fraco, gruda na rocha",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-aderente.png"
+   }
+  },
+  {
+   "id": "musgo-arenoso",
+   "nome": "Musgo-Arenoso",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "E",
+   "funcao": "estabilizante fraco, comum em pedras sombreadas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-arenoso.png"
+   }
+  },
+  {
+   "id": "musgo-cinza-de-rocha",
+   "nome": "Musgo-Cinza de Rocha",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "E",
+   "funcao": "estabilizante fraco",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-cinza-de-rocha.png"
+   }
+  },
+  {
+   "id": "musgo-marinho",
+   "nome": "Musgo-Marinho",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "E",
+   "funcao": "estabilizante fraco, comum em pedras molhadas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-marinho.png"
+   }
+  },
+  {
+   "id": "musgo-umido",
+   "nome": "Musgo-Úmido",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "E",
+   "funcao": "estabilizante fraco de pomadas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-umido.png"
+   }
+  },
+  {
+   "id": "raiz-fibra-fria",
+   "nome": "Raiz-Fibra-Fria",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "E",
+   "funcao": "reduz fome e tremores leves",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-fibra-fria.png"
+   }
+  },
+  {
+   "id": "raiz-fibrosa",
+   "nome": "Raiz-Fibrosa",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "E",
+   "funcao": "sustento, reduz fome",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-fibrosa.png"
+   }
+  },
+  {
+   "id": "raiz-rija",
+   "nome": "Raiz-Rija",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "E",
+   "funcao": "reduz fome e sede leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-rija.png"
+   }
+  },
+  {
+   "id": "raiz-rija-fria",
+   "nome": "Raiz-Rija-Fria",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "E",
+   "funcao": "reduz fome e cansaço leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-rija-fria.png"
+   }
+  },
+  {
+   "id": "raiz-umida",
+   "nome": "Raiz-Úmida",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "E",
+   "funcao": "reduz fome e ajuda hidratação",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-umida.png"
+   }
+  },
+  {
+   "id": "cogumelo-amargo-calcario",
+   "nome": "Cogumelo-Amargo-Calcário",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "D",
+   "funcao": "melhora recuperação leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-amargo-calcario.png"
+   }
+  },
+  {
+   "id": "cogumelo-amargo-solar",
+   "nome": "Cogumelo-Amargo-Solar",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "D",
+   "funcao": "melhora recuperação leve pós-fadiga",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-amargo-solar.png"
+   }
+  },
+  {
+   "id": "cogumelo-amargo-de-nevoa",
+   "nome": "Cogumelo-Amargo-de-Névoa",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "D",
+   "funcao": "melhora recuperação leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-amargo-de-nevoa.png"
+   }
+  },
+  {
+   "id": "cogumelo-doce-amargo",
+   "nome": "Cogumelo-Doce-Amargo",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "D",
+   "funcao": "melhora recuperação leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-doce-amargo.png"
+   }
+  },
+  {
+   "id": "cogumelo-doce-da-mare",
+   "nome": "Cogumelo-Doce-da-Maré",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "D",
+   "funcao": "melhora recuperação leve",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-doce-da-mare.png"
+   }
+  },
+  {
+   "id": "musgo-espesso-de-caverna",
+   "nome": "Musgo-Espesso de Caverna",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "D",
+   "funcao": "conserva alimentos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-espesso-de-caverna.png"
+   }
+  },
+  {
+   "id": "musgo-espesso-de-rocha",
+   "nome": "Musgo-Espesso de Rocha",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "D",
+   "funcao": "conserva alimentos simples",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-espesso-de-rocha.png"
+   }
+  },
+  {
+   "id": "musgo-espesso-costeiro",
+   "nome": "Musgo-Espesso-Costeiro",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "D",
+   "funcao": "conserva alimentos úmidos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-espesso-costeiro.png"
+   }
+  },
+  {
+   "id": "musgo-salino",
+   "nome": "Musgo-Salino",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "D",
+   "funcao": "conserva alimentos simples",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-salino.png"
+   }
+  },
+  {
+   "id": "musgo-verde-espesso",
+   "nome": "Musgo-Verde-Espesso",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "D",
+   "funcao": "conserva alimentos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-verde-espesso.png"
+   }
+  },
+  {
+   "id": "raiz-calmante",
+   "nome": "Raiz-Calmante",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "D",
+   "funcao": "reduz fadiga",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-calmante.png"
+   }
+  },
+  {
+   "id": "raiz-calmante-rochosa",
+   "nome": "Raiz-Calmante-Rochosa",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "D",
+   "funcao": "reduz fadiga",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-calmante-rochosa.png"
+   }
+  },
+  {
+   "id": "raiz-calmante-salgada",
+   "nome": "Raiz-Calmante-Salgada",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "D",
+   "funcao": "reduz fadiga",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-calmante-salgada.png"
+   }
+  },
+  {
+   "id": "raiz-isolante",
+   "nome": "Raiz-Isolante",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "D",
+   "funcao": "reduz desgaste por frio e vento",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-isolante.png"
+   }
+  },
+  {
+   "id": "raiz-refrescante",
+   "nome": "Raiz-Refrescante",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "D",
+   "funcao": "reduz desgaste por calor",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-refrescante.png"
+   }
+  },
+  {
+   "id": "semente-oleosa",
+   "nome": "Semente-Oleosa",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "semente",
+   "rank": "D",
+   "funcao": "base para óleos simples",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/semente-oleosa.png"
+   }
+  },
+  {
+   "id": "semente-oleosa-marinha",
+   "nome": "Semente-Oleosa Marinha",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "semente",
+   "rank": "D",
+   "funcao": "base para óleos simples",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/semente-oleosa-marinha.png"
+   }
+  },
+  {
+   "id": "semente-oleosa-mineral",
+   "nome": "Semente-Oleosa Mineral",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "semente",
+   "rank": "D",
+   "funcao": "base para óleos simples",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/semente-oleosa-mineral.png"
+   }
+  },
+  {
+   "id": "semente-oleosa-serrana",
+   "nome": "Semente-Oleosa Serrana",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "semente",
+   "rank": "D",
+   "funcao": "base para óleos estáveis",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/semente-oleosa-serrana.png"
+   }
+  },
+  {
+   "id": "semente-oleosa-do-vento",
+   "nome": "Semente-Oleosa do Vento",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "semente",
+   "rank": "D",
+   "funcao": "base para óleos leves",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/semente-oleosa-do-vento.png"
+   }
+  },
+  {
+   "id": "baga-casca-dura",
+   "nome": "Baga-Casca-Dura",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "baga",
+   "rank": "C",
+   "funcao": "conserva por vários dias",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/baga-casca-dura.png"
+   }
+  },
+  {
+   "id": "baga-casca-grossa",
+   "nome": "Baga-Casca-Grossa",
+   "aliases": [],
+   "regioes": [
+    "relampago",
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "baga",
+   "rank": "C",
+   "funcao": "conserva por dias",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/baga-casca-grossa.png"
+   }
+  },
+  {
+   "id": "baga-casca-mole",
+   "nome": "Baga-Casca-Mole",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "baga",
+   "rank": "C",
+   "funcao": "conserva por dias",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/baga-casca-mole.png"
+   }
+  },
+  {
+   "id": "baga-resistente",
+   "nome": "Baga-Resistente",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "baga",
+   "rank": "C",
+   "funcao": "conserva por dias",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/baga-resistente.png"
+   }
+  },
+  {
+   "id": "cogumelo-vigor-fendido",
+   "nome": "Cogumelo-Vigor-Fendido",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "C",
+   "funcao": "bentô focado em stamina",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vigor-fendido.png"
+   }
+  },
+  {
+   "id": "cogumelo-vigor-seco",
+   "nome": "Cogumelo-Vigor-Seco",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "C",
+   "funcao": "bentô focado em stamina",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vigor-seco.png"
+   }
+  },
+  {
+   "id": "cogumelo-vigor-serrano",
+   "nome": "Cogumelo-Vigor-Serrano",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "C",
+   "funcao": "bentô focado em stamina",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vigor-serrano.png"
+   }
+  },
+  {
+   "id": "cogumelo-vigor-umido",
+   "nome": "Cogumelo-Vigor-Úmido",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "C",
+   "funcao": "bentô focado em stamina",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vigor-umido.png"
+   }
+  },
+  {
+   "id": "cogumelo-vigorante",
+   "nome": "Cogumelo-Vigorante",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "C",
+   "funcao": "bentô de stamina",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vigorante.png"
+   }
+  },
+  {
+   "id": "liquen-opaco",
+   "nome": "Líquen-Opaco",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "C",
+   "funcao": "estabiliza pílulas em clima seco",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-opaco.png"
+   }
+  },
+  {
+   "id": "liquen-opaco-rochoso",
+   "nome": "Líquen-Opaco Rochoso",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "C",
+   "funcao": "estabiliza pílulas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-opaco-rochoso.png"
+   }
+  },
+  {
+   "id": "liquen-perolado",
+   "nome": "Líquen-Perolado",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "C",
+   "funcao": "estabiliza pílulas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-perolado.png"
+   }
+  },
+  {
+   "id": "liquen-prateado",
+   "nome": "Líquen-Prateado",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "C",
+   "funcao": "estabiliza pílulas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-prateado.png"
+   }
+  },
+  {
+   "id": "liquen-prateado-de-pico",
+   "nome": "Líquen-Prateado de Pico",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "C",
+   "funcao": "estabiliza pílulas",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-prateado-de-pico.png"
+   }
+  },
+  {
+   "id": "raiz-rubra",
+   "nome": "Raiz-Rubra",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "C",
+   "funcao": "aquece o corpo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-rubra.png"
+   }
+  },
+  {
+   "id": "raiz-rubra-alagada",
+   "nome": "Raiz-Rubra-Alagada",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "C",
+   "funcao": "aquece o corpo em clima frio",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-rubra-alagada.png"
+   }
+  },
+  {
+   "id": "raiz-rubra-quente",
+   "nome": "Raiz-Rubra-Quente",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "C",
+   "funcao": "mantém temperatura corporal à noite",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-rubra-quente.png"
+   }
+  },
+  {
+   "id": "raiz-rubra-de-altitude",
+   "nome": "Raiz-Rubra-de-Altitude",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "C",
+   "funcao": "aquece o corpo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-rubra-de-altitude.png"
+   }
+  },
+  {
+   "id": "raiz-rubra-de-canion",
+   "nome": "Raiz-Rubra-de-Cânion",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "C",
+   "funcao": "aquece o corpo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-rubra-de-canion.png"
+   }
+  },
+  {
+   "id": "cogumelo-forte",
+   "nome": "Cogumelo-Forte",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "B",
+   "funcao": "bentô avançado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-forte.png"
+   }
+  },
+  {
+   "id": "cogumelo-forte-subterraneo",
+   "nome": "Cogumelo-Forte-Subterrâneo",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "B",
+   "funcao": "bentô avançado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-forte-subterraneo.png"
+   }
+  },
+  {
+   "id": "cogumelo-forte-do-mangue",
+   "nome": "Cogumelo-Forte-do-Mangue",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "B",
+   "funcao": "bentô avançado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-forte-do-mangue.png"
+   }
+  },
+  {
+   "id": "cogumelo-forte-do-oasis",
+   "nome": "Cogumelo-Forte-do-Oásis",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "B",
+   "funcao": "bentô avançado de resistência",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-forte-do-oasis.png"
+   }
+  },
+  {
+   "id": "cogumelo-forte-dos-picos",
+   "nome": "Cogumelo-Forte-dos-Picos",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "B",
+   "funcao": "bentô avançado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-forte-dos-picos.png"
+   }
+  },
+  {
+   "id": "fruto-denso-de-altitude",
+   "nome": "Fruto-Denso de Altitude",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "B",
+   "funcao": "energia sustentada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-denso-de-altitude.png"
+   }
+  },
+  {
+   "id": "fruto-denso-de-areia",
+   "nome": "Fruto-Denso de Areia",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "B",
+   "funcao": "energia sustentada sem picos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-denso-de-areia.png"
+   }
+  },
+  {
+   "id": "fruto-denso-de-ilha",
+   "nome": "Fruto-Denso-de-Ilha",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "B",
+   "funcao": "energia sustentada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-denso-de-ilha.png"
+   }
+  },
+  {
+   "id": "fruto-denso-de-vale",
+   "nome": "Fruto-Denso-de-Vale",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "B",
+   "funcao": "energia sustentada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-denso-de-vale.png"
+   }
+  },
+  {
+   "id": "fruto-escuro",
+   "nome": "Fruto-Escuro",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "B",
+   "funcao": "energia sustentada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-escuro.png"
+   }
+  },
+  {
+   "id": "musgo-ancorado",
+   "nome": "Musgo-Ancorado",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "B",
+   "funcao": "fixa efeitos alquímicos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-ancorado.png"
+   }
+  },
+  {
+   "id": "musgo-fixador-de-rocha",
+   "nome": "Musgo-Fixador de Rocha",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "B",
+   "funcao": "fixa efeitos alquímicos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-fixador-de-rocha.png"
+   }
+  },
+  {
+   "id": "musgo-fixador-eletrico",
+   "nome": "Musgo-Fixador-Elétrico",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "B",
+   "funcao": "fixa efeitos alquímicos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-fixador-eletrico.png"
+   }
+  },
+  {
+   "id": "musgo-fixador-mineral",
+   "nome": "Musgo-Fixador-Mineral",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "B",
+   "funcao": "fixa efeitos alquímicos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-fixador-mineral.png"
+   }
+  },
+  {
+   "id": "musgo-fixador-salino",
+   "nome": "Musgo-Fixador-Salino",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "musgo",
+   "rank": "B",
+   "funcao": "fixa efeitos alquímicos",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/musgo-fixador-salino.png"
+   }
+  },
+  {
+   "id": "raiz-profunda",
+   "nome": "Raiz-Profunda",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "B",
+   "funcao": "restauração prolongada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-profunda.png"
+   }
+  },
+  {
+   "id": "raiz-profunda-ancestral",
+   "nome": "Raiz-Profunda-Ancestral",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "B",
+   "funcao": "restauração prolongada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-profunda-ancestral.png"
+   }
+  },
+  {
+   "id": "raiz-profunda-desertica",
+   "nome": "Raiz-Profunda-Desértica",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "B",
+   "funcao": "restauração prolongada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-profunda-desertica.png"
+   }
+  },
+  {
+   "id": "raiz-profunda-marinha",
+   "nome": "Raiz-Profunda-Marinha",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "B",
+   "funcao": "restauração prolongada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-profunda-marinha.png"
+   }
+  },
+  {
+   "id": "raiz-profunda-de-montanha",
+   "nome": "Raiz-Profunda-de-Montanha",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "B",
+   "funcao": "restauração prolongada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-profunda-de-montanha.png"
+   }
+  },
+  {
+   "id": "cogumelo-nobre",
+   "nome": "Cogumelo-Nobre",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "A",
+   "funcao": "bentô premium",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-nobre.png"
+   }
+  },
+  {
+   "id": "cogumelo-nobre-abissal",
+   "nome": "Cogumelo-Nobre-Abissal",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "A",
+   "funcao": "bentô premium",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-nobre-abissal.png"
+   }
+  },
+  {
+   "id": "cogumelo-nobre-trovejante",
+   "nome": "Cogumelo-Nobre-Trovejante",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "A",
+   "funcao": "bentô premium de expedição",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-nobre-trovejante.png"
+   }
+  },
+  {
+   "id": "cogumelo-nobre-das-ilhas",
+   "nome": "Cogumelo-Nobre-das-Ilhas",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "A",
+   "funcao": "bentô premium",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-nobre-das-ilhas.png"
+   }
+  },
+  {
+   "id": "cogumelo-nobre-arido",
+   "nome": "Cogumelo-Nobre-Árido",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "A",
+   "funcao": "bentô premium de expedição",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-nobre-arido.png"
+   }
+  },
+  {
+   "id": "liquen-luminar",
+   "nome": "Líquen-Luminar",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "A",
+   "funcao": "base alquímica refinada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-luminar.png"
+   }
+  },
+  {
+   "id": "liquen-luminar-marinho",
+   "nome": "Líquen-Luminar-Marinho",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "A",
+   "funcao": "base alquímica refinada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-luminar-marinho.png"
+   }
+  },
+  {
+   "id": "liquen-luminar-runico",
+   "nome": "Líquen-Luminar-Rúnico",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "A",
+   "funcao": "base alquímica refinada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-luminar-runico.png"
+   }
+  },
+  {
+   "id": "liquen-luminar-seco",
+   "nome": "Líquen-Luminar-Seco",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "A",
+   "funcao": "base alquímica refinada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-luminar-seco.png"
+   }
+  },
+  {
+   "id": "liquen-luminar-serrano",
+   "nome": "Líquen-Luminar-Serrano",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "A",
+   "funcao": "base alquímica refinada",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-luminar-serrano.png"
+   }
+  },
+  {
+   "id": "raiz-antiga",
+   "nome": "Raiz-Antiga",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "A",
+   "funcao": "foco físico",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-antiga.png"
+   }
+  },
+  {
+   "id": "raiz-antiga-condutora",
+   "nome": "Raiz-Antiga-Condutora",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "A",
+   "funcao": "foco físico elevado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-antiga-condutora.png"
+   }
+  },
+  {
+   "id": "raiz-antiga-monolitica",
+   "nome": "Raiz-Antiga-Monolítica",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "A",
+   "funcao": "foco físico elevado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-antiga-monolitica.png"
+   }
+  },
+  {
+   "id": "raiz-antiga-submersa",
+   "nome": "Raiz-Antiga-Submersa",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "A",
+   "funcao": "foco físico elevado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-antiga-submersa.png"
+   }
+  },
+  {
+   "id": "raiz-antiga-do-canion",
+   "nome": "Raiz-Antiga-do-Cânion",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "A",
+   "funcao": "foco físico elevado",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-antiga-do-canion.png"
+   }
+  },
+  {
+   "id": "cogumelo-raro-vital",
+   "nome": "Cogumelo-Raro-Vital",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "S",
+   "funcao": "bentô especial",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-raro-vital.png"
+   }
+  },
+  {
+   "id": "cogumelo-vital-abissal",
+   "nome": "Cogumelo-Vital-Abissal",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "S",
+   "funcao": "bentô especial extremo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vital-abissal.png"
+   }
+  },
+  {
+   "id": "cogumelo-vital-das-profundezas",
+   "nome": "Cogumelo-Vital-das-Profundezas",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "S",
+   "funcao": "bentô extremo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vital-das-profundezas.png"
+   }
+  },
+  {
+   "id": "cogumelo-vital-das-tempestades",
+   "nome": "Cogumelo-Vital-das-Tempestades",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "S",
+   "funcao": "bentô especial de sobrevivência extrema",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vital-das-tempestades.png"
+   }
+  },
+  {
+   "id": "cogumelo-vital-do-trovao",
+   "nome": "Cogumelo-Vital-do-Trovão",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "S",
+   "funcao": "bentô especial extremo",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-vital-do-trovao.png"
+   }
+  },
+  {
+   "id": "raiz-primordial",
+   "nome": "Raiz-Primordial",
+   "aliases": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "S",
+   "funcao": "estabiliza receitas S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-primordial.png"
+   }
+  },
+  {
+   "id": "raiz-primordial-da-terra",
+   "nome": "Raiz-Primordial-da-Terra",
+   "aliases": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "S",
+   "funcao": "estabiliza receitas Rank S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-primordial-da-terra.png"
+   }
+  },
+  {
+   "id": "raiz-primordial-das-mares",
+   "nome": "Raiz-Primordial-das-Marés",
+   "aliases": [],
+   "regioes": [
+    "agua"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "S",
+   "funcao": "estabiliza receitas Rank S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-primordial-das-mares.png"
+   }
+  },
+  {
+   "id": "raiz-primordial-do-deserto",
+   "nome": "Raiz-Primordial-do-Deserto",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "S",
+   "funcao": "estabiliza receitas Rank S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-primordial-do-deserto.png"
+   }
+  },
+  {
+   "id": "raiz-primordial-dos-picos",
+   "nome": "Raiz-Primordial-dos-Picos",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "S",
+   "funcao": "estabiliza receitas Rank S",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-primordial-dos-picos.png"
+   }
+  }
+ ],
+ "receitas": [
+  {
+   "id": "receita-pomada-simples",
+   "versao": "V1",
+   "rank": "E",
+   "produz": {
+    "item": "pomada-simples",
+    "qtd": 1,
+    "unidade": "frasco"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-medicinal",
+     "rank": "E",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "agua",
+     "qtd": 1
+    }
+   ],
+   "efeito": "cura 70 HP instantâneo (≈10% HP médio)",
+   "observacoes": "ação simples",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-veneno-irritante",
+   "versao": "V1",
+   "rank": "E",
+   "produz": {
+    "item": "veneno-irritante",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-venenosa",
+     "rank": "E",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "oleo",
+     "qtd": 1
+    }
+   ],
+   "efeito": "25 HP/turno por 2T (50 total)",
+   "observacoes": "-10% ações físicas por 2T",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-antidoto-leve",
+   "versao": "V1",
+   "rank": "E",
+   "produz": {
+    "item": "antidoto-leve",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-neutralizadora",
+     "rank": "E",
+     "qtd": 1,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "agua",
+     "qtd": 1
+    }
+   ],
+   "efeito": "remove veneno Rank E",
+   "observacoes": "se Rank D: reduz dano/penalidades em 50% por 2T",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pomada-avancada",
+   "versao": "V1",
+   "rank": "D",
+   "produz": {
+    "item": "pomada-avancada",
+    "qtd": 1,
+    "unidade": "frasco"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-medicinal",
+     "rank": "D",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "argila",
+     "qtd": 1
+    }
+   ],
+   "efeito": "cura 140 HP instantâneo",
+   "observacoes": "ação simples",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pilula-menor-de-chakra",
+   "versao": "V1",
+   "rank": "D",
+   "produz": {
+    "item": "pilula-menor-de-chakra",
+    "qtd": 2,
+    "unidade": "pílulas"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva",
+     "rank": "D",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "farinha",
+     "qtd": 1
+    }
+   ],
+   "efeito": "recupera 15% do Chakra máximo",
+   "observacoes": null,
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-veneno-redutor-de-chakra",
+   "versao": "V1",
+   "rank": "D",
+   "produz": {
+    "item": "veneno-redutor-de-chakra",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-venenosa",
+     "rank": "D",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "oleo",
+     "qtd": 1
+    }
+   ],
+   "efeito": "drena 8% Chakra/turno por 3T (24%)",
+   "observacoes": "-10% jutsus/técnicas por 3T",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-antidoto-denso",
+   "versao": "V1",
+   "rank": "D",
+   "produz": {
+    "item": "antidoto-denso",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-neutralizadora",
+     "rank": "D",
+     "qtd": 1,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "alcool",
+     "qtd": 1
+    }
+   ],
+   "efeito": "remove venenos até Rank D",
+   "observacoes": "imediato",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pomada-regenerativa-3t",
+   "versao": "V1",
+   "rank": "C",
+   "produz": {
+    "item": "pomada-regenerativa-3t",
+    "qtd": 1,
+    "unidade": "frasco"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-medicinal",
+     "rank": "C",
+     "qtd": 3,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "argila-refinada",
+     "qtd": 1
+    }
+   ],
+   "efeito": "60 HP/turno por 3T (180 total)",
+   "observacoes": "ação simples",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pilula-pequena-de-stamina",
+   "versao": "V1",
+   "rank": "C",
+   "produz": {
+    "item": "pilula-pequena-de-stamina",
+    "qtd": 2,
+    "unidade": "pílulas"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva",
+     "rank": "C",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "farinha-verde",
+     "qtd": 1
+    }
+   ],
+   "efeito": "recupera 20% da Stamina máxima",
+   "observacoes": "remove fadiga leve",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-veneno-muscular",
+   "versao": "V1",
+   "rank": "C",
+   "produz": {
+    "item": "veneno-muscular",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-venenosa",
+     "rank": "C",
+     "qtd": 3,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "solvente",
+     "qtd": 1
+    }
+   ],
+   "efeito": "25 HP/turno por 3T (75)",
+   "observacoes": "-20% Força e Velocidade por 3T",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-antidoto-cintilante",
+   "versao": "V1",
+   "rank": "C",
+   "produz": {
+    "item": "antidoto-cintilante",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-neutralizadora",
+     "rank": "C",
+     "qtd": 1,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "agua-pura",
+     "qtd": 1
+    }
+   ],
+   "efeito": "remove venenos até Rank C",
+   "observacoes": "imediato",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pomada-ninja-5t",
+   "versao": "V2",
+   "rank": "B",
+   "produz": {
+    "item": "pomada-ninja-5t",
+    "qtd": 1,
+    "unidade": "frasco"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-medicinal",
+     "rank": "B",
+     "qtd": 3,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "resina",
+     "qtd": 1
+    }
+   ],
+   "efeito": "55 HP/turno por 5T (275 total)",
+   "observacoes": null,
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pilulas-duplas-de-recuperacao",
+   "versao": "V2",
+   "rank": "B",
+   "produz": {
+    "item": "pilulas-duplas-de-recuperacao",
+    "qtd": 2,
+    "unidade": "pílulas"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva",
+     "rank": "B",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "po-estabilizante",
+     "qtd": 1
+    }
+   ],
+   "efeito": "recupera Chakra + Stamina por 2T",
+   "observacoes": "valor moderado, contínuo",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-veneno-nervoso-dose-forte",
+   "versao": "V2",
+   "rank": "B",
+   "produz": {
+    "item": "veneno-nervoso-dose-forte",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-venenosa",
+     "rank": "B",
+     "qtd": 3,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "oleo-frio",
+     "qtd": 1
+    }
+   ],
+   "efeito": "35 HP/turno por 4T (140)",
+   "observacoes": "-30% esquiva/reflexos por 4T; a cada turno, 25% de chance de travamento",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-antidoto-estrutural",
+   "versao": "V2",
+   "rank": "B",
+   "produz": {
+    "item": "antidoto-estrutural",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-neutralizadora",
+     "rank": "B",
+     "qtd": 1,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "agua-mineral",
+     "qtd": 1
+    }
+   ],
+   "efeito": "remove venenos até Rank B",
+   "observacoes": "remove travamento/paralisia parcial",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pomada-restauradora-5t",
+   "versao": "V2",
+   "rank": "A",
+   "produz": {
+    "item": "pomada-restauradora-5t",
+    "qtd": 1,
+    "unidade": "frasco"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-medicinal",
+     "rank": "A",
+     "qtd": 3,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "resina-pura",
+     "qtd": 1
+    }
+   ],
+   "efeito": "220 HP instantâneo + 55 HP/turno por 5T (495 total)",
+   "observacoes": null,
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pilula-media-total",
+   "versao": "V2",
+   "rank": "A",
+   "produz": {
+    "item": "pilula-media-total",
+    "qtd": 1,
+    "unidade": "pílula"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva",
+     "rank": "A",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "base",
+     "qtd": 1
+    }
+   ],
+   "efeito": "180 HP + 25% Chakra + 25% Stamina",
+   "observacoes": "-10% ações por 1T",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-veneno-alucinogeno-mortal",
+   "versao": "V2",
+   "rank": "A",
+   "produz": {
+    "item": "veneno-alucinogeno-mortal",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-venenosa",
+     "rank": "A",
+     "qtd": 3,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "solvente",
+     "qtd": 1
+    }
+   ],
+   "efeito": "60 HP/turno por 3T (180)",
+   "observacoes": "confusão por 3T (regra a escolher: 50% errar alvo ou 25% perder ação principal)",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-antidoto-borbulhante",
+   "versao": "V2",
+   "rank": "A",
+   "produz": {
+    "item": "antidoto-borbulhante",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-neutralizadora",
+     "rank": "A",
+     "qtd": 1,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "agua-forte",
+     "qtd": 1
+    }
+   ],
+   "efeito": "remove venenos até Rank A",
+   "observacoes": "imediato",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pomada-heroica-5t",
+   "versao": "V2",
+   "rank": "S",
+   "produz": {
+    "item": "pomada-heroica-5t",
+    "qtd": 1,
+    "unidade": "frasco"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-medicinal",
+     "rank": "S",
+     "qtd": 4,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "oleo-raro",
+     "qtd": 1
+    }
+   ],
+   "efeito": "80 HP/turno por 5T (400)",
+   "observacoes": "-20% dano recebido por 5T",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-pilula-suprema",
+   "versao": "V2",
+   "rank": "S",
+   "produz": {
+    "item": "pilula-suprema",
+    "qtd": 1,
+    "unidade": "pílula"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva",
+     "rank": "S",
+     "qtd": 3,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "farelo",
+     "qtd": 1
+    }
+   ],
+   "efeito": "50% Chakra + 50% Stamina",
+   "observacoes": "-15% ações por 1T",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-veneno-silencioso",
+   "versao": "V2",
+   "rank": "S",
+   "produz": {
+    "item": "veneno-silencioso",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-venenosa",
+     "rank": "S",
+     "qtd": 4,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "fluido",
+     "qtd": 1
+    }
+   ],
+   "efeito": "sem sintomas no 1º turno; depois 70 HP/turno por 4T (280)",
+   "observacoes": "-30% cura recebida enquanto ativo; difícil de detectar",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-antidoto-somatico",
+   "versao": "V2",
+   "rank": "S",
+   "produz": {
+    "item": "antidoto-somatico",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "categoria": "erva-neutralizadora",
+     "rank": "S",
+     "qtd": 2,
+     "nota": "qualquer erva do tipo, no rank da receita (o guia não diz qual)"
+    },
+    {
+     "item": "agua-ritual",
+     "qtd": 1
+    }
+   ],
+   "efeito": "remove venenos até Rank S (inclui Silencioso)",
+   "observacoes": null,
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-elixir-da-vida-curta",
+   "versao": "V2",
+   "rank": "SS",
+   "produz": {
+    "item": "elixir-da-vida-curta",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "item": "flor-da-eternidade",
+     "qtd": 3
+    },
+    {
+     "item": "semente-fantasma",
+     "qtd": 1
+    }
+   ],
+   "efeito": "600 HP instantâneo + 30% Chakra + 30% Stamina",
+   "observacoes": "por 2T: -25% ações e -25% defesa/esquiva",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-veneno-da-ruptura",
+   "versao": "V2",
+   "rank": "SS",
+   "produz": {
+    "item": "veneno-da-ruptura",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "item": "flor-da-eternidade",
+     "qtd": 3
+    },
+    {
+     "item": "semente-fantasma",
+     "qtd": 1
+    }
+   ],
+   "efeito": "120 HP/turno por 5T (600)",
+   "observacoes": "se não tratado até o fim do 3º turno, aplica Colapso (-50% cura recebida)",
+   "estacao": "pendente (o guia não diz onde se faz)"
+  },
+  {
+   "id": "receita-antidoto-perfeito",
+   "versao": "V2",
+   "rank": "SS",
+   "produz": {
+    "item": "antidoto-perfeito",
+    "qtd": 1,
+    "unidade": "dose"
+   },
+   "ingredientes": [
+    {
+     "item": "flor-da-eternidade",
+     "qtd": 3
+    },
+    {
+     "item": "clara-da-aurora",
+     "qtd": 1
+    }
+   ],
+   "efeito": "remove qualquer veneno (inclusive SS) e remove Colapso",
+   "observacoes": null,
+   "estacao": "pendente (o guia não diz onde se faz)"
+  }
+ ],
+ "predios": [
+  {
+   "id": "residencia-do-lider",
+   "nome": "Residência do Líder",
+   "fase": 1,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "area-de-treinamento-basica",
+   "nome": "Área de Treinamento Básica",
+   "fase": 1,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "armazem-pequeno",
+   "nome": "Armazém Pequeno",
+   "fase": 1,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "predio-do-lider",
+   "nome": "Prédio do Líder",
+   "fase": 2,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "sala-do-conselho",
+   "nome": "Sala do Conselho",
+   "fase": 2,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "arquivo-da-vila",
+   "nome": "Arquivo da Vila",
+   "fase": 2,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "central-de-missoes",
+   "nome": "Central de Missões",
+   "fase": 2,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "residencias-dos-ninjas",
+   "nome": "Residências dos Ninjas",
+   "fase": 2,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "loja-de-suprimentos",
+   "nome": "Loja de Suprimentos",
+   "fase": 2,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "predio-do-kage",
+   "nome": "Prédio do Kage",
+   "fase": 3,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "departamento-de-inteligencia",
+   "nome": "Departamento de Inteligência",
+   "fase": 3,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "academia-ninja",
+   "nome": "Academia Ninja",
+   "fase": 3,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "campos-de-treino",
+   "nome": "Campos de Treino",
+   "fase": 3,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "mercado-central",
+   "nome": "Mercado Central",
+   "fase": 3,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "tesouraria-da-vila",
+   "nome": "Tesouraria da Vila",
+   "fase": 4,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "dojo-de-taijutsu",
+   "nome": "Dojo de Taijutsu",
+   "fase": 4,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "hospital-ninja",
+   "nome": "Hospital Ninja",
+   "fase": 4,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "distrito-dos-clas",
+   "nome": "Distrito dos Clãs",
+   "fase": 4,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "loja-de-armas-e-pergaminhos",
+   "nome": "Loja de Armas e Pergaminhos",
+   "fase": 4,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "laboratorio-cientifico-ninja",
+   "nome": "Laboratório Científico Ninja",
+   "fase": 5,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "muros-e-torres-de-vigia",
+   "nome": "Muros da Vila / Torres de Vigia",
+   "fase": 5,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "quartel-anbu",
+   "nome": "Quartel ANBU",
+   "fase": 5,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "centro-de-comunicacao-ninja",
+   "nome": "Centro de Comunicação Ninja",
+   "fase": 5,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "centro-de-alarme-ninja",
+   "nome": "Centro de Alarme Ninja",
+   "fase": 6,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "base-anbu",
+   "nome": "Base ANBU",
+   "fase": 6,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "campos-elementais",
+   "nome": "Campos Elementais",
+   "fase": 6,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "santuario-espiritual",
+   "nome": "Santuário Espiritual",
+   "fase": 6,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "salao-dos-herois-da-vila",
+   "nome": "Salão dos Heróis da Vila",
+   "fase": 6,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "sala-do-chakra-central",
+   "nome": "Sala do Chakra Central",
+   "fase": 7,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "torre-dos-selos-antigos",
+   "nome": "Torre dos Selos Antigos",
+   "fase": 7,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "centro-de-treinamento-secreto",
+   "nome": "Centro de Treinamento Secreto",
+   "fase": 7,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "distrito-subterraneo",
+   "nome": "Distrito Subterrâneo",
+   "fase": 7,
+   "grupo": "fase",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "sala-do-conselho-nivel-2",
+   "nome": "Sala do Conselho · nível 2",
+   "fase": 3,
+   "grupo": "nivel",
+   "melhora": "sala-do-conselho",
+   "nivel": 2,
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "central-de-missoes-nivel-2",
+   "nome": "Central de Missões · nível 2",
+   "fase": 3,
+   "grupo": "nivel",
+   "melhora": "central-de-missoes",
+   "nivel": 2,
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "armazem-nivel-2-suprimentos",
+   "nome": "Armazém de Suprimentos · nível 2",
+   "fase": 3,
+   "grupo": "nivel",
+   "melhora": "armazem-pequeno",
+   "nivel": 2,
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "armazem-nivel-3-deposito-de-armas",
+   "nome": "Depósito de Armas · nível 3",
+   "fase": 4,
+   "grupo": "nivel",
+   "melhora": "armazem-pequeno",
+   "nivel": 3,
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "departamento-de-inteligencia-nivel-2",
+   "nome": "Departamento de Inteligência · nível 2",
+   "fase": 4,
+   "grupo": "nivel",
+   "melhora": "departamento-de-inteligencia",
+   "nivel": 2,
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "departamento-de-inteligencia-nivel-3",
+   "nome": "Departamento de Inteligência · nível 3",
+   "fase": 5,
+   "grupo": "nivel",
+   "melhora": "departamento-de-inteligencia",
+   "nivel": 3,
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "academia-ninja-nivel-2",
+   "nome": "Academia Ninja · nível 2",
+   "fase": 5,
+   "grupo": "nivel",
+   "melhora": "academia-ninja",
+   "nivel": 2,
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "hospital-ninja-nivel-2",
+   "nome": "Hospital Ninja · nível 2",
+   "fase": 5,
+   "grupo": "nivel",
+   "melhora": "hospital-ninja",
+   "nivel": 2,
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "campo-de-ninjutsu",
+   "nome": "Campo de Ninjutsu",
+   "fase": 0,
+   "grupo": "Treino",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "area-de-genjutsu",
+   "nome": "Área de Genjutsu",
+   "fase": 0,
+   "grupo": "Treino",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "arena-de-combate",
+   "nome": "Arena de Combate",
+   "fase": 0,
+   "grupo": "Treino",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "zona-de-testes-proibidos",
+   "nome": "Zona de Testes Proibidos",
+   "fase": 0,
+   "grupo": "Treino",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "floresta-de-treinamento",
+   "nome": "Floresta de Treinamento",
+   "fase": 0,
+   "grupo": "Treino",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "sala-de-fuinjutsu",
+   "nome": "Sala de Fūinjutsu",
+   "fase": 0,
+   "grupo": "Pesquisa",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "centro-medico-experimental",
+   "nome": "Centro Médico Experimental",
+   "fase": 0,
+   "grupo": "Pesquisa",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "departamento-de-armas-ninja",
+   "nome": "Departamento de Armas Ninja",
+   "fase": 0,
+   "grupo": "Pesquisa",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "centro-de-regeneracao-de-chakra",
+   "nome": "Centro de Regeneração de Chakra",
+   "fase": 0,
+   "grupo": "Saúde",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "ala-de-cirurgia-avancada",
+   "nome": "Ala de Cirurgia Avançada",
+   "fase": 0,
+   "grupo": "Saúde",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "casa-de-reabilitacao",
+   "nome": "Casa de Reabilitação",
+   "fase": 0,
+   "grupo": "Saúde",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "pousada",
+   "nome": "Pousada",
+   "fase": 0,
+   "grupo": "Vida civil",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "restaurante-e-casa-de-cha",
+   "nome": "Restaurante e Casa de Chá",
+   "fase": 0,
+   "grupo": "Vida civil",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "oficina-de-ferreiro",
+   "nome": "Oficina de Ferreiro",
+   "fase": 0,
+   "grupo": "Vida civil",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "banca-de-informacoes",
+   "nome": "Banca de Informações",
+   "fase": 0,
+   "grupo": "Vida civil",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "biblioteca-ninja",
+   "nome": "Biblioteca Ninja",
+   "fase": 0,
+   "grupo": "Vida civil",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "portoes-fortificados",
+   "nome": "Portões Fortificados",
+   "fase": 0,
+   "grupo": "Defesa",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "posto-de-sentinelas",
+   "nome": "Posto de Sentinelas",
+   "fase": 0,
+   "grupo": "Defesa",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "barreiras-sensoriais",
+   "nome": "Barreiras Sensoriais",
+   "fase": 0,
+   "grupo": "Defesa",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "sala-de-interrogatorio",
+   "nome": "Sala de Interrogatório",
+   "fase": 0,
+   "grupo": "Operações",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "base-de-rastreamento",
+   "nome": "Base de Rastreamento",
+   "fase": 0,
+   "grupo": "Operações",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "departamento-de-criptografia",
+   "nome": "Departamento de Criptografia",
+   "fase": 0,
+   "grupo": "Operações",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "zona-de-invocacao",
+   "nome": "Zona de Invocação",
+   "fase": 0,
+   "grupo": "Especiais",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "sala-dos-pergaminhos-proibidos",
+   "nome": "Sala dos Pergaminhos Proibidos",
+   "fase": 0,
+   "grupo": "Especiais",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "estabulos-ninja",
+   "nome": "Estábulos Ninja",
+   "fase": 0,
+   "grupo": "Logística",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  },
+  {
+   "id": "centro-de-transporte",
+   "nome": "Centro de Transporte",
+   "fase": 0,
+   "grupo": "Logística",
+   "construcao": {
+    "status": "pendente",
+    "materiais": [],
+    "nota": "o Guia 3 não define custo de construção"
+   }
+  }
+ ]
+}
