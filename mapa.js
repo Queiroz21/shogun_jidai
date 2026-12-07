@@ -1423,7 +1423,7 @@ async function openRegion(location, { exact = false } = {}) {
     const tile = grid.querySelector(`[data-x="${x}"][data-y="${y}"]`);
     if (tile) renderRegionPiece(tile, type);
   });
-  const canEdit = isAdmin || (!String(home.id).startsWith("pending-") && home.creatorId === currentUser.uid);
+  const canEdit = isAdmin || (!String(home.id).startsWith("pending-") && (home.creatorId === currentUser.uid || isVillageMember(home)));
   regionCanEdit = canEdit;
   document.getElementById("region-editor").hidden = !canEdit;
   if (location.lot) { regionLabels = null; regionLabelsDirty = false; } else await loadRegionLabels(location);
@@ -1689,7 +1689,7 @@ document.getElementById("save-region").addEventListener("click", async event => 
       pieces, updatedBy:currentUser.uid, updatedAt:serverTimestamp()
     });
     let labelNote = "";
-    if (regionLabelsDirty && regionLabels && !currentRegion.lot) {
+    if (regionLabelsDirty && regionLabels && !currentRegion.lot && (isAdmin || currentRegion.creatorId === currentUser.uid)) {
       const ownerId = regionLabels.ownerId || currentRegion.creatorId || currentUser.uid;
       await setDoc(doc(db, "map_place_labels", currentRegion.id), {
         locationId:currentRegion.id, ownerId,
@@ -1995,6 +1995,7 @@ function syncRegionScale(location) {
   const current = villageColor(location).id;
   const colors = document.getElementById("region-colors");
   colors.hidden = !canColor;
+  renderVillageMembers(realLocation ? location : null);
   colors.innerHTML = canColor ? VILLAGE_COLORS.map(color => `<button type="button" class="village-color-swatch${color.id === current ? " active" : ""}" data-village-color="${color.id}" style="--swatch:${color.hex}" title="${color.label}" aria-label="Cor ${color.label}"></button>`).join("") : "";
 }
 document.getElementById("region-colors").addEventListener("click", async event => {
@@ -2015,6 +2016,93 @@ document.getElementById("region-colors").addEventListener("click", async event =
     alert(`Não foi possível trocar a cor: ${error.message}`);
     syncRegionScale(home);
   }
+});
+// ---------- Membros da vila: o líder (quem criou) adiciona pessoas pelo nick; membros constroem nos lotes. ----------
+const isVillageMember = home => Boolean(currentUser && (home?.members || []).includes(currentUser.uid));
+const memberFichas = new Map();
+async function fichaOf(uid) {
+  if (!memberFichas.has(uid)) {
+    try { const snap = await getDoc(doc(db, "fichas", uid)); memberFichas.set(uid, snap.exists() ? snap.data() : {}); }
+    catch (error) { memberFichas.set(uid, {}); }
+  }
+  return memberFichas.get(uid);
+}
+// Escala que os membros já permitem (regras do Sr. Queiroz). Reino não é automático.
+function scaleByMembers(clanSizes) {
+  const sizes = [...clanSizes].sort((a, b) => b - a), n = sizes.length, atLeast = (count, people) => sizes.filter(size => size >= people).length >= count;
+  if (n >= 7) return "pais";
+  if (n >= 5 || atLeast(4, 5)) return "aldeia-oculta";
+  if (n >= 4 || atLeast(3, 4)) return "aldeia";
+  if (n >= 3 || atLeast(2, 4)) return "vilarejo";
+  if (n >= 2) return "povoado";
+  return "assentamento";
+}
+let membersRenderToken = 0;
+async function renderVillageMembers(home) {
+  const box = document.getElementById("region-members");
+  const token = ++membersRenderToken;
+  if (!home || home.type !== "vila" || !currentUser) { box.hidden = true; box.innerHTML = ""; return; }
+  const leader = isAdmin || home.creatorId === currentUser.uid;
+  const ids = [home.creatorId, ...(home.members || [])].filter(Boolean);
+  const fichas = await Promise.all(ids.map(fichaOf));
+  if (token !== membersRenderToken) return;
+  const people = ids.map((uid, index) => ({ uid, nick:fichas[index].nick || (index ? (home.memberNicks || [])[index - 1] : home.creatorNick) || "?", cla:fichas[index].cla || "", leader:index === 0 }));
+  const clans = new Map();
+  people.forEach(person => { if (person.cla) clans.set(person.cla, (clans.get(person.cla) || 0) + 1); });
+  const suggested = villageScale({ scale:scaleByMembers([...clans.values()]) });
+  const current = villageScale(home);
+  const order = id => VILLAGE_SCALES.findIndex(scale => scale.id === id);
+  box.hidden = false;
+  box.innerHTML = `<b>👥 Membros: ${people.length} ${people.length === 1 ? "pessoa" : "pessoas"} · ${clans.size} ${clans.size === 1 ? "clã" : "clãs"}</b>
+    <div class="member-chips">${people.map(person => `<span class="member-chip">${person.leader ? "👑 " : ""}${escapeHtml(person.nick)}${person.cla ? ` <small>${escapeHtml(person.cla)}</small>` : ""}${leader && !person.leader ? `<button type="button" data-remove-member="${escapeHtml(person.uid)}" aria-label="Tirar da vila">×</button>` : ""}</span>`).join("")}</div>
+    <small>${order(suggested.id) > order(current.id) ? `⬆ Pelos membros, a vila já pode ser <b>${suggested.label}</b> (a ADM confirma a mudança).` : `Pelos membros: ${suggested.label}.`}</small>
+    ${leader ? `<div class="member-add"><input id="member-nick" placeholder="Nick do jogador" maxlength="40"><button type="button" id="member-add">Adicionar</button></div>` : ""}
+    ${isVillageMember(home) && !leader ? `<button type="button" id="member-leave">Sair da vila</button>` : ""}
+    <small id="member-message"></small>`;
+}
+async function saveMembers(home, members, memberNicks, done) {
+  await updateDoc(doc(db, "map_locations", home.id), { members, memberNicks });
+  home.members = members; home.memberNicks = memberNicks;
+  if (currentRegion && currentRegion !== home) { currentRegion.members = members; currentRegion.memberNicks = memberNicks; }
+  syncRegionScale(home);
+  if (done) setTimeout(() => { const message = document.getElementById("member-message"); if (message) message.textContent = done; }, 300);
+}
+document.getElementById("region-members").addEventListener("click", async event => {
+  const home = homeOf(currentRegion);
+  if (!home) return;
+  const message = document.getElementById("member-message");
+  const members = [...(home.members || [])], memberNicks = [...(home.memberNicks || [])];
+  try {
+    if (event.target.id === "member-add") {
+      const input = document.getElementById("member-nick");
+      const nick = input.value.trim();
+      if (!nick) return;
+      message.textContent = "Procurando…";
+      const snapshot = await getDocs(query(collection(db, "fichas"), where("nick", "==", nick), limit(1)));
+      if (!snapshot.docs.length) { message.textContent = `Não achei ninguém com o nick “${nick}”.`; return; }
+      const uid = snapshot.docs[0].id;
+      if (uid === home.creatorId || members.includes(uid)) { message.textContent = `${nick} já é da vila.`; return; }
+      if (members.length >= 60) { message.textContent = "A vila já tem 60 membros (limite)."; return; }
+      memberFichas.set(uid, snapshot.docs[0].data());
+      members.push(uid); memberNicks.push(snapshot.docs[0].data().nick || nick);
+      await saveMembers(home, members, memberNicks, `${nick} agora é da vila e pode construir nos lotes.`);
+    } else if (event.target.dataset.removeMember) {
+      const index = members.indexOf(event.target.dataset.removeMember);
+      if (index < 0) return;
+      const nick = memberNicks[index];
+      members.splice(index, 1); memberNicks.splice(index, 1);
+      await saveMembers(home, members, memberNicks, `${nick || "Jogador"} saiu da vila.`);
+    } else if (event.target.id === "member-leave") {
+      const index = members.indexOf(currentUser.uid);
+      if (index < 0) return;
+      members.splice(index, 1); memberNicks.splice(index, 1);
+      await saveMembers(home, members, memberNicks, "Você saiu da vila.");
+      document.getElementById("region-editor").hidden = !isAdmin;
+    }
+  } catch (error) { if (message) message.textContent = `Erro: ${error.message}`; }
+});
+document.getElementById("region-members").addEventListener("keydown", event => {
+  if (event.key === "Enter" && event.target.id === "member-nick") { event.preventDefault(); document.getElementById("member-add").click(); }
 });
 document.getElementById("region-scale-select").addEventListener("change", async event => {
   const select = event.currentTarget;
@@ -2141,8 +2229,35 @@ let suppressClick = false;
 let lastTap = null;
 let pinchFrame = null;
 
+// Arrastar no celular: a posição é aplicada uma vez por quadro (requestAnimationFrame), não a cada evento do dedo,
+// e ao soltar o mapa continua deslizando e freia aos poucos (inércia), como uma página normal.
+let panFrame = null, panTarget = null, inertiaFrame = null;
+function applyPan() {
+  panFrame = null;
+  if (!panTarget) return;
+  viewport.scrollLeft = panTarget.left; viewport.scrollTop = panTarget.top;
+}
+function schedulePan(left, top) {
+  panTarget = { left, top };
+  if (!panFrame) panFrame = requestAnimationFrame(applyPan);
+}
+function stopInertia() { if (inertiaFrame) { cancelAnimationFrame(inertiaFrame); inertiaFrame = null; } }
+function startInertia(vx, vy) {
+  stopInertia();
+  let last = performance.now();
+  const step = now => {
+    const dt = Math.min(40, now - last); last = now;
+    const decay = Math.pow(.94, dt / 16.7);
+    vx *= decay; vy *= decay;
+    if (Math.hypot(vx, vy) < .03) { inertiaFrame = null; return; }
+    viewport.scrollLeft -= vx * dt; viewport.scrollTop -= vy * dt;
+    inertiaFrame = requestAnimationFrame(step);
+  };
+  inertiaFrame = requestAnimationFrame(step);
+}
 function startPan(pointerId, point, alreadyMoved = false) {
-  gesture = { type:"pan", pointerId, x:point.x, y:point.y, left:viewport.scrollLeft, top:viewport.scrollTop, moved:alreadyMoved };
+  stopInertia();
+  gesture = { type:"pan", pointerId, x:point.x, y:point.y, left:viewport.scrollLeft, top:viewport.scrollTop, moved:alreadyMoved, samples:[] };
 }
 function startPinch() {
   const [first, second] = [...activePointers.values()];
@@ -2155,6 +2270,7 @@ viewport.addEventListener("pointerdown", event => {
   if (event.pointerType === "mouse" && event.button !== 0) return;
   if (!event.target.closest(".world-route")) document.getElementById("route-tooltip").hidden = true;
   activePointers.set(event.pointerId, { x:event.clientX, y:event.clientY });
+  stopInertia();
   if (activePointers.size === 1) { suppressClick = false; startPan(event.pointerId, { x:event.clientX, y:event.clientY }); }
   else if (activePointers.size === 2) startPinch();
 });
@@ -2164,11 +2280,19 @@ viewport.addEventListener("pointermove", event => {
   if (gesture?.type === "pan" && gesture.pointerId === event.pointerId) {
     const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
     if (!gesture.moved && Math.hypot(dx, dy) > TAP_SLOP) {
+      // Começa a contar do ponto atual, para o mapa não dar um pulo de 8 px no início.
       gesture.moved = true; suppressClick = true;
+      gesture.x = event.clientX; gesture.y = event.clientY;
       viewport.classList.add("dragging");
       try { viewport.setPointerCapture(event.pointerId); } catch {}
+      return;
     }
-    if (gesture.moved) { viewport.scrollLeft = gesture.left - dx; viewport.scrollTop = gesture.top - dy; }
+    if (gesture.moved) {
+      schedulePan(gesture.left - dx, gesture.top - dy);
+      const now = performance.now();
+      gesture.samples.push({ t:now, x:event.clientX, y:event.clientY });
+      while (gesture.samples.length > 2 && now - gesture.samples[0].t > 100) gesture.samples.shift();
+    }
   } else if (gesture?.type === "pinch" && activePointers.size >= 2 && !pinchFrame) {
     pinchFrame = requestAnimationFrame(() => {
       pinchFrame = null;
@@ -2188,7 +2312,14 @@ function endPointer(event) {
     startPan(pointerId, point, true);
     return;
   }
-  if (activePointers.size === 0) { gesture = null; viewport.classList.remove("dragging"); }
+  if (activePointers.size === 0) {
+    if (gesture?.type === "pan" && gesture.moved && event.pointerType !== "mouse" && event.type === "pointerup") {
+      const samples = gesture.samples, first = samples[0], last = samples[samples.length - 1];
+      const dt = last && first ? last.t - first.t : 0;
+      if (dt > 10 && performance.now() - last.t < 80) startInertia((last.x - first.x) / dt, (last.y - first.y) / dt);
+    }
+    gesture = null; viewport.classList.remove("dragging");
+  }
 }
 viewport.addEventListener("pointerup", endPointer);
 viewport.addEventListener("pointercancel", endPointer);
