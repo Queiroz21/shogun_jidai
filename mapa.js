@@ -1972,12 +1972,42 @@ document.getElementById("finish-route").addEventListener("click", finishRoute);
 document.getElementById("close-creation").addEventListener("click", () => dialog.close());
 document.getElementById("close-region").addEventListener("click", () => document.getElementById("region-dialog").close());
 // Escala da vila: todo mundo vê; só a ADM muda (map_locations só aceita escrita da ADM).
+// Local que não é vila: explica por que não há membros/lotes; a ADM pode transformar em vila (Assentamento).
+function syncNotVillageNote(location) {
+  let note = document.getElementById("region-not-village");
+  if (!note) {
+    note = document.createElement("div");
+    note.id = "region-not-village"; note.className = "region-not-village";
+    document.getElementById("region-scale").after(note);
+  }
+  const real = location && !String(location.id).startsWith("base-") && !location.privateSecret;
+  const pending = String(location?.id || "").startsWith("pending-");
+  if (!location || location.type === "vila" && !pending || !real) { note.hidden = true; note.innerHTML = ""; return; }
+  note.hidden = false;
+  if (pending) { note.innerHTML = `<span>⏳ Vila em análise: membros e lotes liberam quando a ADM aprovar.</span>`; return; }
+  note.innerHTML = `<span>Tipo: <b>${escapeHtml(typeLabel(location.type))}</b>. Membros, escala e lotes só existem em <b>vilas</b>.</span>`
+    + (isAdmin && !location.lot ? `<button type="button" id="make-village">Transformar em vila</button>` : "");
+  document.getElementById("make-village")?.addEventListener("click", async event => {
+    if (!confirm(`Transformar "${location.name}" em vila (Assentamento)? O dono continua sendo quem criou o local.`)) return;
+    event.target.disabled = true;
+    try {
+      await updateDoc(doc(db, "map_locations", location.id), { type:"vila", scale:location.scale || "assentamento" });
+      location.type = "vila"; location.scale = location.scale || "assentamento";
+      await loadLocations();
+      openRegion(location, { exact:true });
+    } catch (error) {
+      alert(`Não foi possível transformar em vila: ${error.message}`);
+      event.target.disabled = false;
+    }
+  });
+}
 function syncRegionScale(location) {
   const box = document.getElementById("region-scale");
   const select = document.getElementById("region-scale-select");
   const isVillage = location?.type === "vila";
   box.hidden = !isVillage;
-  if (!isVillage) return;
+  syncNotVillageNote(location);
+  if (!isVillage) { renderVillageMembers(null); return; }
   const scale = villageScale(location);
   document.getElementById("region-scale-label").textContent = `${scale.label} — ${scale.rule}`;
   const disputes = territoryConflicts(locations.filter(item => item.type === "vila" && countsForBorders(item))).filter(pair => pair.a.id === location.id || pair.b.id === location.id).map(pair => (pair.a.id === location.id ? pair.b : pair.a).name);

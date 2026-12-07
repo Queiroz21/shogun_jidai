@@ -364,3 +364,8 @@ body.map-page #top-header { position:sticky; }
 
 /* Celular: enquanto arrasta, tira as sombras dos marcadores (filtro caro de redesenhar) */
 #map-viewport.dragging .map-marker { filter:none; }
+
+/* Painéis da vila: respeitar [hidden] (antes apareciam vazios em locais que não são vila) */
+.region-scale[hidden],.village-lots[hidden],.village-colors[hidden],.village-members[hidden]{display:none}
+.region-not-village{margin-top:6px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.region-not-village[hidden]{display:none}
