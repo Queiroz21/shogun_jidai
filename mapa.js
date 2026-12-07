@@ -1,4 +1,4 @@
-import { auth, db, requireAuth } from "./oauth.js";
+import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=predios2";
@@ -2350,12 +2350,44 @@ regionViewport.addEventListener("pointerup", () => { regionDrag=null; regionView
 regionViewport.addEventListener("pointercancel", () => { regionDrag=null; regionViewport.classList.remove("dragging"); });
 regionViewport.addEventListener("wheel", event => { if (!event.ctrlKey) return; event.preventDefault(); setRegionTileSize(regionTileSize * Math.exp(-event.deltaY * .004)); }, { passive:false });
 
+// Troca de perfil (ficha) no topo, igual às outras páginas: guarda em localStorage e recarrega.
+// A ficha escolhida muda nick/clã mostrados no mapa; permissões (ADM, dono) seguem a conta logada.
+async function setupFichaSwitcher(uid) {
+  const select = document.getElementById("selectFicha");
+  if (!select) return;
+  try {
+    const ids = await loadLinkedFichaIds(uid);
+    const list = [];
+    for (const id of ids.includes(uid) ? ids : [uid, ...ids]) {
+      const snap = id === uid ? null : await getDoc(doc(db, "fichas", id));
+      const data = id === uid ? currentFicha : snap?.exists() ? snap.data() : null;
+      if (data) list.push({ id, nick:data.nick || id, cla:data.cla || "", nivel:data.nivel || 1, primary:data.isPrimary ?? (id === uid), data });
+    }
+    list.sort((a, b) => (b.primary - a.primary) || String(a.nick).localeCompare(String(b.nick)));
+    const saved = localStorage.getItem("selectedFichaUID");
+    const chosen = list.find(item => item.id === saved) || list.find(item => item.id === uid) || list[0];
+    if (chosen && chosen.id !== uid) currentFicha = { ...chosen.data, admin:currentFicha.admin };
+    select.innerHTML = list.map(item => `<option value="${escapeHtml(item.id)}"${item === chosen ? " selected" : ""}>${escapeHtml(item.nick)}${item.cla ? ` - ${escapeHtml(item.cla)}` : ""} (Lv ${Number(item.nivel) || 1})${item.primary ? " ⭐" : ""}</option>`).join("");
+    select.disabled = list.length <= 1;
+    select.addEventListener("change", () => {
+      if (!select.value) return;
+      localStorage.setItem("selectedFichaUID", select.value);
+      window.location.reload();
+    });
+  } catch (error) {
+    console.warn("Não foi possível carregar as fichas", error);
+    select.innerHTML = `<option>${escapeHtml(currentFicha?.nick || "Minha ficha")}</option>`;
+    select.disabled = true;
+  }
+}
+
 onAuthStateChanged(auth, async user => {
   if (!user) return;
   currentUser = user;
   const ficha = await getDoc(doc(db, "fichas", user.uid));
   if (!ficha.exists()) return;
   currentFicha = ficha.data(); isAdmin = currentFicha.admin === true;
+  await setupFichaSwitcher(user.uid);
   document.getElementById("open-admin-creation").hidden = !isAdmin;
   document.getElementById("map-app").hidden = false;
   readHere();
