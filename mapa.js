@@ -335,7 +335,7 @@ async function createLot(dx, dy) {
   const message = document.getElementById("village-lots-message");
   if (!canManageVillage(home) || hasLot(dx, dy)) return;
   const scale = villageScale(home);
-  if (!isAdmin && openLotCount() >= scale.lots) { message.textContent = `${scale.label} só pode ter ${scale.lots} lotes. Suba a vila de escala para abrir mais.`; return; }
+  if (openLotCount() >= scale.lots) { message.textContent = `${scale.label} só pode ter ${scale.lots} lotes. Suba a vila de escala para abrir mais.`; return; }
   if (!touchesVillage(dx, dy)) { message.textContent = "O lote novo precisa encostar num lote que já existe."; return; }
   message.textContent = "Abrindo o lote…";
   try {
@@ -371,7 +371,8 @@ function renderLotNav() {
   const { dx:cx, dy:cy } = lotOf(currentRegion);
   const scale = villageScale(home);
   const manage = canManageVillage(home);
-  const room = isAdmin || openLotCount() < scale.lots;
+  const room = openLotCount() < scale.lots;
+  const over = openLotCount() - scale.lots;
   const keys = [[0, 0], ...[...villageLots.values()].map(lot => [lot.dx, lot.dy])];
   const xs = keys.map(k => k[0]), ys = keys.map(k => k[1]);
   // Mostra a área toda que a escala permite (quadrado em volta do lote central) + uma volta em torno dos lotes abertos.
@@ -404,6 +405,7 @@ function renderLotNav() {
       ${manage && !isCenterLot(home, cx, cy) ? `<button type="button" id="set-center-lot" title="A vila passa a abrir neste lote">★ Tornar este lote o central</button>` : ""}
       <button type="button" id="export-village-map">Foto da vila inteira</button>
     </div>
+    ${over > 0 ? `<p class="lot-over">⚠ ${over} lote(s) acima do limite de ${escapeHtml(scale.label)} (${scale.lots}). Eles continuam, mas não dá para abrir novos até a vila subir de escala.</p>` : !room ? `<p class="lot-over">Limite de lotes de ${escapeHtml(scale.label)} atingido. Para expandir, a vila precisa subir de escala.</p>` : ""}
     <small id="village-lots-message"></small>`;
 }
 document.getElementById("village-lots").addEventListener("click", event => {

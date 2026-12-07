@@ -369,3 +369,4 @@ body.map-page #top-header { position:sticky; }
 .region-scale[hidden],.village-lots[hidden],.village-colors[hidden],.village-members[hidden]{display:none}
 .region-not-village{margin-top:6px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .region-not-village[hidden]{display:none}
+.village-lots .lot-over{margin:0;color:#ffb48a;font-size:12px}
