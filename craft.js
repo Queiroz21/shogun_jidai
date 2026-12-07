@@ -1,6 +1,7 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
-// Rotas: #regioes, #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
+// Rotas: #regioes, #zona/<id>, #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=craft1";
+const ZONES_URL = "data/zonas-mundo.json?v=zonas1";  // 7 categorias e 22 regiões cobrindo o mapa todo
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‑-]/g, " ").toLowerCase();
 
@@ -9,7 +10,7 @@ const TYPE_LABEL = {
   erva:"Erva (tipo não definido)", consumivel:"Item criado", insumo:"Insumo de receita", minerio:"Minério"
 };
 const CATEGORY_LABEL = { "erva-medicinal":"erva medicinal", "erva-venenosa":"erva venenosa", "erva-neutralizadora":"erva neutralizadora", erva:"erva" };
-const REGION_COLOR = { fogo:"#ff7a45", ventos:"#e6c35c", relampago:"#a98bff", agua:"#4fb6ff", pedra:"#a7a29a" };
+const REGION_COLOR = {};  // cor de cada categoria, vem de data/zonas-mundo.json
 
 const article = document.getElementById("article");
 const list = document.getElementById("list");
@@ -19,7 +20,7 @@ const regionFilter = document.getElementById("region-filter");
 const typeFilter = document.getElementById("type-filter");
 const rankFilter = document.getElementById("rank-filter");
 
-let data, item, region, place, recipe, building;
+let data, zones, item, region, place, recipe, building, area;
 
 const rankTag = rank => rank ? `<span class="rank">${esc(rank)}</span>` : "";
 const pend = text => `<span class="pill pendente">${esc(text)}</span>`;
@@ -29,29 +30,56 @@ const regionLink = id => region.get(id) ? link("regiao", id, region.get(id).nome
 const placeLink = id => place.get(id) ? link("local", id, place.get(id).nome) : esc(id);
 const recipeLink = id => recipe.get(id) ? link("receita", id, item.get(recipe.get(id).produz.item)?.nome || id) : esc(id);
 
-// Posição de cada local: X-Y do JSON se existir; senão um anel em volta da âncora da região (provisório).
+const areaLink = id => area.get(id) ? link("zona", id, area.get(id).nome) : esc(id);
+const areasOf = categoryId => zones.areas.filter(entry => entry.categoria === categoryId);
+
+function insidePolygon(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const insideArea = (x, y, entry) => entry.poligonos.some(ring => insidePolygon(x, y, ring));
+
+// Posição de cada local: X-Y do JSON se existir; senão um anel em volta do centro da 1ª área da categoria,
+// encolhido até cair dentro dela (provisório).
 function placePosition(entry) {
   if (entry.posicao) return { ...entry.posicao, provisoria:false };
   const siblings = data.locais.filter(other => other.regiao === entry.regiao && !other.posicao);
-  const index = siblings.indexOf(entry), anchor = region.get(entry.regiao).ancora;
+  const index = siblings.indexOf(entry), home = areasOf(entry.regiao)[0];
+  const anchor = home ? home.rotulo : region.get(entry.regiao).ancora;
   const angle = (index / siblings.length) * Math.PI * 2 - Math.PI / 2;
-  return { x:anchor.x + Math.cos(angle) * 6.5, y:anchor.y + Math.sin(angle) * 9.5, provisoria:true };
+  for (let scale = 1; scale > 0.1; scale -= 0.1) {
+    const x = anchor.x + Math.cos(angle) * 6.5 * scale, y = anchor.y + Math.sin(angle) * 9.5 * scale;
+    if (!home || insideArea(x, y, home)) return { x, y, provisoria:true };
+  }
+  return { x:anchor.x, y:anchor.y, provisoria:true };
 }
 
-function worldMap({ regions = [], places = [] } = {}) {
-  const zones = data.regioes.map(entry => {
-    const on = regions.includes(entry.id);
-    return `<span class="zone${on ? " ativa" : ""}" style="left:${entry.ancora.x}%;top:${entry.ancora.y}%;--zone:${REGION_COLOR[entry.id]}"></span>
-      <a class="zone-label" href="#regiao/${entry.id}" style="left:${entry.ancora.x}%;top:${entry.ancora.y}%;--zone:${REGION_COLOR[entry.id]}">${esc(entry.nome.replace(/Região d[oa]s? /, ""))}</a>`;
+// Mapa: todas as áreas desenhadas (SVG em % da imagem). regions = categorias em destaque; areas = áreas em destaque.
+function worldMap({ regions = [], places = [], areas = [] } = {}) {
+  const focus = regions.length || areas.length;
+  const isOn = entry => regions.includes(entry.categoria) || areas.includes(entry.id);
+  const shapes = zones.areas.map(entry => {
+    const cls = `zone${entry.categoria === "errante" ? " errante" : ""}${isOn(entry) ? " ativa" : focus ? " apagada" : ""}`;
+    return `<a href="#zona/${entry.id}" aria-label="${esc(entry.nome)}"><path class="${cls}" style="--zone:${REGION_COLOR[entry.categoria]}"
+      d="${entry.poligonos.map(ring => "M" + ring.map(([x, y]) => `${x} ${y}`).join("L") + "Z").join("")}"><title>${esc(entry.nome)} · ${esc(region.get(entry.categoria).nome)}</title></path></a>`;
   }).join("");
+  const labels = zones.areas.map(entry => `<a class="zone-label${entry.categoria === "errante" ? " errante" : ""}${isOn(entry) ? " ativa" : focus ? " apagada" : ""}" href="#zona/${entry.id}"
+      style="left:${entry.rotulo.x}%;top:${entry.rotulo.y}%;--zone:${REGION_COLOR[entry.categoria]}">${entry.categoria === "errante" ? "◇ " : ""}${esc(entry.nome)}</a>`).join("");
   const pins = data.locais.map(entry => {
     const pos = placePosition(entry), on = places.includes(entry.id);
-    if (places.length && !on && !regions.includes(entry.regiao)) return "";
+    if ((places.length || regions.length || areas.length) && !on && !regions.includes(entry.regiao)) return "";
     return `<a class="pin${on ? " ativa" : ""}${on && places.length === 1 ? " solo" : ""}" href="#local/${entry.id}" style="left:${pos.x}%;top:${pos.y}%" aria-label="${esc(entry.nome)}">📍<span>${esc(entry.nome)}</span></a>`;
   }).join("");
   const anyProvisional = data.locais.some(entry => !entry.posicao);
-  return `<div class="craft-map"><img src="assets/ninja-world-map.png" alt="Mapa mundi com as regiões de coleta">${zones}${pins}</div>
-    ${anyProvisional ? `<p class="craft-map-note">Círculos = área sugerida de cada região. Os pinos dos locais estão em posição provisória (o guia não dá X-Y); a posição certa entra no campo <code>posicao</code> do JSON.</p>` : ""}`;
+  const legend = zones.categorias.map(entry => `<a href="#regiao/${entry.id}" style="--zone:${entry.cor}"${regions.includes(entry.id) ? ' class="ativa"' : ""}>${esc(entry.nome)}</a>`).join("");
+  return `<div class="craft-map"><img src="assets/ninja-world-map.png" alt="Mapa mundi dividido em regiões">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="false">${shapes}</svg>${labels}${pins}</div>
+    <nav class="craft-legend" aria-label="Categorias">${legend}</nav>
+    ${anyProvisional ? `<p class="craft-map-note">O mundo todo é dividido em ${zones.areas.length} regiões de ${zones.categorias.length} categorias. Os pinos dos locais estão em posição provisória (o guia não dá X-Y); a posição certa entra no campo <code>posicao</code> do JSON.</p>` : ""}`;
 }
 
 function facts(rows) {
@@ -85,15 +113,31 @@ function regionPage(entry) {
   const table = (rows, withVisual) => `<table class="craft"><thead><tr><th>Rank</th><th>Nome</th><th>${withVisual ? "Visual" : "Função"}</th></tr></thead><tbody>
     ${rows.map(other => `<tr><td>${rankTag(other.rank)}</td><td>${itemLink(other.id)}</td><td>${esc(withVisual ? other.visual || "—" : other.funcao || "—")}</td></tr>`).join("")}</tbody></table>`;
   const places = data.locais.filter(other => other.regiao === entry.id);
-  const zones = entry.zonas.join(", ");
-  return `<p class="category">Região de coleta</p><h1>${esc(entry.nome)}</h1><p class="intro">${esc(entry.bioma)}</p>
+  const tiles = (entry.zonas || []).join(", ");
+  const own_areas = areasOf(entry.id);
+  const errantRules = entry.id === "errante" ? `<h2>Quem são os errantes</h2><ul>${zones.regras_errantes.map(rule => `<li>${esc(rule)}</li>`).join("")}</ul>` : "";
+  return `<p class="category">Categoria de região</p><h1>${esc(entry.nome)}</h1><p class="intro">${esc(entry.bioma)}</p>
     ${worldMap({ regions:[entry.id], places:places.map(other => other.id) })}
     <div class="content"><div>
+      ${errantRules}
+      <h2>Regiões no mapa</h2><ul class="chain">${own_areas.map(other => `<li><strong>${areaLink(other.id)}</strong> — ${esc(other.descricao)}</li>`).join("")}</ul>
       <h2>Locais de coleta</h2>
       ${places.length ? `<ul class="chain">${places.map(other => `<li><strong>${placeLink(other.id)}</strong>${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}<ul>${other.recursos.map(r => `<li>${rankTag(r.rank)} ${itemLink(r.item)}${r.chance ? ` (${esc(r.chance)})` : ""}</li>`).join("")}</ul></li>`).join("")}</ul>` : `<p>${pend("O guia não lista locais de coleta nesta região")}</p>`}
-      <h2>Recursos naturais</h2>${table(own.filter(other => other.tipo === "recurso"))}
-      <h2>Madeiras</h2>${table(own.filter(other => other.tipo === "madeira"), true)}
-    </div>${facts([["Zonas do mapa-mundi", `${esc(zones)} <span class="pill sugerido">sugerido</span>`], ["Local principal", entry.local_base ? esc(entry.local_base) : pend("nenhum")], ["Itens na região", String(own.length)]])}</div>`;
+      ${own.length || !["terra", "errante"].includes(entry.id) ? `<h2>Recursos naturais</h2>${table(own.filter(other => other.tipo === "recurso"))}
+      <h2>Madeiras</h2>${table(own.filter(other => other.tipo === "madeira"), true)}` : `<p>${pend(entry.id === "terra" ? "o Guia 3 ainda não define recursos da Terra" : "recursos dos territórios errantes ainda não definidos")}</p>`}
+    </div>${facts([["Regiões no mapa", String(own_areas.length)], ["Área do mundo", `${own_areas.reduce((sum, other) => sum + other.area_pct, 0).toFixed(1)}%`], ["Biomas de tiles", tiles ? `${esc(tiles)} <span class="pill sugerido">sugerido</span>` : ""], ["Local principal", entry.local_base ? esc(entry.local_base) : pend("nenhum")], ["Itens na região", String(own.length)]])}</div>`;
+}
+
+function areaPage(entry) {
+  const category = region.get(entry.categoria);
+  const places = data.locais.filter(other => other.regiao === entry.categoria && insideArea(placePosition(other).x, placePosition(other).y, entry));
+  return `<p class="category">Região · ${regionLink(entry.categoria)}</p><h1>${entry.categoria === "errante" ? "◇ " : ""}${esc(entry.nome)}</h1><p class="intro">${esc(entry.descricao)}</p>
+    ${worldMap({ areas:[entry.id], places:places.map(other => other.id) })}
+    <div class="content"><div>
+      ${entry.categoria === "errante" ? `<h2>Território errante</h2><p>Nenhum clã de região manda aqui. É onde vivem os ninjas sem afiliação e os que renegaram o próprio clã. ${link("regiao", "errante", "Regras dos errantes")}.</p>` : ""}
+      <h2>Locais de coleta</h2>${places.length ? `<ul class="chain">${places.map(other => `<li>${placeLink(other.id)}${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}</li>`).join("")}</ul>` : `<p>${pend("nenhum local definido nesta região ainda")}</p>`}
+      <h2>Faz divisa com</h2><p>${entry.vizinhas.map(areaLink).join(", ")}</p>
+    </div>${facts([["Categoria", regionLink(entry.categoria)], ["Área do mundo", `${entry.area_pct}%`], ["Id", `<code>${esc(entry.id)}</code>`]])}</div>`;
 }
 
 function placePage(entry) {
@@ -160,7 +204,7 @@ function buildingPage(entry) {
 
 function overview(tab) {
   const intro = {
-    regioes:["Regiões de coleta", "Cinco regiões do Guia 3, com recursos por rank, madeiras e locais de coleta. Toque numa região no mapa."],
+    regioes:["Regiões do mundo", "O mapa inteiro é dividido em 7 categorias (Fogo, Água, Vento, Relâmpago, Pedra, Terra e Errante), cada uma com regiões espalhadas. Toque numa região no mapa."],
     itens:["Itens", `${data.itens.length} itens: recursos, madeiras, ervas, venenos, insumos, minérios e itens criados.`],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
     predios:["Prédios", `${data.predios.length} prédios da vila. Custos de construção ainda não definidos.`]
@@ -171,7 +215,8 @@ function overview(tab) {
 // ---------------- Lista lateral ----------------
 function entries(tab) {
   if (tab === "regioes") return [
-    ...data.regioes.map(e => ({ href:`#regiao/${e.id}`, label:e.nome, sub:e.bioma, regions:[e.id], text:e.nome + " " + e.bioma })),
+    ...data.regioes.map(e => ({ href:`#regiao/${e.id}`, label:e.nome, sub:`categoria · ${areasOf(e.id).length} regiões`, regions:[e.id], text:e.nome + " " + e.bioma })),
+    ...zones.areas.map(e => ({ href:`#zona/${e.id}`, label:`${e.categoria === "errante" ? "◇" : "▸"} ${e.nome}`, sub:region.get(e.categoria).nome, regions:[e.categoria], text:e.nome + " " + e.descricao })),
     ...data.locais.map(e => ({ href:`#local/${e.id}`, label:`📍 ${e.nome}`, sub:region.get(e.regiao).nome, regions:[e.regiao], text:e.nome + " " + e.recursos.map(r => item.get(r.item).nome).join(" ") }))
   ];
   if (tab === "receitas") return data.receitas.map(e => ({ href:`#receita/${e.id}`, label:item.get(e.produz.item).nome, sub:`${e.versao} · rank ${e.rank}`, rank:e.rank, text:item.get(e.produz.item).nome }));
@@ -196,10 +241,11 @@ function route() {
   const [kind, raw] = location.hash.slice(1).split("/");
   const id = decodeURIComponent(raw || "");
   if (["regioes", "itens", "receitas", "predios"].includes(kind)) currentTab = kind;
-  if (kind === "regiao") currentTab = "regioes"; if (kind === "local") currentTab = "regioes";
+  if (kind === "regiao" || kind === "zona") currentTab = "regioes"; if (kind === "local") currentTab = "regioes";
   if (kind === "item") currentTab = "itens"; if (kind === "receita") currentTab = "receitas"; if (kind === "predio") currentTab = "predios";
   document.querySelectorAll(".craft-tabs a").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === currentTab));
   const page = kind === "regiao" && region.get(id) ? regionPage(region.get(id))
+    : kind === "zona" && area.get(id) ? areaPage(area.get(id))
     : kind === "local" && place.get(id) ? placePage(place.get(id))
     : kind === "item" && item.get(id) ? itemPage(item.get(id))
     : kind === "receita" && recipe.get(id) ? recipePage(recipe.get(id))
@@ -214,8 +260,16 @@ function fillSelect(select, label, options) {
   select.innerHTML = `<option value="">${label}</option>` + options.map(([value, text]) => `<option value="${esc(value)}">${esc(text)}</option>`).join("");
 }
 
-fetch(DATA_URL).then(response => { if (!response.ok) throw new Error(response.status); return response.json(); }).then(json => {
-  data = json;
+const getJson = url => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); });
+Promise.all([getJson(DATA_URL), getJson(ZONES_URL)]).then(([json, zoneJson]) => {
+  data = json; zones = zoneJson;
+  // Categorias que o Guia 3 não tem (Terra, Errante) entram como regiões sem itens.
+  zones.categorias.forEach(cat => {
+    REGION_COLOR[cat.id] = cat.cor;
+    const known = data.regioes.find(entry => entry.id === cat.id);
+    if (!known) data.regioes.push({ id:cat.id, nome:{ terra:"Região da Terra", errante:"Territórios Errantes" }[cat.id] || cat.nome, bioma:cat.descricao, zonas:[], local_base:null, ancora:areasOf(cat.id)[0]?.rotulo || { x:50, y:50 } });
+  });
+  area = new Map(zones.areas.map(e => [e.id, e]));
   item = new Map(data.itens.map(e => [e.id, e]));
   region = new Map(data.regioes.map(e => [e.id, e]));
   place = new Map(data.locais.map(e => [e.id, e]));
