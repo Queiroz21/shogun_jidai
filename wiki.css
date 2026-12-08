@@ -30,6 +30,9 @@ input { display: block; width: 100%; margin: .45rem 0 1rem; padding: .65rem .75r
 .catalog-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin-bottom: 1rem; }
 .catalog-sections a { margin: 0; text-align: center; border: 1px solid var(--line); border-radius: .35rem; }
 .catalog-sections a[aria-current] { border-color: var(--accent); }
+/* Fileira simples de seções no topo da wiki (Jutsus, Skills, Craft e coleta). */
+.catalog-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; max-width: 80rem; margin: 0 auto; padding: .75rem clamp(1rem, 4vw, 3rem) 0; }
+.catalog-bar a { padding: .35rem 1rem; white-space: nowrap; text-decoration: none; }
 #filters select { display: block; width: 100%; margin: .25rem 0 .65rem; padding: .35rem .5rem; border: 1px solid #625c51; border-radius: .35rem; background: var(--surface); color: var(--text); font: inherit; }
 nav a { display: block; padding: .4rem .65rem; margin: .15rem 0; color: var(--muted); text-decoration: none; border-left: 2px solid transparent; }
 nav a:hover, nav a[aria-current] { border-color: var(--accent); background: var(--surface); color: var(--accent); }
