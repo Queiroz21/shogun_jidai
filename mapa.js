@@ -2142,20 +2142,39 @@ async function renderVillageMembers(home) {
   if (token !== membersRenderToken) return;
   const computed = home.scale === "reino" || home.scaleLocked ? villageScale(home).id : scaleByMembers([...clans.values()]);
   const current = villageScale({ scale:computed });
-  const chip = person => {
+  // Visual (v=membros1): liderança em destaque, demais agrupados por clã, ações discretas só para dono/ADM.
+  const actions = person => {
+    if (!owner || person.owner) return "";
     const vice = vices.includes(person.uid);
-    const icon = person.owner ? "👑 " : vice ? "⚔️ " : "";
-    const role = person.owner ? "Dono" : vice ? "Vice-líder" : "Membro";
-    const viceButton = owner && !person.owner ? `<button type="button" class="vice-toggle" data-toggle-vice="${escapeHtml(person.uid)}" title="${vice ? "Rebaixar a membro" : "Promover a vice-líder"}">${vice ? "− vice" : "+ vice"}</button>` : "";
-    const removeButton = owner && !person.owner ? `<button type="button" data-remove-member="${escapeHtml(person.uid)}" aria-label="Tirar da vila">×</button>` : "";
-    return `<span class="member-chip" title="${role}">${icon}${escapeHtml(person.nick)}${person.cla ? ` <small>${escapeHtml(person.cla)}</small>` : ""}${viceButton}${removeButton}</span>`;
+    return `<span class="member-actions"><button type="button" class="member-act" data-toggle-vice="${escapeHtml(person.uid)}" title="${vice ? "Rebaixar a membro" : "Promover a vice-líder"}" aria-label="${vice ? "Rebaixar a membro" : "Promover a vice-líder"}">${vice ? "↓" : "⚔️"}</button><button type="button" class="member-act danger" data-remove-member="${escapeHtml(person.uid)}" title="Tirar da vila" aria-label="Tirar da vila">✕</button></span>`;
   };
+  const clanHue = name => [...name].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 360, 7);
+  const row = person => `<li class="member-row" data-search="${escapeHtml(`${person.nick} ${person.cla}`.toLowerCase())}"><span class="member-nick">${escapeHtml(person.nick)}</span>${actions(person)}</li>`;
+  const leaders = people.filter(person => person.owner || vices.includes(person.uid));
+  const leaderCard = person => {
+    const isOwner = person.owner;
+    return `<div class="member-leader ${isOwner ? "is-owner" : "is-vice"}" data-search="${escapeHtml(`${person.nick} ${person.cla}`.toLowerCase())}"><span class="member-badge">${isOwner ? "👑" : "⚔️"}</span><span class="member-leader-text"><b>${escapeHtml(person.nick)}</b><small>${isOwner ? "Dono" : "Vice-líder"}${person.cla ? ` · ${escapeHtml(person.cla)}` : ""}</small></span>${actions(person)}</div>`;
+  };
+  const groups = new Map();
+  people.filter(person => !leaders.includes(person)).forEach(person => {
+    const key = person.cla || "Sem clã";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(person);
+  });
+  const sortedGroups = [...groups.entries()].sort((a, b) => (a[0] === "Sem clã") - (b[0] === "Sem clã") || b[1].length - a[1].length || a[0].localeCompare(b[0], "pt"));
+  const groupCard = ([cla, list]) => `<section class="member-clan" style="--clan:hsl(${clanHue(cla)} 70% 62%)"><h4><span>${escapeHtml(cla)}</span><small>${list.length}</small></h4><ul>${list.sort((a, b) => a.nick.localeCompare(b.nick, "pt")).map(row).join("")}</ul></section>`;
+  const index = VILLAGE_SCALES.findIndex(scale => scale.id === current.id);
+  const scaleSource = current.id === "reino" ? "marcada pela ADM" : home.scaleLocked ? "fixada pela ADM (região de teste)" : "calculada pelos membros";
+  const steps = VILLAGE_SCALES.map((scale, i) => `<span class="scale-step${i < index ? " done" : i === index ? " now" : ""}" title="Fase ${i + 1} · ${escapeHtml(scale.label)}"></span>`).join("");
+  const slots = (home.members || []).length;
   box.hidden = false;
-  box.innerHTML = `<b>👥 Membros: ${people.length} ${people.length === 1 ? "pessoa" : "pessoas"} · ${clans.size} ${clans.size === 1 ? "clã" : "clãs"}</b>
-    <div class="member-chips">${people.map(chip).join("")}</div>
-    <small>Escala: <b>${current.label}</b> — ${current.id === "reino" ? "marcada pela ADM" : home.scaleLocked ? "fixada pela ADM (região de teste)" : "calculada pelos membros"}. ${nextScaleHint(current)}</small>
-    ${canAdd ? `<div class="member-add"><input id="member-nick" placeholder="Nick do jogador" maxlength="40"><button type="button" id="member-add">Adicionar</button></div>` : ""}
-    ${isVillageMember(home) && !isVillageOwner(home) ? `<button type="button" id="member-leave">Sair da vila</button>` : ""}
+  box.innerHTML = `<div class="members-head"><b>👥 Membros</b><span class="members-pill">${people.length} ${people.length === 1 ? "pessoa" : "pessoas"}</span><span class="members-pill">${clans.size} ${clans.size === 1 ? "clã" : "clãs"}</span><span class="members-pill muted" title="Limite de membros da vila">${slots}/60 vagas</span></div>
+    <div class="members-scale"><div class="scale-now"><span class="scale-badge">Fase ${index + 1} · ${current.label}</span><small>${scaleSource}</small></div><div class="scale-steps">${steps}</div><small class="scale-next">${nextScaleHint(current)}</small></div>
+    ${people.length > 10 ? `<input type="search" class="member-search" id="member-search" placeholder="🔎 Buscar membro ou clã" autocomplete="off">` : ""}
+    ${leaders.length ? `<div class="member-leaders">${leaders.map(leaderCard).join("")}</div>` : ""}
+    ${sortedGroups.length ? `<div class="member-clans">${sortedGroups.map(groupCard).join("")}</div>` : ""}
+    ${canAdd ? `<div class="member-add"><input id="member-nick" placeholder="Nick do jogador para adicionar" maxlength="40" autocomplete="off"><button type="button" id="member-add">+ Adicionar</button></div>` : ""}
+    ${isVillageMember(home) && !isVillageOwner(home) ? `<button type="button" id="member-leave" class="member-leave">Sair da vila</button>` : ""}
     <small id="member-message"></small>`;
   // Escala gravada diferente da calculada: dono/vice/ADM corrigem ao abrir a vila.
   if (computed !== villageScale(home).id) applyComputedScale(home, computed);
@@ -2183,7 +2202,10 @@ async function saveMembers(home, members, memberNicks, done, { vices = null, wit
   if (scale) loadLocations();
   if (done) setTimeout(() => { const message = document.getElementById("member-message"); if (message) message.textContent = done; }, 300);
 }
-document.getElementById("region-members").addEventListener("click", async event => {
+document.getElementById("region-members").addEventListener("click", async rawEvent => {
+  const button = rawEvent.target.closest("button");
+  if (!button) return;
+  const event = { target:button };
   const home = homeOf(currentRegion);
   if (!home) return;
   const message = document.getElementById("member-message");
@@ -2234,6 +2256,14 @@ document.getElementById("region-members").addEventListener("click", async event 
       document.getElementById("region-editor").hidden = !isAdmin;
     }
   } catch (error) { if (message) message.textContent = `Erro: ${error.message}`; }
+});
+// Busca na lista de membros (só esconde/mostra; não mexe em dados).
+document.getElementById("region-members").addEventListener("input", event => {
+  if (event.target.id !== "member-search") return;
+  const term = event.target.value.trim().toLowerCase();
+  const box = document.getElementById("region-members");
+  box.querySelectorAll("[data-search]").forEach(item => { item.hidden = Boolean(term) && !item.dataset.search.includes(term); });
+  box.querySelectorAll(".member-clan").forEach(group => { group.hidden = Boolean(term) && !group.querySelector(".member-row:not([hidden])") && !group.querySelector("h4 span").textContent.toLowerCase().includes(term); if (!group.hidden && term && group.querySelector("h4 span").textContent.toLowerCase().includes(term)) group.querySelectorAll(".member-row").forEach(item => { item.hidden = false; }); });
 });
 document.getElementById("region-members").addEventListener("keydown", event => {
   if (event.key === "Enter" && event.target.id === "member-nick") { event.preventDefault(); document.getElementById("member-add").click(); }

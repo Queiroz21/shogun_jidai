@@ -352,16 +352,57 @@ body.map-page #top-header { position:sticky; }
 .lot-grid.compact { grid-template-columns:repeat(var(--cols), 16px); gap:2px; }
 .lot-grid.compact .lot-cell { width:16px; height:16px; font-size:10px; }
 
-/* Membros da vila */
-.village-members { display:grid; gap:5px; margin-top:6px; padding:7px 8px; border:1px solid rgba(255,179,71,.3); border-radius:8px; background:rgba(0,0,0,.18); font-size:12px; }
-.village-members .member-chips { display:flex; flex-wrap:wrap; gap:4px; }
-.village-members .member-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.08); }
-.village-members .member-chip small { color:#ffb347; }
-.village-members .member-chip button.vice-toggle { width:auto; padding:0 6px; border-radius:9px; background:rgba(255,255,255,.14); font-size:11px; }
-.village-members .member-chip button { min-width:0; min-height:0; width:18px; height:18px; padding:0; border:0; border-radius:50%; background:rgba(255,80,80,.35); color:#fff; line-height:1; cursor:pointer; }
-.village-members .member-add { display:flex; gap:5px; }
-.village-members .member-add input { flex:1; min-width:0; }
-.village-members #member-message { color:#b9c6da; }
+/* Membros da vila (v=membros1): cabeçalho com contagens, escala em fases, liderança em destaque, grade por clã */
+.village-members { display:grid; gap:9px; margin-top:8px; padding:10px 12px; border:1px solid rgba(255,179,71,.28); border-radius:12px; background:linear-gradient(180deg, rgba(34,22,47,.92), rgba(18,13,26,.92)); font-size:12px; color:#efe4f6; }
+.village-members .members-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.village-members .members-head > b { margin-right:4px; font-size:14px; color:#ffcf71; }
+.village-members .members-pill { padding:2px 9px; border-radius:999px; background:rgba(255,179,71,.14); color:#ffd99a; font-weight:600; }
+.village-members .members-pill.muted { margin-left:auto; background:rgba(255,255,255,.06); color:#b9a8c6; font-weight:400; }
+.village-members .members-scale { display:grid; gap:5px; padding:8px 10px; border-radius:9px; background:rgba(0,0,0,.25); }
+.village-members .scale-now { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+.village-members .scale-badge { color:#ffcf71; font-weight:700; font-size:13px; }
+.village-members .scale-now small, .village-members .scale-next { color:#b9a8c6; }
+.village-members .scale-next b { color:#efe4f6; }
+.village-members .scale-steps { display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; }
+.village-members .scale-step { height:5px; border-radius:3px; background:rgba(255,255,255,.12); }
+.village-members .scale-step.done { background:rgba(255,179,71,.55); }
+.village-members .scale-step.now { background:#ffcf71; box-shadow:0 0 6px rgba(255,207,113,.7); }
+.village-members .member-search, .village-members .member-add input { box-sizing:border-box; width:100%; min-width:0; padding:7px 10px; border:1px solid rgba(177,138,187,.45); border-radius:8px; background:#120d1a; color:#fff; font-size:13px; }
+.village-members .member-search:focus, .village-members .member-add input:focus { outline:none; border-color:#ffcf71; }
+.village-members .member-leaders { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:6px; }
+.village-members .member-leader { display:flex; align-items:center; gap:8px; padding:6px 8px; border:1px solid rgba(255,207,113,.35); border-radius:9px; background:rgba(255,207,113,.07); }
+.village-members .member-leader.is-owner { border-color:#ffcf71; background:rgba(255,207,113,.14); }
+.village-members .member-badge { display:grid; place-items:center; width:28px; height:28px; flex:0 0 28px; border-radius:50%; background:rgba(0,0,0,.35); font-size:15px; }
+.village-members .member-leader-text { display:grid; min-width:0; flex:1; }
+.village-members .member-leader-text b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.village-members .member-leader-text small { color:#c9b6d6; }
+.village-members .member-clans { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; max-height:300px; overflow:auto; padding-right:2px; }
+.village-members .member-clan { min-width:0; padding:6px 8px; border-left:3px solid var(--clan); border-radius:7px; background:rgba(255,255,255,.04); }
+.village-members .member-clan h4 { display:flex; justify-content:space-between; gap:6px; margin:0 0 4px; color:var(--clan); font-size:12px; font-weight:700; }
+.village-members .member-clan h4 small { color:#b9a8c6; font-weight:400; }
+.village-members .member-clan ul { display:grid; gap:1px; margin:0; padding:0; list-style:none; }
+.village-members .member-row { display:flex; align-items:center; gap:4px; min-height:24px; padding:1px 4px; border-radius:5px; }
+.village-members .member-row:hover { background:rgba(255,255,255,.06); }
+.village-members .member-nick { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.village-members .member-actions { display:inline-flex; gap:3px; opacity:.35; transition:opacity .15s; }
+.village-members .member-row:hover .member-actions, .village-members .member-leader:hover .member-actions, .village-members .member-actions:focus-within { opacity:1; }
+@media (hover:none) { .village-members .member-actions { opacity:.75; } }
+.region-window .village-members button.member-act { display:grid; place-items:center; width:22px; min-width:0; height:22px; min-height:0; padding:0; border:1px solid rgba(255,255,255,.18); border-radius:6px; background:rgba(255,255,255,.06); color:#efe4f6; font-size:11px; line-height:1; cursor:pointer; }
+.region-window .village-members button.member-act:hover { border-color:#ffcf71; }
+.region-window .village-members button.member-act.danger:hover { border-color:#ff6d63; background:rgba(255,80,80,.25); }
+.village-members .member-add { display:flex; gap:6px; }
+.region-window .village-members .member-add button, .region-window .village-members button.member-leave { padding:7px 12px; border:1px solid #ffcf71; border-radius:8px; background:#2a2310; color:#ffe0a3; font-size:13px; white-space:nowrap; cursor:pointer; }
+.region-window .village-members button.member-leave { justify-self:start; border-color:rgba(255,109,99,.6); background:transparent; color:#ffb7b0; font-size:12px; }
+.village-members #member-message { color:#ffd98a; }
+.village-members #member-message:empty { display:none; }
+.village-members [hidden] { display:none !important; }
+@media (max-width:640px) {
+  .village-members { padding:9px; }
+  .village-members .member-leaders, .village-members .member-clans { grid-template-columns:1fr; }
+  .village-members .member-clans { max-height:340px; }
+  .region-window .village-members button.member-act { width:28px; height:28px; font-size:13px; }
+  .village-members .member-row { min-height:30px; }
+}
 
 /* Celular: enquanto arrasta, tira as sombras dos marcadores (filtro caro de redesenhar) */
 #map-viewport.dragging .map-marker { filter:none; }
