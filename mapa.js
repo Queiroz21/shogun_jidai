@@ -1786,7 +1786,7 @@ async function loadAdminSecrets() {
     button.disabled = true;
     const publicRef = await addDoc(collection(db, "map_locations"), {
       name:secret.name, type:secret.placeType || "adm", description:secret.description, x:secret.x, y:secret.y,
-      ...(secret.scale && (secret.placeType || "adm") === "vila" ? { scale:secret.scale } : {}),
+      ...((secret.placeType || "adm") === "vila" ? { scale:"assentamento" } : {}),  // escala: sempre automática (pelos membros)
       ...(secret.color && (secret.placeType || "adm") === "vila" ? { color:secret.color } : {}),
       ...(occupantList(secret).length ? { occupants:occupantList(secret) } : {}),
       creatorId:secret.createdBy, creatorNick:"Administração", sourceSecretId:secret.id,
@@ -1920,7 +1920,6 @@ function syncCreationForm() {
   if (!admin && adminGroup.contains(typeSelect.selectedOptions[0])) typeSelect.value = "vila";
   document.querySelectorAll("#creation-dialog .admin-field").forEach(field => { field.hidden = !admin; });
   typeSelect.querySelector('option[value="vila"]').textContent = admin ? "Vila" : "Assentamento (começo de uma vila)";
-  document.getElementById("creation-scale-field").hidden = !admin || typeSelect.value !== "vila";
   document.getElementById("creation-color-field").hidden = typeSelect.value !== "vila";
   dialog.classList.toggle("admin-mode", admin);
   document.getElementById("creation-title").textContent = admin ? "Novo local (ADM)" : "Novo local";
@@ -1980,7 +1979,7 @@ document.getElementById("undo-route").addEventListener("click", () => {
 document.getElementById("finish-route").addEventListener("click", finishRoute);
 document.getElementById("close-creation").addEventListener("click", () => dialog.close());
 document.getElementById("close-region").addEventListener("click", () => document.getElementById("region-dialog").close());
-// Escala da vila: todo mundo vê; só a ADM muda (map_locations só aceita escrita da ADM).
+// Escala da vila: calculada pelo sistema a partir dos membros (clãs/pessoas); ninguém escolhe à mão. Só "Reino" é marcado pela ADM.
 // Local que não é vila: explica por que não há membros/lotes; a ADM pode transformar em vila (Assentamento).
 function syncNotVillageNote(location) {
   let note = document.getElementById("region-not-village");
@@ -2000,8 +1999,8 @@ function syncNotVillageNote(location) {
     if (!confirm(`Transformar "${location.name}" em vila (Assentamento)? O dono continua sendo quem criou o local.`)) return;
     event.target.disabled = true;
     try {
-      await updateDoc(doc(db, "map_locations", location.id), { type:"vila", scale:location.scale || "assentamento" });
-      location.type = "vila"; location.scale = location.scale || "assentamento";
+      await updateDoc(doc(db, "map_locations", location.id), { type:"vila", scale:"assentamento" });
+      location.type = "vila"; location.scale = "assentamento";
       await loadLocations();
       openRegion(location, { exact:true });
     } catch (error) {
@@ -2012,7 +2011,7 @@ function syncNotVillageNote(location) {
 }
 function syncRegionScale(location) {
   const box = document.getElementById("region-scale");
-  const select = document.getElementById("region-scale-select");
+  const reinoButton = document.getElementById("region-reino-toggle");
   const isVillage = location?.type === "vila";
   box.hidden = !isVillage;
   syncNotVillageNote(location);
@@ -2026,9 +2025,9 @@ function syncRegionScale(location) {
     : `Território: ${scale.radiusKm} km de raio · até ${scale.lots} lotes (mapas) para construir`;
   updateLotsInfo();
   const realLocation = !String(location.id).startsWith("base-") && !String(location.id).startsWith("pending-") && !location.privateSecret;
-  const canEdit = isAdmin && realLocation;
-  select.hidden = !canEdit;
-  select.value = scale.id;
+  // ADM: só marca/tira "Reino" (não é automático). As demais escalas vêm dos membros.
+  reinoButton.hidden = !(isAdmin && realLocation);
+  reinoButton.textContent = scale.id === "reino" ? "Tirar Reino (volta à escala dos membros)" : "Marcar como Reino (ADM)";
   // Cor: o dono da vila (quem criou) ou a ADM podem trocar.
   const canColor = realLocation && currentUser && (isAdmin || location.creatorId === currentUser.uid);
   const current = villageColor(location).id;
@@ -2056,8 +2055,12 @@ document.getElementById("region-colors").addEventListener("click", async event =
     syncRegionScale(home);
   }
 });
-// ---------- Membros da vila: o líder (quem criou) adiciona pessoas pelo nick; membros constroem nos lotes. ----------
+// ---------- Membros da vila: o dono (quem criou) e os vice-líderes adicionam pessoas pelo nick; membros constroem nos lotes. ----------
+// Dono 👑 (creatorId) · vice-líderes ⚔️ (map_locations.vices, sempre dentro de members) · demais membros.
 const isVillageMember = home => Boolean(currentUser && (home?.members || []).includes(currentUser.uid));
+const villageVices = home => (home?.vices || []).filter(uid => (home?.members || []).includes(uid));
+const isVillageOwner = home => Boolean(currentUser && home?.creatorId === currentUser.uid);
+const isVillageVice = home => Boolean(currentUser && villageVices(home).includes(currentUser.uid));
 const memberFichas = new Map();
 async function fichaOf(uid) {
   if (!memberFichas.has(uid)) {
@@ -2076,34 +2079,103 @@ function scaleByMembers(clanSizes) {
   if (n >= 2) return "povoado";
   return "assentamento";
 }
+// Pessoas e clãs da vila (dono + membros), lidos das fichas.
+async function villagePeople(home, members = home.members || [], memberNicks = home.memberNicks || []) {
+  const ids = [home.creatorId, ...members].filter(Boolean);
+  const fichas = await Promise.all(ids.map(fichaOf));
+  const people = ids.map((uid, index) => ({ uid, nick:fichas[index].nick || (index ? memberNicks[index - 1] : home.creatorNick) || "?", cla:fichas[index].cla || "", owner:index === 0 }));
+  const clans = new Map();
+  people.forEach(person => { if (person.cla) clans.set(person.cla, (clans.get(person.cla) || 0) + 1); });
+  return { people, clans };
+}
+// Escala calculada para uma lista de membros. Reino (marcado pela ADM) nunca cai sozinho.
+async function computedVillageScale(home, members, memberNicks) {
+  if (home.scale === "reino") return "reino";
+  const { clans } = await villagePeople(home, members, memberNicks);
+  return scaleByMembers([...clans.values()]);
+}
+const canWriteVillageScale = home => isRealVillage(home) && currentUser && (isAdmin || isVillageOwner(home) || isVillageVice(home));
+// Grava a escala calculada se a gravada estiver diferente (dono, vice ou ADM com a vila aberta).
+let scaleSyncing = false;
+async function applyComputedScale(home, computed) {
+  const stored = villageScale(home).id;
+  if (scaleSyncing || home.scale === "reino" || computed === stored || !canWriteVillageScale(home)) return;
+  scaleSyncing = true;
+  try {
+    await updateDoc(doc(db, "map_locations", home.id), { scale:computed });
+    setVillageScaleLocal(home, computed);
+    await loadLocations();
+  } catch (error) { console.warn("Não foi possível atualizar a escala da vila", error); }
+  finally { scaleSyncing = false; }
+}
+function setVillageScaleLocal(home, scaleId) {
+  home.scale = scaleId;
+  if (currentRegion && currentRegion !== home && homeOf(currentRegion) === home) currentRegion.scale = scaleId;
+  if (currentRegion && homeOf(currentRegion).id === home.id) {
+    document.getElementById("region-icon").innerHTML = locationIcon(home.type, home);
+    syncRegionScale(home);
+    renderLotNav();
+  }
+}
+// O que falta para a próxima escala (texto da regra da próxima).
+function nextScaleHint(current) {
+  const index = VILLAGE_SCALES.findIndex(scale => scale.id === current.id);
+  const next = VILLAGE_SCALES[index + 1];
+  if (!next) return "Escala máxima.";
+  if (next.id === "reino") return `Próxima: <b>${next.label}</b> — ${escapeHtml(next.rule)} (a ADM marca).`;
+  return `Próxima: <b>${next.label}</b> — precisa de ${escapeHtml(next.rule)}.`;
+}
 let membersRenderToken = 0;
 async function renderVillageMembers(home) {
   const box = document.getElementById("region-members");
   const token = ++membersRenderToken;
   if (!home || home.type !== "vila" || !currentUser) { box.hidden = true; box.innerHTML = ""; return; }
-  const leader = isAdmin || home.creatorId === currentUser.uid;
-  const ids = [home.creatorId, ...(home.members || [])].filter(Boolean);
-  const fichas = await Promise.all(ids.map(fichaOf));
+  const owner = isAdmin || isVillageOwner(home);           // promove/rebaixa vice, tira membros
+  const canAdd = isVillageOwner(home) || isVillageVice(home); // só dono e vices adicionam pelo nick (pedido do Sr. Queiroz)
+  const vices = villageVices(home);
+  const { people, clans } = await villagePeople(home);
   if (token !== membersRenderToken) return;
-  const people = ids.map((uid, index) => ({ uid, nick:fichas[index].nick || (index ? (home.memberNicks || [])[index - 1] : home.creatorNick) || "?", cla:fichas[index].cla || "", leader:index === 0 }));
-  const clans = new Map();
-  people.forEach(person => { if (person.cla) clans.set(person.cla, (clans.get(person.cla) || 0) + 1); });
-  const suggested = villageScale({ scale:scaleByMembers([...clans.values()]) });
-  const current = villageScale(home);
-  const order = id => VILLAGE_SCALES.findIndex(scale => scale.id === id);
+  const computed = home.scale === "reino" ? "reino" : scaleByMembers([...clans.values()]);
+  const current = villageScale({ scale:computed });
+  const chip = person => {
+    const vice = vices.includes(person.uid);
+    const icon = person.owner ? "👑 " : vice ? "⚔️ " : "";
+    const role = person.owner ? "Dono" : vice ? "Vice-líder" : "Membro";
+    const viceButton = owner && !person.owner ? `<button type="button" class="vice-toggle" data-toggle-vice="${escapeHtml(person.uid)}" title="${vice ? "Rebaixar a membro" : "Promover a vice-líder"}">${vice ? "− vice" : "+ vice"}</button>` : "";
+    const removeButton = owner && !person.owner ? `<button type="button" data-remove-member="${escapeHtml(person.uid)}" aria-label="Tirar da vila">×</button>` : "";
+    return `<span class="member-chip" title="${role}">${icon}${escapeHtml(person.nick)}${person.cla ? ` <small>${escapeHtml(person.cla)}</small>` : ""}${viceButton}${removeButton}</span>`;
+  };
   box.hidden = false;
   box.innerHTML = `<b>👥 Membros: ${people.length} ${people.length === 1 ? "pessoa" : "pessoas"} · ${clans.size} ${clans.size === 1 ? "clã" : "clãs"}</b>
-    <div class="member-chips">${people.map(person => `<span class="member-chip">${person.leader ? "👑 " : ""}${escapeHtml(person.nick)}${person.cla ? ` <small>${escapeHtml(person.cla)}</small>` : ""}${leader && !person.leader ? `<button type="button" data-remove-member="${escapeHtml(person.uid)}" aria-label="Tirar da vila">×</button>` : ""}</span>`).join("")}</div>
-    <small>${order(suggested.id) > order(current.id) ? `⬆ Pelos membros, a vila já pode ser <b>${suggested.label}</b> (a ADM confirma a mudança).` : `Pelos membros: ${suggested.label}.`}</small>
-    ${leader ? `<div class="member-add"><input id="member-nick" placeholder="Nick do jogador" maxlength="40"><button type="button" id="member-add">Adicionar</button></div>` : ""}
-    ${isVillageMember(home) && !leader ? `<button type="button" id="member-leave">Sair da vila</button>` : ""}
+    <div class="member-chips">${people.map(chip).join("")}</div>
+    <small>Escala: <b>${current.label}</b> — ${current.id === "reino" ? "marcada pela ADM" : "calculada pelos membros"}. ${nextScaleHint(current)}</small>
+    ${canAdd ? `<div class="member-add"><input id="member-nick" placeholder="Nick do jogador" maxlength="40"><button type="button" id="member-add">Adicionar</button></div>` : ""}
+    ${isVillageMember(home) && !isVillageOwner(home) ? `<button type="button" id="member-leave">Sair da vila</button>` : ""}
     <small id="member-message"></small>`;
+  // Escala gravada diferente da calculada: dono/vice/ADM corrigem ao abrir a vila.
+  if (computed !== villageScale(home).id) applyComputedScale(home, computed);
 }
-async function saveMembers(home, members, memberNicks, done) {
-  await updateDoc(doc(db, "map_locations", home.id), { members, memberNicks });
+// Salva membros (e vices, se mudaram) e a escala recalculada quando quem salva pode gravá-la.
+async function saveMembers(home, members, memberNicks, done, { vices = null, withScale = true } = {}) {
+  const update = { members, memberNicks };
+  if (vices) update.vices = vices;
+  let scale = null;
+  if (withScale && canWriteVillageScale(home)) {
+    scale = await computedVillageScale(home, members, memberNicks);
+    if (scale !== villageScale(home).id && scale !== "reino") update.scale = scale; else scale = null;
+  }
+  await updateDoc(doc(db, "map_locations", home.id), update);
   home.members = members; home.memberNicks = memberNicks;
-  if (currentRegion && currentRegion !== home) { currentRegion.members = members; currentRegion.memberNicks = memberNicks; }
+  if (vices) home.vices = vices;
+  if (scale) home.scale = scale;
+  if (currentRegion && currentRegion !== home) {
+    currentRegion.members = members; currentRegion.memberNicks = memberNicks;
+    if (vices) currentRegion.vices = vices;
+    if (scale) currentRegion.scale = scale;
+  }
+  if (scale) { document.getElementById("region-icon").innerHTML = locationIcon(home.type, home); renderLotNav(); }
   syncRegionScale(home);
+  if (scale) loadLocations();
   if (done) setTimeout(() => { const message = document.getElementById("member-message"); if (message) message.textContent = done; }, 300);
 }
 document.getElementById("region-members").addEventListener("click", async event => {
@@ -2111,8 +2183,11 @@ document.getElementById("region-members").addEventListener("click", async event 
   if (!home) return;
   const message = document.getElementById("member-message");
   const members = [...(home.members || [])], memberNicks = [...(home.memberNicks || [])];
+  const vices = villageVices(home);
+  const owner = isAdmin || isVillageOwner(home);
   try {
     if (event.target.id === "member-add") {
+      if (!isVillageOwner(home) && !isVillageVice(home)) return;
       const input = document.getElementById("member-nick");
       const nick = input.value.trim();
       if (!nick) return;
@@ -2125,17 +2200,32 @@ document.getElementById("region-members").addEventListener("click", async event 
       memberFichas.set(uid, snapshot.docs[0].data());
       members.push(uid); memberNicks.push(snapshot.docs[0].data().nick || nick);
       await saveMembers(home, members, memberNicks, `${nick} agora é da vila e pode construir nos lotes.`);
+    } else if (event.target.dataset.toggleVice) {
+      if (!owner) return;
+      const uid = event.target.dataset.toggleVice;
+      if (!members.includes(uid)) return;
+      const nick = memberNicks[members.indexOf(uid)] || "Jogador";
+      const wasVice = vices.includes(uid);
+      const next = wasVice ? vices.filter(id => id !== uid) : [...vices, uid];
+      await updateDoc(doc(db, "map_locations", home.id), { vices:next });
+      home.vices = next; if (currentRegion && currentRegion !== home) currentRegion.vices = next;
+      syncRegionScale(home);
+      setTimeout(() => { const msg = document.getElementById("member-message"); if (msg) msg.textContent = wasVice ? `${nick} voltou a ser membro.` : `${nick} agora é vice-líder ⚔️.`; }, 300);
     } else if (event.target.dataset.removeMember) {
-      const index = members.indexOf(event.target.dataset.removeMember);
+      if (!owner) return;
+      const uid = event.target.dataset.removeMember;
+      const index = members.indexOf(uid);
       if (index < 0) return;
       const nick = memberNicks[index];
       members.splice(index, 1); memberNicks.splice(index, 1);
-      await saveMembers(home, members, memberNicks, `${nick || "Jogador"} saiu da vila.`);
+      await saveMembers(home, members, memberNicks, `${nick || "Jogador"} saiu da vila.`, { vices:vices.includes(uid) ? vices.filter(id => id !== uid) : null });
     } else if (event.target.id === "member-leave") {
       const index = members.indexOf(currentUser.uid);
       if (index < 0) return;
       members.splice(index, 1); memberNicks.splice(index, 1);
-      await saveMembers(home, members, memberNicks, "Você saiu da vila.");
+      const wasVice = vices.includes(currentUser.uid);
+      // Quem sai não grava a escala (as regras não deixam); o dono/vice/ADM corrige ao abrir a vila.
+      await saveMembers(home, members, memberNicks, "Você saiu da vila.", { vices:wasVice ? vices.filter(id => id !== currentUser.uid) : null, withScale:isAdmin });
       document.getElementById("region-editor").hidden = !isAdmin;
     }
   } catch (error) { if (message) message.textContent = `Erro: ${error.message}`; }
@@ -2143,23 +2233,24 @@ document.getElementById("region-members").addEventListener("click", async event 
 document.getElementById("region-members").addEventListener("keydown", event => {
   if (event.key === "Enter" && event.target.id === "member-nick") { event.preventDefault(); document.getElementById("member-add").click(); }
 });
-document.getElementById("region-scale-select").addEventListener("change", async event => {
-  const select = event.currentTarget;
+// ADM: marcar/tirar "Reino". Ao tirar, volta para a escala calculada pelos membros.
+document.getElementById("region-reino-toggle").addEventListener("click", async event => {
+  const button = event.currentTarget;
   const home = homeOf(currentRegion);
   if (!isAdmin || !home) return;
-  select.disabled = true;
+  const toReino = home.scale !== "reino";
+  if (!confirm(toReino ? `Marcar "${home.name}" como Reino?` : `Tirar o Reino de "${home.name}"? A escala volta a ser a calculada pelos membros.`)) return;
+  button.disabled = true;
   try {
-    const scale = villageScale({ scale:select.value });
-    await updateDoc(doc(db, "map_locations", home.id), { scale:scale.id });
-    home.scale = scale.id; if (currentRegion !== home) currentRegion.scale = scale.id;
-    document.getElementById("region-icon").innerHTML = locationIcon(home.type, home);
-    syncRegionScale(home);
-    renderLotNav();
+    let scaleId = "reino";
+    if (!toReino) { const { clans } = await villagePeople(home); scaleId = scaleByMembers([...clans.values()]); }
+    await updateDoc(doc(db, "map_locations", home.id), { scale:scaleId });
+    setVillageScaleLocal(home, scaleId);
     await loadLocations();
   } catch (error) {
     alert(`Não foi possível mudar a escala: ${error.message}`);
     syncRegionScale(home);
-  } finally { select.disabled = false; }
+  } finally { button.disabled = false; }
 });
 document.getElementById("delete-location").addEventListener("click", async event => {
   const button = event.currentTarget;
@@ -2222,7 +2313,7 @@ document.getElementById("creation-form").addEventListener("submit", async event 
     const collectSpot = TYPES_BLOCKED_ON_COLLECT.includes(type) ? collectSpotNear(chosenPosition) : null;
     if (collectSpot) throw new Error(`Esse ponto fica em cima de ${collectSpot.nome}, um ponto especial de coleta. Dá para construir perto, mas a pelo menos ${COLLECT_SPOT_RADIUS_KM} km dele.`);
     if (type === "vila") {
-      if (playerMode) base.scale = "assentamento";
+      base.scale = "assentamento";  // ninguém escolhe a escala: começa em Assentamento e o sistema recalcula pelos membros
       base.color = villageColor({ color:document.getElementById("creation-color").value }).id;
       const neighbor = villageCovering(chosenPosition);
       if (neighbor && !(creationMode === "admin" && isAdmin)) throw new Error(`Esse ponto fica dentro do território de ${neighbor.name} (${villageScale(neighbor).radiusKm} km). Escolha um lugar mais longe.`);
@@ -2234,7 +2325,6 @@ document.getElementById("creation-form").addEventListener("submit", async event 
       const secret = Boolean(bijuu) || document.getElementById("creation-visibility").value === "secret";
       const occupants = [...form.querySelectorAll('input[name="occupants"]:checked')].map(input => input.value);
       if (occupants.length) base.occupants = occupants;
-      if (type === "vila") base.scale = villageScale({ scale:document.getElementById("creation-scale").value }).id;
       if (secret) {
         await addDoc(collection(db, "map_secret_locations"), {
           ...base, type:bijuu ? "bijuu" : "adm", placeType:type,
@@ -2392,7 +2482,8 @@ regionViewport.addEventListener("pointercancel", () => { regionDrag=null; region
 regionViewport.addEventListener("wheel", event => { if (!event.ctrlKey) return; event.preventDefault(); setRegionTileSize(regionTileSize * Math.exp(-event.deltaY * .004)); }, { passive:false });
 
 // Troca de perfil (ficha) no topo, igual às outras páginas: guarda em localStorage e recarrega.
-// A ficha escolhida muda nick/clã mostrados no mapa; permissões (ADM, dono) seguem a conta logada.
+// A ficha escolhida muda nick/clã mostrados no mapa. As ferramentas de ADM só aparecem se a ficha escolhida for ADM
+// (as regras do banco seguem a conta logada; isto é só a tela, para jogar/testar como jogador com as outras fichas).
 async function setupFichaSwitcher(uid) {
   const select = document.getElementById("selectFicha");
   if (!select) return;
@@ -2407,7 +2498,8 @@ async function setupFichaSwitcher(uid) {
     list.sort((a, b) => (b.primary - a.primary) || String(a.nick).localeCompare(String(b.nick)));
     const saved = localStorage.getItem("selectedFichaUID");
     const chosen = list.find(item => item.id === saved) || list.find(item => item.id === uid) || list[0];
-    if (chosen && chosen.id !== uid) currentFicha = { ...chosen.data, admin:currentFicha.admin };
+    if (chosen && chosen.id !== uid) currentFicha = { ...chosen.data };
+    isAdmin = currentFicha.admin === true;
     select.innerHTML = list.map(item => `<option value="${escapeHtml(item.id)}"${item === chosen ? " selected" : ""}>${escapeHtml(item.nick)}${item.cla ? ` - ${escapeHtml(item.cla)}` : ""} (Lv ${Number(item.nivel) || 1})${item.primary ? " ⭐" : ""}</option>`).join("");
     select.disabled = list.length <= 1;
     select.addEventListener("change", () => {

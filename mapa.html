@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mapa.css?v=vila-fix2">
+  <link rel="stylesheet" href="mapa.css?v=lideranca3">
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=coleta1">
@@ -112,7 +112,6 @@
       <label>Tipo<select id="creation-type"><option value="vila">Vila</option><option value="dojo">Dojo</option><option value="territorio">Território</option><option value="ponto">Ponto de interesse</option><option value="evento">Evento</option><optgroup label="Só ADM" id="admin-type-group"><option value="bandidos">Território de bandidos</option><option value="covil">Covil</option><option value="esconderijo">Esconderijo</option><option value="ruinas">Ruínas</option><option value="santuario">Santuário</option><option value="adm">Outro local da ADM</option></optgroup></select></label>
       <label id="creation-bijuu-field" class="admin-field" hidden>Bijuu neste local<select id="creation-bijuu"><option value="">Não</option><option value="shukaku">Shukaku — 1 cauda</option><option value="matatabi">Matatabi — 2 caudas</option><option value="isobu">Isobu / Sanbi — 3 caudas</option><option value="son-goku">Son Gokū — 4 caudas</option><option value="kokuo">Kokuō — 5 caudas</option><option value="saiken">Saiken — 6 caudas</option><option value="chomei">Chōmei — 7 caudas</option><option value="gyuki">Gyūki — 8 caudas</option><option value="kurama">Kurama — 9 caudas</option></select></label>
       <label id="creation-color-field">Cor da vila<select id="creation-color"><option value="vermelho">Vermelho</option><option value="laranja">Laranja</option><option value="amarelo">Amarelo</option><option value="verde">Verde</option><option value="azul">Azul</option><option value="roxo">Roxo</option><option value="preto">Preto</option><option value="rosa">Rosa</option></select></label>
-      <label id="creation-scale-field" hidden>Escala da vila<select id="creation-scale"><option value="assentamento">Assentamento</option><option value="povoado">Povoado</option><option value="vilarejo">Vilarejo</option><option value="aldeia">Aldeia</option><option value="aldeia-oculta">Aldeia Oculta</option><option value="pais">País</option><option value="reino">Reino</option></select></label>
       <label>Descrição<textarea id="creation-description" minlength="20" maxlength="500" required></textarea></label>
       <div class="coordinates"><span id="creation-position">Posição ainda não escolhida</span><button type="button" id="choose-position">Escolher no mapa</button></div>
       <fieldset id="creation-occupants-field" class="admin-field occupants-field" hidden><legend>O que tem no local</legend><label><input type="checkbox" name="occupants" value="pessoas"> 👥 Pessoas</label><label><input type="checkbox" name="occupants" value="inimigos"> ⚔ Inimigos</label><label><input type="checkbox" name="occupants" value="monstros"> 👹 Monstros</label><label><input type="checkbox" name="occupants" value="recursos"> 🌿 Recursos</label></fieldset>
@@ -136,7 +135,7 @@
   <dialog id="region-dialog">
     <section class="region-window">
       <header>
-        <div><span id="region-icon"></span><div><h2 id="region-title">Região</h2><span id="region-biome" class="region-biome"></span><p id="region-description"></p><div id="region-occupants" class="region-occupants"></div><small id="region-coordinates"></small><div id="region-scale" class="region-scale" hidden><span>Escala: <b id="region-scale-label"></b></span><small id="region-territory"></small><small id="region-lots"></small><small id="region-disputes" class="region-disputes"></small><select id="region-scale-select" aria-label="Mudar escala da vila" hidden><option value="assentamento">Assentamento</option><option value="povoado">Povoado</option><option value="vilarejo">Vilarejo</option><option value="aldeia">Aldeia</option><option value="aldeia-oculta">Aldeia Oculta</option><option value="pais">País</option><option value="reino">Reino</option></select><div id="region-colors" class="village-colors" hidden></div><div id="region-members" class="village-members" hidden></div></div></div></div>
+        <div><span id="region-icon"></span><div><h2 id="region-title">Região</h2><span id="region-biome" class="region-biome"></span><p id="region-description"></p><div id="region-occupants" class="region-occupants"></div><small id="region-coordinates"></small><div id="region-scale" class="region-scale" hidden><span>Escala: <b id="region-scale-label"></b></span><small id="region-territory"></small><small id="region-lots"></small><small id="region-disputes" class="region-disputes"></small><button type="button" id="region-reino-toggle" class="region-reino-toggle" hidden></button><div id="region-colors" class="village-colors" hidden></div><div id="region-members" class="village-members" hidden></div></div></div></div>
         <div class="region-header-actions"><button type="button" id="export-region-map">Salvar foto</button><button type="button" id="delete-location" hidden>Excluir local</button><button type="button" id="close-region">×</button></div>
       </header>
       <div id="village-lots" class="village-lots" hidden></div>
@@ -177,7 +176,7 @@
   </dialog>
 
   <script src="site-header.js"></script>
-  <script type="module" src="mapa.js?v=vila-fix2"></script>
+  <script type="module" src="mapa.js?v=lideranca3"></script>
   <script defer src="mapa-zonas.js?v=pedra1"></script>
 </body>
 </html>
