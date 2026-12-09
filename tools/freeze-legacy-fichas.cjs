@@ -26,12 +26,12 @@ async function request(url, options = {}) {
   return response.status === 204 ? null : response.json();
 }
 
-async function listCollection(collectionId) {
+async function listFichas() {
   const documents = [];
   let pageToken = "";
   do {
     const query = new URLSearchParams({ pageSize: "300", ...(pageToken ? { pageToken } : {}) });
-    const page = await request(`${base}/${collectionId}?${query}`);
+    const page = await request(`${base}/fichas?${query}`);
     documents.push(...(page.documents || []));
     pageToken = page.nextPageToken || "";
   } while (pageToken);
@@ -42,54 +42,68 @@ function stringField(document, key) {
   return document.fields?.[key]?.stringValue || "";
 }
 
-async function freezeDocument(collectionId, document) {
+function usesNewAttributeModel(document) {
+  return Boolean(document.fields?.atributosBase?.mapValue);
+}
+
+function desiredStatus(document) {
+  return usesNewAttributeModel(document) ? "active" : "legacy_frozen";
+}
+
+async function applyStatus(document, status) {
   const id = document.name.split("/").pop();
-  // URLSearchParams não preserva chaves repetidas ao construir de objeto.
+  const fields = { progressionStatus: { stringValue: status } };
+  if (status === "legacy_frozen") {
+    fields.legacyFrozenAt = { timestampValue: new Date().toISOString() };
+    fields.legacyReason = { stringValue: "Ficha sem atributosBase: modelo antigo preservado para consulta" };
+  }
   const masks = ["progressionStatus", "legacyFrozenAt", "legacyReason"]
     .map(field => `updateMask.fieldPaths=${encodeURIComponent(field)}`).join("&");
   const precondition = `currentDocument.updateTime=${encodeURIComponent(document.updateTime)}`;
-  await request(`${base}/${collectionId}/${encodeURIComponent(id)}?${masks}&${precondition}`, {
+  await request(`${base}/fichas/${encodeURIComponent(id)}?${masks}&${precondition}`, {
     method: "PATCH",
-    body: JSON.stringify({
-      name: document.name,
-      fields: {
-        progressionStatus: { stringValue: "legacy_frozen" },
-        legacyFrozenAt: { timestampValue: new Date().toISOString() },
-        legacyReason: { stringValue: "Migração para a nova progressão de Skills (2 pontos por avanço)" }
-      }
-    })
+    body: JSON.stringify({ name: document.name, fields })
   });
 }
 
 async function main() {
-  const collections = ["fichas", "players"];
-  const pending = [];
-  for (const collectionId of collections) {
-    const documents = await listCollection(collectionId);
-    for (const document of documents) {
-      if (stringField(document, "progressionStatus") === "legacy_frozen") continue;
-      pending.push({ collectionId, document });
-    }
-  }
+  const documents = await listFichas();
+  const classified = documents.map(document => ({
+    document,
+    status: desiredStatus(document),
+    current: stringField(document, "progressionStatus"),
+    hasLegacyMetadata: Boolean(document.fields?.legacyFrozenAt || document.fields?.legacyReason)
+  }));
+  const pending = classified.filter(item =>
+    item.current !== item.status || (item.status === "active" && item.hasLegacyMetadata)
+  );
+  const active = classified.filter(item => item.status === "active");
+  const legacy = classified.filter(item => item.status === "legacy_frozen");
 
-  process.stdout.write(`Projeto: ${projectId}\nModo: ${apply ? "APLICAR" : "PRÉVIA"}\nDocumentos a congelar: ${pending.length}\n`);
-  for (const { collectionId, document } of pending) {
+  process.stdout.write([
+    `Projeto: ${projectId}`,
+    `Modo: ${apply ? "APLICAR" : "PRÉVIA"}`,
+    `Modelo novo ativo (com atributosBase): ${active.length}`,
+    `Legado congelado (sem atributosBase): ${legacy.length}`,
+    `Documentos a corrigir: ${pending.length}`
+  ].join("\n") + "\n");
+
+  for (const { document, status, current } of pending) {
     const id = document.name.split("/").pop();
     const label = stringField(document, "nick") || stringField(document, "nome") || "sem nome";
-    process.stdout.write(`- ${collectionId}/${id} · ${label}\n`);
+    process.stdout.write(`- fichas/${id} · ${label} · ${current || "sem status"} → ${status}\n`);
   }
 
   if (!apply) {
-    process.stdout.write("Nenhuma gravação realizada. Execute novamente com --apply para confirmar esta lista.\n");
+    process.stdout.write("Nenhuma gravação realizada. Execute novamente com --apply após conferir a lista.\n");
     return;
   }
-
   let completed = 0;
   for (const item of pending) {
-    await freezeDocument(item.collectionId, item.document);
+    await applyStatus(item.document, item.status);
     completed += 1;
   }
-  process.stdout.write(`Congelamento concluído: ${completed} documento(s).\n`);
+  process.stdout.write(`Classificação concluída: ${completed} documento(s) corrigido(s).\n`);
 }
 
 main().catch(error => {
