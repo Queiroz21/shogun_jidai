@@ -277,6 +277,7 @@ if (document.getElementById("btnCriar")) {
         batch.set(fichaRef, {
           nick, idade, cla,
           xp: 0, nivel: 1, pontos: 0, skills: {},
+          progressionStatus: "active",
           atributosBase: atributos,
           ...avatarFields,
           isPrimary: false,
@@ -325,6 +326,7 @@ if (document.getElementById("btnCriar")) {
           nivel: 1,
           pontos: 0,
           skills: {},
+          progressionStatus: "active",
           atributosBase: atributos,
           ...avatarFields,
           isPrimary: false,
@@ -361,6 +363,7 @@ if (document.getElementById("btnCriar")) {
           nivel: 1,
           pontos: 0,
           skills: {},
+          progressionStatus: "active",
           atributosBase: atributos,
           ...avatarFields,
           isPrimary: true,

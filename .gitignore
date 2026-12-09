@@ -13,6 +13,8 @@ ui-debug.log
 # Estado local e dependências
 .firebase/
 node_modules/
+__pycache__/
+*.py[cod]
 dist/
 build/
 

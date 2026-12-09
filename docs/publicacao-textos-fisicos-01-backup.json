@@ -1,0 +1,133 @@
+{
+  "document": "game_data/skills_v1",
+  "updateTime": "2026-12-07T13:09:11.339834Z",
+  "previous": {
+    "treinado_com_pesos": {
+      "name": "Treinado com Pesos",
+      "desc": "Você treinou correndo por aí com pesos amarrados nas pernas.\\nPara cada nível nessa habilidade, você ganha X velocidade",
+      "requires": {
+        "arrayValue": {
+          "values": [
+            {
+              "mapValue": {
+                "fields": {
+                  "id": {
+                    "stringValue": "treinamento_de_menssageiro"
+                  },
+                  "lvl": {
+                    "integerValue": "1"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "parent": "treinamento_de_menssageiro"
+    },
+    "estamina_olimpica": {
+      "name": "Estamina Olímpica ",
+      "desc": "Seu corpo é otimizado para se recuperar rapidamente de qualquer esforço. \\nTodo turno que estiver acordado em cena, recupere 2% de sua estamina máxima (essa habilidade acumula com outras regenerações de estamina).\\nCada turno em cena que estiver desacordado, recupere 8% de sua estamina máxima.\\nEssa habilidade é anulada por sangramentos, venenos, queimaduras, etc.\\nPara cada nível, aumente seu ganho de estamina em 2% por turno (tanto acordado quanto desacordado).",
+      "requires": {
+        "arrayValue": {
+          "values": [
+            {
+              "mapValue": {
+                "fields": {
+                  "lvl": {
+                    "integerValue": "1"
+                  },
+                  "id": {
+                    "stringValue": "controle_de_energia_espiritual_basica"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "parent": "levantamento_de_peso"
+    },
+    "estocada_distante": {
+      "name": "Estocada Distante",
+      "desc": "Você passa a usufruir das Habilidades do ramo de Estocada Básica com armas de haste longa.\\n(lanças, bastões de monge, alabardas)\\nQuanto maior o nível, mais rápido é seu manuseio para estocar com armas de haste.",
+      "requires": {
+        "arrayValue": {
+          "values": [
+            {
+              "mapValue": {
+                "fields": {
+                  "id": {
+                    "stringValue": "estocada_perfucao"
+                  },
+                  "lvl": {
+                    "integerValue": "3"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "parent": "estocada_perfucao"
+    },
+    "mira_avancada": {
+      "name": "Mira Avançada",
+      "desc": "Você se tornou capaz de calcular instintivamente a trajetória de seus projéteis, dobrando a distância de seus arremessos/disparos mesmo quando não enxergar claramente aonde ele vai parar, no caso de distâncias que vão além do seu campo de visão.\nAlém disso, a penalidade de ofuscação de sentidos é diminuída em 50%, aumentando em 5% para cada nível.\nPara cada nível, aumenta em 10% seu alcance para disparos/arremessos",
+      "requires": {
+        "arrayValue": {
+          "values": [
+            {
+              "mapValue": {
+                "fields": {
+                  "lvl": {
+                    "integerValue": "5"
+                  },
+                  "id": {
+                    "stringValue": "mira_intermediaria"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "parent": "mira_intermediaria"
+    },
+    "pele_de_chakra": {
+      "name": "Pele de Chakra",
+      "desc": "Você aprendeu a concentrar seu chakra, revestindo sua pele.\\nPara cada turno que estiver concentrado nessa habilidade, você gasta 10% do seu chakra total e ganha 2 pontos de defesa.\\nEssa habilidade não pode ser usada em conjunto com outras habilidades que requerem concentração.\\nPara cada nível nessa habilidade, o custo d chakra diminui em 1% e o ganho de defesa aumenta em 1.",
+      "requires": {
+        "arrayValue": {
+          "values": [
+            {
+              "mapValue": {
+                "fields": {
+                  "id": {
+                    "stringValue": "resistencia_de_aco"
+                  },
+                  "lvl": {
+                    "integerValue": "5"
+                  }
+                }
+              }
+            },
+            {
+              "mapValue": {
+                "fields": {
+                  "id": {
+                    "stringValue": "fluxo_chakra"
+                  },
+                  "lvl": {
+                    "integerValue": "2"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "parent": "resistencia_de_aco"
+    }
+  }
+}

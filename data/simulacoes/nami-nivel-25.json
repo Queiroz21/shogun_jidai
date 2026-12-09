@@ -1,0 +1,24 @@
+{
+  "personagem": "Nami",
+  "nivel": 25,
+  "tipo": "revisão de teste: 50 pontos históricos + 22 pontos elementais",
+  "skills": {
+    "katon": 5,
+    "suiton": 5,
+    "distribuicao_selo_mao": 5,
+    "canalizacao_micro": 5,
+    "fluxo_chakra": 5,
+    "canalizacao_fluida": 5,
+    "criacao_de_agua": 5,
+    "manipulacao_correntes": 5,
+    "centelha_interna": 5,
+    "chakra_pes": 3,
+    "reflexos_de_combate": 1,
+    "defesa_basica": 1,
+    "liquido_pegajoso": 5,
+    "dominio_suiton": 5,
+    "fluxo_termico": 5,
+    "combustao_aprimorada": 5,
+    "propagacao_ignea": 2
+  }
+}

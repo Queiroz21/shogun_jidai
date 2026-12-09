@@ -1,0 +1,24 @@
+{
+  "personagem": "Maykon Juugo",
+  "nivel": 25,
+  "tipo": "build de teste, não compras confirmadas do jogador",
+  "skills": {
+    "resistencia_corporal": 5,
+    "levantamento_de_peso": 1,
+    "resistencia_de_aco": 5,
+    "reflexos_de_combate": 5,
+    "defesa_basica": 5,
+    "mantendo_a_guarda": 5,
+    "aparo_de_maos_nuas": 5,
+    "aparo_avancado": 5,
+    "katon": 5,
+    "fuuton": 5,
+    "suiton": 5,
+    "distribuicao_selo_mao": 5,
+    "canalizacao_micro": 3,
+    "fluxo_chakra": 3,
+    "chakra_pes": 3,
+    "socos_pesados": 5,
+    "criacao_de_agua": 2
+  }
+}

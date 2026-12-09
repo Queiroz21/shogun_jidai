@@ -1,0 +1,22 @@
+{
+  "personagem": "Sora",
+  "nivel": 25,
+  "tipo": "revisão de teste: 50 pontos históricos + 22 pontos físicos",
+  "skills": {
+    "socos_pesados": 5,
+    "pugilista_agil": 5,
+    "reflexos_de_combate": 5,
+    "defesa_basica": 5,
+    "mantendo_a_guarda": 5,
+    "esquiva_agil": 5,
+    "resistencia_corporal": 5,
+    "aparo_de_maos_nuas": 5,
+    "aparo_avancado": 5,
+    "punhos_de_chakra_perfuracao": 5,
+    "levantamento_de_peso": 2,
+    "esquiva_terrestre": 5,
+    "esquiva_acrobatica": 5,
+    "jogo_de_pes": 5,
+    "resistencia_de_aco": 5
+  }
+}

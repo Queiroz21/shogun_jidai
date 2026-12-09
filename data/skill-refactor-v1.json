@@ -1,0 +1,291 @@
+{
+  "status": "proposta local para revisão; não publicada no Firebase",
+  "snapshot": "2026-12-03T18:18:58.169931Z",
+  "principios": [
+    "Cada estágio descreve uma capacidade verificável da Skill.",
+    "A Skill não define custo, Rank, dano ou alcance de projétil de um Jutsu.",
+    "Redução de selos não altera a janela de ação ou resposta.",
+    "Mitigação, resistência à interrupção e cobertura são etapas distintas.",
+    "Movimento concedido pela Skill não cria uma segunda oportunidade comum por rodada.",
+    "Os estágios são cumulativos; o texto de um estágio não retira permissões dos anteriores.",
+    "Em cada etapa de confronto, use a Skill pertinente mais específica como desempate; proficiências de Skills sobre a mesma etapa não se somam."
+  ],
+  "skills": [
+    {
+      "id": "distribuicao_selo_mao",
+      "eixo": "preparação",
+      "observacao": "Mantém a régua 1–5. Contato pela palma e selo com uma mão permanecem permissões da técnica, não benefício automático da redução.",
+      "stages": [
+        "Reduza até 1 selo manual de uma execução que tenha selos conhecidos, mantendo pelo menos 1. Isso não muda a ação necessária.",
+        "Reduza até 2 selos manuais da execução, mantendo pelo menos 1. Isso não muda a ação necessária.",
+        "Reduza até 3 selos manuais da execução, mantendo pelo menos 1. Isso não muda a ação necessária.",
+        "Reduza até 4 selos manuais da execução, mantendo pelo menos 1. Contato pela palma exige permissão própria da técnica.",
+        "Reduza até 5 selos manuais da execução, mantendo pelo menos 1. Um selo com uma mão exige permissão própria da técnica."
+      ]
+    },
+    {
+      "id": "canalizacao_micro",
+      "eixo": "aplicação direta",
+      "observacao": "Mede somente distância de aplicação direta de Chakra fora do corpo. Não amplia projéteis, área ou percepção.",
+      "stages": [
+        "Aplique Chakra diretamente a até 2 m do corpo, quando houver linha e meio válidos.",
+        "Aplique Chakra diretamente a até 4 m do corpo, quando houver linha e meio válidos.",
+        "Aplique Chakra diretamente a até 6 m do corpo, quando houver linha e meio válidos.",
+        "Aplique Chakra diretamente a até 8 m do corpo, quando houver linha e meio válidos.",
+        "Aplique Chakra diretamente a até 10 m do corpo, quando houver linha e meio válidos."
+      ]
+    },
+    {
+      "id": "fluxo_chakra",
+      "eixo": "meio de sustentação",
+      "observacao": "Escolhe o meio em que o usuário consegue sustentar Chakra. Duração, custo, efeito e alvo permanecem na aplicação usada.",
+      "stages": [
+        "Sustente Chakra em uma ferramenta que possa receber a aplicação.",
+        "Sustente Chakra no próprio corpo, além das ferramentas compatíveis.",
+        "Sustente uma aplicação externa contínua, pagando a manutenção que ela exigir.",
+        "Sustente Chakra em outro ser vivo quando a aplicação permitir esse alvo.",
+        "Mude o ponto de aplicação dentro do mesmo meio ou alvo já afetado, usando a ação exigida pela aplicação."
+      ]
+    },
+    {
+      "id": "canalizacao_fluida",
+      "eixo": "mobilidade durante sustentação",
+      "observacao": "Não prolonga duração, não repete dano e não cria movimento ou resposta extras.",
+      "stages": [
+        "Reoriente uma aplicação externa sustentada sem mudar de casa. A reorientação usa a ação exigida pela aplicação.",
+        "Mantenha a aplicação durante até 1 casa do seu movimento comum na rodada.",
+        "Mantenha a aplicação durante até 2 casas do seu movimento comum na rodada.",
+        "Mantenha a aplicação durante todo o trajeto comum da rodada, se ele for contínuo e sem mudança brusca de direção.",
+        "Mantenha a aplicação durante todo o trajeto comum contínuo, inclusive ao mudar de direção ou postura."
+      ]
+    },
+    {
+      "id": "resistencia_corporal",
+      "eixo": "mitigação passiva física",
+      "observacao": "Passiva permanente, sem consumo ou limite por rodada. Vale para o impacto físico de um golpe reforçado por jutsu, mas não para bola de fogo direta, veneno ou efeitos sem impacto físico.",
+      "stages": [
+        "Reduza 2 de dano de cada impacto físico recebido.",
+        "Reduza 4 de dano de cada impacto físico recebido.",
+        "Reduza 6 de dano de cada impacto físico recebido.",
+        "Reduza 8 de dano de cada impacto físico recebido.",
+        "Reduza 10 de dano de cada impacto físico recebido."
+      ]
+    },
+    {
+      "id": "reforco_muscular",
+      "eixo": "economia de Vigor por movimento físico",
+      "observacao": "Aplique o desconto uma vez a cada movimento físico elegível pago em Vigor, conforme sua classe de esforço. Não aplique por casa nem por impacto. O custo do jutsu é separado e não recebe desconto, inclusive quando pago em Vigor por falta de Chakra. Os custos-base 10/15/20 continuam em teste; a classificação de caminhada, corrida e saltos ainda não foi definida.",
+      "stages": [
+        "A cada movimento físico pago e elegível, reduza o custo em 1 Vigor se simples, 2 se mediano ou 3 se complexo.",
+        "A cada movimento físico pago e elegível, reduza o custo em 2 Vigor se simples, 3 se mediano ou 4 se complexo.",
+        "A cada movimento físico pago e elegível, reduza o custo em 3 Vigor se simples, 4 se mediano ou 5 se complexo.",
+        "A cada movimento físico pago e elegível, reduza o custo em 4 Vigor se simples, 5 se mediano ou 6 se complexo.",
+        "A cada movimento físico pago e elegível, reduza o custo em 5 Vigor se simples, 6 se mediano ou 7 se complexo."
+      ]
+    },
+    {
+      "id": "resistencia_de_aco",
+      "eixo": "resistência à interrupção",
+      "observacao": "Proposta de teste em inteiros. Não reduz HP; dano direto após mitigação é comparado com o limiar. Arremesso e efeitos específicos ainda podem deslocar.",
+      "stages": [
+        "Dano direto de até 5 HP não interrompe sua concentração nem desfaz sua postura por dano somente.",
+        "Dano direto de até 10 HP não interrompe sua concentração nem desfaz sua postura por dano somente.",
+        "Dano direto de até 15 HP não interrompe sua concentração nem desfaz sua postura por dano somente.",
+        "Dano direto de até 20 HP não interrompe sua concentração nem desfaz sua postura por dano somente.",
+        "Dano direto de até 25 HP não interrompe sua concentração nem desfaz sua postura por dano somente."
+      ]
+    },
+    {
+      "id": "pele_de_chakra",
+      "eixo": "mitigação ativa por concentração",
+      "observacao": "Parâmetros de teste: ativação 8 CH, manutenção 4 CH por turno; uma concentração ativa por vez. Revisar antes de publicar.",
+      "stages": [
+        "Ative por 8 CH e mantenha por 4 CH por turno. Enquanto concentrado, mitigue 2 HP do primeiro dano direto recebido na rodada.",
+        "Ative por 8 CH e mantenha por 4 CH por turno. Enquanto concentrado, mitigue 3 HP do primeiro dano direto recebido na rodada.",
+        "Ative por 8 CH e mantenha por 4 CH por turno. Enquanto concentrado, mitigue 4 HP do primeiro dano direto recebido na rodada.",
+        "Ative por 8 CH e mantenha por 4 CH por turno. Enquanto concentrado, mitigue 5 HP do primeiro dano direto recebido na rodada.",
+        "Ative por 8 CH e mantenha por 4 CH por turno. Enquanto concentrado, mitigue 6 HP do primeiro dano direto recebido na rodada."
+      ]
+    },
+    {
+      "id": "katon",
+      "eixo": "proficiência elemental",
+      "observacao": "Não concede automaticamente Jutsus de Fogo nem altera custo, dano, Rank, área ou quantidade de ações.",
+      "stages": [
+        "Aprenda a moldar Fogo. Use proficiência 1 para desempatar um confronto de controle de Katon quando a Skill for pertinente.",
+        "Use proficiência 2 para desempatar um confronto de controle de Katon quando a Skill for pertinente.",
+        "Use proficiência 3 para desempatar um confronto de controle de Katon quando a Skill for pertinente.",
+        "Use proficiência 4 para desempatar um confronto de controle de Katon quando a Skill for pertinente.",
+        "Use proficiência 5 para desempatar um confronto de controle de Katon quando a Skill for pertinente."
+      ]
+    },
+    {
+      "id": "fuuton",
+      "eixo": "proficiência elemental",
+      "observacao": "Não concede automaticamente Jutsus de Vento nem altera custo, dano, Rank, área ou quantidade de ações.",
+      "stages": [
+        "Aprenda a moldar Vento. Use proficiência 1 para desempatar um confronto de controle de Fūton quando a Skill for pertinente.",
+        "Use proficiência 2 para desempatar um confronto de controle de Fūton quando a Skill for pertinente.",
+        "Use proficiência 3 para desempatar um confronto de controle de Fūton quando a Skill for pertinente.",
+        "Use proficiência 4 para desempatar um confronto de controle de Fūton quando a Skill for pertinente.",
+        "Use proficiência 5 para desempatar um confronto de controle de Fūton quando a Skill for pertinente."
+      ]
+    },
+    {
+      "id": "suiton",
+      "eixo": "proficiência elemental",
+      "observacao": "Não concede automaticamente Jutsus de Água nem altera custo, dano, Rank, área ou quantidade de ações.",
+      "stages": [
+        "Aprenda a moldar Água. Use proficiência 1 para desempatar um confronto de controle de Suiton quando a Skill for pertinente.",
+        "Use proficiência 2 para desempatar um confronto de controle de Suiton quando a Skill for pertinente.",
+        "Use proficiência 3 para desempatar um confronto de controle de Suiton quando a Skill for pertinente.",
+        "Use proficiência 4 para desempatar um confronto de controle de Suiton quando a Skill for pertinente.",
+        "Use proficiência 5 para desempatar um confronto de controle de Suiton quando a Skill for pertinente."
+      ]
+    },
+    {
+      "id": "dominio_suiton",
+      "eixo": "disputa por controle da água",
+      "observacao": "Skill atualmente vazia. Atua só quando dois usuários disputam o mesmo volume de água já controlado; usar este estágio como desempate após CTR, sem somar também o estágio de Suiton.",
+      "stages": [
+        "Numa disputa pelo mesmo volume de água já controlado, use Domínio 1 como desempate depois de CTR. Não cria água extra.",
+        "Numa disputa pelo mesmo volume de água já controlado, use Domínio 2 como desempate depois de CTR. Não cria água extra.",
+        "Numa disputa pelo mesmo volume de água já controlado, use Domínio 3 como desempate depois de CTR. Não cria água extra.",
+        "Numa disputa pelo mesmo volume de água já controlado, use Domínio 4 como desempate depois de CTR. Não cria água extra.",
+        "Numa disputa pelo mesmo volume de água já controlado, use Domínio 5 como desempate depois de CTR. Não cria água extra."
+      ]
+    },
+    {
+      "id": "primeiros_socorros",
+      "eixo": "estabilização de campo",
+      "observacao": "Skill atualmente vazia. Exige tempo, acesso ao paciente e material compatível; não recupera HP nem remove estados sem regra própria.",
+      "stages": [
+        "Avalie consciência, respiração e sangramento visível de um paciente alcançável usando sua ação.",
+        "Imobilize uma lesão aparente para transportar um paciente sem agravá-la por manuseio comum.",
+        "Estanque um sangramento externo sério com material de campo e uma ação de tratamento.",
+        "Faça triagem de vários feridos na cena; cada tratamento continua exigindo sua própria ação e material.",
+        "Estabilize temporariamente um trauma grave para transporte até cuidado avançado, se houver material e tempo. Não restaura HP."
+      ]
+    },
+    {
+      "id": "medicina_intermediaria",
+      "eixo": "tratamento clínico não cirúrgico",
+      "observacao": "Skill atualmente vazia. A rota visual parte de Primeiros Socorros, mas o snapshot não registra requisito de compra; revisar antes de publicar.",
+      "stages": [
+        "Reconheça sinais de fratura, infecção e lesão interna sob exame direto.",
+        "Limpe e imobilize ferimentos comuns com instrumentos adequados fora da pressão do combate.",
+        "Acompanhe a evolução de um paciente estabilizado e identifique piora que exija cirurgia.",
+        "Prepare o paciente e os instrumentos para um procedimento cirúrgico realizado por quem tenha a Skill adequada.",
+        "Estabilize temporariamente uma lesão interna para encaminhamento cirúrgico, com tempo e materiais apropriados. Não restaura HP."
+      ]
+    },
+    {
+      "id": "cirurgiao_humanos",
+      "eixo": "cirurgia humana",
+      "observacao": "Skill atualmente vazia. Requer ambiente, instrumentos e tempo adequados; grau de ferimento e recuperação futura continuam em regra médica própria.",
+      "stages": [
+        "Realize um procedimento humano simples e planejado em paciente estabilizado.",
+        "Controle sangramento e feche tecido superficial durante um procedimento adequado.",
+        "Repare lesão profunda localizada com instrumentos e assistência compatíveis.",
+        "Conduza uma cirurgia urgente em paciente estabilizado quando o tempo for limitado.",
+        "Conduza cirurgia complexa em mais de uma região afetada com equipe e ambiente adequados. Não restaura HP instantaneamente."
+      ]
+    },
+    {
+      "id": "anatomia_medicina_legista",
+      "eixo": "exame de ferimentos e vestígios",
+      "observacao": "Skill atualmente vazia. A conclusão depende de evidência; não identifica automaticamente autor ou técnica de um ferimento.",
+      "stages": [
+        "Descreva ferimentos externos observáveis e diferencie cortes, impacto e perfuração comuns.",
+        "Identifique sinais internos acessíveis a exame apropriado e registre incertezas.",
+        "Colete e preserve amostras sem contaminar vestígios comuns.",
+        "Compare marcas e sequência provável de lesões quando houver evidência suficiente.",
+        "Reconstrua uma hipótese técnica do trauma a partir de vários vestígios; declare hipóteses alternativas quando a prova não for conclusiva."
+      ]
+    },
+    {
+      "id": "medicina_veterinaria",
+      "eixo": "cuidado clínico animal",
+      "observacao": "Skill atualmente vazia. Cirurgia animal continua em ramo próprio; cura em HP e efeitos de Chakra exigem regras próprias.",
+      "stages": [
+        "Avalie respiração, ferimentos e comportamento de um animal comum alcançável.",
+        "Imobilize e transporte um animal ferido sem agravamento por manuseio comum.",
+        "Trate ferimentos externos de espécies conhecidas com material adequado.",
+        "Identifique sinais de lesão interna ou doença e prepare encaminhamento cirúrgico quando necessário.",
+        "Estabilize temporariamente um animal gravemente ferido para cuidado avançado, com tempo e material. Não restaura HP."
+      ]
+    },
+    {
+      "id": "moldar_chakra_4",
+      "eixo": "maestria de moldagem",
+      "observacao": "Preserva acesso a Rank A no estágio 1 e S no 5. Substitui bônus genérico de 20 m, 10 m e desconto de 20% em Rank A por proficiência de moldagem; não altera métricas do Jutsu.",
+      "stages": [
+        "Pode aprender técnicas Rank A cujos demais requisitos cumpra. Use proficiência 1 para desempatar uma disputa de forma de Chakra.",
+        "Use proficiência 2 para desempatar uma disputa de forma de Chakra. Alcance e área continuam os da aplicação.",
+        "Use proficiência 3 para desempatar uma disputa de forma de Chakra. Alcance e área continuam os da aplicação.",
+        "Use proficiência 4 para desempatar uma disputa de forma de Chakra. Custo e manutenção continuam os da aplicação.",
+        "Pode aprender técnicas Rank S cujos demais requisitos cumpra. Use proficiência 5 para desempatar uma disputa de forma de Chakra."
+      ]
+    },
+    {
+      "id": "esquiva_agil",
+      "eixo": "tempo de esquiva física",
+      "observacao": "Texto atual é 'Sem descrição'. Não concede outra resposta ou movimento; atua no desempate da esquiva comum.",
+      "stages": [
+        "Use proficiência 1 no desempate do tempo de uma esquiva física válida. A resposta e o deslocamento comum seguem seus limites.",
+        "Use proficiência 2 no desempate do tempo de uma esquiva física válida. A resposta e o deslocamento comum seguem seus limites.",
+        "Use proficiência 3 no desempate do tempo de uma esquiva física válida. A resposta e o deslocamento comum seguem seus limites.",
+        "Use proficiência 4 no desempate do tempo de uma esquiva física válida. A resposta e o deslocamento comum seguem seus limites.",
+        "Use proficiência 5 no desempate do tempo de uma esquiva física válida. A resposta e o deslocamento comum seguem seus limites."
+      ]
+    },
+    {
+      "id": "esquiva_terrestre",
+      "eixo": "esquiva estacionária em solo",
+      "observacao": "Texto atual é 'sem descrição'. Permite mudar postura dentro da própria casa contra linha física estreita; não funciona contra toda uma área nem libera movimento comum extra.",
+      "stages": [
+        "Como resposta em solo firme, tente sair da linha de um golpe físico estreito sem mudar de casa. Use proficiência 1 no desempate.",
+        "Como resposta em solo firme, tente sair da linha de um golpe físico estreito sem mudar de casa. Use proficiência 2 no desempate.",
+        "Como resposta em solo firme, tente sair da linha de um golpe físico estreito sem mudar de casa. Use proficiência 3 no desempate.",
+        "Como resposta em solo firme, tente sair da linha de um golpe físico estreito sem mudar de casa. Use proficiência 4 no desempate.",
+        "Como resposta em solo firme, tente sair da linha de um golpe físico estreito sem mudar de casa. Use proficiência 5 no desempate."
+      ]
+    },
+    {
+      "id": "esquiva_acrobatica",
+      "eixo": "esquiva com obstáculo ou desnível",
+      "observacao": "Especialização de terreno. Usa a mesma resposta; se cruzar para outra casa, consome a oportunidade de movimento comum.",
+      "stages": [
+        "Em terreno com apoio e espaço, tente uma evasão acrobática sobre obstáculo baixo ou desnível. Use proficiência 1 no desempate.",
+        "Em terreno com apoio e espaço, tente uma evasão acrobática sobre obstáculo baixo ou desnível. Use proficiência 2 no desempate.",
+        "Em terreno com apoio e espaço, tente uma evasão acrobática sobre obstáculo baixo ou desnível. Use proficiência 3 no desempate.",
+        "Em terreno com apoio e espaço, tente uma evasão acrobática sobre obstáculo baixo ou desnível. Use proficiência 4 no desempate.",
+        "Em terreno com apoio e espaço, tente uma evasão acrobática sobre obstáculo baixo ou desnível. Use proficiência 5 no desempate."
+      ]
+    },
+    {
+      "id": "jogo_de_pes",
+      "eixo": "limite de movimento comum",
+      "observacao": "Proposta ligada ao pedido de +1 a +5 quadrados. Custo em VIG por casa e oportunidade única de movimento continuam iguais; as simulações históricas não devem receber o bônus retroativamente.",
+      "stages": [
+        "Aumente em 1 casa o limite do seu único trajeto de movimento comum na rodada, pagando o custo de cada casa percorrida.",
+        "Aumente em 2 casas o limite do seu único trajeto de movimento comum na rodada, pagando o custo de cada casa percorrida.",
+        "Aumente em 3 casas o limite do seu único trajeto de movimento comum na rodada, pagando o custo de cada casa percorrida.",
+        "Aumente em 4 casas o limite do seu único trajeto de movimento comum na rodada, pagando o custo de cada casa percorrida.",
+        "Aumente em 5 casas o limite do seu único trajeto de movimento comum na rodada, pagando o custo de cada casa percorrida."
+      ]
+    },
+    {
+      "id": "aparo_de_maos_nuas",
+      "eixo": "aparo de golpe desarmado",
+      "observacao": "Remove o contra-ataque e o dano de 'metade da força' implícitos no texto antigo. Uma resposta ganha disputa de aparo e transforma o golpe em bloqueio parcial; Defesa Básica pode então mitigar.",
+      "stages": [
+        "Como resposta estacionária, dispute o aparo de um golpe desarmado. Use proficiência 1 no desempate; vitória gera bloqueio parcial, sem contra-ataque.",
+        "Como resposta estacionária, dispute o aparo de um golpe desarmado. Use proficiência 2 no desempate; vitória gera bloqueio parcial, sem contra-ataque.",
+        "Como resposta estacionária, dispute o aparo de um golpe desarmado. Use proficiência 3 no desempate; vitória gera bloqueio parcial, sem contra-ataque.",
+        "Como resposta estacionária, dispute o aparo de um golpe desarmado. Use proficiência 4 no desempate; vitória gera bloqueio parcial, sem contra-ataque.",
+        "Como resposta estacionária, dispute o aparo de um golpe desarmado. Use proficiência 5 no desempate; vitória gera bloqueio parcial, sem contra-ataque."
+      ]
+    }
+  ]
+}

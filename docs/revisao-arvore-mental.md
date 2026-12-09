@@ -1,0 +1,51 @@
+# Revisão da árvore Mental — primeiro diagnóstico
+
+Fonte: snapshot local de `game_data/skills_v1` de 03/12/2026, representado em `mapa-arvore-skills.html`. Este documento é uma proposta de estrutura; não altera o Firebase.
+
+## Situação atual
+
+| Ramo direto de Mental | Skills compráveis hoje | Leitura |
+| --- | ---: | --- |
+| Artesanato | 0 | Rotas de gemas, tecido e carpintaria desenhadas apenas como nós-guia. |
+| Reconhecimento de Terreno | 0 | Exploração e rastreamento desenhados, sem progressão comprável. |
+| Foco e Concentração | 0 | Três caminhos conceituais, sem progressão comprável. |
+| Pesquisa Básica | 40 | Concentra Botânica (7), Mineração (5), Experimentos (4), Medicina (7) e Química (17). |
+| Forja | 8 | Materiais avançados são nós-guia; as oito compras estão concentradas nas primeiras etapas. |
+| Pesquisa Futurística | 0 | Engenharia, Eletricidade, Robótica e Genética aparecem como esqueleto. |
+| Criação de Armadilhas | 0 | Gatilhos, terreno, mecanismos e fumaça aparecem como esqueleto. |
+| Artes Nobres | 0 | Profissões artísticas e culinária aparecem como esqueleto. |
+
+No total, Mental tem 48 Skills compráveis. Destas, 43 ainda não exibem cinco estágios explícitos no texto de origem e 17 não têm descrição. A contagem de nós-guia não deve ser confundida com opções compráveis.
+
+## Direção de refatoração
+
+1. **Preservar as oito áreas como portas de entrada.** Uma porta pode continuar sem compra; o primeiro investimento deve ser uma Skill com cinco estágios e função própria.
+2. **Separar capacidade geral de especialização.** O fundamento abre a prática. O jogador escolhe a aplicação (por exemplo, arma ninja ou pesada; remédio ou veneno) e investir nela até o estágio 5 deve continuar valendo depois de abrir outro caminho.
+3. **Usar materiais, receitas, equipamentos e condições narrativas como marcos.** Um material de Rank superior não substitui a Skill que ensina a trabalhá-lo, e não deve virar automaticamente bônus de dano.
+4. **Comparar rotas pelo custo completo em pontos.** Antes de fixar quantidade de Skills por ramo, calcular acesso, custo de maximização e combinações com caminhos de combate no limite de 200 pontos de Skill.
+5. **Escrever cada estágio com uma mudança verificável.** Declarar o que pode fazer, preparação e ferramenta necessárias, teste ou confronto aplicável, limite e como falha. Efeitos de combate devem usar as mesmas regras de dano, ação e recursos da ficha.
+
+## Trabalho por área
+
+| Área | Estrutura sugerida para testar | Problema a resolver |
+| --- | --- | --- |
+| Artesanato | Fundamento de manufatura → escolha entre gemas, tecido e carpintaria → obras especializadas. | Hoje há três rotas longas sem uma compra sequer; distinguir qualidade, tempo de produção e uso do objeto. |
+| Reconhecimento de Terreno | Leitura de terreno → escolha entre investigação, rastreamento e sobrevivência. | A longa cadeia do caçador não oferece decisão intermediária nem teste definido. |
+| Foco e Concentração | Foco básico → determinação sob pressão, aquietar a mente ou planejamento. | Separar resistência à interrupção, autocontrole e preparo tático; não dar ações extras por título. |
+| Botânica | Colheita/plantio → estudo vegetal → escolha entre remédio e toxina. | `Mini Fazenda` e produtos medicinais precisam de resultados próprios; cultivo não pode virar pré-requisito universal. |
+| Mineração | Extração → prospecção ou purificação de gemas. | Especificar rendimento, tempo e qualidade; impedir que o nome do minério sozinho conceda efeito mecânico. |
+| Experimentos | Método experimental → amostras, cobaias ou testes de sangue, com restrições de mesa. | Definir consequência e limite de cada procedimento antes de ligá-lo a benefícios de combate. |
+| Medicina | Primeiros Socorros → medicina humana, veterinária ou anatomia/legista → cirurgias correspondentes. | Distinguir HP, ferimento, condição e tempo de tratamento; cinco textos já estão em rascunho local. |
+| Química | Preparação básica → preparação intermediária/avançada → escolha entre paralisante, alucinógeno, necrosante e infectante; gás como forma de aplicação. | A cadeia atual obriga passar por um tipo de composto para chegar a outro; separar fabricação, entrega e efeito. |
+| Forja | Fundamento de oficina → armas ninja, armas pesadas ou mecanismos → domínio de materiais. | As oito Skills compráveis não acompanham as longas trilhas de materiais; `Ignição Falha` precisa de função definida. |
+| Pesquisa Futurística | Engenharia de base → mecânica, elétrica ou robótica; genética em revisão separada. | A árvore inteira está em nós-guia; não presumir que cada conceito histórico deva virar compra. |
+| Armadilhas | Preparação de armadilha → gatilho, terreno, mecanismo ou dispersão. | Definir descoberta, ativação, área, desarme e número de armadilhas sustentadas. |
+| Artes Nobres | Ofício de base → escolha de arte/culinária → obra ou serviço de alto nível. | Precisar se esta área terá efeitos sociais, econômicos ou de suporte e onde entra na progressão de pontos. |
+
+## Primeiro lote recomendado
+
+Revisar **Forja, Medicina e Química** antes de criar novas compras nas seis áreas vazias. Forja já foi apontada como fraca na revisão Física; Medicina tem cinco Skills com texto provisório; Química é o maior ramo mental e hoje mistura pré-requisitos de efeitos diferentes. Manter as propostas no mapa/rascunho até validar custo em pontos e testes de mesa.
+
+## Situação da árvore Física
+
+O desenho agora permite comparar os cinco ramos principais e explorar a árvore completa por base. Isso melhora a leitura da **estrutura**, mas não conclui o balanceamento: 95 Skills compráveis, 83 sem cinco estágios explícitos no snapshot de origem. O rascunho local reescreve oito Skills físicas; os demais nomes e objetivos no mapa são propostas de revisão, não regras aprovadas ou aplicadas ao Firebase. Também faltam testes de custo de rota, dano, defesa e interação entre especializações.

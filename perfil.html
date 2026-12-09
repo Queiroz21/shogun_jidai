@@ -831,6 +831,8 @@ userData.nivel  ??= 1;
 userData.pontos ??= 0;
 userData.skills ??= {};
 
+const legacyFrozen = userData.progressionStatus === "legacy_frozen";
+
 allSkills = await loadSkills();
 
 allSkills.forEach(skill => {
@@ -841,9 +843,12 @@ skill.level = userData.skills[skill.id] ?? 0;
 await carregarFichasDisponiveis();
 
 renderPerfil();
-setupProfileAvatar(fichaACarregar);
-setupDeferredAttributes(fichaACarregar);
+if (!legacyFrozen) {
+  setupProfileAvatar(fichaACarregar);
+  setupDeferredAttributes(fichaACarregar);
+}
 renderSkills();
+applyLegacyReadOnlyMode(legacyFrozen);
 // Ranking de XP desativado no perfil.
 // loadLeaderboard();
 
@@ -866,6 +871,20 @@ if (principalData.admin) {
   }
 }
 });
+
+function applyLegacyReadOnlyMode(frozen) {
+  if (!frozen) return;
+  if (!document.getElementById("legacy-frozen-notice")) {
+    const notice = document.createElement("div");
+    notice.id = "legacy-frozen-notice";
+    notice.setAttribute("role", "status");
+    notice.style.cssText = "position:sticky;top:0;z-index:9999;padding:12px 18px;background:#3a2605;border:1px solid #f0a52b;color:#ffe2a6;text-align:center;font-weight:700";
+    notice.textContent = "Ficha legado — disponível apenas para consulta. Toda progressão está congelada.";
+    document.body.prepend(notice);
+  }
+  document.querySelectorAll(".attr-input, .attr-btn, #btnSaveAttributes, #save-initial-attributes, #profile-avatar-file")
+    .forEach(element => { element.disabled = true; });
+}
 
 // Função para carregar fichas disponíveis do jogador
 async function carregarFichasDisponiveis() {
@@ -1443,6 +1462,10 @@ updateRadarChart();
 }
 
 async function saveAttributes() {
+if (userData.progressionStatus === "legacy_frozen") {
+  alert("Esta ficha legado está congelada e disponível apenas para consulta.");
+  return;
+}
 // Valida total de atributos e salva no Firebase
 // Verifica: não pode reduzir abaixo do salvo, não pode exceder total
 // Atualiza userData.atributos e savedAttributeValues (bloqueia redução)

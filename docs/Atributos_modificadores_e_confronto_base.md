@@ -20,13 +20,14 @@ Esses pontos representam **investimento na árvore**, não a capacidade bruta do
 ### Atributos do Personagem
 São os valores utilizados para representar capacidades individuais e participar de testes e confrontos.
 
-A progressão considerada é de **8 pontos de atributo por nível**.
+A ficha atual começa com **100 pontos no nível 1** e recebe **8 pontos de atributo por avanço**. Total no nível N: `100 + 8 × (N − 1)`.
 
-- Nível 10: 80 pontos totais
-- Nível 50: 400 pontos totais
-- Nível 100: 800 pontos totais
+- Nível 10: 172 pontos totais
+- Nível 25: 292 pontos totais
+- Nível 50: 492 pontos totais
+- Nível 100: 892 pontos totais
 
-No nível 100, uma distribuição perfeitamente equilibrada seria 100 pontos em cada um dos oito atributos.
+No nível 100, uma distribuição quase equilibrada seria 112 pontos em quatro atributos e 111 nos outros quatro.
 
 ---
 
@@ -56,9 +57,15 @@ No nível 100, uma distribuição perfeitamente equilibrada seria 100 pontos em 
 
 Nenhum atributo composto pode ser usado para formar outro atributo composto. Todos são derivados diretamente dos oito atributos-base.
 
+### Capacidade-base de carga
+
+**Carga normal (kg) = 50% do peso corporal (kg) + 1 kg por cada 2 pontos completos de FOR.** Use a FOR da ficha, não o modificador. Com 70 kg e FOR 30, são 35 + 15 = **50 kg**.
+
+Esse limite se refere ao peso que o personagem pode transportar normalmente. Volume e acondicionamento ainda importam. Não aumenta dano, agarrão nem quanto se pode erguer com uma mão. Penalidades por sobrecarga serão tratadas separadamente.
+
 ### HP
 
-**HP = FOR + CON**
+**HP = 3 × (FOR + CON)**
 
 Representa a integridade física e a capacidade do corpo de suportar dano.
 
@@ -70,7 +77,7 @@ Representa a qualidade da execução corporal/técnica: leitura, precisão, coor
 
 ### Chakra (CHA)
 
-**CHA = ESP + INT**
+**CHA = 2 × (ESP + INT)**
 
 Representa a reserva de chakra utilizável pelo personagem.
 
@@ -78,7 +85,7 @@ A regra representa o funcionamento padrão do sistema. Clãs, linhagens, Jinchū
 
 ### Vigor (VIG)
 
-**VIG = ESP + CON**
+**VIG = 2 × (ESP + CON)**
 
 Representa energia vital, resistência ao esforço, capacidade de continuar lutando e tolerância à exaustão.
 
@@ -86,10 +93,10 @@ Representa energia vital, resistência ao esforço, capacidade de continuar luta
 
 | Composto | Fórmula |
 |---|---|
-| HP | FOR + CON |
+| HP | 3 × (FOR + CON) |
 | TEC | PER + AGI |
-| CHA | ESP + INT |
-| VIG | ESP + CON |
+| CHA | 2 × (ESP + INT) |
+| VIG | 2 × (ESP + CON) |
 
 ESP funciona como um eixo importante: alterações espirituais podem afetar tanto Chakra quanto Vigor. CON afeta HP e Vigor, enquanto INT afeta Chakra.
 
@@ -119,7 +126,7 @@ A progressão deixa de ser linear depois dos patamares intermediários. Isso cri
 
 40 pontos é o primeiro patamar neutro e funcional. 100 pontos já representam um personagem treinado naquele atributo. 200 pontos representam uma especialização de elite. 300+ começa a representar capacidade excepcional, enquanto 400+ exige uma concentração extrema de pontos.
 
-Um personagem de nível 100 possui apenas 800 pontos totais. Portanto, investir 300 ou 400 pontos em um único atributo implica sacrificar significativamente outros campos.
+Um personagem de nível 100 possui 892 pontos totais. Portanto, investir 300 ou 400 pontos em um único atributo implica sacrificar significativamente outros campos.
 
 ---
 

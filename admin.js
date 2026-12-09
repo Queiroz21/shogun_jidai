@@ -2134,7 +2134,8 @@ async function loadPlayers() {
             cla: data.cla || data.clan || "Nenhum",
             xp: data.xp || 0,
             nivel: data.nivel || data.level || 1,
-            pontos: data.pontos || 0
+            pontos: data.pontos || 0,
+            progressionStatus: data.progressionStatus || ''
           });
         });
 
@@ -2207,7 +2208,9 @@ function loadPlayersSelect() {
     seenIds.add(player.id);
     const option = document.createElement("option");
     option.value = player.id;
-    option.textContent = `${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"}`;
+    const frozen = player.progressionStatus === "legacy_frozen";
+    option.textContent = `${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"}${frozen ? " · LEGADO CONGELADO" : ""}`;
+    option.disabled = frozen;
     select.appendChild(option);
   });
 }
@@ -2872,6 +2875,13 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
 
     if (!playerSnap.exists()) {
       showXPError("Jogador não encontrado em nenhuma coleção!");
+      return;
+    }
+
+    const fichaStatusSnap = await getDoc(doc(db, "fichas", playerId));
+    const fichaStatus = fichaStatusSnap.exists() ? fichaStatusSnap.data()?.progressionStatus : null;
+    if (playerData?.progressionStatus === "legacy_frozen" || fichaStatus === "legacy_frozen") {
+      showXPError("Esta ficha é legado congelado e não pode receber XP, Ryous, itens, invocações ou bônus de árvore.");
       return;
     }
 

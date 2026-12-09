@@ -12,12 +12,27 @@ import { onAuthStateChanged } from
 requireAuth();
 
 let currentUID = null;
+let currentFichaUID = null;
 let skillsState = {};
 let userData = {};
 let skills = [];
 let currentCategory = "fisico";
 let lastScroll = { left: 0, top: 0 };
 let openNodes = new Set();
+
+function isLegacyFrozen(data = userData) {
+  return data?.progressionStatus === "legacy_frozen";
+}
+
+function showLegacyFrozenNotice() {
+  if (!isLegacyFrozen() || document.getElementById("legacy-frozen-notice")) return;
+  const notice = document.createElement("div");
+  notice.id = "legacy-frozen-notice";
+  notice.setAttribute("role", "status");
+  notice.style.cssText = "position:sticky;top:0;z-index:9999;padding:12px 18px;background:#3a2605;border:1px solid #f0a52b;color:#ffe2a6;text-align:center;font-weight:700";
+  notice.textContent = "Ficha legado — disponível apenas para consulta. XP, níveis, atributos e Skills estão congelados.";
+  document.body.prepend(notice);
+}
 
 /* =========================================================
    XP — PROGRESSÃO REAL (100, 300, 600…)
@@ -123,6 +138,7 @@ onAuthStateChanged(auth, async user => {
   // Verificar se há ficha selecionada em localStorage (para múltiplas fichas)
   const selectedFichaUID = localStorage.getItem("selectedFichaUID");
   const fichaACarregar = selectedFichaUID || currentUID;
+  currentFichaUID = fichaACarregar;
 
   const snap = await getDoc(doc(db, "fichas", fichaACarregar));
   userData = snap.data() ?? {};
@@ -139,10 +155,11 @@ onAuthStateChanged(auth, async user => {
     Object.entries(userData.skills).map(([k,v]) => [k, Number(v) || 0])
   );
   // se a limpeza mudou algo, envia de volta ao Firestore para corrigir a ficha
-  if (JSON.stringify(cleanedSkills) !== JSON.stringify(userData.skills)) {
+  if (!isLegacyFrozen() && JSON.stringify(cleanedSkills) !== JSON.stringify(userData.skills)) {
     await updateDoc(doc(db, "fichas", fichaACarregar), { skills: cleanedSkills });
   }
   userData.skills = cleanedSkills;
+  showLegacyFrozenNotice();
 
 
 
@@ -233,7 +250,7 @@ function trocaFichaSemReload(e) {
 /* =========================================================
    LEVEL UP — XP REAL + POPUP
    Verifica se jogador atingiu novo nível
-   Se sim: ganha +3 pontos de árvore e +40 de atributo
+   Se sim: ganha +2 pontos de árvore e +40 de atributo
    Usado em: onAuthStateChanged auth listener
 ========================================================= */
 // Cálculo de XP necessário pra atingir um nível
@@ -247,6 +264,7 @@ function xpTotalForLevel(level) {
 // Detecta level up e distribui rewards (pontos árvore + atributo)
 // Mostra popup com informações dos ganhos
 async function checkLevelUp() {
+  if (isLegacyFrozen()) return;
   let oldLevel = userData.nivel;
 
   while (userData.xp >= xpTotalForLevel(userData.nivel + 1)) {
@@ -255,12 +273,12 @@ async function checkLevelUp() {
 
   if (userData.nivel > oldLevel) {
     const gainedLevels = userData.nivel - oldLevel;
-    const gainedTreePoints = gainedLevels * 3; // ✅ 3 pontos por nível na árvore
+    const gainedTreePoints = gainedLevels * 2; // ✅ 2 pontos por nível na árvore
     const gainedAttrPoints = gainedLevels * (userData.atributosBase ? pontosPorAvanco : 40);
 
     userData.pontos += gainedTreePoints;
 
-    await updateDoc(doc(db, "fichas", currentUID), {
+    await updateDoc(doc(db, "fichas", currentFichaUID), {
       nivel: userData.nivel,
       pontos: userData.pontos
     });
@@ -976,6 +994,10 @@ function renderNode(skill) {
    Usado em: closeConfirm() após confirmação do modal
 ========================================================= */
 async function levelUp(id) {
+  if (isLegacyFrozen()) {
+    alert("Esta é uma ficha legado congelada e não pode comprar ou evoluir Skills.");
+    return;
+  }
   const sk = skills.find(s => s.id === id);
   if (!sk || sk.level >= sk.max || userData.pontos <= 0) return;
   if (!checkRequirements(sk).unlocked) return;
@@ -984,7 +1006,7 @@ async function levelUp(id) {
   userData.pontos--;
   skillsState[id] = sk.level;
 
-  await updateDoc(doc(db, "fichas", currentUID), {
+  await updateDoc(doc(db, "fichas", currentFichaUID), {
     skills: skillsState,
     pontos: userData.pontos
   });

@@ -39,24 +39,25 @@ Da mesma forma, 200 AGI não significa literalmente ser duas vezes mais rápido 
 
 ## 3. Progressão dos pontos
 
-A progressão planejada é de **+8 pontos de atributos por nível**.
+A ficha atual começa com **100 pontos no nível 1** e recebe **+8 pontos de atributos por avanço**.
 
-- Nível 10: 80 pontos adquiridos pela progressão.
-- Nível 50: 400 pontos adquiridos.
-- Nível 100: 800 pontos adquiridos.
+- Nível 10: 172 pontos totais.
+- Nível 25: 292 pontos totais.
+- Nível 50: 492 pontos totais.
+- Nível 100: 892 pontos totais.
 
-O objetivo é permitir especialização real. No nível máximo, 800 pontos podem ser distribuídos de maneiras completamente diferentes.
+O objetivo é permitir especialização real. No nível máximo, 892 pontos podem ser distribuídos de maneiras completamente diferentes.
 
 Exemplos:
 
-- 100 em cada um dos oito atributos: personagem extremamente equilibrado.
-- 300 / 300 / 200: especialização extrema em apenas três capacidades.
-- 200 / 200 / 200 / 200: quatro grandes especialidades e quatro fraquezas severas.
+- 112 em quatro atributos e 111 nos outros quatro: personagem extremamente equilibrado.
+- 300 / 300 / 292: especialização extrema em apenas três capacidades.
+- 223 / 223 / 223 / 223: quatro grandes especialidades e quatro fraquezas severas.
 - Distribuições intermediárias: ninjas versáteis, especialistas ou híbridos.
 
 O custo da especialização é a **oportunidade perdida em outros atributos**. Investir centenas de pontos em POT e CTR significa necessariamente possuir menos recursos para AGI, CON, PER, INT etc.
 
-> A existência de um valor inicial de criação e eventuais limites mínimos/máximos ainda pode ser definida separadamente. Os 800 pontos representam a progressão acumulada até o nível 100.
+> O valor inicial de criação é 100 pontos no nível 1. Os 892 pontos incluem essa criação e os 99 avanços até o nível 100.
 
 ---
 
