@@ -184,14 +184,24 @@ export function setupBaseAttributes() {
   const refresh = () => {
     const values = readBaseAttributes();
     const spare = pontosIniciais - totalDistribuido(values);
-    document.getElementById("base-saldo").textContent = Number.isFinite(spare)
+    const invalid = Object.entries(values).filter(([, value]) => Number.isFinite(value) && (value < 0 || !Number.isInteger(value)));
+    document.getElementById("base-saldo").textContent = invalid.length
+      ? `Valor inválido em ${invalid.map(([id]) => id.toUpperCase()).join(", ")}: use só números inteiros de 0 a ${pontosIniciais}.`
+      : Number.isFinite(spare)
       ? spare >= 0 ? `${spare} de ${pontosIniciais} pontos disponíveis.` : `Distribuição excedida em ${-spare} pontos.`
       : "Preencha os oito valores. Use 0 para um atributo sem investimento.";
-    document.getElementById("base-recursos").textContent = Number.isFinite(spare)
+    document.getElementById("base-recursos").textContent = Number.isFinite(spare) && !invalid.length
       ? Object.entries(recursosDaFicha(values)).map(([name, value]) => `${name} ${value}`).join(" · ")
       : "";
   };
   grid.addEventListener("input", refresh);
+  // Negativo, decimal ou acima do máximo volta para o limite ao sair do campo.
+  grid.addEventListener("change", event => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !Number.isFinite(input.valueAsNumber)) return;
+    const fixed = Math.min(pontosIniciais, Math.max(0, Math.trunc(input.valueAsNumber)));
+    if (fixed !== input.valueAsNumber) { input.value = fixed; refresh(); }
+  });
   refresh();
 }
 

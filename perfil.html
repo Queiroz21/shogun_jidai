@@ -689,7 +689,7 @@ height: auto;
 
 <script src="site-header.js"></script>
 <script type="module">
-import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=atributos-iniciais";
+import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
 import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
   import {
@@ -1460,6 +1460,13 @@ fo: parseInt(document.getElementById("attr-fo").value) || 0
 
 const totalAtributos = 250 + (userData.nivel - 1) * 40;
 const totalUsed = Object.values(attrValues).reduce((a, b) => a + b, 0);
+
+// VALIDAÇÃO 0: nada negativo
+const negativos = Object.entries(attrValues).filter(([, value]) => value < 0);
+if (negativos.length) {
+  alert(`❌ ERRO: atributo não pode ser negativo (${negativos.map(([id]) => id.toUpperCase()).join(", ")}).`);
+  return;
+}
 
 // VALIDAÇÃO 1: Total não pode exceder limite
 if (totalUsed > totalAtributos) {
