@@ -23,6 +23,14 @@ let routeMode = false;
 let routeDraft = [];
 let routeDraftName = "";
 let routeDraftType = "commercial";
+let routeDraftScene = "";
+// Nuvem do mapa mundi: pedaços liberados pela ADM (map_fog_reveals) + caminhos de rotas com cena aprovada.
+let fogReveals = [];
+let fogEnabled = false;
+let fogPreview = false;
+let fogPlacing = false;
+let myScenes = [];
+let receivedShares = [];
 let locationListScope = "global";
 let routeListScope = "global";
 let currentRegion = null;
@@ -798,7 +806,8 @@ function updateHereChip() {
 }
 
 function renderLocations(filter = "") {
-  const visible = locations.filter(item => `${item.name} ${item.type} ${item.description}`.toLowerCase().includes(filter.toLowerCase()));
+  const visible = locations.filter(item => `${item.name} ${item.type} ${item.description}`.toLowerCase().includes(filter.toLowerCase()))
+    .filter(item => !fogActive() || item.id === hereLocationId || String(item.id).startsWith("pending-") || isRevealed(item));
   const listed = visible.filter(item => locationListScope === "mine"
     ? item.creatorId === currentUser?.uid || item.createdBy === currentUser?.uid
     : !item.privateSecret && !String(item.id).startsWith("pending-"));
@@ -860,7 +869,9 @@ function routeLabelPoint(points) {
   return { x:(points[middle].x+points[next].x)/2, y:(points[middle].y+points[next].y)/2 };
 }
 
-const routesInCurrentScope = () => worldRoutes.filter(route => routeListScope === "mine" ? route.createdBy === currentUser?.uid : route.type === "commercial");
+const routesInCurrentScope = () => routeListScope === "mine"
+  ? [...worldRoutes.filter(route => route.createdBy === currentUser?.uid || (route.type !== "commercial" && traveledBy(route))), ...sharedRoutes()]
+  : worldRoutes.filter(route => route.type === "commercial");
 
 function renderRoutes() {
   const svg = document.getElementById("map-routes");
@@ -871,7 +882,7 @@ function renderRoutes() {
     const path = route.points?.length >= 2 ? routePath(points) : legacyRouteCurve(route.start, route.end);
     const distance = Number(route.distanceKm || routeDistance(points));
     const label = routeLabelPoint(points);
-    return `<path class="world-route ${escapeHtml(route.type || "trail")}" data-route-id="${escapeHtml(route.id)}" d="${path}"></path><text class="route-distance" x="${label.x}" y="${label.y-1}">≈ ${distance.toLocaleString("pt-BR")} km</text>`;
+    return `<path class="world-route ${escapeHtml(route.type || "trail")}${route.sceneId && route.sceneApproved !== true ? " scene-pending" : ""}${route.shared ? " shared" : ""}" data-route-id="${escapeHtml(route.id)}" d="${path}"></path><text class="route-distance" x="${label.x}" y="${label.y-1}">≈ ${distance.toLocaleString("pt-BR")} km</text>`;
   }).join("");
   const tooltip = document.getElementById("route-tooltip");
   const typeNames = { commercial:"Comercial", trail:"Trilha", sea:"Marítima", danger:"Perigosa" };
@@ -897,9 +908,20 @@ function renderRoutes() {
   routeList.innerHTML = scopedRoutes.length ? scopedRoutes.map(route => {
     const points = route.points?.length >= 2 ? route.points : [route.start,route.end].filter(Boolean);
     const canDelete = isAdmin || route.createdBy === currentUser?.uid;
-    const visibility = route.type === "commercial" ? "Pública" : "Pessoal";
-    return `<article class="route-card"><strong>${escapeHtml(route.name || "Rota")}</strong><small>${typeNames[route.type] || "Trilha"} · ${visibility}</small><small class="route-coordinates">Início: ${formatPoint(points[0])}<br>Destino: ${formatPoint(points.at(-1))}</small><small>Distância total: ≈ ${Number(route.distanceKm || routeDistance(points)).toLocaleString("pt-BR")} km</small>${bijuuDistanceDetails(points.at(-1))}${canDelete ? `<button data-delete-route="${escapeHtml(route.id)}">Apagar rota</button>` : ""}</article>`;
+    const visibility = route.type === "commercial" ? "Pública" : route.shared ? "Compartilhada" : route.createdBy === currentUser?.uid ? "Pessoal" : "Você passou por ela";
+    return `<article class="route-card"><strong>${escapeHtml(route.name || "Rota")}</strong><small>${typeNames[route.type] || "Trilha"} · ${visibility}</small><small class="route-coordinates">Início: ${formatPoint(points[0])}<br>Destino: ${formatPoint(points.at(-1))}</small><small>Distância total: ≈ ${Number(route.distanceKm || routeDistance(points)).toLocaleString("pt-BR")} km</small>${routeSceneLine(route)}${bijuuDistanceDetails(points.at(-1))}${!route.shared && route.type !== "commercial" && route.createdBy === currentUser?.uid && !route.commercialRequest ? `<button data-commercial-request="${escapeHtml(route.id)}">Pedir para virar comercial</button>` : ""}${isAdmin && !route.shared && route.type !== "commercial" && route.commercialRequest ? `<button data-commercial-approve="${escapeHtml(route.id)}">Aprovar como comercial</button>` : ""}${canDelete && !route.shared ? `<button data-delete-route="${escapeHtml(route.id)}">Apagar rota</button>` : ""}</article>`;
   }).join("") : `<p>Nenhuma ${routeListScope === "mine" ? "rota sua" : "rota global"}.</p>`;
+  routeList.querySelectorAll("[data-commercial-request],[data-commercial-approve]").forEach(button => button.addEventListener("click", async () => {
+    const id = button.dataset.commercialRequest || button.dataset.commercialApprove;
+    const route = worldRoutes.find(item => item.id === id);
+    if (!route) return;
+    button.disabled = true;
+    const change = button.dataset.commercialApprove
+      ? { type:"commercial", commercialRequest:false, commercialApprovedBy:currentUser.uid, commercialApprovedAt:serverTimestamp() }
+      : { commercialRequest:true, commercialRequestedAt:serverTimestamp() };
+    try { await updateDoc(doc(db, "map_routes", id), change); Object.assign(route, change); renderRoutes(); }
+    catch (error) { button.disabled = false; alert(`Não foi possível: ${error.message}`); }
+  }));
   routeList.querySelectorAll("[data-delete-route]").forEach(button => button.addEventListener("click", async () => {
     if (!confirm("Apagar esta rota permanentemente?")) return;
     button.disabled = true;
@@ -907,8 +929,10 @@ function renderRoutes() {
       await deleteDoc(doc(db,"map_routes",button.dataset.deleteRoute));
       worldRoutes = worldRoutes.filter(route => route.id !== button.dataset.deleteRoute);
       renderRoutes();
+      renderFog(); renderLocations(document.getElementById("map-search").value);
     } catch (error) { button.disabled=false; alert(`Não foi possível apagar: ${error.message}`); }
   }));
+  renderFog();
 }
 
 async function loadRoutes() {
@@ -916,15 +940,295 @@ async function loadRoutes() {
     const snapshot = await getDocs(query(collection(db, "map_routes"), limit(150)));
     worldRoutes = snapshot.docs.map(item => ({ id:item.id, ...item.data() }));
   } else {
-    const [commercialSnapshot, personalSnapshot] = await Promise.all([
+    const [commercialSnapshot, personalSnapshot, traveledSnapshot] = await Promise.all([
       getDocs(query(collection(db, "map_routes"), where("type", "==", "commercial"), limit(150))),
-      getDocs(query(collection(db, "map_routes"), where("createdBy", "==", currentUser.uid), limit(150)))
+      getDocs(query(collection(db, "map_routes"), where("createdBy", "==", currentUser.uid), limit(150))),
+      getDocs(query(collection(db, "map_routes"), where("travelers", "array-contains", currentUser.uid), limit(150))).catch(() => ({ docs:[] }))
     ]);
     const merged = new Map();
-    [...commercialSnapshot.docs, ...personalSnapshot.docs].forEach(item => merged.set(item.id, { id:item.id, ...item.data() }));
+    [...commercialSnapshot.docs, ...personalSnapshot.docs, ...traveledSnapshot.docs].forEach(item => merged.set(item.id, { id:item.id, ...item.data() }));
     worldRoutes = [...merged.values()];
   }
   renderRoutes();
+}
+
+// ---------- Nuvem do mapa mundi (v=nuvem1) ----------
+// Regra do Sr. Queiroz (09/12): um pedaço do mapa só perde a nuvem quando é liberado (ADM)
+// ou quando há uma rota desenhada ali, e a rota só revela se estiver ligada a uma cena APROVADA.
+// "Cena" = pedido de "Solicitar XP" (xp_requests, com link da cena); aprovada = ADM terminou a avaliação.
+// Ajuste 09/12: só descobre o caminho quem PASSOU pela rota (autor ou participante da cena aprovada = travelers)
+// ou quem recebeu o mapa compartilhado (map_shares). Rota comercial: a linha aparece para todos, mas a nuvem continua.
+// Compartilhar com o grupo (clã / vila / reino) exige a vila ter o prédio abaixo; com um viajante (nick) é sempre livre.
+const SHARE_GROUP_BUILDING = "arquivo-da-vila";
+const FOG_ROUTE_KM = 60;          // largura que a rota abre para cada lado do caminho
+const FOG_KM_PER_UNIT = WORLD_MAP.widthKm / 150; // viewBox 150x100 = 6000x4000 km (escala igual nos dois eixos)
+const SCENE_APPROVED = ["completed", "approved"];
+const fogActive = () => fogEnabled && (!isAdmin || fogPreview);
+const myFichaIds = () => [currentUser?.uid, localStorage.getItem("selectedFichaUID")].filter(Boolean);
+const toKm = point => ({ x:Number(point.x) / 100 * WORLD_MAP.widthKm, y:Number(point.y) / 100 * WORLD_MAP.heightKm });
+const routePoints = route => route.points?.length >= 2 ? route.points : [route.start, route.end].filter(Boolean);
+const revealsForMe = () => [
+  ...fogReveals.filter(item => item.forAll || myFichaIds().includes(item.fichaId)),
+  ...receivedShares.flatMap(share => share.reveals || [])
+];
+const traveledBy = route => route.createdBy === currentUser?.uid || (route.travelers || []).some(id => myFichaIds().includes(id));
+const routeRevealsFog = route => route.shared === true || (route.sceneApproved === true && traveledBy(route));
+// Rotas pessoais que chegaram por compartilhamento (cópia do caminho, só leitura).
+const sharedRoutes = () => {
+  const seen = new Set(worldRoutes.map(route => route.id));
+  return receivedShares.flatMap(share => (share.routes || []).map(route => ({ ...route, shared:true, sharedBy:share.fromNick || "alguém" })))
+    .filter(route => !seen.has(route.id) && seen.add(route.id));
+};
+const discoveredRoutes = () => [...worldRoutes, ...sharedRoutes()].filter(routeRevealsFog);
+
+function segmentDistanceKm(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const t = dx || dy ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))) : 0;
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+function isRevealed(point) {
+  const p = toKm(point);
+  if (revealsForMe().some(item => Math.hypot(p.x - toKm(item).x, p.y - toKm(item).y) <= Number(item.radiusKm || 0))) return true;
+  return discoveredRoutes().some(route => {
+    const pts = routePoints(route).map(toKm);
+    return pts.slice(1).some((b, index) => segmentDistanceKm(p, pts[index], b) <= FOG_ROUTE_KM);
+  });
+}
+
+// Textura das nuvens gerada no navegador (ruído suave, emenda sem costura), sem arquivo de imagem.
+let fogTextureUrl = null;
+function fogTexture() {
+  if (fogTextureUrl) return fogTextureUrl;
+  const N = 256, canvas = document.createElement("canvas");
+  canvas.width = canvas.height = N;
+  const context = canvas.getContext("2d"), image = context.createImageData(N, N);
+  let seed = 7;
+  const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const value = new Float32Array(N * N);
+  [[64, .45], [32, .25], [16, .15], [8, .09], [4, .06]].forEach(([scale, weight]) => {
+    const k = N / scale, grid = Array.from({ length:k * k }, random);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const gx = x / scale, gy = y / scale, x0 = Math.floor(gx) % k, y0 = Math.floor(gy) % k, x1 = (x0 + 1) % k, y1 = (y0 + 1) % k;
+      let tx = gx - Math.floor(gx), ty = gy - Math.floor(gy);
+      tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+      const top = grid[y0 * k + x0] * (1 - tx) + grid[y0 * k + x1] * tx, bottom = grid[y1 * k + x0] * (1 - tx) + grid[y1 * k + x1] * tx;
+      value[y * N + x] += (top * (1 - ty) + bottom * ty) * weight;
+    }
+  });
+  let min = Infinity, max = -Infinity;
+  value.forEach(v => { min = Math.min(min, v); max = Math.max(max, v); });
+  const dark = [128, 138, 154], base = [196, 204, 214], light = [246, 248, 252];
+  value.forEach((v, index) => {
+    const n = (v - min) / (max - min), [from, to, t] = n < .5 ? [dark, base, n / .5] : [base, light, (n - .5) / .5];
+    for (let c = 0; c < 3; c++) image.data[index * 4 + c] = from[c] + (to[c] - from[c]) * t;
+    image.data[index * 4 + 3] = 255;
+  });
+  context.putImageData(image, 0, 0);
+  return fogTextureUrl = canvas.toDataURL("image/png");
+}
+
+function renderFog() {
+  const svg = document.getElementById("map-fog");
+  if (!svg) return;
+  // <svg> não tem a propriedade .hidden: mexe direto no atributo.
+  svg.toggleAttribute("hidden", !fogActive());
+  if (!fogActive()) { svg.innerHTML = ""; return; }
+  const u = km => km / FOG_KM_PER_UNIT;
+  const holes = revealsForMe().map(item => `<circle cx="${Number(item.x) * 1.5}" cy="${Number(item.y)}" r="${u(Number(item.radiusKm || 0))}" fill="url(#fog-hole)"/>`).join("");
+  const paths = discoveredRoutes().map(route => {
+    const d = routePath(routePoints(route).map(point => ({ x:Number(point.x) * 1.5, y:Number(point.y) })));
+    return `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="${u(FOG_ROUTE_KM * 2.6)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#000" stroke-width="${u(FOG_ROUTE_KM * 2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }).join("");
+  svg.innerHTML = `<defs>
+    <radialGradient id="fog-hole"><stop offset=".7" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <pattern id="fog-clouds" patternUnits="userSpaceOnUse" width="40" height="40"><image href="${fogTexture()}" width="40" height="40" preserveAspectRatio="none"/></pattern>
+    <mask id="fog-mask" maskUnits="userSpaceOnUse" x="-5" y="-5" width="160" height="110"><rect x="-5" y="-5" width="160" height="110" fill="#fff"/>${holes}${paths}</mask>
+  </defs><rect x="0" y="0" width="150" height="100" fill="url(#fog-clouds)" fill-opacity=".96" mask="url(#fog-mask)"/>`;
+}
+
+function routeSceneLine(route) {
+  if (route.shared) return `<small class="route-scene ok">🗺 Mapa compartilhado por ${escapeHtml(route.sharedBy)}</small>`;
+  const commercialLine = route.type !== "commercial" && route.commercialRequest ? `<small class="route-scene wait">🏪 Pedido para virar comercial em análise pela ADM</small>` : "";
+  return routeSceneStatus(route) + commercialLine;
+}
+function routeSceneStatus(route) {
+  if (!route.sceneId) return `<small class="route-scene none">Sem cena: não tira a nuvem</small>`;
+  const link = route.sceneUrl && /^https?:\/\//i.test(route.sceneUrl) ? ` · <a href="${escapeHtml(route.sceneUrl)}" target="_blank" rel="noopener noreferrer">abrir cena ↗</a>` : "";
+  return route.sceneApproved === true
+    ? `<small class="route-scene ok">✅ Cena aprovada: caminho sem nuvem para quem passou por ela${link}</small>`
+    : `<small class="route-scene wait">⏳ Cena em análise: a nuvem sai quando for aprovada${link}</small>`;
+}
+
+async function loadFog() {
+  try {
+    const [config, reveals] = await Promise.all([
+      getDoc(doc(db, "game_data", "mapa_nuvem")),
+      getDocs(query(collection(db, "map_fog_reveals"), limit(300)))
+    ]);
+    fogEnabled = config.exists() && config.data().ativa === true;
+    fogReveals = reveals.docs.map(item => ({ id:item.id, ...item.data() }));
+  } catch (error) { console.warn("Nuvem do mapa indisponível", error); fogEnabled = false; fogReveals = []; }
+  try {
+    const shares = await getDocs(query(collection(db, "map_shares"), where("toIds", "array-contains", currentUser.uid), limit(100)));
+    receivedShares = shares.docs.map(item => ({ id:item.id, ...item.data() }));
+  } catch (error) { console.warn("Mapas compartilhados indisponíveis", error); receivedShares = []; }
+  if (isAdmin) {
+    document.getElementById("admin-fog-panel").hidden = false;
+    document.getElementById("fog-enabled").checked = fogEnabled;
+    renderFogAdminList();
+  }
+}
+
+// Cenas que o jogador pode ligar a uma rota: os pedidos de XP que ele mesmo enviou.
+async function loadMyScenes() {
+  const snapshot = await getDocs(query(collection(db, "xp_requests"), where("requesterId", "==", currentUser.uid), limit(40)));
+  myScenes = snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+}
+function fillSceneSelect() {
+  const select = document.getElementById("route-scene");
+  const shortText = scene => String(scene.summary || scene.sceneUrl || "Cena").replace(/\s+/g, " ").slice(0, 60);
+  select.innerHTML = `<option value="">Sem cena (a rota não tira a nuvem)</option>` + myScenes.map(scene => {
+    const approved = SCENE_APPROVED.includes(scene.status);
+    return `<option value="${escapeHtml(scene.id)}">${approved ? "✅ Aprovada" : "⏳ Em análise"} · ${escapeHtml(shortText(scene))}</option>`;
+  }).join("");
+  if (myScenes.some(scene => SCENE_APPROVED.includes(scene.status))) select.value = myScenes.find(scene => SCENE_APPROVED.includes(scene.status)).id;
+}
+
+// Quando a cena de uma rota é aprovada depois, marca a rota (a regra do Firestore confere a cena).
+async function syncRouteScenes() {
+  const waiting = worldRoutes.filter(route => route.sceneId && route.sceneApproved !== true && (isAdmin || route.createdBy === currentUser?.uid));
+  let changed = false;
+  for (const route of waiting) {
+    try {
+      const scene = await getDoc(doc(db, "xp_requests", route.sceneId));
+      if (!scene.exists() || !SCENE_APPROVED.includes(scene.data().status)) continue;
+      await updateDoc(doc(db, "map_routes", route.id), { sceneApproved:true, sceneApprovedAt:serverTimestamp() });
+      route.sceneApproved = true; changed = true;
+    } catch (error) { console.warn("Não foi possível conferir a cena da rota", route.id, error); }
+  }
+  if (changed) { renderRoutes(); renderLocations(document.getElementById("map-search").value); }
+}
+
+function renderFogAdminList() {
+  const list = document.getElementById("fog-reveal-list");
+  list.innerHTML = fogReveals.length ? fogReveals.map(item => `<div class="fog-reveal-card"><span>${formatPoint(item)} · ${Number(item.radiusKm)} km · ${item.forAll ? "todos" : escapeHtml(item.nick || item.fichaId)}</span><button type="button" data-fog-delete="${escapeHtml(item.id)}">Pôr nuvem de volta</button></div>`).join("") : `<p class="map-hint">Nenhum pedaço liberado ainda.</p>`;
+  list.querySelectorAll("[data-fog-delete]").forEach(button => button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      await deleteDoc(doc(db, "map_fog_reveals", button.dataset.fogDelete));
+      fogReveals = fogReveals.filter(item => item.id !== button.dataset.fogDelete);
+      renderFogAdminList(); renderFog(); renderLocations(document.getElementById("map-search").value);
+    } catch (error) { button.disabled = false; alert(`Não foi possível: ${error.message}`); }
+  }));
+}
+
+async function placeFogReveal(point) {
+  const message = document.getElementById("fog-message");
+  const radiusKm = Math.max(20, Math.min(1500, Number(document.getElementById("fog-radius").value) || 150));
+  const nick = document.getElementById("fog-target").value.trim();
+  message.textContent = "Liberando…";
+  try {
+    let target = { forAll:true, fichaId:null, nick:null };
+    if (nick) {
+      const snapshot = await getDocs(query(collection(db, "fichas"), where("nick", "==", nick), limit(1)));
+      if (snapshot.empty) { message.textContent = `Nenhuma ficha com o nick "${nick}".`; return; }
+      target = { forAll:false, fichaId:snapshot.docs[0].id, nick };
+    }
+    const data = { x:Number(point.x.toFixed(2)), y:Number(point.y.toFixed(2)), radiusKm, ...target, createdBy:currentUser.uid, createdAt:serverTimestamp() };
+    const created = await addDoc(collection(db, "map_fog_reveals"), data);
+    fogReveals.push({ id:created.id, ...data });
+    message.textContent = `Pedaço liberado (${radiusKm} km) para ${nick || "todos"}.`;
+    renderFogAdminList(); renderFog(); renderLocations(document.getElementById("map-search").value);
+  } catch (error) { message.textContent = `Erro: ${error.message}`; }
+}
+// ---------- Compartilhar mapa ----------
+// Copia o que o jogador descobriu (rotas por onde passou, pedaços liberados só para ele e mapas que recebeu)
+// para um viajante (nick) ou para o grupo (clã / vila / reino). Quem recebe passa a ver esses pedaços.
+const myVillages = () => locations.filter(item => item.type === "vila" && !item.privateSecret && !String(item.id).startsWith("pending-")
+  && (item.creatorId === currentUser?.uid || (item.members || []).includes(currentUser?.uid)));
+async function villageHasBuilding(village, buildingId) {
+  const has = pieces => (pieces || []).some(piece => String(piece.type || "").replace(/^v:/, "") === buildingId);
+  try {
+    const design = await getDoc(doc(db, "map_region_designs", village.id));
+    if (design.exists() && has(design.data().pieces)) return true;
+    const lots = await getDocs(query(collection(db, "map_village_lots"), where("locationId", "==", village.id), limit(200)));
+    return lots.docs.some(lot => has(lot.data().pieces));
+  } catch { return false; }
+}
+function sharePayload() {
+  const mine = [...worldRoutes.filter(route => route.sceneApproved === true && traveledBy(route)), ...sharedRoutes()];
+  return {
+    routes:mine.slice(0, 120).map(route => ({ id:route.id, name:String(route.name || "Rota").slice(0, 60), type:route.type || "trail", points:routePoints(route).map(point => ({ x:Number(point.x), y:Number(point.y) })) })),
+    reveals:revealsForMe().filter(item => !item.forAll).slice(0, 120).map(item => ({ x:Number(item.x), y:Number(item.y), radiusKm:Number(item.radiusKm) }))
+  };
+}
+async function shareTargets(kind, value) {
+  if (kind === "nick") {
+    const snapshot = await getDocs(query(collection(db, "fichas"), where("nick", "==", value), limit(1)));
+    if (snapshot.empty) throw new Error(`Nenhuma ficha com o nick "${value}".`);
+    return { ids:[snapshot.docs[0].id], label:value };
+  }
+  if (kind === "cla") {
+    if (!currentFicha?.cla) throw new Error("Sua ficha não tem clã.");
+    const snapshot = await getDocs(query(collection(db, "fichas"), where("cla", "==", currentFicha.cla), limit(200)));
+    return { ids:snapshot.docs.map(item => item.id), label:`clã ${currentFicha.cla}` };
+  }
+  const village = myVillages().find(item => item.id === value);
+  if (!village) throw new Error("Escolha uma vila ou reino de que você participa.");
+  return { ids:[village.creatorId, ...(village.members || [])].filter(Boolean), label:village.name };
+}
+function openShareDialog() {
+  const villageSelect = document.getElementById("share-village");
+  villageSelect.innerHTML = myVillages().map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)} · ${escapeHtml(placeLabel(item))}</option>`).join("") || `<option value="">Você não participa de nenhuma vila</option>`;
+  const payload = sharePayload();
+  document.getElementById("share-summary").textContent = payload.routes.length || payload.reveals.length
+    ? `Vai junto: ${payload.routes.length} rota(s) por onde você passou e ${payload.reveals.length} pedaço(s) liberado(s) para você.`
+    : "Você ainda não descobriu nada para compartilhar (rotas com cena aprovada ou pedaços liberados pela ADM).";
+  document.getElementById("share-message").textContent = "";
+  syncShareForm();
+  document.getElementById("share-dialog").showModal();
+}
+function syncShareForm() {
+  const kind = document.getElementById("share-kind").value;
+  document.getElementById("share-nick-field").hidden = kind !== "nick";
+  document.getElementById("share-village-field").hidden = kind !== "vila";
+  document.getElementById("share-group-hint").hidden = kind === "nick";
+}
+async function submitShare(event) {
+  event.preventDefault();
+  const message = document.getElementById("share-message");
+  const button = event.currentTarget.querySelector('[type="submit"]');
+  const kind = document.getElementById("share-kind").value;
+  const value = kind === "nick" ? document.getElementById("share-nick").value.trim() : kind === "vila" ? document.getElementById("share-village").value : "";
+  const payload = sharePayload();
+  if (!payload.routes.length && !payload.reveals.length) { message.textContent = "Nada para compartilhar ainda."; return; }
+  if (kind === "nick" && !value) { message.textContent = "Escreva o nick do viajante."; return; }
+  button.disabled = true; message.textContent = "Compartilhando…";
+  try {
+    if (kind !== "nick" && !isAdmin) {
+      const villages = kind === "vila" ? myVillages().filter(item => item.id === value) : myVillages();
+      let ok = false;
+      for (const village of villages) if (await villageHasBuilding(village, SHARE_GROUP_BUILDING)) { ok = true; break; }
+      if (!ok) throw new Error(`Para compartilhar com o grupo, ${kind === "vila" ? "essa vila" : "uma vila sua"} precisa ter o Arquivo da Vila construído.`);
+    }
+    const target = await shareTargets(kind, value);
+    const toIds = [...new Set(target.ids)].filter(id => id && !myFichaIds().includes(id)).slice(0, 200);
+    if (!toIds.length) throw new Error("Ninguém além de você nesse grupo.");
+    await addDoc(collection(db, "map_shares"), {
+      fromUid:currentUser.uid, fromNick:currentFicha?.nick || "", toKind:kind, toLabel:target.label, toIds,
+      ...payload, createdAt:serverTimestamp()
+    });
+    message.textContent = `Mapa compartilhado com ${target.label} (${toIds.length} pessoa(s)).`;
+  } catch (error) { message.textContent = error.message; }
+  finally { button.disabled = false; }
+}
+
+function stopFogPlacing() {
+  fogPlacing = false;
+  document.getElementById("fog-help").hidden = true;
+  document.getElementById("fog-place").classList.remove("active");
+  document.getElementById("fog-place").textContent = "Liberar pedaço no mapa";
 }
 
 function loadCanvasImage(source) {
@@ -1073,13 +1377,19 @@ async function finishRoute() {
   const distanceKm = routeDistance(points);
   document.getElementById("route-help").textContent = "Salvando rota…";
   try {
-    const routeDoc = await addDoc(collection(db, "map_routes"), {
+    const scene = myScenes.find(item => item.id === routeDraftScene);
+    // Quem estava na cena "passou" pela rota: autor + participantes (ids das fichas).
+    const travelers = scene ? [...new Set([currentUser.uid, ...myFichaIds(), ...(scene.participants || []).map(item => item.id)].filter(Boolean))].slice(0, 30) : [];
+    const sceneFields = scene ? { sceneId:scene.id, sceneUrl:String(scene.sceneUrl || "").slice(0, 300), sceneApproved:SCENE_APPROVED.includes(scene.status), travelers } : {};
+    const routeData = {
       name:routeDraftName || `Rota de ${currentFicha.nick || "viajante"}`, type:routeDraftType, points,
-      start:points[0], end:points.at(-1), distanceKm,
-      createdBy:currentUser.uid, createdAt:serverTimestamp()
-    });
-    worldRoutes.push({ id:routeDoc.id, name:routeDraftName || `Rota de ${currentFicha.nick || "viajante"}`, type:routeDraftType, points, start:points[0], end:points.at(-1), distanceKm, createdBy:currentUser.uid });
+      start:points[0], end:points.at(-1), distanceKm, ...sceneFields,
+      createdBy:currentUser.uid
+    };
+    const routeDoc = await addDoc(collection(db, "map_routes"), { ...routeData, createdAt:serverTimestamp() });
+    worldRoutes.push({ id:routeDoc.id, ...routeData });
     stopRouteMode();
+    renderLocations(document.getElementById("map-search").value);
     await tryBijuuEncounter(routeDoc.id, points.at(-1));
   } catch (error) { document.getElementById("route-help").textContent = `Erro: ${error.message}`; }
 }
@@ -1951,15 +2261,44 @@ document.getElementById("open-admin-creation").addEventListener("click", () => o
 ["creation-type", "creation-bijuu", "creation-visibility"].forEach(id => document.getElementById(id).addEventListener("change", syncCreationForm));
 document.getElementById("randomize-bijuu").addEventListener("click", randomizeBijuuPoint);
 document.getElementById("close-bijuu-surprise").addEventListener("click", () => document.getElementById("bijuu-surprise-dialog").close());
+document.getElementById("open-share").addEventListener("click", openShareDialog);
+document.getElementById("close-share-dialog").addEventListener("click", () => document.getElementById("share-dialog").close());
+document.getElementById("share-kind").addEventListener("change", syncShareForm);
+document.getElementById("share-form").addEventListener("submit", submitShare);
+document.getElementById("fog-place").addEventListener("click", () => {
+  if (fogPlacing) { stopFogPlacing(); return; }
+  if (routeMode) stopRouteMode();
+  fogPlacing = true; placing = false; closeSheet();
+  document.getElementById("fog-help").hidden = false;
+  document.getElementById("fog-place").classList.add("active");
+  document.getElementById("fog-place").textContent = "Cancelar liberação";
+});
+document.getElementById("fog-enabled").addEventListener("change", async event => {
+  const input = event.target;
+  input.disabled = true;
+  try {
+    await setDoc(doc(db, "game_data", "mapa_nuvem"), { ativa:input.checked, updatedBy:currentUser.uid, updatedAt:serverTimestamp() }, { merge:true });
+    fogEnabled = input.checked;
+    document.getElementById("fog-message").textContent = fogEnabled ? "Nuvem ligada: os jogadores só veem o que foi liberado." : "Nuvem desligada: os jogadores veem o mapa inteiro.";
+  } catch (error) { input.checked = !input.checked; alert(`Não foi possível: ${error.message}`); }
+  finally { input.disabled = false; renderFog(); renderLocations(document.getElementById("map-search").value); }
+});
+document.getElementById("fog-preview").addEventListener("change", event => {
+  fogPreview = event.target.checked;
+  renderFog(); renderLocations(document.getElementById("map-search").value);
+});
 document.getElementById("open-route").addEventListener("click", () => {
   if (routeMode) { stopRouteMode(); return; }
+  if (fogPlacing) stopFogPlacing();
   document.getElementById("route-dialog").showModal();
+  loadMyScenes().then(fillSceneSelect).catch(error => console.warn("Não foi possível carregar suas cenas", error));
 });
 document.getElementById("close-route-dialog").addEventListener("click", () => document.getElementById("route-dialog").close());
 document.getElementById("route-form").addEventListener("submit", event => {
   event.preventDefault();
   routeDraftName = document.getElementById("route-name").value.trim();
   routeDraftType = document.getElementById("route-type").value;
+  routeDraftScene = document.getElementById("route-scene").value;
   document.getElementById("route-dialog").close();
   routeMode = true; routeDraft = []; placing = false; closeSheet();
   document.getElementById("placement-help").hidden = true;
@@ -2315,6 +2654,12 @@ document.getElementById("delete-location").addEventListener("click", async event
 document.getElementById("choose-position").addEventListener("click", () => { placing = true; dialog.close(); closeSheet(); document.getElementById("placement-help").hidden = false; });
 
 stage.addEventListener("click", event => {
+  if (fogPlacing) {
+    const rect = stage.getBoundingClientRect();
+    stopFogPlacing();
+    placeFogReveal({ x:((event.clientX-rect.left)/rect.width)*100, y:((event.clientY-rect.top)/rect.height)*100 });
+    return;
+  }
   if (routeMode) {
     const rect = stage.getBoundingClientRect();
     addRoutePoint({ x:((event.clientX-rect.left)/rect.width)*100, y:((event.clientY-rect.top)/rect.height)*100 });
@@ -2562,7 +2907,10 @@ onAuthStateChanged(auth, async user => {
   setZoom(initialZoom());
   await loadMyPending();
   await loadAdminSecrets();
+  await loadFog();
   await Promise.all([loadLocations(), loadAdminReview(), loadRoutes()]);
+  renderLocations(document.getElementById("map-search").value);
+  syncRouteScenes();
   requestAnimationFrame(() => {
     const here = hereLocation();
     if (here) focusLocation(here, false); else centerMap();

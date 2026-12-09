@@ -489,10 +489,47 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
     }
 
+    // Nuvem do mapa mundi: pedaços liberados pela ADM. Qualquer logado lê; só a ADM grava.
+    match /map_fog_reveals/{revealId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Mapa compartilhado: cópia do que o jogador descobriu, para um viajante ou para o grupo (toIds).
+    match /map_shares/{shareId} {
+      allow read: if request.auth != null && (
+        request.auth.uid in resource.data.toIds ||
+        resource.data.fromUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if request.auth != null
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toIds is list
+        && request.resource.data.toIds.size() > 0
+        && request.resource.data.toIds.size() <= 200
+        && request.resource.data.routes is list
+        && request.resource.data.routes.size() <= 120
+        && request.resource.data.reveals is list
+        && request.resource.data.reveals.size() <= 120;
+      allow update: if false;
+      allow delete: if isAdmin() || (request.auth != null && resource.data.fromUid == request.auth.uid);
+    }
+
+    // Rota só pode ser marcada como "cena aprovada" se a cena (pedido de XP) for do próprio autor e já tiver sido avaliada.
+    function routeSceneOk(data) {
+      return !('sceneApproved' in data) || data.sceneApproved != true || isAdmin() || (
+        data.sceneId is string
+        && exists(/databases/$(database)/documents/xp_requests/$(data.sceneId))
+        && get(/databases/$(database)/documents/xp_requests/$(data.sceneId)).data.requesterId == request.auth.uid
+        && get(/databases/$(database)/documents/xp_requests/$(data.sceneId)).data.status in ['completed', 'approved']
+      );
+    }
+
     match /map_routes/{routeId} {
       allow read: if request.auth != null && (
         resource.data.type == 'commercial' ||
         resource.data.createdBy == request.auth.uid ||
+        request.auth.uid in resource.data.get('travelers', []) ||
         isAdmin()
       );
       allow create: if request.auth != null
@@ -512,11 +549,14 @@ service cloud.firestore {
         && request.resource.data.start.x >= 0 && request.resource.data.start.x <= 100
         && request.resource.data.start.y >= 0 && request.resource.data.start.y <= 100
         && request.resource.data.end.x >= 0 && request.resource.data.end.x <= 100
-        && request.resource.data.end.y >= 0 && request.resource.data.end.y <= 100;
+        && request.resource.data.end.y >= 0 && request.resource.data.end.y <= 100
+        && routeSceneOk(request.resource.data);
       allow update: if isAdmin() || (
         request.auth != null
         && resource.data.createdBy == request.auth.uid
         && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.type == resource.data.type
+        && routeSceneOk(request.resource.data)
       );
       allow delete: if isAdmin() || (request.auth != null && resource.data.createdBy == request.auth.uid);
     }

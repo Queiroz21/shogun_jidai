@@ -422,3 +422,23 @@ body.map-page #top-header { position:sticky; }
 .village-members .member-clan h4 span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media (max-width:640px) { .village-members .member-clans { grid-template-columns:1fr; } }
 .region-scale .village-members small { width:auto; }
+
+/* Nuvem do mapa mundi (v=nuvem1): só sai em pedaços liberados pela ADM ou no caminho de rotas com cena aprovada. */
+#map-fog { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+#map-fog[hidden] { display:none; }
+.world-route.scene-pending { opacity:.45; stroke-dasharray:1.2 1.2; }
+.route-scene { display:block; font-size:12px; }
+.route-scene.ok { color:#74e59a; }
+.route-scene.wait { color:#ffd16a; }
+.route-scene.none { color:#b9b9c6; }
+.route-scene a { color:#ffb347; }
+.fog-admin { display:grid; gap:8px; }
+.fog-admin label { display:grid; gap:4px; font-size:13px; }
+.fog-admin .fog-switch { display:flex; align-items:center; gap:8px; }
+.fog-reveal-card { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; padding:6px 8px; border:1px solid rgba(255,255,255,.12); border-radius:8px; }
+.fog-reveal-card button { font-size:11px; padding:3px 8px; }
+#fog-place.active { background:#ffb347; color:#1b1208; }
+.world-route.shared { stroke-dasharray:.6 .9; opacity:.85; }
+#share-dialog { width:min(420px,calc(100% - 28px)); color:white; background:#1a1226; border:1px solid #b18abb; border-radius:12px; }#share-dialog::backdrop{background:rgba(0,0,0,.72)}#share-dialog header{display:flex;justify-content:space-between;align-items:center}#share-dialog label{display:grid;gap:5px;margin:12px 0;color:#e2caef}#share-dialog input,#share-dialog select{padding:9px;border:1px solid #79678a;border-radius:7px;background:#131426;color:white}#share-dialog button{border:1px solid #b18abb;border-radius:8px;background:#22162f;color:white;padding:8px;cursor:pointer}
+#share-dialog .map-primary { background:linear-gradient(90deg,#8c2f5c,#3e5ea8); }
+#share-dialog [hidden] { display:none; }

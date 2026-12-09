@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mapa.css?v=membros1b">
+  <link rel="stylesheet" href="mapa.css?v=nuvem2">
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=coleta1">
@@ -27,6 +27,7 @@
         <button id="finish-route" class="map-primary" hidden>Concluir rota</button>
         <button id="open-creation" class="map-primary">Criar local</button>
         <button id="open-admin-creation" class="map-admin-button" hidden>Criar local (ADM)</button>
+        <button id="open-share">Compartilhar mapa</button>
         <button id="export-world-map">Salvar foto do mapa</button>
       </div>
     </section>
@@ -54,6 +55,19 @@
             <div id="route-list"><p>Nenhuma rota.</p></div>
           </div>
         </details>
+        <details id="admin-fog-panel" class="sidebar-collapsible" hidden>
+          <summary><span>Nuvem do mapa (ADM)</span><span class="collapse-arrow" aria-hidden="true">⌃</span></summary>
+          <div class="sidebar-collapsible-content fog-admin">
+            <label class="fog-switch"><input type="checkbox" id="fog-enabled"> Nuvem ligada para os jogadores</label>
+            <label class="fog-switch"><input type="checkbox" id="fog-preview"> Ver como jogador (com nuvem)</label>
+            <p class="map-hint">Sem nuvem: pedaços liberados aqui ou caminhos de rotas ligadas a cena aprovada.</p>
+            <label>Raio do pedaço (km)<input id="fog-radius" type="number" min="20" max="1500" step="10" value="150"></label>
+            <label>Para quem<input id="fog-target" maxlength="40" placeholder="Vazio = todos · ou o nick do jogador"></label>
+            <button id="fog-place" type="button">Liberar pedaço no mapa</button>
+            <p id="fog-message" class="map-hint"></p>
+            <div id="fog-reveal-list"></div>
+          </div>
+        </details>
         <section id="admin-map-review" hidden>
           <h2>Criações pendentes</h2>
           <div id="pending-list"></div>
@@ -73,12 +87,14 @@
       <div class="map-view">
         <div id="map-viewport" aria-label="Mapa interativo do mundo ninja">
           <div id="map-stage">
+            <svg id="map-fog" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true" hidden></svg>
             <svg id="map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Rotas do mundo"></svg>
             <div id="map-markers"></div>
           </div>
         </div>
         <div id="map-here" class="map-here" aria-live="polite"></div>
         <p id="placement-help" class="map-overlay-help" hidden>Toque no mapa para posicionar sua criação.</p>
+        <p id="fog-help" class="map-overlay-help" hidden>Toque no mapa onde quer tirar a nuvem.</p>
         <p id="route-help" class="map-overlay-help" hidden>Rota: escolha o ponto de partida.</p>
         <div class="map-float-controls" role="group" aria-label="Controles do mapa">
           <button id="zoom-in" type="button" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>
@@ -100,8 +116,24 @@
       <label>Nome da rota<input id="route-name" maxlength="60" required placeholder="Ex.: Rota Comercial do Norte"></label>
       <label>Tipo<select id="route-type"><option value="commercial">Comercial — pública</option><option value="trail">Trilha pessoal — privada</option><option value="sea">Marítima pessoal — privada</option><option value="danger">Perigosa pessoal — privada</option></select></label>
       <p id="route-visibility-help" class="map-hint">Rotas comerciais tornam-se parte pública do mapa.</p>
+      <label>Cena da rota<select id="route-scene"><option value="">Sem cena (a rota não tira a nuvem)</option></select></label>
+      <p id="route-scene-help" class="map-hint">A rota só tira a nuvem do caminho quando estiver ligada a uma cena APROVADA (enviada em "Solicitar XP" e avaliada pela ADM). Se a cena ainda estiver em análise, a nuvem sai sozinha quando ela for aprovada.</p>
       <p class="map-hint">Depois, clique nos locais ou em pontos livres para formar o percurso.</p>
       <button class="map-primary" type="submit">Começar a traçar</button>
+    </form>
+  </dialog>
+
+  <dialog id="share-dialog">
+    <form id="share-form" method="dialog">
+      <header><h2>Compartilhar mapa</h2><button type="button" id="close-share-dialog">×</button></header>
+      <p class="map-hint">Quem recebe passa a ver, sem nuvem, os pedaços que você descobriu e as suas rotas pessoais por onde você passou.</p>
+      <label>Com quem<select id="share-kind"><option value="nick">Um viajante (pelo nick)</option><option value="cla">Meu clã</option><option value="vila">Minha vila ou reino</option></select></label>
+      <label id="share-nick-field">Nick do viajante<input id="share-nick" maxlength="40"></label>
+      <label id="share-village-field" hidden>Vila ou reino<select id="share-village"></select></label>
+      <p id="share-group-hint" class="map-hint" hidden>Com o grupo, o mapa vai pelo Arquivo da Vila: uma vila sua precisa ter esse prédio construído.</p>
+      <p id="share-summary" class="map-hint"></p>
+      <p id="share-message"></p>
+      <button class="map-primary" type="submit">Compartilhar</button>
     </form>
   </dialog>
 
@@ -176,7 +208,7 @@
   </dialog>
 
   <script src="site-header.js"></script>
-  <script type="module" src="mapa.js?v=membros1"></script>
+  <script type="module" src="mapa.js?v=nuvem2"></script>
   <script defer src="mapa-zonas.js?v=pedra1"></script>
 </body>
 </html>
