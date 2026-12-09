@@ -46,7 +46,7 @@ function assignHouses(lots, people) {
   people.forEach(person => { if (!clans.has(person.cla)) clans.set(person.cla, []); clans.get(person.cla).push(person); });
   const clanOrder = [...clans.keys()].sort((a, b) => clans.get(b).length - clans.get(a).length || a.localeCompare(b));
   // ordem das vagas: distrito dos clãs, bairros dos moradores, resto da capital
-  const prefer = ["-1,-2", "-2,-1", "2,-1"];
+  const prefer = ["-2,-5", "-2,-4", "-1,-5", "1,-5", "-2,-3", "0,-3", "1,-3", "-1,-2", "1,-2"];  // clãs, depois bairros da capital, depois os de fora
   const rank = lot => { const i = prefer.indexOf(`${lot.dx},${lot.dy}`); return i < 0 ? 9 : i; };
   const all = lots.flatMap(lot => (lot.slots || []).map(slot => ({ lot, slot })))
     .sort((a, b) => rank(a.lot) - rank(b.lot) || a.slot.y - b.slot.y || a.slot.x - b.slot.x);
@@ -70,7 +70,7 @@ function assignHouses(lots, people) {
 }
 
 async function loadPlan() {
-  plan ||= await fetch("assets/vila-exemplo/pais-exemplo.json?v=3").then(response => response.json());
+  plan ||= await fetch("assets/vila-exemplo/pais-exemplo.json?v=4").then(response => response.json());
   return plan;
 }
 async function exists() {
