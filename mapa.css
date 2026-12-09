@@ -412,3 +412,13 @@ body.map-page #top-header { position:sticky; }
 .region-not-village{margin-top:6px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .region-not-village[hidden]{display:none}
 .village-lots .lot-over{margin:0;color:#ffb48a;font-size:12px}
+
+/* Janela da vila (v=membros1b): título/textos ocupam a largura toda e o painel de Membros fica numa linha própria, largura total */
+.region-window>header>div:first-child { flex:1; min-width:0; align-items:flex-start; }
+.region-window>header>div:first-child>div { flex:1; min-width:0; }
+.region-scale .village-members { flex:1 1 100%; box-sizing:border-box; }
+.village-members .member-clans { grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); }
+.village-members .member-clan ul { grid-template-columns:minmax(0, 1fr); }
+.village-members .member-clan h4 span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:640px) { .village-members .member-clans { grid-template-columns:1fr; } }
+.region-scale .village-members small { width:auto; }
