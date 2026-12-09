@@ -52,8 +52,9 @@ async function listar(col) {
   } while (pageToken);
   return out;
 }
-const idDe = d => decodeURIComponent(d.name.split("/").pop());
-const nomeDoc = (col, id) => `projects/${PROJETO}/databases/(default)/documents/${col}/${encodeURIComponent(id)}`;
+const idDe = d => d.name.split("/").pop(); // o REST devolve o ID cru
+// No corpo do :commit o nome vai cru: com encodeURIComponent o Firestore cria um ID literal "Sem%20Cl%C3%A3".
+const nomeDoc = (col, id) => `projects/${PROJETO}/databases/(default)/documents/${col}/${id}`;
 const str = f => f?.stringValue;
 
 (async () => {
