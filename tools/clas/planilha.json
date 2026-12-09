@@ -358,5 +358,53 @@
   "status": "Disponível",
   "bonus_arvore": "+4 entre Doujutsu e Taijutsu",
   "efeito": ""
+ },
+ {
+  "id": "Amagiri",
+  "regiao": "Pedra",
+  "passiva": "",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": ""
+ },
+ {
+  "id": "Gelel",
+  "regiao": "Pedra",
+  "passiva": "",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": ""
+ },
+ {
+  "id": "Hayabusa",
+  "regiao": "Ventos",
+  "passiva": "",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": ""
+ },
+ {
+  "id": "Kubisaki",
+  "regiao": "Globais",
+  "passiva": "",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": ""
+ },
+ {
+  "id": "Leilong",
+  "regiao": "Globais",
+  "passiva": "",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": ""
+ },
+ {
+  "id": "Otenki",
+  "regiao": "Relâmpago",
+  "passiva": "",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": ""
  }
 ]
