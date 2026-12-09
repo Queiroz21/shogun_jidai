@@ -8,12 +8,12 @@ let tilesetPromise = null;
 export function loadTileset() {
   tilesetPromise ||= (async () => {
     const [manifest, image] = await Promise.all([
-      fetch("assets/map-tiles/manifest.json?v=1").then(response => response.json()),
+      fetch("assets/map-tiles/manifest.json?v=2").then(response => response.json()),
       new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = () => resolve(image);
         image.onerror = () => reject(new Error("Não foi possível carregar os tiles do mapa."));
-        image.src = "assets/map-tiles/atlas.png?v=1";
+        image.src = "assets/map-tiles/atlas.png?v=2";
       })
     ]);
     return { manifest, image };
@@ -70,7 +70,11 @@ export const zoneById = id => ZONES.find(zone => zone.id === id) || ZONES.at(-1)
 
 // O que cada região deixa usar no editor (além das peças universais).
 const UNIVERSAL = ["terra", "pedra-", "piso-madeira", "tatame", "arbusto-1", "pedra-obj-1", "flores", "toco", "barril", "caixa", "sacos", "lenha", "lanterna-pedra", "fogueira", "placa", "bau", "poco", "estatua", "carroca", "suporte-armas", "boneco", "alvo", "bandeira", "lampiao", "sino", "altar", "tenda-pequena", "ponte", "pedras-no-rio", "cerca-", "muro-", "palicada", "portao"];
+// Coleta: veios, ervas e recursos valem em qualquer região; árvore de corte só na região certa.
+const COLETA_REGIAO = { floresta:"fogo", deserto:"ventos", montanha:"relampago", pantano:"agua", costa:"agua", planalto:"pedra" };
 export function allowedInZone(zone, name) {
+  if (name.startsWith("corte-")) { const region = COLETA_REGIAO[zone.id]; return !region || name.startsWith(`corte-${region}-`); }
+  if (name.startsWith("veio-") || name.startsWith("erva-") || name.startsWith("coleta-")) return true;
   const own = [...zone.ground, ...zone.patch, ...zone.trees, ...zone.bushes, ...zone.rocks, ...zone.flowers, ...zone.houses, ...zone.special, zone.canopy, zone.water, zone.fence].filter(Boolean);
   const base = name.replace(/-\d+-\d+$/, "").replace(/-[01]{4}$/, "");
   return own.some(item => name === item || base === item || name.startsWith(`${item}-`)) || UNIVERSAL.some(prefix => name.startsWith(prefix));
