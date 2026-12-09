@@ -9,7 +9,6 @@ CATS=[
  ("ventos","Vento","#f0c64a",True,"Deserto aberto e a tundra varrida por ventos gelados."),
  ("relampago","Relâmpago","#a98bff",True,"Picos e cordilheiras onde as tempestades caem sem aviso."),
  ("pedra","Pedra","#b8b0a2",True,"Planaltos, falésias e ilhas de rocha antiga."),
- ("terra","Terra","#6fcf4f",False,"Campos férteis e bosques entre rios. Categoria nova: o Guia 3 ainda não define recursos dela."),
  ("errante","Errante","#ff4fa3",False,"Divisas entre as categorias onde vivem os ninjas errantes: sem afiliação, vindos de clãs foragidos ou que renegaram o próprio clã."),
 ]
 DESC={
@@ -28,11 +27,11 @@ DESC={
  "planalto-central":"Mesa de pedra no centro do continente. Locais de coleta da Pedra.",
  "penhascos-do-oeste":"Ilha de falésias altas na costa oeste.",
  "ilha-rochosa-do-sul":"Ilha de rocha no sudoeste, isolada pelo mar.",
- "campos-dos-rios":"Campos verdes e férteis entre os rios, ao sul do planalto.",
- "ilha-das-cerejeiras":"Ilha das cerejeiras em flor, ao sul.",
+ "campos-dos-rios":"Campos verdes entre os rios, ao sul do planalto, sobre rocha antiga. Ponta sul da Pedra.",
+ "ilha-das-cerejeiras":"Ilha das cerejeiras em flor, ao sul, vizinha das Ilhas Rubras.",
  "refugio-do-degelo":"Foragidos que fogem pelo frio, na divisa entre a floresta, a cordilheira e o deserto. Ideia de local: Acampamento do Degelo.",
  "estreito-dos-renegados":"Ex-ninjas do Relâmpago e do Fogo. Ideia de local: Farol Partido, ponto de encontro e contrabando.",
- "vale-dos-foragidos":"Vila fora da lei entre os rios, na divisa de Fogo, Pedra, Terra e Água. Ideia de local: Vau dos Três Rios.",
+ "vale-dos-foragidos":"Vila fora da lei entre os rios, na divisa de Fogo, Pedra e Água. Ideia de local: Vau dos Três Rios.",
  "savana-dos-sem-cla":"Clãs foragidos nômades na divisa do deserto com o pântano. Ideia de local: Posto de Trocas Clandestino.",
  "ilhotas-dos-contrabandistas":"Ilhotas de contrabando entre os campos, as ilhas rubras e o pântano. Ideia de local: Doca Escondida.",
 }

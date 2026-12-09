@@ -1,0 +1,362 @@
+[
+ {
+  "id": "Houki",
+  "regiao": "Globais",
+  "passiva": "Doutores do Mundo",
+  "status": "Disponível",
+  "bonus_arvore": "Medicina (+1 ponto extra ao aprimorar)",
+  "efeito": "Ao aprimorar habilidades de Medicina, ganha 1 ponto de habilidade extra na própria árvore de Medicina. Clã médico reconhecido no mundo ninja, contratado quase como mercenário; tem livre acesso a qualquer país como andarilho, desde que use a bandana médica."
+ },
+ {
+  "id": "Haruno",
+  "regiao": "Globais",
+  "passiva": "Especialistas do Mundo",
+  "status": "Disponível",
+  "bonus_arvore": "Especialização em um caminho à escolha",
+  "efeito": "Pela ótima especialidade em controle de chakra, escolhe um caminho da árvore de habilidade para se especializar (ex.: Ninjutsu elemental, Bukijutsu)."
+ },
+ {
+  "id": "Kumanoi",
+  "regiao": "Globais",
+  "passiva": "Plague Doctors",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Especialistas em pesquisa e extração de recursos. Ao buscar recursos, extrai o dobro de materiais. 50% de resistência a drogas (metade do dano de veneno)."
+ },
+ {
+  "id": "Ninsõ",
+  "regiao": "Globais",
+  "passiva": "Mestre do Morcego",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Monges de cada país, vivem em vilarejos isolados e têm técnicas próprias que só podem ser aprendidas com um mestre monge. Membro do clã pode aprender; para ensinar alguém, precisa submetê-lo a 1 semana real de treinamento monge, por técnica."
+ },
+ {
+  "id": "Sem Clã",
+  "regiao": "Globais",
+  "passiva": "Lar Estável",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Coletar, cultivar e procurar recursos gera 2x mais itens."
+ },
+ {
+  "id": "Kajiwara",
+  "regiao": "Globais",
+  "passiva": "Forja Ancestral",
+  "status": "Disponível",
+  "bonus_arvore": "+2 em Katon",
+  "efeito": "Especialistas da forja, vindos de regiões de calor extremo (como os Houki); usam técnicas de chamas para trabalhar o metal. Começam com uma arma moldada por eles mesmos de até rank C (protótipo avaliado pela ADM)."
+ },
+ {
+  "id": "Hirasaka",
+  "regiao": "Zonas Errantes",
+  "passiva": "Demônio de Madeira",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Ao vestir a máscara demoníaca, os atributos de HP e FO são multiplicados por 1,5x (forma demoníaca)."
+ },
+ {
+  "id": "Shimura",
+  "regiao": "Zonas Errantes",
+  "passiva": "Vácuo Total",
+  "status": "Disponível",
+  "bonus_arvore": "+2 em Fuuton",
+  "efeito": "Jutsus de Fuuton e vácuo recebem bônus de 15%."
+ },
+ {
+  "id": "Hoshi",
+  "regiao": "Zonas Errantes",
+  "passiva": "Fuuton Estelar",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Com um pedaço do meteorito, cada jutsu de Fuuton causa dano ao longo do tempo: 10% do dano do jutsu por 2 turnos. Se usado demais (5 jutsus por luta), o ambiente fica RADIOATIVO e causa dano a todos, inclusive ao usuário; a radiação leva 1 dia real para sair da arena."
+ },
+ {
+  "id": "Uzumaki",
+  "regiao": "Zonas Errantes",
+  "passiva": "Distorção Ruiva",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Cada ponto de atributo gasto em Chakra rende +1 no mesmo atributo. Fuinjutsu são pesquisados e aprendidos mais rápido."
+ },
+ {
+  "id": "Morino",
+  "regiao": "Zonas Errantes",
+  "passiva": "Verdade Crua",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Torturar um alvo com menos da metade do seu poder mental (PM) obriga-o a dizer a verdade, qualquer que seja a pergunta."
+ },
+ {
+  "id": "Juugo",
+  "regiao": "Zonas Errantes",
+  "passiva": "Transformação Sabo Muito",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "3x por batalha pode absorver chakra natural e recuperar 25% do HP e CH totais. Cada uso faz perder 15% do PM total, deixando o personagem cada vez mais irracional."
+ },
+ {
+  "id": "Kaguya",
+  "regiao": "Zonas Errantes",
+  "passiva": "Ossos do Destino",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Técnicas com ossos custam 1,5x de chakra OU 0,5x do valor em HP. Ossos criados a partir do HP causam 0,5x mais dano."
+ },
+ {
+  "id": "Hattori",
+  "regiao": "Zonas Errantes",
+  "passiva": "Salamandra Venenosa",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Pode usar todos os seus venenos cuspindo-os como nuvem de gás do pulmão (não começa com veneno, precisa pesquisar). Tem uma Salamandra Companheira (pet rank E) que ajuda em venenos intermediários e pode levar à salamandra chefe para firmar contrato."
+ },
+ {
+  "id": "Chinoike",
+  "regiao": "Relâmpago",
+  "passiva": "Ilusão de Sangue",
+  "status": "Disponível",
+  "bonus_arvore": "+2 em Genjutsu",
+  "efeito": "Seus genjutsus afetam usuários de Doujutsu com mais intensidade, dificultando a saída deles."
+ },
+ {
+  "id": "Kidomaru",
+  "regiao": "Relâmpago",
+  "passiva": "Duro como pedra, mole como...",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Escolhe enrijecer ou amolecer a teia. Os seis braços atrapalham a furtividade. Itens de teia duram 2 turnos; armadilhas de teia duram até o fim da cena."
+ },
+ {
+  "id": "Clã Ē",
+  "regiao": "Relâmpago",
+  "passiva": "Berserker",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Recebe 20% menos dano; depois de receber dano, seus ataques ficam 20% mais fortes."
+ },
+ {
+  "id": "Hatake",
+  "regiao": "Relâmpago",
+  "passiva": "Presas Brancas",
+  "status": "Disponível",
+  "bonus_arvore": "+2 em Bukijutsu",
+  "efeito": "Ataques de espada em conjunto com invocações têm chance de crítico 50% maior."
+ },
+ {
+  "id": "Sakon",
+  "regiao": "Relâmpago",
+  "passiva": "Divisão de Mentes",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Separados, os pontos de atributo contam como individuais; unidos, os pontos de atributo dobram."
+ },
+ {
+  "id": "Yuino",
+  "regiao": "Relâmpago",
+  "passiva": "A Pedra me Serve",
+  "status": "Disponível",
+  "bonus_arvore": "+2 em Doton",
+  "efeito": "Jutsus de Doton 10% mais fortes; dentro do País do Raio, 20% mais fortes."
+ },
+ {
+  "id": "Guren",
+  "regiao": "Pedra",
+  "passiva": "",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Jutsus de defesa com cristais têm o poder defensivo de um rank acima (ex.: rank D defende como rank C)."
+ },
+ {
+  "id": "Kamikaze Roxo",
+  "regiao": "Pedra",
+  "passiva": "",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Os insetos absorvem venenos do ambiente (jutsus do oponente ou fauna/flora) para um uso explosivo em até duas cenas seguintes. Venenos feitos ou implantados pelo próprio usuário não sofrem esse efeito."
+ },
+ {
+  "id": "Tsuchigumo",
+  "regiao": "Pedra",
+  "passiva": "Escritores",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Fuuinjutsu com alcance maior (+1 quadrado por rank) e 20% menos gasto em técnicas de selamento e restrição."
+ },
+ {
+  "id": "Kamizuru",
+  "regiao": "Pedra",
+  "passiva": "Senhores da Colmeia",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Invocações custam 20% menos chakra; podem ter contrato com mais dois animais além da família das abelhas."
+ },
+ {
+  "id": "Akimichi",
+  "regiao": "Pedra",
+  "passiva": "Mestre da Comilança",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Modificação corporal expande e fortalece a armadura: +50 DF por rank da habilidade enquanto ativa (rank E = 50, progredindo de 50 em 50 até S = 300)."
+ },
+ {
+  "id": "Hoshigaki",
+  "regiao": "Água",
+  "passiva": "Mordida do Tubarão",
+  "status": "Disponível",
+  "bonus_arvore": "+2 em Suiton",
+  "efeito": "Ao acertar um inimigo, absorve 5% do chakra do alvo."
+ },
+ {
+  "id": "Hōzuki",
+  "regiao": "Água",
+  "passiva": "Corpo Hidratado",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Com a Técnica de Hidratação o corpo fica semilíquido: ataques físicos, cortantes e perfurantes perdem eficiência e pode se moldar para evitar impactos. Exige consumo constante de chakra e hidratação. Na forma líquida sofre mais dano de Katon, Hyouton e Raiton."
+ },
+ {
+  "id": "Ranmaru",
+  "regiao": "Água",
+  "passiva": "",
+  "status": "Bloqueado",
+  "bonus_arvore": "",
+  "efeito": ""
+ },
+ {
+  "id": "Yuki",
+  "regiao": "Água",
+  "passiva": "Mordida de Gelo",
+  "status": "Disponível",
+  "bonus_arvore": "+2 entre Suiton e Fuuton",
+  "efeito": "Suiton, Fuuton e Hyouton gastam 10% menos chakra (20% na Região da Água). Na Região dos Ventos perdem o bônus e gastam +10% por jutsu elemental."
+ },
+ {
+  "id": "Terumi",
+  "regiao": "Água",
+  "passiva": "Quente como o Sol",
+  "status": "Disponível",
+  "bonus_arvore": "+2 entre Katon, Doton e Suiton",
+  "efeito": "Doton, Katon, Youton e Futton gastam 10% menos chakra."
+ },
+ {
+  "id": "Kurosuki",
+  "regiao": "Água",
+  "passiva": "Espadachim da Névoa",
+  "status": "Disponível",
+  "bonus_arvore": "+4 em Bukijutsu",
+  "efeito": ""
+ },
+ {
+  "id": "Chikamatsu",
+  "regiao": "Ventos",
+  "passiva": "Mestre das Marionetes",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "+10% de chakra (não cumulativo) por boneco controlado, só para técnicas de marionetismo. Cria marionetes do zero, sem comprar esqueleto base nas lojas."
+ },
+ {
+  "id": "Ryuudoin",
+  "regiao": "Ventos",
+  "passiva": "Bonecos Lego",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Jutsu que invoca bonecos de encaixe, moldáveis como casa-armadilha ou bonecos combatentes. Vivendo com o clã não precisa coletar recurso, só fazer o selo. Até 30 peças por dia (validar com post simples); 1 boneco de treino = 10 peças."
+ },
+ {
+  "id": "Sabaku",
+  "regiao": "Ventos",
+  "passiva": "Senhores do Deserto",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Especialistas em Doton e Fuuton. Jutsus elementais (magnetismo incluso) custam 10% menos chakra; Doton, Magnetismo e Fuuton dentro da Região dos Ventos custam 20% menos. Na Região da Água perdem o bônus e gastam +10% por jutsu elemental."
+ },
+ {
+  "id": "Rinha",
+  "regiao": "Ventos",
+  "passiva": "",
+  "status": "Bloqueado",
+  "bonus_arvore": "",
+  "efeito": ""
+ },
+ {
+  "id": "Shirogane",
+  "regiao": "Ventos",
+  "passiva": "Marionete Espiritual",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Únicos com acesso ao kinjutsu de criar marionetes com espírito de chakra de outras pessoas. Marionetes com garras, explosivas e fortificadas custam como jutsu rank D. Marionete Barreira = jutsu rank C (a cada 3 turnos ativa consome outro rank C). Marionetes pessoais têm rank avaliado pela construção e alma selada; NPCs não passam de rank C."
+ },
+ {
+  "id": "Amatsukõ",
+  "regiao": "Ventos",
+  "passiva": "Asas da Maldição",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Selo nas costas (estilo Juinjutsu) que faz crescer asas conforme a evolução: E 0,3 m (voo de 2 quadrados) · D 0,5 m (3 quadrados e penas que furam pele) · C 0,9 m (rebate kunais 1x a cada 2 turnos) · B 1,5 m (tempestades de areia/vento de 3 quadrados, defende jutsus menores) · A 2,0 m (colide com jutsus de rank similar, penas rígidas como aço rank B) · S 2,0 m (voo contínuo 5x5 por 10 turnos ou avanço de 12 quadrados, depois 5 turnos de descanso)."
+ },
+ {
+  "id": "Yamanaka",
+  "regiao": "Ventos",
+  "passiva": "Mestres das Miragens",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Controle da mente, sensorial, transferência de consciência, leitura de mentes e telepatia. No País do Vento desenvolveram miragens com Doton (areia) para enganar oponentes sozinhos; vendem informações e itens no mercado negro e quase nunca andam sozinhos pela exposição do corpo."
+ },
+ {
+  "id": "Aburame",
+  "regiao": "Fogo",
+  "passiva": "Evolução da Colônia",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Kikaichuu registram a assinatura do chakra/técnicas inimigas e se adaptam em usos seguintes contra o mesmo alvo ou tipo de técnica. Ao fim da cena a ADM rola dados (ex.: 5d100; 95–100 = um inseto volta vivo e gera resistência nas próximas proles). Tabela de resistências ainda em andamento."
+ },
+ {
+  "id": "Sarutobi",
+  "regiao": "Fogo",
+  "passiva": "Vontade das Chamas",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Quanto mais tempo ativo em batalha, mais estável o controle de chakra: a cada 4 turnos o custo dos jutsus de Katon cai 4%, acumulando até 5 vezes."
+ },
+ {
+  "id": "Inuzuka",
+  "regiao": "Fogo",
+  "passiva": "Parceiros Caninos",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "A cada semana real o cão sobe de rank e habilidades (executa jutsus um rank acima do seu). Atributos do cão: E/C = 1/4 dos do dono, B/A = 2/4, S = 3/4. Líder do clã herda 3 filhotes; se um cão morrer, recomeça o treino com novo filhote."
+ },
+ {
+  "id": "Nara",
+  "regiao": "Fogo",
+  "passiva": "Mente na Sombra",
+  "status": "Disponível",
+  "bonus_arvore": "",
+  "efeito": "Técnicas de chakra Yin custam 10% menos chakra."
+ },
+ {
+  "id": "Senju",
+  "regiao": "Fogo",
+  "passiva": "Poder Além das Raízes",
+  "status": "Disponível",
+  "bonus_arvore": "+4 entre Suiton, Doton e Físico",
+  "efeito": ""
+ },
+ {
+  "id": "Uchiha",
+  "regiao": "Fogo",
+  "passiva": "Olhos do Ódio",
+  "status": "Disponível",
+  "bonus_arvore": "+4 entre Doujutsu e Chakra elemental",
+  "efeito": ""
+ },
+ {
+  "id": "Hyuuga",
+  "regiao": "Fogo",
+  "passiva": "Visão Suave",
+  "status": "Disponível",
+  "bonus_arvore": "+4 entre Doujutsu e Taijutsu",
+  "efeito": ""
+ }
+]

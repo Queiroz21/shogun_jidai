@@ -17,12 +17,12 @@ FAIXAS=[("fogo","floresta-do-fogo","E D C B"),("fogo","ilhas-rubras","B A"),("fo
  ("agua","pantanos-das-mares","E D C B"),("agua","cascatas-do-oeste","B A"),("agua","mar-do-redemoinho","S"),
  ("ventos","deserto-dos-ventos","E D C B A"),("ventos","tundra-dos-ventos-gelados","A S"),
  ("relampago","picos-do-oeste","E D C"),("relampago","cordilheira-nevada","B A S"),
- ("pedra","planalto-central","E D C B"),("pedra","penhascos-do-oeste","B A"),("pedra","ilha-rochosa-do-sul","S")]
+ ("pedra","planalto-central","E D C B"),("pedra","penhascos-do-oeste","B A"),("pedra","ilha-rochosa-do-sul","S"),("pedra","campos-dos-rios","E D C"),("fogo","ilha-das-cerejeiras","B A")]
 faixas=[dict(categoria=c,area=a,ranks=r.split()) for c,a,r in FAIXAS]
 # errantes: D–B das categorias vizinhas
 for a in Z['areas']:
     if a['categoria']!='errante': continue
-    viz=sorted({A[v]['categoria'] for v in a['vizinhas']}-{'errante','terra'})
+    viz=sorted({A[v]['categoria'] for v in a['vizinhas']}-{'errante'})
     for c in viz: faixas.append(dict(categoria=c,area=a['id'],ranks=["D","C"],errante=True))
 # 2) locais de ervas existentes: área + posição
 HERB={"bosque-velho":("floresta-do-fogo",35,39),"colinas-do-fogo":("floresta-do-fogo",27,47),"lago-igneo":("floresta-do-fogo",41,46),

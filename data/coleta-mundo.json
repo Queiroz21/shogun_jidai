@@ -117,6 +117,23 @@
    ]
   },
   {
+   "categoria": "pedra",
+   "area": "campos-dos-rios",
+   "ranks": [
+    "E",
+    "D",
+    "C"
+   ]
+  },
+  {
+   "categoria": "fogo",
+   "area": "ilha-das-cerejeiras",
+   "ranks": [
+    "B",
+    "A"
+   ]
+  },
+  {
    "categoria": "fogo",
    "area": "refugio-do-degelo",
    "ranks": [
@@ -253,6 +270,15 @@
   },
   {
    "categoria": "fogo",
+   "area": "ilhotas-dos-contrabandistas",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "pedra",
    "area": "ilhotas-dos-contrabandistas",
    "ranks": [
     "D",
@@ -594,7 +620,7 @@
    "nome": "Caminho das Rochas Foscas",
    "tipo": "mina",
    "area": "campos-dos-rios",
-   "categoria": "terra",
+   "categoria": "pedra",
    "posicao": {
     "x": 49.0,
     "y": 62.0
@@ -1023,7 +1049,7 @@
    "nome": "Santuário das Pétalas Eternas",
    "tipo": "ervas",
    "area": "ilha-das-cerejeiras",
-   "categoria": "terra",
+   "categoria": "fogo",
    "posicao": {
     "x": 37.0,
     "y": 82.0

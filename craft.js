@@ -1,8 +1,8 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=craft1";
-const ZONES_URL = "data/zonas-mundo.json?v=zonas1";
-const COLETA_URL = "data/coleta-mundo.json?v=coleta1";  // faixas de rank por área, minas, minérios e locais novos  // 7 categorias e 22 regiões cobrindo o mapa todo
+const ZONES_URL = "data/zonas-mundo.json?v=pedra1";  // 6 categorias e 22 regiões cobrindo o mapa todo
+const COLETA_URL = "data/coleta-mundo.json?v=pedra1";  // faixas de rank por área, minas, minérios e locais novos
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‑-]/g, " ").toLowerCase();
 
@@ -128,8 +128,8 @@ function regionPage(entry) {
       <h2>Regiões no mapa</h2><ul class="chain">${own_areas.map(other => `<li><strong>${areaLink(other.id)}</strong> — ${esc(other.descricao)}</li>`).join("")}</ul>
       <h2>Locais de coleta</h2>
       ${places.length ? `<ul class="chain">${places.map(other => `<li><strong>${placeLink(other.id)}</strong>${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}<ul>${other.recursos.map(r => `<li>${rankTag(r.rank)} ${itemLink(r.item)}${r.chance ? ` (${esc(r.chance)})` : ""}</li>`).join("")}</ul></li>`).join("")}</ul>` : `<p>${pend("O guia não lista locais de coleta nesta região")}</p>`}
-      ${own.length || !["terra", "errante"].includes(entry.id) ? `<h2>Recursos naturais</h2>${table(own.filter(other => other.tipo === "recurso"))}
-      <h2>Madeiras</h2>${table(own.filter(other => other.tipo === "madeira"), true)}` : `<p>${pend(entry.id === "terra" ? "o Guia 3 ainda não define recursos da Terra" : "recursos dos territórios errantes ainda não definidos")}</p>`}
+      ${own.length || entry.id !== "errante" ? `<h2>Recursos naturais</h2>${table(own.filter(other => other.tipo === "recurso"))}
+      <h2>Madeiras</h2>${table(own.filter(other => other.tipo === "madeira"), true)}` : `<p>${pend("os territórios errantes têm os itens D–C das categorias vizinhas (veja cada região)")}</p>`}
     </div>${facts([["Regiões no mapa", String(own_areas.length)], ["Área do mundo", `${own_areas.reduce((sum, other) => sum + other.area_pct, 0).toFixed(1)}%`], ["Biomas de tiles", tiles ? `${esc(tiles)} <span class="pill sugerido">sugerido</span>` : ""], ["Local principal", entry.local_base ? esc(entry.local_base) : pend("nenhum")], ["Itens na região", String(own.length)]])}</div>`;
 }
 
@@ -213,7 +213,7 @@ function buildingPage(entry) {
 
 function overview(tab) {
   const intro = {
-    regioes:["Regiões do mundo", "O mapa inteiro é dividido em 7 categorias (Fogo, Água, Vento, Relâmpago, Pedra, Terra e Errante), cada uma com regiões espalhadas. Toque numa região no mapa."],
+    regioes:["Regiões do mundo", "O mapa inteiro é dividido em 6 categorias (Fogo, Água, Vento, Relâmpago, Pedra e Errante), cada uma com regiões espalhadas. Toque numa região no mapa."],
     itens:["Itens", `${data.itens.length} itens: recursos, madeiras, ervas, venenos, insumos, minérios e itens criados.`],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
     predios:["Prédios", `${data.predios.length} prédios da vila. Custos de construção ainda não definidos.`]
@@ -272,11 +272,11 @@ function fillSelect(select, label, options) {
 const getJson = url => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); });
 Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL)]).then(([json, zoneJson, coletaJson]) => {
   data = json; zones = zoneJson; coleta = coletaJson;
-  // Categorias que o Guia 3 não tem (Terra, Errante) entram como regiões sem itens.
+  // Categoria que o Guia 3 não tem (Errante) entra como região sem itens próprios.
   zones.categorias.forEach(cat => {
     REGION_COLOR[cat.id] = cat.cor;
     const known = data.regioes.find(entry => entry.id === cat.id);
-    if (!known) data.regioes.push({ id:cat.id, nome:{ terra:"Região da Terra", errante:"Territórios Errantes" }[cat.id] || cat.nome, bioma:cat.descricao, zonas:[], local_base:null, ancora:areasOf(cat.id)[0]?.rotulo || { x:50, y:50 } });
+    if (!known) data.regioes.push({ id:cat.id, nome:{ errante:"Territórios Errantes" }[cat.id] || cat.nome, bioma:cat.descricao, zonas:[], local_base:null, ancora:areasOf(cat.id)[0]?.rotulo || { x:50, y:50 } });
   });
   area = new Map(zones.areas.map(e => [e.id, e]));
   // Coleta: posições fixas dos locais do guia, minérios do guia, minas e locais novos.

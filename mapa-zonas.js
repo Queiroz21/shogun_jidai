@@ -2,9 +2,9 @@
 // e minas/locais novos (data/coleta-mundo.json), com um painel simples de filtros.
 // Arquivo separado do mapa.js: só desenha por cima do #map-stage e liga dois botões na barra do mapa.
 (() => {
-  const ZONES_URL = "data/zonas-mundo.json?v=zonas1";
+  const ZONES_URL = "data/zonas-mundo.json?v=pedra1";
   const CRAFT_URL = "data/craft.json?v=craft1";
-  const COLETA_URL = "data/coleta-mundo.json?v=coleta1";
+  const COLETA_URL = "data/coleta-mundo.json?v=pedra1";
   const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
   // No mapa mundi as regiões ficam neutras (cor de pergaminho) para não confundir com as 8 cores dos territórios das vilas;
   // a categoria aparece pelo símbolo no nome.
