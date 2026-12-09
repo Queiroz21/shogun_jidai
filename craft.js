@@ -11,6 +11,14 @@ const TYPE_LABEL = {
   erva:"Erva (tipo não definido)", consumivel:"Item criado", insumo:"Insumo de receita", minerio:"Minério"
 };
 const CATEGORY_LABEL = { "erva-medicinal":"erva medicinal", "erva-venenosa":"erva venenosa", "erva-neutralizadora":"erva neutralizadora", erva:"erva" };
+const ITEM_GROUPS = {
+  minerios: { label:"Minérios", types:["minerio"] },
+  ervas: { label:"Ervas", types:["erva-medicinal", "erva-venenosa", "erva"] },
+  madeiras: { label:"Madeiras", types:["madeira"] },
+  recursos: { label:"Recursos naturais", types:["recurso"] },
+  insumos: { label:"Insumos", types:["insumo"] },
+  criados: { label:"Itens criados", types:["consumivel"] }
+};
 const REGION_COLOR = {};  // cor de cada categoria, vem de data/zonas-mundo.json
 
 const article = document.getElementById("article");
@@ -22,11 +30,13 @@ const typeFilter = document.getElementById("type-filter");
 const rankFilter = document.getElementById("rank-filter");
 
 let data, zones, coleta, item, region, place, recipe, building, area;
+let ZONE_AT = () => null, ZONE_BY_ID = () => null;  // preenchidos quando mapa-tiles.js carrega
 
 const rankTag = rank => rank ? `<span class="rank">${esc(rank)}</span>` : "";
 const pend = text => `<span class="pill pendente">${esc(text)}</span>`;
 const link = (kind, id, label) => `<a href="#${kind}/${encodeURIComponent(id)}">${esc(label)}</a>`;
 const itemLink = id => item.get(id) ? link("item", id, item.get(id).nome) : esc(id);
+const itemSprite = (entry, lazy = false) => `<img class="sprite" src="${esc(entry.loja?.icone || `assets/itens/${entry.id}.png`)}" alt="${esc(entry.nome)}"${lazy ? ' loading="lazy"' : ""} onerror="this.hidden=true">`;
 const regionLink = id => region.get(id) ? link("regiao", id, region.get(id).nome) : esc(id);
 const placeLink = id => place.get(id) ? link("local", id, place.get(id).nome) : esc(id);
 const recipeLink = id => recipe.get(id) ? link("receita", id, item.get(recipe.get(id).produz.item)?.nome || id) : esc(id);
@@ -37,6 +47,55 @@ const RANK_ORDER = ["E", "D", "C", "B", "A", "S", "SS"];
 // Áreas onde um recurso/madeira aparece, pelas faixas de rank de data/coleta-mundo.json.
 const itemAreas = entry => coleta.faixas.filter(f => entry.regioes.includes(f.categoria) && f.ranks.includes(entry.rank)).map(f => f.area);
 const PIN_ICON = { mina:"⛏", ervas:"🌿" };
+
+// ---------------- Imagens: sprites dos itens, prédios e tiles do mapa ----------------
+const BUILDING_COLORS = ["vermelho", "azul", "verde", "amarelo", "laranja", "roxo", "rosa", "preto"];
+const buildingSrc = (id, color = BUILDING_COLORS[0]) => `assets/predios/${id}-${color}.png?v=predios2`;
+const spriteSrc = entry => entry.loja?.icone || `assets/itens/${entry.id}.png`;
+const sprite = (entry, cls = "sprite") => `<img class="${cls}" src="${esc(spriteSrc(entry))}" alt="" loading="lazy" onerror="this.hidden=true">`;
+let tileset = null;  // { manifest, image } do atlas do mapa local (mapa-tiles.js); null enquanto não carrega
+const TILE_FAMILY_LABEL = { chao:"Chão", natureza:"Natureza", agua:"Água", cerca:"Cercas e muros", objeto:"Objetos", coleta:"Coleta" };
+
+// Um tile do atlas desenhado por CSS (recorte do atlas.png).
+function tileImg(name, size = 40) {
+  const t = tileset?.manifest.tiles[name];
+  if (!t) return "";
+  const [col, row] = tileset.manifest.pos?.[name] || t.p, m = tileset.manifest;
+  return `<span class="tile" role="img" aria-label="${esc(t.n)}" title="${esc(t.n)}" style="width:${size}px;height:${size}px;background-image:url('${esc(tileset.image.src)}');background-size:${m.cols * size}px ${m.rows * size}px;background-position:${-col * size}px ${-row * size}px"></span>`;
+}
+const inBand = (rank, faixa) => { const [from, to] = String(faixa || "").split("-"); const i = RANK_ORDER.indexOf(rank); return i >= RANK_ORDER.indexOf(from) && i <= RANK_ORDER.indexOf(to || from); };
+// Tile de coleta que representa um item no mapa (veio do minério, erva do rank, recurso do subtipo, árvore de corte da região).
+function collectTileFor(entry) {
+  if (!tileset) return null;
+  for (const [name, t] of Object.entries(tileset.manifest.tiles)) {
+    if (t.c !== "coleta") continue;
+    if (t.item ? t.item === entry.id
+      : t.g === "erva" ? name.startsWith(entry.tipo + "-") && t.rank === entry.rank
+      : t.g === "recurso" ? entry.tipo === "recurso" && name.startsWith(`coleta-${entry.subtipo}-`) && inBand(entry.rank, t.faixa)
+      : t.g === "madeira" ? entry.tipo === "madeira" && entry.regioes.includes(t.regiao) && inBand(entry.rank, t.faixa)
+      : false) return name;
+  }
+  return null;
+}
+function collectTilesFor(itemIds) {
+  const names = [...new Set(itemIds.map(id => item.get(id)).filter(Boolean).map(collectTileFor).filter(Boolean))];
+  return names.length ? `<h2>Tiles de coleta no mapa</h2><div class="tile-grid">${names.map(name => `<figure>${tileImg(name, 48)}<figcaption>${esc(tileset.manifest.tiles[name].n)}</figcaption></figure>`).join("")}</div>` : "";
+}
+// Paleta de tiles de um bioma do mapa local (o que o editor oferece naquela região), agrupada por família.
+function biomeTiles(zone) {
+  if (!tileset || !zone) return "";
+  const own = [...zone.ground, ...zone.patch, ...zone.trees, ...zone.bushes, ...zone.rocks, ...zone.flowers, zone.canopy, zone.water, zone.fence].filter(Boolean);
+  const groups = {};
+  Object.entries(tileset.manifest.tiles).forEach(([name, t]) => {
+    if (t.c === "coleta") return;
+    if (/-[01]{4}$/.test(name) && !name.endsWith("-1111")) return;  // autotile: mostra só a peça cheia
+    const base = name.replace(/-[01]{4}$/, "");
+    if (!own.some(id => name === id || base === id || name.startsWith(`${id}-`))) return;
+    (groups[t.c] ||= []).push(name);
+  });
+  const blocks = Object.entries(groups).map(([family, names]) => `<div class="tile-row"><span>${esc(TILE_FAMILY_LABEL[family] || family)}</span>${names.map(name => tileImg(name)).join("")}</div>`).join("");
+  return blocks ? `<h2>Tiles do mapa local · ${esc(zone.icon || "")} ${esc(zone.name)}</h2><div class="tile-palette">${blocks}</div><p class="craft-map-note">${esc(zone.tip || "")}</p>` : "";
+}
 
 function insidePolygon(x, y, ring) {
   let inside = false;
@@ -104,19 +163,19 @@ function ingredientChain(ingredient) {
     const where = entry.locais.length ? `coleta em ${entry.locais.map(placeLink).join(", ")}` :
       entry.regioes.length ? `região ${entry.regioes.map(regionLink).join(", ")}` :
       entry.receita ? `criado pela receita ${recipeLink(entry.receita)}` : pend("origem pendente");
-    return `<li><strong>${ingredient.qtd}× ${itemLink(ingredient.item)}</strong> ${rankTag(entry.rank)} — ${where}</li>`;
+    return `<li>${sprite(entry, "mini")} <strong>${ingredient.qtd}× ${itemLink(ingredient.item)}</strong> ${rankTag(entry.rank)} — ${where}</li>`;
   }
   const options = eligibleFor(ingredient);
   const note = ingredient.categoria === "erva-neutralizadora" ? " (a que neutraliza o veneno alvo)" : "";
   return `<li><strong>${ingredient.qtd}× ${esc(CATEGORY_LABEL[ingredient.categoria])} rank ${esc(ingredient.rank)}</strong>${note} — qualquer uma destas:
-    <ul>${options.map(entry => `<li>${itemLink(entry.id)} — ${entry.locais.length ? entry.locais.map(placeLink).join(", ") : pend("sem local no guia")}</li>`).join("") || `<li>${pend("nenhuma erva desse rank no guia")}</li>`}</ul></li>`;
+    <ul>${options.map(entry => `<li>${sprite(entry, "mini")} ${itemLink(entry.id)} — ${entry.locais.length ? entry.locais.map(placeLink).join(", ") : pend("sem local no guia")}</li>`).join("") || `<li>${pend("nenhuma erva desse rank no guia")}</li>`}</ul></li>`;
 }
 
 // ---------------- Páginas ----------------
 function regionPage(entry) {
   const own = data.itens.filter(other => other.regioes.includes(entry.id));
   const table = (rows, withVisual) => `<table class="craft"><thead><tr><th>Rank</th><th>Nome</th><th>${withVisual ? "Visual" : "Função"}</th></tr></thead><tbody>
-    ${rows.map(other => `<tr><td>${rankTag(other.rank)}</td><td>${itemLink(other.id)}</td><td>${esc(withVisual ? other.visual || "—" : other.funcao || "—")}</td></tr>`).join("")}</tbody></table>`;
+    ${rows.map(other => `<tr><td>${rankTag(other.rank)}</td><td>${sprite(other, "mini")} ${itemLink(other.id)}</td><td>${esc(withVisual ? other.visual || "—" : other.funcao || "—")}</td></tr>`).join("")}</tbody></table>`;
   const places = data.locais.filter(other => other.regiao === entry.id);
   const tiles = (entry.zonas || []).join(", ");
   const own_areas = areasOf(entry.id);
@@ -125,6 +184,8 @@ function regionPage(entry) {
     ${worldMap({ regions:[entry.id], places:places.map(other => other.id) })}
     <div class="content"><div>
       ${errantRules}
+      ${(entry.zonas || []).map(id => biomeTiles(ZONE_BY_ID(id))).join("")}
+      ${collectTilesFor(own.map(other => other.id))}
       <h2>Regiões no mapa</h2><ul class="chain">${own_areas.map(other => `<li><strong>${areaLink(other.id)}</strong> — ${esc(other.descricao)}</li>`).join("")}</ul>
       <h2>Locais de coleta</h2>
       ${places.length ? `<ul class="chain">${places.map(other => `<li><strong>${placeLink(other.id)}</strong>${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}<ul>${other.recursos.map(r => `<li>${rankTag(r.rank)} ${itemLink(r.item)}${r.chance ? ` (${esc(r.chance)})` : ""}</li>`).join("")}</ul></li>`).join("")}</ul>` : `<p>${pend("O guia não lista locais de coleta nesta região")}</p>`}
@@ -142,6 +203,8 @@ function areaPage(entry) {
     ${worldMap({ areas:[entry.id], places:places.map(other => other.id) })}
     <div class="content"><div>
       ${entry.categoria === "errante" ? `<h2>Território errante</h2><p>Nenhum clã de região manda aqui. É onde vivem os ninjas sem afiliação e os que renegaram o próprio clã. ${link("regiao", "errante", "Regras dos errantes")}.</p>` : ""}
+      ${biomeTiles(ZONE_AT(entry.rotulo))}
+      ${collectTilesFor([...byRank.flatMap(([, rows]) => rows.map(it => it.id)), ...places.flatMap(other => other.recursos.map(r => r.item))])}
       <h2>Locais de coleta e minas</h2>${places.length ? `<ul class="chain">${places.map(other => `<li>${PIN_ICON[other.tipo] || "📍"} ${placeLink(other.id)}${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}<ul>${other.recursos.map(r => `<li>${rankTag(r.rank)} ${itemLink(r.item)}</li>`).join("")}</ul></li>`).join("")}</ul>` : `<p>${pend("nenhum local definido nesta região ainda")}</p>`}
       <h2>Recursos e madeiras</h2>${byRank.length ? `${entry.categoria === "errante" ? `<p>${esc(coleta.regra_errante)}</p>` : ""}<ul class="chain">${byRank.map(([rank, rows]) => `<li>${rankTag(rank)} ${rows.map(it => itemLink(it.id)).join(", ")}</li>`).join("")}</ul>` : `<p>${pend("sem recursos nesta região")}</p>`}
       <h2>Faz divisa com</h2><p>${entry.vizinhas.map(areaLink).join(", ")}</p>
@@ -154,8 +217,10 @@ function placePage(entry) {
     ${entry.area ? worldMap({ areas:[entry.area], places:[entry.id] }) : worldMap({ regions:[entry.regiao], places:[entry.id] })}
     <div class="content"><div><h2>O que se coleta</h2>
       <table class="craft"><thead><tr><th>Rank</th><th>Item</th><th>Tipo</th><th>Chance</th></tr></thead><tbody>
-      ${entry.recursos.map(r => { const other = item.get(r.item); return `<tr><td>${rankTag(r.rank)}</td><td>${itemLink(r.item)}</td><td class="${other.tipo === "erva-venenosa" ? "veneno" : ""}">${esc(TYPE_LABEL[other.tipo])}</td><td>${esc(r.chance || "—")}</td></tr>`; }).join("")}
-      </tbody></table></div>
+      ${entry.recursos.map(r => { const other = item.get(r.item); return `<tr><td>${rankTag(r.rank)}</td><td>${sprite(other, "mini")} ${itemLink(r.item)}</td><td class="${other.tipo === "erva-venenosa" ? "veneno" : ""}">${esc(TYPE_LABEL[other.tipo])}</td><td>${esc(r.chance || "—")}</td></tr>`; }).join("")}
+      </tbody></table>
+      ${collectTilesFor(entry.recursos.map(r => r.item))}
+      ${biomeTiles(ZONE_AT(pos))}</div>
     ${facts([["Região", regionLink(entry.regiao)], ["Perigo", esc(entry.perigo || "—")], ["Posição no mapa", pos.provisoria ? pend("provisória") : `X ${pos.x} · Y ${pos.y}`]])}</div>`;
 }
 
@@ -166,7 +231,7 @@ function itemPage(entry) {
   const where = [...entry.locais.map(placeLink)];
   const areas = ["recurso", "madeira"].includes(entry.tipo) ? itemAreas(entry) : [...new Set(entry.locais.map(id => place.get(id)?.area).filter(Boolean))];
   return `<p class="category">${esc(TYPE_LABEL[entry.tipo] || entry.tipo)}${entry.subtipo ? ` · ${esc(entry.subtipo)}` : ""}</p>
-    <img class="sprite" src="${esc(entry.loja?.icone || "")}" alt="" onerror="this.hidden=true">
+    <div class="item-art">${sprite(entry, "sprite")}${collectTileFor(entry) ? `<span class="item-tile">${tileImg(collectTileFor(entry), 72)}<small>no mapa</small></span>` : ""}</div>
     <h1>${esc(entry.nome)} ${rankTag(entry.rank)}</h1>
     ${entry.funcao ? `<p class="intro">${esc(entry.funcao)}</p>` : ""}
     ${areas.length ? worldMap({ areas, places:entry.locais }) : entry.locais.length || entry.regioes.length ? worldMap({ regions:entry.regioes, places:entry.locais }) : ""}
@@ -205,6 +270,8 @@ function buildingPage(entry) {
   const build = entry.construcao;
   return `<p class="category">Prédio da vila · ${entry.fase ? `fase ${entry.fase}` : "livre"}${entry.melhora ? ` · melhoria de ${link("predio", entry.melhora, data.predios.find(p => p.id === entry.melhora)?.nome || entry.melhora)}` : ""}</p>
     <h1>${esc(entry.nome)}</h1>
+    <figure class="building-art"><img id="building-img" src="${buildingSrc(entry.id)}" alt="${esc(entry.nome)}" onerror="this.closest('figure').hidden=true">
+      <figcaption>Cor do clã: ${BUILDING_COLORS.map((color, i) => `<button type="button" class="swatch swatch-${color}" data-color="${color}" aria-pressed="${i === 0}" title="${color}"></button>`).join("")}</figcaption></figure>
     <div class="content"><div><h2>Materiais de construção</h2>
       ${build.materiais.length ? `<ul class="chain">${build.materiais.map(ingredientChain).join("")}</ul>` : `<p>${pend(build.nota || "custo pendente")}</p><p>Assim que o custo for definido (ex.: madeira por rank, minério, pedra), a cadeia de coleta aparece aqui com os locais e regiões de cada material.</p>`}
       <h2>O que produz</h2><p>${pend("o guia não liga receitas a prédios")}</p>
@@ -214,44 +281,70 @@ function buildingPage(entry) {
 function overview(tab) {
   const intro = {
     regioes:["Regiões do mundo", "O mapa inteiro é dividido em 6 categorias (Fogo, Água, Vento, Relâmpago, Pedra e Errante), cada uma com regiões espalhadas. Toque numa região no mapa."],
-    itens:["Itens", `${data.itens.length} itens: recursos, madeiras, ervas, venenos, insumos, minérios e itens criados.`],
+    locais:["Lugares de coleta", "Encontre minas e pontos de coleta e confira quais itens cada lugar oferece."],
+    itens:[currentItemGroup ? ITEM_GROUPS[currentItemGroup].label : "Itens", "Escolha uma categoria ou busque um item pelo nome."],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
     predios:["Prédios", `${data.predios.length} prédios da vila. Custos de construção ainda não definidos.`]
   }[tab];
-  return `<p class="category">Craft e coleta</p><h1>${esc(intro[0])}</h1><p class="intro">${esc(intro[1])}</p>${worldMap()}`;
+  const gallery = tab === "predios" ? `<div class="building-grid">${data.predios.map(e => `<a href="#predio/${e.id}"><img src="${buildingSrc(e.id)}" alt="" loading="lazy" onerror="this.hidden=true"><span>${esc(e.nome)}</span><small>${e.fase ? `fase ${e.fase}` : "livre"}</small></a>`).join("")}</div>`
+    : tab === "itens" ? '<div id="item-gallery" class="item-gallery"></div>'
+    : ["regioes", "locais"].includes(tab) ? worldMap() : "";
+  return `<p class="category">Craft e coleta</p><h1>${esc(intro[0])}</h1><p class="intro">${esc(intro[1])}</p>${gallery}`;
 }
 
 // ---------------- Lista lateral ----------------
 function entries(tab) {
   if (tab === "regioes") return [
     ...data.regioes.map(e => ({ href:`#regiao/${e.id}`, label:e.nome, sub:`categoria · ${areasOf(e.id).length} regiões`, regions:[e.id], text:e.nome + " " + e.bioma })),
-    ...zones.areas.map(e => ({ href:`#zona/${e.id}`, label:`${e.categoria === "errante" ? "◇" : "▸"} ${e.nome}`, sub:region.get(e.categoria).nome, regions:[e.categoria], text:e.nome + " " + e.descricao })),
-    ...data.locais.map(e => ({ href:`#local/${e.id}`, label:`📍 ${e.nome}`, sub:region.get(e.regiao).nome, regions:[e.regiao], text:e.nome + " " + e.recursos.map(r => item.get(r.item).nome).join(" ") }))
+    ...zones.areas.map(e => ({ href:`#zona/${e.id}`, label:`${e.categoria === "errante" ? "◇" : "▸"} ${e.nome}`, sub:region.get(e.categoria).nome, regions:[e.categoria], text:e.nome + " " + e.descricao }))
   ];
+  if (tab === "locais") return data.locais.map(e => ({
+    href:`#local/${e.id}`, label:e.nome, sub:region.get(e.regiao)?.nome, regions:[e.regiao],
+    text:[e.nome, e.descricao, ...e.recursos.map(r => item.get(r.item)?.nome)].join(" ")
+  }));
   if (tab === "receitas") return data.receitas.map(e => ({ href:`#receita/${e.id}`, label:item.get(e.produz.item).nome, sub:`${e.versao} · rank ${e.rank}`, rank:e.rank, text:item.get(e.produz.item).nome }));
-  if (tab === "predios") return data.predios.map(e => ({ href:`#predio/${e.id}`, label:e.nome, sub:e.fase ? `fase ${e.fase}` : `livre · ${e.grupo}`, text:e.nome }));
-  return data.itens.map(e => ({ href:`#item/${e.id}`, label:e.nome, sub:`${TYPE_LABEL[e.tipo]}${e.rank ? " · " + e.rank : ""}`, rank:e.rank, type:e.tipo, regions:e.regioes, text:[e.nome, ...e.aliases, e.funcao].join(" ") }));
+  if (tab === "predios") return data.predios.map(e => ({ thumb:buildingSrc(e.id), href:`#predio/${e.id}`, label:e.nome, sub:e.fase ? `fase ${e.fase}` : `livre · ${e.grupo}`, text:e.nome }));
+  const group = ITEM_GROUPS[currentItemGroup];
+  return data.itens.filter(e => !group || group.types.includes(e.tipo))
+    .map(e => ({ entry:e, thumb:spriteSrc(e), href:`#item/${e.id}`, label:e.nome, sub:`${TYPE_LABEL[e.tipo] || e.tipo}${e.rank ? " · " + e.rank : ""}`, rank:e.rank, type:e.tipo, regions:e.regioes, text:[e.nome, ...e.aliases, e.funcao].join(" ") }));
 }
 
 let currentTab = "regioes";
+let currentItemGroup = "";
 function renderList() {
   const query = fold(search.value).trim();
-  const tab = query ? "todos" : currentTab;
-  let rows = tab === "todos" ? ["regioes", "itens", "receitas", "predios"].flatMap(entries) : entries(tab);
+  let rows = entries(currentTab);
   rows = rows.filter(row => (!query || fold(row.text + " " + row.label).includes(query))
     && (!regionFilter.value || (row.regions || []).includes(regionFilter.value))
     && (!typeFilter.value || row.type === typeFilter.value)
     && (!rankFilter.value || row.rank === rankFilter.value));
   status.textContent = `${rows.length} resultado${rows.length === 1 ? "" : "s"}`;
-  list.innerHTML = rows.slice(0, 400).map(row => `<a href="${row.href}"${location.hash === row.href ? " aria-current=\"page\"" : ""}>${esc(row.label)}<small>${esc(row.sub)}</small></a>`).join("");
+  list.innerHTML = rows.slice(0, 400).map(row => `<a href="${row.href}"${location.hash === row.href ? " aria-current=\"page\"" : ""}>${row.thumb ? `<img class="thumb" src="${esc(row.thumb)}" alt="" loading="lazy" onerror="this.hidden=true">` : ""}${esc(row.label)}<small>${esc(row.sub)}</small></a>`).join("");
+  const gallery = document.getElementById("item-gallery");
+  if (gallery) gallery.innerHTML = rows.length ? rows.map(row => `<a href="${row.href}" class="item-card">
+    ${itemSprite(row.entry, true)}<strong>${esc(row.label)}</strong><small>${esc(row.sub)}</small>
+  </a>`).join("") : "<p>Nenhum item encontrado.</p>";
 }
 
-function route() {
+function route(keepScroll) {
   const [kind, raw] = location.hash.slice(1).split("/");
   const id = decodeURIComponent(raw || "");
-  if (["regioes", "itens", "receitas", "predios"].includes(kind)) currentTab = kind;
-  if (kind === "regiao" || kind === "zona") currentTab = "regioes"; if (kind === "local") currentTab = "regioes";
+  const previousTab = currentTab;
+  if (["regioes", "locais", "itens", "receitas", "predios"].includes(kind)) currentTab = kind;
+  if (kind === "regiao" || kind === "zona") currentTab = "regioes"; if (kind === "local") currentTab = "locais";
   if (kind === "item") currentTab = "itens"; if (kind === "receita") currentTab = "receitas"; if (kind === "predio") currentTab = "predios";
+  currentItemGroup = kind === "itens" && Object.hasOwn(ITEM_GROUPS, id) ? id
+    : kind === "item" ? Object.keys(ITEM_GROUPS).find(key => ITEM_GROUPS[key].types.includes(item.get(id)?.tipo)) || "" : "";
+  if (previousTab !== currentTab || kind === "itens") typeFilter.value = "";
+  if (previousTab !== currentTab) {
+    search.value = "";
+    regionFilter.value = "";
+    rankFilter.value = "";
+  }
+  regionFilter.disabled = !["regioes", "locais", "itens"].includes(currentTab);
+  rankFilter.disabled = !["itens", "receitas"].includes(currentTab);
+  typeFilter.disabled = currentTab !== "itens" || Boolean(currentItemGroup);
+  if (typeFilter.disabled) typeFilter.value = "";
   document.querySelectorAll(".craft-tabs a").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === currentTab));
   const page = kind === "regiao" && region.get(id) ? regionPage(region.get(id))
     : kind === "zona" && area.get(id) ? areaPage(area.get(id))
@@ -260,9 +353,12 @@ function route() {
     : kind === "receita" && recipe.get(id) ? recipePage(recipe.get(id))
     : kind === "predio" && building.get(id) ? buildingPage(building.get(id))
     : overview(currentTab);
-  article.innerHTML = page;
+  const groupLinks = [["", "Todos"], ...Object.entries(ITEM_GROUPS).map(([key, group]) => [key, group.label])];
+  article.innerHTML = (currentTab === "itens" ? `<nav class="craft-tabs item-tabs" aria-label="Categorias de itens">
+    ${groupLinks.map(([key, label]) => `<a href="#itens${key ? "/" + key : ""}"${key === currentItemGroup ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("")}
+  </nav>` : "") + page;
   renderList();
-  if (raw) window.scrollTo({ top:0 });
+  if (raw && keepScroll !== true) window.scrollTo({ top:0 });
 }
 
 function fillSelect(select, label, options) {
@@ -300,7 +396,21 @@ Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL)]).then((
   [search, regionFilter, typeFilter, rankFilter].forEach(el => el.addEventListener("input", renderList));
   document.getElementById("craft-search").addEventListener("submit", event => { event.preventDefault(); list.querySelector("a")?.click(); });
   window.addEventListener("hashchange", route);
+  article.addEventListener("click", event => {
+    const swatch = event.target.closest("[data-color]");
+    if (!swatch) return;
+    const img = document.getElementById("building-img");
+    img.src = buildingSrc(location.hash.split("/")[1], swatch.dataset.color);
+    article.querySelectorAll("[data-color]").forEach(b => b.setAttribute("aria-pressed", String(b === swatch)));
+  });
   route();
+  // Tiles do mapa local: carregados à parte, para a wiki funcionar mesmo se o atlas falhar.
+  import("./mapa-tiles.js?v=predios2").then(async tiles => {
+    ZONE_AT = pos => pos ? tiles.zoneFor(pos) : null;
+    ZONE_BY_ID = id => tiles.ZONES.find(zone => zone.id === id);
+    tileset = await tiles.loadTileset();
+    route(true);
+  }).catch(error => console.warn("Tiles do mapa indisponíveis na wiki:", error));
 }).catch(error => {
   article.innerHTML = `<p role="alert">Não foi possível carregar os dados de craft (${esc(error.message)}).</p>`;
 });
