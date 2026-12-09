@@ -1435,7 +1435,12 @@ async function openRegion(location, { exact = false } = {}) {
   const canEdit = isAdmin || (!String(home.id).startsWith("pending-") && (home.creatorId === currentUser.uid || isVillageMember(home)));
   regionCanEdit = canEdit;
   document.getElementById("region-editor").hidden = !canEdit;
-  if (location.lot) { regionLabels = null; regionLabelsDirty = false; } else await loadRegionLabels(location);
+  if (location.lot) {
+    // legendas gravadas no próprio lote (ex.: casas dos moradores da região de teste); aparecem ao passar o mouse
+    const lotLabels = villageLots.get(lotKey(location.lot.dx, location.lot.dy))?.labels;
+    regionLabels = Array.isArray(lotLabels) && lotLabels.length ? { labels:lotLabels.map(label => ({ ...label })), shareClan:false, sharedWith:[], sharedNicks:[], fromLot:true } : null;
+    regionLabelsDirty = false;
+  } else await loadRegionLabels(location);
   renderLabelPanel();
   renderLotNav();
   if (tileCategory) renderTileVariants();
@@ -2090,7 +2095,7 @@ async function villagePeople(home, members = home.members || [], memberNicks = h
 }
 // Escala calculada para uma lista de membros. Reino (marcado pela ADM) nunca cai sozinho.
 async function computedVillageScale(home, members, memberNicks) {
-  if (home.scale === "reino") return "reino";
+  if (home.scale === "reino" || home.scaleLocked) return villageScale(home).id;  // scaleLocked: escala fixada pela ADM (ex.: região de teste)
   const { clans } = await villagePeople(home, members, memberNicks);
   return scaleByMembers([...clans.values()]);
 }
@@ -2135,7 +2140,7 @@ async function renderVillageMembers(home) {
   const vices = villageVices(home);
   const { people, clans } = await villagePeople(home);
   if (token !== membersRenderToken) return;
-  const computed = home.scale === "reino" ? "reino" : scaleByMembers([...clans.values()]);
+  const computed = home.scale === "reino" || home.scaleLocked ? villageScale(home).id : scaleByMembers([...clans.values()]);
   const current = villageScale({ scale:computed });
   const chip = person => {
     const vice = vices.includes(person.uid);
@@ -2148,7 +2153,7 @@ async function renderVillageMembers(home) {
   box.hidden = false;
   box.innerHTML = `<b>👥 Membros: ${people.length} ${people.length === 1 ? "pessoa" : "pessoas"} · ${clans.size} ${clans.size === 1 ? "clã" : "clãs"}</b>
     <div class="member-chips">${people.map(chip).join("")}</div>
-    <small>Escala: <b>${current.label}</b> — ${current.id === "reino" ? "marcada pela ADM" : "calculada pelos membros"}. ${nextScaleHint(current)}</small>
+    <small>Escala: <b>${current.label}</b> — ${current.id === "reino" ? "marcada pela ADM" : home.scaleLocked ? "fixada pela ADM (região de teste)" : "calculada pelos membros"}. ${nextScaleHint(current)}</small>
     ${canAdd ? `<div class="member-add"><input id="member-nick" placeholder="Nick do jogador" maxlength="40"><button type="button" id="member-add">Adicionar</button></div>` : ""}
     ${isVillageMember(home) && !isVillageOwner(home) ? `<button type="button" id="member-leave">Sair da vila</button>` : ""}
     <small id="member-message"></small>`;

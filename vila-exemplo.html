@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Região de teste · Shogun Jidai</title>
+  <style>
+    :root { color-scheme:dark; }
+    body { margin:0; min-height:100vh; background:#0d1220; color:#e8ecf4; font:15px/1.5 system-ui, sans-serif; }
+    main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+    h1 { margin:0 0 4px; font-size:24px; color:#ffb347; }
+    .card { margin:16px 0; padding:14px 16px; border:1px solid rgba(255,179,71,.3); border-radius:10px; background:rgba(255,255,255,.04); }
+    ul { margin:6px 0; padding-left:20px; }
+    button { padding:10px 16px; border:1px solid #ffb347; border-radius:8px; background:#2a1d0c; color:#fff; font:inherit; cursor:pointer; }
+    button.danger { border-color:#d65050; background:#2b1111; }
+    button:disabled { opacity:.5; cursor:default; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    #log { white-space:pre-wrap; font:13px/1.45 ui-monospace, monospace; color:#b9c6da; }
+    a { color:#ffb347; }
+    small { color:#9aa6bb; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Região de teste: País de Hinode</h1>
+  <small>Ferramenta só da ADM. Cria no mapa o “País de Hinode (região de teste)”, já desenhado e cheio de moradores, para olhar, interagir e servir de modelo de vila.</small>
+  <div class="card">
+    <b>O que vai ser criado</b>
+    <ul>
+      <li>Uma vila na escala <b>País</b>, cor azul, no centro do mapa mundi, no Planalto central (X 50 · Y 50), com você como líder.</li>
+      <li><b>Capital murada</b> de 3x3 lotes: fosso, muralha com torres, 4 portões, avenidas e a <b>Praça do Kage</b> no lote central ★.</li>
+      <li>Bairros por função: ANBU e Inteligência, Saber e Espírito, Treino, Clãs, Ciência e Comunicação, Saúde, Mercado, Logística e Defesa.</li>
+      <li>Arredores: Lago Sagrado com templo (norte), fazendas, estábulos e mina de ferro (oeste), floresta de treinamento (leste) e a vila de origem (sul).</li>
+      <li><b>Hiperpovoado:</b> 137 casas e 12 casas de clã, incluindo dois bairros de moradores fora da muralha. Cada player legado ganha uma casa com o nome dele, e os clãs com mais moradores ganham casa de clã. O nome aparece ao passar o mouse.</li>
+      <li><b>Defesas:</b> fosso, muralha com 28 torres de vigia, 4 portões, postos de sentinela e barreiras sensoriais do lado de fora dos portões e paliçada em volta dos arredores.</li>
+      <li>Os players legados (com ficha de player, até 60) entram como <b>membros</b> da vila.</li>
+      <li>Os 54 prédios até a fase 6, já com as melhorias mais altas. Os da fase 7 ficam de fora, porque País é fase 6.</li>
+    </ul>
+    <small>São 15 lotes de 64. Depois de criado, dá para editar tudo pelo mapa, como em qualquer vila.</small>
+  </div>
+  <div class="card" id="legacy">Procurando os players legados…</div>
+  <div class="card" id="status">Verificando login…</div>
+  <div class="actions">
+    <button id="create" disabled>Criar o país de exemplo</button>
+    <button id="remove" class="danger" disabled>Apagar o país de exemplo</button>
+    <a id="open-map" href="mapa.html" hidden>Abrir o mapa →</a>
+  </div>
+  <div class="card"><div id="log"></div></div>
+</main>
+<script type="module" src="vila-exemplo.js?v=3"></script>
+</body>
+</html>
