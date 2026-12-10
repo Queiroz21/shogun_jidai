@@ -1,3 +1,48 @@
+const skillArticleDefaults = {
+  type: "Não definido",
+  activation: "Não definido",
+  cost: "Não se aplica",
+  duration: "Não se aplica",
+  maintenance: "Não se aplica",
+  cooldown: "Sem recarga",
+  concentration: "Não"
+};
+
+const skillArticleMetadata = {
+  "selos-de-mao": { type: "Passiva", activation: "Integrada à execução", prerequisites: [] },
+  "canalizacao-micro": { type: "Passiva", activation: "Integrada à técnica", prerequisites: [] },
+  "chakra-nos-pes": { type: "Ativa sustentada", activation: "Ação compatível com o movimento", cost: "Conforme regra de Chakra nos Pés", duration: "Enquanto sustentada", maintenance: "Conforme cenário", concentration: "Quando exigida pelo confronto", prerequisites: [] },
+  "fluxo-de-chakra": { type: "Passiva de sustentação", activation: "Integrada à aplicação", prerequisites: [{ id: "canalizacao-micro", name: "Canalização Micro", level: 3 }] },
+  "canalizacao-fluida": { type: "Passiva de sustentação", activation: "Integrada à manutenção", prerequisites: [{ id: "canalizacao-micro", name: "Canalização Micro", level: 2 }] },
+
+  "reforco-muscular": { type: "Passiva", activation: "Automática em movimento elegível", prerequisites: [] },
+  "salto-aprimorado": { type: "Passiva aplicada ao movimento", activation: "Ao declarar o salto", cost: "Vigor da distância real", prerequisites: [{ id: "reforco-muscular", name: "Reforço Muscular", level: 2 }] },
+  "treinamento-de-mensageiro": { type: "Passiva condicional", activation: "Ao consumir o bentô do trecho", cost: "1 bentô compatível por trecho", duration: "Um trecho de viagem", prerequisites: [{ id: "salto-aprimorado", name: "Salto Aprimorado", level: 1 }] },
+  "consumo-otimizado": { type: "Passiva", activation: "Ao ingerir consumível compatível", prerequisites: [{ id: "consumo-reduzido", name: "Consumo Reduzido", level: 5 }] },
+  "folego-de-mensageiro": { type: "Passiva condicional", activation: "Ao consumir o bentô do trecho", cost: "1 bentô de viagem por trecho", duration: "Um trecho de viagem", prerequisites: [{ id: "treinamento-de-mensageiro", name: "Treinamento de Mensageiro", level: 1 }] },
+  "resistencia-corporal": { type: "Passiva", activation: "Automática por impacto físico", prerequisites: [] },
+  "levantamento-de-peso": { type: "Passiva aplicada ao esforço", activation: "Ao erguer ou sustentar", prerequisites: [{ id: "resistencia-corporal", name: "Resistência Corporal", level: 1 }] },
+  "estamina-olimpica": { type: "Passiva", activation: "Automática em deslocamento prolongado", prerequisites: [{ id: "controle-de-energia-espiritual-basica", name: "Controle de Energia Espiritual Básica", level: 1 }] },
+  "regeneracao-basica": { type: "Ativa", activation: "Ação principal de concentração", cost: "18% / 16% / 14% / 12% / 10% do Chakra máximo", duration: "Até concluir a ação", concentration: "Sim", prerequisites: [{ id: "controle-de-energia-espiritual-basica", name: "Controle de Energia Espiritual Básica", level: 1 }, { id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 2 }, { id: "estamina-olimpica", name: "Estamina Olímpica", level: 2 }] },
+  "vitalidade-continua": { type: "Passiva", activation: "Fim de turno sem novo dano", duration: "Contínua enquanto as condições forem cumpridas", prerequisites: [{ id: "controle-de-energia-espiritual-basica", name: "Controle de Energia Espiritual Básica", level: 2 }, { id: "regeneracao-basica", name: "Regeneração Básica", level: 2 }] },
+  "recuperacao-de-folego": { type: "Ativa", activation: "Ação principal inteira", cost: "14% / 13% / 12% / 11% / 10% do Chakra máximo", duration: "Até o fim do turno", concentration: "Sim", prerequisites: [{ id: "controle-de-energia-espiritual-basica", name: "Controle de Energia Espiritual Básica", level: 3 }, { id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 3 }, { id: "vitalidade-continua", name: "Vitalidade Contínua", level: 5 }] },
+  "resistencia-de-aco": { type: "Passiva", activation: "Automática após mitigação", prerequisites: [{ id: "levantamento-de-peso", name: "Levantamento de Peso", level: 1 }] },
+  "pele-de-chakra": { type: "Ativa sustentada", activation: "Ação principal", cost: "10 Chakra", duration: "Enquanto sustentada", maintenance: "5 Chakra no início de cada turno", concentration: "Sim", prerequisites: [{ id: "resistencia-de-aco", name: "Resistência de Aço", level: 5 }, { id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 2 }] },
+  "imobilizacao-dolorosa": { type: "Ativa", activation: "Ação bônus durante Imobilização", cost: "10 Vigor", duration: "Instantânea", prerequisites: [{ id: "imobilizacao", name: "Imobilização", level: 1 }] },
+  "projecao-e-arremessos": { type: "Ativa", activation: "Ação após pegada válida", cost: "Não definido", duration: "Instantânea", prerequisites: [{ id: "pegada-basica", name: "Pegada Básica", level: 1 }] },
+  "contra-golpe-de-arremesso": { type: "Passiva condicional", activation: "Após bloqueio completo", duration: "Até o fim do próximo turno", prerequisites: [{ id: "projecao-e-arremessos", name: "Projeção e Arremessos", level: 2 }] },
+  "el-luchador": { type: "Passiva aplicada à Projeção", activation: "Ao projetar contra chão sólido", prerequisites: [{ id: "pegada-basica", name: "Pegada Básica", level: 5 }, { id: "projecao-e-arremessos", name: "Projeção e Arremessos", level: 3 }] },
+  "chutes-pesados": { type: "Passiva com manobra ativa", activation: "Ao declarar o chute", cost: "2 Vigor adicionais no Chute Giratório", prerequisites: [] },
+  "pes-marciais": { type: "Passiva", activation: "Integrada ao chute", prerequisites: [{ id: "chutes-pesados", name: "Chutes Pesados", level: 1 }] },
+  "pes-de-chakra-esmagamento": { type: "Ativa", activation: "Declarada antes do chute", cost: "5 Chakra", duration: "Um chute", prerequisites: [{ id: "pes-marciais", name: "Pés Marciais", level: 4 }] },
+  "punho-basico": { type: "Passiva", activation: "Automática em soco permitido", prerequisites: [] },
+  "punho-perfurante": { type: "Ativa", activation: "Declarada antes do soco", cost: "5 Chakra", duration: "Um soco", prerequisites: [{ id: "sequencia-de-punhos", name: "Sequência de Punhos", level: 1 }] },
+  "imobilizacao-acrobatica": { type: "Ativa", activation: "Parte da ação de aproximação e Imobilização", cost: "Movimento e salto normais", duration: "Até resolver a tentativa", prerequisites: [{ id: "imobilizacao-negra", name: "Imobilização Negra", level: 1 }] },
+  "quebra-de-defesa-parcial": { type: "Passiva opcional", activation: "Durante Imobilização mantida", duration: "Enquanto a contenção durar", prerequisites: [{ id: "imobilizacao", name: "Imobilização", level: 1 }] },
+  "mamilos-doloridos": { type: "Ativa", activation: "Durante Imobilização válida", cost: "Não definido", duration: "Até o fim do próximo turno do alvo", prerequisites: [{ id: "quebra-de-defesa-parcial", name: "Quebra de Defesa Parcial", level: 1 }] },
+  "quebra-de-defesa-completa": { type: "Passiva aplicada à contenção", activation: "Durante Imobilização mantida", duration: "Enquanto a contenção durar", prerequisites: [{ id: "mamilos-doloridos", name: "Mamilos Doloridos", level: 5 }] }
+};
+
 const physicalSkillArticles = [
   {
     id: "reforco-muscular",

@@ -148,6 +148,24 @@ const articles = [
   ...sourceArticles
 ];
 
+const skillDefaults = typeof skillArticleDefaults === "undefined" ? {
+  type: "Não definido", activation: "Não definido", cost: "Não se aplica",
+  duration: "Não se aplica", maintenance: "Não se aplica", cooldown: "Sem recarga",
+  concentration: "Não"
+} : skillArticleDefaults;
+const skillMetadata = typeof skillArticleMetadata === "undefined" ? {} : skillArticleMetadata;
+const skillDependents = new Map();
+
+for (const article of articles) {
+  if (!article.category.startsWith("Skill ·")) continue;
+  article.skill = { ...skillDefaults, ...(skillMetadata[article.id] ?? {}) };
+  article.skill.prerequisites ??= [];
+  for (const requirement of article.skill.prerequisites) {
+    if (!skillDependents.has(requirement.id)) skillDependents.set(requirement.id, []);
+    skillDependents.get(requirement.id).push({ id: article.id, name: article.name, level: requirement.level });
+  }
+}
+
 const articlePanel = document.getElementById("article");
 const navigation = document.getElementById("articles");
 const search = document.getElementById("search");
@@ -221,6 +239,26 @@ function articleLink(article) {
   const node = link(article.id, article.name);
   if (article.color) node.dataset.color = article.color;
   return node;
+}
+
+function appendSkillLinks(facts, label, entries, emptyText) {
+  const description = element("dd");
+  if (!entries.length) {
+    description.textContent = emptyText;
+  } else {
+    const list = element("ul", "", "skill-links");
+    for (const entry of entries) {
+      const item = element("li");
+      const target = articles.find(candidate => candidate.id === entry.id);
+      if (target) item.append(articleLink(target));
+      else item.append(element("span", entry.name));
+      if (entry.level) item.append(document.createTextNode(` · nível ${entry.level}`));
+      if (!target) item.append(element("small", " · artigo em revisão", "pending-link"));
+      list.append(item);
+    }
+    description.append(list);
+  }
+  facts.append(element("dt", label), description);
 }
 
 function normalized(value) {
@@ -491,8 +529,25 @@ function renderPage() {
         });
     }
   }
+  if (section === "skills") {
+    const standardFacts = {
+      "Tipo": article.skill.type,
+      "Ativação": article.skill.activation,
+      "Custo": article.skill.cost,
+      "Duração": article.skill.duration,
+      "Manutenção": article.skill.maintenance,
+      "Recarga / limite": article.skill.cooldown,
+      "Concentração": article.skill.concentration
+    };
+    for (const [label, value] of Object.entries(standardFacts)) {
+      facts.append(element("dt", label), element("dd", value));
+    }
+    appendSkillLinks(facts, "Pré-requisitos", article.skill.prerequisites, "Nenhum");
+    appendSkillLinks(facts, "Desbloqueia", skillDependents.get(article.id) ?? [], "Nenhuma Skill publicada");
+  }
   for (const [label, value] of Object.entries(article.facts)) {
     if (section === "jutsus" && label === "Rank no RPG") continue;
+    if (section === "skills" && normalized(label).includes("pre-requisito")) continue;
     facts.append(element("dt", label), element("dd", value));
   }
   const details = element("div");
@@ -516,7 +571,7 @@ function renderPage() {
     }
     details.append(styles);
   }
-  if (article.related.length) {
+  if ((article.related ?? []).length) {
     details.append(element("h2", "Veja também"));
     const related = element("ul");
     for (const id of article.related) {
