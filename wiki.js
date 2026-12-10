@@ -547,7 +547,10 @@ function renderPage() {
   }
   for (const [label, value] of Object.entries(article.facts)) {
     if (section === "jutsus" && label === "Rank no RPG") continue;
-    if (section === "skills" && normalized(label).includes("pre-requisito")) continue;
+    if (section === "skills") {
+      const standardLabels = ["tipo", "ativacao", "custo", "duracao", "manutencao", "recarga", "limite de uso", "concentracao", "pre-requisito"];
+      if (standardLabels.some(standard => normalized(label).includes(standard))) continue;
+    }
     facts.append(element("dt", label), element("dd", value));
   }
   const details = element("div");

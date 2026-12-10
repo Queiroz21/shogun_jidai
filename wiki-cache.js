@@ -54,7 +54,7 @@
     } finally {
       sources.forEach(({ revoke }) => revoke?.());
     }
-    await loadScript("wiki.js?v=skill-meta-01");
+    await loadScript("wiki.js?v=skill-meta-02");
   }
 
   start().catch(error => {
