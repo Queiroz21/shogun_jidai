@@ -1,7 +1,8 @@
 (() => {
   const catalogFiles = [
     "wiki-fuinjutsu.js", "wiki-kekkai.js", "wiki-acervo.js?v=afinidades",
-    "wiki-jutsus-teste.js?v=peic-v5-import", "wiki-estilos.js?v=guias-de-mesa"
+    "wiki-jutsus-teste.js?v=peic-v5-import", "wiki-estilos.js?v=guias-de-mesa",
+    "wiki-skills-fisico.js?v=revisao-fisico-01"
   ];
   const cacheName = "shogun-jidai-catalogo";
   const ttl = 60 * 60 * 1000;
@@ -53,7 +54,7 @@
     } finally {
       sources.forEach(({ revoke }) => revoke?.());
     }
-    await loadScript("wiki.js?v=rank-autor");
+    await loadScript("wiki.js?v=fisico-01");
   }
 
   start().catch(error => {

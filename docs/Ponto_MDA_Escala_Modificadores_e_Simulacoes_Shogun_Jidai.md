@@ -1,7 +1,10 @@
 # Ponto MDA — Escala de Modificadores, Criação e Simulações Extremas
 
+> [!CAUTION]
+> **DOCUMENTO HISTÓRICO — ESCALA DESCONSIDERADA.** A escala `−5` a `+10` descrita neste arquivo não deve ser utilizada em Skills, Jutsus, confrontos, simulações ou código. A única escala oficial é a registrada em `docs/Atributos_modificadores_e_confronto_base.md`: **0–19 = −4** até **500+ = +8**. Este arquivo permanece somente como memória do debate que levou à decisão atual.
+
 > **Projeto:** Shogun Jidai  
-> **Status:** Ponto de debate / validação com outro agente de IA  
+> **Status:** Arquivado / substituído pela regra oficial
 > **Objetivo:** Consolidar a proposta atual para criação de personagem, progressão dos atributos, escala de modificadores e testar o comportamento do sistema através de fichas especializadas e extremas.
 
 ---

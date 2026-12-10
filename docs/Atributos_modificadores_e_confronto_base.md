@@ -1,6 +1,8 @@
 # Shogun Jidai — Atributos, Modificadores e Confronto Base
 
 > Documento de referência para fixar a estrutura atual dos atributos do personagem, atributos compostos, escala de modificadores e lógica inicial de confrontos.
+>
+> **FONTE OFICIAL E CANÔNICA:** para qualquer Skill, Jutsu, confronto, simulação ou implementação, use exclusivamente a escala deste documento: **0–19 = −4** até **500+ = +8**. Escalas diferentes registradas em documentos antigos de proposta ou debate estão desconsideradas.
 
 ## 1. Duas progressões diferentes
 

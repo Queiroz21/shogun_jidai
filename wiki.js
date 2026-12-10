@@ -142,6 +142,7 @@ const articles = [
     ],
     related: ["fluxo-de-chakra", "chicote-de-agua"]
   },
+  ...(typeof physicalSkillArticles === "undefined" ? [] : physicalSkillArticles),
   ...(typeof fuinjutsuArticles === "undefined" ? [] : fuinjutsuArticles),
   ...kekkaiEntries,
   ...sourceArticles
@@ -539,8 +540,7 @@ function renderPage() {
   articlePanel.append(content);
 }
 
-document.getElementById("wiki-search").addEventListener("submit", event => {
-  event.preventDefault();
+search.addEventListener("input", () => {
   queries[currentSection] = search.value;
   resetResults();
 });
