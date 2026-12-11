@@ -1,0 +1,104 @@
+{
+ "_leia": "Vitrine de exibição da loja. PREÇOS PROVISÓRIOS: mude só este arquivo. preco = base do rank x multiplicador do tipo. Para fixar o preço de um item, coloque \"preco\": 123 nele.",
+ "provisorio": true,
+ "compravel": false,
+ "base_por_rank": {
+  "E": 40,
+  "D": 100,
+  "C": 250,
+  "B": 600,
+  "A": 1500,
+  "S": 3800,
+  "SS": 9500
+ },
+ "multiplicador_por_tipo": {
+  "Bento": 1.0,
+  "Peixe": 0.4,
+  "Pergaminho": 1.2,
+  "Arma": 3.0,
+  "Armadura": 2.0,
+  "Poção": 0.8
+ },
+ "tipo_por_lista": {
+  "bentos": "Bento",
+  "peixes": "Peixe",
+  "armas": "Arma",
+  "armaduras": "Armadura",
+  "pergaminhos": "Pergaminho",
+  "pocoes": "Poção"
+ },
+ "itens": [
+  {
+   "lista": "bentos",
+   "id": "bento-de-patrulha-fogo"
+  },
+  {
+   "lista": "bentos",
+   "id": "bento-de-fronteira-relampago"
+  },
+  {
+   "lista": "bentos",
+   "id": "bento-de-expedicao-ventos"
+  },
+  {
+   "lista": "bentos",
+   "id": "bento-de-excursao-agua"
+  },
+  {
+   "lista": "peixes",
+   "id": "peixe-gato-do-oasis"
+  },
+  {
+   "lista": "peixes",
+   "id": "piranha-rubra-do-mangue"
+  },
+  {
+   "lista": "peixes",
+   "id": "esturjao-petreo-milenar"
+  },
+  {
+   "lista": "armas",
+   "id": "kakute-dente-de-pedra"
+  },
+  {
+   "lista": "armas",
+   "id": "tessen-asa-do-sol"
+  },
+  {
+   "lista": "armas",
+   "id": "kusarigama-abraco-abissal"
+  },
+  {
+   "lista": "armaduras",
+   "id": "manoplas-do-lobo-jovem"
+  },
+  {
+   "lista": "armaduras",
+   "id": "perneiras-do-cervo-de-chifre-largo"
+  },
+  {
+   "lista": "armaduras",
+   "id": "manto-do-abutre-rei-silencioso"
+  },
+  {
+   "lista": "pergaminhos",
+   "id": "etiqueta-explosiva-d"
+  },
+  {
+   "lista": "pergaminhos",
+   "id": "pergaminho-de-barreira-b"
+  },
+  {
+   "lista": "pergaminhos",
+   "id": "pergaminho-de-mapa-a"
+  },
+  {
+   "lista": "pocoes",
+   "id": "antidoto-leve"
+  },
+  {
+   "lista": "pocoes",
+   "id": "antidoto-cintilante"
+  }
+ ]
+}

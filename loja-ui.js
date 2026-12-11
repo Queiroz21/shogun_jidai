@@ -19,17 +19,17 @@
   abrir(abas[0]);
 
   document.querySelectorAll(".prateleira").forEach(sec => {
-    const grade = sec.querySelector(".items-grid"), busca = sec.querySelector(".busca input"), caixa = sec.querySelector(".filtros");
+    const grades = [...sec.querySelectorAll(".items-grid")], busca = sec.querySelector(".busca input"), caixa = sec.querySelector(".filtros");
     let tipo = "";
     function aplicar() {
       const q = (busca?.value || "").trim().toLowerCase();
-      grade.querySelectorAll(".item-card").forEach(c => {
+      sec.querySelectorAll(".item-card").forEach(c => {
         c.hidden = (tipo && c.dataset.type !== tipo) || (q && !c.dataset.nome.includes(q));
       });
     }
     function montar() {
-      const cartas = [...grade.querySelectorAll(".item-card")];
-      const conta = document.querySelector(`[data-conta="${grade.id}"]`);
+      const cartas = [...sec.querySelectorAll(".item-card")];
+      const conta = document.querySelector(`[aria-controls="${sec.id}"] .conta`);
       if (conta) conta.textContent = cartas.length;
       if (!caixa) return;
       const tipos = [...new Set(cartas.map(c => c.dataset.type))].sort((a, b) => a.localeCompare(b, "pt"));
@@ -45,7 +45,8 @@
       aplicar();
     });
     busca?.addEventListener("input", aplicar);
-    new MutationObserver(montar).observe(grade, { childList: true });
+    const obs = new MutationObserver(montar);
+    grades.forEach(g => obs.observe(g, { childList: true }));
     montar();
   });
 })();

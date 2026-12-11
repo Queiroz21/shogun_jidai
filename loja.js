@@ -308,14 +308,18 @@ function iconeHTML(src, nome) {
   return src ? `<img src="${safeImageUrl(src)}" alt="${escapeHTML(nome)}" loading="lazy">` : "📦";
 }
 function precoHTML(n) {
-  return `<span class="item-price"><i class="koban" aria-hidden="true"></i>${Number(n || 0)}</span>`;
+  return `<span class="item-price"><i class="koban" aria-hidden="true"></i>${Number(n || 0)}<small>ryous</small></span>`;
+}
+function rankSeloHTML(rank) {
+  const r = String(rank || "").trim().toUpperCase();
+  return /^(E|D|C|B|A|S|SS)$/.test(r) ? `<span class="item-rank r-${r}" title="Rank ${r}">${r}</span>` : "";
 }
 function cartaoHTML({ tipo, nome, icone, rank, qtd, desc, meta, preco, status, botao }) {
   return `
       <article class="item-card" data-type="${escapeHTML(tipo || 'Outros')}" data-nome="${escapeHTML((nome || '').toLowerCase())}">
         ${qtd > 1 ? `<span class="item-qty">×${Number(qtd)}</span>` : ''}
-        <div class="item-icon">${iconeHTML(icone, nome)}</div>
-        <h3 class="item-name">${escapeHTML(nome)}${rank ? `<span class="item-rank">${escapeHTML(rank)}</span>` : ''}</h3>
+        <div class="item-icon">${iconeHTML(icone, nome)}${rankSeloHTML(rank)}</div>
+        <h3 class="item-name">${escapeHTML(nome)}</h3>
         <p class="item-type">${escapeHTML(tipo || 'Sem tipo')}</p>
         ${desc ? `<p class="item-desc">${escapeHTML(desc)}</p>` : ''}
         ${meta ? `<p class="item-meta">${meta}</p>` : ''}
@@ -384,7 +388,7 @@ function atualizarDisplay() {
 
 
   if (itensDisponiveis.length === 0) {
-    lojaGeralDiv.innerHTML = '<div class="empty-state">Nenhum item disponível no momento</div>';
+    lojaGeralDiv.innerHTML = '<div class="empty-state">O mercador ainda não recebeu estoque nesta semana.</div>';
   } else {
     lojaGeralDiv.innerHTML = itensDisponiveis.map(item => cartaoHTML({
       tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, preco: item.preco,
@@ -451,7 +455,7 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     document.getElementById("modalItemName").textContent = `${itemSelecionado.itemName}${itemSelecionado.quantidade > 1 ? ` (×${Number(itemSelecionado.quantidade)})` : ""}`;
 
     document.getElementById("modalItemDesc").textContent = itemSelecionado.descricao || "Sem descrição";
-    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.precoVenda) + " ryous";
+    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.precoVenda);
   } else {
     itemSelecionado = itensDisponiveis.find(i => i.id === itemId);
     if (!itemSelecionado) return;
@@ -459,7 +463,7 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     document.getElementById("modalItemName").textContent = itemSelecionado.nome;
     document.getElementById("modalItemName").textContent = itemSelecionado.nome;
     document.getElementById("modalItemDesc").textContent = itemSelecionado.descricao || "Sem descrição";
-    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.preco) + " ryous";
+    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.preco);
   }
 
   document.getElementById("modalCompra").classList.add("show");

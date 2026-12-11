@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="loja.css?v=loja2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="loja.css?v=loja3">
   <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
   <script src="portal-theme.js?v=tema-topo"></script>
 </head>
@@ -31,12 +31,18 @@
 </header>
 
 <main class="loja">
-  <header class="noren">
-    <div>
-      <h1><span class="mon" aria-hidden="true">商</span>Loja</h1>
-      <p class="noren-sub">Compre do mercador, negocie com outros ninjas e anuncie o que sobra na sua bolsa.</p>
+  <header class="fachada">
+    <div class="telhado" aria-hidden="true"></div>
+    <span class="chochin esq" aria-hidden="true">商</span>
+    <span class="chochin dir" aria-hidden="true">店</span>
+    <div class="noren">
+      <div class="noren-panos" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="noren-marca">
+        <span class="mon" aria-hidden="true">商</span>
+        <h1>Loja</h1>
+      </div>
     </div>
-    <div class="carteira">
+    <div class="balcao">
       <div class="ryous" title="Seus ryous"><i class="koban" aria-hidden="true"></i><span id="playerRyous">0</span> ryous</div>
       <p id="sorteioInfo" class="sorteio">Novo estoque em <strong id="nextSorteio" class="relogio">—</strong></p>
     </div>
@@ -52,6 +58,11 @@
   <section class="prateleira" id="sec-geral" role="tabpanel" aria-labelledby="aba-geral">
     <div class="ferramentas"><label class="busca"><input type="search" placeholder="Buscar item" aria-label="Buscar item"></label><div class="filtros"></div></div>
     <div id="lojaGeralItens" class="items-grid"><div class="empty-state">Abrindo a banca…</div></div>
+    <div class="vitrine-cab">
+      <h2>Vitrine</h2>
+      <p>Peças de exemplo para você conhecer o que a banca vai vender. Os preços ainda são provisórios.</p>
+    </div>
+    <div id="vitrineItens" class="items-grid"><div class="empty-state">Arrumando a vitrine…</div></div>
   </section>
   <section class="prateleira" id="sec-mercado" role="tabpanel" aria-labelledby="aba-mercado" hidden>
     <div class="ferramentas"><label class="busca"><input type="search" placeholder="Buscar anúncio" aria-label="Buscar anúncio"></label><div class="filtros"></div></div>
@@ -104,8 +115,9 @@
 </div>
 
 <script src="site-header.js"></script>
-<script type="module" src="loja.js?v=loja2"></script>
-<script src="loja-ui.js?v=loja2"></script>
+<script type="module" src="loja.js?v=loja3"></script>
+<script src="loja-ui.js?v=loja3"></script>
+<script src="loja-vitrine.js?v=loja3"></script>
 
 </body>
 </html>
