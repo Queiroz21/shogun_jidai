@@ -7732,6 +7732,7 @@
     "escamas-miudas-de-lambari-de-riacho"
    ],
    "tile": "pesca-doce-lambari-de-riacho",
+   "sprite": "peixe-lambari-de-riacho",
    "status": "proposta"
   },
   {
@@ -7771,6 +7772,7 @@
     "pele-lisa-de-peixe-gato-do-oasis"
    ],
    "tile": "pesca-doce-peixe-gato-do-oasis",
+   "sprite": "peixe-gato-do-oasis",
    "status": "proposta"
   },
   {
@@ -7810,6 +7812,7 @@
     "escamas-pintadas-de-truta-pedrisco"
    ],
    "tile": "pesca-doce-truta-pedrisco",
+   "sprite": "peixe-truta-pedrisco",
    "status": "proposta"
   },
   {
@@ -7849,6 +7852,7 @@
     "escamas-largas-de-tilapia-do-mangue"
    ],
    "tile": "pesca-doce-tilapia-do-mangue",
+   "sprite": "peixe-tilapia-do-mangue",
    "status": "proposta"
   },
   {
@@ -7888,6 +7892,7 @@
     "placas-de-couraca-de-cascudo-de-caverna"
    ],
    "tile": "pesca-doce-cascudo-de-caverna",
+   "sprite": "peixe-cascudo-de-caverna",
    "status": "proposta"
   },
   {
@@ -7931,6 +7936,7 @@
     "escamas-prateadas-de-sardinha-prateada"
    ],
    "tile": "pesca-mar-sardinha-prateada",
+   "sprite": "peixe-sardinha-prateada",
    "status": "proposta"
   },
   {
@@ -7974,6 +7980,7 @@
     "espinhas-finas-de-tainha-de-mare"
    ],
    "tile": "pesca-mar-tainha-de-mare",
+   "sprite": "peixe-tainha-de-mare",
    "status": "proposta"
   },
   {
@@ -8017,6 +8024,7 @@
     "cascas-finas-de-camarao-de-areia"
    ],
    "tile": "pesca-mar-camarao-de-areia",
+   "sprite": "peixe-camarao-de-areia",
    "status": "proposta"
   },
   {
@@ -8056,6 +8064,7 @@
     "escamas-malhadas-de-carpa-malhada"
    ],
    "tile": "pesca-doce-carpa-malhada",
+   "sprite": "peixe-carpa-malhada",
    "status": "proposta"
   },
   {
@@ -8095,6 +8104,7 @@
     "pele-grossa-de-bagre-de-bagre-das-dunas"
    ],
    "tile": "pesca-doce-bagre-das-dunas",
+   "sprite": "peixe-bagre-das-dunas",
    "status": "proposta"
   },
   {
@@ -8134,6 +8144,7 @@
     "escamas-furta-cor-de-truta-arco-iris-serrana"
    ],
    "tile": "pesca-doce-truta-arco-iris-serrana",
+   "sprite": "peixe-truta-arco-iris-serrana",
    "status": "proposta"
   },
   {
@@ -8173,6 +8184,7 @@
     "barbatanas-duras-de-peixe-lama-saltador"
    ],
    "tile": "pesca-doce-peixe-lama-saltador",
+   "sprite": "peixe-lama-saltador",
    "status": "proposta"
   },
   {
@@ -8212,6 +8224,7 @@
     "couro-liso-de-enguia-cega-de-gruta"
    ],
    "tile": "pesca-doce-enguia-cega-de-gruta",
+   "sprite": "peixe-enguia-cega-de-gruta",
    "status": "proposta"
   },
   {
@@ -8255,6 +8268,7 @@
     "escamas-azuis-de-cavala-azul"
    ],
    "tile": "pesca-mar-cavala-azul",
+   "sprite": "peixe-cavala-azul",
    "status": "proposta"
   },
   {
@@ -8298,6 +8312,7 @@
     "bico-de-lula-de-lula-de-recife"
    ],
    "tile": "pesca-mar-lula-de-recife",
+   "sprite": "peixe-lula-de-recife",
    "status": "proposta"
   },
   {
@@ -8341,6 +8356,7 @@
     "pele-camuflada-de-linguado-areia"
    ],
    "tile": "pesca-mar-linguado-areia",
+   "sprite": "peixe-linguado-areia",
    "status": "proposta"
   },
   {
@@ -8380,6 +8396,7 @@
     "escamas-douradas-de-carpa-dourada-de-templo"
    ],
    "tile": "pesca-doce-carpa-dourada-de-templo",
+   "sprite": "peixe-carpa-dourada-de-templo",
    "status": "proposta"
   },
   {
@@ -8419,6 +8436,7 @@
     "escamas-translucidas-de-peixe-miragem"
    ],
    "tile": "pesca-doce-peixe-miragem",
+   "sprite": "peixe-miragem",
    "status": "proposta"
   },
   {
@@ -8458,6 +8476,7 @@
     "escamas-condutoras-de-salmao-trovao"
    ],
    "tile": "pesca-doce-salmao-trovao",
+   "sprite": "peixe-salmao-trovao",
    "status": "proposta"
   },
   {
@@ -8497,6 +8516,7 @@
     "escamas-gigantes-de-pirarucu-do-pantano"
    ],
    "tile": "pesca-doce-pirarucu-do-pantano",
+   "sprite": "peixe-pirarucu-do-pantano",
    "status": "proposta"
   },
   {
@@ -8536,6 +8556,7 @@
     "barbilhoes-grossos-de-bagre-rocha-cego"
    ],
    "tile": "pesca-doce-bagre-rocha-cego",
+   "sprite": "peixe-bagre-rocha-cego",
    "status": "proposta"
   },
   {
@@ -8579,6 +8600,7 @@
     "espinha-dorsal-de-atum-listrado"
    ],
    "tile": "pesca-mar-atum-listrado",
+   "sprite": "peixe-atum-listrado",
    "status": "proposta"
   },
   {
@@ -8622,6 +8644,7 @@
     "bico-de-espada-de-peixe-espada-jovem"
    ],
    "tile": "pesca-mar-peixe-espada-jovem",
+   "sprite": "peixe-espada-jovem",
    "status": "proposta"
   },
   {
@@ -8665,6 +8688,7 @@
     "pele-espinhosa-de-baiacu-venenoso"
    ],
    "tile": "pesca-mar-baiacu-venenoso",
+   "sprite": "peixe-baiacu-venenoso",
    "status": "proposta"
   },
   {
@@ -8704,6 +8728,7 @@
     "placas-de-esturjao-de-esturjao-musgo"
    ],
    "tile": "pesca-doce-esturjao-musgo",
+   "sprite": "peixe-esturjao-musgo",
    "status": "proposta"
   },
   {
@@ -8743,6 +8768,7 @@
     "espinhos-dorsais-de-peixe-escorpiao-das-areias"
    ],
    "tile": "pesca-doce-peixe-escorpiao-das-areias",
+   "sprite": "peixe-escorpiao-das-areias",
    "status": "proposta"
   },
   {
@@ -8782,6 +8808,7 @@
     "escamas-de-relampago-de-truta-relampago"
    ],
    "tile": "pesca-doce-truta-relampago",
+   "sprite": "peixe-truta-relampago",
    "status": "proposta"
   },
   {
@@ -8821,6 +8848,7 @@
     "dentes-de-piranha-de-piranha-rubra-do-mangue"
    ],
    "tile": "pesca-doce-piranha-rubra-do-mangue",
+   "sprite": "peixe-piranha-rubra-do-mangue",
    "status": "proposta"
   },
   {
@@ -8860,6 +8888,7 @@
     "escamas-de-pedra-de-peixe-fossil"
    ],
    "tile": "pesca-doce-peixe-fossil",
+   "sprite": "peixe-fossil",
    "status": "proposta"
   },
   {
@@ -8903,6 +8932,7 @@
     "espinha-gigante-de-atum-gigante"
    ],
    "tile": "pesca-mar-atum-gigante",
+   "sprite": "peixe-atum-gigante",
    "status": "proposta"
   },
   {
@@ -8946,6 +8976,7 @@
     "bico-real-de-peixe-espada-real"
    ],
    "tile": "pesca-mar-peixe-espada-real",
+   "sprite": "peixe-espada-real",
    "status": "proposta"
   },
   {
@@ -8989,6 +9020,7 @@
     "ventosas-grandes-de-lula-gigante-jovem"
    ],
    "tile": "pesca-mar-lula-gigante-jovem",
+   "sprite": "peixe-lula-gigante-jovem",
    "status": "proposta"
   },
   {
@@ -9028,6 +9060,7 @@
     "escamas-de-dragao-de-carpa-dragao-jovem"
    ],
    "tile": "pesca-doce-carpa-dragao-jovem",
+   "sprite": "peixe-carpa-dragao-jovem",
    "status": "proposta"
   },
   {
@@ -9067,6 +9100,7 @@
     "escamas-solares-de-peixe-sol-do-oasis-escondido"
    ],
    "tile": "pesca-doce-peixe-sol-do-oasis-escondido",
+   "sprite": "peixe-sol-do-oasis-escondido",
    "status": "proposta"
   },
   {
@@ -9106,6 +9140,7 @@
     "escamas-de-tempestade-de-salmao-tempestade"
    ],
    "tile": "pesca-doce-salmao-tempestade",
+   "sprite": "peixe-salmao-tempestade",
    "status": "proposta"
   },
   {
@@ -9145,6 +9180,7 @@
     "couro-isolante-de-poraque-das-mares"
    ],
    "tile": "pesca-doce-poraque-das-mares",
+   "sprite": "peixe-poraque-das-mares",
    "status": "proposta"
   },
   {
@@ -9184,6 +9220,7 @@
     "escamas-de-cristal-de-peixe-cristal-das-profundezas"
    ],
    "tile": "pesca-doce-peixe-cristal-das-profundezas",
+   "sprite": "peixe-cristal-das-profundezas",
    "status": "proposta"
   },
   {
@@ -9227,6 +9264,7 @@
     "bico-de-marlim-de-marlim-azul"
    ],
    "tile": "pesca-mar-marlim-azul",
+   "sprite": "peixe-marlim-azul",
    "status": "proposta"
   },
   {
@@ -9270,6 +9308,7 @@
     "lanterna-abissal-de-peixe-lanterna-abissal"
    ],
    "tile": "pesca-mar-peixe-lanterna-abissal",
+   "sprite": "peixe-lanterna-abissal",
    "status": "proposta"
   },
   {
@@ -9313,6 +9352,7 @@
     "couro-de-manta-de-arraia-manta-celeste"
    ],
    "tile": "pesca-mar-arraia-manta-celeste",
+   "sprite": "peixe-arraia-manta-celeste",
    "status": "proposta"
   },
   {
@@ -9352,6 +9392,7 @@
     "escamas-ancestrais-de-carpa-dragao-ancestral"
    ],
    "tile": "pesca-doce-carpa-dragao-ancestral",
+   "sprite": "peixe-carpa-dragao-ancestral",
    "status": "proposta"
   },
   {
@@ -9391,6 +9432,7 @@
     "escamas-de-areia-de-peixe-aquifero-ancestral"
    ],
    "tile": "pesca-doce-peixe-aquifero-ancestral",
+   "sprite": "peixe-aquifero-ancestral",
    "status": "proposta"
   },
   {
@@ -9430,6 +9472,7 @@
     "escamas-de-raio-de-salmao-raijin"
    ],
    "tile": "pesca-doce-salmao-raijin",
+   "sprite": "peixe-salmao-raijin",
    "status": "proposta"
   },
   {
@@ -9469,6 +9512,7 @@
     "escamas-reais-de-pirarucu-rei-dos-mangues"
    ],
    "tile": "pesca-doce-pirarucu-rei-dos-mangues",
+   "sprite": "peixe-pirarucu-rei-dos-mangues",
    "status": "proposta"
   },
   {
@@ -9508,6 +9552,7 @@
     "placas-milenares-de-esturjao-petreo-milenar"
    ],
    "tile": "pesca-doce-esturjao-petreo-milenar",
+   "sprite": "peixe-esturjao-petreo-milenar",
    "status": "proposta"
   },
   {
@@ -9551,6 +9596,7 @@
     "bico-celestial-de-peixe-espada-celestial"
    ],
    "tile": "pesca-mar-peixe-espada-celestial",
+   "sprite": "peixe-espada-celestial",
    "status": "proposta"
   },
   {
@@ -9594,6 +9640,7 @@
     "tentaculos-colossais-de-lula-colosso-abissal"
    ],
    "tile": "pesca-mar-lula-colosso-abissal",
+   "sprite": "peixe-lula-colosso-abissal",
    "status": "proposta"
   },
   {
@@ -9637,6 +9684,7 @@
     "espinha-imperial-de-atum-imperador"
    ],
    "tile": "pesca-mar-atum-imperador",
+   "sprite": "peixe-atum-imperador",
    "status": "proposta"
   },
   {
@@ -9676,6 +9724,7 @@
     "escamas-celestiais-de-koi-celestial-dos-mil-lagos"
    ],
    "tile": "pesca-doce-koi-celestial-dos-mil-lagos",
+   "sprite": "peixe-koi-celestial-dos-mil-lagos",
    "status": "proposta"
   },
   {
@@ -9715,6 +9764,7 @@
     "couro-primordial-de-enguia-trovao-primordial"
    ],
    "tile": "pesca-doce-enguia-trovao-primordial",
+   "sprite": "peixe-enguia-trovao-primordial",
    "status": "proposta"
   },
   {
@@ -9758,6 +9808,7 @@
     "escamas-do-redemoinho-de-peixe-rei-do-redemoinho"
    ],
    "tile": "pesca-mar-peixe-rei-do-redemoinho",
+   "sprite": "peixe-rei-do-redemoinho",
    "status": "proposta"
   },
   {
@@ -9801,6 +9852,7 @@
     "escamas-eternas-de-celacanto-abissal-eterno"
    ],
    "tile": "pesca-mar-celacanto-abissal-eterno",
+   "sprite": "peixe-celacanto-abissal-eterno",
    "status": "proposta"
   }
  ],

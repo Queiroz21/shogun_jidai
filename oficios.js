@@ -2,8 +2,8 @@
 // Gerado por tools/craft/gerar-oficios.py a partir da planilha do bestiário + Guia 3 + propostas.
 const DATA_URL = "data/oficios.json?v=oficios1";
 const CRAFT_URL = "data/craft.json?v=craft1";
-const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios1`;
-const SPRITE = id => `assets/itens/${id}.png?v=oficios1`;
+const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios2`;
+const SPRITE = id => `assets/itens/${id}.png?v=oficios2`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
@@ -30,7 +30,7 @@ function facts(rows) {
 // Tudo que tem página: animais, peixes, materiais, bentos, armas, armaduras, pergaminhos, materiais de ofício, barras.
 const KIND = {
   animal:{ tab:"caca", label:"Animal de caça", pic:e => TILE(e.tile), tile:true },
-  peixe:{ tab:"pesca", label:"Peixe", pic:e => TILE(e.tile), tile:true },
+  peixe:{ tab:"pesca", label:"Peixe", pic:e => e.sprite ? SPRITE(e.sprite) : TILE(e.tile), tile:false },
   bento:{ tab:"bentos", label:"Bento", pic:e => SPRITE(e.sprite) },
   arma:{ tab:"armas", label:"Arma", pic:e => SPRITE(e.sprite) },
   armadura:{ tab:"armaduras", label:"Armadura", pic:e => SPRITE(`armadura-${e.id}`) },
@@ -69,7 +69,7 @@ function animalPage(a) {
   const bentosUsa = b.proteina ? data.bentos.filter(x => x.regiao === a.regiao && RANKS.indexOf(x.rank) <= RANKS.indexOf(a.rank) && RANKS.indexOf(x.rank) >= Math.max(0, RANKS.indexOf(a.rank) - 1)) : [];
   const cap = peixe ? a.pesca : a.caca;
   return `<p class="category">${peixe ? `Pesca · água ${a.agua === "doce" ? "doce" : "salgada (oceano)"}` : `Caça · ${esc(a.grupo)}`} ${statusPill(a.status)}</p>
-    <div class="item-art"><span class="item-tile">${img(TILE(a.tile), "tile big", a.nome)}<small>tile no mapa local</small></span></div>
+    <div class="item-art">${peixe && a.sprite ? img(SPRITE(a.sprite), "sprite", a.nome) : ""}<span class="item-tile">${img(TILE(a.tile), "tile big", a.nome)}<small>tile no mapa local</small></span></div>
     <h1>${esc(a.nome)} ${rankTag(a.rank)}</h1>
     <p class="intro">${esc(a.descricao || `${a.comportamento}. ${a.carne}.`)}</p>
     <div class="content"><div>

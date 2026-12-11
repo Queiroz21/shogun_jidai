@@ -302,6 +302,27 @@ async function carregarMarketListings() {
   }
 }
 
+
+/* ---------- cartões da loja (visual em loja.css) */
+function iconeHTML(src, nome) {
+  return src ? `<img src="${safeImageUrl(src)}" alt="${escapeHTML(nome)}" loading="lazy">` : "📦";
+}
+function precoHTML(n) {
+  return `<span class="item-price"><i class="koban" aria-hidden="true"></i>${Number(n || 0)}</span>`;
+}
+function cartaoHTML({ tipo, nome, icone, rank, qtd, desc, meta, preco, status, botao }) {
+  return `
+      <article class="item-card" data-type="${escapeHTML(tipo || 'Outros')}" data-nome="${escapeHTML((nome || '').toLowerCase())}">
+        ${qtd > 1 ? `<span class="item-qty">×${Number(qtd)}</span>` : ''}
+        <div class="item-icon">${iconeHTML(icone, nome)}</div>
+        <h3 class="item-name">${escapeHTML(nome)}${rank ? `<span class="item-rank">${escapeHTML(rank)}</span>` : ''}</h3>
+        <p class="item-type">${escapeHTML(tipo || 'Sem tipo')}</p>
+        ${desc ? `<p class="item-desc">${escapeHTML(desc)}</p>` : ''}
+        ${meta ? `<p class="item-meta">${meta}</p>` : ''}
+        <div class="item-foot">${preco !== undefined ? precoHTML(preco) : `<span class="item-status">${status || ''}</span>`}${botao}</div>
+      </article>`;
+}
+
 function renderMarketListings() {
   const container = document.getElementById("mercadoItens");
   if (!container) return;
@@ -309,26 +330,12 @@ function renderMarketListings() {
     container.innerHTML = '<div class="empty-state">Nenhum anúncio no momento</div>';
     return;
   }
-  container.innerHTML = marketListings.map(l => {
-    const sellerName = l.sellerNick || l.sellerId;
-    const quantityBadge = (l.quantidade && l.quantidade > 1) ?
-      `<div style="position:absolute;top:10px;right:10px;background:#0f8;color:#000;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;">×${l.quantidade}</div>` : '';
-    return `
-      <div class="item-card" style="position:relative;">
-        ${quantityBadge}
-        <div class="item-icon">
-          ${l.icone ? `<img src="${safeImageUrl(l.icone)}" alt="${escapeHTML(l.itemName)}">` : "📦"}
-        </div>
-        <div class="item-name">${escapeHTML(l.itemName)}</div>
-        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${escapeHTML(l.type || '—')}</div>
-        <div class="item-price">${Number(l.precoVenda || 0)} 💰</div>
-        <div class="item-desc" style="font-size:12px;color:#aaa;">${escapeHTML(l.descricao || '')}</div>
-        <div class="item-market" style="font-size:11px;color:#888;">Valor de mercado: ${Number(l.marketPrice || 0)} 💰</div>
-        <div class="item-seller" style="font-size:11px;color:#ccc;">Vendedor: ${escapeHTML(sellerName)}</div>
-        <button class="item-btn" onclick="abrirModalCompra('${escapeHTML(l.id)}','listing')">Comprar</button>
-      </div>
-    `;
-  }).join("");
+  container.innerHTML = marketListings.map(l => cartaoHTML({
+    tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, desc: l.descricao,
+    meta: `Vendido por ${escapeHTML(l.sellerNick || l.sellerId)}<br>Valor de mercado: ${Number(l.marketPrice || 0)} ryous`,
+    preco: l.precoVenda,
+    botao: `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(l.id)}','listing')">Comprar</button>`
+  })).join("");
 }
 
 function renderMyListings() {
@@ -338,23 +345,12 @@ function renderMyListings() {
     container.innerHTML = '<div class="empty-state">Você não publicou nenhum anúncio</div>';
     return;
   }
-  container.innerHTML = myListings.map(l => {
-    const quantityBadge = (l.quantidade && l.quantidade > 1) ?
-      `<div style="position:absolute;top:10px;right:10px;background:#0f8;color:#000;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold;">×${l.quantidade}</div>` : '';
-    return `
-      <div class="item-card" style="position:relative;">
-        ${quantityBadge}
-        <div class="item-icon">
-          ${l.icone ? `<img src="${safeImageUrl(l.icone)}" alt="${escapeHTML(l.itemName)}">` : "📦"}
-        </div>
-        <div class="item-name">${escapeHTML(l.itemName)}</div>
-        <div class="item-price">${Number(l.precoVenda || 0)} 💰</div>
-        <div class="item-desc" style="font-size:12px;color:#aaa;">${escapeHTML(l.descricao || '')}</div>
-        <div style="font-size:11px;color:#888;">${l.status === 'active' ? '✓ Ativo' : '✕ Vendido'}</div>
-        <button class="item-btn" onclick="retirarListing('${l.id}')">Retirar</button>
-      </div>
-    `;
-  }).join("");
+  container.innerHTML = myListings.map(l => cartaoHTML({
+    tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, desc: l.descricao,
+    meta: l.status === 'active' ? 'Anúncio ativo' : 'Vendido',
+    preco: l.precoVenda,
+    botao: `<button class="item-btn secundario" onclick="retirarListing('${escapeHTML(l.id)}')">Retirar</button>`
+  })).join("");
 }
 
 /* =========================================================
@@ -390,17 +386,10 @@ function atualizarDisplay() {
   if (itensDisponiveis.length === 0) {
     lojaGeralDiv.innerHTML = '<div class="empty-state">Nenhum item disponível no momento</div>';
   } else {
-    lojaGeralDiv.innerHTML = itensDisponiveis.map(item => `
-      <div class="item-card">
-        <div class="item-icon">
-          ${item.icone ? `<img src="${safeImageUrl(item.icone)}" alt="${escapeHTML(item.nome)}">` : "📦"}
-        </div>
-        <div class="item-name">${escapeHTML(item.nome)}</div>
-        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${escapeHTML(item.type || '—')}</div>
-        <div class="item-price">${Number(item.preco || 0)} 💰</div>
-        <button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>
-      </div>
-    `).join("");
+    lojaGeralDiv.innerHTML = itensDisponiveis.map(item => cartaoHTML({
+      tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, preco: item.preco,
+      botao: `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>`
+    })).join("");
   }
 
   // também renderiza marketplace e meus anúncios
@@ -436,21 +425,11 @@ function atualizarDisplay() {
   if (Object.keys(groupedItems).length === 0) {
     inventDiv.innerHTML = '<div class="empty-state">Você não tem itens para vender</div>';
   } else {
-    inventDiv.innerHTML = Object.values(groupedItems).map(item => {
-      const rank = item.ranking || item.rank || '';
-      const rankHtml = rank ? `<div class="item-rank">[${escapeHTML(rank)}]</div>` : '';
-      const qtyDisplay = item.quantidade > 1 ? `<div style="position:absolute;top:6px;right:6px;background:#f0f;color:#fff;padding:2px 6px;border-radius:3px;font-size:11px;font-weight:bold;">×${item.quantidade}</div>` : '';
-      return `
-      <div class="item-card" style="position:relative;">
-        ${qtyDisplay}
-        <div class="item-icon">
-          ${item.icone ? `<img src="${safeImageUrl(item.icone)}" alt="${escapeHTML(item.nome)}">` : "📦"}
-        </div>
-        <div class="item-name">${escapeHTML(item.nome)} ${rankHtml}</div>
-        <div class="item-type" style="font-size:12px;color:#4af;margin:2px 0 4px 0;">🏷️ ${escapeHTML(item.type || '—')}</div>
-        <button class="item-btn" onclick="abrirModalVenda('${item.allIds[0]}', ${item.quantidade})">Vender</button>
-      </div>
-    `}).join("");
+    inventDiv.innerHTML = Object.values(groupedItems).map(item => cartaoHTML({
+      tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, qtd: item.quantidade,
+      status: item.quantidade > 1 ? `${item.quantidade} na bolsa` : '1 na bolsa',
+      botao: `<button class="item-btn" onclick="abrirModalVenda('${escapeHTML(item.allIds[0])}', ${Number(item.quantidade)})">Vender</button>`
+    })).join("");
   }
 }
 
@@ -472,7 +451,7 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     document.getElementById("modalItemName").textContent = `${itemSelecionado.itemName}${itemSelecionado.quantidade > 1 ? ` (×${Number(itemSelecionado.quantidade)})` : ""}`;
 
     document.getElementById("modalItemDesc").textContent = itemSelecionado.descricao || "Sem descrição";
-    document.getElementById("modalItemPrice").textContent = itemSelecionado.precoVenda + " 💰";
+    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.precoVenda) + " ryous";
   } else {
     itemSelecionado = itensDisponiveis.find(i => i.id === itemId);
     if (!itemSelecionado) return;
@@ -480,7 +459,7 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     document.getElementById("modalItemName").textContent = itemSelecionado.nome;
     document.getElementById("modalItemName").textContent = itemSelecionado.nome;
     document.getElementById("modalItemDesc").textContent = itemSelecionado.descricao || "Sem descrição";
-    document.getElementById("modalItemPrice").textContent = itemSelecionado.preco + " 💰";
+    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.preco) + " ryous";
   }
 
   document.getElementById("modalCompra").classList.add("show");
