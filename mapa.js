@@ -1371,19 +1371,85 @@ function addRoutePoint(point) {
   renderRoutes();
 }
 
+// ---------- Bento de viagem (regra em data/oficios.json → regras_viagem; PROPOSTA, números ajustáveis aqui) ----------
+// Sem bento do rank exigido no inventário da ficha, a rota não é salva. ADM passa direto.
+const BENTO_RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
+const BENTO_LIMITES = { curtaKm:150, excursaoKm:4000 };  // o mapa tem 6.000 km de largura; vizinhas ficam a ~1.000 km
+let zonasMundo = null;
+const pointInRing = (x, y, ring) => {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};
+async function routeBentoNeed(points, type = "") {
+  zonasMundo ||= await fetch("data/zonas-mundo.json?v=pedra1").then(response => response.json());
+  const samples = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i], b = points[i + 1];
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 0.5));
+    for (let k = 0; k < steps; k++) samples.push({ x:a.x + (b.x - a.x) * k / steps, y:a.y + (b.y - a.y) * k / steps });
+  }
+  samples.push(points.at(-1));
+  const areas = samples.map(p => zonasMundo.areas.find(area => area.poligonos.some(ring => pointInRing(Number(p.x), Number(p.y), ring)))).filter(Boolean);
+  const start = areas[0], distance = routeDistance(points);
+  const others = new Set(areas.filter(area => area.id !== start?.id).map(area => area.id));
+  const sea = type === "sea" || areas.some(area => area.id.startsWith("mar-"));
+  const leftCountry = start && areas.some(area => area.categoria !== start.categoria && area.categoria !== "errante");
+  const backHome = start && areas.at(-1)?.id === start.id;
+  let rank = "E", why = "exploração curta dentro da sua área";
+  if (distance > BENTO_LIMITES.excursaoKm || (leftCountry && backHome && others.size >= 2)) { rank = "S"; why = "excursão para fora do país com volta, ou mais de 4.000 km"; }
+  else if (others.size >= 3 || sea) { rank = "A"; why = sea ? "a rota passa pelo mar" : "expedição longa (3 ou mais áreas)"; }
+  else if (others.size === 2) { rank = "B"; why = "travessia de 2 áreas"; }
+  else if (others.size === 1) { rank = "C"; why = "a rota sai da fronteira da sua área"; }
+  else if (distance > BENTO_LIMITES.curtaKm) { rank = "D"; why = "viagem até a fronteira da sua área"; }
+  return { rank, why, start:start?.nome || "", areas:[...others].map(id => zonasMundo.areas.find(area => area.id === id)?.nome) };
+}
+async function myBentos() {
+  const fichaId = localStorage.getItem("selectedFichaUID") || currentUser.uid;
+  const snapshot = await getDocs(collection(db, "player_inventory", fichaId, "items"));
+  return snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
+    .filter(item => !item.vendido && !item.forSale && !item.consumido && (item.type === "Bento" || item.tipo === "Bento" || /^bent[oô]/i.test(String(item.nome || ""))));
+}
+async function bentoCheck(points, type) {
+  const need = await routeBentoNeed(points, type);
+  const bentos = await myBentos();
+  const ok = bentos.filter(item => BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf(need.rank))
+    .sort((a, b) => BENTO_RANKS.indexOf(a.ranking || a.rank || "E") - BENTO_RANKS.indexOf(b.ranking || b.rank || "E"));
+  return { ...need, bento:ok[0] || null, total:bentos.length };
+}
+
 async function finishRoute() {
   if (routeDraft.length < 2) return;
   const points = [...routeDraft];
   const distanceKm = routeDistance(points);
-  document.getElementById("route-help").textContent = "Salvando rota…";
+  const help = document.getElementById("route-help");
+  help.textContent = "Conferindo o bento da viagem…";
   try {
     const scene = myScenes.find(item => item.id === routeDraftScene);
+    let bentoFields = {};
+    if (!isAdmin) {
+      const check = await bentoCheck(points, routeDraftType);
+      if (!check.bento) {
+        const msg = `Rota bloqueada: esta viagem exige um Bento ${check.rank} ou melhor (${check.why}). ${check.total ? "Seus bentos não alcançam esse rank." : "Você não tem bento no inventário."} Prepare ou compre o bento e trace a rota de novo. Veja Caça, bentos e ofícios na wiki.`;
+        help.textContent = msg; alert(msg); return;
+      }
+      bentoFields = { bentoExigido:check.rank, bentoItemId:check.bento.id, bentoNome:String(check.bento.nome || "").slice(0, 80) };
+    }
+    // Viagem feita por fora: a cena já estava aprovada antes de a rota existir. Avisa e marca para a ADM aplicar a Fadiga de Viagem.
+    if (scene && SCENE_APPROVED.includes(scene.status) && !isAdmin) {
+      alert("Atenção: esta cena já foi aprovada antes de a rota ser traçada (viagem feita por fora da rota). A rota será salva, mas fica marcada para a ADM aplicar a penalidade de Fadiga de Viagem.");
+      bentoFields.rotaDepoisDaCena = true;
+    }
+    help.textContent = "Salvando rota…";
     // Quem estava na cena "passou" pela rota: autor + participantes (ids das fichas).
     const travelers = scene ? [...new Set([currentUser.uid, ...myFichaIds(), ...(scene.participants || []).map(item => item.id)].filter(Boolean))].slice(0, 30) : [];
     const sceneFields = scene ? { sceneId:scene.id, sceneUrl:String(scene.sceneUrl || "").slice(0, 300), sceneApproved:SCENE_APPROVED.includes(scene.status), travelers } : {};
     const routeData = {
       name:routeDraftName || `Rota de ${currentFicha.nick || "viajante"}`, type:routeDraftType, points,
-      start:points[0], end:points.at(-1), distanceKm, ...sceneFields,
+      start:points[0], end:points.at(-1), distanceKm, ...sceneFields, ...bentoFields,
       createdBy:currentUser.uid
     };
     const routeDoc = await addDoc(collection(db, "map_routes"), { ...routeData, createdAt:serverTimestamp() });

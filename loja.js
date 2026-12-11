@@ -530,6 +530,7 @@ window.confirmarCompra = async function() {
         preco: itemSelecionado.preco,
         ranking: itemSelecionado.ranking || itemSelecionado.rank || 'E',
         regiao: itemSelecionado.regiao || "Geral",
+        type: itemSelecionado.type || "",
         adquiridoEm: serverTimestamp()
       });
     } else {
