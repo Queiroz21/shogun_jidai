@@ -1,7 +1,7 @@
-# Tiles de pesca (34px) e sprites de item dos peixes (80px), com forma própria por espécie.
+# Tiles de pesca (34px) e sprites de item dos peixes (80px), com silhueta, cor, padrão e pose próprios por espécie (dict SP).
 # Uso: python3 gerar-peixes.py data/oficios.json <pasta saída>  (gera tiles/ e itens/)
-import sys, math, random
-sys.path.insert(0, __import__("os").path.dirname(__file__))
+import sys, os, math, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pixel_base import *
 
 def slug(t):
@@ -9,108 +9,138 @@ def slug(t):
     t = unicodedata.normalize("NFD", str(t)); t = "".join(c for c in t if unicodedata.category(c) != "Mn").lower()
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 
-EYE = (20, 16, 22); WHITE = (250, 250, 244); GOLD = (240, 196, 70)
+EYE = (18, 14, 20); WHITE = (252, 252, 246); GOLD = (240, 196, 70)
+
+def fin_poly(c, pts, col, rays=True, base=None):
+    c.poly(pts, col)
+    if rays and base is not None and len(pts) >= 3:
+        bx, by = base
+        for (x, y) in pts[1:-1]:
+            c.line([(bx, by), (x * .85 + bx * .15, y * .85 + by * .15)], mul(col, 1.22))
 
 # ---------------------------------------------------------------- peixe paramétrico (vista lateral, cabeça à direita)
 def peixe(c, x0, y0, L, H, sp):
-    """L = comprimento total (com cauda), H = altura máxima do corpo. sp = especificação."""
     p = sp.get("pico", .6); e = sp.get("nariz", 2.2); tb = sp.get("cauda_frac", .2); ped = sp.get("pedunculo", .22)
     back, belly = sp["dorso"], sp["ventre"]; fin = sp.get("nadadeira", mul(back, .85))
-    cy = y0 + H // 2 + 2; Lb = L * (1 - tb); xb = x0 + L * tb  # corpo começa em xb
-    def half(s):  # s 0 (pedúnculo) .. 1 (focinho)
+    curva = sp.get("curva", 0) * H / 10
+    cy0 = y0 + H // 2 + 2; Lb = L * (1 - tb); xb = x0 + L * tb
+    def off(s): return -curva * (1 - (2 * min(1, max(0, s)) - 1) ** 2)
+    def half(s):
         if s < 0 or s > 1: return 0
         if s < p: k = s / p; return H / 2 * (ped + (1 - ped) * (1 - (1 - k) ** 2))
         k = (s - p) / (1 - p); return H / 2 * max(0, 1 - k ** e) ** .5
     up, dn = sp.get("cima", 1.0), sp.get("baixo", 1.0)
+    X = lambda s: xb + s * Lb
+    def topo(s): return cy0 + off(s) - half(s) * up
+    def base(s): return cy0 + off(s) + half(s) * dn
+    cy = cy0
     # ---- cauda
-    tx = xb; ty = cy; tw = L * tb + 1; th = H * sp.get("cauda_alt", .55)
-    tc = sp.get("cor_cauda", fin); tipo = sp.get("cauda", "bifurcada")
-    if tipo == "bifurcada": c.poly([(tx + 1, ty - 1), (tx - tw, ty - th), (tx - tw * .55, ty), (tx - tw, ty + th), (tx + 1, ty + 1)], tc)
-    elif tipo == "lunar": c.poly([(tx + 1, ty), (tx - tw * .6, ty - th * 1.15), (tx - tw, ty - th * 1.2), (tx - tw * .35, ty), (tx - tw, ty + th * 1.2), (tx - tw * .6, ty + th * 1.15)], tc)
+    tx, ty = xb, cy0 + off(0) - curva * .4; tw = L * tb + 1; th = H * sp.get("cauda_alt", .55)
+    tc = sp.get("cor_cauda", fin); tipo = sp.get("cauda", "bifurcada"); bs = (tx + 1, ty)
+    if tipo == "bifurcada": fin_poly(c, [(tx + 1, ty - 1), (tx - tw, ty - th), (tx - tw * .55, ty), (tx - tw, ty + th), (tx + 1, ty + 1)], tc, base=bs)
+    elif tipo == "lunar": fin_poly(c, [(tx + 1, ty), (tx - tw * .6, ty - th * 1.15), (tx - tw, ty - th * 1.25), (tx - tw * .35, ty), (tx - tw, ty + th * 1.25), (tx - tw * .6, ty + th * 1.15)], tc, rays=False)
     elif tipo == "redonda":
         c.poly([(tx + 1, ty - 2), (tx - tw * .6, ty - th * .75), (tx - tw * .6, ty + th * .75), (tx + 1, ty + 2)], tc)
         c.ell(tx - tw, ty - th * .8, tx - tw * .25, ty + th * .8, tc)
-    elif tipo == "reta": c.poly([(tx + 1, ty - 1), (tx - tw, ty - th), (tx - tw, ty + th), (tx + 1, ty + 1)], tc)
+        for k in (-1, 0, 1): c.line([bs, (tx - tw * .8, ty + k * th * .5)], mul(tc, 1.2))
+    elif tipo == "reta": fin_poly(c, [(tx + 1, ty - 1), (tx - tw, ty - th), (tx - tw * .9, ty), (tx - tw, ty + th), (tx + 1, ty + 1)], tc, base=bs)
     elif tipo == "veu":
-        c.poly([(tx + 1, ty), (tx - tw * 1.2, ty - th * 1.1), (tx - tw * .7, ty - th * .2), (tx - tw * 1.3, ty + th * .3), (tx - tw * .8, ty + th * 1.2)], tc)
-        c.line([(tx - 1, ty), (tx - tw, ty - th * .7)], mul(tc, 1.25))
-    elif tipo == "hetero": c.poly([(tx + 1, ty), (tx - tw, ty - th * 1.2), (tx - tw * .4, ty + 1), (tx - tw * .7, ty + th * .6)], tc)
+        fin_poly(c, [(tx + 1, ty), (tx - tw * 1.3, ty - th * 1.2), (tx - tw * .8, ty - th * .2), (tx - tw * 1.4, ty + th * .4), (tx - tw * .9, ty + th * 1.3), (tx + 1, ty + 1)], tc, base=bs)
+    elif tipo == "hetero": c.poly([(tx + 1, ty), (tx - tw, ty - th * 1.25), (tx - tw * .45, ty + 1), (tx - tw * .7, ty + th * .6)], tc)
     elif tipo == "lobada":
         c.poly([(tx + 1, ty), (tx - tw * .8, ty - th), (tx - tw, ty), (tx - tw * .8, ty + th)], tc); c.ell(tx - tw - 2, ty - 1, tx - tw + 1, ty + 1, tc)
-    # ---- dorsal / anal
+    elif tipo == "ponta": c.poly([(tx + 1, ty - 2), (tx - tw * 1.1, ty), (tx + 1, ty + 2)], tc)
+    # ---- dorsal / anal / pélvica
     dt = sp.get("dorsal", "baixa")
-    def topo(s): return cy - half(s) * up
-    def base(s): return cy + half(s) * dn
-    X = lambda s: xb + s * Lb
-    if dt == "baixa": c.poly([(X(.4), topo(.4) + 1), (X(.5), topo(.5) - H * .28), (X(.62), topo(.62) + 1)], fin)
-    elif dt == "alta": c.poly([(X(.32), topo(.32) + 1), (X(.45), topo(.45) - H * .5), (X(.66), topo(.66) + 1)], fin)
-    elif dt == "longa": c.poly([(X(.12), topo(.12) + 1), (X(.3), topo(.3) - H * .3), (X(.7), topo(.7) - H * .32), (X(.78), topo(.78) + 1)], fin)
-    elif dt == "vela": c.poly([(X(.25), topo(.25) + 1), (X(.55), topo(.55) - H * .9), (X(.72), topo(.72) - H * .7), (X(.8), topo(.8) + 1)], fin)
+    def fin_top(a, b, alt, pico_s=None):
+        m = pico_s if pico_s is not None else (a + b) / 2
+        fin_poly(c, [(X(a), topo(a) + 1), (X(m), topo(m) - H * alt), (X(b), topo(b) + 1)], fin, base=(X((a + b) / 2), topo((a + b) / 2) + 1))
+    if dt == "baixa": fin_top(.4, .62, .28, .5)
+    elif dt == "alta": fin_top(.32, .66, .55, .45)
+    elif dt == "longa": fin_poly(c, [(X(.12), topo(.12) + 1), (X(.3), topo(.3) - H * .32), (X(.7), topo(.7) - H * .34), (X(.78), topo(.78) + 1)], fin, base=(X(.45), topo(.45) + 1))
+    elif dt == "vela": fin_poly(c, [(X(.25), topo(.25) + 1), (X(.5), topo(.5) - H * .95), (X(.7), topo(.7) - H * .8), (X(.8), topo(.8) + 1)], fin, base=(X(.55), topo(.55) + 1))
     elif dt == "espinhos":
-        for s in (.3, .4, .5, .6, .7): c.line([(X(s), topo(s)), (X(s - .05), topo(s) - H * .45)], fin)
-        c.poly([(X(.28), topo(.28) + 1), (X(.3), topo(.3) - H * .3), (X(.72), topo(.72) - H * .3), (X(.74), topo(.74) + 1)], mul(fin, 1.1))
+        for s in (.25, .35, .45, .55, .65, .75): c.line([(X(s), topo(s)), (X(s - .06), topo(s) - H * .6)], mul(fin, 1.1))
+        c.poly([(X(.24), topo(.24) + 1), (X(.3), topo(.3) - H * .3), (X(.7), topo(.7) - H * .3), (X(.76), topo(.76) + 1)], fin)
     elif dt == "dragao":
-        for i, s in enumerate((.15, .25, .35, .45, .55, .65, .75)): c.poly([(X(s - .05), topo(s) + 1), (X(s - .03), topo(s) - H * (.35 if i % 2 else .5)), (X(s + .05), topo(s) + 1)], fin)
-    elif dt == "dupla": c.poly([(X(.5), topo(.5) + 1), (X(.6), topo(.6) - H * .4), (X(.66), topo(.66) + 1)], fin); c.poly([(X(.2), topo(.2) + 1), (X(.24), topo(.24) - H * .25), (X(.3), topo(.3) + 1)], fin)
-    if sp.get("anal", True): c.poly([(X(.22), base(.22) - 1), (X(.28), base(.28) + H * .22), (X(.38), base(.38) - 1)], fin)
-    # ---- corpo pixel a pixel (dorso escuro -> ventre claro)
+        for i, s in enumerate((.12, .22, .32, .42, .52, .62, .72)): c.poly([(X(s - .05), topo(s) + 1), (X(s - .03), topo(s) - H * (.32 if i % 2 else .52)), (X(s + .05), topo(s) + 1)], fin)
+    elif dt == "dupla": fin_top(.48, .66, .42, .58); fin_top(.2, .32, .22, .25)
+    elif dt == "corcova": fin_top(.42, .58, .2, .5)
+    if sp.get("anal", True): fin_poly(c, [(X(.2), base(.2) - 1), (X(.27), base(.27) + H * .24), (X(.38), base(.38) - 1)], fin, rays=False)
+    if sp.get("leque"):  # peitorais gigantes (escorpião, saltador)
+        fx, fy = X(.68), cy0 + off(.68) + 1
+        fin_poly(c, [(fx, fy - 1), (fx - L * .25, fy + H * .2), (fx - L * .3, fy + H * .7), (fx - L * .05, fy + H * .55), (fx + 1, fy + 2)], sp.get("cor_leque", fin), base=(fx, fy))
+    # ---- corpo
     pat = sp.get("padrao"); pc = sp.get("cor_padrao", mul(back, .55)); random.seed(sp.get("seed", 1))
-    manchas = [(random.random() * .7 + .1, random.random() * 1.6 - .9, random.random() * .08 + .07) for _ in range(5)]
+    manchas = [(random.random() * .7 + .1, random.random() * 1.6 - .9, random.random() * .08 + .07) for _ in range(sp.get("n_manchas", 5))]
+    faixa_dorso = sp.get("dorso_escuro", True)
     for x in range(int(xb), int(xb + Lb) + 1):
         s = (x - xb) / Lb; h = half(s)
         if h <= 0: continue
-        for y in range(int(cy - h * up), int(cy + h * dn) + 1):
-            v = (y - cy) / (h * (up if y < cy else dn) + .01)  # -1 topo, 1 base
-            t = min(1, max(0, (v + .25) / .9)); col = mix(back, belly, t)
-            if v < -.75: col = mul(col, 1.18)
-            if v > .8: col = mul(col, .82)
+        cyl = cy0 + off(s)
+        for y in range(int(round(cyl - h * up)), int(round(cyl + h * dn)) + 1):
+            v = (y - cyl) / (h * (up if y < cyl else dn) + .01)
+            t = min(1, max(0, (v + .2) / .85)); col = mix(back, belly, t)
+            if faixa_dorso and v < -.7: col = mul(col, .8)
+            elif v < -.45: col = mul(col, 1.12)
+            if v > .78: col = mul(col, .8)
             if pat == "pintas" and v < .45 and (x * 7 + y * 13) % 11 == 0: col = pc
-            elif pat == "faixa" and abs(v + .05) < .2: col = pc
-            elif pat == "faixas_long" and v < .6 and int((v + 1) * 5) % 2 == 0 and v > -.8: col = mix(col, pc, .6)
-            elif pat == "barras" and v < .6 and int(s * 9) % 2 == 0: col = mix(col, pc, .55)
+            elif pat == "pintas2" and v < .5 and (x * 5 + y * 7) % 9 == 0: col = pc if (x + y) % 2 else sp.get("cor_padrao2", pc)
+            elif pat == "faixa" and abs(v + .05) < .22: col = pc
+            elif pat == "faixas_long" and -.8 < v < .6 and int((v + 1) * 5) % 2 == 0: col = mix(col, pc, .6)
+            elif pat == "barras" and v < .65 and int(s * sp.get("n_barras", 9)) % 2 == 0: col = mix(col, pc, .6)
             elif pat == "tigre" and v < 0 and (x + int(abs(v) * 4) * 2) % 4 == 0: col = pc
             elif pat == "manchas" and any(math.hypot(s - a, (v - b) * .3) < r for a, b, r in manchas): col = pc
-            elif pat == "escamas" and (x + (y % 2) * 2) % 4 == 0 and v < .5: col = mul(col, 1.2)
+            elif pat == "escamas" and (x + (y % 2) * 2) % 4 == 0 and v < .5: col = mul(col, 1.22)
+            elif pat == "escamas_grandes" and v < .75 and ((x + (y // 3 % 2) * 2) % 4 == 0 or y % 3 == 0): col = mul(col, .78)
             elif pat == "placas" and any(abs(v - b) < .14 for b in (-.62, .0)) and x % 4 in (0, 1): col = mix(col, (236, 226, 200), .55)
-            elif pat == "placas" and v < .7 and (x + (y // 3) * 2) % 4 == 0 and y % 3 == 0: col = mul(col, .8)
+            elif pat == "pontos_claros" and (x * 5 + y * 11) % 7 == 0 and v < .7: col = sp.get("cor_padrao", (236, 240, 255))
             elif pat == "brilho" and (x * 3 + y * 5) % 9 == 0: col = (255, 255, 255)
             elif pat == "pontos_brancos" and (x * 5 + y * 11) % 13 == 0: col = (236, 240, 255)
-            elif pat == "raio" and abs((y - cy) - (2 if (x // 3) % 2 else -2) * (1 - abs(((x % 3) - 1)))) < .7 and abs(v) < .6: col = pc
-            elif pat == "espiral" and int(math.hypot(x - X(.55), y - cy) * 1.1) % 3 == 0: col = mix(col, pc, .6)
+            elif pat == "raio" and abs((y - cyl) - (2 if (x // 3) % 2 else -2) * (1 - abs(((x % 3) - 1)))) < .7 and abs(v) < .6: col = pc
+            elif pat == "espiral" and int(math.hypot(x - X(.55), y - cyl) * 1.1) % 3 == 0: col = mix(col, pc, .6)
             elif pat == "rubra" and v > .1: col = mix(col, pc, .8)
-            elif pat == "traseira" and s < .45: col = mix(col, pc, .75 * (1 - s / .45) + .2)
+            elif pat == "traseira" and s < .5: col = mix(col, pc, min(1, .3 + .8 * (1 - s / .5)))
+            elif pat == "cabeca" and s > .72: col = mix(col, pc, .85)
+            elif pat == "arco" : col = mix(col, [(255, 150, 200), (150, 230, 255), (200, 255, 180)][int(s * 6) % 3], .35)
+            elif pat == "ossos" and (abs(v) < .1 or (x % 3 == 0 and abs(v) < .7)) and .1 < s < .8: col = mix(col, (255, 255, 255), .7)
+            elif pat == "nuvens" and any(math.hypot(s - a, (v - b) * .35) < r for a, b, r in manchas) : col = mix(col, pc, .8)
             if pat == "listras_ventre" and v > 0 and y % 2 == 0: col = pc
+            if sp.get("faixa_lateral") and abs(v - .05) < .12 and .05 < s < .85: col = sp["faixa_lateral"]
+            if sp.get("mancha_rabo") and s < .1 and abs(v) < .5: col = (20, 18, 22)
             c.px(x, y, col)
-    # ---- detalhes
-    ex, ey = X(sp.get("olho_s", .86)), cy - h_eye(half, sp) * up
-    gx = X(.74)
-    for y in range(int(cy - half(.74) * up * .7), int(cy + half(.74) * dn * .7) + 1): c.px(gx + (1 if abs(y - cy) > half(.74) * .4 else 0), y, mul(c.img.getpixel((int(gx), int(y)))[:3], .82) if c.img.getpixel((int(gx), int(y)))[3] else mix(back, belly, .5))
-    c.poly([(gx - 1, cy + 1), (gx - 5, cy + 3), (gx - 2, cy + 3)], mul(fin, 1.05))  # peitoral
+    # ---- guelra (arco), peitoral, boca, olho
+    gs = sp.get("guelra_s", .74); gx = X(gs); gc = cy0 + off(gs); gh = half(gs)
+    for y in range(int(gc - gh * up * .65), int(gc + gh * dn * .7) + 1):
+        dx = 1 - abs((y - gc) / (gh + .01)) * 1.4
+        xx = int(gx + max(0, dx));
+        if c.img.getpixel((xx, y))[3]: c.px(xx, y, mul(c.img.getpixel((xx, y))[:3], .78))
+    if not sp.get("leque"): c.poly([(gx - 1, gc + 1), (gx - L * .14, gc + H * .2), (gx - 2, gc + H * .22)], mul(fin, 1.05))
+    nx = X(1); ny = cy0 + off(1)
+    if sp.get("boca", True): c.px(nx - 1, ny + 1, mul(back, .45)); c.px(nx - 2, ny + 1, mul(back, .5))
     if sp.get("olho", True):
-        if sp.get("olho_grande"): c.rect(ex - 1, ey - 1, ex + 1, ey + 1, WHITE); c.px(ex, ey, EYE); c.px(ex + 1, ey, EYE)
-        else: c.px(ex, ey, EYE); c.px(ex - 1, ey, WHITE if sp.get("brilho_olho", True) else EYE)
-    nx = X(1);
-    if sp.get("bico"): c.line([(nx - 1, cy - 1), (nx + sp["bico"], cy - 1)], sp.get("cor_bico", mul(back, 1.1)))
+        es = sp.get("olho_s", .86); ex = X(es); ey = cy0 + off(es) - half(es) * sp.get("olho_v", .35) * up
+        big = sp.get("olho_grande") or L >= 30
+        ic = sp.get("cor_olho", EYE)
+        if big: c.rect(ex - 1, ey - 1, ex + 1, ey + 1, sp.get("iris", (240, 210, 120))); c.rect(ex, ey - 1, ex + 1, ey, ic); c.px(ex - 1, ey - 1, WHITE)
+        else: c.px(ex, ey, ic); c.px(ex - 1, ey, sp.get("iris", WHITE))
+    if sp.get("bico"): c.line([(nx - 1, ny - 1), (nx + sp["bico"], ny - 1)], sp.get("cor_bico", mul(back, 1.1))); c.line([(nx - 1, ny), (nx + sp["bico"] * .4, ny)], mul(sp.get("cor_bico", back), .8))
     if sp.get("barbilhoes"):
         bc = sp.get("cor_barba", mul(belly, .8))
-        c.line([(nx - 1, cy + 1), (nx + 2, cy + 3), (nx + 3, cy + 5)], bc); c.line([(nx - 2, cy), (nx + 1, cy + 4)], bc)
-        if sp.get("barbilhoes") == "longos": c.line([(nx - 1, cy - 1), (nx + 3, cy - 2), (nx + 5, cy)], bc)
-    if sp.get("dentes"): c.line([(nx - 4, cy + 1), (nx, cy + 1)], (70, 20, 26)); c.px(nx - 3, cy + 1, WHITE); c.px(nx - 1, cy + 1, WHITE)
-    if sp.get("gancho"): c.poly([(nx - 2, cy - 1), (nx + 1, cy + 1), (nx - 2, cy + 2)], mul(back, .8))
+        c.line([(nx - 1, ny + 1), (nx + 2, ny + 3), (nx + 3, ny + 5)], bc); c.line([(nx - 2, ny), (nx + 1, ny + 4)], bc)
+        if sp.get("barbilhoes") == "longos": c.line([(nx - 1, ny - 1), (nx + 3, ny - 2), (nx + 6, ny + 1)], bc)
+    if sp.get("dentes"): c.line([(nx - 4, ny + 1), (nx, ny + 1)], (70, 20, 26)); c.px(nx - 3, ny + 1, WHITE); c.px(nx - 1, ny + 1, WHITE); c.px(nx - 2, ny + 2, WHITE)
+    if sp.get("gancho"): c.poly([(nx - 3, ny - 1), (nx + 1, ny + 1), (nx - 2, ny + 3)], mul(back, .75))
+    if sp.get("ventosa"): c.ell(nx - 3, ny + 1, nx, ny + 4, mul(belly, .7))
     if sp.get("coroa"):
-        cx_ = X(.82); ty_ = topo(.82)
+        cx_ = X(.8); ty_ = topo(.8)
         c.poly([(cx_ - 3, ty_), (cx_ - 3, ty_ - 3), (cx_ - 1, ty_ - 1), (cx_, ty_ - 4), (cx_ + 1, ty_ - 1), (cx_ + 3, ty_ - 3), (cx_ + 3, ty_)], GOLD)
     if sp.get("chifres"):
-        c.line([(X(.8), topo(.8)), (X(.74), topo(.8) - 4)], GOLD); c.line([(X(.86), topo(.86)), (X(.84), topo(.86) - 4)], GOLD)
-    if sp.get("isca"):
-        c.line([(X(.9), topo(.9)), (X(.98), topo(.9) - 5), (nx + 3, topo(.9) - 4)], mul(back, 1.4)); c.ell(nx + 2, topo(.9) - 6, nx + 5, topo(.9) - 3, (255, 250, 160))
+        c.line([(X(.8), topo(.8)), (X(.72), topo(.8) - 5)], GOLD); c.line([(X(.87), topo(.87)), (X(.84), topo(.87) - 5)], GOLD)
     if sp.get("finletas"):
-        for s in (.08, .14, .2): c.px(X(s), topo(s) - 1, sp["finletas"]); c.px(X(s), base(s) + 1, sp["finletas"])
+        for s in (.06, .12, .18): c.px(X(s), topo(s) - 1, sp["finletas"]); c.px(X(s), base(s) + 1, sp["finletas"])
     return cy
 
-def h_eye(half, sp): return half(sp.get("olho_s", .86)) * sp.get("olho_v", .35)
-
-# ---------------------------------------------------------------- formas especiais
 def camarao(c, x0, y0, L, H, sp):
     col = sp["dorso"]; cy = y0 + H // 2 + 3
     for i in range(6):
@@ -187,115 +217,129 @@ def lanterna(c, x0, y0, L, H, sp):
     for k in range(4): c.px(cx - r + 2 + k * 3, cy + 2 + (k % 2) * 2, (120, 220, 255))
     return cy
 
-ESPECIAL = {"camarao": camarao, "lula": lula, "enguia": enguia, "raia": raia, "linguado": linguado, "baiacu": baiacu, "lanterna": lanterna}
 
-# ---------------------------------------------------------------- espécies (por slug do nome)
+def cardume(c, x0, y0, L, H, sp):  # três peixinhos juntos (sardinha)
+    mini = dict(sp); mini.pop("forma"); mini["H"] = .3
+    for k, (dx, dy, f) in enumerate(((0, 0, .62), (L * .3, H * .55, .7), (L * .08, H * 1.0, .58))):
+        l = int(L * f); peixe(c, x0 + dx, y0 + dy - 2, l, max(4, int(l * .3)), mini)
+    return y0 + H // 2
+def cristal(c, x0, y0, L, H, sp):  # corpo facetado de cristal
+    cy = y0 + H // 2 + 2; col = sp["dorso"]
+    c.poly([(x0 + L * .22, cy), (x0, cy - H * .45), (x0 + L * .08, cy), (x0, cy + H * .45)], mul(col, .9))
+    pts = [(x0 + L * .2, cy), (x0 + L * .42, cy - H * .5), (x0 + L * .7, cy - H * .55), (x0 + L, cy - H * .05), (x0 + L * .72, cy + H * .45), (x0 + L * .4, cy + H * .4)]
+    c.poly(pts, col)
+    c.poly([pts[1], pts[2], (x0 + L * .6, cy)], mul(col, 1.25)); c.poly([pts[0], pts[1], (x0 + L * .6, cy)], mul(col, 1.08))
+    c.poly([pts[4], pts[5], (x0 + L * .6, cy)], mul(col, .82)); c.poly([pts[2], pts[3], (x0 + L * .6, cy)], mul(col, 1.15))
+    c.poly([(x0 + L * .45, cy - H * .48), (x0 + L * .58, cy - H * .95), (x0 + L * .62, cy - H * .52)], mul(col, 1.1))
+    c.px(x0 + L * .82, cy - H * .15, (30, 60, 120)); c.px(x0 + L * .81, cy - H * .15 - 1, WHITE)
+    for dx, dy in ((.35, -.1), (.55, .2), (.68, -.3)): c.px(x0 + L * dx, cy + H * dy, WHITE)
+    return cy
+
+ESPECIAL = {"camarao": camarao, "lula": lula, "enguia": enguia, "raia": raia, "linguado": linguado, "baiacu": baiacu,
+            "lanterna": lanterna, "cardume": cardume, "cristal": cristal}
+
 SILVER = (206, 212, 222); CREAM = (240, 230, 200)
 SP = {
- "lambari-de-riacho": dict(dorso=(140, 150, 120), ventre=SILVER, cor_cauda=(220, 80, 50), padrao="faixa", cor_padrao=(230, 236, 240), tam=.72, H=.34),
- "peixe-gato-do-oasis": dict(dorso=(168, 140, 96), ventre=CREAM, nariz=5, pico=.72, barbilhoes="longos", cauda="redonda", padrao="pintas", cor_padrao=(110, 84, 50), H=.33),
- "truta-pedrisco": dict(dorso=(110, 120, 100), ventre=(232, 228, 214), cauda="reta", padrao="pintas", cor_padrao=(46, 46, 40), H=.32),
- "tilapia-do-mangue": dict(dorso=(96, 120, 100), ventre=(200, 210, 196), H=.5, pico=.55, dorsal="longa", padrao="barras", cor_padrao=(50, 70, 56), cauda="reta"),
- "cascudo-de-caverna": dict(dorso=(96, 84, 70), ventre=(160, 150, 130), dorsal="vela", padrao="placas", nariz=4, pico=.8, cauda="reta", H=.36, barbilhoes=True),
- "sardinha-prateada": dict(dorso=(60, 100, 160), ventre=(226, 232, 240), H=.26, tam=.76, padrao="faixa", cor_padrao=(140, 180, 220)),
- "tainha-de-mare": dict(dorso=(110, 124, 140), ventre=(220, 226, 230), padrao="faixas_long", cor_padrao=(70, 80, 96), dorsal="dupla", H=.3),
- "camarao-de-areia": dict(forma="camarao", dorso=(236, 150, 120), ventre=CREAM, tam=.8),
- "carpa-malhada": dict(dorso=(236, 232, 220), ventre=(250, 246, 236), padrao="manchas", cor_padrao=(40, 36, 40), barbilhoes=True, H=.42, cauda="bifurcada", nadadeira=(200, 196, 190)),
- "bagre-das-dunas": dict(dorso=(196, 160, 90), ventre=(244, 232, 196), barbilhoes="longos", nariz=4, pico=.68, H=.33, padrao=None),
- "truta-arco-iris-serrana": dict(dorso=(86, 120, 96), ventre=(236, 236, 226), padrao="faixa", cor_padrao=(236, 110, 150), cauda="reta", H=.33),
- "peixe-lama-saltador": dict(dorso=(120, 100, 76), ventre=(200, 186, 150), olho_grande=True, olho_v=1.0, olho_s=.84, nariz=5, cauda="redonda", padrao="pintas", cor_padrao=(70, 140, 200), dorsal="alta", H=.3),
- "enguia-cega-de-gruta": dict(forma="enguia", dorso=(232, 196, 196), ventre=(250, 230, 230), olho=False),
- "cavala-azul": dict(dorso=(40, 120, 140), ventre=(226, 232, 236), padrao="tigre", cor_padrao=(16, 40, 50), finletas=(220, 210, 90), H=.3, dorsal="dupla"),
- "lula-de-recife": dict(forma="lula", dorso=(240, 150, 120), ventre=CREAM),
+ # ---------------- água doce
+ "lambari-de-riacho": dict(dorso=(150, 158, 120), ventre=(226, 230, 220), cor_cauda=(230, 60, 40), nadadeira=(240, 200, 60), mancha_rabo=True, tam=0.55, H=.36, curva=3),
+ "peixe-gato-do-oasis": dict(dorso=(226, 200, 150), ventre=(250, 242, 220), nariz=6, pico=.75, cima=.85, barbilhoes="longos", cauda="redonda", padrao="manchas", n_manchas=10, cor_padrao=(80, 50, 30), seed=9, dorsal="baixa", H=.34, tam=0.9, curva=0),
+ "truta-pedrisco": dict(dorso=(140, 110, 60), ventre=(240, 220, 160), padrao="pintas2", cor_padrao=(40, 30, 20), cor_padrao2=(210, 60, 40), cauda="reta", H=.32, curva=1, tam=0.78),
+ "tilapia-do-mangue": dict(dorso=(80, 110, 80), ventre=(200, 210, 180), H=.55, pico=.55, dorsal="longa", padrao="barras", cor_padrao=(40, 60, 44), n_barras=11, nadadeira=(190, 80, 70), cauda="reta", tam=.86),
+ "cascudo-de-caverna": dict(dorso=(50, 50, 56), ventre=(110, 108, 110), dorsal="vela", padrao="pontos_claros", cor_padrao=(230, 230, 210), nariz=6, pico=.82, cima=1.1, baixo=.6, cauda="reta", H=.36, ventosa=True, nadadeira=(70, 70, 76), dorso_escuro=False),
+ "carpa-malhada": dict(dorso=(170, 130, 70), ventre=(236, 210, 150), padrao="escamas_grandes", barbilhoes=True, H=.44, pico=.55, cima=1.15, dorsal="longa", nadadeira=(150, 110, 60), curva=1),
+ "bagre-das-dunas": dict(dorso=(220, 180, 70), ventre=(250, 240, 200), faixa_lateral=(110, 80, 30), barbilhoes="longos", nariz=4, pico=.68, H=.3, cauda="bifurcada", nadadeira=(200, 150, 60), tam=0.92, curva=-1),
+ "truta-arco-iris-serrana": dict(dorso=(70, 120, 90), ventre=(240, 236, 226), padrao="pintas", cor_padrao=(30, 40, 30), faixa_lateral=(240, 100, 150), cauda="reta", H=.33, curva=4),
+ "peixe-lama-saltador": dict(dorso=(110, 90, 66), ventre=(200, 186, 150), olho_grande=True, olho_v=1.15, olho_s=.84, nariz=6, cauda="redonda", padrao="pontos_claros", cor_padrao=(90, 170, 240), dorsal="alta", leque=True, cor_leque=(130, 110, 80), H=.3, curva=-2),
+ "enguia-cega-de-gruta": dict(forma="enguia", dorso=(236, 196, 200), ventre=(252, 232, 232), olho=False),
+ "carpa-dourada-de-templo": dict(dorso=(240, 170, 30), ventre=(255, 230, 120), padrao="escamas", barbilhoes=True, cauda="veu", H=.44, pico=.55, nadadeira=(255, 210, 100), iris=(255, 255, 255), curva=3),
+ "peixe-miragem": dict(dorso=(180, 230, 236), ventre=(250, 250, 255), padrao="arco", cauda="veu", H=.38, nadadeira=(240, 210, 245), cor_cauda=(250, 200, 240), dorso_escuro=False, curva=2),
+ "salmao-trovao": dict(dorso=(220, 50, 40), ventre=(240, 110, 90), padrao="cabeca", cor_padrao=(60, 110, 70), gancho=True, H=.36, cima=1.25, cauda="reta", nadadeira=(150, 40, 40), dorsal="corcova", curva=5),
+ "pirarucu-do-pantano": dict(dorso=(90, 100, 84), ventre=(170, 170, 140), padrao="traseira", cor_padrao=(200, 50, 40), cauda="redonda", cor_cauda=(190, 50, 40), H=.24, nariz=1.6, tam=1.05, dorsal="baixa", curva=1),
+ "bagre-rocha-cego": dict(dorso=(86, 98, 112), ventre=(170, 176, 184), padrao="pontos_claros", cor_padrao=(150, 160, 170), barbilhoes="longos", cor_barba=(240, 160, 80), olho=False, nariz=6, pico=.85, H=.4, cima=.9, nadadeira=(70, 80, 96), cauda="redonda"),
+ "esturjao-musgo": dict(dorso=(70, 100, 54), ventre=(200, 200, 160), padrao="placas", cauda="hetero", barbilhoes=True, nariz=1.1, H=.24, dorsal="baixa", tam=1.05, curva=-1),
+ "peixe-escorpiao-das-areias": dict(dorso=(210, 80, 50), ventre=(252, 226, 196), padrao="barras", cor_padrao=(252, 240, 220), n_barras=12, dorsal="espinhos", nadadeira=(230, 120, 80), leque=True, cor_leque=(240, 150, 110), cauda="redonda", H=.4, tam=.84),
+ "truta-relampago": dict(dorso=(40, 70, 150), ventre=(220, 232, 250), padrao="raio", cor_padrao=(255, 230, 60), cauda="reta", H=.32, nadadeira=(255, 220, 80), curva=4, tam=0.85),
+ "piranha-rubra-do-mangue": dict(dorso=(110, 116, 126), ventre=(220, 50, 40), padrao="rubra", cor_padrao=(226, 50, 40), dentes=True, H=.6, pico=.62, nariz=3, cauda="reta", tam=.82, iris=(255, 60, 40)),
+ "peixe-fossil": dict(dorso=(100, 80, 60), ventre=(140, 116, 90), padrao="ossos", cauda="lobada", H=.38, nadadeira=(130, 116, 96), dorso_escuro=False),
+ "carpa-dragao-jovem": dict(dorso=(230, 80, 30), ventre=(255, 210, 110), padrao="escamas", dorsal="dragao", nadadeira=(255, 180, 50), barbilhoes="longos", cor_barba=GOLD, cauda="veu", H=.4, curva=5),
+ "peixe-sol-do-oasis-escondido": dict(dorso=(250, 180, 40), ventre=(255, 240, 150), padrao="espiral", cor_padrao=(255, 120, 30), H=.74, pico=.5, nariz=2, dorsal="alta", cauda="redonda", tam=.8, iris=(255, 120, 30)),
+ "salmao-tempestade": dict(dorso=(84, 76, 110), ventre=(190, 196, 210), padrao="nuvens", cor_padrao=(230, 236, 246), n_manchas=7, gancho=True, H=.36, cima=1.2, cauda="reta", dorsal="corcova", nadadeira=(90, 96, 120), curva=-4),
+ "poraque-das-mares": dict(forma="enguia", dorso=(50, 56, 66), ventre=(230, 160, 50), padrao="raio", cor_padrao=(255, 240, 90)),
+ "peixe-cristal-das-profundezas": dict(forma="cristal", dorso=(130, 200, 250)),
+ "carpa-dragao-ancestral": dict(dorso=(120, 60, 170), ventre=(250, 210, 120), padrao="escamas", dorsal="dragao", nadadeira=GOLD, barbilhoes="longos", cor_barba=GOLD, chifres=True, cauda="veu", H=.4, curva=5),
+ "peixe-aquifero-ancestral": dict(dorso=(60, 170, 190), ventre=(200, 240, 240), padrao="pontos_claros", cor_padrao=(200, 255, 255), cauda="lobada", H=.38, nadadeira=(90, 200, 210), dorso_escuro=False, curva=-3),
+ "salmao-raijin": dict(dorso=(240, 190, 50), ventre=(255, 240, 170), padrao="raio", cor_padrao=(60, 90, 220), gancho=True, H=.36, cima=1.2, cauda="reta", dorsal="corcova", nadadeira=(60, 90, 220), curva=5),
+ "pirarucu-rei-dos-mangues": dict(dorso=(60, 80, 66), ventre=(200, 170, 110), padrao="traseira", cor_padrao=(230, 40, 40), cauda="redonda", cor_cauda=(230, 40, 40), coroa=True, H=.26, nariz=1.6, padrao2=None, nadadeira=GOLD, curva=1),
+ "esturjao-petreo-milenar": dict(dorso=(120, 116, 112), ventre=(196, 192, 184), padrao="placas", cauda="hetero", barbilhoes=True, nariz=1.1, H=.24, nadadeira=GOLD, faixa_lateral=GOLD, curva=2, tam=1.05),
+ "koi-celestial-dos-mil-lagos": dict(dorso=(252, 250, 246), ventre=(255, 255, 255), padrao="manchas", cor_padrao=(230, 60, 40), barbilhoes=True, cauda="veu", nadadeira=(250, 230, 230), H=.42, seed=4, dorso_escuro=False, curva=5),
+ "enguia-trovao-primordial": dict(forma="enguia", dorso=(80, 40, 130), ventre=(150, 110, 210), padrao="raio", cor_padrao=(255, 250, 120)),
+ # ---------------- mar
+ "sardinha-prateada": dict(forma="cardume", dorso=(50, 100, 170), ventre=(230, 236, 244), faixa_lateral=(150, 190, 230), dorsal="baixa"),
+ "tainha-de-mare": dict(dorso=(120, 130, 100), ventre=(226, 228, 220), padrao="faixas_long", cor_padrao=(70, 80, 60), dorsal="dupla", H=.3, nariz=4, iris=(240, 200, 60), tam=0.8, curva=-2),
+ "camarao-de-areia": dict(forma="camarao", dorso=(240, 150, 120), ventre=CREAM, tam=.8),
+ "cavala-azul": dict(dorso=(30, 130, 140), ventre=(230, 236, 240), padrao="tigre", cor_padrao=(10, 40, 50), finletas=(230, 220, 90), H=.3, dorsal="dupla", curva=3, tam=0.86),
+ "lula-de-recife": dict(forma="lula", dorso=(244, 150, 120), ventre=CREAM),
  "linguado-areia": dict(forma="linguado", dorso=(196, 170, 120), ventre=CREAM),
- "carpa-dourada-de-templo": dict(dorso=(236, 170, 40), ventre=(255, 226, 120), padrao="escamas", barbilhoes=True, cauda="veu", H=.42, nadadeira=(250, 200, 90)),
- "peixe-miragem": dict(dorso=(170, 230, 230), ventre=(240, 255, 250), padrao="brilho", cauda="veu", H=.36, nadadeira=(210, 250, 245), brilho_olho=False),
- "salmao-trovao": dict(dorso=(70, 80, 110), ventre=(240, 120, 110), padrao="raio", cor_padrao=(255, 230, 80), gancho=True, H=.34, cauda="reta"),
- "pirarucu-do-pantano": dict(dorso=(90, 104, 86), ventre=(170, 170, 140), padrao="traseira", cor_padrao=(196, 50, 40), cauda="redonda", cor_cauda=(190, 50, 40), H=.28, nariz=1.6),
- "bagre-rocha-cego": dict(dorso=(120, 120, 124), ventre=(190, 190, 186), padrao="placas", barbilhoes="longos", olho=False, nariz=4, pico=.7, H=.33),
- "atum-listrado": dict(dorso=(40, 56, 110), ventre=(220, 226, 236), padrao="listras_ventre", cor_padrao=(90, 100, 130), cauda="lunar", finletas=(220, 200, 70), H=.36, pico=.5, ped=.12),
- "peixe-espada-jovem": dict(dorso=(70, 90, 130), ventre=(210, 216, 226), bico=7, cauda="lunar", dorsal="alta", H=.28),
- "baiacu-venenoso": dict(forma="baiacu", dorso=(170, 176, 70), ventre=(240, 236, 200), cor_padrao=(120, 50, 140)),
- "esturjao-musgo": dict(dorso=(76, 104, 60), ventre=(190, 196, 160), padrao="placas", cauda="hetero", barbilhoes=True, nariz=1.2, H=.26, dorsal="baixa"),
- "peixe-escorpiao-das-areias": dict(dorso=(200, 90, 60), ventre=(250, 220, 190), padrao="barras", cor_padrao=(250, 236, 216), dorsal="espinhos", nadadeira=(220, 110, 70), cauda="redonda", H=.4),
- "truta-relampago": dict(dorso=(70, 110, 170), ventre=(226, 236, 246), padrao="raio", cor_padrao=(255, 230, 70), cauda="reta", H=.32),
- "piranha-rubra-do-mangue": dict(dorso=(120, 124, 130), ventre=(210, 50, 40), padrao="rubra", cor_padrao=(220, 50, 40), dentes=True, H=.56, pico=.6, nariz=3, cauda="reta"),
- "peixe-fossil": dict(dorso=(140, 128, 110), ventre=(190, 180, 160), padrao="placas", cauda="lobada", H=.38, nadadeira=(120, 110, 96)),
- "atum-gigante": dict(dorso=(30, 40, 80), ventre=(216, 222, 232), finletas=(250, 210, 60), cauda="lunar", H=.4, pico=.5, ped=.12),
- "peixe-espada-real": dict(dorso=(90, 60, 150), ventre=(220, 210, 240), bico=8, cor_bico=GOLD, dorsal="vela", nadadeira=(150, 100, 210), cauda="lunar", H=.28),
- "lula-gigante-jovem": dict(forma="lula", dorso=(200, 60, 60), ventre=(250, 200, 190)),
- "carpa-dragao-jovem": dict(dorso=(220, 80, 40), ventre=(255, 210, 120), padrao="escamas", dorsal="dragao", nadadeira=(250, 180, 60), barbilhoes="longos", cor_barba=GOLD, cauda="veu", H=.4),
- "peixe-sol-do-oasis-escondido": dict(dorso=(240, 170, 40), ventre=(255, 236, 140), padrao="espiral", cor_padrao=(250, 120, 30), H=.7, pico=.5, nariz=2, dorsal="alta", cauda="redonda", tam=.86),
- "salmao-tempestade": dict(dorso=(60, 70, 90), ventre=(200, 206, 220), padrao="faixa", cor_padrao=(150, 170, 220), gancho=True, H=.34, cauda="reta"),
- "poraque-das-mares": dict(forma="enguia", dorso=(50, 60, 70), ventre=(230, 170, 60), padrao="raio", cor_padrao=(255, 240, 90)),
- "peixe-cristal-das-profundezas": dict(dorso=(140, 210, 250), ventre=(230, 250, 255), padrao="brilho", nadadeira=(190, 240, 255), cauda="veu", H=.38, brilho_olho=False),
- "marlim-azul": dict(dorso=(30, 60, 150), ventre=(220, 230, 246), padrao="barras", cor_padrao=(110, 170, 240), bico=8, dorsal="vela", cauda="lunar", H=.3),
+ "atum-listrado": dict(dorso=(30, 50, 110), ventre=(226, 230, 240), padrao="listras_ventre", cor_padrao=(80, 90, 130), cauda="lunar", finletas=(230, 200, 70), H=0.44, pico=.48, pedunculo=.1, curva=0, tam=0.84),
+ "peixe-espada-jovem": dict(dorso=(170, 180, 196), ventre=(236, 240, 246), bico=6, cauda="lunar", dorsal="alta", H=.24, nadadeira=(120, 130, 150), curva=0, tam=0.82),
+ "baiacu-venenoso": dict(forma="baiacu", dorso=(176, 180, 70), ventre=(242, 236, 200), cor_padrao=(120, 50, 140)),
+ "atum-gigante": dict(dorso=(20, 30, 70), ventre=(206, 212, 226), finletas=(255, 210, 50), cauda="lunar", H=0.46, pico=.48, pedunculo=.1, nadadeira=(40, 50, 90), faixa_lateral=(110, 140, 200), tam=1.05, curva=-1),
+ "peixe-espada-real": dict(dorso=(100, 60, 160), ventre=(224, 212, 244), bico=8, cor_bico=GOLD, dorsal="vela", nadadeira=(160, 100, 220), cauda="lunar", H=.28, curva=-3),
+ "lula-gigante-jovem": dict(forma="lula", dorso=(200, 50, 50), ventre=(250, 200, 190)),
+ "marlim-azul": dict(dorso=(20, 50, 150), ventre=(220, 230, 246), padrao="barras", cor_padrao=(110, 180, 250), n_barras=12, bico=8, dorsal="vela", nadadeira=(40, 90, 200), cauda="lunar", H=.3, curva=4),
  "peixe-lanterna-abissal": dict(forma="lanterna", dorso=(46, 40, 70), ventre=(80, 70, 110)),
- "arraia-manta-celeste": dict(forma="raia", dorso=(60, 100, 190), ventre=(220, 230, 250), padrao="pontos_brancos"),
- "carpa-dragao-ancestral": dict(dorso=(130, 70, 170), ventre=(250, 210, 120), padrao="escamas", dorsal="dragao", nadadeira=GOLD, barbilhoes="longos", cor_barba=GOLD, chifres=True, cauda="veu", H=.4),
- "peixe-aquifero-ancestral": dict(dorso=(70, 110, 160), ventre=(170, 200, 230), padrao="pontos_brancos", cauda="lobada", H=.38),
- "salmao-raijin": dict(dorso=(40, 60, 130), ventre=(250, 200, 90), padrao="raio", cor_padrao=(255, 250, 140), gancho=True, H=.34, cauda="reta", nadadeira=GOLD),
- "pirarucu-rei-dos-mangues": dict(dorso=(70, 90, 70), ventre=(170, 160, 120), padrao="traseira", cor_padrao=(220, 40, 40), cauda="redonda", cor_cauda=(220, 40, 40), coroa=True, H=.28, nariz=1.6),
- "esturjao-petreo-milenar": dict(dorso=(120, 116, 110), ventre=(200, 196, 186), padrao="placas", cauda="hetero", barbilhoes=True, nariz=1.2, H=.26, nadadeira=GOLD),
- "peixe-espada-celestial": dict(dorso=(170, 200, 250), ventre=(250, 250, 255), padrao="pontos_brancos", bico=8, cor_bico=(255, 250, 220), dorsal="vela", nadadeira=(210, 230, 255), cauda="lunar", H=.28),
- "lula-colosso-abissal": dict(forma="lula", dorso=(40, 40, 90), ventre=(80, 80, 140), padrao="pontos_brancos"),
- "atum-imperador": dict(dorso=(40, 50, 140), ventre=(250, 226, 150), finletas=GOLD, cauda="lunar", cor_cauda=GOLD, coroa=True, H=.4, pico=.5),
- "koi-celestial-dos-mil-lagos": dict(dorso=(250, 248, 244), ventre=(255, 255, 255), padrao="manchas", cor_padrao=(230, 60, 40), barbilhoes=True, cauda="veu", nadadeira=(250, 230, 230), H=.4, seed=4),
- "enguia-trovao-primordial": dict(forma="enguia", dorso=(70, 40, 120), ventre=(140, 110, 200), padrao="raio", cor_padrao=(255, 250, 120)),
- "peixe-rei-do-redemoinho": dict(dorso=(30, 140, 150), ventre=(200, 250, 240), padrao="espiral", cor_padrao=(120, 230, 230), coroa=True, dorsal="alta", cauda="veu", H=.42),
- "celacanto-abissal-eterno": dict(dorso=(30, 50, 110), ventre=(80, 110, 170), padrao="pontos_brancos", cauda="lobada", nadadeira=(60, 90, 160), H=.38),
+ "arraia-manta-celeste": dict(forma="raia", dorso=(50, 90, 190), ventre=(220, 230, 250), padrao="pontos_brancos"),
+ "peixe-espada-celestial": dict(dorso=(200, 220, 255), ventre=(255, 255, 255), padrao="pontos_brancos", bico=8, cor_bico=(255, 250, 200), dorsal="vela", nadadeira=(150, 190, 255), cauda="lunar", H=.28, dorso_escuro=False, curva=4),
+ "lula-colosso-abissal": dict(forma="lula", dorso=(40, 40, 96), ventre=(80, 80, 140), padrao="pontos_brancos"),
+ "atum-imperador": dict(dorso=(40, 50, 150), ventre=(252, 226, 150), finletas=GOLD, cauda="lunar", cor_cauda=GOLD, coroa=True, H=.42, pico=.48, pedunculo=.1, nadadeira=GOLD, curva=3),
+ "peixe-rei-do-redemoinho": dict(dorso=(20, 150, 150), ventre=(200, 250, 240), padrao="espiral", cor_padrao=(130, 240, 230), coroa=True, dorsal="alta", cauda="veu", H=.44, curva=4),
+ "celacanto-abissal-eterno": dict(dorso=(26, 40, 100), ventre=(70, 100, 160), padrao="pontos_brancos", cauda="lobada", nadadeira=(50, 80, 150), H=.38, iris=(120, 220, 255), curva=-2),
 }
 
 def desenha(c, sp, x0, y0, L):
     H = max(4, int(L * sp.get("H", .35)))
     f = ESPECIAL.get(sp.get("forma"))
     if f: return f(c, x0, y0, L, max(H, int(L * .42)), sp)
-    sp = dict(sp); sp.setdefault("pedunculo", sp.pop("ped", .22))
     return peixe(c, x0, y0, L, H, sp)
 
-# ---------------------------------------------------------------- tile do mapa local (34 px)
 def fish_tile(p):
     rank = p["rank"]; sp = SP[slug(p["nome"])]; c = Px(34); random.seed(p["id"])
-    doce = p["agua"] == "doce"
-    if doce:  # poça de água doce com juncos e vitória-régia
+    if p["agua"] == "doce":
         c.ell(1, 21, 32, 32, (56, 120, 90)); c.ell(2, 22, 31, 31, (80, 170, 190)); c.ell(5, 23, 28, 29, (120, 200, 214))
         c.ell(23, 27, 28, 30, (70, 150, 70)); c.px(25, 28, (110, 190, 90))
         for x, h in ((3, 7), (5, 9), (30, 6)): c.line([(x, 25), (x, 25 - h)], (90, 130, 60)); c.rect(x, 25 - h, x, 25 - h + 2, (120, 80, 50))
-    else:  # mar: água funda com cristas de espuma
+    else:
         c.ell(0, 20, 33, 32, (24, 60, 120)); c.ell(2, 22, 31, 31, (40, 96, 170))
         for x in range(3, 30, 6): c.d.arc([x, 21, x + 6, 26], 200, 340, fill=(230, 245, 255, 255))
         c.d.arc([8, 26, 24, 31], 200, 340, fill=(150, 200, 240, 255))
-    # respingos
-    for x, y in ((6, 19), (27, 18), (9, 16), (25, 15)): c.px(x, y, (220, 240, 255))
-    fish = Px(34); L = int(28 * sp.get("tam", 1)); desenha(fish, sp, (34 - L) // 2 - 1, 8 if sp.get("H", .35) < .45 else 6 if sp.get("H", .35) < .6 else 3, L)
     c.d.arc([6, 22, 28, 28], 180, 360, fill=(240, 250, 255, 255))
-    fish.outline()
-    c.img.alpha_composite(fish.img)
+    for x, y in ((6, 19), (27, 18), (9, 16), (25, 15)): c.px(x, y, (220, 240, 255))
+    fish = Px(34); L = int(29 * sp.get("tam", 1)); Hr = sp.get("H", .35)
+    desenha(fish, sp, (34 - L) // 2 - 1, 8 if Hr < .45 else 6 if Hr < .6 else 3, L)
+    fish.outline(); c.img.alpha_composite(fish.img)
     if RI[rank] >= 4: c.under(aura_layer(34, 17, 14, 16, mul(RANKC[rank], 1.1), 55 + 15 * (RI[rank] - 4)))
     if RI[rank] >= 4:
         for _ in range(RI[rank] - 3): c.sparkle(random.randint(3, 30), random.randint(1, 6), big=rank in ("S", "SS"))
-    c.badge(rank)
-    return c
+    c.badge(rank); return c
 
-# ---------------------------------------------------------------- sprite do item (40 px -> 80 px): peixe sobre folha de bambu
 def fish_sprite(p):
     rank = p["rank"]; sp = SP[slug(p["nome"])]; c = Px(40)
     c.poly([(2, 30), (10, 25), (30, 24), (39, 27), (30, 32), (10, 33)], (70, 140, 60)); c.line([(4, 29), (37, 27)], (120, 190, 90))
     c.poly([(2, 30), (10, 25), (12, 26), (4, 30)], (96, 170, 80))
-    fish = Px(40); L = int(36 * sp.get("tam", 1)); desenha(fish, sp, (40 - L) // 2, 8 if sp.get("H", .35) < .5 else 5, L)
+    fish = Px(40); L = int(36 * sp.get("tam", 1)); Hr = sp.get("H", .35)
+    desenha(fish, sp, (40 - L) // 2, 9 if Hr < .45 else 6 if Hr < .6 else 3, L)
     fish.outline(); c.img.alpha_composite(fish.img); c.outline()
     c.under(ground_shadow(40, 20, 34, 17, 3, 70))
     if RI[rank] >= 4:
         c.under(aura_layer(40, 20, 19, 20, RANKC[rank], 55 + 15 * (RI[rank] - 4)))
         random.seed(p["id"])
         for _ in range(RI[rank] - 3): c.sparkle(random.randint(4, 35), random.randint(2, 7), big=rank in ("S", "SS"))
-    c.badge(rank)
-    return c
+    c.badge(rank); return c
 
 def sprite_id(p): return "peixe-" + (p["id"][6:] if p["id"].startswith("peixe-") else p["id"])
 
 if __name__ == "__main__":
-    import json, os
+    import json
     dados = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2]
     os.makedirs(f"{out}/tiles", exist_ok=True); os.makedirs(f"{out}/itens", exist_ok=True)
     falta = [p["nome"] for p in dados["peixes"] if slug(p["nome"]) not in SP]
