@@ -1,0 +1,265 @@
+// Wiki de caça, pesca, bentos, poções, armas, armaduras e pergaminhos (data/oficios.json).
+// Gerado por tools/craft/gerar-oficios.py a partir da planilha do bestiário + Guia 3 + propostas.
+const DATA_URL = "data/oficios.json?v=oficios1";
+const CRAFT_URL = "data/craft.json?v=craft1";
+const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios1`;
+const SPRITE = id => `assets/itens/${id}.png?v=oficios1`;
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
+const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
+const REGIOES = { fogo:"Fogo", agua:"Água", ventos:"Vento", relampago:"Relâmpago", pedra:"Pedra" };
+const STATUS = { planilha:["planilha", "veio da sua planilha"], guia:["Guia 3", "veio do Guia 3"], proposta:["proposta", "sugerido, aguarda ok"] };
+
+const article = document.getElementById("article");
+const list = document.getElementById("list");
+const status = document.getElementById("search-status");
+const search = document.getElementById("search");
+const regionFilter = document.getElementById("region-filter");
+const rankFilter = document.getElementById("rank-filter");
+let data, craft, byId = new Map(), craftItem = new Map();
+
+const rankTag = rank => rank ? `<span class="rank r-${esc(rank)}">${esc(rank)}</span>` : "";
+const pill = (text, cls = "") => `<span class="pill ${cls}">${esc(text)}</span>`;
+const statusPill = s => { const st = STATUS[String(s || "").split(" ")[0]]; return st ? `<span class="pill status-${esc(String(s).split(" ")[0])}" title="${esc(st[1])}">${esc(st[0])}</span>` : ""; };
+const img = (src, cls, alt = "") => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.hidden=true">`;
+const regionName = id => REGIOES[id] || id || "—";
+function facts(rows) {
+  return `<aside class="facts"><dl>${rows.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl></aside>`;
+}
+
+// Tudo que tem página: animais, peixes, materiais, bentos, armas, armaduras, pergaminhos, materiais de ofício, barras.
+const KIND = {
+  animal:{ tab:"caca", label:"Animal de caça", pic:e => TILE(e.tile), tile:true },
+  peixe:{ tab:"pesca", label:"Peixe", pic:e => TILE(e.tile), tile:true },
+  bento:{ tab:"bentos", label:"Bento", pic:e => SPRITE(e.sprite) },
+  arma:{ tab:"armas", label:"Arma", pic:e => SPRITE(e.sprite) },
+  armadura:{ tab:"armaduras", label:"Armadura", pic:e => SPRITE(`armadura-${e.id}`) },
+  pergaminho:{ tab:"pergaminhos", label:"Pergaminho", pic:e => SPRITE(e.sprite) },
+  material:{ tab:"materiais", label:"Material", pic:e => { const o = byId.get(e.origem); return o ? KIND[o.kind].pic(o) : SPRITE(e.id); }, tile:true },
+  oficio:{ tab:"materiais", label:"Material de ofício", pic:e => SPRITE(e.sprite || e.id) },
+};
+const link = id => {
+  const e = byId.get(id);
+  if (e) return `<a href="#${e.kind}/${encodeURIComponent(id)}">${img(KIND[e.kind].pic(e), "mini")} ${esc(e.nome)}</a>`;
+  const c = craftItem.get(id);
+  if (c) return `<a href="craft.html#item/${encodeURIComponent(id)}">${img(SPRITE(id), "mini")} ${esc(c.nome)}</a>`;
+  return id ? `<code>${esc(id)}</code>` : "—";
+};
+const CATEG = { minerio:"minério", madeira:"madeira", "erva-medicinal":"erva medicinal", proteina:"carne ou peixe", vegetal:"vegetal" };
+function ingrediente(i) {
+  const q = i.qtd ? `${i.qtd}× ` : "";
+  if (i.item) return `${q}${link(i.item)}${i.nota ? ` <small>(${esc(i.nota)})</small>` : ""}`;
+  if (i.novo) return `${q}${link(i.novo)}`;
+  if (i.categoria) return `${q}${esc(CATEG[i.categoria] || i.categoria)} ${rankTag(i.rank || i.rank_min)}${i.nota ? ` <small>(${esc(i.nota)})</small>` : ""}`;
+  return esc(i.nome || "");
+}
+const usosDe = id => [
+  ...data.armaduras.filter(a => a.ingredientes.some(i => i.item === id)),
+  ...data.armas.filter(a => a.ingredientes.some(i => i.item === id)),
+  ...data.pergaminhos.filter(p => p.ingredientes.some(i => i.item === id)),
+  ...data.materiais_oficio.filter(m => (m.receita || []).some(i => i.item === id)),
+  ...data.bentos.filter(b => b.receita.some(r => (r.itens || []).some(x => (x.item || x.novo || x) === id))),
+];
+
+// ---------------- páginas ----------------
+function animalPage(a) {
+  const peixe = a.kind === "peixe";
+  const b = a.bento || {};
+  const mats = a.materiais.map(id => byId.get(id)).filter(Boolean);
+  const bentosUsa = b.proteina ? data.bentos.filter(x => x.regiao === a.regiao && RANKS.indexOf(x.rank) <= RANKS.indexOf(a.rank) && RANKS.indexOf(x.rank) >= Math.max(0, RANKS.indexOf(a.rank) - 1)) : [];
+  const cap = peixe ? a.pesca : a.caca;
+  return `<p class="category">${peixe ? `Pesca · água ${a.agua === "doce" ? "doce" : "salgada (oceano)"}` : `Caça · ${esc(a.grupo)}`} ${statusPill(a.status)}</p>
+    <div class="item-art"><span class="item-tile">${img(TILE(a.tile), "tile big", a.nome)}<small>tile no mapa local</small></span></div>
+    <h1>${esc(a.nome)} ${rankTag(a.rank)}</h1>
+    <p class="intro">${esc(a.descricao || `${a.comportamento}. ${a.carne}.`)}</p>
+    <div class="content"><div>
+      <h2>${peixe ? "Como pescar" : "Como caçar"}</h2>
+      <ul class="props">
+        ${peixe ? `<li><b>Onde:</b> ${esc(a.habitat)}</li><li><b>Isca:</b> ${esc(cap.isca)}</li><li><b>Equipamento:</b> ${esc(cap.equipamento)}</li>`
+          : `<li><b>Comportamento:</b> ${esc(a.comportamento)}</li><li><b>Método:</b> ${esc(cap.metodo)}</li>`}
+        <li><b>Período:</b> ${esc(cap.periodo)}</li><li><b>Perigo:</b> ${esc(cap.perigo)}</li>
+        <li><b>Grupo mínimo:</b> ${cap.grupo_minimo} pessoa${cap.grupo_minimo > 1 ? "s" : ""}</li>
+        <li><b>Custo:</b> ${cap.evento ? "só em evento da ADM" : `${cap.expedicoes} expedi${cap.expedicoes > 1 ? "ções" : "ção"} (você escolhe o alvo, o site sorteia quanto rende)`}</li>
+      </ul>
+      <h2>Carne e bento</h2>
+      ${b.proteina ? `<p>${esc(a.carne)}.</p><ul class="props">
+        <li><b>Serve em bento até o rank</b> ${rankTag(b.rank_max)} (proteína de rank igual ou maior que o bento)</li>
+        <li><b>Perfil da carne:</b> ${esc(b.perfil)} — ${esc(b.bonus_perfil)}</li>
+        <li><b>Bônus da região:</b> ${esc(b.bonus_regiao)}</li>
+        <li><b>Rende:</b> ${b.porcoes} porç${b.porcoes > 1 ? "ões" : "ão"} · <b>crua dura</b> ${b.conserva_dias} dias</li>
+        ${b.aviso ? `<li class="veneno"><b>Atenção:</b> ${esc(b.aviso)}</li>` : ""}
+      </ul>${bentosUsa.length ? `<p><b>Melhores bentos da região com esta carne:</b> ${bentosUsa.map(x => link(x.id)).join(", ")}</p>` : ""}`
+        : `<p>${pill("não comestível")} ${esc(b.motivo || "")}</p>`}
+      <h2>Alquimia e materiais</h2>
+      ${a.uso_alquimico ? `<p><b>Uso alquímico:</b> ${esc(a.uso_alquimico)}</p>` : ""}
+      <ul class="chain">${mats.map(m => `<li>${link(m.id)} <small>· ${esc(m.uso)}</small></li>`).join("")}</ul>
+      ${(a.armaduras || []).length ? `<h2>Armaduras feitas com ele</h2><p>${a.armaduras.map(link).join(", ")}</p>` : ""}
+      ${(a.armas || []).length ? `<h2>Armas feitas com ele</h2><p>${a.armas.map(link).join(", ")}</p>` : ""}
+    </div>${facts([["Id", `<code>${esc(a.id)}</code>`], ["Rank", rankTag(a.rank)], ["Região", esc(regionName(a.regiao))],
+      ["Bioma", esc(a.bioma || a.habitat)], ["Tamanho", esc(a.tamanho)], ["Comestível", b.proteina ? "sim" : "não"],
+      ["Também pesca?", a.pesca === true ? "sim (aquático do bestiário)" : ""], ["Tile", `<code>${esc(a.tile)}</code>`]])}</div>`;
+}
+
+function bentoPage(b) {
+  return `<p class="category">Bento · culinária ${statusPill(b.status)}</p>
+    <div class="item-art">${img(SPRITE(b.sprite), "sprite", b.nome)}</div>
+    <h1>${esc(b.nome)} ${rankTag(b.rank)}</h1>
+    <p class="intro"><b>Libera:</b> ${esc(b.alcance)}</p>
+    <div class="content"><div>
+      <h2>Receita (1 por viajante)</h2>
+      <ul class="chain bento-slots">${b.receita.map(r => `<li><b>${esc(r.papel)}</b>: ${r.categoria ? `${r.qtd}× ${esc(CATEG[r.categoria])} ${rankTag(r.rank_min)} ou maior` : (r.itens || []).map(x => typeof x === "string" ? link(x) : ingrediente(x)).join(" + ")}
+        ${r.nota ? `<br><small>${esc(r.nota)}</small>` : ""}
+        ${(r.exemplos || []).length ? `<br><small>Da região:</small> ${r.exemplos.map(link).join(", ")}` : ""}</li>`).join("")}</ul>
+      <h2>Propriedades na viagem</h2>
+      <ul class="props"><li><b>Do rank:</b> ${esc(b.propriedade)}</li><li><b>Da região:</b> ${esc(b.bonus_regiao)}</li>
+        <li><b>Da carne:</b> soma o perfil da proteína usada (ex.: carne leve = Leveza; peixe de oceano = conserva +1 dia)</li></ul>
+      <h2>Onde se faz</h2><p>${esc(b.onde)}</p>
+    </div>${facts([["Id", `<code>${esc(b.id)}</code>`], ["Rank", rankTag(b.rank)], ["Região", esc(regionName(b.regiao))],
+      ["Duração da viagem", `${b.duracao_dias} dia${b.duracao_dias > 1 ? "s" : ""}`], ["Validade", `${b.validade_dias} dias`], ["Ofício", "Culinária"]])}</div>`;
+}
+
+function equipPage(e) {
+  const kind = byId.get(e.id).kind;
+  const pic = KIND[kind].pic(e);
+  return `<p class="category">${esc(KIND[kind].label)}${e.slot ? ` · ${esc(e.slot)}` : ""}${e.tipo && kind === "arma" ? ` · ${esc(e.tipo)}` : ""} ${statusPill(e.status)}</p>
+    <div class="item-art">${img(pic, "sprite", e.nome)}</div>
+    <h1>${esc(e.nome)} ${rankTag(e.rank)}</h1>
+    ${e.efeito ? `<p class="intro">${esc(e.efeito)}</p>` : e.acabamento ? `<p class="intro">${esc(e.acabamento)}</p>` : e.propriedade ? `<p class="intro">${esc(e.propriedade)}</p>` : ""}
+    <div class="content"><div>
+      <h2>Receita</h2><ul class="chain">${(e.ingredientes || e.receita || []).map(i => `<li>${ingrediente(i)}</li>`).join("")}</ul>
+      ${e.onde ? `<h2>Onde se faz</h2><p>${esc(e.onde)}</p>` : ""}
+      ${e.requisito ? `<h2>Requisito</h2><p>${esc(e.requisito)}</p>` : ""}
+      ${(e.animais || []).length ? `<h2>Animal de origem</h2><p>${e.animais.map(link).join(", ")}</p>` : ""}
+      ${kind === "oficio" ? usoLista(e.id) : ""}
+    </div>${facts([["Id", `<code>${esc(e.id)}</code>`], ["Rank", rankTag(e.rank)], ["Região", e.regiao ? esc(regionName(e.regiao)) : ""],
+      ["DEF", e.def], ["ATK", e.atk], ["Usa barra", e.usa_barra === undefined ? "" : e.usa_barra ? "sim" : "não"], ["Categoria", esc(e.categoria)],
+      ["Família", e.familia ? esc(e.familia) : ""]])}</div>`;
+}
+function usoLista(id) {
+  const usos = usosDe(id);
+  return usos.length ? `<h2>Usado em</h2><p>${usos.map(u => link(u.id)).join(", ")}</p>` : "";
+}
+function materialPage(m) {
+  const o = byId.get(m.origem);
+  return `<p class="category">Material · ${esc(m.tipo)} ${statusPill(m.status)}</p>
+    <div class="item-art"><span class="item-tile">${img(KIND.material.pic(m), "tile big", m.nome)}<small>${o ? "vem de" : ""}</small></span></div>
+    <h1>${esc(m.nome)} ${rankTag(m.rank)}</h1><p class="intro">${esc(m.uso)}</p>
+    <div class="content"><div>
+      ${o ? `<h2>De onde vem</h2><p>${link(o.id)} (${o.kind === "peixe" ? "pesca" : "caça"}, ${esc(regionName(o.regiao))})</p>` : "<h2>De onde vem</h2><p>Genérico (loja ou costura).</p>"}
+      ${m.perfil ? `<h2>No bento</h2><p>Perfil <b>${esc(m.perfil)}</b>: ${esc(data.perfis_carne[m.perfil])}</p>` : ""}
+      ${usoLista(m.id)}
+    </div>${facts([["Id", `<code>${esc(m.id)}</code>`], ["Rank", rankTag(m.rank)], ["Região", (m.regioes || []).map(regionName).join(", ")]])}</div>`;
+}
+
+const PAGE = { animal:animalPage, peixe:animalPage, bento:bentoPage, arma:equipPage, armadura:equipPage, pergaminho:equipPage, oficio:equipPage, material:materialPage };
+
+// ---------------- visões gerais ----------------
+function catCard(c) {
+  const tab = { caca:"caca", pesca:"pesca", recursos:"recursos", bento:"bentos", pocao:"pocoes", armas:"armas", armaduras:"armaduras", pergaminhos:"pergaminhos" }[c.id];
+  return `<a class="cat-card" href="#${tab}"><span class="cat-icon">${c.icone}</span><strong>${esc(c.nome)}</strong><small>${esc(c.resumo)}</small></a>`;
+}
+function howTo(id) {
+  const c = data.categorias.find(x => x.id === id);
+  return c ? `<div class="howto"><h2>Como funciona</h2><ul>${c.como_funciona.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
+}
+function gallery(rows) {
+  return `<div class="item-gallery">${rows.map(r => `<a href="${r.href}" class="item-card">${img(r.pic, r.tile ? "tile mid" : "sprite")}<strong>${esc(r.label)}</strong><small>${esc(r.sub)}</small></a>`).join("") || "<p>Nada encontrado.</p>"}</div>`;
+}
+function rulesTable() {
+  const v = data.regras_viagem;
+  return `<h2>Bento × alcance da viagem ${statusPill(v.status)}</h2>
+    <table class="craft"><thead><tr><th>Bento</th><th>Libera</th><th>O mapa exige quando</th><th>Dias</th><th>Requisito extra</th></tr></thead><tbody>
+    ${v.faixas.map(f => { const b = data.bentos.find(x => x.rank === f.rank); const extra = b.receita.find(r => r.papel === "requisito extra").itens;
+      return `<tr><td>${rankTag(f.rank)}</td><td>${esc(b.alcance)}</td><td>${esc(f.regra)}</td><td>${b.duracao_dias}</td><td>${extra.map(x => link(x.item || x.novo)).join(" + ")}</td></tr>`; }).join("")}
+    </tbody></table>
+    <div class="howto"><h2>Regras da rota</h2><ul><li><b>Sem bento:</b> ${esc(v.bloqueio)}</li><li><b>Viagem por fora:</b> ${esc(v.penalidade)}</li><li><b>Consumo:</b> ${esc(v.consumo)}</li></ul></div>`;
+}
+function advanceTable() {
+  return `<h2>Avanço dos bentos por região ${statusPill("proposta")}</h2>
+    <p>Cada região cozinha com o que caça, pesca e colhe. A proteína leva o bônus da região de onde veio; viajar para zona errante exige levar o bento pronto (lá não há animais).</p>
+    <table class="craft"><thead><tr><th>Região</th>${["E", "D", "C", "B", "A", "S"].map(r => `<th>${rankTag(r)}</th>`).join("")}<th>Bônus da região</th></tr></thead><tbody>
+    ${data.avanco_bentos.map(l => `<tr><td><b>${esc(l.nome)}</b></td>${l.ranks.map(r => `<td title="carnes · peixes · vegetais"><a href="#bento/${data.bentos.find(b => b.rank === r.rank && b.regiao === l.regiao).id}">🍖${r.carnes} 🐟${r.peixes} 🥬${r.vegetais}</a></td>`).join("")}<td><small>${esc(l.bonus)}</small></td></tr>`).join("")}
+    </tbody></table>
+    <p><small>Números = quantas carnes, peixes e vegetais daquele rank a região tem. Avançar de rank pede o prédio da vila: E fogueira · D Loja de Suprimentos/Pousada · C Restaurante e Casa de Chá · B Mercado Central + Sala de Fuinjutsu · A Laboratório Científico · S Sala do Chakra Central.</small></p>`;
+}
+function overview(tab) {
+  const rows = entries(tab).filter(passes);
+  const head = (t, i) => `<p class="category">Caça, bentos e ofícios</p><h1>${esc(t)}</h1><p class="intro">${i}</p>`;
+  if (tab === "como") return head("Como funciona", "Tudo que se caça, pesca, colhe, cozinha, forja, costura e escreve no Shōgun Jidai. Itens marcados <span class=\"pill status-proposta\">proposta</span> ainda aguardam aprovação.")
+    + `<div class="cat-grid">${data.categorias.map(catCard).join("")}</div>
+      <h2>Ofícios</h2><p>Cada item é feito por um ofício. Novas listas de criação, artesanato e confecção entram aqui sem mudar a página.</p>
+      <table class="craft"><thead><tr><th>Ofício</th><th>Faz</th><th>Prédios</th><th>Status</th></tr></thead><tbody>
+      ${data.oficios.map(o => `<tr><td><b>${esc(o.nome)}</b></td><td>${o.faz.map(esc).join(", ") || "—"}</td><td>${o.predios.map(esc).join(", ") || "—"}</td><td>${esc(o.status)}</td></tr>`).join("")}</tbody></table>`;
+  if (tab === "caca") return head("Caça", `${data.animais.length} animais da planilha do bestiário.`) + howTo("caca") + gallery(rows);
+  if (tab === "pesca") return head("Pesca", `${data.peixes.length} peixes (água doce e oceano, E–SS) + ${data.animais.filter(a => a.pesca).length} aquáticos do bestiário.`) + howTo("pesca") + gallery(rows);
+  if (tab === "bentos") return head("Bentos", "A marmita de viagem. Sem o bento do rank certo, a rota não sai.") + howTo("bento") + rulesTable() + advanceTable() + "<h2>Todos os bentos</h2>" + gallery(rows);
+  if (tab === "pocoes") return head("Poções", `${data.pocoes.length} itens criados do Guia 3 (pomadas, pílulas, antídotos, venenos e elixires).`) + howTo("pocao")
+    + `<table class="craft"><thead><tr><th>Item</th><th>Rank</th><th>Tipo</th><th>Efeito</th></tr></thead><tbody>${data.pocoes.filter(passes).map(p => `<tr><td>${link(p.id)}</td><td>${rankTag(p.rank)}</td><td>${esc(p.subtipo)}</td><td>${esc(p.funcao)}</td></tr>`).join("")}</tbody></table>
+      <p><small>As páginas das poções ficam em Craft e coleta (receita, cadeia de coleta e ervas).</small></p>`;
+  if (tab === "armas") return head("Armas", `${data.armas.length} armas propostas (2 por região e rank).`) + howTo("armas") + `<h2>Barras de metal</h2><p>${data.barras.map(b => link(b.id)).join(" · ")}</p>` + gallery(rows);
+  if (tab === "armaduras") return head("Armaduras", `${data.armaduras.length} peças da planilha.`) + howTo("armaduras") + gallery(rows);
+  if (tab === "pergaminhos") return head("Pergaminhos", `${data.pergaminhos.length} pergaminhos em ${new Set(data.pergaminhos.map(p => p.familia)).size} famílias.`) + howTo("pergaminhos")
+    + `<h2>Papel, tinta e pincel</h2><p>${data.materiais_oficio.filter(m => ["papel", "tinta", "pincel"].includes(m.tipo)).map(m => link(m.id)).join(" · ")}</p>`
+    + `<h2>No mapa local</h2><p>Pergaminhos perdidos aparecem em ruínas e santuários: ${["e", "d", "c", "b", "a", "s"].map(r => img(TILE(`pergaminho-perdido-${r}`), "tile mid")).join("")}</p>` + gallery(rows);
+  if (tab === "materiais") return head("Materiais", `${data.materiais.length} partes de animais e peixes + materiais de ofício. Busque pelo nome.`) + gallery(rows.slice(0, 240));
+  if (tab === "recursos") return head("Recursos", "Medicinal, veneno e minério (Guia 3).") + howTo("recursos")
+    + `<div class="cat-grid">${[["ervas", "🌿", "Ervas medicinais e venenosas", `${data.recursos.medicinal.length} medicinais · ${data.recursos.veneno.length} venenosas`],
+      ["minerios", "⛏", "Minérios", `${data.recursos.minerio.length} minérios E–S`], ["recursos", "🍄", "Vegetais e recursos naturais", `${data.recursos.vegetal.length} vegetais para bento`],
+      ["madeiras", "🪵", "Madeiras", `${data.recursos.madeira.length} madeiras (papel e cabos)`]].map(([g, i, t, s]) => `<a class="cat-card" href="craft.html#itens/${g}"><span class="cat-icon">${i}</span><strong>${esc(t)}</strong><small>${esc(s)}</small></a>`).join("")}</div>`;
+  return "";
+}
+
+// ---------------- lista lateral ----------------
+const row = (e, sub) => ({ href:`#${e.kind}/${encodeURIComponent(e.id)}`, label:e.nome, sub, rank:e.rank, region:e.regiao || (e.regioes || [])[0], pic:KIND[e.kind].pic(e), tile:KIND[e.kind].tile, text:[e.nome, e.descricao, e.grupo, e.habitat, e.tipo, e.slot].join(" ") });
+function entries(tab) {
+  if (tab === "caca") return data.animais.map(e => row(e, `${regionName(e.regiao)} · ${e.rank}${e.comestivel ? "" : " · não comestível"}`));
+  if (tab === "pesca") return [...data.peixes.map(e => row(e, `${e.agua === "doce" ? "água doce" : "oceano"} · ${regionName(e.regiao)} · ${e.rank}`)),
+    ...data.animais.filter(a => a.pesca).map(e => row(e, `oceano · bestiário · ${e.rank}`))];
+  if (tab === "bentos") return data.bentos.map(e => row(e, `${regionName(e.regiao)} · ${e.rank}`));
+  if (tab === "armas") return data.armas.map(e => row(e, `${e.tipo} · ${regionName(e.regiao)} · ATK ${e.atk}`));
+  if (tab === "armaduras") return data.armaduras.map(e => row(e, `${e.slot} · ${regionName(e.regiao)} · DEF ${e.def}`));
+  if (tab === "pergaminhos") return data.pergaminhos.map(e => row(e, `rank ${e.rank}`));
+  if (tab === "materiais") return [...data.materiais_oficio, ...data.barras].map(e => row(e, `${e.tipo} · ofício`)).concat(data.materiais.map(e => row(e, `${e.tipo} · ${regionName((e.regioes || [])[0])}`)));
+  if (tab === "pocoes") return data.pocoes.map(e => ({ href:`craft.html#item/${e.id}`, label:e.nome, sub:`${e.subtipo} · ${e.rank}`, rank:e.rank, pic:SPRITE(e.id), text:e.nome + " " + e.funcao }));
+  return data.categorias.map(c => ({ href:`#${{ caca:"caca", pesca:"pesca", recursos:"recursos", bento:"bentos", pocao:"pocoes", armas:"armas", armaduras:"armaduras", pergaminhos:"pergaminhos" }[c.id]}`, label:`${c.icone} ${c.nome}`, sub:c.resumo.slice(0, 60), text:c.nome }));
+}
+function passes(r) {
+  const q = fold(search.value).trim();
+  return (!q || fold(`${r.label} ${r.text || ""} ${r.nome || ""}`).includes(q)) && (!regionFilter.value || (r.region || r.regiao) === regionFilter.value) && (!rankFilter.value || r.rank === rankFilter.value);
+}
+let currentTab = "como";
+function renderList() {
+  const rows = entries(currentTab).filter(passes);
+  status.textContent = `${rows.length} resultado${rows.length === 1 ? "" : "s"}`;
+  list.innerHTML = rows.slice(0, 400).map(r => `<a href="${r.href}"${location.hash === r.href ? ' aria-current="page"' : ""}>${r.pic ? img(r.pic, "thumb") : ""}${esc(r.label)}<small>${esc(r.sub)}</small></a>`).join("");
+}
+function route(keep) {
+  const [kind, raw] = location.hash.slice(1).split("/");
+  const id = decodeURIComponent(raw || "");
+  const prev = currentTab;
+  const entry = byId.get(id);
+  if (KIND[kind] && entry) currentTab = KIND[entry.kind].tab;
+  else if (["como", "caca", "pesca", "bentos", "pocoes", "armas", "armaduras", "pergaminhos", "materiais", "recursos"].includes(kind)) currentTab = kind;
+  if (prev !== currentTab) { search.value = ""; regionFilter.value = ""; rankFilter.value = ""; }
+  document.querySelectorAll(".oficio-tabs a").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === currentTab));
+  article.innerHTML = KIND[kind] && entry ? PAGE[entry.kind](entry) : overview(currentTab);
+  renderList();
+  if (raw && keep !== true) window.scrollTo({ top:0 });
+}
+function rerender() { renderList(); if (!location.hash.includes("/")) article.innerHTML = overview(currentTab); }
+
+const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); });
+Promise.all([getJson(DATA_URL), getJson(CRAFT_URL).catch(() => ({ itens:[] }))]).then(([json, craftJson]) => {
+  data = json; craft = craftJson;
+  craftItem = new Map(craft.itens.map(e => [e.id, e]));
+  const put = (arr, kind) => arr.forEach(e => { e.kind = kind; byId.set(e.id, e); });
+  put(data.materiais, "material"); put(data.barras, "oficio"); put(data.materiais_oficio, "oficio");
+  put(data.animais, "animal"); put(data.peixes, "peixe"); put(data.bentos, "bento"); put(data.armas, "arma");
+  put(data.armaduras, "armadura"); put(data.pergaminhos, "pergaminho");
+  regionFilter.innerHTML = `<option value="">Todas</option>` + Object.entries(REGIOES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  rankFilter.innerHTML = `<option value="">Todos</option>` + RANKS.map(r => `<option>${r}</option>`).join("");
+  [search, regionFilter, rankFilter].forEach(el => el.addEventListener("input", rerender));
+  document.getElementById("craft-search").addEventListener("submit", ev => { ev.preventDefault(); list.querySelector("a")?.click(); });
+  window.addEventListener("hashchange", route);
+  route();
+}).catch(error => { article.innerHTML = `<p role="alert">Não foi possível carregar os dados (${esc(error.message)}).</p>`; });

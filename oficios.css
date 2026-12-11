@@ -1,0 +1,26 @@
+/* Página Caça, bentos e ofícios (usa a base de craft.css) */
+.oficio-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.oficio-tabs a { font-size: .9rem; padding: .3rem .2rem; }
+img.tile { image-rendering: pixelated; }
+img.tile.big { width: 102px; height: 102px; }
+img.tile.mid { width: 68px; height: 68px; }
+.item-card img.tile.mid { margin: 0 auto; }
+.rank.r-E { color: #b8b8b8; border-color: #777; } .rank.r-D { color: #7fd38a; border-color: #3f8a4a; }
+.rank.r-C { color: #8ab8ff; border-color: #3c6fc0; } .rank.r-B { color: #c79bff; border-color: #7b4bb8; }
+.rank.r-A { color: #ffbf6a; border-color: #b87628; } .rank.r-S { color: #ff7a7a; border-color: #b03636; }
+.rank.r-SS { color: #ff9fd2; border-color: #b85a8e; }
+.pill.status-proposta { border-color: #5a6a8a; color: #a9c4ff; }
+.pill.status-planilha { border-color: #4a7a4a; color: #a8e0a8; }
+.pill.status-guia { border-color: #7a6a3a; color: #e8d28a; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: .75rem; margin: 1rem 0 1.5rem; }
+.cat-card { display: grid; gap: .3rem; padding: .85rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); text-decoration: none; color: inherit; }
+.cat-card:hover, .cat-card:focus-visible { border-color: var(--accent); }
+.cat-card .cat-icon { font-size: 1.6rem; }
+.cat-card small { color: var(--muted); line-height: 1.35; }
+.howto { margin: 1rem 0 1.25rem; padding: .6rem 1rem; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 .4rem .4rem 0; }
+.howto h2 { margin: .2rem 0 .4rem; font-size: 1.05rem; }
+.howto ul { margin: 0; padding-left: 1.1rem; }
+ul.props { padding-left: 1.1rem; } ul.props li { margin: .2rem 0; }
+.bento-slots > li { border-left-color: var(--accent); }
+table.craft td a { white-space: nowrap; }
+@media (max-width: 800px) { .oficio-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

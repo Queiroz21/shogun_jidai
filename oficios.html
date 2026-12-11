@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wiki do Shogun Jidai: caça, pesca, bentos de viagem, poções, armas, armaduras e pergaminhos.">
+  <title>Caça, bentos e ofícios | Wiki Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=menu-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="craft.css?v=imagens-catalogo">
+  <link rel="stylesheet" href="oficios.css?v=oficios1">
+  <script src="portal-theme.js?v=tema-topo"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+      <nav class="portal-actions" aria-label="Acesso ao portal">
+        <a href="index.html">Wiki</a>
+        <a href="mapa.html" class="portal-primary">Mapa</a>
+      </nav>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da wiki">
+    <a href="index.html#jutsus">Jutsus</a>
+    <a href="index.html#skills">Skills</a>
+    <a href="craft.html">Craft e coleta</a>
+    <a href="oficios.html" aria-current="page">Caça, bentos e ofícios</a>
+  </nav>
+  <div class="layout">
+    <aside>
+      <nav class="craft-tabs oficio-tabs" aria-label="Seções">
+        <a href="#como" data-tab="como">Como funciona</a>
+        <a href="#caca" data-tab="caca">🏹 Caça</a>
+        <a href="#pesca" data-tab="pesca">🎣 Pesca</a>
+        <a href="#bentos" data-tab="bentos">🍱 Bentos</a>
+        <a href="#pocoes" data-tab="pocoes">🧪 Poções</a>
+        <a href="#armas" data-tab="armas">🗡 Armas</a>
+        <a href="#armaduras" data-tab="armaduras">🛡 Armaduras</a>
+        <a href="#pergaminhos" data-tab="pergaminhos">📜 Pergaminhos</a>
+        <a href="#materiais" data-tab="materiais">Materiais</a>
+        <a href="#recursos" data-tab="recursos">🌿 Recursos</a>
+      </nav>
+      <form id="craft-search" role="search">
+        <label for="search">Buscar nesta seção</label>
+        <input id="search" type="search" placeholder="Digite um nome" autocomplete="off">
+      </form>
+      <div id="filters">
+        <label for="region-filter">Região</label><select id="region-filter"></select>
+        <label for="rank-filter">Rank</label><select id="rank-filter"></select>
+      </div>
+      <p id="search-status" role="status"></p>
+      <nav id="list" aria-label="Resultados"></nav>
+    </aside>
+    <main id="article"><p role="status">Carregando…</p></main>
+  </div>
+  <noscript>Ative o JavaScript para consultar a wiki.</noscript>
+  <script type="module" src="oficios.js?v=oficios1"></script>
+</body>
+</html>

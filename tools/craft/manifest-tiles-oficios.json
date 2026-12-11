@@ -1,0 +1,1934 @@
+{
+ "caca-fogo-coelho-cinzento": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Coelho-Cinzento",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "coelho-cinzento"
+ },
+ "caca-fogo-esquilo-de-galho": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Esquilo de Galho",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "esquilo-de-galho"
+ },
+ "caca-fogo-pato-de-lago": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Pato-de-Lago",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "pato-de-lago"
+ },
+ "caca-fogo-rato-da-rocha": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Rato-da-Rocha",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "rato-da-rocha"
+ },
+ "caca-fogo-raposa-pequena": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Raposa Pequena",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "raposa-pequena"
+ },
+ "caca-fogo-sapo-verde": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Sapo-Verde",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "sapo-verde"
+ },
+ "caca-fogo-tartaruga-d-agua": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Tartaruga-d'Água",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "tartaruga-d-agua"
+ },
+ "caca-fogo-coruja-marrom": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Coruja Marrom",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "coruja-marrom"
+ },
+ "caca-fogo-toupeira-rede": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Toupeira-Rede",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "toupeira-rede"
+ },
+ "caca-fogo-jabuti-musgoso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Jabuti Musgoso",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "jabuti-musgoso"
+ },
+ "caca-fogo-rena-baixa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Rena Baixa",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "rena-baixa"
+ },
+ "caca-fogo-lobo-jovem": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo Jovem",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "lobo-jovem"
+ },
+ "caca-fogo-javali-riscado": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Javali Riscado",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "javali-riscado"
+ },
+ "caca-fogo-faisao-da-mata": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Faisão-da-Mata",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "faisao-da-mata"
+ },
+ "caca-fogo-salamandra-terrestre": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Salamandra Terrestre",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "salamandra-terrestre"
+ },
+ "caca-fogo-cobra-anelada": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Cobra Anelada",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "cobra-anelada"
+ },
+ "caca-fogo-corca-amarela": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Corça-Amarela",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "corca-amarela"
+ },
+ "caca-fogo-garca-do-brejo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Garça do Brejo",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "garca-do-brejo"
+ },
+ "caca-fogo-felino-trepador": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Felino Trepador",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "felino-trepador"
+ },
+ "caca-fogo-caranguejo-de-rio": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Caranguejo de Rio",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "caranguejo-de-rio"
+ },
+ "caca-fogo-lobo-alfa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo Alfa",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "lobo-alfa"
+ },
+ "caca-fogo-urso-menor": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso Menor",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "urso-menor"
+ },
+ "caca-fogo-veado-real": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Veado-Real",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "veado-real"
+ },
+ "caca-fogo-enguia-do-rio-frio": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Enguia do Rio Frio",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "enguia-do-rio-frio"
+ },
+ "caca-fogo-rato-das-eredas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Rato das Eredas",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "rato-das-eredas"
+ },
+ "caca-fogo-coruja-ferro": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Coruja-Ferro",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "coruja-ferro"
+ },
+ "caca-fogo-doninha-rapida": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Doninha Rápida",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "doninha-rapida"
+ },
+ "caca-fogo-sapo-pedra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Sapo-Pedra",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "sapo-pedra"
+ },
+ "caca-fogo-jaguatirica-baixa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Jaguatirica Baixa",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "jaguatirica-baixa"
+ },
+ "caca-fogo-escorpiao-da-mata": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Escorpião da Mata",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "escorpiao-da-mata"
+ },
+ "caca-fogo-javardo-ferro": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Javardo-Ferro",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "fogo",
+  "item": "javardo-ferro"
+ },
+ "caca-fogo-lobo-cinzento-anciao": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo-Cinzento Ancião",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "fogo",
+  "item": "lobo-cinzento-anciao"
+ },
+ "caca-fogo-cervo-de-chifre-largo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Cervo de Chifre Largo",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "fogo",
+  "item": "cervo-de-chifre-largo"
+ },
+ "caca-fogo-pantera-do-sub-bosque": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Pantera do Sub-Bosque",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "fogo",
+  "item": "pantera-do-sub-bosque"
+ },
+ "caca-fogo-urso-de-espinha-alta": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso de Espinha Alta",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "fogo",
+  "item": "urso-de-espinha-alta"
+ },
+ "caca-fogo-serpente-couraca": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Couraça",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "fogo",
+  "item": "serpente-couraca"
+ },
+ "caca-fogo-urso-colosso-ancestral": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso Colosso Ancestral",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "fogo",
+  "item": "urso-colosso-ancestral"
+ },
+ "caca-fogo-abutre-rei-silencioso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Abutre-Rei Silencioso",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "fogo",
+  "item": "abutre-rei-silencioso"
+ },
+ "caca-agua-peixe-prata-raso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Peixe-Prata Raso",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "peixe-prata-raso"
+ },
+ "caca-agua-caranguejo-pedra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Caranguejo-Pedra",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "caranguejo-pedra"
+ },
+ "caca-agua-gaivota-salina": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Gaivota-Salina",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "gaivota-salina"
+ },
+ "caca-agua-enguiote-de-mare": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Enguiote de Maré",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "enguiote-de-mare"
+ },
+ "caca-agua-mexilhao-cinza": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Mexilhão-Cinza",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "mexilhao-cinza"
+ },
+ "caca-agua-peixe-dardo-azul": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Peixe-Dardo Azul",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "peixe-dardo-azul"
+ },
+ "caca-agua-lagosta-escura": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagosta-Escura",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "lagosta-escura"
+ },
+ "caca-agua-garca-marinha": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Garça-Marinha",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "garca-marinha"
+ },
+ "caca-agua-polvo-costeiro": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Polvo-Costeiro",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "polvo-costeiro"
+ },
+ "caca-agua-moreia-parda": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Moreia-Parda",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "moreia-parda"
+ },
+ "caca-agua-tartaruga-ilheu": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Tartaruga-Ilhéu",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "tartaruga-ilheu"
+ },
+ "caca-agua-enguia-densa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Enguia-Densa",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "enguia-densa"
+ },
+ "caca-agua-peixe-martelo-raso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Peixe-Martelo Raso",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "peixe-martelo-raso"
+ },
+ "caca-agua-foca-ilhoa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Foca-Ilhoa",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "foca-ilhoa"
+ },
+ "caca-agua-raia-azulada": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Raia-Azulada",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "raia-azulada"
+ },
+ "caca-agua-javali-lama-marinha": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Javali-Lama Marinha",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "javali-lama-marinha"
+ },
+ "caca-agua-crocodilo-salobro": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Crocodilo Salobro",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "crocodilo-salobro"
+ },
+ "caca-agua-peixe-serrote": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Peixe-Serrote",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "peixe-serrote"
+ },
+ "caca-agua-lontra-gigante-costeira": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lontra-Gigante Costeira",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "lontra-gigante-costeira"
+ },
+ "caca-agua-tubarao-areia": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Tubarão-Areia",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "tubarao-areia"
+ },
+ "caca-agua-tubarao-cinza-costeiro": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Tubarão-Cinza Costeiro",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "tubarao-cinza-costeiro"
+ },
+ "caca-agua-polvo-cacador-profundo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Polvo-Caçador Profundo",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "polvo-cacador-profundo"
+ },
+ "caca-agua-serpente-marinha-azul": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Marinha Azul",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "serpente-marinha-azul"
+ },
+ "caca-agua-morsa-de-pedra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Morsa-de-Pedra",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "morsa-de-pedra"
+ },
+ "caca-agua-raia-imperial": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Raia-Imperial",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "raia-imperial"
+ },
+ "caca-agua-leviatinho-das-ilhas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leviatinho das Ilhas",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "leviatinho-das-ilhas"
+ },
+ "caca-agua-polvo-rei-abissal": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Polvo-Rei Abissal",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "polvo-rei-abissal"
+ },
+ "caca-agua-serpente-marechal": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Marechal",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "serpente-marechal"
+ },
+ "caca-agua-tubarao-ancestral": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Tubarão-Ancestral",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "tubarao-ancestral"
+ },
+ "caca-agua-baleia-vigia-das-mares": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Baleia-Vigia das Marés",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "baleia-vigia-das-mares"
+ },
+ "caca-ventos-lagarto-de-areia": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-de-Areia",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "lagarto-de-areia"
+ },
+ "caca-ventos-rato-do-deserto": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Rato-do-Deserto",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "rato-do-deserto"
+ },
+ "caca-ventos-escorpiao-amarelo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Escorpião-Amarelo",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "escorpiao-amarelo"
+ },
+ "caca-ventos-passaro-da-duna": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Pássaro-da-Duna",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "passaro-da-duna"
+ },
+ "caca-ventos-inseto-cascudo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Inseto-Cascudo",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "inseto-cascudo"
+ },
+ "caca-ventos-serpente-de-areia-clara": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-de-Areia Clara",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "serpente-de-areia-clara"
+ },
+ "caca-ventos-raposa-do-deserto": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Raposa-do-Deserto",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "raposa-do-deserto"
+ },
+ "caca-ventos-besouro-pedra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Besouro-Pedra",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "besouro-pedra"
+ },
+ "caca-ventos-coruja-do-crepusculo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Coruja-do-Crepúsculo",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "coruja-do-crepusculo"
+ },
+ "caca-ventos-lebre-das-dunas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lebre-das-Dunas",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "lebre-das-dunas"
+ },
+ "caca-ventos-hiena-das-areias": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Hiena-das-Areias",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "hiena-das-areias"
+ },
+ "caca-ventos-lagarto-couracado": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-Couraçado",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "lagarto-couracado"
+ },
+ "caca-ventos-serpente-cuspideira": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Cuspideira",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "serpente-cuspideira"
+ },
+ "caca-ventos-antilope-seco": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Antílope-Seco",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "antilope-seco"
+ },
+ "caca-ventos-abutre-do-sol": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Abutre-do-Sol",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "abutre-do-sol"
+ },
+ "caca-ventos-javali-das-dunas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Javali-das-Dunas",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "javali-das-dunas"
+ },
+ "caca-ventos-escorpiao-negro-gigante": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Escorpião-Negro Gigante",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "escorpiao-negro-gigante"
+ },
+ "caca-ventos-lobo-do-deserto": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo-do-Deserto",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "lobo-do-deserto"
+ },
+ "caca-ventos-lagarto-de-crista": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-de-Crista",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "lagarto-de-crista"
+ },
+ "caca-ventos-avestruz-das-areias": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Avestruz-das-Areias",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "avestruz-das-areias"
+ },
+ "caca-ventos-serpente-imperial-das-dunas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Imperial das Dunas",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "ventos",
+  "item": "serpente-imperial-das-dunas"
+ },
+ "caca-ventos-leao-de-areia": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leão-de-Areia",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "ventos",
+  "item": "leao-de-areia"
+ },
+ "caca-ventos-escorpiao-rei-carmesim": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Escorpião-Rei Carmesim",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "ventos",
+  "item": "escorpiao-rei-carmesim"
+ },
+ "caca-ventos-hiena-alfa-do-vento": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Hiena-Alfa do Vento",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "ventos",
+  "item": "hiena-alfa-do-vento"
+ },
+ "caca-ventos-lagarto-colosso-solar": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-Colosso Solar",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "ventos",
+  "item": "lagarto-colosso-solar"
+ },
+ "caca-ventos-verme-gigante-do-deserto": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Verme-Gigante do Deserto",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "ventos",
+  "item": "verme-gigante-do-deserto"
+ },
+ "caca-ventos-escorpiao-deus-das-dunas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Escorpião-Deus das Dunas",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "ventos",
+  "item": "escorpiao-deus-das-dunas"
+ },
+ "caca-ventos-serpente-tempestade-de-areia": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Tempestade de Areia",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "ventos",
+  "item": "serpente-tempestade-de-areia"
+ },
+ "caca-ventos-leao-ancestral-do-vento": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leão-Ancestral do Vento",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "ventos",
+  "item": "leao-ancestral-do-vento"
+ },
+ "caca-ventos-colosso-de-areia-viva": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Colosso de Areia Viva",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "ventos",
+  "item": "colosso-de-areia-viva"
+ },
+ "caca-relampago-cabra-da-encosta": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Cabra-da-Encosta",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "relampago",
+  "item": "cabra-da-encosta"
+ },
+ "caca-relampago-roedor-de-pedra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Roedor-de-Pedra",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "relampago",
+  "item": "roedor-de-pedra"
+ },
+ "caca-relampago-lagarto-de-altitude": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-de-Altitude",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "relampago",
+  "item": "lagarto-de-altitude"
+ },
+ "caca-relampago-passaro-do-penhasco": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Pássaro-do-Penhasco",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "relampago",
+  "item": "passaro-do-penhasco"
+ },
+ "caca-relampago-inseto-pedregoso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Inseto-Pedregoso",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "relampago",
+  "item": "inseto-pedregoso"
+ },
+ "caca-relampago-serpente-cinza-de-rocha": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Cinza de Rocha",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "relampago",
+  "item": "serpente-cinza-de-rocha"
+ },
+ "caca-relampago-raposa-montanhosa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Raposa-Montanhosa",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "relampago",
+  "item": "raposa-montanhosa"
+ },
+ "caca-relampago-coruja-de-altura": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Coruja-de-Altura",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "relampago",
+  "item": "coruja-de-altura"
+ },
+ "caca-relampago-cabrito-pedra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Cabrito-Pedra",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "relampago",
+  "item": "cabrito-pedra"
+ },
+ "caca-relampago-carcara-das-alturas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Carcará-das-Alturas",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "relampago",
+  "item": "carcara-das-alturas"
+ },
+ "caca-relampago-lobo-da-serra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo-da-Serra",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "relampago",
+  "item": "lobo-da-serra"
+ },
+ "caca-relampago-urso-da-montanha-baixa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso-da-Montanha Baixa",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "relampago",
+  "item": "urso-da-montanha-baixa"
+ },
+ "caca-relampago-cabra-alfa-das-rochas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Cabra-Alfa das Rochas",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "relampago",
+  "item": "cabra-alfa-das-rochas"
+ },
+ "caca-relampago-aguia-serrana": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Águia-Serrana",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "relampago",
+  "item": "aguia-serrana"
+ },
+ "caca-relampago-javali-de-altura": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Javali-de-Altura",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "relampago",
+  "item": "javali-de-altura"
+ },
+ "caca-relampago-urso-da-serra-negra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso-da-Serra Negra",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "relampago",
+  "item": "urso-da-serra-negra"
+ },
+ "caca-relampago-leopardo-das-rochas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leopardo-das-Rochas",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "relampago",
+  "item": "leopardo-das-rochas"
+ },
+ "caca-relampago-serpente-quebra-osso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Quebra-Osso",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "relampago",
+  "item": "serpente-quebra-osso"
+ },
+ "caca-relampago-condor-gigante-jovem": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Condor-Gigante Jovem",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "relampago",
+  "item": "condor-gigante-jovem"
+ },
+ "caca-relampago-javali-colosso-serrano": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Javali-Colosso Serrano",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "relampago",
+  "item": "javali-colosso-serrano"
+ },
+ "caca-relampago-urso-anciao-da-serra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso-Ancião da Serra",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "urso-anciao-da-serra"
+ },
+ "caca-relampago-leao-das-alturas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leão-das-Alturas",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "leao-das-alturas"
+ },
+ "caca-relampago-serpente-imperial-da-serra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Imperial da Serra",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "serpente-imperial-da-serra"
+ },
+ "caca-relampago-aguia-rei-dos-picos": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Águia-Rei dos Picos",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "aguia-rei-dos-picos"
+ },
+ "caca-relampago-lobo-alfa-da-tempestade": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo-Alfa da Tempestade",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "lobo-alfa-da-tempestade"
+ },
+ "caca-relampago-condor-colosso-ancestral": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Condor-Colosso Ancestral",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "condor-colosso-ancestral"
+ },
+ "caca-relampago-urso-tita-da-montanha": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso-Titã da Montanha",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "urso-tita-da-montanha"
+ },
+ "caca-relampago-serpente-deus-das-rochas": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Deus das Rochas",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "serpente-deus-das-rochas"
+ },
+ "caca-relampago-leao-ancestral-do-pico": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leão-Ancestral do Pico",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "leao-ancestral-do-pico"
+ },
+ "caca-relampago-guardiao-dos-picos-estrondosos": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Guardião dos Picos Estrondosos",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "guardiao-dos-picos-estrondosos"
+ },
+ "caca-pedra-lagarto-pedra-clara": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-Pedra Clara",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "pedra",
+  "item": "lagarto-pedra-clara"
+ },
+ "caca-pedra-rato-do-cascalho": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Rato-do-Cascalho",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "pedra",
+  "item": "rato-do-cascalho"
+ },
+ "caca-pedra-inseto-pedregoso-pedra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Inseto-Pedregoso",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "pedra",
+  "item": "inseto-pedregoso-pedra"
+ },
+ "caca-pedra-ave-do-chao-seco": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Ave-do-Chão Seco",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "pedra",
+  "item": "ave-do-chao-seco"
+ },
+ "caca-pedra-lagomorfo-do-deserto-rochoso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagomorfo do Deserto Rochoso",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "pedra",
+  "item": "lagomorfo-do-deserto-rochoso"
+ },
+ "caca-pedra-serpente-de-cascalho": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-de-Cascalho",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "pedra",
+  "item": "serpente-de-cascalho"
+ },
+ "caca-pedra-raposa-da-pedra-seca": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Raposa-da-Pedra Seca",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "pedra",
+  "item": "raposa-da-pedra-seca"
+ },
+ "caca-pedra-besouro-de-quartzo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Besouro-de-Quartzo",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "pedra",
+  "item": "besouro-de-quartzo"
+ },
+ "caca-pedra-coruja-do-canion": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Coruja-do-Cânion",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "pedra",
+  "item": "coruja-do-canion"
+ },
+ "caca-pedra-canguru-rochoso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Canguru-Rochoso",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "pedra",
+  "item": "canguru-rochoso"
+ },
+ "caca-pedra-hiena-da-pedra-quente": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Hiena-da-Pedra Quente",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "pedra",
+  "item": "hiena-da-pedra-quente"
+ },
+ "caca-pedra-lagarto-couracado-terrano": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-Couraçado Terrano",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "pedra",
+  "item": "lagarto-couracado-terrano"
+ },
+ "caca-pedra-serpente-cuspideira-de-areia-dura": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Cuspideira de Areia Dura",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "pedra",
+  "item": "serpente-cuspideira-de-areia-dura"
+ },
+ "caca-pedra-antilope-do-planalto-seco": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Antílope-do-Planalto Seco",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "pedra",
+  "item": "antilope-do-planalto-seco"
+ },
+ "caca-pedra-abutre-do-canion": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Abutre-do-Cânion",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "pedra",
+  "item": "abutre-do-canion"
+ },
+ "caca-pedra-javali-rochoso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Javali-Rochoso",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "pedra",
+  "item": "javali-rochoso"
+ },
+ "caca-pedra-escorpiao-gigante-terrano": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Escorpião-Gigante Terrano",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "pedra",
+  "item": "escorpiao-gigante-terrano"
+ },
+ "caca-pedra-lobo-do-planalto": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo-do-Planalto",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "pedra",
+  "item": "lobo-do-planalto"
+ },
+ "caca-pedra-lagarto-de-espora-ossea": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-de-Espora Óssea",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "pedra",
+  "item": "lagarto-de-espora-ossea"
+ },
+ "caca-pedra-emu-gigante-do-deserto": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Emu-Gigante do Deserto",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "pedra",
+  "item": "emu-gigante-do-deserto"
+ },
+ "caca-pedra-serpente-imperial-da-pedra-viva": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Imperial da Pedra Viva",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "pedra",
+  "item": "serpente-imperial-da-pedra-viva"
+ },
+ "caca-pedra-leao-terrano-das-planicies": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leão-Terrano das Planícies",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "pedra",
+  "item": "leao-terrano-das-planicies"
+ },
+ "caca-pedra-escorpiao-rei-de-obsidiana": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Escorpião-Rei de Obsidiana",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "pedra",
+  "item": "escorpiao-rei-de-obsidiana"
+ },
+ "caca-pedra-hiena-alfa-do-canion": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Hiena-Alfa do Cânion",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "pedra",
+  "item": "hiena-alfa-do-canion"
+ },
+ "caca-pedra-lagarto-colosso-rochoso": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lagarto-Colosso Rochoso",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "pedra",
+  "item": "lagarto-colosso-rochoso"
+ },
+ "caca-pedra-verme-colossal-do-subsolo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Verme-Colossal do Subsolo",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "pedra",
+  "item": "verme-colossal-do-subsolo"
+ },
+ "caca-pedra-escorpiao-deus-da-rocha-negra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Escorpião-Deus da Rocha Negra",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "pedra",
+  "item": "escorpiao-deus-da-rocha-negra"
+ },
+ "caca-pedra-serpente-tita-do-abismo-seco": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Serpente-Titã do Abismo Seco",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "pedra",
+  "item": "serpente-tita-do-abismo-seco"
+ },
+ "caca-pedra-leao-ancestral-da-pedra-viva": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leão-Ancestral da Pedra Viva",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "pedra",
+  "item": "leao-ancestral-da-pedra-viva"
+ },
+ "caca-pedra-colosso-terrano-desperto": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Colosso Terrano Desperto",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "pedra",
+  "item": "colosso-terrano-desperto"
+ },
+ "pesca-doce-lambari-de-riacho": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Lambari-de-Riacho",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "fogo",
+  "item": "lambari-de-riacho"
+ },
+ "pesca-doce-peixe-gato-do-oasis": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Peixe-Gato do Oásis",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "peixe-gato-do-oasis"
+ },
+ "pesca-doce-truta-pedrisco": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Truta-Pedrisco",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "relampago",
+  "item": "truta-pedrisco"
+ },
+ "pesca-doce-tilapia-do-mangue": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Tilápia-do-Mangue",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "tilapia-do-mangue"
+ },
+ "pesca-doce-cascudo-de-caverna": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Cascudo-de-Caverna",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "pedra",
+  "item": "cascudo-de-caverna"
+ },
+ "pesca-mar-sardinha-prateada": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Sardinha-Prateada",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "sardinha-prateada"
+ },
+ "pesca-mar-tainha-de-mare": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Tainha-de-Maré",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "tainha-de-mare"
+ },
+ "pesca-mar-camarao-de-areia": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Camarão-de-Areia",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "camarao-de-areia"
+ },
+ "pesca-doce-carpa-malhada": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Carpa-Malhada",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "fogo",
+  "item": "carpa-malhada"
+ },
+ "pesca-doce-bagre-das-dunas": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Bagre-das-Dunas",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "bagre-das-dunas"
+ },
+ "pesca-doce-truta-arco-iris-serrana": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Truta-Arco-Íris Serrana",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "relampago",
+  "item": "truta-arco-iris-serrana"
+ },
+ "pesca-doce-peixe-lama-saltador": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Peixe-Lama Saltador",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "peixe-lama-saltador"
+ },
+ "pesca-doce-enguia-cega-de-gruta": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Enguia-Cega de Gruta",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "pedra",
+  "item": "enguia-cega-de-gruta"
+ },
+ "pesca-mar-cavala-azul": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Cavala-Azul",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "cavala-azul"
+ },
+ "pesca-mar-lula-de-recife": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Lula-de-Recife",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "lula-de-recife"
+ },
+ "pesca-mar-linguado-areia": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Linguado-Areia",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "linguado-areia"
+ },
+ "pesca-doce-carpa-dourada-de-templo": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Carpa-Dourada de Templo",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "fogo",
+  "item": "carpa-dourada-de-templo"
+ },
+ "pesca-doce-peixe-miragem": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Peixe-Miragem",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "peixe-miragem"
+ },
+ "pesca-doce-salmao-trovao": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Salmão-Trovão",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "relampago",
+  "item": "salmao-trovao"
+ },
+ "pesca-doce-pirarucu-do-pantano": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Pirarucu-do-Pântano",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "pirarucu-do-pantano"
+ },
+ "pesca-doce-bagre-rocha-cego": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Bagre-Rocha Cego",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "pedra",
+  "item": "bagre-rocha-cego"
+ },
+ "pesca-mar-atum-listrado": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Atum-Listrado",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "atum-listrado"
+ },
+ "pesca-mar-peixe-espada-jovem": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Peixe-Espada Jovem",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "peixe-espada-jovem"
+ },
+ "pesca-mar-baiacu-venenoso": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Baiacu-Venenoso",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "baiacu-venenoso"
+ },
+ "pesca-doce-esturjao-musgo": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Esturjão-Musgo",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "fogo",
+  "item": "esturjao-musgo"
+ },
+ "pesca-doce-peixe-escorpiao-das-areias": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Peixe-Escorpião das Areias",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "peixe-escorpiao-das-areias"
+ },
+ "pesca-doce-truta-relampago": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Truta-Relâmpago",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "relampago",
+  "item": "truta-relampago"
+ },
+ "pesca-doce-piranha-rubra-do-mangue": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Piranha-Rubra do Mangue",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "piranha-rubra-do-mangue"
+ },
+ "pesca-doce-peixe-fossil": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Peixe-Fóssil",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "pedra",
+  "item": "peixe-fossil"
+ },
+ "pesca-mar-atum-gigante": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Atum-Gigante",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "atum-gigante"
+ },
+ "pesca-mar-peixe-espada-real": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Peixe-Espada Real",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "peixe-espada-real"
+ },
+ "pesca-mar-lula-gigante-jovem": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Lula-Gigante Jovem",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "lula-gigante-jovem"
+ },
+ "pesca-doce-carpa-dragao-jovem": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Carpa-Dragão Jovem",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "fogo",
+  "item": "carpa-dragao-jovem"
+ },
+ "pesca-doce-peixe-sol-do-oasis-escondido": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Peixe-Sol do Oásis Escondido",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "ventos",
+  "item": "peixe-sol-do-oasis-escondido"
+ },
+ "pesca-doce-salmao-tempestade": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Salmão-Tempestade",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "salmao-tempestade"
+ },
+ "pesca-doce-poraque-das-mares": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Poraquê-das-Marés",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "poraque-das-mares"
+ },
+ "pesca-doce-peixe-cristal-das-profundezas": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Peixe-Cristal das Profundezas",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "pedra",
+  "item": "peixe-cristal-das-profundezas"
+ },
+ "pesca-mar-marlim-azul": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Marlim-Azul",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "marlim-azul"
+ },
+ "pesca-mar-peixe-lanterna-abissal": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Peixe-Lanterna Abissal",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "peixe-lanterna-abissal"
+ },
+ "pesca-mar-arraia-manta-celeste": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Arraia-Manta Celeste",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "arraia-manta-celeste"
+ },
+ "pesca-doce-carpa-dragao-ancestral": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Carpa-Dragão Ancestral",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "fogo",
+  "item": "carpa-dragao-ancestral"
+ },
+ "pesca-doce-peixe-aquifero-ancestral": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Peixe-Aquífero Ancestral",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "ventos",
+  "item": "peixe-aquifero-ancestral"
+ },
+ "pesca-doce-salmao-raijin": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Salmão-Raijin",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "salmao-raijin"
+ },
+ "pesca-doce-pirarucu-rei-dos-mangues": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Pirarucu-Rei dos Mangues",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "pirarucu-rei-dos-mangues"
+ },
+ "pesca-doce-esturjao-petreo-milenar": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Esturjão-Pétreo Milenar",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "pedra",
+  "item": "esturjao-petreo-milenar"
+ },
+ "pesca-mar-peixe-espada-celestial": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Peixe-Espada Celestial",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "peixe-espada-celestial"
+ },
+ "pesca-mar-lula-colosso-abissal": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Lula-Colosso Abissal",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "lula-colosso-abissal"
+ },
+ "pesca-mar-atum-imperador": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Atum-Imperador",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "atum-imperador"
+ },
+ "pesca-doce-koi-celestial-dos-mil-lagos": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Koi-Celestial dos Mil Lagos",
+  "camada": "objeto",
+  "rank": "SS",
+  "regiao": "fogo",
+  "item": "koi-celestial-dos-mil-lagos"
+ },
+ "pesca-doce-enguia-trovao-primordial": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Enguia-Trovão Primordial",
+  "camada": "objeto",
+  "rank": "SS",
+  "regiao": "relampago",
+  "item": "enguia-trovao-primordial"
+ },
+ "pesca-mar-peixe-rei-do-redemoinho": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Peixe-Rei do Redemoinho",
+  "camada": "objeto",
+  "rank": "SS",
+  "regiao": "agua",
+  "item": "peixe-rei-do-redemoinho"
+ },
+ "pesca-mar-celacanto-abissal-eterno": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Celacanto Abissal Eterno",
+  "camada": "objeto",
+  "rank": "SS",
+  "regiao": "agua",
+  "item": "celacanto-abissal-eterno"
+ },
+ "pergaminho-perdido-e": {
+  "categoria": "fauna",
+  "grupo": "pergaminho",
+  "nome": "Pergaminho perdido E",
+  "camada": "objeto",
+  "rank": "E"
+ },
+ "pergaminho-perdido-d": {
+  "categoria": "fauna",
+  "grupo": "pergaminho",
+  "nome": "Pergaminho perdido D",
+  "camada": "objeto",
+  "rank": "D"
+ },
+ "pergaminho-perdido-c": {
+  "categoria": "fauna",
+  "grupo": "pergaminho",
+  "nome": "Pergaminho perdido C",
+  "camada": "objeto",
+  "rank": "C"
+ },
+ "pergaminho-perdido-b": {
+  "categoria": "fauna",
+  "grupo": "pergaminho",
+  "nome": "Pergaminho perdido B",
+  "camada": "objeto",
+  "rank": "B"
+ },
+ "pergaminho-perdido-a": {
+  "categoria": "fauna",
+  "grupo": "pergaminho",
+  "nome": "Pergaminho perdido A",
+  "camada": "objeto",
+  "rank": "A"
+ },
+ "pergaminho-perdido-s": {
+  "categoria": "fauna",
+  "grupo": "pergaminho",
+  "nome": "Pergaminho perdido S",
+  "camada": "objeto",
+  "rank": "S"
+ }
+}
