@@ -24,3 +24,8 @@ ul.props { padding-left: 1.1rem; } ul.props li { margin: .2rem 0; }
 .bento-slots > li { border-left-color: var(--accent); }
 table.craft td a { white-space: nowrap; }
 @media (max-width: 800px) { .oficio-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* armas e armaduras v2 */
+.efeito-equip { margin: .4rem 0 .8rem; padding: .55rem .8rem; border-left: 3px solid #c9a24a; background: rgba(201,162,74,.10); border-radius: 4px; }
+.efeito-equip b { color: #e2bd62; }
+small.papel { opacity: .65; font-style: italic; }

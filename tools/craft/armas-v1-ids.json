@@ -1,0 +1,122 @@
+{
+ "fogo|E": [
+  "kunai-de-rato-da-rocha",
+  "shuriken-de-tartaruga-d-agua"
+ ],
+ "agua|E": [
+  "kunai-de-caranguejo-pedra",
+  "shuriken-de-gaivota-salina"
+ ],
+ "ventos|E": [
+  "kunai-de-rato-do-deserto",
+  "shuriken-de-escorpiao-amarelo"
+ ],
+ "relampago|E": [
+  "kunai-de-roedor-de-pedra",
+  "shuriken-de-passaro-do-penhasco"
+ ],
+ "pedra|E": [
+  "kunai-de-rato-do-cascalho",
+  "shuriken-de-inseto-pedregoso"
+ ],
+ "fogo|D": [
+  "tanto-de-javali-riscado",
+  "senbon-de-cobra-anelada"
+ ],
+ "agua|D": [
+  "tanto-de-peixe-dardo-azul",
+  "senbon-de-lagosta-escura"
+ ],
+ "ventos|D": [
+  "tanto-de-serpente-de-areia-clara",
+  "senbon-de-raposa-do-deserto"
+ ],
+ "relampago|D": [
+  "tanto-de-carcara-das-alturas",
+  "senbon-de-carcara-das-alturas"
+ ],
+ "pedra|D": [
+  "tanto-de-raposa-da-pedra-seca",
+  "senbon-de-raposa-da-pedra-seca"
+ ],
+ "fogo|C": [
+  "katana-de-rato-das-eredas",
+  "arco-de-coruja-ferro"
+ ],
+ "agua|C": [
+  "katana-de-tartaruga-ilheu",
+  "arco-de-atum-listrado"
+ ],
+ "ventos|C": [
+  "katana-de-serpente-cuspideira",
+  "arco-de-serpente-cuspideira"
+ ],
+ "relampago|C": [
+  "katana-de-lobo-da-serra",
+  "arco-de-urso-da-montanha-baixa"
+ ],
+ "pedra|C": [
+  "katana-de-serpente-cuspideira-de-areia-dura",
+  "arco-de-abutre-do-canion"
+ ],
+ "fogo|B": [
+  "lanca-de-javardo-ferro",
+  "kusarigama-de-lobo-cinzento-anciao"
+ ],
+ "agua|B": [
+  "lanca-de-peixe-serrote",
+  "kusarigama-de-tubarao-areia"
+ ],
+ "ventos|B": [
+  "lanca-de-escorpiao-negro-gigante",
+  "kusarigama-de-lobo-do-deserto"
+ ],
+ "relampago|B": [
+  "lanca-de-serpente-quebra-osso",
+  "kusarigama-de-javali-colosso-serrano"
+ ],
+ "pedra|B": [
+  "lanca-de-escorpiao-gigante-terrano",
+  "kusarigama-de-lobo-do-planalto"
+ ],
+ "fogo|A": [
+  "nodachi-de-pantera-do-sub-bosque",
+  "tessen-de-urso-de-espinha-alta"
+ ],
+ "agua|A": [
+  "nodachi-de-morsa-de-pedra",
+  "tessen-de-marlim-azul"
+ ],
+ "ventos|A": [
+  "nodachi-de-escorpiao-rei-carmesim",
+  "tessen-de-lagarto-colosso-solar"
+ ],
+ "relampago|A": [
+  "nodachi-de-urso-anciao-da-serra",
+  "tessen-de-leao-das-alturas"
+ ],
+ "pedra|A": [
+  "nodachi-de-escorpiao-rei-de-obsidiana",
+  "tessen-de-lagarto-colosso-rochoso"
+ ],
+ "fogo|S": [
+  "lamina-lendaria-de-urso-colosso-ancestral",
+  "arco-lendario-de-urso-colosso-ancestral"
+ ],
+ "agua|S": [
+  "lamina-lendaria-de-leviatinho-das-ilhas",
+  "arco-lendario-de-baleia-vigia-das-mares"
+ ],
+ "ventos|S": [
+  "lamina-lendaria-de-escorpiao-deus-das-dunas",
+  "arco-lendario-de-escorpiao-deus-das-dunas"
+ ],
+ "relampago|S": [
+  "lamina-lendaria-de-condor-colosso-ancestral",
+  "arco-lendario-de-urso-tita-da-montanha"
+ ],
+ "pedra|S": [
+  "lamina-lendaria-de-escorpiao-deus-da-rocha-negra",
+  "arco-lendario-de-escorpiao-deus-da-rocha-negra"
+ ]
+}

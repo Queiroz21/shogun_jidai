@@ -1,9 +1,9 @@
 // Wiki de caça, pesca, bentos, poções, armas, armaduras e pergaminhos (data/oficios.json).
 // Gerado por tools/craft/gerar-oficios.py a partir da planilha do bestiário + Guia 3 + propostas.
-const DATA_URL = "data/oficios.json?v=oficios1";
+const DATA_URL = "data/oficios.json?v=oficios2";
 const CRAFT_URL = "data/craft.json?v=craft1";
-const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios2`;
-const SPRITE = id => `assets/itens/${id}.png?v=oficios2`;
+const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios3`;
+const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
@@ -48,7 +48,7 @@ const link = id => {
 const CATEG = { minerio:"minério", madeira:"madeira", "erva-medicinal":"erva medicinal", proteina:"carne ou peixe", vegetal:"vegetal" };
 function ingrediente(i) {
   const q = i.qtd ? `${i.qtd}× ` : "";
-  if (i.item) return `${q}${link(i.item)}${i.nota ? ` <small>(${esc(i.nota)})</small>` : ""}`;
+  if (i.item) return `${q}${link(i.item)}${i.papel ? ` <small class="papel">${esc(i.papel)}</small>` : ""}${i.nota ? ` <small>(${esc(i.nota)})</small>` : ""}`;
   if (i.novo) return `${q}${link(i.novo)}`;
   if (i.categoria) return `${q}${esc(CATEG[i.categoria] || i.categoria)} ${rankTag(i.rank || i.rank_min)}${i.nota ? ` <small>(${esc(i.nota)})</small>` : ""}`;
   return esc(i.nome || "");
@@ -121,18 +121,24 @@ function bentoPage(b) {
 function equipPage(e) {
   const kind = byId.get(e.id).kind;
   const pic = KIND[kind].pic(e);
-  return `<p class="category">${esc(KIND[kind].label)}${e.slot ? ` · ${esc(e.slot)}` : ""}${e.tipo && kind === "arma" ? ` · ${esc(e.tipo)}` : ""} ${statusPill(e.status)}</p>
+  const equip = kind === "arma" || kind === "armadura";
+  const intro = equip && e.descricao ? e.descricao : (e.efeito || e.acabamento || e.propriedade || "");
+  return `<p class="category">${esc(KIND[kind].label)}${e.slot ? ` · ${esc(e.slot)}` : ""}${e.tipo && kind === "arma" ? ` · ${esc(e.tipo_desc || e.tipo)}` : ""} ${statusPill(e.status)}</p>
     <div class="item-art">${img(pic, "sprite", e.nome)}</div>
     <h1>${esc(e.nome)} ${rankTag(e.rank)}</h1>
-    ${e.efeito ? `<p class="intro">${esc(e.efeito)}</p>` : e.acabamento ? `<p class="intro">${esc(e.acabamento)}</p>` : e.propriedade ? `<p class="intro">${esc(e.propriedade)}</p>` : ""}
+    ${intro ? `<p class="intro">${esc(intro)}</p>` : ""}
+    ${equip && e.propriedade ? `<p class="efeito-equip"><b>${esc(e.propriedade.split(":")[0])}</b>${esc(e.propriedade.slice(e.propriedade.split(":")[0].length))}</p>` : ""}
     <div class="content"><div>
       <h2>Receita</h2><ul class="chain">${(e.ingredientes || e.receita || []).map(i => `<li>${ingrediente(i)}</li>`).join("")}</ul>
       ${e.onde ? `<h2>Onde se faz</h2><p>${esc(e.onde)}</p>` : ""}
       ${e.requisito ? `<h2>Requisito</h2><p>${esc(e.requisito)}</p>` : ""}
-      ${(e.animais || []).length ? `<h2>Animal de origem</h2><p>${e.animais.map(link).join(", ")}</p>` : ""}
+      ${(e.animais || []).length ? `<h2>Criaturas usadas</h2><p>${e.animais.map(link).join(", ")}</p>` : ""}
+      ${kind === "armadura" && e.acabamento ? `<h2>Acabamento (planilha)</h2><p>${esc(e.acabamento)}</p>` : ""}
       ${kind === "oficio" ? usoLista(e.id) : ""}
     </div>${facts([["Id", `<code>${esc(e.id)}</code>`], ["Rank", rankTag(e.rank)], ["Região", e.regiao ? esc(regionName(e.regiao)) : ""],
-      ["DEF", e.def], ["ATK", e.atk], ["Usa barra", e.usa_barra === undefined ? "" : e.usa_barra ? "sim" : "não"], ["Categoria", esc(e.categoria)],
+      ["Peça", e.peca ? esc(e.peca) : ""], ["DEF", e.def], ["ATK", e.atk], ["Alcance", e.alcance ? esc(e.alcance) : ""], ["Elemento", e.elemento ? esc(e.elemento) : ""],
+      ["Usa barra", e.usa_barra === undefined ? "" : e.usa_barra ? "sim" : "não"], ["Categoria", esc(e.categoria)],
+      ["Nome na planilha", e.nome_planilha ? esc(e.nome_planilha) : ""], ["Id antigo", e.id_antigo ? `<code>${esc(e.id_antigo)}</code>` : ""],
       ["Família", e.familia ? esc(e.familia) : ""]])}</div>`;
 }
 function usoLista(id) {
@@ -196,8 +202,8 @@ function overview(tab) {
   if (tab === "pocoes") return head("Poções", `${data.pocoes.length} itens criados do Guia 3 (pomadas, pílulas, antídotos, venenos e elixires).`) + howTo("pocao")
     + `<table class="craft"><thead><tr><th>Item</th><th>Rank</th><th>Tipo</th><th>Efeito</th></tr></thead><tbody>${data.pocoes.filter(passes).map(p => `<tr><td>${link(p.id)}</td><td>${rankTag(p.rank)}</td><td>${esc(p.subtipo)}</td><td>${esc(p.funcao)}</td></tr>`).join("")}</tbody></table>
       <p><small>As páginas das poções ficam em Craft e coleta (receita, cadeia de coleta e ervas).</small></p>`;
-  if (tab === "armas") return head("Armas", `${data.armas.length} armas propostas (2 por região e rank).`) + howTo("armas") + `<h2>Barras de metal</h2><p>${data.barras.map(b => link(b.id)).join(" · ")}</p>` + gallery(rows);
-  if (tab === "armaduras") return head("Armaduras", `${data.armaduras.length} peças da planilha.`) + howTo("armaduras") + gallery(rows);
+  if (tab === "armas") return head("Armas", `${data.armas.length} armas: cada região com seu estilo de luta, 2 por rank.`) + howTo("armas") + `<h2>Barras de metal</h2><p>${data.barras.map(b => link(b.id)).join(" · ")}</p>` + gallery(rows);
+  if (tab === "armaduras") return head("Armaduras", `${data.armaduras.length} peças da planilha, com nome, história e efeito próprio.`) + howTo("armaduras") + gallery(rows);
   if (tab === "pergaminhos") return head("Pergaminhos", `${data.pergaminhos.length} pergaminhos em ${new Set(data.pergaminhos.map(p => p.familia)).size} famílias.`) + howTo("pergaminhos")
     + `<h2>Papel, tinta e pincel</h2><p>${data.materiais_oficio.filter(m => ["papel", "tinta", "pincel"].includes(m.tipo)).map(m => link(m.id)).join(" · ")}</p>`
     + `<h2>No mapa local</h2><p>Pergaminhos perdidos aparecem em ruínas e santuários: ${["e", "d", "c", "b", "a", "s"].map(r => img(TILE(`pergaminho-perdido-${r}`), "tile mid")).join("")}</p>` + gallery(rows);
@@ -210,7 +216,7 @@ function overview(tab) {
 }
 
 // ---------------- lista lateral ----------------
-const row = (e, sub) => ({ href:`#${e.kind}/${encodeURIComponent(e.id)}`, label:e.nome, sub, rank:e.rank, region:e.regiao || (e.regioes || [])[0], pic:KIND[e.kind].pic(e), tile:KIND[e.kind].tile, text:[e.nome, e.descricao, e.grupo, e.habitat, e.tipo, e.slot].join(" ") });
+const row = (e, sub) => ({ href:`#${e.kind}/${encodeURIComponent(e.id)}`, label:e.nome, sub, rank:e.rank, region:e.regiao || (e.regioes || [])[0], pic:KIND[e.kind].pic(e), tile:KIND[e.kind].tile, text:[e.nome, e.nome_planilha, e.descricao, e.propriedade, e.grupo, e.habitat, e.tipo, e.slot].join(" ") });
 function entries(tab) {
   if (tab === "caca") return data.animais.map(e => row(e, `${regionName(e.regiao)} · ${e.rank}${e.comestivel ? "" : " · não comestível"}`));
   if (tab === "pesca") return [...data.peixes.map(e => row(e, `${e.agua === "doce" ? "água doce" : "oceano"} · ${regionName(e.regiao)} · ${e.rank}`)),
@@ -256,6 +262,7 @@ Promise.all([getJson(DATA_URL), getJson(CRAFT_URL).catch(() => ({ itens:[] }))])
   put(data.materiais, "material"); put(data.barras, "oficio"); put(data.materiais_oficio, "oficio");
   put(data.animais, "animal"); put(data.peixes, "peixe"); put(data.bentos, "bento"); put(data.armas, "arma");
   put(data.armaduras, "armadura"); put(data.pergaminhos, "pergaminho");
+  data.armas.forEach(w => { if (w.id_antigo && !byId.has(w.id_antigo)) byId.set(w.id_antigo, w); });  // links antigos (v1) abrem a arma nova
   regionFilter.innerHTML = `<option value="">Todas</option>` + Object.entries(REGIOES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
   rankFilter.innerHTML = `<option value="">Todos</option>` + RANKS.map(r => `<option>${r}</option>`).join("");
   [search, regionFilter, rankFilter].forEach(el => el.addEventListener("input", rerender));

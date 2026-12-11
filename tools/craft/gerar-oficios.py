@@ -393,40 +393,82 @@ for rank, tnome, alcance, dias, pqtd, extra, onde, prop in TIERS:
             "validade_dias": dias + 1, "oficio": "culinaria", "sprite": f"bento-{rank.lower()}-{reg}", "status": "proposta",
         })
 
-# ---------------------------------------------------------------- armas (proposta)
-TIPOS_ARMA = {"E": ["Kunai", "Shuriken"], "D": ["Tantō", "Senbon"], "C": ["Katana", "Arco"], "B": ["Lança", "Kusarigama"],
-              "A": ["Nodachi", "Tessen"], "S": ["Lâmina Lendária", "Arco Lendário"]}
-ARMA_SPRITE = {"Kunai": "kunai", "Shuriken": "shuriken", "Tantō": "tanto", "Senbon": "senbon", "Katana": "katana", "Arco": "arco",
-               "Lança": "lanca", "Kusarigama": "kusarigama", "Nodachi": "nodachi", "Tessen": "tessen", "Lâmina Lendária": "katana", "Arco Lendário": "arco"}
-PARTE_ARMA = ("presa", "garra", "dente", "osso", "ferr", "chifre", "espinha", "bico", "lamina", "casco", "carapa", "tendo", "dentes")
+# ---------------------------------------------------------------- armas (v2: refeitas uma a uma em equipamentos.py)
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import equipamentos as EQ
 MADEIRA_RANK = {}
 for i in craft["itens"]:
     if i.get("tipo") == "madeira":
         for reg in i["regioes"]:
             MADEIRA_RANK.setdefault((reg, i["rank"]), i["id"])
+# ids da v1 (11/12) na mesma posição região/rank, para migração
+ANTIGAS = {tuple(k.split("|")): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "armas-v1-ids.json"), encoding="utf-8")).items()}
+def nome_item(iid):
+    if iid in materiais: return materiais[iid]["nome"]
+    if iid in ITEM: return ITEM[iid]["nome"]
+    b = next((b for b in barras if b["id"] == iid), None)
+    if b: return b["nome"]
+    raise SystemExit(f"item inexistente: {iid}")
 armas = []
-for rank in "E D C B A S".split():
-    for reg in ["fogo", "agua", "ventos", "relampago", "pedra"]:
-        cands = [m for m in materiais.values() if m["rank"] == rank and reg in m["regioes"] and m["tipo"] == "material"
-                 and any(p in m["id"] for p in PARTE_ARMA)]
-        if not cands:
-            cands = [m for m in materiais.values() if m["rank"] == rank and reg in m["regioes"] and m["tipo"] == "material"]
-        for k, tipo in enumerate(TIPOS_ARMA[rank]):
-            if not cands: continue
-            mat = cands[k % len(cands)]
-            origem = next((x for x in animais + peixes if x["id"] == mat["origem"]), None)
-            nome = f"{tipo} de {origem['nome']}"
-            ing = [{"item": mat["id"], "qtd": 2 + RI[rank] // 2}, {"item": f"barra-{rank.lower()}", "qtd": 1 if RI[rank] < 3 else 2}]
-            if tipo in ("Arco", "Arco Lendário", "Tessen", "Lança", "Kusarigama", "Katana", "Nodachi", "Tantō", "Lâmina Lendária"):
-                mad = MADEIRA_RANK.get((reg, rank)) or MADEIRA_RANK.get((reg, "A"))
-                if mad: ing.append({"item": mad, "qtd": 1, "nota": "cabo/corpo"})
-            arma = {"id": slug(nome), "nome": nome, "tipo": tipo, "sprite": f"arma-{ARMA_SPRITE[tipo]}-{rank.lower()}",
-                    "regiao": reg, "rank": rank, "atk": 50 * (RI[rank] + 1), "ingredientes": ing,
-                    "propriedade": f"Fio de {REG_NOME[reg]}: a arma herda o elemento do minério usado na barra.",
-                    "animais": [origem["id"]], "oficio": "ferraria", "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
-                    "status": "proposta"}
-            armas.append(arma)
-            if origem in animais: origem["armas"].append(arma["id"])
+pos = {}
+for reg, rank, tipo, nome, prim, sec, alq, desc, prop in EQ.W:
+    rot, alcance, mod, madeira, nbar = EQ.TIPO[tipo]
+    ing = [{"item": prim[0], "qtd": prim[1], "papel": "lâmina/peça principal"}, {"item": sec[0], "qtd": sec[1], "papel": "empunhadura/amarração"}]
+    if alq: ing.append({"item": alq[0], "qtd": alq[1], "papel": "banho alquímico"})
+    if nbar: ing.append({"item": f"barra-{rank.lower()}", "qtd": nbar + (1 if RI[rank] >= 4 else 0), "papel": "metal"})
+    if madeira:
+        mad = MADEIRA_RANK.get((reg, rank)) or MADEIRA_RANK.get((reg, "A"))
+        ing.append({"item": mad, "qtd": 1, "papel": "cabo/corpo"})
+    for i in ing: nome_item(i["item"])
+    k = pos.get((reg, rank), 0); pos[(reg, rank)] = k + 1
+    aid = slug(nome)
+    origens = []
+    for iid in (prim[0], sec[0]) + ((alq[0],) if alq else ()):
+        o = materiais.get(iid, {}).get("origem")
+        if o and o not in origens: origens.append(o)
+    arma = {"id": aid, "nome": nome, "tipo": rot.split(" (")[0], "tipo_desc": rot, "forma": tipo, "sprite": f"arma-{aid}",
+            "regiao": reg, "rank": rank, "atk": int(round(50 * (RI[rank] + 1) * mod / 5) * 5), "alcance": alcance,
+            "descricao": desc, "propriedade": prop,
+            "elemento": f"herda o elemento do minério da barra" if nbar else "sem metal: não herda elemento",
+            "ingredientes": ing, "animais": origens, "oficio": "ferraria", "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+            "status": "proposta"}
+    antigos = ANTIGAS.get((reg, rank), [])
+    if k < len(antigos): arma["id_antigo"] = antigos[k]
+    armas.append(arma)
+    for o in origens:
+        a = next((x for x in animais if x["id"] == o), None)
+        if a is not None: a["armas"].append(aid)
+
+# ---------------------------------------------------------------- armaduras v2: nome, história, propriedade e materiais por peça
+GEN_LINHA = re.compile(r"^linha", re.I); GEN_COURO = re.compile(r"^couro (simples|comum|fino|leve)$", re.I)
+for arm in armaduras:
+    nome, desc, prop, extra = EQ.A[arm["num"]]
+    reg, rank = arm["regiao"], arm["rank"]
+    arm["nome_planilha"] = arm["nome"]; arm["nome"] = nome
+    arm["peca"] = nome.split(" ")[0]
+    arm["descricao"] = desc; arm["propriedade"] = prop
+    novos = []
+    for i in arm["ingredientes"]:
+        if GEN_LINHA.match(i["nome"]):
+            i = {"item": EQ.FIO[reg], "qtd": i["qtd"], "nome": nome_item(EQ.FIO[reg]), "papel": "fio de costura da região"}
+        elif GEN_COURO.match(i["nome"]):
+            i = {"item": EQ.COURO_BASE[reg], "qtd": i["qtd"], "nome": nome_item(EQ.COURO_BASE[reg]), "papel": "couro de base"}
+        novos.append(i)
+    if extra:
+        novos.insert(min(2, len(novos)), {"item": extra[0], "qtd": extra[1], "nome": nome_item(extra[0]), "papel": "parte de outra criatura"})
+        o = materiais.get(extra[0], {}).get("origem")
+        if o and o not in arm["animais"]:
+            arm["animais"].append(o)
+            next(a for a in animais if a["id"] == o)["armaduras"].append(arm["id"])
+    ac, papel = EQ.ACABAMENTO[reg][rank]
+    if not any(i["item"] == ac for i in novos):
+        novos.append({"item": ac, "qtd": 1, "nome": nome_item(ac), "papel": papel})
+    arm["ingredientes"] = novos
+    arm["versao"] = 2
+# insumos genéricos que ninguém mais usa saem da lista de materiais
+usados = {i["item"] for a in armaduras for i in a["ingredientes"]}
+for k in [k for k, m in materiais.items() if m["tipo"] == "insumo-costura" and k not in usados]: del materiais[k]
 
 # ---------------------------------------------------------------- pergaminhos (proposta)
 seis = "E D C B A S".split()
@@ -546,12 +588,14 @@ CATEGORIAS = [
   "como_funciona": ["Receitas V1 (E–C) e V2 (B–SS) usam ervas do rank e insumos (água, óleo, resina…).",
                     "Partes de animais e peixes (sangue, gordura, bile, glândulas) entram como reforço nas receitas (proposta).",
                     "Onde se faz cada receita ainda está pendente no Guia 3."]},
- {"id": "armas", "nome": "Armas", "icone": "🗡", "oficio": "ferraria", "resumo": "Armas da forja: barra de minério + parte de animal + cabo de madeira da região.",
-  "como_funciona": ["Barra = 2 minérios do rank fundidos na forja (a planilha de armaduras já usa Barra E/D).",
-                    "O elemento do minério passa para a arma.",
-                    "ATK base: E 50 · D 100 · C 150 · B 200 · A 250 · S 300 (mesma escala da DEF das armaduras)."]},
- {"id": "armaduras", "nome": "Armaduras", "icone": "🛡", "oficio": "curtume", "resumo": "90 peças da planilha: couro, escamas e ossos dos animais de cada região.",
-  "como_funciona": ["Slots: cabeça, tórax, mãos, pernas e pés.",
+ {"id": "armas", "nome": "Armas", "icone": "🗡", "oficio": "ferraria", "resumo": "60 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
+  "como_funciona": ["Cada arma = parte principal de uma criatura (lâmina, ponta, peso) + parte de outra criatura (cabo, corda, borla) + banho alquímico (do rank C para cima) + barra de metal + madeira da região (armas com cabo).",
+                    "Estilo por região: Fogo = caçadores da mata (foices, arcos, lanças) · Água = pescadores (agulhas, arpões, correntes, leques) · Vento = nômades (estrelas de vento, zarabatanas, leques) · Relâmpago = guerreiros da serra (garras de escalar, espadas longas, arcos) · Pedra = mineiros (porretes, martelos, estrepes).",
+                    "ATK base por rank (E 50 · D 100 · C 150 · B 200 · A 250 · S 300) ajustado pelo tipo: armas leves e de arremesso batem menos, porretes e espadas longas batem mais.",
+                    "O elemento do minério da barra passa para a arma (zarabatanas não têm metal)."]},
+ {"id": "armaduras", "nome": "Armaduras", "icone": "🛡", "oficio": "curtume", "resumo": "90 peças da planilha, cada uma com nome de peça japonesa, história e efeito próprio.",
+  "como_funciona": ["Slots: cabeça, tórax, mãos, pernas, pés e ombros. O nome começa pela peça: Zukin/Kabuto/Menpō (cabeça), Haramaki/Dō/Ō-yoroi (tórax), Tekkō/Kote/Yugake (mãos), Suneate/Haidate/Hakama (pernas), Waraji/Tabi/Jika-tabi (pés), Sode/Jinbaori (ombros).",
+                    "Receita = partes do animal da planilha + uma parte de outra criatura da mesma região + fio, couro e acabamento da própria região (nada de 'linha comum').",
                     "DEF por rank: E 50 · D 100 · C 150 · B 200 · A 250 · S 300.",
                     "Algumas peças pedem Barra de metal (coluna 'usa barra' da planilha)."]},
  {"id": "pergaminhos", "nome": "Pergaminhos", "icone": "📜", "oficio": "caligrafia", "resumo": "Papel + tinta + pincel + o ingrediente do selo. Etiquetas, armazenamento, mapas, selos médicos, barreiras, técnicas e contratos.",
@@ -586,6 +630,9 @@ REGRAS_VIAGEM = {
  "penalidade": "Viagem feita por fora (cena de viagem enviada antes de traçar a rota): o mapa avisa e marca a rota como 'feita depois da cena'. A ADM aplica Fadiga de Viagem: −25% do XP da cena e −15% de Stamina e Chakra na próxima cena. Reincidência dobra.",
  "consumo": "Quando a ADM aprova a cena, o bento é dado como comido (1 por viajante).",
 }
+
+for p in peixes:  # sprite do item (gerar-peixes.py desenha com este nome)
+    p["sprite"] = "peixe-" + (p["id"][6:] if p["id"].startswith("peixe-") else p["id"])
 
 out = {
     "versao": 1, "fonte": "Bestiário de caça - Shōgun Jidai (planilha do usuário, 11/12) + Guia 3 + propostas",

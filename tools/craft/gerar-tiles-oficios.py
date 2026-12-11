@@ -422,15 +422,7 @@ for b in dados["bentos"]:
 for p in dados["pergaminhos"]:
     fam = p["sprite"].split("-", 1)[1].rsplit("-", 1)[0]
     if p["sprite"] not in sprites: perg_sprite(fam, p["rank"]).save(f"{OUT}/itens/{p['sprite']}.png", 2); sprites[p["sprite"]] = 1
-for w in dados["armas"]:
-    tipo, rank = w["sprite"].split("-")[1], w["rank"]
-    if w["sprite"] not in sprites: arma_sprite(tipo, rank).save(f"{OUT}/itens/{w['sprite']}.png", 2); sprites[w["sprite"]] = 1
-animal = {a["id"]: a for a in dados["animais"]}
-for arm in dados["armaduras"]:
-    o = animal.get((arm["animais"] or [None])[0])
-    col = cor_de(o["nome"], o["arquetipo"], o["regiao"]) if o else REG_COR[arm["regiao"]]
-    sid = f"armadura-{arm['id']}"; arm["sprite"] = sid
-    armadura_sprite(arm["slot"] or "", col, arm["rank"]).save(f"{OUT}/itens/{sid}.png", 2); sprites[sid] = 1
+# armas e armaduras: desde a v2 (11/12) os sprites saem de gerar-equip-sprites.py (um desenho por peça)
 for m in dados["materiais_oficio"] + dados["barras"]:
     sid = m.get("sprite") or m["id"]
     oficio_sprite(m).save(f"{OUT}/itens/{sid}.png", 2); sprites[sid] = 1
