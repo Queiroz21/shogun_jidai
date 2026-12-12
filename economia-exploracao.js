@@ -1,4 +1,11 @@
 // Faixas D–A conforme a referência enviada. E é uma estimativa de piloto.
+export const basicPriceMin = 1000;
+export const basicPriceMax = 2500;
+export const basicStockLimit = 40;
+export const stockCycleMs = 3 * 24 * 60 * 60 * 1000;
+export const stockCycle = (now = Date.now()) => Math.floor(now / stockCycleMs);
+export const basicPrice = value => Math.min(basicPriceMax, Math.max(basicPriceMin,
+  Number.isFinite(value) ? Math.round(value) : 1750));
 export const missionPay = Object.freeze({
   E: [1000, 4000],
   D: [5000, 50000],
@@ -16,5 +23,5 @@ export const missionAverage = rank => {
 };
 export const itemReferencePrice = rank => {
   const average = missionAverage(rank);
-  return average == null ? null : Math.round(average * 115 / 100);
+  return average == null ? null : rank === "E" ? basicPrice(average * 115 / 100) : Math.round(average * 115 / 100);
 };

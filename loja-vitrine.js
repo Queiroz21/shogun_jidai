@@ -22,7 +22,8 @@
       if (!x) return "";
       const tipo = cfg.tipo_por_lista[ref.lista] || "Outros";
       const rank = String(x.rank || "").toUpperCase();
-      const preco = ref.preco ?? Math.round((cfg.base_por_rank[rank] || 0) * (cfg.multiplicador_por_tipo[tipo] ?? 1));
+      const calculated = ref.preco ?? Math.round((cfg.base_por_rank[rank] || 0) * (cfg.multiplicador_por_tipo[tipo] ?? 1));
+      const preco = rank === "S" || rank === "SS" ? "?" : rank === "E" ? Math.min(2500, Math.max(1000, calculated)) : calculated;
       const sprite = `assets/itens/${x.sprite || x.id}.png`;
       const selo = /^(E|D|C|B|A|S|SS)$/.test(rank) ? `<span class="item-rank r-${rank}" title="Rank ${rank}">${rank}</span>` : "";
       const botao = cfg.compravel

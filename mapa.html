@@ -116,6 +116,10 @@
       <label>Nome da rota<input id="route-name" maxlength="60" required placeholder="Ex.: Rota Comercial do Norte"></label>
       <label>Tipo<select id="route-type"><option value="commercial">Comercial — pública</option><option value="trail">Trilha pessoal — privada</option><option value="sea">Marítima pessoal — privada</option><option value="danger">Perigosa pessoal — privada</option></select></label>
       <p id="route-visibility-help" class="map-hint">Rotas comerciais tornam-se parte pública do mapa.</p>
+      <label>Atividade<select id="route-mission"><option value="">Outra viagem</option><option value="caca">Caçada</option><option value="expedicao">Expedição simples</option></select></label>
+      <label>Rank da atividade<select id="route-rank"><option value="">Não informado</option><option>E</option><option>D</option><option>C</option><option>B</option><option>A</option><option>S</option></select></label>
+      <label>Duração<select id="route-duration"><option value="">Não informada</option><option value="short">Menos de um dia de cena</option><option value="whole">Um dia inteiro ou mais</option></select></label>
+      <label>Provisões<select id="route-bento"><option value="inventory">Usar bento do inventário, se exigido</option><option value="scene">Preparar bento na cena vinculada</option></select></label>
       <label>Cena da rota<select id="route-scene"><option value="">Sem cena (a rota não tira a nuvem)</option></select></label>
       <p id="route-scene-help" class="map-hint">A rota só tira a nuvem do caminho quando estiver ligada a uma cena APROVADA (enviada em "Solicitar XP" e avaliada pela ADM). Se a cena ainda estiver em análise, a nuvem sai sozinha quando ela for aprovada.</p>
       <p class="map-hint">Depois, clique nos locais ou em pontos livres para formar o percurso.</p>
@@ -200,15 +204,26 @@
           <div id="label-shared"></div>
           <small id="label-message"></small>
         </div>
-        <button id="save-region" class="map-primary">Salvar vila</button><span id="region-save-message"></span>
+        <details id="region-build-stock" hidden>
+          <summary>Usar estoque da vila na construção</summary>
+          <label>Material<select id="region-build-item"><option value="">Sem débito do estoque coletivo</option></select></label>
+          <label>Quantidade acordada<input id="region-build-quantity" type="number" min="1" max="100000" step="1" value="1"></label>
+        </details>
+        <button id="save-region" class="map-primary">Salvar vila</button><span id="region-save-message" role="status"></span>
         <small class="builder-help">Escolha uma categoria e uma peça, depois toque/clique ou arraste sobre os quadrados. As peças mostradas são as da região deste lugar no mapa-mundi. Use “Mover mapa” para navegar. No computador, o botão direito apaga (uma construção sai inteira).</small>
       </div>
+      <details id="region-stock" hidden>
+        <summary>Estoque da vila</summary>
+        <p id="region-stock-message" role="status"></p>
+        <ul id="region-stock-list"></ul>
+        <a href="estoques.html" id="region-stock-link">Adicionar recursos ou ver histórico</a>
+      </details>
       <div id="region-viewport"><div id="region-grid"></div></div>
     </section>
   </dialog>
 
   <script src="site-header.js"></script>
-  <script type="module" src="mapa.js?v=oficios1"></script>
+  <script type="module" src="mapa.js?v=provisoes-estoque"></script>
   <script defer src="mapa-zonas.js?v=pedra1"></script>
 </body>
 </html>

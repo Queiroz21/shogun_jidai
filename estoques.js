@@ -1,6 +1,7 @@
 import { observeSession, db, loadLinkedFichaIds } from "./oauth.js";
+import { stageStockChange, stockCatalog, villageBalances } from "./estoque-vila.js";
 import {
-  collection, doc, getDoc, getDocs, limit, orderBy, query, runTransaction, serverTimestamp, where
+  collection, doc, getDoc, getDocs, limit, orderBy, query, runTransaction, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const byId = id => document.getElementById(id);
@@ -9,7 +10,7 @@ const village = byId("stock-village");
 const form = byId("stock-form");
 const status = byId("stock-status");
 const save = byId("stock-save");
-const catalog = new Map();
+let catalog = new Map();
 let session, villages = new Map(), revision = 0, personalRead = 0, villageRead = 0;
 
 function showTable(element, labels, rows, empty) {
@@ -35,16 +36,7 @@ function showTable(element, labels, rows, empty) {
 }
 
 async function loadCatalog() {
-  const files = ["craft", "coleta-mundo", "oficios"];
-  const [craft, gathering, trades] = await Promise.all(files.map(async file => {
-    const response = await fetch(`data/${file}.json`);
-    if (!response.ok) throw new Error("Catálogo indisponível.");
-    return response.json();
-  }));
-  for (const entries of [craft.itens, gathering.minerios, trades.animais, trades.peixes, trades.materiais,
-    trades.materiais_oficio, trades.barras, trades.bentos, trades.armas, trades.armaduras, trades.pergaminhos]) {
-    for (const entry of entries) catalog.set(entry.id, entry.nome);
-  }
+  catalog = await stockCatalog();
   byId("stock-catalog").replaceChildren(...[...catalog].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
     .map(([id, name]) => new Option(name, id)));
 }
@@ -84,20 +76,25 @@ async function loadGuild() {
   status.textContent = "Carregando estoque…";
   try {
     const [balances, changes] = await Promise.all([
-      getDocs(collection(db, "guild_stock", selected, "items")),
+      villageBalances(selected),
       getDocs(query(collection(db, "guild_stock", selected, "history"), orderBy("createdAt", "desc"), limit(15)))
     ]);
     if (read !== villageRead) return;
-    showTable(items, ["Item", "Saldo"], balances.docs.filter(item => item.data().quantity > 0)
-      .map(item => [catalog.get(item.id) ?? item.id, item.data().quantity]), "Nenhum saldo no estoque.");
+    showTable(items, ["Item", "Saldo"], balances
+      .map(item => [catalog.get(item.id) ?? item.id, item.quantity]), "Nenhum saldo no estoque.");
     showTable(history, ["Data", "Item", "Saldo anterior → novo", "Motivo"], changes.docs.map(entry => {
       const change = entry.data();
       return [change.createdAt?.toDate().toLocaleString("pt-BR") ?? "—", catalog.get(change.itemId) ?? change.itemId,
         `${change.before} → ${change.after}`, change.reason];
     }), "Nenhuma movimentação.");
     const canWrite = current.creatorId === session.uid || (current.vices ?? []).includes(session.uid);
-    form.hidden = !canWrite;
-    status.textContent = canWrite ? "Você pode registrar entradas, gastos e correções." : "Consulta disponível. Movimentações são feitas pela liderança.";
+    for (const option of byId("stock-operation").options) option.disabled = option.value !== "add" && !canWrite;
+    if (!canWrite) {
+      byId("stock-operation").value = "add";
+      byId("stock-quantity").min = 1;
+    }
+    form.hidden = false;
+    status.textContent = canWrite ? "Você pode registrar entradas, gastos e correções." : "Você pode consultar o saldo e registrar entradas.";
   } catch (error) {
     if (read === villageRead) status.textContent = "Não foi possível ler o estoque desta vila.";
     console.error(error);
@@ -124,6 +121,8 @@ async function start(user) {
   villages = new Map([...owned.docs, ...joined.docs].filter(location => location.data().type === "vila")
     .map(location => [location.id, location.data()]));
   village.replaceChildren(...[...villages].map(([id, value]) => new Option(value.name ?? id, id)));
+  const requestedVillage = new URLSearchParams(location.search).get("vila");
+  if (villages.has(requestedVillage)) village.value = requestedVillage;
   const saved = localStorage.getItem("selectedFichaUID");
   character.replaceChildren(...sheets.filter(sheet => sheet.exists())
     .map(sheet => new Option(sheet.data().nick ?? "Ficha", sheet.id)));
@@ -154,20 +153,13 @@ form.addEventListener("submit", async event => {
     return;
   }
   const actor = session.uid;
-  const balance = doc(db, "guild_stock", selected, "items", itemId);
-  const history = doc(collection(db, "guild_stock", selected, "history"));
   save.disabled = true;
   village.disabled = true;
   status.textContent = "Registrando movimentação…";
   try {
-    await runTransaction(db, async transaction => {
-      const item = await transaction.get(balance);
-      const before = item.exists() ? item.data().quantity : 0;
-      const after = operation === "set" ? quantity : before + (operation === "add" ? quantity : -quantity);
-      if (after < 0 || after > 100000 || after === before) throw new RangeError("Saldo insuficiente, acima do limite ou sem alteração.");
-      transaction.set(balance, { quantity:after, movementId:history.id });
-      transaction.set(history, { itemId, before, after, reason, actor, createdAt:serverTimestamp() });
-    });
+    await runTransaction(db, transaction => stageStockChange(transaction, {
+      villageId:selected, itemId, operation, quantity, reason, actor
+    }));
     form.reset();
     byId("stock-quantity").min = 1;
     if (session?.uid === actor && village.value === selected) {

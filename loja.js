@@ -1,10 +1,11 @@
-// loja.js - Sistema de loja dinâmica com sorteio semanal
+// Loja dinâmica com ciclos de 72 horas.
 
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { basicPrice, basicStockLimit, stockCycle, stockCycleMs } from "./economia-exploracao.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -15,6 +16,8 @@ let fichaACarregar = null; // UID da ficha selecionada (usada para múltiplas fi
 let userData = {};
 let itensDisponiveis = [];
 let itensDoJogo = [];
+let basics = [];
+let displayedCycle = null;
 let itemSelecionado = null;
 let itemSelecionadoParaVenda = null;
 let timerHandle = null;
@@ -37,8 +40,17 @@ function safeImageUrl(value) {
     : "assets/icons/kuchiyose.png";
 }
 
-// FLAG: modo random (true = sorteio semanal, false = tudo disponível)
-const MODO_RANDOM = true; // ← MUDE PARA FALSE PARA MOSTRAR TUDO
+const storefrontRank = item => String(item.ranking || item.rank || "E").toUpperCase();
+const staples = {
+  agua:1000, farinha:1250, argila:1250, "folha-clara":1500, "pomada-simples":2000, "antidoto-leve":2500
+};
+const readStaples = fetch("data/craft.json").then(response => {
+  if (!response.ok) throw new Error("Catálogo básico indisponível.");
+  return response.json();
+}).then(data => data.itens.filter(item => storefrontRank(item) === "E" && Object.hasOwn(staples, item.id))
+  .map(item => ({ id:`basico-${item.id}`, nome:item.nome, descricao:item.funcao || "", icone:item.loja?.icone,
+    preco:staples[item.id], ranking:"E", type:item.tipo === "consumivel" ? "Consumível" : "Material" })))
+  .catch(error => { console.warn(error); return []; });
 
 /* =========================================================
    LISTEN DE AUTH - INICIALIZAR
@@ -181,6 +193,7 @@ async function carregarDados() {
 
       itensDoJogo = [];
     }
+    basics = await readStaples;
 
     // Carregar inventário do jogador
     await carregarInventarioJogador();
@@ -217,65 +230,52 @@ async function carregarInventarioJogador() {
    ATUALIZAR ITENS DISPONÍVEIS (SORTEIO OU TUDO)
 ========================================================= */
 async function atualizarItensDisponiveis() {
-  if (!MODO_RANDOM) {
-    // Modo simples: mostrar todos os itens
-    itensDisponiveis = [...itensDoJogo];
-  } else {
-    // O catálogo já foi lido em carregarDados. A seleção semanal é estável e local:
-    // nenhum segundo getDoc e nenhum navegador tenta gravar em game_data.
-    const weekSeed = Math.floor(Date.now() / 604800000);
-    const score = item => {
-      const text = `${item.id || item.nome || "item"}:${weekSeed}`;
-      let hash = 2166136261;
-      for (let index = 0; index < text.length; index += 1) {
-        hash ^= text.charCodeAt(index);
-        hash = Math.imul(hash, 16777619);
-      }
-      return hash >>> 0;
-    };
-    itensDisponiveis = [...itensDoJogo].sort((a, b) => score(a) - score(b)).slice(0, 20);
+  const cycle = stockCycle();
+  const score = item => {
+    const text = `${item.id || item.nome || "item"}:${cycle}`;
+    let hash = 2166136261;
+    for (let index = 0; index < text.length; index += 1) {
+      hash ^= text.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  };
+  const sold = await getDocs(collection(db, "store_stock", String(cycle), "items"));
+  const counts = new Map(sold.docs.map(record => [record.id, record.data().sold]));
+  const basicItems = new Map();
+  for (const item of [...itensDoJogo, ...basics]) {
+    if (storefrontRank(item) !== "E" || !item.id) continue;
+    const key = String(item.nome ?? "").trim().normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    if (!key) continue;
+    if (!basicItems.has(key)) basicItems.set(key, { ...item, preco:basicPrice(item.preco),
+      remaining:Math.max(0, basicStockLimit - (counts.get(item.id) ?? 0)), cycle });
   }
+  const rotating = itensDoJogo.filter(item => ["D", "C", "B", "A"].includes(storefrontRank(item)))
+    .sort((a, b) => score(a) - score(b)).slice(0, 20).map(item => ({ ...item, cycle }));
+  itensDisponiveis = [...basicItems.values(), ...rotating];
+  displayedCycle = cycle;
 }
 
 /* =========================================================
-   CALCULAR PRÓXIMO DOMINGO 8h
-========================================================= */
-function calcularProximoDomingo() {
-  const now = new Date();
-  const proximoDomingo = new Date(now);
-  proximoDomingo.setDate(now.getDate() + ((7 - now.getDay()) % 7));
-  proximoDomingo.setHours(8, 0, 0, 0);
-
-  // Se já passou de domingo 8h esta semana, vai para próximo
-  if (proximoDomingo <= now) {
-    proximoDomingo.setDate(proximoDomingo.getDate() + 7);
-  }
-
-  return proximoDomingo;
-}
-
-/* =========================================================
-   TIMER PARA PRÓXIMO SORTEIO
+   PRÓXIMO CICLO DE ESTOQUE
 ========================================================= */
 function iniciarTimer() {
   if (timerHandle) clearTimeout(timerHandle);
-  const atualizarTimer = () => {
-    const proximoDomingo = calcularProximoDomingo();
-    const agora = new Date();
-    const diferenca = proximoDomingo - agora;
-
-    if (diferenca <= 0) {
-      document.getElementById("nextSorteio").textContent = "Sorteando agora!";
-      atualizarItensDisponiveis();
-      atualizarDisplay();
-      timerHandle = setTimeout(atualizarTimer, 60000); // atualizar novamente em 1 min
-    } else {
-      const dias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
-      const horas = Math.floor((diferenca / (1000 * 60 * 60)) % 24);
-      const minutos = Math.floor((diferenca / 1000 / 60) % 60);
-
-      document.getElementById("nextSorteio").textContent = `${dias}d ${horas}h ${minutos}m`;
-      timerHandle = setTimeout(atualizarTimer, 30000); // atualizar a cada 30s
+  const atualizarTimer = async () => {
+    const now = Date.now(), cycle = stockCycle(now), remaining = (cycle + 1) * stockCycleMs - now;
+    const dias = Math.floor(remaining / 86400000);
+    const horas = Math.floor(remaining / 3600000 % 24);
+    const minutos = Math.floor(remaining / 60000 % 60);
+    document.getElementById("nextSorteio").textContent = `${dias}d ${horas}h ${minutos}m`;
+    try {
+      if (displayedCycle !== cycle) {
+        await atualizarItensDisponiveis();
+        atualizarDisplay();
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      timerHandle = setTimeout(atualizarTimer, Math.min(30000, remaining));
     }
   };
 
@@ -388,11 +388,12 @@ function atualizarDisplay() {
 
 
   if (itensDisponiveis.length === 0) {
-    lojaGeralDiv.innerHTML = '<div class="empty-state">O mercador ainda não recebeu estoque nesta semana.</div>';
+    lojaGeralDiv.innerHTML = '<div class="empty-state">O mercador ainda não recebeu estoque neste ciclo.</div>';
   } else {
     lojaGeralDiv.innerHTML = itensDisponiveis.map(item => cartaoHTML({
       tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, preco: item.preco,
-      botao: `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>`
+      meta: item.remaining == null ? "" : `Estoque do ciclo: ${item.remaining}`,
+      botao: item.remaining === 0 ? '<button class="item-btn" disabled>Esgotado</button>' : `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>`
     })).join("");
   }
 
@@ -489,7 +490,7 @@ window.confirmarCompra = async function() {
   const isListing = !!itemSelecionado.sellerId;
   const preco = isListing ? itemSelecionado.precoVenda : itemSelecionado.preco;
 
-  if (ryousAtuais < preco) {
+  if (isListing && ryousAtuais < preco) {
     alert("❌ Você não tem Ryous suficientes!");
     comprando = false;
     return;
@@ -505,16 +506,25 @@ window.confirmarCompra = async function() {
 
   try {
     if (!isListing) {
-      // compra normal da loja
-      await addDoc(collection(db, "player_inventory", fichaACarregar, "items"), {
-        nome: itemSelecionado.nome,
-        descricao: itemSelecionado.descricao || "",
-        icone: itemSelecionado.icone || "",
-        preco: itemSelecionado.preco,
-        ranking: itemSelecionado.ranking || itemSelecionado.rank || 'E',
-        regiao: itemSelecionado.regiao || "Geral",
-        type: itemSelecionado.type || "",
-        adquiridoEm: serverTimestamp()
+      const selected = itemSelecionado;
+      const cycle = stockCycle();
+      if (selected.cycle !== cycle) throw new Error("O estoque foi renovado. Abra o item novamente.");
+      if (!Number.isInteger(preco) || preco < 0) throw new Error("Preço inválido.");
+      const ficha = doc(db, "fichas", fichaACarregar);
+      const owned = doc(collection(db, "player_inventory", fichaACarregar, "items"));
+      const balance = storefrontRank(selected) === "E" ? doc(db, "store_stock", String(cycle), "items", selected.id) : null;
+      await runTransaction(db, async transaction => {
+        const player = await transaction.get(ficha);
+        const stock = balance ? await transaction.get(balance) : null;
+        const available = player.data()?.ryous ?? 0;
+        const sold = stock?.data()?.sold ?? 0;
+        if (!player.exists() || available < preco) throw new Error("Você não tem Ryous suficientes.");
+        if (balance && sold >= basicStockLimit) throw new Error("Este item esgotou no ciclo atual.");
+        transaction.update(ficha, { ryous:available - preco });
+        if (balance) transaction.set(balance, { sold:sold + 1, fichaId:ficha.id, purchaseId:owned.id, price:preco });
+        transaction.set(owned, { nome:selected.nome, descricao:selected.descricao || "", icone:selected.icone || "",
+          preco, ranking:storefrontRank(selected), regiao:selected.regiao || "Geral", type:selected.type || "",
+          catalogId:selected.id, adquiridoEm:serverTimestamp() });
       });
     } else {
       // compra de anúncio parceiro – criar transação pendente para aprovação do admin
@@ -567,11 +577,7 @@ window.confirmarCompra = async function() {
       return;
     }
 
-    // Descontar Ryous para compra normal
-    const novoRyous = ryousAtuais - preco;
-    await updateDoc(doc(db, "fichas", fichaACarregar), { ryous: novoRyous });
-
-    userData.ryous = novoRyous;
+    await carregarDados();
     fecharModal("modalCompra");
     atualizarDisplay();
 

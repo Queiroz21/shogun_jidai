@@ -206,7 +206,7 @@ function rulesTable() {
     </tbody></table>
     <div class="howto"><h2>Registro da cena</h2><ul>
       <li>Registre o preparo e o consumo na cena. ${esc(v.consumo)}</li>
-      <li>O formulário de rota ainda verifica o inventário. Para uma dispensa ou bento preparado em cena, encaminhe o registro à ADM se a rota ficar bloqueada.</li>
+      <li>No mapa, informe atividade, rank e duração. Para cozinhar durante a viagem, vincule a cena e marque “Preparar bento na cena vinculada”.</li>
     </ul></div>`;
 }
 function advanceTable() {

@@ -256,6 +256,15 @@ color: #f6e7fd;
 margin-bottom: 16px;
 font-size: 1.4rem;
 }
+.profile-combat-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+}
+.profile-combat-fields label {
+  display: grid;
+  gap: .25rem;
+}
 
 .attributes-info {
 display: flex;
@@ -577,6 +586,32 @@ height: auto;
     <p id="initial-attributes-feedback" role="status"></p>
   </section>
 </section>
+<details class="attributes-section" id="profile-combat" hidden>
+  <summary>Chances e cálculos de combate</summary>
+  <p>Simulação opcional com dois d20. O empate favorece quem se defende. A mesa continua escolhendo a regra da ação e verificando alcance, tempo e resposta.</p>
+  <label>Valor bruto do atributo relevante do oponente
+    <input type="number" id="profile-combat-opponent" min="0" step="1" value="40">
+  </label>
+  <div style="overflow-x:auto">
+    <table class="attributes-table">
+      <thead><tr><th>Disputa</th><th>Atributos</th><th>Seu modificador</th><th>Chance de vencer</th></tr></thead>
+      <tbody id="profile-combat-rows"></tbody>
+    </table>
+  </div>
+  <h3>Dano, guarda e barreira</h3>
+  <div class="profile-combat-fields">
+    <label>Rank da ação<select id="profile-combat-rank"></select></label>
+    <label>Elemento do Jutsu<select id="profile-combat-element"></select></label>
+    <label>Elemento em oposição<select id="profile-combat-defense"></select></label>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="attributes-table">
+      <thead><tr><th>Cálculo</th><th>Estimativa</th></tr></thead>
+      <tbody id="profile-combat-damage"></tbody>
+    </table>
+  </div>
+  <a href="exploracao.html#duvidas-comuns">Ver exemplos em Dúvidas comuns</a>
+</details>
 <div class="attributes-section" id="legacy-attributes">
 <h2>Distribuição de Atributos</h2>
 <div class="attributes-info">
@@ -691,6 +726,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
+import { renderCombatProfile } from "./perfil-combate.js";
 import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
   import {
     collection,
@@ -1000,6 +1036,7 @@ function setupDeferredAttributes(fichaId) {
 
 function renderAttributeSheet() {
 const base = userData.atributosBase;
+renderCombatProfile(base);
 const legacyLabels = { hp: "HP", sta: "STA", ag: "AG", ch: "CH", vl: "VL", pm: "PM", fo: "FO" };
 const values = base ?? userData.atributos ?? {};
 const attributes = Object.entries(base ? atributosBase : legacyLabels).map(([id, name]) => ({

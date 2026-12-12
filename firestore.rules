@@ -276,6 +276,7 @@ service cloud.firestore {
           && itemId.matches('^[a-z0-9_-]{1,100}$')
           && data.quantity is int && data.quantity >= 0 && data.quantity <= 100000
           && data.quantity != before
+          && (data.quantity > before || isStockMember(true))
           && data.movementId is string && data.movementId.matches('^[A-Za-z0-9]{20}$')
           && !exists(logPath)
           && log.itemId == itemId && log.before == before && log.after == data.quantity;
@@ -289,6 +290,7 @@ service cloud.firestore {
           && log.keys().hasOnly(['itemId', 'before', 'after', 'reason', 'actor', 'createdAt'])
           && log.itemId is string && log.itemId.matches('^[a-z0-9_-]{1,100}$')
           && log.before is int && log.after is int && log.before != log.after
+          && (log.after > log.before || isStockMember(true))
           && log.before == (exists(itemPath) ? get(itemPath).data.quantity : 0)
           && log.reason is string && log.reason.size() >= 3 && log.reason.size() <= 160
           && log.actor == request.auth.uid && log.createdAt == request.time
@@ -297,19 +299,53 @@ service cloud.firestore {
 
       match /items/{itemId} {
         allow read: if request.auth != null && isStockMember(false);
-        allow create: if request.auth != null && isStockMember(true) && validStockChange(itemId, 0);
-        allow update: if request.auth != null && isStockMember(true) && validStockChange(itemId, resource.data.quantity);
+        allow create: if request.auth != null && isStockMember(false) && validStockChange(itemId, 0);
+        allow update: if request.auth != null && isStockMember(false) && validStockChange(itemId, resource.data.quantity);
       }
 
       match /history/{movementId} {
         allow read: if request.auth != null && isStockMember(false);
-        allow create: if request.auth != null && isStockMember(true) && validStockLog(movementId);
+        allow create: if request.auth != null && isStockMember(false) && validStockLog(movementId);
       }
+    }
+
+    match /expedition_rolls/{uid} {
+      function validRoll() {
+        return request.resource.data.keys().hasOnly(['rolledAt'])
+          && request.resource.data.rolledAt == request.time;
+      }
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && validRoll();
+      allow update: if request.auth != null && request.auth.uid == uid && validRoll()
+        && request.time >= resource.data.rolledAt + duration.value(10, 'm');
+    }
+
+    match /store_stock/{cycleId}/items/{itemId} {
+      function validStoreCount() {
+        let data = request.resource.data;
+        let buyer = /databases/$(database)/documents/fichas/$(data.fichaId);
+        let purchase = /databases/$(database)/documents/player_inventory/$(data.fichaId)/items/$(data.purchaseId);
+        return data.keys().hasOnly(['sold', 'fichaId', 'purchaseId', 'price'])
+          && cycleId == string(int(request.time.toMillis() / 259200000))
+          && data.sold is int && data.sold >= 1 && data.sold <= 40
+          && data.price is int && data.price >= 1000 && data.price <= 2500
+          && ownsFicha(data.fichaId)
+          && !exists(purchase)
+          && getAfter(purchase).data.catalogId == itemId
+          && getAfter(purchase).data.ranking == 'E'
+          && getAfter(purchase).data.preco == data.price
+          && getAfter(purchase).data.adquiridoEm == request.time
+          && getAfter(buyer).data.ryous >= 0
+          && get(buyer).data.ryous - getAfter(buyer).data.ryous == data.price;
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && validStoreCount() && request.resource.data.sold == 1;
+      allow update: if request.auth != null && validStoreCount() && request.resource.data.sold == resource.data.sold + 1;
     }
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'guild_stock']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'guild_stock', 'expedition_rolls', 'store_stock']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {

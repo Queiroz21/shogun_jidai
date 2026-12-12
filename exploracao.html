@@ -22,6 +22,8 @@
     <a href="craft.html#locais">Lugares de coleta</a>
     <a href="oficios.html#bentos">Ofícios e bentos</a>
     <a href="estoques.html">Estoques</a>
+    <a href="expedicoes.html">Roleta de encontros</a>
+    <a href="#duvidas-comuns">Dúvidas comuns</a>
   </nav>
   <main class="expedition-page">
     <h1>Exploração</h1>
@@ -41,7 +43,7 @@
     </section>
     <section class="expedition-panel" aria-labelledby="exploration-pay">
       <h2 id="exploration-pay">Pagamento e preço de referência</h2>
-      <p>O piso é o limite inferior da faixa da missão para o grupo. O valor unitário de referência de um item é 15% acima da média da faixa do seu rank. O preço negociado e os bônus de venda por feitos dependem da cena e do NPC.</p>
+      <p>O piso é o limite inferior da faixa da missão para o grupo. De D a A, o valor unitário de referência fica 15% acima da média da faixa do rank. Itens básicos E custam de 1.000 a 2.500 ryous na loja, com 40 unidades por item e reposição a cada 72 horas. O preço negociado e os bônus de venda por feitos dependem da cena e do NPC.</p>
       <p>A faixa E é provisória. O rank S fica em aberto.</p>
       <div class="expedition-table">
         <table>
@@ -49,6 +51,49 @@
           <tbody id="exploration-prices"></tbody>
         </table>
       </div>
+    </section>
+    <section id="duvidas-comuns" class="expedition-panel" aria-labelledby="common-questions-title">
+      <h2 id="common-questions-title">Dúvidas comuns</h2>
+      <details>
+        <summary>Preciso de bento para caçar perto de casa?</summary>
+        <p>Uma caçada C de meio dia na própria região fica dispensada. A mesma caçada com um dia inteiro exige bento. No mapa, indique atividade, rank e duração. Se for cozinhar, vincule a cena e marque o preparo em cena.</p>
+      </details>
+      <details>
+        <summary>Onde vejo os estoques?</summary>
+        <p>Em <a href="estoques.html">Estoques</a>, escolha sua ficha para ver o inventário pessoal. No <a href="mapa.html">Mapa</a>, abra o mapa local da sua vila e expanda <strong>Estoque da vila</strong>. Membros podem consultar e adicionar recursos. Líder e vice também podem gastar do estoque coletivo ao salvar uma construção.</p>
+      </details>
+      <details>
+        <summary>Quantos inimigos uma cena pode sortear?</summary>
+        <p>Dois jogadores numa cena de rank D podem encontrar de 1 a 10 inimigos. Com seis ou mais, o teto é 30, mesmo em rank baixo. Cada conta espera 10 minutos entre sorteios. Confira as fichas de E a B na <a href="expedicoes.html">roleta de encontros</a>.</p>
+      </details>
+      <details>
+        <summary>Qual atributo entra em cada cena?</summary>
+        <ul>
+          <li><strong>FOR:</strong> firmar o escudo, romper um laço e aumentar o dano físico.</li>
+          <li><strong>AGI:</strong> chegar antes do impacto ou executar um ataque físico rápido.</li>
+          <li><strong>PER:</strong> seguir rastros, notar um fio ou reconhecer uma isca.</li>
+          <li><strong>CON:</strong> suportar ferimento, pressão ou esforço. Também aumenta HP e Vigor.</li>
+          <li><strong>INT:</strong> interpretar um mecanismo ou construir um engano plausível.</li>
+          <li><strong>ESP:</strong> manter a concentração ou resistir a uma influência mental.</li>
+          <li><strong>CTR:</strong> controlar a trajetória de um jutsu ou manter sua forma.</li>
+          <li><strong>POT:</strong> aumentar o dano do jutsu ou fazer o impacto vencer uma guarda.</li>
+        </ul>
+        <p>Exemplo: para um jato guiado alcançar quem tenta esquivar, compare CTR com AGI. Para decidir o impacto do mesmo jato contra uma guarda firme, compare POT com FOR.</p>
+      </details>
+      <details>
+        <summary>Guarda e HP de barreira são a mesma coisa?</summary>
+        <p><strong>Guarda</strong> é quanto uma defesa válida reduz de um golpe. Com 40 de dano e Guarda 15, passam 25 HP. No piloto, a redução não passa da metade do golpe e é calculada em múltiplos de cinco.</p>
+        <p><strong>HP de barreira</strong> é a integridade própria da técnica. Uma Parede com 60 HP que intercepta um golpe de 40 fica com 20 HP. Se o próximo golpe causar 30, ela se rompe. A ficha da técnica define se os 10 restantes atravessam.</p>
+      </details>
+      <details>
+        <summary>Como aplicar vantagem elemental?</summary>
+        <p>A roda proposta para os cinco elementos básicos é Fogo → Vento → Raio → Terra → Água → Fogo. Quando os efeitos elementais se enfrentam, aplique +50% a favor ou −50% contra, depois arredonde o dano para o múltiplo de cinco mais próximo. Um golpe de 40 fica em 60 com vantagem ou em 20 com desvantagem.</p>
+        <p>As linhas do diagrama de combinações mostram quais naturezas formam outras, como Água e Vento formando Gelo. Gelo, Lava e outros elementos combinados aguardam regra própria. Ataques neutros e relações sem vantagem usam multiplicador 1.</p>
+      </details>
+      <details>
+        <summary>A porcentagem na ficha garante que eu possa atacar?</summary>
+        <p>A ficha calcula uma simulação opcional com dois d20, usando os patamares dos atributos. Alcance, linha, movimento e resposta continuam exigidos. Num empate, vence quem defende. A versão atual da mesa não depende dessa rolagem.</p>
+      </details>
     </section>
   </main>
   <script type="module">

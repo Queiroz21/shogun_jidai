@@ -1,6 +1,8 @@
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { bentoWaiver } from "./mapa-provisoes.js";
+import { stageStockChange, stockCatalog, villageBalances } from "./estoque-vila.js";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=oficios1";
 
 requireAuth();
@@ -21,6 +23,7 @@ let activeBijuuState = null;
 let worldRoutes = [];
 let routeMode = false;
 let routeDraft = [];
+let routeProvisions = {};
 let routeDraftName = "";
 let routeDraftType = "commercial";
 let routeDraftScene = "";
@@ -1049,7 +1052,9 @@ function renderFog() {
 function routeSceneLine(route) {
   if (route.shared) return `<small class="route-scene ok">🗺 Mapa compartilhado por ${escapeHtml(route.sharedBy)}</small>`;
   const commercialLine = route.type !== "commercial" && route.commercialRequest ? `<small class="route-scene wait">🏪 Pedido para virar comercial em análise pela ADM</small>` : "";
-  return routeSceneStatus(route) + commercialLine;
+  const bentoLine = route.bentoDispensado ? '<small>Bento dispensado para esta atividade local.</small>'
+    : route.bentoEmCena ? `<small>Preparo de Bento ${escapeHtml(route.bentoExigido)} registrado na cena.</small>` : "";
+  return routeSceneStatus(route) + bentoLine + commercialLine;
 }
 function routeSceneStatus(route) {
   if (!route.sceneId) return `<small class="route-scene none">Sem cena: não tira a nuvem</small>`;
@@ -1372,7 +1377,7 @@ function addRoutePoint(point) {
 }
 
 // ---------- Bento de viagem (regra em data/oficios.json → regras_viagem; PROPOSTA, números ajustáveis aqui) ----------
-// Sem bento do rank exigido no inventário da ficha, a rota não é salva. ADM passa direto.
+// Verifica a dispensa local, o preparo na cena vinculada ou o bento disponível na ficha.
 const BENTO_RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
 const BENTO_LIMITES = { curtaKm:150, excursaoKm:4000 };  // o mapa tem 6.000 km de largura; vizinhas ficam a ~1.000 km
 let zonasMundo = null;
@@ -1384,7 +1389,7 @@ const pointInRing = (x, y, ring) => {
   }
   return inside;
 };
-async function routeBentoNeed(points, type = "") {
+async function routeBentoNeed(points, type, checkHome) {
   zonasMundo ||= await fetch("data/zonas-mundo.json?v=pedra1").then(response => response.json());
   const samples = [];
   for (let i = 0; i < points.length - 1; i++) {
@@ -1393,7 +1398,9 @@ async function routeBentoNeed(points, type = "") {
     for (let k = 0; k < steps; k++) samples.push({ x:a.x + (b.x - a.x) * k / steps, y:a.y + (b.y - a.y) * k / steps });
   }
   samples.push(points.at(-1));
-  const areas = samples.map(p => zonasMundo.areas.find(area => area.poligonos.some(ring => pointInRing(Number(p.x), Number(p.y), ring)))).filter(Boolean);
+  const findArea = point => zonasMundo.areas.find(area => area.poligonos.some(ring => pointInRing(Number(point.x), Number(point.y), ring)));
+  const sampledAreas = samples.map(findArea);
+  const areas = sampledAreas.filter(Boolean);
   const start = areas[0], distance = routeDistance(points);
   const others = new Set(areas.filter(area => area.id !== start?.id).map(area => area.id));
   const sea = type === "sea" || areas.some(area => area.id.startsWith("mar-"));
@@ -1405,7 +1412,20 @@ async function routeBentoNeed(points, type = "") {
   else if (others.size === 2) { rank = "B"; why = "travessia de 2 áreas"; }
   else if (others.size === 1) { rank = "C"; why = "a rota sai da fronteira da sua área"; }
   else if (distance > BENTO_LIMITES.curtaKm) { rank = "D"; why = "viagem até a fronteira da sua área"; }
-  return { rank, why, start:start?.nome || "", areas:[...others].map(id => zonasMundo.areas.find(area => area.id === id)?.nome) };
+  let staysInHomeArea = false;
+  const chosenArea = sampledAreas[0];
+  if (checkHome && chosenArea && sampledAreas.every(area => area?.id === chosenArea.id)) {
+    const homes = locations.filter(location => isRealVillage(location) && (isVillageOwner(location) || isVillageMember(location)));
+    staysInHomeArea = homes.some(home => findArea(home)?.id === chosenArea.id);
+    if (!homes.length && currentFicha?.cla) {
+      try {
+        const clan = await getDoc(doc(db, "clas", currentFicha.cla));
+        const normalized = String(clan.data()?.regiao ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+        staysInHomeArea = (normalized === "vento" ? "ventos" : normalized) === chosenArea.categoria && chosenArea.categoria !== "errante";
+      } catch (error) { console.warn("Não foi possível verificar a região do clã.", error); }
+    }
+  }
+  return { rank, why, staysInHomeArea };
 }
 async function myBentos() {
   const fichaId = localStorage.getItem("selectedFichaUID") || currentUser.uid;
@@ -1413,8 +1433,7 @@ async function myBentos() {
   return snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
     .filter(item => !item.vendido && !item.forSale && !item.consumido && (item.type === "Bento" || item.tipo === "Bento" || /^bent[oô]/i.test(String(item.nome || ""))));
 }
-async function bentoCheck(points, type) {
-  const need = await routeBentoNeed(points, type);
+async function bentoCheck(need) {
   const bentos = await myBentos();
   const ok = bentos.filter(item => BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf(need.rank))
     .sort((a, b) => BENTO_RANKS.indexOf(a.ranking || a.rank || "E") - BENTO_RANKS.indexOf(b.ranking || b.rank || "E"));
@@ -1422,7 +1441,9 @@ async function bentoCheck(points, type) {
 }
 
 async function finishRoute() {
-  if (routeDraft.length < 2) return;
+  const finish = document.getElementById("finish-route");
+  if (routeDraft.length < 2 || finish.disabled) return;
+  finish.disabled = true;
   const points = [...routeDraft];
   const distanceKm = routeDistance(points);
   const help = document.getElementById("route-help");
@@ -1430,13 +1451,22 @@ async function finishRoute() {
   try {
     const scene = myScenes.find(item => item.id === routeDraftScene);
     let bentoFields = {};
-    if (!isAdmin) {
-      const check = await bentoCheck(points, routeDraftType);
-      if (!check.bento) {
-        const msg = `Rota bloqueada: esta viagem exige um Bento ${check.rank} ou melhor (${check.why}). ${check.total ? "Seus bentos não alcançam esse rank." : "Você não tem bento no inventário."} Prepare ou compre o bento e trace a rota de novo. Veja Caça, bentos e ofícios na wiki.`;
-        help.textContent = msg; alert(msg); return;
+    if (!isAdmin || routeProvisions.cookInScene) {
+      const checkHome = bentoWaiver({ ...routeProvisions, staysInHomeArea:true });
+      const need = await routeBentoNeed(points, routeDraftType, checkHome);
+      if (bentoWaiver({ ...routeProvisions, staysInHomeArea:need.staysInHomeArea })) {
+        bentoFields = { bentoDispensado:true };
+      } else if (routeProvisions.cookInScene) {
+        if (!scene) { help.textContent = "Vincule a cena para registrar o preparo do bento."; return; }
+        bentoFields = { bentoExigido:need.rank, bentoEmCena:true };
+      } else {
+        const check = await bentoCheck(need);
+        if (!check.bento) {
+          help.textContent = `Esta rota exige Bento ${need.rank} ou melhor (${need.why}). Use o inventário ou marque preparo na cena vinculada.`;
+          return;
+        }
+        bentoFields = { bentoExigido:check.rank, bentoItemId:check.bento.id, bentoNome:String(check.bento.nome || "").slice(0, 80) };
       }
-      bentoFields = { bentoExigido:check.rank, bentoItemId:check.bento.id, bentoNome:String(check.bento.nome || "").slice(0, 80) };
     }
     // Viagem feita por fora: a cena já estava aprovada antes de a rota existir. Avisa e marca para a ADM aplicar a Fadiga de Viagem.
     if (scene && SCENE_APPROVED.includes(scene.status) && !isAdmin) {
@@ -1450,6 +1480,7 @@ async function finishRoute() {
     const routeData = {
       name:routeDraftName || `Rota de ${currentFicha.nick || "viajante"}`, type:routeDraftType, points,
       start:points[0], end:points.at(-1), distanceKm, ...sceneFields, ...bentoFields,
+      atividade:routeProvisions.mission, rankAtividade:routeProvisions.rank, duracaoCena:routeProvisions.duration,
       createdBy:currentUser.uid
     };
     const routeDoc = await addDoc(collection(db, "map_routes"), { ...routeData, createdAt:serverTimestamp() });
@@ -1457,7 +1488,8 @@ async function finishRoute() {
     stopRouteMode();
     renderLocations(document.getElementById("map-search").value);
     await tryBijuuEncounter(routeDoc.id, points.at(-1));
-  } catch (error) { document.getElementById("route-help").textContent = `Erro: ${error.message}`; }
+  } catch (error) { help.textContent = `Erro: ${error.message}`; }
+  finally { finish.disabled = false; }
 }
 
 async function tryBijuuEncounter(routeId, end) {
@@ -1747,6 +1779,7 @@ async function openRegion(location, { exact = false } = {}) {
     if ((center.dx || center.dy) && hasLot(center.dx, center.dy)) location = lotLocation(home, center.dx, center.dy);
   }
   currentRegion = location;
+  refreshVillageStock(home, true);
   document.getElementById("region-title").textContent = location.name;
   document.getElementById("region-description").textContent = location.description || "Região do Mundo Ninja";
   document.getElementById("region-occupants").innerHTML = occupantTags(location);
@@ -1933,6 +1966,40 @@ document.getElementById("label-share-add").addEventListener("click", async () =>
 });
 document.querySelector('#piece-palette [data-piece="pan"]').classList.add("active");
 
+async function refreshVillageStock(home, reset = false) {
+  const panel = document.getElementById("region-stock");
+  const funding = document.getElementById("region-build-stock");
+  const select = document.getElementById("region-build-item");
+  const list = document.getElementById("region-stock-list");
+  const message = document.getElementById("region-stock-message");
+  const canRead = isRealVillage(home) && (isVillageOwner(home) || isVillageMember(home));
+  panel.hidden = !canRead;
+  funding.hidden = !canRead || !(isVillageOwner(home) || isVillageVice(home));
+  list.replaceChildren();
+  select.replaceChildren(new Option("Sem débito do estoque coletivo", ""));
+  if (reset) {
+    panel.open = false;
+    funding.open = false;
+  }
+  if (!canRead) return;
+  document.getElementById("region-stock-link").href = `estoques.html?vila=${encodeURIComponent(home.id)}`;
+  message.textContent = "Carregando saldo…";
+  try {
+    const [balances, catalog] = await Promise.all([villageBalances(home.id), stockCatalog().catch(() => new Map())]);
+    if (homeOf(currentRegion)?.id !== home.id) return;
+    for (const { id, quantity } of balances.sort((a, b) => a.id.localeCompare(b.id))) {
+      const line = document.createElement("li");
+      line.textContent = `${catalog.get(id) ?? id} · ${quantity}`;
+      list.append(line);
+      select.add(new Option(line.textContent, id));
+    }
+    message.textContent = balances.length ? "" : "Estoque vazio.";
+  } catch (error) {
+    if (homeOf(currentRegion)?.id === home.id) message.textContent = "Não foi possível consultar o estoque.";
+    console.error(error);
+  }
+}
+
 function setRegionPiece(x, y, type) {
   if (x < 0 || y < 0 || x > 49 || y > 49) return;
   const tile = document.querySelector(`#region-grid [data-x="${x}"][data-y="${y}"]`);
@@ -2062,6 +2129,7 @@ document.getElementById("region-grid").addEventListener("contextmenu", event => 
 });
 document.getElementById("save-region").addEventListener("click", async event => {
   if (!currentRegion) return;
+  const location = currentRegion;
   const button = event.currentTarget;
   const message = document.getElementById("region-save-message");
   button.disabled = true; message.textContent = "Salvando…";
@@ -2070,14 +2138,34 @@ document.getElementById("save-region").addEventListener("click", async event => 
       const [x, y] = key.split(":").map(Number);
       return { x, y, type };
     });
+    const design = doc(db, location.lot ? "map_village_lots" : "map_region_designs", location.id);
+    const fields = { pieces, updatedBy:currentUser.uid, updatedAt:serverTimestamp() };
+    if (!location.lot) Object.assign(fields, { locationId:location.id, ownerId:location.creatorId || currentUser.uid });
+    const stock = document.getElementById("region-build-stock");
+    const material = stock.hidden || !stock.open ? "" : document.getElementById("region-build-item").value;
+    if (material) {
+      const home = homeOf(location);
+      if (!isVillageOwner(home) && !isVillageVice(home)) throw new Error("Só líder e vice podem usar os recursos da vila.");
+      const quantity = document.getElementById("region-build-quantity").valueAsNumber;
+      await runTransaction(db, async transaction => {
+        const previous = await transaction.get(design);
+        const placements = new Set((previous.data()?.pieces ?? []).map(piece => `${piece.x}:${piece.y}:${piece.type}`));
+        const added = pieces.filter(piece => piece.type.startsWith("v:") && !placements.has(`${piece.x}:${piece.y}:${piece.type}`));
+        if (!added.length) throw new Error("Coloque um prédio novo ou uma melhoria no mapa antes de gastar material.");
+        await stageStockChange(transaction, { villageId:home.id, itemId:material, operation:"spend", quantity,
+          reason:`Construção na vila: ${added.map(piece => villageBuildingOf(piece.type)?.nome ?? piece.type).join(", ")}`.slice(0, 160),
+          actor:currentUser.uid });
+        if (location.lot) transaction.update(design, fields);
+        else transaction.set(design, fields);
+      });
+      if (homeOf(currentRegion)?.id === home.id) refreshVillageStock(home);
+    } else if (location.lot) await updateDoc(design, fields);
+    else await setDoc(design, fields);
+    if (location !== currentRegion) return;
     if (currentRegion.lot) {
-      await updateDoc(doc(db, "map_village_lots", currentRegion.id), { pieces, updatedBy:currentUser.uid, updatedAt:serverTimestamp() });
       const cached = villageLots.get(lotKey(currentRegion.lot.dx, currentRegion.lot.dy));
       if (cached) cached.pieces = pieces;
-    } else await setDoc(doc(db, "map_region_designs", currentRegion.id), {
-      locationId:currentRegion.id, ownerId:currentRegion.creatorId || currentUser.uid,
-      pieces, updatedBy:currentUser.uid, updatedAt:serverTimestamp()
-    });
+    }
     let labelNote = "";
     if (regionLabelsDirty && regionLabels && !currentRegion.lot && (isAdmin || currentRegion.creatorId === currentUser.uid)) {
       const ownerId = regionLabels.ownerId || currentRegion.creatorId || currentUser.uid;
@@ -2093,7 +2181,7 @@ document.getElementById("save-region").addEventListener("click", async event => 
       regionLabelsDirty = false;
       labelNote = ` e ${regionLabels.labels.length} legenda(s)`;
     }
-    message.textContent = `Vila salva com ${pieces.length} peça(s)${labelNote}.${regionPieces.size > 500 ? " Só cabem 500 peças: as últimas não foram salvas." : ""}`;
+    message.textContent = `Vila salva com ${pieces.length} peça(s)${labelNote}.${material ? " Material debitado do estoque da vila." : ""}${regionPieces.size > 500 ? " Só cabem 500 peças: as últimas não foram salvas." : ""}`;
   } catch (error) { message.textContent = `Erro: ${error.message}`; }
   finally { button.disabled = false; }
 });
@@ -2365,6 +2453,16 @@ document.getElementById("route-form").addEventListener("submit", event => {
   routeDraftName = document.getElementById("route-name").value.trim();
   routeDraftType = document.getElementById("route-type").value;
   routeDraftScene = document.getElementById("route-scene").value;
+  const duration = document.getElementById("route-duration").value;
+  routeProvisions = {
+    mission:document.getElementById("route-mission").value, rank:document.getElementById("route-rank").value,
+    duration, wholeDay:duration === "short" ? false : duration === "whole" ? true : null,
+    cookInScene:document.getElementById("route-bento").value === "scene"
+  };
+  if (routeProvisions.cookInScene && !routeDraftScene) {
+    alert("Vincule a cena antes de escolher preparar o bento nela.");
+    return;
+  }
   document.getElementById("route-dialog").close();
   routeMode = true; routeDraft = []; placing = false; closeSheet();
   document.getElementById("placement-help").hidden = true;

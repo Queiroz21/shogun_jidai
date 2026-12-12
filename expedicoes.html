@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expedições | Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=menu-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="expedicoes.css">
+  <script src="portal-theme.js?v=tema-topo"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da Wiki">
+    <a href="index.html">Wiki</a>
+    <a href="craft.html#locais">Lugares de coleta</a>
+    <a href="oficios.html#bentos">Ofícios e bentos</a>
+    <a href="estoques.html">Estoques</a>
+    <a href="exploracao.html#duvidas-comuns">Dúvidas comuns</a>
+  </nav>
+  <main class="expedition-page">
+    <header>
+      <p class="category">Piloto de mesa</p>
+      <h1>Expedições</h1>
+      <p>Escolha uma área e o tamanho do grupo para sortear um encontro. A roleta monta a cena, sem entregar itens ou pagamento.</p>
+    </header>
+    <section class="expedition-panel" aria-label="Preparar missão">
+      <form id="expedition-form">
+        <div class="expedition-fields">
+          <label>Região do mapa<select id="expedition-area" required></select></label>
+          <label>Rank da missão<select id="expedition-rank" required></select></label>
+          <label>Objetivo<select id="expedition-objective">
+            <option value="coleta">Coleta</option>
+            <option value="pesca">Pesca</option>
+            <option value="caca">Caçada</option>
+            <option value="reconhecimento">Reconhecimento</option>
+          </select></label>
+          <label>Jogadores<input id="expedition-party" type="number" min="1" max="30" step="1" value="3" required></label>
+        </div>
+        <fieldset>
+          <legend>Feitos para o relatório da missão</legend>
+          <label class="expedition-check"><input type="checkbox" name="feito" value="Entrega íntegra"> Entrega íntegra</label>
+          <label class="expedition-check"><input type="checkbox" name="feito" value="Descoberta documentada"> Descoberta documentada</label>
+          <label class="expedition-check"><input type="checkbox" name="feito" value="Rota segura estabelecida"> Rota segura estabelecida</label>
+        </fieldset>
+        <p id="expedition-reward" aria-live="polite"></p>
+        <button id="expedition-roll" type="submit" disabled>Sortear encontro</button>
+      </form>
+      <p id="expedition-status" role="status">Carregando regiões…</p>
+      <a id="expedition-login" href="login.html" hidden>Entrar para sortear</a>
+    </section>
+    <section id="expedition-result" class="expedition-panel" hidden aria-labelledby="expedition-result-title"></section>
+    <details class="expedition-panel">
+      <summary>Consultar fichas de adversários (E–B)</summary>
+      <label>Rank da ficha<select id="encounter-catalog-rank"></select></label>
+      <div id="encounter-catalog" class="encounter-enemies"></div>
+    </details>
+    <section class="expedition-panel" aria-labelledby="sale-title">
+      <h2 id="sale-title">Simular venda local</h2>
+      <label>Cotação do lote em ryous<input id="sale-quote" type="number" value="0" min="0" max="1000000" step="1"></label>
+      <label class="expedition-check"><input type="checkbox" id="sale-conserved"> Lote conservado (+10%)</label>
+      <label class="expedition-check"><input type="checkbox" id="sale-demand"> Demanda local confirmada (+15%)</label>
+      <p id="sale-total" aria-live="polite"></p>
+    </section>
+    <details class="expedition-panel">
+      <summary>Escala de referência do piloto</summary>
+      <div id="expedition-scale" class="expedition-table"></div>
+    </details>
+  </main>
+  <script type="module" src="expedicoes.js"></script>
+</body>
+</html>
