@@ -7,6 +7,7 @@
 .guide-questions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
 .wiki-guide button { padding: .55rem .8rem; cursor: pointer; border: 1px solid #775684; background: #32203c; color: #fff2ff; border-radius: .4rem; }
 .wiki-guide button:hover { background: #503557; }
+.wiki-guide button:disabled { opacity: .7; cursor: wait; }
 .wiki-guide :focus-visible { outline: 2px solid #fac19c; outline-offset: 2px; }
 .guide-log { min-height: 12rem; max-height: min(55vh, 34rem); overflow: auto; background: #17131f; padding: .7rem; border: 1px solid #574263; border-radius: .6rem; }
 .guide-message { padding: .7rem .85rem; margin: .35rem 0 .6rem; border-radius: .5rem; background: #292031; overflow-wrap: anywhere; }

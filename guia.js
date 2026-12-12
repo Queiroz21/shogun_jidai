@@ -170,7 +170,13 @@ form.addEventListener("submit", async event => {
     log.scrollTop = log.scrollHeight;
   }
 });
-document.querySelectorAll(".guide-questions button").forEach(button => button.onclick = () => {
-  input.value = button.textContent;
-  form.requestSubmit();
+document.querySelectorAll(".guide-questions button").forEach(button => {
+  button.onclick = () => {
+    input.value = button.textContent;
+    form.requestSubmit();
+  };
+  button.disabled = false;
 });
+input.placeholder = "";
+input.disabled = false;
+submit.disabled = false;
