@@ -22,7 +22,33 @@ export function hitDamage(base, attribute, attack, defense) {
 }
 
 export function guardReduction(damage, guard) {
-  return Math.min(roundCombat(guard), Math.floor(damage / 10) * 5);
+  if (damage <= 0 || guard <= 0) return 0;
+  return Math.min(damage, Math.max(1, Math.min(roundCombat(guard), Math.floor(damage / 10) * 5)));
+}
+
+export const vigorCost = chakraCost => Math.ceil(5 * chakraCost / 2);
+
+export function payJutsu(chakra, vigor, cost) {
+  if (chakra >= cost) return { chakra:chakra - cost, vigor, paidWith:"Chakra" };
+  const fallback = vigorCost(cost);
+  if (vigor >= fallback) return { chakra, vigor:vigor - fallback, paidWith:"Vigor" };
+  return { chakra, vigor, paidWith:null };
+}
+
+export function splitBunshin(chakra, vigor, clones) {
+  const units = clones + 1;
+  const perClone = { chakra:Math.floor(chakra / units), vigor:Math.floor(vigor / units) };
+  return { perClone, original:{ chakra:perClone.chakra + chakra % units, vigor:perClone.vigor + vigor % units } };
+}
+
+export function kawarimiOutcome(control, attack, perception, pursuer, damage) {
+  const contest = mod(control) - mod(attack);
+  const tracking = mod(perception) - mod(pursuer);
+  return {
+    exchange:contest < 0 ? "Falha na troca" : contest === 0 ? "Troca no empate" : "Troca a tempo",
+    tracking:contest < 0 ? "—" : tracking < 0 ? "Chegada identificada" : tracking === 0 ? "Só a direção é percebida" : "Rastro perdido",
+    damage:contest < 0 ? damage : contest === 0 ? Math.ceil(damage / 4) : 0
+  };
 }
 
 // Variante opcional, dois d20 independentes e empate para quem se defende.

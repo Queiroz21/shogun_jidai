@@ -183,8 +183,33 @@ onAuthStateChanged(auth, async user => {
   skills = await loadSkills();
 
   await checkLevelUp();
-  render();
+  render(skillFromLink());
 });
+
+function skillFromLink() {
+  const target = new URLSearchParams(location.search).get("skill");
+  const byId = new Map(skills.map(skill => [skill.id, skill]));
+  const tabs = [...document.querySelectorAll("#categoryBar [data-cat]")];
+  let current = byId.get(target);
+  const ancestors = new Set();
+  while (current && !ancestors.has(current.id)) {
+    const tab = tabs.find(button => button.dataset.cat === current.parent);
+    if (tab) {
+      currentCategory = tab.dataset.cat;
+      for (const button of tabs) {
+        button.classList.toggle("active", button === tab);
+        button.setAttribute("aria-pressed", String(button === tab));
+      }
+      ancestors.delete(target);
+      for (const id of ancestors) openNodes.add(id);
+      if (current.id !== target) openNodes.add(current.id);
+      return target;
+    }
+    ancestors.add(current.id);
+    current = byId.get(current.parent);
+  }
+  return null;
+}
 
 /* =========================================================
    MÚLTIPLAS FICHAS - CARREGAR E TROCAR
@@ -769,7 +794,7 @@ function buildBranch(parent) {
    Chamado após qualquer mudança (level up, skill upgrade, etc)
    Usado em: checkLevelUp(), levelUp(), onAuthStateChanged
 ========================================================= */
-function render() {
+function render(focusSkillId = null) {
 
   // ===== TOPO =====
   // não usamos mais infoTopo; o header já mostra XP/Pontos e select
@@ -820,7 +845,7 @@ function render() {
   const chart = document.getElementById("org-chart");
   if (chart) {
     chart.innerHTML = "";
-    renderTreeByCategory();
+    renderTreeByCategory(focusSkillId);
   }
 
 }

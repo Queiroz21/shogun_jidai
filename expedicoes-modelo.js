@@ -81,7 +81,7 @@ export function buildEnemy(rank, roleIndex) {
     dano:hitDamage(rule.dano[1], atributos.pot), chakra:rule.chakra
   } : null;
   return { ...role, rank, nivel:rule.nivel, atributos, recursos:recursosDaFicha(atributos),
-    physical, jutsu, guarda:roundCombat(rule.guarda + mod(atributos.for)) };
+    physical, jutsu, guarda:Math.max(1, roundCombat(rule.guarda + mod(atributos.for))) };
 }
 
 export function rollEncounter(rank, party, random = Math.random) {

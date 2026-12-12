@@ -19,6 +19,29 @@ html[data-portal-theme] .ceu-estrelado-canvas { display: none; }
 
 body.portal-branded-nav { padding-top: 0; }
 body.portal-branded-nav #top-header { position: sticky; top: 0; }
+.portal-destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  padding: .5rem clamp(.65rem, 3vw, 2rem);
+  background: #211929;
+  border-bottom: 1px solid #51405e;
+}
+.portal-destinations a, .portal-destinations button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: .2rem .6rem;
+  border: 1px solid #665375;
+  border-radius: .35rem;
+  background: transparent;
+  color: #f0e2f7;
+  font: inherit;
+  font-size: .86rem;
+  text-decoration: none;
+}
+.portal-destinations :is(a,button):is(:hover,:focus-visible,[aria-current="page"]) { background: #3c2b4b; color: white; }
+.portal-destinations[hidden], .portal-destinations [hidden] { display: none; }
 body.portal-auth.portal-branded { display: flex; flex-direction: column; padding-top: 0; gap: 1.25rem; }
 .portal-auth .portal-brand-bar { width: 100vw; align-self: center; flex-shrink: 0; }
 .portal-auth .auth-brand { display: none; }

@@ -6,10 +6,10 @@
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mapa.css?v=nuvem2">
-  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=menu-completo">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=coleta1">
-  <script src="portal-theme.js?v=tema-topo"></script>
+  <script src="portal-theme.js?v=guia-flutuante"></script>
 </head>
 <body class="map-page ficha-look">
   <header id="top-header">
@@ -205,9 +205,11 @@
           <small id="label-message"></small>
         </div>
         <details id="region-build-stock" hidden>
-          <summary>Usar estoque da vila na construção</summary>
-          <label>Material<select id="region-build-item"><option value="">Sem débito do estoque coletivo</option></select></label>
-          <label>Quantidade acordada<input id="region-build-quantity" type="number" min="1" max="100000" step="1" value="1"></label>
+          <summary>Materiais para construir</summary>
+          <p id="region-build-materials">Escolha um prédio para ver a receita.</p>
+          <label>Senjutsu com Mokuton liberado<select id="region-build-mokuton"></select></label>
+          <small>Se o membro escolhido participar da obra com a técnica liberada, a madeira fica dispensada. A contribuição será registrada no histórico.</small>
+          <a href="craft.html#predios">Ver receitas e materiais na Wiki</a>
         </details>
         <button id="save-region" class="map-primary">Salvar vila</button><span id="region-save-message" role="status"></span>
         <small class="builder-help">Escolha uma categoria e uma peça, depois toque/clique ou arraste sobre os quadrados. As peças mostradas são as da região deste lugar no mapa-mundi. Use “Mover mapa” para navegar. No computador, o botão direito apaga (uma construção sai inteira).</small>
@@ -223,7 +225,7 @@
   </dialog>
 
   <script src="site-header.js"></script>
-  <script type="module" src="mapa.js?v=provisoes-estoque"></script>
+  <script type="module" src="mapa.js?v=receitas-vila"></script>
   <script defer src="mapa-zonas.js?v=pedra1"></script>
 </body>
 </html>

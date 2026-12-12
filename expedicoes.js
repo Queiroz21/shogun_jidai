@@ -46,7 +46,7 @@ function enemyCard(foe, index, track = false) {
     <p>${escape(foe.perfil)}</p>
     <p><strong>${Object.entries(foe.recursos).map(([name, value]) => `${name} ${value}`).join(" · ")}</strong></p>
     <p>${Object.entries(foe.atributos).map(([name, value]) => `${name.toUpperCase()} ${value}`).join(" · ")}</p>
-    <p>${escape(foe.equipamento)} · Deslocamento de até ${foe.passo} casas. Guarda válida: reduz até ${foe.guarda} HP, limitada a metade do dano recebido.</p>
+    <p>${escape(foe.equipamento)} · Deslocamento de até ${foe.passo} casas. Guarda válida: reduz de 1 até ${foe.guarda} HP, com teto de metade do dano antes do mínimo.</p>
     <p>Ataque físico adjacente: ${foe.physical} HP · 3 VIG.</p>
     ${foe.jutsu ? `<p><strong>${escape(foe.jutsu.nome)}</strong> · ${escape(foe.jutsu.alcance)} ${foe.jutsu.dano} HP · ${foe.jutsu.chakra} CH.</p>` : ""}
     ${track ? `<fieldset class="encounter-track">

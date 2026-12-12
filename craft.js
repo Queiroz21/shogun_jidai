@@ -1,4 +1,5 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
+import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
 import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=craft1";
@@ -268,15 +269,25 @@ function recipePage(entry) {
     <div class="content"><div>${recipeBody(entry)}</div>${facts([["Produz", itemLink(product.id)], ["Versão", esc(entry.versao)], ["Id", `<code>${esc(entry.id)}</code>`]])}</div>`;
 }
 
+function constructionList(entry, phase) {
+  return constructionRecipe(entry, phase).map(material => {
+    const label = esc(constructionMaterialLabel(material));
+    const href = material.kind === "wood" ? "#itens/madeiras" : material.kind === "mineral" ? "#itens/minerios"
+      : item.has(material.itemId) ? `#item/${material.itemId}` : `oficios.html#oficio/${material.itemId}`;
+    return `<li><strong>${material.quantity} un.</strong> <a href="${href}">${label}</a></li>`;
+  }).join("");
+}
+
 function buildingPage(entry) {
-  const build = entry.construcao;
   return `<p class="category">Prédio da vila · ${entry.fase ? `fase ${entry.fase}` : "livre"}${entry.melhora ? ` · melhoria de ${link("predio", entry.melhora, data.predios.find(p => p.id === entry.melhora)?.nome || entry.melhora)}` : ""}</p>
     <h1>${esc(entry.nome)}</h1>
     <figure class="building-art"><img id="building-img" src="${buildingSrc(entry.id)}" alt="${esc(entry.nome)}" onerror="this.closest('figure').hidden=true">
       <figcaption>Cor do clã: ${BUILDING_COLORS.map((color, i) => `<button type="button" class="swatch swatch-${color}" data-color="${color}" aria-pressed="${i === 0}" title="${color}"></button>`).join("")}</figcaption></figure>
     <div class="content"><div><h2>Materiais de construção</h2>
-      ${build.materiais.length ? `<ul class="chain">${build.materiais.map(ingredientChain).join("")}</ul>` : `<p>${pend(build.nota || "custo pendente")}</p><p>Assim que o custo for definido (ex.: madeira por rank, minério, pedra), a cadeia de coleta aparece aqui com os locais e regiões de cada material.</p>`}
-      <h2>O que produz</h2><p>${pend("o guia não liga receitas a prédios")}</p>
+      ${entry.fase ? "" : `<label>Escala atual da vila <select id="building-scale">${villageConstructionScale.map(({ name }, index) => `<option value="${index + 1}">${name}</option>`).join("")}</select></label>`}
+      <ul class="chain" id="building-materials">${constructionList(entry, entry.fase || 1)}</ul>
+      <p>Qualquer madeira ou minério que alcance o rank indicado serve. Procure na sua região ou negocie o lote com um NPC. Registre as entradas no estoque da vila antes de construir.</p>
+      <p>Se um membro com Senjutsu e Mokuton liberado participar, líder ou vice pode registrar a contribuição no mapa e dispensar a madeira. Os outros materiais continuam exigidos.</p>
     </div>${facts([["Id", `<code>${esc(entry.id)}</code>`], ["Fase", entry.fase ? String(entry.fase) : "livre"], ["Grupo", esc(entry.grupo)], ["Nível", entry.nivel ? String(entry.nivel) : ""]])}</div>`;
 }
 
@@ -286,7 +297,7 @@ function overview(tab) {
     locais:["Lugares de coleta", "Escolha o que procura e negocie a quantidade com um NPC em troca de ajuda, missão ou outros bens. A coleta direta depende do local e da cena."],
     itens:[currentItemGroup ? ITEM_GROUPS[currentItemGroup].label : "Itens", "Escolha uma categoria ou busque um item pelo nome."],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
-    predios:["Prédios", `${data.predios.length} prédios da vila. Custos de construção ainda não definidos.`]
+    predios:["Prédios", `${data.predios.length} prédios da vila. Do Povoado em diante, as obras pedem lotes maiores de madeira, minérios e insumos. Divida a coleta em cenas e negocie materiais de outras regiões quando necessário.`]
   }[tab];
   const gallery = tab === "predios" ? `<div class="building-grid">${data.predios.map(e => `<a href="#predio/${e.id}"><img src="${buildingSrc(e.id)}" alt="" loading="lazy" onerror="this.hidden=true"><span>${esc(e.nome)}</span><small>${e.fase ? `fase ${e.fase}` : "livre"}</small></a>`).join("")}</div>`
     : tab === "itens" ? '<div id="item-gallery" class="item-gallery"></div>'
@@ -359,6 +370,9 @@ function route(keepScroll) {
   article.innerHTML = (currentTab === "itens" ? `<nav class="craft-tabs item-tabs" aria-label="Categorias de itens">
     ${groupLinks.map(([key, label]) => `<a href="#itens${key ? "/" + key : ""}"${key === currentItemGroup ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("")}
   </nav>` : "") + page;
+  document.getElementById("building-scale")?.addEventListener("change", event => {
+    document.getElementById("building-materials").innerHTML = constructionList(building.get(id), Number(event.target.value));
+  });
   renderList();
   if (raw && keepScroll !== true) window.scrollTo({ top:0 });
 }

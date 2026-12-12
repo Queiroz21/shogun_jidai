@@ -15,7 +15,7 @@ As regras confirmadas de bento em cena, pesca, negociação com NPCs, reconhecim
 
 O estoque coletivo segue a vila ou assentamento cadastrado no mapa. Na janela do mapa local, **Estoque da vila** disponibiliza o saldo para líder, vice e membros. O estoque coletivo é separado do inventário pessoal. Uma movimentação grava o saldo e a entrada imutável de histórico na mesma transação. O saldo mínimo é zero. O depósito manual registra a entrada de um lote de recursos.
 
-Para uma construção, líder ou vice pode indicar o item e a quantidade consumidos. O mapa grava a construção e o débito na mesma transação. Os prédios ainda aguardam receitas padronizadas de materiais.
+Para uma construção, líder ou vice usa a receita do prédio. O mapa grava a construção e todos os débitos na mesma transação. O custo sobe a partir do Povoado, com quantidades maiores e ranks mínimos. Exemplo de obra padrão no Povoado: 55 unidades de madeira E+, 30 de minério D+ e 20 de insumo. Se um membro com Senjutsu e Mokuton liberado participar, a liderança registra o nome na movimentação. Essa contribuição cobre a madeira da obra.
 
 O fluxo de doação e transferência entre estoques precisa da mesma atomicidade: saída e entrada na mesma operação e um identificador por entrega. Até existir esse fluxo, uma anotação no estoque coletivo não retira um item pessoal, não compra nada e não pode ser usada como prova de transferência. O histórico guarda autor, data, item, motivo e saldos anterior e novo.
 
@@ -118,7 +118,7 @@ Os NPCs gerados usam 100 + 8 × (nível − 1) pontos, distribuídos conforme o 
 
 - **Jutsu:** para um acerto pleno, base da técnica **+ 2 × modificador de POT**. CTR governa precisão ou sustentação conforme o Jutsu. Depois do multiplicador elemental, arredonde o dano ao múltiplo de cinco mais próximo, com piso de 5 se a técnica causa dano. Como comparativo, teste área com o dano baixo do rank e controle sem dano inicial.
 - **Físico:** base do golpe **+ 2 × modificador de FOR**, com o mesmo arredondamento e piso. AGI governa contato e tempo. Armas e golpes que usem outro atributo precisam declarar isso na ficha. O soco dos NPCs é adjacente e gasta 3 VIG.
-- **Guarda:** numa defesa válida, reduza dano pelo valor de guarda **+ modificador de FOR**, arredondado para o múltiplo de cinco mais próximo. O teto é **50% do dano recebido**, arredondado para baixo em múltiplos de cinco. CON entra quando o efeito exigir suportar ferimento, fadiga ou pressão. CON também aumenta HP e VIG.
+- **Guarda:** numa defesa válida, reduza dano pelo valor de guarda **+ modificador de FOR**, arredondado para o múltiplo de cinco mais próximo. Aplique o teto de **50% do dano recebido**, arredondado para baixo em múltiplos de cinco, e depois a redução mínima de **1 HP** se havia dano. CON entra quando o efeito exigir suportar ferimento, fadiga ou pressão. CON também aumenta HP e VIG.
 - **Barreira:** o HP da tabela é a integridade absorvível da barreira, consumida pelos golpes que ela intercepta. Testar **+ modificador de CTR** só na variante de manutenção ativa. Definir cobertura, janela e o destino do dano excedente na ficha de cada barreira.
 - **Equipamentos:** a vitrine anterior usa ATK/DEF em outra escala. A armadura E com DEF 50 ou uma arma E com ATK 50 não deve somar 50 ao HP deste piloto sem uma conversão validada.
 

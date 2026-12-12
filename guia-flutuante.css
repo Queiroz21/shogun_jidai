@@ -1,0 +1,51 @@
+#wiki-help-launcher {
+  position: fixed;
+  z-index: 2001;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 3rem;
+  height: 3rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #d6a6c8;
+  border-radius: 50%;
+  background: #512b50;
+  color: #fff2f9;
+  box-shadow: 0 .25rem 1rem #08050c99;
+  font: 700 1.35rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#wiki-help-launcher[hidden] { display: none; }
+body.map-page #wiki-help-launcher { right: auto; left: max(1rem, env(safe-area-inset-left)); }
+#wiki-help-launcher:hover, #wiki-help-dialog header button:hover { background: #73416c; }
+#wiki-help-launcher:focus-visible, #wiki-help-dialog header button:focus-visible { outline: 2px solid #ffd6a2; outline-offset: 3px; }
+
+#wiki-help-dialog {
+  position: fixed;
+  inset: auto max(.75rem, env(safe-area-inset-right)) max(env(safe-area-inset-bottom), calc(var(--wiki-help-bottom, 0px) + .75rem)) auto;
+  box-sizing: border-box;
+  width: min(25rem, calc(100vw - 1.5rem));
+  height: min(33rem, calc(var(--wiki-help-height, 100dvh) - 1.5rem));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #997391;
+  border-radius: .9rem;
+  background: #1d1424;
+  color: #fff2f9;
+  box-shadow: 0 1rem 3rem #0b0414b3;
+  font: 1rem/1.4 system-ui, sans-serif;
+}
+
+#wiki-help-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#wiki-help-dialog::backdrop { background: #100a1866; }
+#wiki-help-dialog header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .4rem .65rem .4rem 1rem; border-bottom: 1px solid #574263; }
+#wiki-help-dialog h2 { margin: 0; color: inherit; font: 600 1.05rem/1.25 system-ui, sans-serif; }
+#wiki-help-dialog header button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; margin: 0; padding: 0; border: 0; border-radius: .4rem; background: #32203c; color: inherit; font: 1.45rem/1 system-ui, sans-serif; cursor: pointer; }
+#wiki-help-dialog iframe { display: block; width: 100%; height: 100%; border: 0; }

@@ -491,11 +491,11 @@ height: auto;
       }
     }
 </style>
-  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=menu-completo">
   <link rel="stylesheet" href="perfil-ficha.css?v=radar-escuro">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
-  <script src="portal-theme.js?v=tema-topo"></script>
+  <script src="portal-theme.js?v=guia-flutuante"></script>
 </head>
 <body class="ficha-look ficha-art">
 <div class="ficha-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -603,6 +603,7 @@ height: auto;
     <label>Rank da ação<select id="profile-combat-rank"></select></label>
     <label>Elemento do Jutsu<select id="profile-combat-element"></select></label>
     <label>Elemento em oposição<select id="profile-combat-defense"></select></label>
+    <label>Dano recebido <input id="profile-combat-incoming" type="number" min="0" step="1" placeholder="Dano do jutsu acima"></label>
   </div>
   <div style="overflow-x:auto">
     <table class="attributes-table">
@@ -610,6 +611,27 @@ height: auto;
       <tbody id="profile-combat-damage"></tbody>
     </table>
   </div>
+  <details>
+    <summary>Recursos da cena e Bunshin</summary>
+    <p>As reservas começam cheias. Ajuste para os saldos atuais da cena. A divisão se aplica às variantes físicas que têm essa regra.</p>
+    <div class="profile-combat-fields">
+      <label>Chakra atual<input id="profile-combat-chakra" type="number" min="0" step="1"></label>
+      <label>Vigor atual<input id="profile-combat-vigor" type="number" min="0" step="1"></label>
+      <label>Custo da técnica em CH<input id="profile-combat-cost" type="number" min="1" step="1" placeholder="Padrão do rank"></label>
+      <label>Clones físicos<input id="profile-combat-clones" type="number" min="1" step="1" value="2"></label>
+    </div>
+    <p id="profile-combat-payment"></p>
+    <p id="profile-combat-bunshin"></p>
+  </details>
+  <details>
+    <summary>Kawarimi, Shunshin e deslocamento</summary>
+    <p>Cenários de teste. Kawarimi supõe chegada livre e fora do golpe. Shunshin exige trajeto transitável. O movimento comum tem uma oportunidade por rodada.</p>
+    <div class="profile-combat-fields">
+      <label>PER de quem rastreia<input id="profile-combat-pursuit" type="number" min="0" step="1" value="40"></label>
+      <label>Andar normal em casas<input id="profile-combat-steps" type="number" min="1" step="1" value="4"></label>
+    </div>
+    <p id="profile-combat-techniques"></p>
+  </details>
   <a href="exploracao.html#duvidas-comuns">Ver exemplos em Dúvidas comuns</a>
 </details>
 <div class="attributes-section" id="legacy-attributes">
@@ -726,7 +748,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
-import { renderCombatProfile } from "./perfil-combate.js";
+import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v2";
 import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
   import {
     collection,

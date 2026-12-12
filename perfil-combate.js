@@ -1,5 +1,6 @@
-import { elementalMultiplier, guardReduction, hitDamage, mod, opposedChance, roundCombat } from "./combate-calculos.js";
+import { elementalMultiplier, guardReduction, hitDamage, kawarimiOutcome, mod, opposedChance, payJutsu, roundCombat, splitBunshin, vigorCost } from "./combate-calculos.js?v=guarda-minima";
 import { ranks } from "./expedicoes-modelo.js";
+import { recursosDaFicha } from "./ficha-base.js";
 
 const checks = [
   ["Ataque físico rápido", "AGI × AGI", "agi"],
@@ -12,6 +13,9 @@ const checks = [
   ["Vencer uma guarda", "POT × FOR", "pot"]
 ];
 const elements = { neutro:"Neutro", fogo:"Fogo", vento:"Vento", raio:"Raio", terra:"Terra", agua:"Água" };
+const byField = name => document.getElementById(`profile-combat-${name}`);
+const validNumber = (field, fallback) => field.value !== "" && field.validity.valid ? field.valueAsNumber : fallback;
+let lastBase;
 
 export function renderCombatProfile(base) {
   const panel = document.getElementById("profile-combat");
@@ -23,6 +27,21 @@ export function renderCombatProfile(base) {
   const rank = document.getElementById("profile-combat-rank");
   const element = document.getElementById("profile-combat-element");
   const defense = document.getElementById("profile-combat-defense");
+  const incoming = byField("incoming");
+  const chakra = byField("chakra");
+  const vigor = byField("vigor");
+  const cost = byField("cost");
+  const clones = byField("clones");
+  const pursuit = byField("pursuit");
+  const steps = byField("steps");
+  const resources = recursosDaFicha(base);
+  chakra.max = resources.Chakra;
+  vigor.max = resources.Vigor;
+  if (lastBase !== base) {
+    lastBase = base;
+    chakra.value = resources.Chakra;
+    vigor.value = resources.Vigor;
+  }
   if (!rank.options.length) {
     rank.append(...Object.keys(ranks).map(key => new Option(key, key)));
     rank.value = "C";
@@ -44,19 +63,39 @@ export function renderCombatProfile(base) {
     const scale = ranks[rank.value];
     const multiplier = elementalMultiplier(element.value, defense.value);
     const jutsu = hitDamage(scale.dano[1], base.pot, element.value, defense.value);
-    const guard = roundCombat(scale.guarda + mod(base.for));
+    const guard = Math.max(1, roundCombat(scale.guarda + mod(base.for)));
+    const received = validNumber(incoming, jutsu);
+    const reduction = guardReduction(received, guard);
     damage.replaceChildren();
     for (const [label, value] of [
       ["Golpe físico padrão em acerto pleno", `${hitDamage(scale.fisico[1], base.for)} HP`],
       ["Jutsu padrão em acerto pleno", `${jutsu} HP (×${multiplier.toLocaleString("pt-BR")})`],
-      ["Sua guarda válida contra um golpe desse dano", `Reduz ${guardReduction(jutsu, guard)} HP (Guarda ${guard})`],
-      ["Integridade padrão de uma barreira desse rank", `${scale.barreira} HP`]
+      ["Sua guarda válida contra esse dano", `Reduz ${reduction} HP (Guarda ${guard}). Passam ${received - reduction} HP.`],
+      ["Barreira padrão após interceptar o golpe", `${Math.max(0, scale.barreira - received)} de ${scale.barreira} HP. Excedente de ${Math.max(0, received - scale.barreira)} HP, conforme a técnica.`]
     ]) {
       const row = damage.insertRow();
       row.insertCell().textContent = label;
       row.insertCell().textContent = value;
     }
+    const ch = validNumber(chakra, resources.Chakra);
+    const vig = validNumber(vigor, resources.Vigor);
+    const jutsuCost = validNumber(cost, scale.chakra);
+    const cloneCount = validNumber(clones, 2);
+    const paid = payJutsu(ch, vig, jutsuCost);
+    const payment = `${jutsuCost} CH ou, se faltar Chakra, ${vigorCost(jutsuCost)} VIG.`;
+    byField("payment").textContent = paid.paidWith
+      ? `${payment} Pagamento em ${paid.paidWith}. Sobram ${paid.chakra} CH e ${paid.vigor} VIG. Com os saldos atuais, até ${Math.floor(ch / jutsuCost) + Math.floor(vig / vigorCost(jutsuCost))} usos desse custo.`
+      : `${payment} As reservas atuais são insuficientes.`;
+    const { perClone, original } = splitBunshin(paid.chakra, paid.vigor, cloneCount);
+    byField("bunshin").textContent = paid.paidWith
+      ? `Bunshin após conjurar: ${cloneCount + 1} partes. Original com ${original.chakra} CH e ${original.vigor} VIG. Cada clone recebe ${perClone.chakra} CH e ${perClone.vigor} VIG e devolve o saldo que sobrar.`
+      : "A divisão do Bunshin exige pagar a conjuração primeiro.";
+    const move = validNumber(steps, 4);
+    const pursuer = validNumber(pursuit, 40);
+    const exchange = kawarimiOutcome(base.ctr, validNumber(opponent, 40), base.per, pursuer, received);
+    const timing = mod(base.agi) - mod(validNumber(opponent, 40));
+    byField("techniques").textContent = `Kawarimi (${ranks.E.chakra} CH ou ${vigorCost(ranks.E.chakra)} VIG se faltar Chakra): ${exchange.exchange}, ${exchange.damage} HP de dano. Rastreio: ${exchange.tracking}. Shunshin na disputa de tempo: AGI ${timing > 0 ? "acima" : timing < 0 ? "abaixo" : "no mesmo patamar"}. Andar ${move}, saltar ${move * 2}, correr ${move * 3} casas no piloto.`;
   }
-  for (const input of [opponent, rank, element, defense]) input.oninput = render;
+  for (const input of [opponent, rank, element, defense, incoming, chakra, vigor, cost, clones, pursuit, steps]) input.oninput = render;
   render();
 }

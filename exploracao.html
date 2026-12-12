@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Exploração | Wiki Shogun Jidai</title>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
-  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=menu-completo">
   <link rel="stylesheet" href="expedicoes.css">
-  <script src="portal-theme.js?v=tema-topo"></script>
+  <script src="portal-theme.js?v=guia-flutuante"></script>
 </head>
 <body>
   <header class="masthead">
@@ -54,7 +54,7 @@
     </section>
     <section id="duvidas-comuns" class="expedition-panel" aria-labelledby="common-questions-title">
       <h2 id="common-questions-title">Dúvidas comuns</h2>
-      <details>
+      <details id="bentos-em-cena">
         <summary>Preciso de bento para caçar perto de casa?</summary>
         <p>Uma caçada C de meio dia na própria região fica dispensada. A mesma caçada com um dia inteiro exige bento. No mapa, indique atividade, rank e duração. Se for cozinhar, vincule a cena e marque o preparo em cena.</p>
       </details>
@@ -66,7 +66,7 @@
         <summary>Quantos inimigos uma cena pode sortear?</summary>
         <p>Dois jogadores numa cena de rank D podem encontrar de 1 a 10 inimigos. Com seis ou mais, o teto é 30, mesmo em rank baixo. Cada conta espera 10 minutos entre sorteios. Confira as fichas de E a B na <a href="expedicoes.html">roleta de encontros</a>.</p>
       </details>
-      <details>
+      <details id="atributos-em-cena">
         <summary>Qual atributo entra em cada cena?</summary>
         <ul>
           <li><strong>FOR:</strong> firmar o escudo, romper um laço e aumentar o dano físico.</li>
@@ -80,12 +80,12 @@
         </ul>
         <p>Exemplo: para um jato guiado alcançar quem tenta esquivar, compare CTR com AGI. Para decidir o impacto do mesmo jato contra uma guarda firme, compare POT com FOR.</p>
       </details>
-      <details>
+      <details id="guarda-barreira">
         <summary>Guarda e HP de barreira são a mesma coisa?</summary>
-        <p><strong>Guarda</strong> é quanto uma defesa válida reduz de um golpe. Com 40 de dano e Guarda 15, passam 25 HP. No piloto, a redução não passa da metade do golpe e é calculada em múltiplos de cinco.</p>
+        <p><strong>Guarda</strong> é quanto uma defesa válida reduz de um golpe. Com 40 de dano e Guarda 15, passam 25 HP. Use a régua de múltiplos de cinco e o teto de metade do dano. Sempre que um golpe causar dano e a guarda for válida, a redução mínima é 1 HP. Contra 5 de dano, passam 4 HP.</p>
         <p><strong>HP de barreira</strong> é a integridade própria da técnica. Uma Parede com 60 HP que intercepta um golpe de 40 fica com 20 HP. Se o próximo golpe causar 30, ela se rompe. A ficha da técnica define se os 10 restantes atravessam.</p>
       </details>
-      <details>
+      <details id="vantagem-elemental">
         <summary>Como aplicar vantagem elemental?</summary>
         <p>A roda proposta para os cinco elementos básicos é Fogo → Vento → Raio → Terra → Água → Fogo. Quando os efeitos elementais se enfrentam, aplique +50% a favor ou −50% contra, depois arredonde o dano para o múltiplo de cinco mais próximo. Um golpe de 40 fica em 60 com vantagem ou em 20 com desvantagem.</p>
         <p>As linhas do diagrama de combinações mostram quais naturezas formam outras, como Água e Vento formando Gelo. Gelo, Lava e outros elementos combinados aguardam regra própria. Ataques neutros e relações sem vantagem usam multiplicador 1.</p>
@@ -98,6 +98,8 @@
   </main>
   <script type="module">
     import { missionPay, missionAverage, itemReferencePrice, ryous } from "./economia-exploracao.js";
+    const section = document.getElementById(location.hash.slice(1));
+    if (section instanceof HTMLDetailsElement) section.open = true;
     const rows = document.getElementById("exploration-prices");
     for (const [rank, band] of Object.entries(missionPay)) {
       const row = rows.insertRow();
