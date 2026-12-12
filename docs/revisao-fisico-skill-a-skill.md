@@ -411,13 +411,84 @@ O dano adicional existe mesmo quando o alvo não bloqueia; a redução de mitiga
 
 Some 1 / 2 / 3 / 4 / 5 ao dano-base de cada soco permitido. Normalmente o bônus entra uma vez porque existe um único soco por ação. Se outra Skill ou habilidade permitir explicitamente dois socos no turno, aplique o bônus a cada soco efetivamente permitido e resolvido; a narração de vários golpes não multiplica o bônus sozinha.
 
-### 40. Sequência de Punhos · `pugilista_agil` — remodelar
+### 40. Sequência de Punhos · `pugilista_agil` — aprovada
 
-A versão de “proficiência no desempate” foi reaberta. A nova identidade será permitir dois socos reais dentro de uma ação, esclarecendo custo, dano do segundo golpe, defesas e interação com Punho Básico.
+Use uma ação principal e gaste 10 Vigor para realizar dois socos contra o mesmo alvo adjacente. Resolva os golpes separadamente; não há movimento entre eles. O segundo soco causa 20% / 40% / 60% / 80% / 100% do dano normal conforme o nível, arredondando para baixo.
+
+Punho Básico aplica seu bônus a cada soco permitido. Outros bônus limitados a uma vez por ação entram apenas uma vez, salvo texto expresso. Se o alvo sair do alcance ou ficar indisponível depois do primeiro golpe, o segundo é perdido.
 
 ### 41. Punho Perfurante · `punhos_de_chakra_perfuracao` — aprovada
 
 Declare antes do ataque e pague 5 Chakra. Ao acertar proteção compatível, reduza sua mitigação em 1 / 2 / 3 / 4 / 5, até o mínimo de zero. Não aumenta dano contra alvo sem proteção; esquiva e bloqueio total continuam válidos. Punho Básico pode complementar o soco uma vez por golpe efetivamente permitido.
+
+### 42. Reflexos de Combate · `reflexos_de_combate` — aprovada
+
+Skill passiva de leitura defensiva. PER é o primeiro comparador para perceber e interpretar uma ameaça visível; Reflexos de Combate 1–5 funciona como proficiência técnica quando os modificadores estiverem iguais ou próximos. Depois da leitura, o personagem ainda precisa escolher e possuir uma resposta defensiva válida.
+
+Não concede reação, movimento, bloqueio ou esquiva adicional e não detecta ameaça verdadeiramente imperceptível sem outra capacidade apropriada.
+
+### 43. Aparo de Mãos Nuas · `aparo_de_maos_nuas` — aprovada
+
+Resposta defensiva contra ataque físico desarmado corpo a corpo. Custa 5% do Vigor máximo por tentativa. Compare AGI e as Skills pertinentes.
+
+- Vitória: desvie completamente o golpe.
+- Empate: receba 50% do dano.
+- Derrota: receba o dano reduzido em 5% / 10% / 15% / 20% / 25% conforme o nível.
+
+Arredonde para baixo. Esta Skill não causa dano ao atacante.
+
+### 44. Aparo Avançado · `aparo_avancado` — aprovada
+
+**Pré-requisito:** Aparo de Mãos Nuas 5. Ao vencer o aparo contra golpe desarmado, cause ao membro atacante um contra-impacto de 10% / 20% / 30% / 40% / 50% do dano do seu ataque desarmado básico, arredondando para baixo.
+
+Punho Básico aumenta normalmente o dano-base usado nesse cálculo. Bônus de técnicas, jutsus e manobras especiais não entram. Não custa ação ofensiva adicional e não ocorre em empate ou derrota.
+
+### 45. Aparar o Aço · `aparar_o_aco` — aprovada
+
+**Pré-requisito:** Aparo Avançado 5. Custa 8% do Vigor máximo por tentativa. Permite desviar arma corpo a corpo atingindo sua lateral, haste ou região segura.
+
+- Em empate ou derrota, receba o dano integral.
+- Em vitória, desvie o ataque e receba 50% / 40% / 30% / 20% / 10% de dano residual conforme o nível.
+
+Não funciona contra ataque de área, arma flexível fora de controle, energia contínua ou arma grande demais para ser desviada.
+
+### 46. Punhos de Chakra: Aparar · `punhos_de_chakra_aparar` — aprovada
+
+**Pré-requisitos:** Aparar o Aço 5 e Fluxo de Chakra 3. Aplique Chakra somente durante a resposta. O custo é 10% / 9% / 8% / 7% / 6% do Chakra máximo conforme o nível.
+
+Em sucesso, elimine o dano residual de Aparar o Aço e permita contato seguro com lâminas e armas compatíveis. Não quebra nem desarma automaticamente. Em empate ou derrota, o ataque ainda causa o dano normal. Não exige concentração sustentada.
+
+### 47. Aparar Projéteis · `aparar_projeteis` — aprovada
+
+**Pré-requisito:** Punhos de Chakra: Aparar 1. Custa 8% do Vigor máximo por resposta e permite desviar 2 / 3 / 4 / 5 / 6 projéteis físicos leves pertencentes à mesma ação conforme o nível.
+
+Use AGI e a Skill contra o atributo e a técnica do disparo. Os projéteis seguem para uma direção segura; não podem ser redirecionados contra outro alvo. Explosivos, gigantes, energéticos e efeitos de área não são elegíveis.
+
+### 48. Repelimento Contínuo · `repelimento_continuo` — aprovada
+
+**Pré-requisito:** Aparar Projéteis 5. Ative com ação bônus, ocupe concentração e pague 10% / 9% / 8% / 7% / 6% do Vigor máximo por turno conforme o nível.
+
+Enquanto estiver ativo, a manutenção substitui os custos individuais de Vigor de Aparo de Mãos Nuas, Aparar o Aço e Aparar Projéteis. Não cobre Punhos de Chakra: Aparar, que continua consumindo Chakra. Não concede respostas adicionais; cada aparo ainda utiliza uma resposta disponível e precisa vencer seu confronto.
+
+### 49. Repelimento Pesado · `repelimento_pesado` — aprovada
+
+**Pré-requisito:** Aparar Projéteis 1. Gaste 10% do Chakra máximo por tentativa para desviar projétil físico médio ou pesado de até 20% / 40% / 60% / 80% / 100% da sua capacidade normal de erguer conforme o nível.
+
+Compare FOR contra FOR, POT ou atributo pertinente do lançamento e as Skills envolvidas. Em sucesso, mude a trajetória para uma direção segura. Não devolve o objeto ao atacante e não interrompe automaticamente explosivos.
+
+### 50. Repelimento de Ninjutsu · `repelimento_de_ninjutsu` — aprovada
+
+**Pré-requisito:** Repelimento Pesado 3. Para tentar desviar, pague pelo menos 50% do custo de Chakra registrado no Jutsu, arredondando para cima. Propriedades específicas podem exigir custo maior.
+
+```text
+lvl 1 → Jutsu compacto até rank E.
+lvl 2 → Jutsu compacto até rank D.
+lvl 3 → Jutsu compacto até rank C.
+lvl 4 → Jutsu compacto até rank B.
+lvl 5 → Jutsu compacto até rank A.
+```
+
+Compare FOR contra POT e as Skills, Rank, domínio e propriedades envolvidos. Não funciona contra técnicas cortantes, perfurantes, explosivas, de área, contínuas, gasosas, envolventes ou sem núcleo físico desviável. Em sucesso, muda a direção para um local seguro; não aponta contra outro alvo nem dissipa automaticamente.
 
 ## Controle integral da revisão
 
@@ -467,20 +538,20 @@ Legenda: `[x]` aprovada nesta revisão; `[P]` já publicada com carrossel; `[ ]`
 - [x] Pés Marciais · `pes_marciais`
 - [x] Pés de Chakra: Esmagamento · `pes_de_chakra_esmagamento`
 - [x] Punho Básico · `socos_pesados`
-- [?] Sequência de Punhos · `pugilista_agil` — remodelar para dois socos
+- [x] Sequência de Punhos · `pugilista_agil`
 - [x] Punho Perfurante · `punhos_de_chakra_perfuracao`
 
 ### Movimentação Defensiva · 23
 
-- [P] Reflexos de Combate · `reflexos_de_combate`
-- [ ] Aparo de Mãos Nuas · `aparo_de_maos_nuas`
-- [ ] Aparo Avançado · `aparo_avancado`
-- [ ] Aparar o Aço · `aparar_o_aco`
-- [ ] Punhos de Chakra: Aparar · `punhos_de_chakra_aparar`
-- [ ] Aparar Projéteis · `aparar_projeteis`
-- [ ] Repelimento Contínuo · `repelimento_continuo`
-- [ ] Repelimento Pesado · `repelimento_pesado`
-- [ ] Repelimento de Ninjutsu · `repelimento_de_ninjutsu`
+- [x] Reflexos de Combate · `reflexos_de_combate`
+- [x] Aparo de Mãos Nuas · `aparo_de_maos_nuas`
+- [x] Aparo Avançado · `aparo_avancado`
+- [x] Aparar o Aço · `aparar_o_aco`
+- [x] Punhos de Chakra: Aparar · `punhos_de_chakra_aparar`
+- [x] Aparar Projéteis · `aparar_projeteis`
+- [x] Repelimento Contínuo · `repelimento_continuo`
+- [x] Repelimento Pesado · `repelimento_pesado`
+- [x] Repelimento de Ninjutsu · `repelimento_de_ninjutsu`
 - [P] Defesa Básica · `defesa_basica`
 - [P] Mantendo a Guarda · `mantendo_a_guarda`
 - [ ] Punhos de Chakra: Bloqueio · `punhos_de_chakra_bloqueio`

@@ -36,11 +36,21 @@ const skillArticleMetadata = {
   "pes-marciais": { type: "Passiva", activation: "Integrada ao chute", prerequisites: [{ id: "chutes-pesados", name: "Chutes Pesados", level: 1 }] },
   "pes-de-chakra-esmagamento": { type: "Ativa", activation: "Declarada antes do chute", cost: "5 Chakra", duration: "Um chute", prerequisites: [{ id: "pes-marciais", name: "Pés Marciais", level: 4 }] },
   "punho-basico": { type: "Passiva", activation: "Automática em soco permitido", prerequisites: [] },
+  "sequencia-de-punhos": { type: "Ativa", activation: "Ação principal", cost: "10 Vigor", duration: "Dois socos", prerequisites: [{ id: "punho-basico", name: "Punho Básico", level: 1 }] },
   "punho-perfurante": { type: "Ativa", activation: "Declarada antes do soco", cost: "5 Chakra", duration: "Um soco", prerequisites: [{ id: "sequencia-de-punhos", name: "Sequência de Punhos", level: 1 }] },
   "imobilizacao-acrobatica": { type: "Ativa", activation: "Parte da ação de aproximação e Imobilização", cost: "Movimento e salto normais", duration: "Até resolver a tentativa", prerequisites: [{ id: "imobilizacao-negra", name: "Imobilização Negra", level: 1 }] },
   "quebra-de-defesa-parcial": { type: "Passiva opcional", activation: "Durante Imobilização mantida", duration: "Enquanto a contenção durar", prerequisites: [{ id: "imobilizacao", name: "Imobilização", level: 1 }] },
   "mamilos-doloridos": { type: "Ativa", activation: "Durante Imobilização válida", cost: "Não definido", duration: "Até o fim do próximo turno do alvo", prerequisites: [{ id: "quebra-de-defesa-parcial", name: "Quebra de Defesa Parcial", level: 1 }] },
-  "quebra-de-defesa-completa": { type: "Passiva aplicada à contenção", activation: "Durante Imobilização mantida", duration: "Enquanto a contenção durar", prerequisites: [{ id: "mamilos-doloridos", name: "Mamilos Doloridos", level: 5 }] }
+  "quebra-de-defesa-completa": { type: "Passiva aplicada à contenção", activation: "Durante Imobilização mantida", duration: "Enquanto a contenção durar", prerequisites: [{ id: "mamilos-doloridos", name: "Mamilos Doloridos", level: 5 }] },
+  "reflexos-de-combate": { type: "Passiva", activation: "Ao interpretar ameaça visível", prerequisites: [] },
+  "aparo-de-maos-nuas": { type: "Resposta ativa", activation: "Resposta defensiva", cost: "5% do Vigor máximo", duration: "Uma tentativa", prerequisites: [{ id: "reflexos-de-combate", name: "Reflexos de Combate", level: 1 }] },
+  "aparo-avancado": { type: "Passiva aplicada ao aparo", activation: "Ao vencer Aparo de Mãos Nuas", prerequisites: [{ id: "aparo-de-maos-nuas", name: "Aparo de Mãos Nuas", level: 5 }] },
+  "aparar-o-aco": { type: "Resposta ativa", activation: "Resposta defensiva", cost: "8% do Vigor máximo", duration: "Uma tentativa", prerequisites: [{ id: "aparo-avancado", name: "Aparo Avançado", level: 5 }] },
+  "punhos-de-chakra-aparar": { type: "Resposta ativa com Chakra", activation: "Durante o aparo", cost: "10% / 9% / 8% / 7% / 6% do Chakra máximo", duration: "Uma tentativa", prerequisites: [{ id: "aparar-o-aco", name: "Aparar o Aço", level: 5 }, { id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 3 }] },
+  "aparar-projeteis": { type: "Resposta ativa", activation: "Resposta defensiva", cost: "8% do Vigor máximo", duration: "Uma ação de projéteis", prerequisites: [{ id: "punhos-de-chakra-aparar", name: "Punhos de Chakra: Aparar", level: 1 }] },
+  "repelimento-continuo": { type: "Ativa sustentada", activation: "Ação bônus", cost: "Vigor pela manutenção", duration: "Enquanto sustentada", maintenance: "10% / 9% / 8% / 7% / 6% do Vigor máximo", concentration: "Sim", prerequisites: [{ id: "aparar-projeteis", name: "Aparar Projéteis", level: 5 }] },
+  "repelimento-pesado": { type: "Resposta ativa com Chakra", activation: "Resposta defensiva", cost: "10% do Chakra máximo", duration: "Uma tentativa", prerequisites: [{ id: "aparar-projeteis", name: "Aparar Projéteis", level: 1 }] },
+  "repelimento-de-ninjutsu": { type: "Resposta ativa com Chakra", activation: "Resposta defensiva", cost: "Pelo menos 50% do custo de Chakra do Jutsu", duration: "Uma tentativa", prerequisites: [{ id: "repelimento-pesado", name: "Repelimento Pesado", level: 3 }] }
 };
 
 const physicalSkillArticles = [
@@ -427,5 +437,138 @@ const physicalSkillArticles = [
       ["Quando não funciona", "Prender a perna de um alvo não compromete automaticamente uma guarda executada com os dois braços. Sem ligação física entre a contenção e a defesa, nenhum bônus é ignorado."]
     ],
     related: ["quebra-de-defesa-parcial", "mamilos-doloridos"]
+  },
+  {
+    id: "sequencia-de-punhos",
+    name: "Sequência de Punhos",
+    category: "Skill · Físico · Movimentação Ofensiva · Punhos",
+    status: "Aprovada",
+    summary: "Executa dois socos na mesma ação, com progressão do dano do segundo golpe.",
+    facts: { "Estágios": "5", "Segundo soco": "20% / 40% / 60% / 80% / 100% do dano normal", "Arredondamento": "Para baixo" },
+    sections: [
+      ["Funcionamento", "Use uma ação principal e gaste 10 Vigor para resolver dois socos separadamente contra o mesmo alvo adjacente, sem movimento entre eles."],
+      ["Punho Básico", "Punho Básico aumenta cada soco permitido. Outros efeitos limitados a uma vez por ação continuam entrando somente uma vez, salvo texto expresso."],
+      ["Exemplo numérico", "Um soco normal causa 20 e Punho Básico acrescenta 3. No nível 3, o primeiro causa 23 e o segundo causa 12 mais 3, total possível de 38 se ambos acertarem."],
+      ["Interrupção", "Se o alvo sair do alcance ou ficar indisponível após o primeiro golpe, o segundo é perdido."]
+    ], related: ["punho-basico", "punho-perfurante"]
+  },
+  {
+    id: "reflexos-de-combate",
+    name: "Reflexos de Combate",
+    category: "Skill · Físico · Movimentação Defensiva",
+    status: "Aprovada",
+    summary: "Aprimora a leitura técnica de ameaças visíveis antes da escolha da defesa.",
+    facts: { "Estágios": "5", "Atributo-base": "PER", "Concede resposta adicional": "Não" },
+    sections: [
+      ["Funcionamento", "PER é o primeiro comparador para perceber e interpretar uma ameaça visível. Reflexos 1–5 funciona como proficiência técnica quando os modificadores estão iguais ou próximos."],
+      ["Exemplo", "Dois personagens possuem modificador de PER +1. Reflexos de Combate pode desempatar a leitura, mas o defensor ainda precisa possuir e escolher um aparo, bloqueio ou esquiva válido."],
+      ["Limites", "Não concede reação, movimento ou defesa adicional e não revela ameaça verdadeiramente imperceptível sem outra capacidade apropriada."]
+    ], related: ["aparo-de-maos-nuas"]
+  },
+  {
+    id: "aparo-de-maos-nuas",
+    name: "Aparo de Mãos Nuas",
+    category: "Skill · Físico · Movimentação Defensiva · Aparo",
+    status: "Aprovada",
+    summary: "Desvia ataques físicos desarmados por confronto de Agilidade e técnica.",
+    facts: { "Estágios": "5", "Redução na derrota": "5% / 10% / 15% / 20% / 25%", "Empate": "Recebe 50% do dano" },
+    sections: [
+      ["Funcionamento", "Use uma resposta defensiva, pague 5% do Vigor máximo e compare AGI e as Skills pertinentes. Vitória desvia o golpe; empate recebe metade; derrota recebe o dano reduzido pelo estágio."],
+      ["Exemplo numérico", "Um golpe causaria 40. Em empate, causa 20. Em derrota contra Aparo 3, reduza 15%, ou 6, e receba 34."],
+      ["Limites", "A Skill funciona contra golpe desarmado corpo a corpo e não causa dano no atacante."]
+    ], related: ["reflexos-de-combate", "aparo-avancado"]
+  },
+  {
+    id: "aparo-avancado",
+    name: "Aparo Avançado",
+    category: "Skill · Físico · Movimentação Defensiva · Aparo",
+    status: "Aprovada",
+    summary: "Transforma um aparo desarmado vitorioso em contra-impacto no membro atacante.",
+    facts: { "Estágios": "5", "Contra-impacto": "10% / 20% / 30% / 40% / 50% do ataque desarmado básico" },
+    sections: [
+      ["Funcionamento", "Ao vencer Aparo de Mãos Nuas, cause ao membro atacante a porcentagem do seu dano desarmado básico, arredondando para baixo, sem gastar ação ofensiva adicional."],
+      ["Punho Básico", "Punho Básico aumenta o dano-base usado no cálculo. Bônus de técnicas, jutsus e manobras especiais não entram."],
+      ["Exemplo numérico", "Seu ataque básico causa 20 e Punho Básico acrescenta 4: base 24. No nível 3, o contra-impacto causa 30%, ou 7 após arredondar para baixo."],
+      ["Quando não funciona", "Não há contra-impacto em empate ou derrota."]
+    ], related: ["aparo-de-maos-nuas", "aparar-o-aco", "punho-basico"]
+  },
+  {
+    id: "aparar-o-aco",
+    name: "Aparar o Aço",
+    category: "Skill · Físico · Movimentação Defensiva · Aparo",
+    status: "Aprovada",
+    summary: "Permite desviar armas corpo a corpo com o próprio corpo, assumindo dano residual.",
+    facts: { "Estágios": "5", "Dano residual na vitória": "50% / 40% / 30% / 20% / 10%" },
+    sections: [
+      ["Funcionamento", "Pague 8% do Vigor máximo e tente atingir a lateral, haste ou região segura da arma. Empate ou derrota recebe dano integral; vitória desvia e recebe o dano residual do estágio."],
+      ["Exemplo numérico", "Uma arma causaria 50. Aparar o Aço 4 vence o confronto e recebe 20%, ou 10 de dano residual antes das resistências aplicáveis."],
+      ["Quando não funciona", "Não serve contra área, arma flexível fora de controle, energia contínua ou arma grande demais para ser desviada."]
+    ], related: ["aparo-avancado", "punhos-de-chakra-aparar"]
+  },
+  {
+    id: "punhos-de-chakra-aparar",
+    name: "Punhos de Chakra: Aparar",
+    category: "Skill · Físico · Movimentação Defensiva · Aparo",
+    status: "Aprovada",
+    summary: "Reforça o membro com Chakra para eliminar o dano residual de um aparo vitorioso.",
+    facts: { "Estágios": "5", "Custo de Chakra": "10% / 9% / 8% / 7% / 6% do máximo" },
+    sections: [
+      ["Funcionamento", "Aplique Chakra durante a resposta. Em sucesso, elimine o dano residual de Aparar o Aço e permita contato seguro com arma compatível."],
+      ["Exemplo", "Aparar o Aço 3 normalmente deixaria 30% de dano residual. Com esta Skill e vitória, esse residual cai a zero."],
+      ["Limites", "Não quebra ou desarma automaticamente. Empate ou derrota ainda recebe dano normal. A aplicação instantânea não ocupa concentração sustentada."]
+    ], related: ["aparar-o-aco", "aparar-projeteis", "fluxo-de-chakra"]
+  },
+  {
+    id: "aparar-projeteis",
+    name: "Aparar Projéteis",
+    category: "Skill · Físico · Movimentação Defensiva · Aparo",
+    status: "Aprovada",
+    summary: "Desvia vários projéteis físicos leves pertencentes à mesma ação ofensiva.",
+    facts: { "Estágios": "5", "Projéteis por resposta": "2 / 3 / 4 / 5 / 6", "Atributo-base": "AGI" },
+    sections: [
+      ["Funcionamento", "Pague 8% do Vigor máximo e confronte AGI e Skills contra o disparo. Em sucesso, desvie até o limite do estágio para direção segura."],
+      ["Exemplo", "No nível 3, uma resposta pode desviar até quatro shurikens da mesma ação, desde que vença o confronto."],
+      ["Limites", "Não redireciona contra outro alvo e não serve contra projétil explosivo, gigante, energético ou efeito de área."]
+    ], related: ["punhos-de-chakra-aparar", "repelimento-continuo", "repelimento-pesado"]
+  },
+  {
+    id: "repelimento-continuo",
+    name: "Repelimento Contínuo",
+    category: "Skill · Físico · Movimentação Defensiva · Aparo",
+    status: "Aprovada",
+    summary: "Sustenta uma postura de aparos físicos pagando uma única manutenção em Vigor.",
+    facts: { "Estágios": "5", "Manutenção de Vigor": "10% / 9% / 8% / 7% / 6% do máximo", "Concede respostas adicionais": "Não" },
+    sections: [
+      ["Funcionamento", "Ative com ação bônus e concentração. Enquanto mantida, a manutenção substitui os custos individuais de Vigor de Aparo de Mãos Nuas, Aparar o Aço e Aparar Projéteis."],
+      ["Exemplo", "No nível 3, pague 8% do Vigor máximo no turno. Os aparos físicos cobertos não cobram novamente Vigor, mas cada um ainda consome resposta disponível e exige confronto."],
+      ["Limites", "Punhos de Chakra: Aparar continua consumindo Chakra. Perder concentração ou não pagar a manutenção encerra a Skill."]
+    ], related: ["aparo-de-maos-nuas", "aparar-o-aco", "aparar-projeteis"]
+  },
+  {
+    id: "repelimento-pesado",
+    name: "Repelimento Pesado",
+    category: "Skill · Físico · Movimentação Defensiva · Aparo",
+    status: "Aprovada",
+    summary: "Usa Chakra e força corporal para desviar projéteis físicos médios e pesados.",
+    facts: { "Estágios": "5", "Limite da capacidade de erguer": "20% / 40% / 60% / 80% / 100%", "Atributo-base": "FOR" },
+    sections: [
+      ["Funcionamento", "Pague 10% do Chakra máximo e confronte FOR e as Skills contra o atributo e a técnica do lançamento. Em sucesso, desvie para uma direção segura."],
+      ["Exemplo", "Se sua capacidade normal de erguer é 100 kg, o nível 3 permite tentar repelir projétil físico de até 60 kg."],
+      ["Limites", "Não devolve o objeto ao atacante nem interrompe automaticamente efeito explosivo."]
+    ], related: ["aparar-projeteis", "repelimento-de-ninjutsu"]
+  },
+  {
+    id: "repelimento-de-ninjutsu",
+    name: "Repelimento de Ninjutsu",
+    category: "Skill · Físico · Movimentação Defensiva · Aparo",
+    status: "Aprovada",
+    summary: "Desvia a trajetória de um Ninjutsu compacto mediante confronto físico e energético.",
+    facts: { "Estágios": "5", "Rank máximo": "E / D / C / B / A", "Atributos": "FOR contra POT" },
+    sections: [
+      ["Custo", "Pague pelo menos 50% do custo de Chakra registrado no Jutsu, arredondando para cima. Propriedades específicas podem exigir mais."],
+      ["Funcionamento", "Confronte FOR e a Skill contra POT, Rank, domínio e propriedades do Jutsu. Em sucesso, mude a trajetória para local seguro sem apontar contra outro alvo."],
+      ["Exemplo numérico", "Um Jutsu elegível custa 35 Chakra. A tentativa custa pelo menos 18 Chakra após arredondar para cima."],
+      ["Quando não funciona", "Não funciona contra técnica cortante, perfurante, explosiva, de área, contínua, gasosa, envolvente ou sem núcleo físico desviável."]
+    ], related: ["repelimento-pesado"]
   }
 ];
