@@ -15,6 +15,9 @@
 .guide-message article + article { margin-top: .75rem; padding-top: .55rem; border-top: 1px solid #514259; }
 .guide-message a { color: #ffcea9; }
 .guide-message p { margin: .3rem 0; }
+.guide-message ol { margin: .45rem 0 .65rem; padding-left: 1.4rem; }
+.guide-message li + li { margin-top: .3rem; }
+.guide-sources { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .875rem; }
 .guide-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; margin-top: .85rem; }
 .guide-form label { grid-column: 1 / -1; }
 .guide-form input { min-width: 0; margin: 0; color: inherit; background: #20182a; border: 1px solid #775684; border-radius: .4rem; padding: .55rem .7rem; font: inherit; }
@@ -28,7 +31,11 @@ html[data-guide-embedded], [data-guide-embedded] body { height: 100%; background
   gap: .65rem;
   padding: .7rem;
 }
-[data-guide-embedded] .guide-questions { flex-wrap: nowrap; overflow-x: auto; margin: 0; padding: .25rem; }
-[data-guide-embedded] .guide-questions button { flex: 0 0 auto; white-space: nowrap; font-size: .8rem; }
+[data-guide-embedded] .guide-questions { margin: 0; padding: .25rem; }
+[data-guide-embedded] .guide-questions button { max-width: 100%; font-size: .85rem; text-align: left; }
 [data-guide-embedded] .guide-log { min-height: 0; max-height: none; overscroll-behavior: contain; }
 [data-guide-embedded] .guide-form { margin: 0; }
+@media (max-height: 350px) {
+  [data-guide-embedded] .wiki-guide { grid-template-rows: minmax(0, 1fr) auto; }
+  [data-guide-embedded] .guide-questions { display: none; }
+}

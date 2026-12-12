@@ -16,9 +16,17 @@ export function elementalMultiplier(attack, defense) {
   return 1;
 }
 
+export function adjustedDamage(damage, attack, defense) {
+  if (damage <= 0) return 0;
+  return Math.max(5, roundCombat(damage * elementalMultiplier(attack, defense)));
+}
+
 export function hitDamage(base, attribute, attack, defense) {
-  if (base <= 0) return 0;
-  return Math.max(5, roundCombat((base + 2 * mod(attribute)) * elementalMultiplier(attack, defense)));
+  return base > 0 ? adjustedDamage(base + 2 * mod(attribute), attack, defense) || 5 : 0;
+}
+
+export function barrierImpact(damage, hp) {
+  return { blocked:Math.min(damage, hp), remaining:Math.max(0, hp - damage), excess:Math.max(0, damage - hp) };
 }
 
 export function guardReduction(damage, guard) {

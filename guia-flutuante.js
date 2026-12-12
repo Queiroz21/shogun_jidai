@@ -1,7 +1,7 @@
-const guideUrl = new URL("guia.html?painel=1&v=2", import.meta.url);
+const guideUrl = new URL("guia.html?painel=1&v=3", import.meta.url);
 const style = document.createElement("link");
 style.rel = "stylesheet";
-style.href = new URL("guia-flutuante.css?v=1", import.meta.url).href;
+style.href = new URL("guia-flutuante.css?v=2", import.meta.url).href;
 
 const launcher = document.createElement("button");
 launcher.type = "button";

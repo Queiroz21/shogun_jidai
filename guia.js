@@ -1,6 +1,8 @@
+import { analyzeCombatQuestion } from "./guia-combate.js?v=1";
+
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];
-const stopWords = new Set("a as o os um uma de da das do dos em na nas no nos e ou se para por pra q que quem qual quais quando quanto onde como acho achar encontro encontrar pegar funciona posso pode quero saber voce meu minha esse essa mais tem sobre preciso uso usar fazer".split(" "));
+const stopWords = new Set("a as o os um uma de da das do dos em na nas no nos e ou se para por pra q que quem qual quais quando quanto onde como acho achar encontro encontrar consigo conseguir pegar funciona posso pode quero saber voce eu meu minha esse essa mais tem sobre preciso uso usar fazer favor ajuda ajude diz diga fala fale explica explique melhor seria queria gostaria alguem pessoal me algum alguma".split(" "));
 const words = value => [...new Set(tokenize(value).filter(word => !stopWords.has(word)))];
 const compact = text => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 260);
 let records = [];
@@ -111,8 +113,9 @@ function find(query) {
       : record.text.includes(term) ? 2 : 0);
     const matches = scores.filter(Boolean).length;
     const hasStrongMatch = scores.some(score => score >= 6);
-    return matches >= Math.ceil(terms.length / 2) && hasStrongMatch
-      ? [{ ...record, score:scores.reduce((a, b) => a + b, 0) + matches * 5 + record.priority }]
+    const coversTitle = record.titleWords.length > 1 && record.titleWords.every(word => terms.includes(word));
+    return (coversTitle || matches >= Math.ceil(terms.length / 2)) && hasStrongMatch
+      ? [{ ...record, score:scores.reduce((a, b) => a + b, 0) + matches * 5 + record.priority + (coversTitle ? 10 : 0) }]
       : [];
   }).sort((a, b) => b.score - a.score).slice(0, 3);
 }
@@ -122,6 +125,7 @@ const form = document.getElementById("guide-form");
 const input = document.getElementById("guide-question");
 const submit = form.querySelector("button");
 const embedded = document.documentElement.dataset.guideEmbedded === "true";
+let combatContext = null;
 const ready = importCatalogs().then(() => {
   if (document.readyState === "complete") importWiki();
   else return new Promise(resolve => window.addEventListener("load", () => { importWiki(); resolve(); }, { once:true }));
@@ -136,6 +140,33 @@ function message(text, question = false) {
   return entry;
 }
 
+function reference(title, url) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.textContent = title;
+  if (embedded) {
+    link.target = "_blank";
+    link.rel = "noopener";
+  }
+  return link;
+}
+
+function renderAnalysis(response, analysis) {
+  const title = document.createElement("strong");
+  title.textContent = analysis.title;
+  const steps = document.createElement("ol");
+  for (const text of analysis.steps) {
+    const step = document.createElement("li");
+    step.textContent = text;
+    steps.append(step);
+  }
+  const sources = document.createElement("div");
+  sources.className = "guide-sources";
+  sources.setAttribute("aria-label", "Referências da Wiki");
+  for (const [label, url] of analysis.sources) sources.append(reference(label, url));
+  response.replaceChildren(title, steps, sources);
+}
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const question = input.value.trim();
@@ -145,18 +176,18 @@ form.addEventListener("submit", async event => {
   message(question, true);
   const response = message("Consultando a Wiki…");
   try {
+    const analysis = analyzeCombatQuestion(question, combatContext);
+    combatContext = analysis?.context ?? null;
+    if (analysis) {
+      renderAnalysis(response, analysis);
+      return;
+    }
     await ready;
     const matches = find(question);
     response.textContent = matches.length ? "Encontrei estas referências na Wiki." : "Ainda não encontrei uma referência para essa pergunta. Tente o nome de um item, lugar, técnica ou regra.";
     for (const result of matches) {
       const section = document.createElement("article");
-      const link = document.createElement("a");
-      link.href = result.url;
-      link.textContent = result.title;
-      if (embedded) {
-        link.target = "_blank";
-        link.rel = "noopener";
-      }
+      const link = reference(result.title, result.url);
       const answer = document.createElement("p");
       answer.textContent = result.answer;
       section.append(link, answer);

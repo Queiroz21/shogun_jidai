@@ -1,4 +1,4 @@
-import { elementalMultiplier, guardReduction, hitDamage, kawarimiOutcome, mod, opposedChance, payJutsu, roundCombat, splitBunshin, vigorCost } from "./combate-calculos.js?v=guarda-minima";
+import { barrierImpact, elementalMultiplier, guardReduction, hitDamage, kawarimiOutcome, mod, opposedChance, payJutsu, roundCombat, splitBunshin, vigorCost } from "./combate-calculos.js?v=barreira";
 import { ranks } from "./expedicoes-modelo.js";
 import { recursosDaFicha } from "./ficha-base.js";
 
@@ -66,12 +66,13 @@ export function renderCombatProfile(base) {
     const guard = Math.max(1, roundCombat(scale.guarda + mod(base.for)));
     const received = validNumber(incoming, jutsu);
     const reduction = guardReduction(received, guard);
+    const barrier = barrierImpact(received, scale.barreira);
     damage.replaceChildren();
     for (const [label, value] of [
       ["Golpe físico padrão em acerto pleno", `${hitDamage(scale.fisico[1], base.for)} HP`],
       ["Jutsu padrão em acerto pleno", `${jutsu} HP (×${multiplier.toLocaleString("pt-BR")})`],
       ["Sua guarda válida contra esse dano", `Reduz ${reduction} HP (Guarda ${guard}). Passam ${received - reduction} HP.`],
-      ["Barreira padrão após interceptar o golpe", `${Math.max(0, scale.barreira - received)} de ${scale.barreira} HP. Excedente de ${Math.max(0, received - scale.barreira)} HP, conforme a técnica.`]
+      ["Barreira padrão após interceptar o golpe", `${barrier.remaining} de ${scale.barreira} HP. Excedente de ${barrier.excess} HP, conforme a técnica.`]
     ]) {
       const row = damage.insertRow();
       row.insertCell().textContent = label;
