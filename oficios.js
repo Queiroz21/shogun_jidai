@@ -1,5 +1,7 @@
 // Wiki de caça, pesca, bentos, poções, armas, armaduras e pergaminhos (data/oficios.json).
 // Gerado por tools/craft/gerar-oficios.py a partir da planilha do bestiário + Guia 3 + propostas.
+import { itemReferencePrice, ryous } from "./economia-exploracao.js";
+
 const DATA_URL = "data/oficios.json?v=oficios2";
 const CRAFT_URL = "data/craft.json?v=craft1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios3`;
@@ -75,11 +77,11 @@ function animalPage(a) {
     <div class="content"><div>
       <h2>${peixe ? "Como pescar" : "Como caçar"}</h2>
       <ul class="props">
-        ${peixe ? `<li><b>Onde:</b> ${esc(a.habitat)}</li><li><b>Isca:</b> ${esc(cap.isca)}</li><li><b>Equipamento:</b> ${esc(cap.equipamento)}</li>`
+        ${peixe ? `<li><b>Onde:</b> ${esc(a.habitat || a.bioma)}</li><li><b>Como:</b> use utensílios mundanos ou um Jutsu adequado. Varas e iscas não são exigidas no inventário.</li>`
           : `<li><b>Comportamento:</b> ${esc(a.comportamento)}</li><li><b>Método:</b> ${esc(cap.metodo)}</li>`}
         <li><b>Período:</b> ${esc(cap.periodo)}</li><li><b>Perigo:</b> ${esc(cap.perigo)}</li>
         <li><b>Grupo mínimo:</b> ${cap.grupo_minimo} pessoa${cap.grupo_minimo > 1 ? "s" : ""}</li>
-        <li><b>Custo:</b> ${cap.evento ? "só em evento da ADM" : `${cap.expedicoes} expedi${cap.expedicoes > 1 ? "ções" : "ção"} (você escolhe o alvo, o site sorteia quanto rende)`}</li>
+        <li><b>Custo:</b> ${cap.evento ? "só em evento da ADM" : `${cap.expedicoes} expedi${cap.expedicoes > 1 ? "ções" : "ção"}`}</li>
       </ul>
       <h2>Carne e bento</h2>
       ${b.proteina ? `<p>${esc(a.carne)}.</p><ul class="props">
@@ -113,7 +115,7 @@ function bentoPage(b) {
       <h2>Propriedades na viagem</h2>
       <ul class="props"><li><b>Do rank:</b> ${esc(b.propriedade)}</li><li><b>Da região:</b> ${esc(b.bonus_regiao)}</li>
         <li><b>Da carne:</b> soma o perfil da proteína usada (ex.: carne leve = Leveza; peixe de oceano = conserva +1 dia)</li></ul>
-      <h2>Onde se faz</h2><p>${esc(b.onde)}</p>
+      <h2>Onde se faz</h2><p>${esc(b.onde)}. Pode ser produzido na mesma cena em que será usado, com os ingredientes e as condições da receita.</p>
     </div>${facts([["Id", `<code>${esc(b.id)}</code>`], ["Rank", rankTag(b.rank)], ["Região", esc(regionName(b.regiao))],
       ["Duração da viagem", `${b.duracao_dias} dia${b.duracao_dias > 1 ? "s" : ""}`], ["Validade", `${b.validade_dias} dias`], ["Ofício", "Culinária"]])}</div>`;
 }
@@ -162,27 +164,54 @@ const PAGE = { animal:animalPage, peixe:animalPage, bento:bentoPage, arma:equipP
 // ---------------- visões gerais ----------------
 function catCard(c) {
   const tab = { caca:"caca", pesca:"pesca", recursos:"recursos", bento:"bentos", pocao:"pocoes", armas:"armas", armaduras:"armaduras", pergaminhos:"pergaminhos" }[c.id];
-  return `<a class="cat-card" href="#${tab}"><span class="cat-icon">${c.icone}</span><strong>${esc(c.nome)}</strong><small>${esc(c.resumo)}</small></a>`;
+  const summary = c.id === "bento" ? "Provisões de viagem que podem ser preparadas na própria cena." : c.resumo;
+  return `<a class="cat-card" href="#${tab}"><span class="cat-icon">${c.icone}</span><strong>${esc(c.nome)}</strong><small>${esc(summary)}</small></a>`;
 }
 function howTo(id) {
   const c = data.categorias.find(x => x.id === id);
-  return c ? `<div class="howto"><h2>Como funciona</h2><ul>${c.como_funciona.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
+  const confirmed = {
+    caca: [
+      "Escolha uma presa da região, respeite seu grupo mínimo e combine o rendimento na cena.",
+      "Uma caçada simples na região onde o grupo vive, até rank C, só exige bento se durar um dia inteiro ou mais.",
+      "Animais não comestíveis fornecem partes para alquimia e equipamento."
+    ],
+    pesca: [
+      "Pesque em um habitat compatível com o peixe: rios, lagos, oásis ou grutas para água doce, mares e costa para oceano.",
+      "Presuma utensílios mundanos de pesca ou descreva um Jutsu compatível. Varas e iscas não precisam constar do inventário.",
+      "Peixes SS aparecem apenas em eventos da ADM. Peixes e outros animais aquáticos podem fornecer proteína e materiais."
+    ],
+    bento: [
+      "O bento pode ser feito na cena em que será usado. Separe proteína, vegetal, complemento e os extras da receita.",
+      "Caçada ou expedição simples na região onde o grupo vive, até rank C, só exige bento se durar um dia inteiro ou mais.",
+      "Quando houver exigência, cada viajante usa seu próprio bento. O tipo da viagem e a receita indicam o rank e os bônus."
+    ],
+    recursos: [
+      "Escolha o item que procura. Combine com um NPC uma troca, compra, favor, ajuda ou missão por uma quantidade acordada.",
+      "Use os locais da Wiki para encontrar os recursos e NPCs da região. A coleta direta pode ser narrada quando o local e as condições permitirem.",
+      "Vegetais servem para bentos. Outros recursos entram em receitas, podem abastecer o estoque ou ser negociados."
+    ]
+  };
+  const steps = confirmed[id] ?? c?.como_funciona;
+  return steps ? `<div class="howto"><h2>Como funciona</h2><ul>${steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
 }
 function gallery(rows) {
   return `<div class="item-gallery">${rows.map(r => `<a href="${r.href}" class="item-card">${img(r.pic, r.tile ? "tile mid" : "sprite")}<strong>${esc(r.label)}</strong><small>${esc(r.sub)}</small></a>`).join("") || "<p>Nada encontrado.</p>"}</div>`;
 }
 function rulesTable() {
   const v = data.regras_viagem;
-  return `<h2>Bento × alcance da viagem ${statusPill(v.status)}</h2>
-    <table class="craft"><thead><tr><th>Bento</th><th>Libera</th><th>O mapa exige quando</th><th>Dias</th><th>Requisito extra</th></tr></thead><tbody>
+  return `<h2>Rank do bento quando a viagem exige provisões</h2>
+    <table class="craft"><thead><tr><th>Bento</th><th>Libera</th><th>Referência da rota</th><th>Dias</th><th>Requisito extra</th></tr></thead><tbody>
     ${v.faixas.map(f => { const b = data.bentos.find(x => x.rank === f.rank); const extra = b.receita.find(r => r.papel === "requisito extra").itens;
       return `<tr><td>${rankTag(f.rank)}</td><td>${esc(b.alcance)}</td><td>${esc(f.regra)}</td><td>${b.duracao_dias}</td><td>${extra.map(x => link(x.item || x.novo)).join(" + ")}</td></tr>`; }).join("")}
     </tbody></table>
-    <div class="howto"><h2>Regras da rota</h2><ul><li><b>Sem bento:</b> ${esc(v.bloqueio)}</li><li><b>Viagem por fora:</b> ${esc(v.penalidade)}</li><li><b>Consumo:</b> ${esc(v.consumo)}</li></ul></div>`;
+    <div class="howto"><h2>Registro da cena</h2><ul>
+      <li>Registre o preparo e o consumo na cena. ${esc(v.consumo)}</li>
+      <li>O formulário de rota ainda verifica o inventário. Para uma dispensa ou bento preparado em cena, encaminhe o registro à ADM se a rota ficar bloqueada.</li>
+    </ul></div>`;
 }
 function advanceTable() {
   return `<h2>Avanço dos bentos por região ${statusPill("proposta")}</h2>
-    <p>Cada região cozinha com o que caça, pesca e colhe. A proteína leva o bônus da região de onde veio; viajar para zona errante exige levar o bento pronto (lá não há animais).</p>
+    <p>Cada região cozinha com o que caça, pesca e colhe. A proteína leva o bônus da região de origem. Para cozinhar em zona errante, leve os ingredientes que não encontrará lá.</p>
     <table class="craft"><thead><tr><th>Região</th>${["E", "D", "C", "B", "A", "S"].map(r => `<th>${rankTag(r)}</th>`).join("")}<th>Bônus da região</th></tr></thead><tbody>
     ${data.avanco_bentos.map(l => `<tr><td><b>${esc(l.nome)}</b></td>${l.ranks.map(r => `<td title="carnes · peixes · vegetais"><a href="#bento/${data.bentos.find(b => b.rank === r.rank && b.regiao === l.regiao).id}">🍖${r.carnes} 🐟${r.peixes} 🥬${r.vegetais}</a></td>`).join("")}<td><small>${esc(l.bonus)}</small></td></tr>`).join("")}
     </tbody></table>
@@ -198,7 +227,7 @@ function overview(tab) {
       ${data.oficios.map(o => `<tr><td><b>${esc(o.nome)}</b></td><td>${o.faz.map(esc).join(", ") || "—"}</td><td>${o.predios.map(esc).join(", ") || "—"}</td><td>${esc(o.status)}</td></tr>`).join("")}</tbody></table>`;
   if (tab === "caca") return head("Caça", `${data.animais.length} animais da planilha do bestiário.`) + howTo("caca") + gallery(rows);
   if (tab === "pesca") return head("Pesca", `${data.peixes.length} peixes (água doce e oceano, E–SS) + ${data.animais.filter(a => a.pesca).length} aquáticos do bestiário.`) + howTo("pesca") + gallery(rows);
-  if (tab === "bentos") return head("Bentos", "A marmita de viagem. Sem o bento do rank certo, a rota não sai.") + howTo("bento") + rulesTable() + advanceTable() + "<h2>Todos os bentos</h2>" + gallery(rows);
+  if (tab === "bentos") return head("Bentos", "Provisões que podem ser preparadas na própria cena da viagem.") + howTo("bento") + rulesTable() + advanceTable() + "<h2>Todos os bentos</h2>" + gallery(rows);
   if (tab === "pocoes") return head("Poções", `${data.pocoes.length} itens criados do Guia 3 (pomadas, pílulas, antídotos, venenos e elixires).`) + howTo("pocao")
     + `<table class="craft"><thead><tr><th>Item</th><th>Rank</th><th>Tipo</th><th>Efeito</th></tr></thead><tbody>${data.pocoes.filter(passes).map(p => `<tr><td>${link(p.id)}</td><td>${rankTag(p.rank)}</td><td>${esc(p.subtipo)}</td><td>${esc(p.funcao)}</td></tr>`).join("")}</tbody></table>
       <p><small>As páginas das poções ficam em Craft e coleta (receita, cadeia de coleta e ervas).</small></p>`;
@@ -249,6 +278,9 @@ function route(keep) {
   if (prev !== currentTab) { search.value = ""; regionFilter.value = ""; rankFilter.value = ""; }
   document.querySelectorAll(".oficio-tabs a").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === currentTab));
   article.innerHTML = KIND[kind] && entry ? PAGE[entry.kind](entry) : overview(currentTab);
+  if (KIND[kind] && entry?.rank && entry.kind !== "animal") {
+    article.insertAdjacentHTML("beforeend", `<p><strong>Preço de referência:</strong> ${ryous(itemReferencePrice(entry.rank))} · <a href="exploracao.html#exploration-pay">Ver cálculo</a></p>`);
+  }
   renderList();
   if (raw && keep !== true) window.scrollTo({ top:0 });
 }

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estoques | Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=menu-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="expedicoes.css">
+  <script src="portal-theme.js?v=tema-topo"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da Wiki">
+    <a href="index.html">Wiki</a>
+    <a href="exploracao.html">Exploração</a>
+    <a href="oficios.html#bentos">Receitas de bento</a>
+    <a href="loja.html">Loja e inventário</a>
+  </nav>
+  <main class="expedition-page">
+    <h1>Estoques</h1>
+    <p id="stock-auth" role="status">Verificando sessão…</p>
+    <p id="stock-login" hidden><a href="login.html">Entrar para consultar os estoques</a></p>
+    <section id="personal-stock" class="expedition-panel" hidden aria-labelledby="personal-stock-title">
+      <h2 id="personal-stock-title">Inventário do personagem</h2>
+      <label>Ficha<select id="stock-character"></select></label>
+      <div id="personal-items" class="expedition-table" aria-live="polite"></div>
+    </section>
+    <section id="guild-stock" class="expedition-panel" hidden aria-labelledby="guild-stock-title">
+      <h2 id="guild-stock-title">Estoque da guilda</h2>
+      <label>Vila, aldeia ou assentamento<select id="stock-village"></select></label>
+      <p id="stock-status" role="status"></p>
+      <div id="guild-items" class="expedition-table"></div>
+      <form id="stock-form" hidden>
+        <h3>Movimentar estoque</h3>
+        <div class="expedition-fields">
+          <label>Código do item<input id="stock-item" list="stock-catalog" maxlength="100" required autocomplete="off"></label>
+          <datalist id="stock-catalog"></datalist>
+          <label>Operação<select id="stock-operation"><option value="add">Adicionar</option><option value="spend">Gastar</option><option value="set">Corrigir saldo</option></select></label>
+          <label>Quantidade<input id="stock-quantity" type="number" min="1" max="100000" step="1" required></label>
+        </div>
+        <label>Motivo<input id="stock-reason" minlength="3" maxlength="160" required placeholder="Ex.: lote da expedição aprovado"></label>
+        <button id="stock-save" type="submit">Registrar movimentação</button>
+      </form>
+      <h3>Movimentações recentes</h3>
+      <div id="stock-history" class="expedition-table"></div>
+    </section>
+  </main>
+  <script type="module" src="estoques.js"></script>
+</body>
+</html>

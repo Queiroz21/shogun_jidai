@@ -1,4 +1,5 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
+import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=craft1";
 const ZONES_URL = "data/zonas-mundo.json?v=pedra1";  // 6 categorias e 22 regiões cobrindo o mapa todo
@@ -200,6 +201,7 @@ function areaPage(entry) {
   const bands = coleta.faixas.filter(f => f.area === entry.id);
   const byRank = RANK_ORDER.map(rank => [rank, data.itens.filter(it => ["recurso", "madeira"].includes(it.tipo) && it.rank === rank && bands.some(f => f.ranks.includes(rank) && it.regioes.includes(f.categoria)))]).filter(([, rows]) => rows.length);
   return `<p class="category">Região · ${regionLink(entry.categoria)}</p><h1>${entry.categoria === "errante" ? "◇ " : ""}${esc(entry.nome)}</h1><p class="intro">${esc(entry.descricao)}</p>
+    <p><a href="exploracao.html">Regras de exploração e negociação com NPCs</a></p>
     ${worldMap({ areas:[entry.id], places:places.map(other => other.id) })}
     <div class="content"><div>
       ${entry.categoria === "errante" ? `<h2>Território errante</h2><p>Nenhum clã de região manda aqui. É onde vivem os ninjas sem afiliação e os que renegaram o próprio clã. ${link("regiao", "errante", "Regras dos errantes")}.</p>` : ""}
@@ -248,7 +250,7 @@ function itemPage(entry) {
       ["Regiões", entry.regioes.map(regionLink).join(", ") || "—"],
       ["Também escrito", entry.aliases.map(esc).join(", ")],
       ["Visual", esc(entry.visual)],
-      ["Preço na loja", entry.loja?.preco != null ? `${entry.loja.preco} 💰` : pend("pendente")],
+      ["Preço de referência", ryous(itemReferencePrice(entry.rank))],
       ["Fonte", entry.so_no_local ? `${pend("só aparece na lista de locais")}` : ""]
     ])}</div>`;
 }
@@ -281,7 +283,7 @@ function buildingPage(entry) {
 function overview(tab) {
   const intro = {
     regioes:["Regiões do mundo", "O mapa inteiro é dividido em 6 categorias (Fogo, Água, Vento, Relâmpago, Pedra e Errante), cada uma com regiões espalhadas. Toque numa região no mapa."],
-    locais:["Lugares de coleta", "Encontre minas e pontos de coleta e confira quais itens cada lugar oferece."],
+    locais:["Lugares de coleta", "Escolha o que procura e negocie a quantidade com um NPC em troca de ajuda, missão ou outros bens. A coleta direta depende do local e da cena."],
     itens:[currentItemGroup ? ITEM_GROUPS[currentItemGroup].label : "Itens", "Escolha uma categoria ou busque um item pelo nome."],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
     predios:["Prédios", `${data.predios.length} prédios da vila. Custos de construção ainda não definidos.`]

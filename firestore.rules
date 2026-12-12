@@ -1,4 +1,6 @@
 rules_version = '2';
+// guild_stock/{vilaId}/items/{itemId}: saldo inteiro + ID da última movimentação.
+// guild_stock/{vilaId}/history/{movementId}: item, saldos, justificativa, autor e data. Imutável.
 service cloud.firestore {
   match /databases/{database}/documents {
     // Cada edição de Rank publica uma entrada permanente no histórico do jutsu.
@@ -255,9 +257,59 @@ service cloud.firestore {
       allow delete: if ownsFicha(userId) || isAdmin();
     }
 
+    match /guild_stock/{villageId} {
+      function isStockMember(write) {
+        let village = get(/databases/$(database)/documents/map_locations/$(villageId)).data;
+        return village.type == 'vila' && (
+          village.get('creatorId', '') == request.auth.uid
+          || (request.auth.uid in village.get('members', [])
+            && (!write || request.auth.uid in village.get('vices', [])))
+        );
+      }
+
+      function validStockChange(itemId, before) {
+        let data = request.resource.data;
+        let logPath = /databases/$(database)/documents/guild_stock/$(villageId)/history/$(data.movementId);
+        let log = getAfter(logPath).data;
+        return data.keys().hasAll(['quantity', 'movementId'])
+          && data.keys().hasOnly(['quantity', 'movementId'])
+          && itemId.matches('^[a-z0-9_-]{1,100}$')
+          && data.quantity is int && data.quantity >= 0 && data.quantity <= 100000
+          && data.quantity != before
+          && data.movementId is string && data.movementId.matches('^[A-Za-z0-9]{20}$')
+          && !exists(logPath)
+          && log.itemId == itemId && log.before == before && log.after == data.quantity;
+      }
+
+      function validStockLog(movementId) {
+        let log = request.resource.data;
+        let itemPath = /databases/$(database)/documents/guild_stock/$(villageId)/items/$(log.itemId);
+        let balance = getAfter(itemPath).data;
+        return log.keys().hasAll(['itemId', 'before', 'after', 'reason', 'actor', 'createdAt'])
+          && log.keys().hasOnly(['itemId', 'before', 'after', 'reason', 'actor', 'createdAt'])
+          && log.itemId is string && log.itemId.matches('^[a-z0-9_-]{1,100}$')
+          && log.before is int && log.after is int && log.before != log.after
+          && log.before == (exists(itemPath) ? get(itemPath).data.quantity : 0)
+          && log.reason is string && log.reason.size() >= 3 && log.reason.size() <= 160
+          && log.actor == request.auth.uid && log.createdAt == request.time
+          && balance.movementId == movementId && balance.quantity == log.after;
+      }
+
+      match /items/{itemId} {
+        allow read: if request.auth != null && isStockMember(false);
+        allow create: if request.auth != null && isStockMember(true) && validStockChange(itemId, 0);
+        allow update: if request.auth != null && isStockMember(true) && validStockChange(itemId, resource.data.quantity);
+      }
+
+      match /history/{movementId} {
+        allow read: if request.auth != null && isStockMember(false);
+        allow create: if request.auth != null && isStockMember(true) && validStockLog(movementId);
+      }
+    }
+
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'guild_stock']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {

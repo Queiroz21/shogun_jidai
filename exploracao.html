@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exploração | Wiki Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=menu-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=tema-topo">
+  <link rel="stylesheet" href="expedicoes.css">
+  <script src="portal-theme.js?v=tema-topo"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da Wiki">
+    <a href="index.html">Wiki</a>
+    <a href="craft.html#locais">Lugares de coleta</a>
+    <a href="oficios.html#bentos">Ofícios e bentos</a>
+    <a href="estoques.html">Estoques</a>
+  </nav>
+  <main class="expedition-page">
+    <h1>Exploração</h1>
+    <p>O clã pode organizar uma missão de exploração para localizar um recurso, ajudar alguém da região ou investigar um local. Definam o objetivo, os participantes e o rank adequado ao lugar antes de começar a cena.</p>
+    <section class="expedition-panel" aria-labelledby="exploration-activities">
+      <h2 id="exploration-activities">Na cena</h2>
+      <dl>
+        <dt><strong>Coleta e negociação</strong></dt>
+        <dd>Escolha o item e a quantidade que procura. Procure um NPC da região e peça, compre ou negocie a entrega. Pode ser uma troca de favores, uma ajuda ou uma missão. A quantidade e o que o NPC pede em troca são combinados na cena. A coleta também pode ocorrer diretamente quando houver um local e condições adequados.</dd>
+        <dt><strong>Caça e pesca</strong></dt>
+        <dd>Use o habitat e a espécie para guiar a cena. Para pescar, presuma acesso a utensílios mundanos ou declare um Jutsu compatível. Varas e iscas ainda não são itens obrigatórios do inventário. <a href="oficios.html#pesca">Ver pesca</a> · <a href="oficios.html#caca">Ver caça</a></dd>
+        <dt><strong>Reconhecimento</strong></dt>
+        <dd>Declare qual Dōjutsu, Skill ou Jutsu de reconhecimento o personagem usa e o que pretende descobrir. A análise respeita o alcance, a duração e o tipo de informação que a habilidade consegue revelar.</dd>
+        <dt><strong>Bentos</strong></dt>
+        <dd>Podem ser fabricados na própria cena em que serão usados, com os ingredientes e condições da receita. Uma caçada ou expedição simples na região onde os personagens vivem, até rank C, dispensa bento se durar menos de um dia inteiro. De um dia inteiro em diante, exige bento. <a href="oficios.html#bentos">Ver receitas e regra de uso</a></dd>
+      </dl>
+    </section>
+    <section class="expedition-panel" aria-labelledby="exploration-pay">
+      <h2 id="exploration-pay">Pagamento e preço de referência</h2>
+      <p>O piso é o limite inferior da faixa da missão para o grupo. O valor unitário de referência de um item é 15% acima da média da faixa do seu rank. O preço negociado e os bônus de venda por feitos dependem da cena e do NPC.</p>
+      <p>A faixa E é provisória. O rank S fica em aberto.</p>
+      <div class="expedition-table">
+        <table>
+          <thead><tr><th>Rank</th><th>Faixa da missão</th><th>Média</th><th>Item de referência</th></tr></thead>
+          <tbody id="exploration-prices"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { missionPay, missionAverage, itemReferencePrice, ryous } from "./economia-exploracao.js";
+    const rows = document.getElementById("exploration-prices");
+    for (const [rank, band] of Object.entries(missionPay)) {
+      const row = rows.insertRow();
+      const label = document.createElement("th");
+      label.scope = "row";
+      label.textContent = rank;
+      row.append(label);
+      for (const value of [band ? band.map(ryous).join(" a ") : "?", ryous(missionAverage(rank)), ryous(itemReferencePrice(rank))]) {
+        row.insertCell().textContent = value;
+      }
+    }
+  </script>
+</body>
+</html>

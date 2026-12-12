@@ -1,0 +1,57 @@
+.expedition-page {
+  width: min(1080px, calc(100% - 2rem));
+  margin: 2rem auto 4rem;
+  color: var(--text);
+}
+.expedition-page h1 { margin: .15rem 0; font: 700 clamp(2rem, 5vw, 3.5rem) Georgia, serif; }
+.expedition-page .category { color: var(--accent); margin: 0; }
+.expedition-page h2 { margin: 0 0 .4rem; }
+.expedition-panel {
+  margin: 1rem 0;
+  padding: clamp(.85rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+.expedition-panel[hidden], #stock-form[hidden] { display: none; }
+.expedition-page :is(input, select) {
+  display: block;
+  width: 100%;
+  margin: .35rem 0 .7rem;
+  padding: .45rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  color: var(--text);
+  background: var(--background);
+  font: inherit;
+}
+.expedition-fields, .encounter-enemies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: .75rem;
+}
+.expedition-page fieldset { border: 1px solid var(--line); border-radius: .4rem; }
+.expedition-check { display: inline-flex; align-items: center; gap: .35rem; margin-right: .8rem; }
+.expedition-page .expedition-check input { width: auto; margin: 0; }
+.expedition-page button {
+  padding: .55rem .85rem;
+  border: 1px solid var(--accent);
+  border-radius: .4rem;
+  color: var(--text);
+  background: var(--background);
+  font: inherit;
+  cursor: pointer;
+}
+.expedition-page button:disabled { opacity: .5; cursor: default; }
+.encounter-enemies article { border: 1px solid var(--line); border-radius: .45rem; padding: .75rem; }
+.encounter-enemies h3 { margin: 0; }
+.expedition-table { overflow-x: auto; }
+.expedition-table table { width: 100%; border-collapse: collapse; }
+.expedition-table :is(th,td) { padding: .4rem .6rem; text-align: left; border-bottom: 1px solid var(--line); }
+.expedition-table th { color: var(--accent); }
+.expedition-links { display: flex; flex-wrap: wrap; gap: .25rem .85rem; }
+.encounter-round { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+.encounter-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.encounter-track p { grid-column: 1 / -1; margin: 0; }
+.encounter-track p:empty { display: none; }
+.encounter-track :is(label, legend) { font-size: .8rem; }
