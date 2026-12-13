@@ -7,10 +7,10 @@
 .guide-profile { display: flex; align-items: center; gap: .75rem; }
 .guide-profile img { border: 1px solid #b78366; border-radius: 50%; object-fit: cover; }
 .guide-questions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
-.wiki-guide button { padding: .55rem .8rem; cursor: pointer; border: 1px solid #775684; background: #32203c; color: #fff2ff; border-radius: .4rem; }
-.wiki-guide button:hover { background: #503557; }
-.wiki-guide button:disabled { opacity: .7; cursor: wait; }
-.wiki-guide :focus-visible { outline: 2px solid #fac19c; outline-offset: 2px; }
+:is(.wiki-guide, .guide-chat) button { padding: .55rem .8rem; cursor: pointer; border: 1px solid #775684; background: #32203c; color: #fff2ff; border-radius: .4rem; }
+:is(.wiki-guide, .guide-chat) button:hover { background: #503557; }
+:is(.wiki-guide, .guide-chat) button:disabled { opacity: .7; cursor: wait; }
+:is(.wiki-guide, .guide-chat) :focus-visible { outline: 2px solid #fac19c; outline-offset: 2px; }
 .guide-log { min-height: 12rem; max-height: min(55vh, 34rem); overflow: auto; background: #17131f; padding: .7rem; border: 1px solid #574263; border-radius: .6rem; }
 .guide-message { padding: .7rem .85rem; margin: .35rem 0 .6rem; border-radius: .5rem; background: #292031; overflow-wrap: anywhere; }
 .guide-message.question { margin-left: clamp(.5rem, 10%, 5rem); background: #422a40; }
@@ -30,18 +30,21 @@
 
 html[data-guide-embedded], [data-guide-embedded] body { height: 100%; background: #1d1424; }
 [data-guide-embedded] :is(.masthead, .catalog-bar, .guide-profile) { display: none; }
-[data-guide-embedded] .wiki-guide {
+[data-guide-embedded] .wiki-guide { height: 100%; padding: 0; }
+.guide-chat--panel {
+  box-sizing: border-box;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
   gap: .65rem;
   padding: .7rem;
+  color-scheme: dark;
 }
-[data-guide-embedded] .guide-questions { margin: 0; padding: .25rem; }
-[data-guide-embedded] .guide-questions button { max-width: 100%; font-size: .85rem; text-align: left; }
-[data-guide-embedded] .guide-log { min-height: 0; max-height: none; overscroll-behavior: contain; }
-[data-guide-embedded] .guide-form { margin: 0; }
+.guide-chat--panel .guide-questions { margin: 0; padding: .25rem; max-height: 7rem; overflow: auto; }
+.guide-chat--panel .guide-questions button { max-width: 100%; font-size: .85rem; text-align: left; }
+.guide-chat--panel .guide-log { min-height: 0; max-height: none; overscroll-behavior: contain; }
+.guide-chat--panel .guide-form { margin: 0; }
 @media (max-height: 350px) {
-  [data-guide-embedded] .wiki-guide { grid-template-rows: minmax(0, 1fr) auto; }
-  [data-guide-embedded] .guide-questions { display: none; }
+  .guide-chat--panel { grid-template-rows: minmax(0, 1fr) auto; }
+  .guide-chat--panel .guide-questions { display: none; }
 }

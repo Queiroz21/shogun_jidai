@@ -1,7 +1,7 @@
-const guideUrl = new URL("guia.html?painel=1&v=4", import.meta.url);
+const guideUrl = new URL("guia.html?v=painel-direto", import.meta.url);
 const style = document.createElement("link");
 style.rel = "stylesheet";
-style.href = new URL("guia-flutuante.css?v=3", import.meta.url).href;
+style.href = new URL("guia-flutuante.css?v=4", import.meta.url).href;
 
 const launcher = document.createElement("button");
 launcher.type = "button";
@@ -22,19 +22,64 @@ panel.innerHTML = `<header>
   <img class="wiki-help-avatar" src="assets/shogunito.webp" width="40" height="40" alt="">
   <h2 id="wiki-help-title">Shogunito</h2>
   <button type="button" aria-label="Fechar guia" title="Fechar guia" autofocus>×</button>
-</header>`;
+</header>
+<div class="wiki-help-loading">
+  <p role="status">Carregando o Shogunito…</p>
+  <button type="button" hidden>Tentar novamente</button>
+  <a target="_blank" rel="noopener">Abrir o guia em outra aba</a>
+</div>`;
 
-const frame = document.createElement("iframe");
-frame.title = "Conversa com o Guia da Wiki";
-panel.append(frame);
+const loading = panel.querySelector(".wiki-help-loading");
+const status = loading.querySelector("p");
+const retry = loading.querySelector("button");
+loading.querySelector("a").href = guideUrl.href;
+
+const content = document.createElement("div");
+content.className = "wiki-help-content";
+content.hidden = true;
+panel.append(content);
+const shadow = content.attachShadow({ mode:"open" });
+const chatStyle = document.createElement("link");
+chatStyle.rel = "stylesheet";
+chatStyle.href = new URL("guia.css?v=painel-direto", import.meta.url).href;
+const chat = document.createElement("div");
+shadow.append(chatStyle, chat);
+
+let question;
+let loadingJob;
+let attempts = 0;
 
 document.head.append(style);
 document.body.append(launcher, panel);
 
 function focusQuestion() {
   if (!panel.open || !matchMedia("(pointer: fine)").matches) return;
-  frame.contentDocument?.getElementById("guide-question")?.focus({ preventScroll:true });
+  question?.focus({ preventScroll:true });
 }
+
+function loadGuide() {
+  if (question || loadingJob) return;
+  retry.hidden = true;
+  status.textContent = "Carregando o Shogunito…";
+  const moduleUrl = new URL("guia.js?v=painel-direto", import.meta.url);
+  attempts++;
+  if (attempts > 1) moduleUrl.searchParams.set("tentativa", String(attempts));
+  const timeout = setTimeout(() => { status.textContent = "O chat está demorando para abrir."; }, 5000);
+  loadingJob = import(moduleUrl.href).then(({ mountGuide }) => {
+    question = mountGuide(chat, { embedded:true });
+    content.hidden = false;
+    loading.hidden = true;
+    focusQuestion();
+  }).catch(error => {
+    console.warn("Não foi possível abrir o Shogunito.", error);
+    status.textContent = "Não foi possível abrir o chat.";
+    retry.hidden = false;
+  }).finally(() => {
+    clearTimeout(timeout);
+    loadingJob = null;
+  });
+}
+retry.addEventListener("click", loadGuide);
 
 function fitViewport() {
   const viewport = window.visualViewport;
@@ -47,11 +92,11 @@ window.visualViewport?.addEventListener("scroll", fitViewport);
 
 launcher.addEventListener("click", () => {
   if (panel.open) return;
-  if (!frame.hasAttribute("src")) frame.src = guideUrl.href;
   panel.showModal();
   launcher.setAttribute("aria-expanded", "true");
   fitViewport();
-  focusQuestion();
+  if (question) focusQuestion();
+  else loadGuide();
 });
 function closeGuide() {
   panel.close();
@@ -63,14 +108,6 @@ panel.addEventListener("click", event => { if (event.target === panel) closeGuid
 panel.addEventListener("cancel", event => {
   event.preventDefault();
   closeGuide();
-});
-frame.addEventListener("load", () => {
-  frame.contentDocument?.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || !panel.open) return;
-    event.preventDefault();
-    closeGuide();
-  });
-  focusQuestion();
 });
 
 // A janela do mapa deixa os controles externos inativos enquanto estiver aberta.

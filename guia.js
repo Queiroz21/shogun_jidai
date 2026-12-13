@@ -1,16 +1,17 @@
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=shogunito";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];
 const stopWords = new Set("a as o os um uma de da das do dos em na nas no nos e ou se para por pra q que quem qual quais quando quanto onde como acho achar encontro encontrar consigo conseguir pegar funciona posso pode quero saber voce eu meu minha esse essa mais tem sobre preciso uso usar fazer favor ajuda ajude diz diga fala fale explica explique melhor seria queria gostaria alguem pessoal me algum alguma oi ola tudo bem".split(" "));
 const words = value => [...new Set(tokenize(value).filter(word => !stopWords.has(word)))];
 const compact = text => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 260);
-let records = [];
+const records = new Map();
 let techniqueIndex = [];
 function add(title, url, answer, keywords = "", text = "", priority = 0) {
   if (!title || !url) return;
-  records.push({ title, url, answer:compact(answer), titleWords:words(title), keys:words(keywords), text:words(text), priority });
+  records.set(`${url}\n${title}`, { title, url, answer:compact(answer), titleWords:words(title), keys:words(keywords), text:words(text), priority });
 }
 
 const common = "exploracao.html#";
@@ -27,21 +28,20 @@ add("Kawarimi, Shunshin e Bunshin", "perfil.html#profile-combat", "A ficha simul
 add("Custos de Chakra e Vigor", "perfil.html#profile-combat", "Quando falta Chakra para conjurar, pague o custo inteiro em Vigor, multiplicado por 2,5 e arredondado para cima. Uma técnica de 40 CH passa a 100 VIG.", "CH VIG gastar conjurar pagamento custo fallback", "", 4);
 add("Vantagem elemental", `${common}vantagem-elemental`, "No piloto, Fogo vence Vento, Vento vence Raio, Raio vence Terra, Terra vence Água e Água vence Fogo. A vantagem dá +50% e a desvantagem dá −50% ao dano do golpe.", "elemento fraqueza natureza elemental vantagem fogo vento raio terra agua", "", 4);
 
-function importWiki() {
-  const entries = typeof articles === "undefined" ? [] : articles;
+function importWiki({ articles:entries, styleGuides:styles }) {
   techniqueIndex = buildTechniqueIndex(entries);
   for (const entry of entries) {
     const summary = entry.summary || [entry.rank && `Rank ${entry.rank} na fonte`, entry.styles?.join(", "), entry.elements?.join(", ")].filter(Boolean).join(" · ");
     add(entry.name, `index.html#${encodeURIComponent(entry.id)}`, summary || "Abra o verbete para consultar o uso e as referências.",
       [entry.japanese, techniqueAliases[entry.id], ...(entry.aliases ?? []), entry.category].join(" "), [entry.reference, entry.sections?.flat().join(" ")].join(" "));
   }
-  for (const [name, descriptions] of Object.entries(typeof styleGuides === "undefined" ? {} : styleGuides)) {
+  for (const [name, descriptions] of Object.entries(styles)) {
     add(name, "index.html#jutsus", descriptions[0], "estilo tecnica jutsu", descriptions.join(" "));
   }
 }
 
 const get = async name => {
-  const res = await fetch(`data/${name}.json`);
+  const res = await fetch(new URL(`data/${name}.json`, import.meta.url));
   if (!res.ok) throw new Error(`Catálogo ${name} indisponível.`);
   return res.json();
 };
@@ -72,6 +72,7 @@ async function importCatalogs() {
     }
   }
   for (const skill of skills ?? []) add(skill.name, "arvore_habilidade.html", "Abra a árvore para ver os requisitos e os estágios disponíveis.", "skill ramo habilidade");
+  return [craft, gathering, trades, zones, skills].every(Boolean);
 }
 
 if (location.protocol !== "file:") import("./oauth.js").then(({ observeSession, db }) => {
@@ -79,7 +80,9 @@ if (location.protocol !== "file:") import("./oauth.js").then(({ observeSession, 
   let revision = 0;
   observeSession(async user => {
     const read = ++revision;
-    records = records.filter(record => !record.url.startsWith("arvore_habilidade.html?skill="));
+    for (const [key, record] of records) {
+      if (record.url.startsWith("arvore_habilidade.html?skill=")) records.delete(key);
+    }
     if (!user) return;
     try {
       const { doc, getDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
@@ -102,7 +105,7 @@ if (location.protocol !== "file:") import("./oauth.js").then(({ observeSession, 
 function find(query) {
   const terms = words(query);
   if (!terms.length) return [];
-  return records.flatMap(record => {
+  return Array.from(records.values()).flatMap(record => {
     const scores = terms.map(term => record.titleWords.includes(term) ? 12
       : record.keys.includes(term) ? 9
       : term.length >= 4 && record.titleWords.some(candidate => candidate.startsWith(term)) ? 9
@@ -117,167 +120,212 @@ function find(query) {
   }).sort((a, b) => b.score - a.score).slice(0, 3);
 }
 
-const log = document.getElementById("guide-log");
-const form = document.getElementById("guide-form");
-const input = document.getElementById("guide-question");
-const submit = form.querySelector("button");
-const embedded = document.documentElement.dataset.guideEmbedded === "true";
-let combatContext = null;
-let focusedTechniques = [];
-let pendingTechnique = null;
-const ready = importCatalogs().then(() => {
-  if (document.readyState === "complete") importWiki();
-  else return new Promise(resolve => window.addEventListener("load", resolve, { once:true })).then(importWiki);
-});
+let resourceJob;
+let wikiJob;
+let resourcesReady = false;
+let wikiReady = false;
 
-function message(text, question = false) {
-  const entry = document.createElement("div");
-  entry.className = `guide-message${question ? " question" : ""}`;
-  entry.textContent = text;
-  log.append(entry);
-  log.scrollTop = log.scrollHeight;
-  return entry;
+function loadGuideData() {
+  if (!resourcesReady) resourceJob ??= importCatalogs().then(ready => { resourcesReady = ready; }).finally(() => { resourceJob = null; });
+  if (!wikiReady) wikiJob ??= loadWikiCatalog().then(data => { importWiki(data); wikiReady = true; }).finally(() => { wikiJob = null; });
+  return Promise.allSettled([resourceJob, wikiJob]).then(() => resourcesReady && wikiReady);
 }
 
-function reference(title, url) {
-  const link = document.createElement("a");
-  link.href = url;
-  link.textContent = title;
-  if (embedded) {
-    link.target = "_blank";
-    link.rel = "noopener";
-  }
-  return link;
-}
-
-function renderAnalysis(response, analysis) {
-  const title = document.createElement("strong");
-  title.textContent = analysis.title;
-  const steps = document.createElement("ol");
-  for (const text of analysis.steps) {
-    const step = document.createElement("li");
-    step.textContent = text;
-    steps.append(step);
-  }
-  const sources = document.createElement("div");
-  sources.className = "guide-sources";
-  sources.setAttribute("aria-label", "Referências da Wiki");
-  for (const [label, url] of analysis.sources) sources.append(reference(label, url));
-  response.replaceChildren(title, steps, sources);
-}
-
-function submitChoice(number) {
-  if (!pendingTechnique || submit.disabled) return;
-  input.value = String(number);
-  form.requestSubmit();
-}
-
-function presentTechniques(response, request) {
-  const slot = request.slots.findIndex(entry => !entry.article && entry.options.length);
-  if (slot >= 0) {
-    const options = request.slots[slot].options;
-    pendingTechnique = { request, slot, options };
-    combatContext = null;
-    response.textContent = options.length === 1 ? "Encontrei uma possibilidade. É esta a técnica?"
-      : `Qual destas técnicas você quis dizer${request.slots.length > 1 ? slot === 0 ? " para o primeiro jutsu" : " para o segundo jutsu" : ""}?`;
-    const choices = document.createElement("div");
-    choices.className = "guide-choices";
-    for (const [index, option] of options.entries()) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = `${index + 1}. ${option.name}`;
-      button.onclick = () => submitChoice(index + 1);
-      choices.append(button);
-    }
-    response.append(choices);
-    return;
-  }
-  pendingTechnique = null;
-  focusedTechniques = request.slots.map(entry => entry.article);
-  const [first, second] = focusedTechniques;
-  const knownMatch = first.id === fireballId && second?.id === "parede-de-agua";
-  const analysis = knownMatch ? analyzeCombatQuestion(`Bola de Fogo contra Parede de Água. ${request.text}`)
-    : second ? compareTechniques(first, second, request.text)
-      : first.id === fireballId ? fireballQuestion(request.text) : describeTechnique(first, request.text);
-  combatContext = analysis.context ?? null;
-  renderAnalysis(response, analysis);
-}
-
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  const question = input.value.trim();
-  if (!question || submit.disabled) return;
-  submit.disabled = true;
-  input.value = "";
-  const selection = pendingTechnique ? confirmedTechnique(question, pendingTechnique.options) : null;
-  log.querySelectorAll(".guide-choices button:not(:disabled)").forEach(button => { button.disabled = true; });
-  message(selection?.name ?? question, true);
-  const response = message("Consultando a Wiki…");
+async function waitForGuideData() {
+  let timeout;
   try {
-    if (selection) {
-      const { request, slot } = pendingTechnique;
-      request.slots[slot].article = selection;
-      presentTechniques(response, request);
-      return;
-    }
-    if (pendingTechnique) {
-      const reply = normalize(question).trim().replace(/[.!?]+$/, "");
-      if (/^(?:sim|isso|isso mesmo|certo|opcao\s*\d*|\d+)$/.test(reply)) {
-        presentTechniques(response, pendingTechnique.request);
-        return;
-      }
-      pendingTechnique = null;
-      if (/^(?:nao|nenhuma|outra|nenhuma delas)$/.test(reply)) {
-        response.textContent = "Me dê outro detalhe da técnica, como o elemento, o nome em japonês ou o que ela faz, para eu buscar de novo.";
-        return;
-      }
-    }
-    const analysis = analyzeCombatQuestion(question, combatContext);
-    if (analysis?.context?.kind === "barrier" && combatContext?.kind === "barrier" && /\d/.test(question)) {
-      combatContext = analysis.context;
-      renderAnalysis(response, analysis);
-      return;
-    }
-    await ready;
-    const matches = find(question);
-    const request = techniqueRequest(question, techniqueIndex, focusedTechniques);
-    const firstMatch = matches[0];
-    const catalogMatch = firstMatch && !firstMatch.url.startsWith("index.html#") && firstMatch.titleWords.every(word => words(question).includes(word));
-    const picked = request?.slots.some(slot => slot.article);
-    if (request && (picked || (!catalogMatch && !analysis))) {
-      presentTechniques(response, request);
-      return;
-    }
-    combatContext = analysis?.context ?? null;
-    if (analysis) {
-      renderAnalysis(response, analysis);
-      return;
-    }
-    focusedTechniques = [];
-    response.textContent = matches.length ? "Encontrei estas referências na Wiki." : "Ainda não localizei o que você descreveu. Se for um jutsu, me diga o elemento, como ele funciona ou parte do nome. Posso mostrar as possibilidades para você confirmar.";
-    for (const result of matches) {
-      const section = document.createElement("article");
-      const link = reference(result.title, result.url);
-      const answer = document.createElement("p");
-      answer.textContent = result.answer;
-      section.append(link, answer);
-      response.append(section);
-    }
-  } catch (error) {
-    console.error(error);
-    response.textContent = "A consulta ficou indisponível. Recarregue a página para tentar de novo.";
+    return await Promise.race([
+      loadGuideData(),
+      new Promise(resolve => { timeout = setTimeout(() => resolve(false), 8000); })
+    ]);
   } finally {
-    submit.disabled = false;
-    log.scrollTop = log.scrollHeight;
+    clearTimeout(timeout);
   }
-});
-document.querySelectorAll(".guide-questions button").forEach(button => {
-  button.onclick = () => {
-    input.value = button.textContent;
+}
+
+export function mountGuide(root, { embedded = false } = {}) {
+  root.classList.add("guide-chat");
+  if (embedded) root.classList.add("guide-chat--panel");
+  if (!root.querySelector("#guide-form")) {
+    root.innerHTML = `<div class="guide-questions" aria-label="Exemplos de perguntas">
+      <button type="button">Bola de Fogo contra Parede de Água</button>
+      <button type="button">Onde encontro Madeira Densa?</button>
+      <button type="button">Como funciona a guarda?</button>
+      <button type="button">Como construir no Povoado?</button>
+    </div>
+    <div id="guide-log" class="guide-log" role="log" aria-label="Conversa" tabindex="0">
+      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso achar jutsus, explicar efeitos, comparar técnicas e apontar onde conseguir itens. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
+    </div>
+    <form id="guide-form" class="guide-form">
+      <label for="guide-question">Sua pergunta</label>
+      <input id="guide-question" type="search" maxlength="400" required autocomplete="off">
+      <button type="submit">Perguntar</button>
+    </form>`;
+  }
+  const log = root.querySelector("#guide-log");
+  const form = root.querySelector("#guide-form");
+  const input = root.querySelector("#guide-question");
+  const submit = form.querySelector("button");
+  let combatContext = null;
+  let focusedTechniques = [];
+  let pendingTechnique = null;
+  loadGuideData();
+
+  function message(text, question = false) {
+    const entry = document.createElement("div");
+    entry.className = `guide-message${question ? " question" : ""}`;
+    entry.textContent = text;
+    log.append(entry);
+    log.scrollTop = log.scrollHeight;
+    return entry;
+  }
+
+  function reference(title, url) {
+    const link = document.createElement("a");
+    link.href = new URL(url, import.meta.url).href;
+    link.textContent = title;
+    if (embedded) {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+    return link;
+  }
+
+  function renderAnalysis(response, analysis) {
+    const title = document.createElement("strong");
+    title.textContent = analysis.title;
+    const steps = document.createElement("ol");
+    for (const text of analysis.steps) {
+      const step = document.createElement("li");
+      step.textContent = text;
+      steps.append(step);
+    }
+    const sources = document.createElement("div");
+    sources.className = "guide-sources";
+    sources.setAttribute("aria-label", "Referências da Wiki");
+    for (const [label, url] of analysis.sources) sources.append(reference(label, url));
+    response.replaceChildren(title, steps, sources);
+  }
+
+  function submitChoice(number) {
+    if (!pendingTechnique || submit.disabled) return;
+    input.value = String(number);
     form.requestSubmit();
-  };
-  button.disabled = false;
-});
-input.placeholder = "";
-input.disabled = false;
-submit.disabled = false;
+  }
+
+  function presentTechniques(response, request) {
+    const slot = request.slots.findIndex(entry => !entry.article && entry.options.length);
+    if (slot >= 0) {
+      const options = request.slots[slot].options;
+      pendingTechnique = { request, slot, options };
+      combatContext = null;
+      response.textContent = options.length === 1 ? "Encontrei uma possibilidade. É esta a técnica?"
+        : `Qual destas técnicas você quis dizer${request.slots.length > 1 ? slot === 0 ? " para o primeiro jutsu" : " para o segundo jutsu" : ""}?`;
+      const choices = document.createElement("div");
+      choices.className = "guide-choices";
+      for (const [index, option] of options.entries()) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = `${index + 1}. ${option.name}`;
+        button.onclick = () => submitChoice(index + 1);
+        choices.append(button);
+      }
+      response.append(choices);
+      return;
+    }
+    pendingTechnique = null;
+    focusedTechniques = request.slots.map(entry => entry.article);
+    const [first, second] = focusedTechniques;
+    const knownMatch = first.id === fireballId && second?.id === "parede-de-agua";
+    const analysis = knownMatch ? analyzeCombatQuestion(`Bola de Fogo contra Parede de Água. ${request.text}`)
+      : second ? compareTechniques(first, second, request.text)
+        : first.id === fireballId ? fireballQuestion(request.text) : describeTechnique(first, request.text);
+    combatContext = analysis.context ?? null;
+    renderAnalysis(response, analysis);
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question || submit.disabled) return;
+    submit.disabled = true;
+    input.value = "";
+    const selection = pendingTechnique ? confirmedTechnique(question, pendingTechnique.options) : null;
+    log.querySelectorAll(".guide-choices button:not(:disabled)").forEach(button => { button.disabled = true; });
+    message(selection?.name ?? question, true);
+    const response = message("Consultando a Wiki…");
+    try {
+      if (selection) {
+        const { request, slot } = pendingTechnique;
+        request.slots[slot].article = selection;
+        presentTechniques(response, request);
+        return;
+      }
+      if (pendingTechnique) {
+        const reply = normalize(question).trim().replace(/[.!?]+$/, "");
+        if (/^(?:sim|isso|isso mesmo|certo|opcao\s*\d*|\d+)$/.test(reply)) {
+          presentTechniques(response, pendingTechnique.request);
+          return;
+        }
+        pendingTechnique = null;
+        if (/^(?:nao|nenhuma|outra|nenhuma delas)$/.test(reply)) {
+          response.textContent = "Me dê outro detalhe da técnica, como o elemento, o nome em japonês ou o que ela faz, para eu buscar de novo.";
+          return;
+        }
+      }
+      const analysis = analyzeCombatQuestion(question, combatContext);
+      if (analysis?.context?.kind === "barrier" && combatContext?.kind === "barrier" && /\d/.test(question)) {
+        combatContext = analysis.context;
+        renderAnalysis(response, analysis);
+        return;
+      }
+      const complete = await waitForGuideData();
+      const matches = find(question);
+      const request = techniqueRequest(question, techniqueIndex, focusedTechniques);
+      const firstMatch = matches[0];
+      const catalogMatch = firstMatch && !firstMatch.url.startsWith("index.html#") && firstMatch.titleWords.every(word => words(question).includes(word));
+      const picked = request?.slots.some(slot => slot.article);
+      if (request && (picked || (!catalogMatch && !analysis))) {
+        presentTechniques(response, request);
+        return;
+      }
+      combatContext = analysis?.context ?? null;
+      if (analysis) {
+        renderAnalysis(response, analysis);
+        return;
+      }
+      focusedTechniques = [];
+      response.textContent = matches.length ? "Encontrei estas referências na Wiki."
+        : !complete ? "Ainda não consegui carregar todo o acervo. Envie a pergunta de novo para tentar outra vez."
+          : "Ainda não localizei o que você descreveu. Se for um jutsu, me diga o elemento, como ele funciona ou parte do nome. Posso mostrar as possibilidades para você confirmar.";
+      for (const result of matches) {
+        const section = document.createElement("article");
+        const link = reference(result.title, result.url);
+        const answer = document.createElement("p");
+        answer.textContent = result.answer;
+        section.append(link, answer);
+        response.append(section);
+      }
+    } catch (error) {
+      console.error(error);
+      response.textContent = "A consulta ficou indisponível. Recarregue a página para tentar de novo.";
+    } finally {
+      submit.disabled = false;
+      log.scrollTop = log.scrollHeight;
+    }
+  });
+  root.querySelectorAll(".guide-questions button").forEach(button => {
+    button.onclick = () => {
+      input.value = button.textContent;
+      form.requestSubmit();
+    };
+    button.disabled = false;
+  });
+  input.placeholder = "";
+  input.disabled = false;
+  submit.disabled = false;
+  return input;
+}
+
+const standaloneGuide = document.getElementById("guide-root") ?? document.querySelector(".wiki-guide");
+if (standaloneGuide) mountGuide(standaloneGuide, { embedded:document.documentElement.dataset.guideEmbedded === "true" });
