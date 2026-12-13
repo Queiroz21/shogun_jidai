@@ -1,7 +1,7 @@
-const guideUrl = new URL("guia.html?painel=1&v=3", import.meta.url);
+const guideUrl = new URL("guia.html?painel=1&v=4", import.meta.url);
 const style = document.createElement("link");
 style.rel = "stylesheet";
-style.href = new URL("guia-flutuante.css?v=2", import.meta.url).href;
+style.href = new URL("guia-flutuante.css?v=3", import.meta.url).href;
 
 const launcher = document.createElement("button");
 launcher.type = "button";
@@ -19,7 +19,8 @@ const panel = document.createElement("dialog");
 panel.id = "wiki-help-dialog";
 panel.setAttribute("aria-labelledby", "wiki-help-title");
 panel.innerHTML = `<header>
-  <h2 id="wiki-help-title">Guia da Wiki</h2>
+  <img class="wiki-help-avatar" src="assets/shogunito.webp" width="40" height="40" alt="">
+  <h2 id="wiki-help-title">Shogunito</h2>
   <button type="button" aria-label="Fechar guia" title="Fechar guia" autofocus>×</button>
 </header>`;
 

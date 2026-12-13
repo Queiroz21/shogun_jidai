@@ -54,7 +54,8 @@
     } finally {
       sources.forEach(({ revoke }) => revoke?.());
     }
-    await loadScript("wiki.js?v=defesa-01");
+    await loadScript("wiki-artigos.js?v=1");
+    await loadScript("wiki.js?v=acervo-compartilhado");
   }
 
   start().catch(error => {

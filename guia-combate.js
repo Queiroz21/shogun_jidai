@@ -4,14 +4,17 @@ import { ranks } from "./expedicoes-modelo.js";
 const elements = { fogo:"Fogo", vento:"Vento", raio:"Raio", terra:"Terra", agua:"Água" };
 const elementNames = "fogo|vento|raio|terra|agua";
 const barrierName = /\b(?:barreira|parede|muralha|escudo)\b/;
-const fireball = /\b(?:bola de fogo|g[ou]+kaky[u]+|gokakyu)\b/;
+const fireball = /\b(?:bola (?:de )?fogo|go(?:u)?kaky(?:u|ou)+)\b/;
 const waterWall = /\b(?:suijinheki|(?:barreira|parede|muralha|escudo) (?:de )?agua)\b/;
+const fireballPilot = { damage:42, chakra:25, range:"5 a 15 m", seals:2, cooldown:2 };
+const waterWallPilotHp = 60;
 const source = {
   barrier:["Guarda e HP de barreira", "exploracao.html#guarda-barreira"],
   elements:["Vantagem elemental", "exploracao.html#vantagem-elemental"],
   fireball:["Grande Bola de Fogo", "index.html#acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo"],
   waterWall:["Formação da Parede de Água", "index.html#parede-de-agua"],
-  profile:["Simuladores da ficha", "perfil.html#profile-combat"]
+  profile:["Simuladores da ficha", "perfil.html#profile-combat"],
+  pilot:["Duelo de teste entre Sora e Nami", "https://github.com/Queiroz21/shogun_jidai/blob/main/docs/duelo-intensivo-nivel-25-sora-nami.md"]
 };
 
 const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -22,6 +25,15 @@ const value = (text, pattern) => {
 };
 const rankOf = (text, pattern) => ranks[text.match(pattern)?.[1].toUpperCase()];
 const result = (title, steps, sources, context = null) => ({ title, steps, sources, context });
+
+export function fireballQuestion(question) {
+  const text = normalize(question);
+  const { damage, chakra, range, seals, cooldown } = fireballPilot;
+  const effect = "Ao lançar a técnica, seu personagem projeta fogo à frente para atingir quem estiver na trajetória. Cobertura física pode interceptar a linha do ataque.";
+  const test = `Na versão do duelo de teste, um acerto pleno causa ${damage} HP de dano. O alcance é de ${range}, a execução usa ${seals} selos e custa ${chakra} CH. A recarga dura ${cooldown} rodadas completas.`;
+  const timing = /\b(?:dano|hp|custa|custo|chakra|ch|alcance|distancia|selos?|recarga)\b/.test(text);
+  return result("Grande Bola de Fogo", timing ? [test, effect] : [effect, test], [source.fireball, source.pilot], { kind:"technique", ball:true, attack:"fogo" });
+}
 
 function barrierQuestion(text, earlier) {
   const attackElement = text.match(new RegExp(`\\b(?:ataque|golpe|jutsu)(?: de| e|:)\\s*(${elementNames})\\b`))?.[1];
@@ -39,8 +51,8 @@ function barrierQuestion(text, earlier) {
     ?? value(text, /\bhp\s+(?:atual\s+)?da\s+(?:barreira|parede)(?:\s+de\s+[a-z]+)?\s*(?::|=|e)?\s*(\d+)\b/)
     ?? value(text, /\b(?:barreira|parede|muralha|escudo)(?:\s+de\s+[a-z]+)?\s*[:=]?\s*(\d+)\s*hp\b/)
     ?? value(text, /\b(\d+)\s+hp\s+(?:na|da|de)\s+(?:barreira|parede)\b/) ?? earlier?.hp;
-  const before = damage ?? attackRank?.dano[1] ?? (ball ? (power == null ? 42 : ranks.C.dano[1]) : null);
-  const integrity = hp ?? barrierRank?.barreira ?? (wall ? 60 : null);
+  const before = damage ?? attackRank?.dano[1] ?? (ball ? (power == null ? fireballPilot.damage : ranks.C.dano[1]) : null);
+  const integrity = hp ?? barrierRank?.barreira ?? (wall ? waterWallPilotHp : null);
   const name = ball && wall ? "Bola de Fogo contra Parede de Água" : "Ataque contra uma barreira";
   const sources = [source.barrier, ...(attack && guardElement ? [source.elements] : []), ...(ball ? [source.fireball] : []), ...(wall ? [source.waterWall] : [])];
   const steps = ["Confira se a barreira ficou pronta antes do impacto e se intercepta a trajetória do golpe."];
@@ -111,9 +123,11 @@ function resourceQuestion(text, clones) {
 export function analyzeCombatQuestion(question, previous) {
   const text = normalize(question);
   const firstPair = text.match(new RegExp(`\\b(${elementNames})\\s+(?:contra|vs\\.?|versus)\\s+(${elementNames})\\b`));
+  const namedFireball = fireball.test(text);
   const followsBarrier = previous?.kind === "barrier" && /^\s*(?:e se|agora|o dano|meu dano|dano|a barreira|barreira|(?:o )?hp)\b/.test(text);
-  if (barrierName.test(text) && (fireball.test(text) || waterWall.test(text) || /\b(?:ataque|golpe|impacto|dano)\b/.test(text) && /\d|contra|intercept/.test(text))) {
-    return barrierQuestion(text, followsBarrier ? previous : null);
+  const followsTechnique = previous?.kind === "technique" && /^\s*(?:e se|se |contra|e contra|e uma|e a|e com)\b/.test(text);
+  if ((barrierName.test(text) || waterWall.test(text)) && (namedFireball || waterWall.test(text) || /\b(?:ataque|golpe|impacto|dano)\b/.test(text) && /\d|contra|intercept/.test(text) || followsTechnique)) {
+    return barrierQuestion(text, followsBarrier || followsTechnique ? previous : null);
   }
   if (/\bguarda\b/.test(text)) return guardQuestion(text);
   if (/\b(?:clones?|bunshins?|bushins?)\b/.test(text)) return resourceQuestion(text, true);
@@ -127,5 +141,7 @@ export function analyzeCombatQuestion(question, previous) {
     ], [source.elements]);
   }
   if (followsBarrier && /\d/.test(text)) return barrierQuestion(text, previous);
+  const detailsOfPrevious = previous?.kind === "technique" && /^(?:e\s+)?(?:quanto(?:\s+(?:de\s+)?(?:dano|hp|chakra|ch))?\s+(?:custa|da|gasta|causa)|(?:qual|quais)\s+(?:e\s+|sao\s+)?(?:(?:o|a|os)\s+)?(?:efeitos?|dano|custo|alcance|selos?|recarga)|(?:quanto|quantos|quantas)\s+(?:de\s+)?(?:dano|hp|chakra|ch|selos?|rodadas?))\b/.test(text.trim());
+  if (namedFireball || detailsOfPrevious) return fireballQuestion(text);
   return null;
 }

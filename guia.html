@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guia da Wiki | Shogun Jidai</title>
+  <title>Shogunito | Guia do Shogun Jidai</title>
   <script>
     if (window.parent !== window && new URLSearchParams(location.search).get("painel") === "1") {
       document.documentElement.dataset.guideEmbedded = "true";
@@ -11,8 +11,8 @@
   </script>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=menu-completo">
-  <link rel="stylesheet" href="guia.css?v=analise">
-  <script src="portal-theme.js?v=guia-analise"></script>
+  <link rel="stylesheet" href="guia.css?v=shogunito">
+  <script src="portal-theme.js?v=shogunito"></script>
 </head>
 <body>
   <header class="masthead">
@@ -25,15 +25,19 @@
     <a href="guia.html" aria-current="page">Guia da Wiki</a>
   </nav>
   <main class="wiki-guide">
-    <h1>Guia da Wiki</h1>
-    <p>Pergunte onde encontrar algo ou descreva uma situação de jogo para aplicar as regras da Wiki.</p>
+    <div class="guide-profile">
+      <img src="assets/shogunito.webp" width="52" height="52" alt="">
+      <h1>Shogunito</h1>
+    </div>
     <div class="guide-questions" aria-label="Exemplos de perguntas">
       <button type="button" disabled>Bola de Fogo contra Parede de Água</button>
       <button type="button" disabled>Onde encontro Madeira Densa?</button>
       <button type="button" disabled>Como funciona a guarda?</button>
       <button type="button" disabled>Como construir no Povoado?</button>
     </div>
-    <div id="guide-log" class="guide-log" role="log" aria-label="Conversa" tabindex="0"></div>
+    <div id="guide-log" class="guide-log" role="log" aria-label="Conversa" tabindex="0">
+      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso achar jutsus, explicar efeitos, comparar técnicas e apontar onde conseguir itens. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
+    </div>
     <form id="guide-form" class="guide-form">
       <label for="guide-question">Sua pergunta</label>
       <input id="guide-question" type="search" maxlength="400" required autocomplete="off" placeholder="Carregando o guia…" disabled>
@@ -46,6 +50,7 @@
   <script defer src="wiki-estilos.js?v=guias-de-mesa"></script>
   <script defer src="wiki-jutsus-teste.js?v=peic-v5-import"></script>
   <script defer src="wiki-skills-fisico.js?v=defesa-01"></script>
-  <script type="module" src="guia.js?v=analise"></script>
+  <script defer src="wiki-artigos.js?v=1"></script>
+  <script type="module" src="guia.js?v=shogunito"></script>
 </body>
 </html>
