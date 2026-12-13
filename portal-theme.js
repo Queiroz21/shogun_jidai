@@ -99,7 +99,7 @@
     setTheme(root.dataset.portalTheme);
     setupPortalNavigation(banner);
     if (!document.querySelector(".wiki-guide")) {
-      import("./guia-flutuante.js?v=6").catch(error => console.warn("Guia da Wiki indisponível.", error));
+      import("./guia-flutuante.js?v=7").catch(error => console.warn("Guia da Wiki indisponível.", error));
     }
   });
 

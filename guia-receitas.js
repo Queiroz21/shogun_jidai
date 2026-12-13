@@ -1,7 +1,7 @@
 import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
 
 const fold = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const stop = new Set("a as o os um uma da das do dos de em na no para pra pro com por e eu me voce meu minha esse essa como qual quais ao que quero queria saber receita receitas ingredientes materiais lista fazer faco faz cria criar crio fabrica fabricar fabrico produzir produzo producao preparo preparar montar monto construo construir forjo forjar cozinhar cozinho craft craftar rank preciso precisa monta quantos quantidade onde acho encontro consigo obter pode da diga explica diga me ai favor".split(" "));
+const stop = new Set("a as o os um uma da das do dos de em na no para pra pro com por e eu me voce meu minha esse essa como qual quais ao que sao seria seriam quero queria saber receita receitas ingredientes materiais lista fazer faco faz cria criar crio fabrica fabricar fabrico produzir produzo producao preparo preparar montar monto construo construir forjo forjar cozinhar cozinho craft craftar rank preciso precisa monta quantos quantidade onde acho encontro consigo obter pode diga explica ai favor".split(" "));
 const tokens = value => (fold(value).match(/[a-z0-9]+/g) ?? []).filter(word => !stop.has(word));
 const categories = {
   proteina:"carne ou peixe comestível", vegetal:"vegetal", minerio:"minério", madeira:"madeira",
@@ -12,7 +12,7 @@ const tradesKinds = {
   materiais_oficio:"oficio", barras:"oficio", materiais:"material", animais:"animal", peixes:"peixe"
 };
 const recipeIntent = /\b(?:receitas?|ingredientes?|fabrico|fabricar|preparo|preparar|monto|montar|forjo|forjar|cozinho|cozinhar|construo|construir|craftar|materiais|produzir|produzo)\b/;
-const howTo = /\bcomo\s+(?:eu\s+)?(?:faz|faco|fazer|crio|criar)\b/;
+const howTo = /\b(?:como\s+(?:eu\s+)?(?:faz|faco|fazer|crio|criar)|o que\s+(?:eu\s+)?preciso\s+(?:para|pra)\s+(?:fazer|criar)|quero\s+(?:fazer|criar))\b/;
 const jutsuIntent = /\b(?:jutsus?|tecnicas?|chakra|bunshin|clones?)\b/;
 
 export function buildRecipeBook(craft, gathering, trades) {
@@ -68,7 +68,7 @@ export function recipeRequest(question, book, focused) {
     const label = fold(scale.name);
     return new RegExp(`\\b${label}\\b`).test(query) && label.length > (current?.length ?? 0) ? { phase:index + 1, length:label.length } : current;
   }, null)?.phase;
-  const rank = query.match(/\brank\s+(ss|[edcbas])\b/)?.[1]?.toUpperCase();
+  const rank = (query.match(/\brank\s+(ss|[edcbas])\b/)?.[1] ?? query.match(/\b(?:barra|pergaminho|bento)\s+[^?!.]*?\b(ss|[edcbas])\s*[?!.]*$/)?.[1])?.toUpperCase();
   const phaseWords = phase ? tokens(villageConstructionScale[phase - 1].name) : [];
   const terms = [...new Set(tokens(question))].filter(term => !phaseWords.includes(term) && (term.length > 1 || /^\d+$/.test(term)) && term !== fold(rank));
   if (!terms.length) return null;

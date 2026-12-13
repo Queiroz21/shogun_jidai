@@ -1,6 +1,6 @@
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=shogunito";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
-import { buildRecipeBook, describeRecipe, puppetRecipeHelp, recipeRequest } from "./guia-receitas.js?v=1";
+import { buildRecipeBook, describeRecipe, puppetRecipeHelp, recipeRequest } from "./guia-receitas.js?v=2";
 import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
