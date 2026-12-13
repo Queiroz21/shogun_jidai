@@ -21,7 +21,7 @@
 .guide-message article + article { margin-top: .75rem; padding-top: .55rem; border-top: 1px solid #514259; }
 .guide-message a { color: #ffcea9; }
 .guide-message p { margin: .3rem 0; }
-.guide-message ol { margin: .45rem 0 .65rem; padding-left: 1.4rem; }
+.guide-message :is(ol, ul) { margin: .45rem 0 .65rem; padding-left: 1.4rem; }
 .guide-message li + li { margin-top: .3rem; }
 .guide-sources { display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .875rem; }
 .guide-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem; margin-top: .85rem; }

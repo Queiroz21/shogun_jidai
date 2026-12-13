@@ -1,5 +1,6 @@
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=shogunito";
-import { buildTechniqueIndex, compareTechniques, confirmedTechnique, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
+import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
+import { buildRecipeBook, describeRecipe, puppetRecipeHelp, recipeRequest } from "./guia-receitas.js?v=1";
 import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -9,6 +10,8 @@ const words = value => [...new Set(tokenize(value).filter(word => !stopWords.has
 const compact = text => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 260);
 const records = new Map();
 let techniqueIndex = [];
+let recipeBook;
+let recipeBookComplete = false;
 function add(title, url, answer, keywords = "", text = "", priority = 0) {
   if (!title || !url) return;
   records.set(`${url}\n${title}`, { title, url, answer:compact(answer), titleWords:words(title), keys:words(keywords), text:words(text), priority });
@@ -48,6 +51,8 @@ const get = async name => {
 
 async function importCatalogs() {
   const [craft, gathering, trades, zones, skills] = await Promise.all(["craft", "coleta-mundo", "oficios", "zonas-mundo", "skills"].map(name => get(name).catch(() => null)));
+  recipeBook = buildRecipeBook(craft, gathering, trades);
+  recipeBookComplete = Boolean(craft && trades);
   const places = [...(craft?.locais ?? []), ...(gathering?.minas ?? []), ...(gathering?.locais_novos ?? [])];
   const areaNames = new Map((zones?.areas ?? []).map(area => [area.id, area.nome]));
   const categoryNames = new Map((zones?.categorias ?? []).map(area => [area.id, area.nome]));
@@ -152,9 +157,10 @@ export function mountGuide(root, { embedded = false } = {}) {
       <button type="button">Onde encontro Madeira Densa?</button>
       <button type="button">Como funciona a guarda?</button>
       <button type="button">Como construir no Povoado?</button>
+      <button type="button">Receita de Pomada Simples</button>
     </div>
     <div id="guide-log" class="guide-log" role="log" aria-label="Conversa" tabindex="0">
-      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso achar jutsus, explicar efeitos, comparar técnicas e apontar onde conseguir itens. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
+      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso achar e comparar jutsus, explicar receitas e apontar onde conseguir os ingredientes. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
     </div>
     <form id="guide-form" class="guide-form">
       <label for="guide-question">Sua pergunta</label>
@@ -169,6 +175,8 @@ export function mountGuide(root, { embedded = false } = {}) {
   let combatContext = null;
   let focusedTechniques = [];
   let pendingTechnique = null;
+  let pendingRecipe = null;
+  let focusedRecipe = null;
   loadGuideData();
 
   function message(text, question = false) {
@@ -194,26 +202,73 @@ export function mountGuide(root, { embedded = false } = {}) {
   function renderAnalysis(response, analysis) {
     const title = document.createElement("strong");
     title.textContent = analysis.title;
-    const steps = document.createElement("ol");
-    for (const text of analysis.steps) {
-      const step = document.createElement("li");
-      step.textContent = text;
-      steps.append(step);
+    response.replaceChildren(title);
+    for (const [entries, tag] of [[analysis.ingredients, "ul"], [analysis.steps, "ol"]]) {
+      if (!entries?.length) continue;
+      const list = document.createElement(tag);
+      if (tag === "ul") list.setAttribute("aria-label", "Ingredientes");
+      for (const text of entries) {
+        const row = document.createElement("li");
+        row.textContent = text;
+        list.append(row);
+      }
+      response.append(list);
     }
     const sources = document.createElement("div");
     sources.className = "guide-sources";
     sources.setAttribute("aria-label", "Referências da Wiki");
     for (const [label, url] of analysis.sources) sources.append(reference(label, url));
-    response.replaceChildren(title, steps, sources);
+    response.append(sources);
   }
 
   function submitChoice(number) {
-    if (!pendingTechnique || submit.disabled) return;
+    if ((!pendingTechnique && !pendingRecipe) || submit.disabled) return;
     input.value = String(number);
     form.requestSubmit();
   }
 
+  function showChoices(response, options) {
+    const choices = document.createElement("div");
+    choices.className = "guide-choices";
+    for (const [index, option] of options.entries()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${index + 1}. ${option.name}${option.kind === "bento" ? ` · Rank ${option.rank}` : ""}`;
+      button.onclick = () => submitChoice(index + 1);
+      choices.append(button);
+    }
+    response.append(choices);
+  }
+
+  function presentRecipe(response, request) {
+    combatContext = null;
+    focusedTechniques = [];
+    if (request.kind === "choices") {
+      pendingRecipe = request;
+      response.textContent = "Qual destas receitas você quer preparar?";
+      showChoices(response, request.options);
+      return;
+    }
+    pendingRecipe = null;
+    if (request.kind === "recipe") {
+      focusedRecipe = { recipe:request.recipe, phase:request.phase };
+      renderAnalysis(response, describeRecipe(request.recipe, recipeBook, request.phase));
+    } else if (request.kind === "puppet") {
+      focusedRecipe = { kind:"puppet" };
+      renderAnalysis(response, puppetRecipeHelp());
+    } else {
+      focusedRecipe = null;
+      response.textContent = recipeBookComplete
+        ? "Não encontrei uma receita para esse nome. Me diga o item exato ou o rank e a região, se for um bento."
+        : "O catálogo de receitas ainda não carregou por completo. Tente a pergunta de novo em instantes.";
+      const links = document.createElement("p");
+      links.append(reference("Consultar receitas na Wiki", "craft.html#receitas"));
+      response.append(links);
+    }
+  }
+
   function presentTechniques(response, request) {
+    focusedRecipe = null;
     const slot = request.slots.findIndex(entry => !entry.article && entry.options.length);
     if (slot >= 0) {
       const options = request.slots[slot].options;
@@ -221,16 +276,7 @@ export function mountGuide(root, { embedded = false } = {}) {
       combatContext = null;
       response.textContent = options.length === 1 ? "Encontrei uma possibilidade. É esta a técnica?"
         : `Qual destas técnicas você quis dizer${request.slots.length > 1 ? slot === 0 ? " para o primeiro jutsu" : " para o segundo jutsu" : ""}?`;
-      const choices = document.createElement("div");
-      choices.className = "guide-choices";
-      for (const [index, option] of options.entries()) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = `${index + 1}. ${option.name}`;
-        button.onclick = () => submitChoice(index + 1);
-        choices.append(button);
-      }
-      response.append(choices);
+      showChoices(response, options);
       return;
     }
     pendingTechnique = null;
@@ -250,11 +296,23 @@ export function mountGuide(root, { embedded = false } = {}) {
     if (!question || submit.disabled) return;
     submit.disabled = true;
     input.value = "";
-    const selection = pendingTechnique ? confirmedTechnique(question, pendingTechnique.options) : null;
+    const chooser = pendingRecipe ?? pendingTechnique;
+    const selection = chooser ? confirmChoice(question, chooser.options) : null;
     log.querySelectorAll(".guide-choices button:not(:disabled)").forEach(button => { button.disabled = true; });
     message(selection?.name ?? question, true);
     const response = message("Consultando a Wiki…");
     try {
+      if (pendingRecipe) {
+        if (selection) {
+          presentRecipe(response, { kind:"recipe", recipe:selection, phase:pendingRecipe.phase });
+          return;
+        }
+        if (/^(?:sim|isso|isso mesmo|opcao\s*\d*|\d+)\s*[.!?]*$/i.test(question)) {
+          presentRecipe(response, pendingRecipe);
+          return;
+        }
+        pendingRecipe = null;
+      }
       if (selection) {
         const { request, slot } = pendingTechnique;
         request.slots[slot].article = selection;
@@ -273,6 +331,11 @@ export function mountGuide(root, { embedded = false } = {}) {
           return;
         }
       }
+      const recipe = recipeRequest(question, recipeBook, focusedRecipe);
+      if (recipe && recipe.kind !== "unknown") {
+        presentRecipe(response, recipe);
+        return;
+      }
       const analysis = analyzeCombatQuestion(question, combatContext);
       if (analysis?.context?.kind === "barrier" && combatContext?.kind === "barrier" && /\d/.test(question)) {
         combatContext = analysis.context;
@@ -280,6 +343,11 @@ export function mountGuide(root, { embedded = false } = {}) {
         return;
       }
       const complete = await waitForGuideData();
+      const resolvedRecipe = recipeRequest(question, recipeBook, focusedRecipe);
+      if (resolvedRecipe) {
+        presentRecipe(response, resolvedRecipe);
+        return;
+      }
       const matches = find(question);
       const request = techniqueRequest(question, techniqueIndex, focusedTechniques);
       const firstMatch = matches[0];
