@@ -1,6 +1,7 @@
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=shogunito";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
-import { buildRecipeBook, describeRecipe, puppetRecipeHelp, recipeRequest } from "./guia-receitas.js?v=2";
+import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=marionetes1";
+import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
 import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -51,7 +52,7 @@ const get = async name => {
 
 async function importCatalogs() {
   const [craft, gathering, trades, zones, skills] = await Promise.all(["craft", "coleta-mundo", "oficios", "zonas-mundo", "skills"].map(name => get(name).catch(() => null)));
-  recipeBook = buildRecipeBook(craft, gathering, trades);
+  recipeBook = buildRecipeBook(craft, gathering, trades, zones);
   recipeBookComplete = Boolean(craft && trades);
   const places = [...(craft?.locais ?? []), ...(gathering?.minas ?? []), ...(gathering?.locais_novos ?? [])];
   const areaNames = new Map((zones?.areas ?? []).map(area => [area.id, area.nome]));
@@ -158,6 +159,7 @@ export function mountGuide(root, { embedded = false } = {}) {
       <button type="button">Como funciona a guarda?</button>
       <button type="button">Como construir no Povoado?</button>
       <button type="button">Receita de Pomada Simples</button>
+      <button type="button">Como montar a Guardiã Ancestral?</button>
     </div>
     <div id="guide-log" class="guide-log" role="log" aria-label="Conversa" tabindex="0">
       <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso achar e comparar jutsus, explicar receitas e apontar onde conseguir os ingredientes. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
@@ -203,6 +205,22 @@ export function mountGuide(root, { embedded = false } = {}) {
     const title = document.createElement("strong");
     title.textContent = analysis.title;
     response.replaceChildren(title);
+    if (analysis.materialRows?.length) {
+      const list = document.createElement("ul");
+      list.setAttribute("aria-label", "Materiais e onde conseguir");
+      for (const material of analysis.materialRows) {
+        const row = document.createElement("li");
+        row.textContent = [material.label, material.detail].filter(Boolean).join(" · ");
+        if (material.sources.length) {
+          const links = document.createElement("div");
+          links.className = "guide-sources";
+          for (const [label, url] of material.sources) links.append(reference(label, url));
+          row.append(links);
+        }
+        list.append(row);
+      }
+      response.append(list);
+    }
     for (const [entries, tag] of [[analysis.ingredients, "ul"], [analysis.steps, "ol"]]) {
       if (!entries?.length) continue;
       const list = document.createElement(tag);
@@ -233,7 +251,9 @@ export function mountGuide(root, { embedded = false } = {}) {
     for (const [index, option] of options.entries()) {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = `${index + 1}. ${option.name}${option.kind === "bento" ? ` · Rank ${option.rank}` : ""}`;
+      const attributes = option.kind === "puppet" ? ` · ${option.clan.name} · Rank ${option.rank}`
+        : option.kind === "bento" ? ` · Rank ${option.rank}` : "";
+      button.textContent = `${index + 1}. ${option.name}${attributes}`;
       button.onclick = () => submitChoice(index + 1);
       choices.append(button);
     }
@@ -243,19 +263,29 @@ export function mountGuide(root, { embedded = false } = {}) {
   function presentRecipe(response, request) {
     combatContext = null;
     focusedTechniques = [];
+    pendingTechnique = null;
     if (request.kind === "choices") {
       pendingRecipe = request;
+      focusedRecipe = request.clan ? { clan:request.clan } : null;
       response.textContent = "Qual destas receitas você quer preparar?";
       showChoices(response, request.options);
       return;
     }
     pendingRecipe = null;
     if (request.kind === "recipe") {
-      focusedRecipe = { recipe:request.recipe, phase:request.phase };
+      focusedRecipe = { recipe:request.recipe, phase:request.phase, clan:request.recipe.clan };
       renderAnalysis(response, describeRecipe(request.recipe, recipeBook, request.phase));
-    } else if (request.kind === "puppet") {
-      focusedRecipe = { kind:"puppet" };
-      renderAnalysis(response, puppetRecipeHelp());
+    } else if (request.kind === "puppet-overview") {
+      focusedRecipe = null;
+      renderAnalysis(response, {
+        title:"Receitas de marionetes",
+        steps:[
+          ...(request.unavailable ? ["Não encontrei essa combinação de clã, rank e modelo."] : []),
+          ...puppetClans.map(clan => `${clan.name}. ${clan.rule}`),
+          "Diga o clã e o rank ou o nome do modelo. Posso mostrar o total dos ingredientes e onde encontrá-los."
+        ],
+        sources:[["Ver marionetes por clã e rank", puppetWiki]]
+      });
     } else {
       focusedRecipe = null;
       response.textContent = recipeBookComplete

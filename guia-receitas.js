@@ -1,4 +1,5 @@
 import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
+import { puppetAssembly, puppetRecipeRequest } from "./receitas-marionetes.js?v=1";
 
 const fold = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const stop = new Set("a as o os um uma da das do dos de em na no para pra pro com por e eu me voce meu minha esse essa como qual quais ao que sao seria seriam quero queria saber receita receitas ingredientes materiais lista fazer faco faz cria criar crio fabrica fabricar fabrico produzir produzo producao preparo preparar montar monto construo construir forjo forjar cozinhar cozinho craft craftar rank preciso precisa monta quantos quantidade onde acho encontro consigo obter pode diga explica ai favor".split(" "));
@@ -15,7 +16,7 @@ const recipeIntent = /\b(?:receitas?|ingredientes?|fabrico|fabricar|preparo|prep
 const howTo = /\b(?:como\s+(?:eu\s+)?(?:faz|faco|fazer|crio|criar)|o que\s+(?:eu\s+)?preciso\s+(?:para|pra)\s+(?:fazer|criar)|quero\s+(?:fazer|criar))\b/;
 const jutsuIntent = /\b(?:jutsus?|tecnicas?|chakra|bunshin|clones?)\b/;
 
-export function buildRecipeBook(craft, gathering, trades) {
+export function buildRecipeBook(craft, gathering, trades, zones) {
   const resources = new Map();
   const places = new Map();
   const locations = [...(craft?.locais ?? []), ...(gathering?.minas ?? []), ...(gathering?.locais_novos ?? [])];
@@ -47,7 +48,8 @@ export function buildRecipeBook(craft, gathering, trades) {
   for (const building of craft?.predios ?? []) {
     recipes.push({ ...building, name:building.nome, kind:"building", url:`craft.html#predio/${encodeURIComponent(building.id)}` });
   }
-  return { recipes, resources, places, regions:trades?.regioes ?? {} };
+  const areas = new Map((zones?.areas ?? []).map(area => [area.id, area.nome]));
+  return { recipes, resources, places, areas, bands:gathering?.faixas ?? [], regions:trades?.regioes ?? {} };
 }
 
 function recipeTerms(recipe, book) {
@@ -57,12 +59,14 @@ function recipeTerms(recipe, book) {
 }
 
 export function recipeRequest(question, book, focused) {
+  if (!book) return null;
+  const puppetRequest = puppetRecipeRequest(question, focused);
+  if (puppetRequest) return puppetRequest;
   const query = fold(question);
   const hasRecipeIntent = recipeIntent.test(query) || howTo.test(query);
-  const puppet = /\b(?:marionetes?|fantoches?|esqueleto (?:de marionete|base))\b/.test(query);
-  const contextual = focused && /^(?:(?:e|entao)\s+)?(?:onde (?:acho|encontro|consigo|pego|preparo|faco)|quais (?:os )?(?:ingredientes|materiais)|(?:os )?ingredientes|(?:os )?materiais)\s*(?:[?!.]*$|(?:disso|dessa receita|os ingredientes|esses materiais|cada ingrediente)\b)/.test(query.trim());
+  const contextual = focused?.recipe && /^(?:(?:e|entao)\s+)?(?:onde (?:acho|encontro|consigo|pego|preparo|faco)|quais (?:os )?(?:ingredientes|materiais)|(?:os )?ingredientes|(?:os )?materiais)\s*(?:[?!.]*$|(?:disso|dessa receita|os ingredientes|esses materiais|cada ingrediente)\b)/.test(query.trim());
   if (contextual) return { kind:"recipe", ...focused };
-  if (!hasRecipeIntent || !book) return null;
+  if (!hasRecipeIntent) return null;
 
   const phase = villageConstructionScale.reduce((current, scale, index) => {
     const label = fold(scale.name);
@@ -82,7 +86,6 @@ export function recipeRequest(question, book, focused) {
     return [{ recipe, score:matched + (exact ? 8 : 0) }];
   }).sort((a, b) => b.score - a.score || a.recipe.name.localeCompare(b.recipe.name, "pt-BR"));
   if (!candidates.length) {
-    if (puppet) return { kind:"puppet" };
     return recipeIntent.test(query) && !jutsuIntent.test(query) ? { kind:"unknown" } : null;
   }
   const [best, next] = candidates;
@@ -90,19 +93,70 @@ export function recipeRequest(question, book, focused) {
     : { kind:"choices", options:candidates.filter(candidate => candidate.score === best.score).slice(0, 4).map(candidate => candidate.recipe), phase };
 }
 
-export function puppetRecipeHelp() {
+const rankedTypes = { madeira:"madeira", revestimento:"pele ou couro", minerio:"minério" };
+const regionalExample = (book, matches) => {
+  const entries = [...book.resources.values()].filter(matches);
+  return entries.find(entry => entry.regioes?.includes("ventos")) ?? entries[0];
+};
+
+function materialOrigin(resource, book) {
+  if (!resource) return { detail:"", sources:[] };
+  const sources = [[resource.nome, resource.url]];
+  const places = (resource.locais ?? []).map(id => [book.places.get(id), `craft.html#local/${encodeURIComponent(id)}`]).filter(([name]) => name).slice(0, 2);
+  if (places.length) return { detail:`Coleta em ${places.map(([name]) => name).join(" ou ")}.`, sources:[...sources, ...places] };
+
+  const parent = book.resources.get(resource.origem);
+  if (parent) {
+    const region = book.regions[parent.regiao]?.nome;
+    return { detail:`Obtido de ${parent.nome}${region ? ` na região ${region}` : ""}${parent.habitat ? ` (${parent.habitat})` : ""}.`, sources:[...sources, [parent.nome, parent.url]] };
+  }
+
+  const inputs = resource.receita ?? resource.ingredientes;
+  if (Array.isArray(inputs) && inputs.length) {
+    const names = inputs.map(input => {
+      const material = book.resources.get(input.item);
+      if (material) sources.push([material.nome, material.url]);
+      const label = material?.nome ?? rankedTypes[input.categoria] ?? input.nome ?? input.item ?? input.categoria;
+      return [input.qtd && `${input.qtd}×`, label, input.rank && `de rank ${input.rank}`].filter(Boolean).join(" ");
+    });
+    const mineInput = inputs.find(input => input.categoria === "minerio");
+    const mineExample = mineInput && regionalExample(book, entry => entry.tipo === "minerio" && entry.rank === mineInput.rank && entry.locais?.some(id => book.places.has(id)));
+    const minePlace = mineExample?.locais.find(id => book.places.has(id));
+    if (minePlace) sources.push([book.places.get(minePlace), `craft.html#local/${encodeURIComponent(minePlace)}`]);
+    return { detail:`Fabrique cada unidade com ${names.join(" + ")}.${minePlace ? ` Exemplo de minério: ${mineExample.nome}, em ${book.places.get(minePlace)}.` : ""}`, sources };
+  }
+
+  const regions = (resource.regioes ?? []).map(region => book.regions[region]?.nome).filter(Boolean);
+  const areas = [...new Set(book.bands.filter(band => resource.regioes?.includes(band.categoria) && band.ranks.includes(resource.rank)).map(band => band.area))]
+    .filter(id => book.areas.has(id)).slice(0, 2).map(id => [book.areas.get(id), `craft.html#zona/${encodeURIComponent(id)}`]);
+  const detail = regions.length ? `Regiões no catálogo: ${regions.join(", ")}.` : "";
+  return { detail:`${detail}${areas.length ? ` Faixas de coleta compatíveis: ${areas.map(([name]) => name).join(", ")}.` : ""}`.trim(), sources:[...sources, ...areas] };
+}
+
+export function describePuppetMaterials(materials, book) {
+  return materials.map(({ id, category, rank, quantity }) => {
+    if (category === "peca") return { label:`${quantity}× peças de encaixe Ryuudoin`, detail:"Invocadas com o selo do clã nas condições da passiva.", sources:[] };
+    const resource = id ? book.resources.get(id) : regionalExample(book, entry => entry.rank === rank && (category === "madeira"
+      ? entry.tipo === "madeira" : /^(?:pele|couro)\b/i.test(entry.nome) && entry.kind === "material"));
+    const label = id ? resource?.nome ?? id.replaceAll("-", " ") : `${rankedTypes[category]} de rank ${rank} ou superior`;
+    const origin = materialOrigin(resource, book);
+    const indexPage = category === "madeira" ? ["Catálogo de madeiras", "craft.html#itens/madeiras"]
+      : category === "revestimento" ? ["Catálogo de caça", "oficios.html#caca"] : null;
+    return { label:`${quantity}× ${label}`, detail:[!id && resource && `Exemplo: ${resource.nome}.`, origin.detail].filter(Boolean).join(" "), sources:indexPage && !resource ? [indexPage] : origin.sources };
+  });
+}
+
+export function describePuppetRecipe(recipe, book) {
+  const { materials, steps } = puppetAssembly(recipe);
+  const title = `${recipe.name} · ${recipe.clan.name} · Rank ${recipe.rank}`;
   return {
-    title:"Montagem de marionete",
-    steps:[
-      "O catálogo ainda não traz uma receita oficial com materiais e quantidades para montar uma marionete.",
-      "A passiva Mestre das Marionetes do clã Chikamatsu permite criar marionetes do zero, dispensando a compra de um esqueleto base.",
-      "Para montar o projeto com a mesa, informe se já tem um esqueleto, como quer articular o corpo e que mecanismo ele precisa acionar. Isso dá à mesa o necessário para definir os materiais."
-    ],
-    sources:[["Passiva do clã Chikamatsu", "https://github.com/Queiroz21/shogun_jidai/blob/main/tools/clas/planilha.json#L250-L257"], ["Regras de Kugutsujutsu", "https://github.com/Queiroz21/shogun_jidai/blob/main/docs/Matriz_Universal_de_Confrontos_Shogun_Jidai.md#14-kugutsujutsu--marionetes"]]
+    title, materialRows:describePuppetMaterials(materials, book), steps,
+    sources:[["Receita na Wiki", recipe.url]]
   };
 }
 
 export function describeRecipe(recipe, book, phase) {
+  if (recipe.kind === "puppet") return describePuppetRecipe(recipe, book);
   const ingredients = [];
   const steps = [];
   const links = new Map([[recipe.url, `Receita de ${recipe.name}`]]);

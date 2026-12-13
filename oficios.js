@@ -1,6 +1,8 @@
 // Wiki de caça, pesca, bentos, poções, armas, armaduras e pergaminhos (data/oficios.json).
 // Gerado por tools/craft/gerar-oficios.py a partir da planilha do bestiário + Guia 3 + propostas.
 import { itemReferencePrice, ryous } from "./economia-exploracao.js";
+import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
+import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
 const DATA_URL = "data/oficios.json?v=oficios2";
 const CRAFT_URL = "data/craft.json?v=craft1";
@@ -17,8 +19,12 @@ const list = document.getElementById("list");
 const status = document.getElementById("search-status");
 const search = document.getElementById("search");
 const regionFilter = document.getElementById("region-filter");
+const clanFilter = document.getElementById("clan-filter");
 const rankFilter = document.getElementById("rank-filter");
-let data, craft, byId = new Map(), craftItem = new Map();
+const puppetsById = new Map(puppetRecipes.map(recipe => [recipe.id, recipe]));
+const regionFields = document.querySelectorAll('label[for="region-filter"], #region-filter');
+const clanFields = document.querySelectorAll('label[for="clan-filter"], #clan-filter');
+let data, craft, puppetBook, byId = new Map(), craftItem = new Map();
 
 const rankTag = rank => rank ? `<span class="rank r-${esc(rank)}">${esc(rank)}</span>` : "";
 const pill = (text, cls = "") => `<span class="pill ${cls}">${esc(text)}</span>`;
@@ -217,11 +223,42 @@ function advanceTable() {
     </tbody></table>
     <p><small>Números = quantas carnes, peixes e vegetais daquele rank a região tem. Avançar de rank pede o prédio da vila: E fogueira · D Loja de Suprimentos/Pousada · C Restaurante e Casa de Chá · B Mercado Central + Sala de Fuinjutsu · A Laboratório Científico · S Sala do Chakra Central.</small></p>`;
 }
+function puppetPage(recipe) {
+  const { materialRows, steps } = describePuppetRecipe(recipe, puppetBook);
+  return `<p class="category"><a href="#marionetes">Marionetes</a> · ${esc(recipe.clan.name)} · Rank ${rankTag(recipe.rank)}</p>
+    <h1>${esc(recipe.name)}</h1><p class="intro">${esc(recipe.use)}</p>
+    <h2>Materiais e onde conseguir</h2><ul class="chain puppet-materials">${materialRows.map(row => `<li>
+      <strong>${esc(row.label)}</strong>${row.detail ? `<small>${esc(row.detail)}</small>` : ""}
+      ${row.sources.map(([label, url]) => `<a href="${esc(url)}">${esc(label)}</a>`).join(" · ")}
+    </li>`).join("")}</ul>
+    <h2>Como montar e usar</h2><ol>${steps.map(step => `<li>${esc(step)}</li>`).join("")}</ol>`;
+}
+
+function puppetOverview(rows) {
+  const materials = entries => describePuppetMaterials(entries, puppetBook).map(row => esc(row.label)).join(" + ");
+  return `<p class="category">Caça, bentos e ofícios</p><h1>Marionetes</h1>
+    <p class="intro">Escolha um clã e um rank para ver a montagem, o total de materiais e onde conseguir cada um.</p>
+    ${rows.length ? puppetClans.map(clan => {
+      const recipes = rows.filter(row => row.clan === clan.id);
+      if (!recipes.length) return "";
+      return `<section><h2>${esc(clan.name)}</h2><p>${esc(clan.rule)}</p><div class="cat-grid puppet-recipes">
+        ${recipes.map(row => `<a class="cat-card" href="${esc(row.href)}">${rankTag(row.rank)}<strong>${esc(row.label)}</strong><small>${esc(row.use)}</small></a>`).join("")}
+      </div></section>`;
+    }).join("") : "<p>Nenhuma receita combina com esses filtros.</p>"}
+    <details class="howto"><summary>Receitas dos corpos e módulos</summary>
+      <h2>Corpos artesanais</h2>
+      <p>Chikamatsu e Shirogane usam a tabela abaixo. Ryuudoin trabalha com peças de encaixe invocadas.</p>
+      <ul>${puppetFrames.map(frame => `<li>Rank ${rankTag(frame.rank)} · ${frame.slots} ${frame.slots === 1 ? "espaço" : "espaços"} para módulos · ${materials(frame.materials)}</li>`).join("")}</ul>
+      <h2>Módulos</h2><p>Some os materiais do módulo à receita do corpo. Cada módulo ocupa um espaço.</p>
+      <ul>${puppetModules.map(module => `<li><strong>${esc(module.name)}</strong> · corpo ${rankTag(module.rank)} ou superior · ${materials(module.materials)}${module.cost ? `<br><small>${esc(module.cost)}</small>` : ""}</li>`).join("")}</ul>
+    </details>`;
+}
+
 function overview(tab) {
   const rows = entries(tab).filter(passes);
   const head = (t, i) => `<p class="category">Caça, bentos e ofícios</p><h1>${esc(t)}</h1><p class="intro">${i}</p>`;
   if (tab === "como") return head("Como funciona", "Tudo que se caça, pesca, colhe, cozinha, forja, costura e escreve no Shōgun Jidai. Itens marcados <span class=\"pill status-proposta\">proposta</span> ainda aguardam aprovação.")
-    + `<div class="cat-grid">${data.categorias.map(catCard).join("")}</div>
+    + `<div class="cat-grid">${data.categorias.map(catCard).join("")}<a class="cat-card" href="#marionetes"><strong>Marionetes</strong><small>Receitas por clã e rank</small></a></div>
       <h2>Ofícios</h2><p>Cada item é feito por um ofício. Novas listas de criação, artesanato e confecção entram aqui sem mudar a página.</p>
       <table class="craft"><thead><tr><th>Ofício</th><th>Faz</th><th>Prédios</th><th>Status</th></tr></thead><tbody>
       ${data.oficios.map(o => `<tr><td><b>${esc(o.nome)}</b></td><td>${o.faz.map(esc).join(", ") || "—"}</td><td>${o.predios.map(esc).join(", ") || "—"}</td><td>${esc(o.status)}</td></tr>`).join("")}</tbody></table>`;
@@ -236,6 +273,7 @@ function overview(tab) {
   if (tab === "pergaminhos") return head("Pergaminhos", `${data.pergaminhos.length} pergaminhos em ${new Set(data.pergaminhos.map(p => p.familia)).size} famílias.`) + howTo("pergaminhos")
     + `<h2>Papel, tinta e pincel</h2><p>${data.materiais_oficio.filter(m => ["papel", "tinta", "pincel"].includes(m.tipo)).map(m => link(m.id)).join(" · ")}</p>`
     + `<h2>No mapa local</h2><p>Pergaminhos perdidos aparecem em ruínas e santuários: ${["e", "d", "c", "b", "a", "s"].map(r => img(TILE(`pergaminho-perdido-${r}`), "tile mid")).join("")}</p>` + gallery(rows);
+  if (tab === "marionetes") return puppetOverview(rows);
   if (tab === "materiais") return head("Materiais", `${data.materiais.length} partes de animais e peixes + materiais de ofício. Busque pelo nome.`) + gallery(rows.slice(0, 240));
   if (tab === "recursos") return head("Recursos", "Medicinal, veneno e minério (Guia 3).") + howTo("recursos")
     + `<div class="cat-grid">${[["ervas", "🌿", "Ervas medicinais e venenosas", `${data.recursos.medicinal.length} medicinais · ${data.recursos.veneno.length} venenosas`],
@@ -254,13 +292,16 @@ function entries(tab) {
   if (tab === "armas") return data.armas.map(e => row(e, `${e.tipo} · ${regionName(e.regiao)} · ATK ${e.atk}`));
   if (tab === "armaduras") return data.armaduras.map(e => row(e, `${e.slot} · ${regionName(e.regiao)} · DEF ${e.def}`));
   if (tab === "pergaminhos") return data.pergaminhos.map(e => row(e, `rank ${e.rank}`));
+  if (tab === "marionetes") return puppetRecipes.map(e => ({ href:`#marionete/${e.id}`, label:e.name, clan:e.clan.id,
+    sub:`${e.clan.name} · Rank ${e.rank}`, rank:e.rank, use:e.use, text:`${e.clan.name} rank ${e.rank} ${e.use}` }));
   if (tab === "materiais") return [...data.materiais_oficio, ...data.barras].map(e => row(e, `${e.tipo} · ofício`)).concat(data.materiais.map(e => row(e, `${e.tipo} · ${regionName((e.regioes || [])[0])}`)));
   if (tab === "pocoes") return data.pocoes.map(e => ({ href:`craft.html#item/${e.id}`, label:e.nome, sub:`${e.subtipo} · ${e.rank}`, rank:e.rank, pic:SPRITE(e.id), text:e.nome + " " + e.funcao }));
   return data.categorias.map(c => ({ href:`#${{ caca:"caca", pesca:"pesca", recursos:"recursos", bento:"bentos", pocao:"pocoes", armas:"armas", armaduras:"armaduras", pergaminhos:"pergaminhos" }[c.id]}`, label:`${c.icone} ${c.nome}`, sub:c.resumo.slice(0, 60), text:c.nome }));
 }
 function passes(r) {
   const q = fold(search.value).trim();
-  return (!q || fold(`${r.label} ${r.text || ""} ${r.nome || ""}`).includes(q)) && (!regionFilter.value || (r.region || r.regiao) === regionFilter.value) && (!rankFilter.value || r.rank === rankFilter.value);
+  return (!q || fold(`${r.label} ${r.text || ""} ${r.nome || ""}`).includes(q)) && (!regionFilter.value || (r.region || r.regiao) === regionFilter.value)
+    && (!clanFilter.value || r.clan === clanFilter.value) && (!rankFilter.value || r.rank === rankFilter.value);
 }
 let currentTab = "como";
 function renderList() {
@@ -273,22 +314,34 @@ function route(keep) {
   const id = decodeURIComponent(raw || "");
   const prev = currentTab;
   const entry = byId.get(id);
-  if (KIND[kind] && entry) currentTab = KIND[entry.kind].tab;
-  else if (["como", "caca", "pesca", "bentos", "pocoes", "armas", "armaduras", "pergaminhos", "materiais", "recursos"].includes(kind)) currentTab = kind;
-  if (prev !== currentTab) { search.value = ""; regionFilter.value = ""; rankFilter.value = ""; }
+  const puppet = kind === "marionete" ? puppetsById.get(id) : null;
+  if (kind === "marionete") currentTab = "marionetes";
+  else if (KIND[kind] && entry) currentTab = KIND[entry.kind].tab;
+  else if (["como", "caca", "pesca", "bentos", "pocoes", "armas", "armaduras", "pergaminhos", "marionetes", "materiais", "recursos"].includes(kind)) currentTab = kind;
+  if (prev !== currentTab) { search.value = ""; regionFilter.value = ""; rankFilter.value = ""; clanFilter.value = ""; }
+  regionFields.forEach(field => { field.hidden = currentTab === "marionetes"; });
+  clanFields.forEach(field => { field.hidden = currentTab !== "marionetes"; });
+  rankFilter.querySelector('option[value="SS"]').hidden = currentTab === "marionetes";
   document.querySelectorAll(".oficio-tabs a").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === currentTab));
-  article.innerHTML = KIND[kind] && entry ? PAGE[entry.kind](entry) : overview(currentTab);
+  article.innerHTML = puppet ? puppetPage(puppet) : KIND[kind] && entry ? PAGE[entry.kind](entry) : overview(currentTab);
   if (KIND[kind] && entry?.rank && entry.kind !== "animal") {
     article.insertAdjacentHTML("beforeend", `<p><strong>Preço de referência:</strong> ${ryous(itemReferencePrice(entry.rank))} · <a href="exploracao.html#exploration-pay">Ver cálculo</a></p>`);
   }
   renderList();
   if (raw && keep !== true) window.scrollTo({ top:0 });
 }
-function rerender() { renderList(); if (!location.hash.includes("/")) article.innerHTML = overview(currentTab); }
+function rerender() {
+  if (currentTab === "marionetes" && location.hash.includes("/")) history.replaceState(null, "", "#marionetes");
+  renderList();
+  if (!location.hash.includes("/")) article.innerHTML = overview(currentTab);
+}
 
 const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); });
-Promise.all([getJson(DATA_URL), getJson(CRAFT_URL).catch(() => ({ itens:[] }))]).then(([json, craftJson]) => {
+Promise.all([getJson(DATA_URL), getJson(CRAFT_URL).catch(() => ({ itens:[] })),
+  getJson("data/coleta-mundo.json").catch(() => null), getJson("data/zonas-mundo.json").catch(() => null)
+]).then(([json, craftJson, gathering, zones]) => {
   data = json; craft = craftJson;
+  puppetBook = buildRecipeBook(craft, gathering, data, zones);
   craftItem = new Map(craft.itens.map(e => [e.id, e]));
   const put = (arr, kind) => arr.forEach(e => { e.kind = kind; byId.set(e.id, e); });
   put(data.materiais, "material"); put(data.barras, "oficio"); put(data.materiais_oficio, "oficio");
@@ -296,8 +349,9 @@ Promise.all([getJson(DATA_URL), getJson(CRAFT_URL).catch(() => ({ itens:[] }))])
   put(data.armaduras, "armadura"); put(data.pergaminhos, "pergaminho");
   data.armas.forEach(w => { if (w.id_antigo && !byId.has(w.id_antigo)) byId.set(w.id_antigo, w); });  // links antigos (v1) abrem a arma nova
   regionFilter.innerHTML = `<option value="">Todas</option>` + Object.entries(REGIOES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
-  rankFilter.innerHTML = `<option value="">Todos</option>` + RANKS.map(r => `<option>${r}</option>`).join("");
-  [search, regionFilter, rankFilter].forEach(el => el.addEventListener("input", rerender));
+  clanFilter.innerHTML = `<option value="">Todos</option>` + puppetClans.map(clan => `<option value="${clan.id}">${esc(clan.name)}</option>`).join("");
+  rankFilter.innerHTML = `<option value="">Todos</option>` + RANKS.map(r => `<option value="${r}">${r}</option>`).join("");
+  [search, regionFilter, clanFilter, rankFilter].forEach(el => el.addEventListener("input", rerender));
   document.getElementById("craft-search").addEventListener("submit", ev => { ev.preventDefault(); list.querySelector("a")?.click(); });
   window.addEventListener("hashchange", route);
   route();
