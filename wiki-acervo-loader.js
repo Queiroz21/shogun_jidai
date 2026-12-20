@@ -72,6 +72,9 @@ export function loadWikiCatalog() {
     const results = await Promise.allSettled(catalogFiles.map(([file, isLoaded]) => loadCatalogFile(file, isLoaded, cache)));
     const failure = results.find(result => result.status === "rejected");
     if (failure) throw failure.reason;
+    if (typeof physicalSkillComplementLoaded === "undefined") {
+      await loadScript("wiki-skills-fisico-complemento.js?v=fisico-fechado-01");
+    }
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     return { articles, styleGuides };

@@ -51,10 +51,56 @@ const skillArticleMetadata = {
   "repelimento-continuo": { type: "Ativa sustentada", activation: "Ação bônus", cost: "Vigor pela manutenção", duration: "Enquanto sustentada", maintenance: "10% / 9% / 8% / 7% / 6% do Vigor máximo", concentration: "Sim", prerequisites: [{ id: "aparar-projeteis", name: "Aparar Projéteis", level: 5 }] },
   "repelimento-pesado": { type: "Resposta ativa com Chakra", activation: "Resposta defensiva", cost: "10% do Chakra máximo", duration: "Uma tentativa", prerequisites: [{ id: "aparar-projeteis", name: "Aparar Projéteis", level: 1 }] },
   "repelimento-de-ninjutsu": { type: "Resposta ativa com Chakra", activation: "Resposta defensiva", cost: "Pelo menos 50% do custo de Chakra do Jutsu", duration: "Uma tentativa", prerequisites: [{ id: "repelimento-pesado", name: "Repelimento Pesado", level: 3 }] },
-  "estocada-distante": { type: "Passiva aplicada à estocada", activation: "Antes de uma estocada compatível", cost: "Movimento percorrido", duration: "Uma estocada", prerequisites: [{ id: "estocada-e-perfuracao", name: "Estocada e Perfuração", level: 3 }] }
+  "estocada-e-perfuracao": { type: "Passiva", activation: "Integrada à estocada básica", prerequisites: [] },
+  "agulhada": { type: "Passiva aplicada ao ataque", activation: "Declarada com um ataque corpo a corpo compatível", prerequisites: [{ id: "estocada-e-perfuracao", name: "Estocada e Perfuração", level: 5 }] },
+  "estocada-distante": { type: "Passiva aplicada à estocada", activation: "Antes de uma estocada compatível", cost: "Movimento percorrido", duration: "Uma estocada", prerequisites: [{ id: "estocada-e-perfuracao", name: "Estocada e Perfuração", level: 3 }] },
+  "guarda-basica": { type: "Resposta defensiva armada", activation: "Após a declaração do ataque e antes do dano", cost: "5% do Vigor máximo", duration: "Uma tentativa", prerequisites: [] },
+  "ambidestria": { type: "Passiva", activation: "Integrada ao uso de armas empunhadas", prerequisites: [{ id: "guarda-basica", name: "Guarda Básica", level: 1 }] },
+  "aparar-com-armas": { type: "Resposta defensiva armada", activation: "Após a declaração de um ataque corpo a corpo armado e antes do dano", cost: "5% do Vigor máximo", duration: "Uma tentativa", prerequisites: [{ id: "guarda-basica", name: "Guarda Básica", level: 4 }] },
+  "passos-de-duelista": { type: "Passiva de reposicionamento", activation: "Após resolver uma defesa armada", cost: "Movimento, salvo benefício do estágio 3", duration: "Imediata", prerequisites: [{ id: "guarda-basica", name: "Guarda Básica", level: 1 }] },
+  "cacetada": { type: "Ataque ativo", activation: "Ação ofensiva com extremidade contundente", cost: "5 Vigor adicionais", duration: "Um ataque", prerequisites: [{ id: "manuseio-de-haste", name: "Manuseio de Haste", level: 3 }] },
+  "impulso-circular": { type: "Ação ofensiva em área", activation: "Ação principal", cost: "10 Vigor mais o custo normal da arma", duration: "Uma varredura", prerequisites: [{ id: "manuseio-de-haste", name: "Manuseio de Haste", level: 3 }] },
+  "movimentos-de-corte": { type: "Fundamento passivo", activation: "Integrada ao uso de arma cortante", prerequisites: [] },
+  "lamina-longa": { type: "Especialização passiva", activation: "Integrada ao uso de lâmina longa", prerequisites: [{ id: "movimentos-de-corte", name: "Movimentos de Corte", level: 2 }] },
+  "lamina-pequena": { type: "Especialização passiva", activation: "Integrada ao uso de lâmina pequena", prerequisites: [{ id: "movimentos-de-corte", name: "Movimentos de Corte", level: 1 }] },
+  "revestimento-de-chakra": { type: "Ativa sustentada", activation: "10 Chakra", cost: "10 Chakra", duration: "Enquanto sustentada", maintenance: "5 Chakra por turno", concentration: "Sim", prerequisites: [{ id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 2 }] },
+  "arremesso-com-chakra": { type: "Preparação ativa", activation: "Uma ação compatível de preparação", cost: "10 Chakra por conjunto", duration: "Até o projétil ser usado ou a cena terminar", prerequisites: [{ id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 2 }] },
+  "impulso-de-projetil": { type: "Passiva aplicada ao revestimento", activation: "Integrada ao Arremesso com Chakra", cost: "Sem custo adicional", duration: "Um lançamento", prerequisites: [{ id: "arremesso-com-chakra", name: "Arremesso com Chakra", level: 1 }] },
+  "imbuicao-de-projetil": { type: "Aplicação elemental", activation: "Durante o revestimento", cost: "Definido pela propriedade aplicada", duration: "Até o projétil ser usado ou a cena terminar", prerequisites: [{ id: "impulso-de-projetil", name: "Impulso de Projétil", level: 1 }] },
+  "arremessos-multiplos": { type: "Ação ofensiva múltipla", activation: "Ação principal", cost: "Munição declarada", duration: "Um arremesso", prerequisites: [] },
+  "saraivada": { type: "Ação ofensiva em área", activation: "Ação principal", cost: "Munição declarada", duration: "Uma saraivada", prerequisites: [{ id: "arremessos-multiplos", name: "Arremessos Múltiplos", level: 3 }] }
 };
 
 const physicalSkillArticles = [
+  {
+    id: "estocada-e-perfuracao",
+    name: "Estocada e Perfuração",
+    category: "Skill · Físico · Bukijutsu · Estocadas",
+    status: "Aprovada",
+    summary: "Aprimora o dano de uma estocada básica executada com arma compatível.",
+    facts: { "Estágios": "5", "Dano adicional": "+1 / +2 / +3 / +4 / +5", "Ativação": "Passiva" },
+    sections: [
+      ["Funcionamento", "Some o bônus do estágio ao dano de uma estocada básica compatível, uma vez por ataque."],
+      ["Limites", "Uma técnica com vários impactos não repete o bônus em cada impacto. O bônus não transforma corte, pancada ou arremesso em estocada e não concede ataque adicional."],
+      ["Exemplo", "Uma estocada básica causaria 12 de dano. No estágio 3, ela causa 15 antes das mitigações aplicáveis."]
+    ],
+    related: ["agulhada", "estocada-distante"]
+  },
+  {
+    id: "agulhada",
+    name: "Agulhada",
+    category: "Skill · Físico · Bukijutsu · Estocadas",
+    status: "Aprovada",
+    summary: "Encontra frestas na proteção com uma senbon ou agulha usada em combate corpo a corpo.",
+    facts: { "Estágios": "5", "Mitigação ignorada": "1 / 2 / 3 / 4 / 5 pontos", "Arma": "Senbon ou agulha compatível" },
+    sections: [
+      ["Como usar", "Declare Agulhada junto de um ataque corpo a corpo com uma senbon ou agulha empunhada. Resolva o ataque normalmente. Se acertar, antes de calcular o dano, reduza a mitigação física numérica e compatível do alvo pelo valor do estágio; somente o restante da mitigação é aplicado."],
+      ["O que é compatível", "A Skill atua contra proteção física que a ponta poderia atravessar por uma fresta ou ponto vulnerável. Não atravessa barreira absoluta, intangibilidade, imunidade, cobertura total ou proteção energética sem uma regra específica que permita isso."],
+      ["Exemplo numérico", "O ataque causaria 12 e o alvo possui 5 pontos de mitigação física compatível. Agulhada 3 ignora 3 desses pontos: apenas 2 são aplicados, e o alvo recebe 10 de dano. Se a mitigação fosse 2, a Skill ignoraria somente 2; o ponto restante não viraria dano adicional."],
+      ["Limites", "Não concede ataque adicional, veneno gratuito ou aplicação automática de substância. Percentuais de redução não são diminuídos por esta Skill, salvo quando outra regra disser expressamente que são perfuráveis."]
+    ],
+    related: ["estocada-e-perfuracao"]
+  },
   {
     id: "estocada-distante",
     name: "Estocada Distante",
@@ -69,6 +115,245 @@ const physicalSkillArticles = [
       ["Exemplo", "No nível 3, o personagem pode avançar até duas casas em linha reta, pagar essas duas casas de movimento e então executar sua estocada normal."]
     ],
     related: ["estocada-e-perfuracao"]
+  },
+  {
+    id: "guarda-basica",
+    name: "Guarda Básica",
+    category: "Skill · Físico · Bukijutsu · Defesa Armada",
+    status: "Aprovada",
+    summary: "Usa uma arma empunhada para interceptar um ataque corpo a corpo compatível.",
+    facts: { "Estágios": "5", "Custo": "5% do Vigor máximo", "Redução na derrota": "5% / 10% / 15% / 20% / 25%" },
+    sections: [
+      ["Como usar", "Depois que o ataque for declarado contra você e antes do dano, gaste uma resposta defensiva e 5% do seu Vigor máximo. Você precisa estar consciente do ataque, empunhar uma arma capaz de interceptá-lo e possuir espaço para colocar essa arma na linha do golpe. Compare os atributos e as Skills pertinentes do atacante e do defensor."],
+      ["Resultado", "Em vitória, o ataque é bloqueado. Em empate, receba 50% do dano. Em derrota, o ataque acerta, mas reduza o dano em 5%, 10%, 15%, 20% ou 25%, conforme o estágio. Arredonde a redução para baixo e depois aplique as demais mitigações cabíveis."],
+      ["Exemplo numérico", "Um golpe causaria 40 de dano e o defensor perde o confronto usando Guarda Básica 3. A redução de 15% equivale a 6; ele recebe 34 antes das outras mitigações. Em empate, receberia 20."],
+      ["Limites", "Não concede resposta extra, contra-ataque ou desarme. Não bloqueia automaticamente efeitos de área, gases, ataques envolventes, energia contínua ou algo grande demais para a arma interceptar; esses casos exigem uma capacidade apropriada."]
+    ],
+    related: ["ambidestria"]
+  },
+  {
+    id: "ambidestria",
+    name: "Ambidestria",
+    category: "Skill · Físico · Bukijutsu · Defesa Armada",
+    status: "Aprovada",
+    summary: "Desenvolve o uso equivalente das duas mãos sem conceder ações adicionais.",
+    facts: { "Estágios": "5", "Ataques adicionais": "Não", "Respostas adicionais": "Não" },
+    sections: [
+      ["Estágios", "Nível 1: troque a mão principal sem custo. Nível 2: use Guarda Básica com a mão secundária. Nível 3: ataque normalmente com qualquer mão. Nível 4: responda com qualquer arma empunhada. Nível 5: remova a penalidade básica de empunhadura dupla."],
+      ["Limites", "A Skill não concede ataque, resposta ou ação extra. Cada arma ainda precisa ser compatível com a ação declarada, e os custos de cada técnica continuam sendo pagos normalmente."],
+      ["Exemplo", "No nível 4, um personagem com espada e adaga pode escolher qual delas fará uma resposta disponível. Isso não cria uma segunda resposta na mesma oportunidade."]
+    ],
+    related: ["guarda-basica"]
+  },
+  {
+    id: "aparar-com-armas",
+    name: "Aparar com Armas",
+    category: "Skill · Físico · Bukijutsu · Defesa Armada",
+    status: "Aprovada",
+    summary: "Desvia um ataque corpo a corpo armado com uma arma fisicamente compatível.",
+    facts: { "Estágios": "5", "Custo": "5% do Vigor máximo", "Redução na derrota": "10% / 20% / 30% / 40% / 50%" },
+    sections: [
+      ["Funcionamento", "Gaste uma resposta defensiva e confronte os atributos e Skills pertinentes. Em vitória, desvie a trajetória e não receba dano. Em empate, receba 25% do dano. Em derrota, reduza o dano em 10%, 20%, 30%, 40% ou 50%, conforme o estágio."],
+      ["Compatibilidade", "A arma usada precisa alcançar e suportar o contato necessário para desviar o golpe. Ataques envolventes, de área, gasosos, contínuos ou grandes demais exigem outra capacidade."],
+      ["Limites", "Não concede resposta adicional, contra-ataque ou desarme. Arredonde a redução para baixo e depois aplique as demais mitigações cabíveis."],
+      ["Exemplo", "Um ataque causaria 40 e o defensor perde usando Aparar com Armas 3. A redução de 30% remove 12, restando 28 antes das demais mitigações."]
+    ],
+    related: ["guarda-basica", "passos-de-duelista"]
+  },
+  {
+    id: "passos-de-duelista",
+    name: "Passos de Duelista",
+    category: "Skill · Físico · Bukijutsu · Defesa Armada",
+    status: "Aprovada",
+    summary: "Transforma a resolução de uma defesa armada em reposicionamento controlado.",
+    facts: { "Estágios": "5", "Distância máxima": "1 / 1 / 1 / 2 / 2 casas", "Movimento gratuito": "Primeira casa no estágio 3, uma vez por rodada" },
+    sections: [
+      ["Estágios", "Nível 1: após vencer uma defesa armada, reposicione uma casa pagando movimento. Nível 2: também em empate. Nível 3: uma vez por rodada, a primeira casa não custa movimento. Nível 4: após vitória, reposicione até duas casas. Nível 5: empate ou derrota também permite até duas casas, se você permanecer consciente e livre."],
+      ["Ordem da resolução", "Primeiro resolva acerto, dano e demais efeitos do ataque; somente depois faça o reposicionamento. O deslocamento não evita retroativamente o golpe."],
+      ["Exemplo", "No estágio 4, o defensor vence Guarda Básica e, depois de resolver o ataque, recua duas casas livres pagando movimento. Se o golpe o derrubasse apesar da defesa, ele não poderia realizar esse reposicionamento."],
+      ["Limites", "Exige destino livre e trajetória válida. Não concede nova defesa, ataque, resposta ou movimento além do indicado."]
+    ],
+    related: ["guarda-basica", "aparar-com-armas"]
+  },
+  {
+    id: "cacetada",
+    name: "Cacetada",
+    category: "Skill · Físico · Bukijutsu · Armas de Haste",
+    status: "Aprovada",
+    summary: "Concentra o impacto de uma extremidade contundente de haste em um único ataque.",
+    facts: { "Estágios": "5", "Dano adicional": "+2 / +4 / +6 / +8 / +10", "Custo adicional": "5 Vigor" },
+    sections: [
+      ["Funcionamento", "Declare antes do ataque, pague 5 Vigor adicionais e use uma extremidade contundente compatível. Se acertar, some o bônus do estágio uma vez ao dano físico."],
+      ["Limites", "Não perfura armadura, arremessa o alvo, quebra equipamento ou repete o bônus em múltiplos impactos. Essas funções dependem de outras capacidades."],
+      ["Exemplo", "Uma haste causaria 14 de dano. Cacetada 4 acrescenta 8, totalizando 22 antes das mitigações aplicáveis."]
+    ],
+    related: ["manuseio-de-haste", "impulso-circular"]
+  },
+  {
+    id: "impulso-circular",
+    name: "Impulso Circular",
+    category: "Skill · Físico · Bukijutsu · Armas de Haste",
+    status: "Aprovada",
+    summary: "Executa uma varredura com haste leve contra uma faixa de casas adjacentes.",
+    facts: { "Estágios": "5", "Casas ameaçadas": "2 / 2 / 3 / 3 / 4", "Custo": "10 Vigor mais custo normal da arma" },
+    sections: [
+      ["Funcionamento", "Use uma ação principal e escolha casas adjacentes e conectadas dentro do limite do estágio. Faça uma única ação ofensiva; cada ocupante dessas casas resolve sua própria defesa."],
+      ["Espaço", "A rotação exige trajetória livre para a haste. Parede, aliado, obstáculo ou espaço estreito pode remover casas da varredura ou impedir a execução."],
+      ["Exemplo", "No estágio 3, escolha três casas adjacentes e conectadas. Dois inimigos e um aliado ocupam essas casas: cada um resolve a própria defesa, pois a varredura não distingue aliados."],
+      ["Limites", "Exige haste leve compatível. O custo normal da arma é pago uma vez, não por alvo. A Skill não concede ataques adicionais e não permite atingir novamente o mesmo alvo na mesma varredura."]
+    ],
+    related: ["manuseio-de-haste", "cacetada"]
+  },
+  {
+    id: "movimentos-de-corte",
+    name: "Movimentos de Corte",
+    category: "Skill · Físico · Bukijutsu · Lâminas",
+    status: "Aprovada",
+    summary: "Ensina os fundamentos compartilhados por armas cortantes sem substituir as propriedades da arma.",
+    facts: { "Dano": "Definido pela arma", "Alcance": "Definido pela arma", "Função": "Fundamento técnico" },
+    sections: [
+      ["Papel na árvore", "Movimentos de Corte é o fundamento geral. Ele organiza postura, linha de corte, empunhadura e retorno à guarda. Depois dele, o jogador escolhe entre Lâmina Longa e Lâmina Pequena."],
+      ["Regra de dano", "A Skill não cria bônus genérico de dano. Material, tamanho, fio, qualidade e dano pertencem à ficha da arma. As especializações alteram a forma de usar essa arma."],
+      ["Estado da revisão", "A função do nó está aprovada. Os cinco estágios mecânicos ainda serão definidos antes da publicação como Skill comprável."]
+    ],
+    related: ["lamina-longa", "lamina-pequena"]
+  },
+  {
+    id: "lamina-longa",
+    name: "Lâmina Longa",
+    category: "Skill · Físico · Bukijutsu · Lâminas",
+    status: "Aprovada",
+    summary: "Especialização em alcance, guarda e espaço de manobra com lâminas longas.",
+    facts: { "Dano": "Definido pela arma", "Identidade": "Alcance e controle de espaço", "Exemplos": "Katana, espada longa e equivalentes" },
+    sections: [
+      ["Função", "Lâmina Longa trabalha alcance, guarda, medida contra o adversário e o espaço necessário para completar um corte. Ela não recebe dano artificial apenas por ser longa."],
+      ["Espaço necessário", "Paredes, aliados, corredores estreitos e outros obstáculos podem limitar determinados movimentos. O alcance efetivo continua sendo o registrado na ficha da arma."],
+      ["Comparação", "A escolha por Lâmina Longa favorece controle de distância e pressão de espaço. Lâmina Pequena favorece saque, troca de mão e combate apertado. Nenhuma deve ser uma melhoria absoluta da outra."],
+      ["Estado da revisão", "A identidade está aprovada. Os cinco estágios serão definidos separadamente."]
+    ],
+    related: ["movimentos-de-corte", "lamina-pequena"]
+  },
+  {
+    id: "lamina-pequena",
+    name: "Lâmina Pequena",
+    category: "Skill · Físico · Bukijutsu · Lâminas",
+    status: "Aprovada",
+    summary: "Especialização em saque, troca de mão e uso de lâminas em espaços apertados.",
+    facts: { "Dano": "Definido pela arma", "Identidade": "Manuseio e curta distância", "Exemplos": "Faca, kunai, espada curta e equivalentes" },
+    sections: [
+      ["Função", "Lâmina Pequena trabalha preparação rápida, mudança de mão e combate em locais onde uma arma longa não possui espaço para completar seu movimento."],
+      ["Sem bônus automático", "Ser pequena não concede ataque extra, perfuração, ocultação, veneno ou crítico. Cada uma dessas capacidades precisa de regra própria."],
+      ["Comparação", "A escolha por Lâmina Pequena favorece liberdade de manuseio e combate apertado. Lâmina Longa favorece alcance e controle de espaço. O dano de ambas vem da ficha da arma."],
+      ["Estado da revisão", "A identidade está aprovada. Os cinco estágios serão definidos separadamente."]
+    ],
+    related: ["movimentos-de-corte", "lamina-longa"]
+  },
+  {
+    id: "revestimento-de-chakra",
+    name: "Revestimento de Chakra",
+    category: "Skill · Físico · Bukijutsu · Chakra",
+    status: "Aprovada",
+    summary: "Mantém uma camada de Chakra sobre uma arma e acrescenta dano energético ao acerto.",
+    facts: { "Estágios": "5", "Bônus neutro": "+2 / +4 / +6 / +8 / +10", "Ativação": "10 Chakra", "Manutenção": "5 Chakra por turno" },
+    sections: [
+      ["Funcionamento", "Enquanto sustentar o revestimento, some o bônus do estágio uma vez ao dano de um acerto compatível. A arma passa a interagir como arma revestida de Chakra, mas não se torna indestrutível."],
+      ["Relação elemental", "Quando uma característica elemental for aplicada por uma capacidade compatível, somente o bônus do Revestimento é modificado: em desvantagem, 1/2/3/4/5; em relação neutra, 2/4/6/8/10; em vantagem, 4/8/12/16/20."],
+      ["Exemplo", "Uma espada causa 20 e possui Revestimento 3. Neutro: 26. Com vantagem elemental: 32. Com desvantagem: 23. O dano físico de 20 nunca é dobrado ou reduzido pela relação do Revestimento."],
+      ["Limites", "Não aumenta crítico, não altera sozinho o alcance e não fornece elemento. A aplicação elemental depende de Atribuição de Característica e do domínio real daquela natureza."]
+    ],
+    related: ["atribuicao-de-caracteristica", "fluxo-de-chakra"]
+  },
+  {
+    id: "arremesso-com-chakra",
+    name: "Arremesso com Chakra",
+    category: "Skill · Físico · Shurikenjutsu · Chakra",
+    status: "Aprovada",
+    summary: "Prepara vários projéteis como condutores de Chakra por um único custo.",
+    facts: { "Estágios": "5", "Projéteis revestidos": "2 / 4 / 6 / 8 / 10", "Custo": "10 Chakra pelo conjunto" },
+    sections: [
+      ["Funcionamento", "Pague 10 Chakra uma única vez e revista até o limite do estágio entre os projéteis que possui e consegue preparar na mesma ação. O revestimento permanece até o projétil ser usado ou a cena terminar."],
+      ["Chakra comum", "O revestimento comum transforma o projétil em condutor de Chakra. Isso permite interação com efeitos que exijam Chakra e habilita Impulso de Projétil e Imbuição de Projétil, mas não aumenta o dano sozinho."],
+      ["Exemplo", "No estágio 3, pague 10 Chakra para preparar até seis kunais. Usar apenas quatro não devolve parte do custo; as duas restantes continuam disponíveis para outra preparação."],
+      ["Limites", "Não cria munição, não arremessa os itens automaticamente e não concede elemento. Somente projéteis realmente revestidos podem receber as evoluções deste ramo."]
+    ],
+    related: ["impulso-de-projetil", "imbuicao-de-projetil", "fluxo-de-chakra"]
+  },
+  {
+    id: "impulso-de-projetil",
+    name: "Impulso de Projétil",
+    category: "Skill · Físico · Shurikenjutsu · Chakra",
+    status: "Aprovada",
+    summary: "Transforma o revestimento comum em impulso de impacto sem uma segunda cobrança de Chakra.",
+    facts: { "Estágios": "5", "Dano adicional": "+2 / +4 / +6 / +8 / +10", "Custo adicional": "Nenhum" },
+    sections: [
+      ["Funcionamento", "Ao lançar um projétil preparado por Arremesso com Chakra, some o bônus do estágio uma vez ao impacto. O custo de 10 Chakra já foi pago na preparação do conjunto."],
+      ["Limites", "Não aumenta quantidade, precisão ou alcance. Sem Arremesso com Chakra ativo naquele projétil, Impulso não produz efeito."],
+      ["Exemplo", "Uma kunai causa 8 de dano e foi preparada por Arremesso com Chakra. Impulso 3 acrescenta 6, totalizando 14 antes das mitigações. Nenhum Chakra adicional é cobrado no lançamento."],
+      ["Arremessos múltiplos", "Quando vários projéteis atingirem o mesmo alvo, o primeiro causa dano integral e os posteriores seguem a redução de Arremessos Múltiplos, incluindo o bônus de Impulso."]
+    ],
+    related: ["arremesso-com-chakra", "imbuicao-de-projetil"]
+  },
+  {
+    id: "imbuicao-de-projetil",
+    name: "Imbuição de Projétil",
+    category: "Skill · Físico · Shurikenjutsu · Chakra",
+    status: "Estrutura aprovada · efeitos dependem da árvore Elemental",
+    summary: "Transmite ao projétil revestido uma natureza ou propriedade que o personagem realmente domine.",
+    facts: { "Estágios": "5", "Rank máximo": "E / D / C / B / A", "Concede elemento": "Não" },
+    sections: [
+      ["Funcionamento", "Cada estágio permite transmitir uma propriedade de até Rank E, D, C, B ou A. A propriedade, seu custo e suas condições vêm da árvore ou técnica que a concedeu."],
+      ["Relação elemental", "Vantagem e desvantagem modificam somente o componente elemental definido pela propriedade. O dano físico do projétil não é dobrado nem reduzido por essa relação."],
+      ["Exemplo", "No estágio 2, uma kunai revestida pode receber uma propriedade compatível de até Rank D que o usuário já domine. Se ele não conhece uma propriedade transmissível, o estágio não inventa uma para ele."],
+      ["Limites", "A Skill não ensina elementos e não cria automaticamente queimadura, paralisia, corte ou outro estado. A quantidade continua limitada pelas demais Skills."]
+    ],
+    related: ["arremesso-com-chakra", "impulso-de-projetil"]
+  },
+  {
+    id: "arremessos-multiplos",
+    name: "Arremessos Múltiplos",
+    category: "Skill · Físico · Shurikenjutsu · Volume",
+    status: "Aprovada",
+    summary: "Distribui vários projéteis em uma única ação ofensiva, consumindo munição real.",
+    facts: { "Estágios": "5", "Projéteis totais": "2 / 4 / 8 / 10 / 12", "Quantidade por mão": "Não" },
+    sections: [
+      ["Funcionamento", "Declare todos os projéteis e sua distribuição antes do ataque. O limite é total, não por mão. Cada alvo resolve uma defesa contra o conjunto direcionado a ele."],
+      ["Dano concentrado", "Contra o mesmo alvo, o primeiro projétil que acertar causa dano final integral. Cada projétil adicional que acertar esse alvo causa 50% do próprio dano final, arredondando para baixo."],
+      ["Alvos diferentes", "Cada alvo possui seu próprio primeiro projétil integral. Dividir o arremesso não concede precisão, munição, Chakra ou ações adicionais."],
+      ["Exemplo", "Três projéteis causariam 12 cada contra um alvo. Se todos acertarem, cause 12 + 6 + 6 = 24."]
+    ],
+    related: ["saraivada"]
+  },
+  {
+    id: "saraivada",
+    name: "Saraivada",
+    category: "Skill · Físico · Shurikenjutsu · Volume",
+    status: "Aprovada",
+    summary: "Converte Arremessos Múltiplos em cobertura de uma área frontal.",
+    facts: { "Estágios": "5", "Pré-requisito": "Arremessos Múltiplos 3", "Área máxima": "1 / 2 / 3 / 4 / 5 casas", "Forma": "Cone frontal compacto", "Munição gratuita": "Não" },
+    sections: [
+      ["O que a Skill faz", "Saraivada troca a concentração de Arremessos Múltiplos por cobertura de terreno. Em uma ação principal, o usuário lança vários projéteis para ameaçar simultaneamente um conjunto de casas à sua frente. Ela não aumenta o dano de cada projétil e não permite concentrar vários acertos no mesmo alvo."],
+      ["1. Escolha da direção", "Escolha uma das direções válidas do mapa. A ponta do cone sempre começa na casa imediatamente à frente do usuário. O modelo pode ser girado para acompanhar a direção escolhida e pode ser espelhado para a esquerda ou para a direita."],
+      ["2. Escolha das casas", "Use o modelo visual do seu estágio. No nível 1, ameace a casa frontal central. No 2, acrescente uma casa lateral da primeira fileira. No 3, complete as três casas da primeira fileira. No 4, acrescente a casa central da segunda fileira. No 5, acrescente uma das laterais da segunda fileira. Os modelos dos níveis 2 e 5 podem ser espelhados. Você pode retirar casas externas do modelo para gastar menos munição, mas a casa frontal central e a continuidade da área precisam ser preservadas."],
+      ["3. Gasto de munição", "Declare e consuma exatamente um projétil para cada casa ameaçada. Uma Saraivada de quatro casas gasta quatro projéteis. Usar mais projéteis na mesma casa não causa acertos adicionais; os projéteis que não forem declarados permanecem no inventário."],
+      ["4. Alvos e defesa", "Cada criatura que estiver numa casa ameaçada faz uma defesa própria contra a Saraivada. Em sucesso do ataque, ela recebe uma vez o dano e os efeitos de um dos projéteis declarados para sua casa. Em defesa completa, não recebe dano. Empates e defesas parciais seguem a regra defensiva utilizada."],
+      ["5. Dano", "Cada alvo pode ser atingido no máximo uma vez pela mesma Saraivada. Portanto, não aplique a sequência de dano integral mais 50% de Arremessos Múltiplos: essa regra existe apenas quando vários projéteis são concentrados no mesmo alvo."],
+      ["6. Cobertura e obstáculos", "Cobertura parcial participa normalmente do confronto. Parede, cobertura total ou obstáculo sólido tornam a casa protegida inválida e bloqueiam as casas que estejam diretamente atrás na mesma trajetória. O usuário deve redesenhar a área usando somente casas alcançáveis."],
+      ["7. Aliados e casas vazias", "A Saraivada não distingue aliados de inimigos. Qualquer criatura numa casa ameaçada precisa se defender. Uma casa vazia ainda consome seu projétil, pois a função da Skill é cobrir aquela parte do terreno."],
+      ["Exemplo completo", "Saraivada 4 permite até quatro casas. O usuário escolhe a direção norte, usa o modelo de três casas na primeira fileira e uma casa central na segunda, e declara quatro kunais. Há dois inimigos, um aliado e uma casa vazia na área. As três criaturas fazem defesas separadas; a casa vazia não recebe teste, mas sua kunai também é consumida. Mesmo que um inimigo seja grande, ele só pode sofrer um acerto dessa Saraivada."],
+      ["O que não permite", "Não faz curva, não atinge casas atrás do usuário, não seleciona apenas inimigos, não repete dano no mesmo alvo, não cria munição e não muda de direção depois da declaração. Para concentrar vários projéteis em um único alvo, use Arremessos Múltiplos em vez de Saraivada."]
+    ],
+    areaDiagram: {
+      title: "Exemplos fiéis de formação",
+      description: "▲ é o usuário e as casas laranjas recebem exatamente um projétil cada. Os modelos podem ser girados e, nos níveis 2 e 5, espelhados. O jogador pode escolher menos casas que o máximo do estágio.",
+      stages: [
+        { level: 1, hits: 1, columns: 3, cells: ["empty","hit","empty", "empty","origin","empty"] },
+        { level: 2, hits: 2, columns: 3, cells: ["hit","hit","empty", "empty","origin","empty"] },
+        { level: 3, hits: 3, columns: 3, cells: ["hit","hit","hit", "empty","origin","empty"] },
+        { level: 4, hits: 4, columns: 3, cells: ["empty","hit","empty", "hit","hit","hit", "empty","origin","empty"] },
+        { level: 5, hits: 5, columns: 3, cells: ["hit","hit","empty", "hit","hit","hit", "empty","origin","empty"] }
+      ]
+    },
+    related: ["arremessos-multiplos"]
   },
   {
     id: "reforco-muscular",

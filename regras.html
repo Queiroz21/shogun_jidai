@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Regras oficiais do Shogun Jidai: atributos, modificadores, confrontos, penalidades, recursos e exemplos de combate.">
+  <meta name="robots" content="index,follow,max-snippet:-1">
+  <title>Regras de combate | Wiki Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=regras-01">
+  <link rel="stylesheet" href="portal-theme.css?v=menu-completo">
+  <script src="portal-theme.js?v=marionetes1"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "name": "Regras de atributos, modificadores e confrontos do Shogun Jidai",
+    "description": "Referência oficial para interpretar atributos, modificadores, Skills, penalidades e confrontos no RPG Shogun Jidai.",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "keywords": ["Shogun Jidai", "RPG", "atributos", "modificadores", "combate", "Skills", "Jutsus"]
+  }
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início"><img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="Shogun Jidai"></a>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da wiki">
+    <a href="index.html#jutsus">Jutsus</a>
+    <a href="index.html#skills">Skills</a>
+    <a href="regras.html" aria-current="page">Regras</a>
+    <a href="craft.html">Craft e coleta</a>
+    <a href="oficios.html">Caça, bentos e ofícios</a>
+    <a href="oficios.html#marionetes">Marionetes</a>
+    <a href="exploracao.html">Exploração</a>
+    <a href="estoques.html">Estoques</a>
+  </nav>
+  <div class="layout rules-layout">
+    <aside>
+      <strong>Nesta página</strong>
+      <nav class="rules-index" aria-label="Índice das regras">
+        <a href="#principio">Princípio do sistema</a>
+        <a href="#atributos">Os oito atributos</a>
+        <a href="#compostos">Recursos compostos</a>
+        <a href="#escala">Escala de modificadores</a>
+        <a href="#resolucao">Como resolver confrontos</a>
+        <a href="#margens">Diferença entre patamares</a>
+        <a href="#matriz">Matriz de combate</a>
+        <a href="#penalidades">Penalidades</a>
+        <a href="#exemplos">Exemplos completos</a>
+        <a href="#ia">Como interpretar esta página</a>
+      </nav>
+    </aside>
+    <main id="article" class="rules-article">
+      <div class="category">Wiki · Regras oficiais · Combate</div>
+      <h1>Atributos, modificadores e confrontos</h1>
+      <p class="intro">Referência canônica para entender o que os números da ficha fazem durante o combate. Em caso de conflito com um texto antigo, prevalece esta página e a ficha específica da Skill ou do Jutsu.</p>
+
+      <section id="principio">
+        <h2>Princípio do sistema</h2>
+        <p>O sistema possui três camadas diferentes: <strong>atributo</strong> representa capacidade; <strong>Skill ou Jutsu</strong> define o que pode ser feito; <strong>condições</strong> descrevem como aquela ação ocorre na cena. Nenhuma camada substitui as outras.</p>
+        <blockquote>O modificador estabelece o patamar inicial. A Skill estabelece o domínio técnico. Propriedades, ambiente e condições concluem a resolução.</blockquote>
+        <p>Modificadores não são dano, porcentagem de acerto ou ações adicionais. Um modificador +4 não adiciona quatro pontos de dano.</p>
+      </section>
+
+      <section id="atributos">
+        <h2>Os oito atributos-base</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th>Atributo</th><th>Influencia</th><th>Não concede sozinho</th></tr></thead><tbody>
+          <tr><th>FOR · Força</th><td>Impacto físico, carga, empurrão, agarrão, arremesso e bloqueio por força.</td><td>Precisão, velocidade ou potência de Jutsu.</td></tr>
+          <tr><th>AGI · Agilidade</th><td>Esquiva, reação, coordenação, perseguição curta, saída de área e reposicionamento.</td><td>Dano adicional ou percepção automática.</td></tr>
+          <tr><th>PER · Percepção</th><td>Localização, leitura de movimentos, trajetória, rastreamento, emboscadas e ambiente.</td><td>Acerto automático ou execução corporal.</td></tr>
+          <tr><th>CON · Constituição</th><td>Resistência corporal, veneno, doença, desgaste, impacto resistível, HP e Vigor.</td><td>Armadura ou redução de dano sem uma regra.</td></tr>
+          <tr><th>INT · Intelecto</th><td>Análise, estratégia, conhecimento, complexidade técnica e reserva de Chakra.</td><td>Controle ou potência automática.</td></tr>
+          <tr><th>ESP · Espírito</th><td>Vontade, estabilidade mental, resistência espiritual, Chakra e Vigor.</td><td>Controle de Chakra ou imunidade mental.</td></tr>
+          <tr><th>CTR · Controle</th><td>Precisão, refinamento, manutenção e manipulação fina de Chakra.</td><td>Reserva ou força bruta do Jutsu.</td></tr>
+          <tr><th>POT · Potência</th><td>Intensidade exteriorizada, pressão energética, colisões e força de Jutsus.</td><td>Reserva de Chakra ou domínio técnico.</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="compostos">
+        <h2>Recursos e atributos compostos</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th>Valor</th><th>Fórmula</th><th>Uso</th></tr></thead><tbody>
+          <tr><th>HP</th><td>3 × (FOR + CON)</td><td>Integridade física.</td></tr>
+          <tr><th>TEC</th><td>PER + AGI</td><td>Leitura e execução física de golpes, projéteis e ações direcionadas.</td></tr>
+          <tr><th>Chakra</th><td>2 × (ESP + INT)</td><td>Reserva consumida por técnicas.</td></tr>
+          <tr><th>Vigor</th><td>2 × (ESP + CON)</td><td>Reserva para esforço físico e sustentação corporal.</td></tr>
+        </tbody></table></div>
+        <p>HP, Chakra e Vigor são reservas. Eles não recebem automaticamente a escala de modificadores dos atributos-base.</p>
+      </section>
+
+      <section id="escala">
+        <h2>Escala oficial de modificadores</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th>Pontos</th><th>Modificador</th><th>Leitura</th></tr></thead><tbody>
+          <tr><td>0–19</td><td>−4</td><td>Severamente deficiente</td></tr><tr><td>20–39</td><td>−3</td><td>Muito abaixo do padrão</td></tr>
+          <tr><td>40–59</td><td>−2</td><td>Abaixo do padrão</td></tr><tr><td>60–79</td><td>−1</td><td>Desenvolvimento inicial</td></tr>
+          <tr><td>80–119</td><td>0</td><td>Ninja funcional</td></tr><tr><td>120–159</td><td>+1</td><td>Treinado</td></tr>
+          <tr><td>160–199</td><td>+2</td><td>Experiente</td></tr><tr><td>200–249</td><td>+3</td><td>Especialista</td></tr>
+          <tr><td>250–299</td><td>+4</td><td>Elite</td></tr><tr><td>300–349</td><td>+5</td><td>Mestre</td></tr>
+          <tr><td>350–399</td><td>+6</td><td>Excepcional</td></tr><tr><td>400–499</td><td>+7</td><td>Lendário</td></tr>
+          <tr><td>500+</td><td>+8</td><td>Sobrenatural</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="resolucao">
+        <h2>Como resolver um confronto</h2>
+        <ol>
+          <li>Identifique a ameaça e a resposta escolhida.</li><li>Confirme se a resposta é possível contra aquela ameaça.</li>
+          <li>Identifique os atributos usados por cada lado.</li><li>Converta os atributos em modificadores.</li>
+          <li>Aplique penalidades e vantagens expressamente autorizadas.</li><li>Compare os modificadores.</li>
+          <li>Considere Skills, Rank, domínio, elementos, alcance, cobertura e propriedades.</li><li>Aplique o resultado específico da ação ou defesa.</li>
+        </ol>
+        <p>O defensor não precisa usar o mesmo atributo do atacante. Um Jutsu pode ser enfrentado por esquiva, barreira, resistência, interrupção ou outra resposta plausível.</p>
+      </section>
+
+      <section id="margens">
+        <h2>Diferença entre patamares</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th>Diferença</th><th>Interpretação</th></tr></thead><tbody>
+          <tr><td>0</td><td>Atributos empatados; Skills e propriedades decidem.</td></tr><tr><td>1</td><td>Vantagem pequena; domínio técnico pode inverter.</td></tr>
+          <tr><td>2</td><td>Vantagem clara; o lado inferior precisa de vantagem relevante.</td></tr><tr><td>3</td><td>Vantagem grande; exige técnica, preparação ou resposta muito favorável.</td></tr>
+          <tr><td>4+</td><td>Vantagem esmagadora; normalmente exige contramedida especializada.</td></tr>
+        </tbody></table></div>
+        <p>A diferença não multiplica dano por padrão. A ficha da ação informa o efeito de vitória, empate e derrota.</p>
+      </section>
+
+      <section id="matriz">
+        <h2>Matriz rápida de combate</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th>Situação</th><th>Ação</th><th>Resposta comum</th></tr></thead><tbody>
+          <tr><td>Golpe ou projétil direcionado</td><td>TEC</td><td>AGI</td></tr><tr><td>Impacto resistível</td><td>FOR ou POT</td><td>CON</td></tr>
+          <tr><td>Agarrão</td><td>FOR</td><td>FOR ou AGI</td></tr><tr><td>Jutsu contra Jutsu</td><td>POT</td><td>POT</td></tr>
+          <tr><td>Genjutsu</td><td>CTR</td><td>ESP</td></tr><tr><td>Ocultação ou surpresa</td><td>TEC ou Skill</td><td>PER</td></tr>
+          <tr><td>Manipulação fina</td><td>CTR</td><td>Dificuldade ou resistência indicada</td></tr><tr><td>Análise técnica</td><td>INT</td><td>Complexidade indicada</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="penalidades">
+        <h2>Penalidades</h2>
+        <p>Penalidades numéricas reduzem temporariamente o modificador pertinente, nunca os pontos permanentes do atributo. Penalidades do mesmo problema usam apenas a pior; categorias diferentes podem acumular até −4.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Origem</th><th>Efeito comum</th><th>Compensação do Ambiente</th></tr></thead><tbody>
+          <tr><td>Ambiente leve, forte, extremo ou crítico</td><td>−1, −2, −3 ou −4</td><td>Pode reduzir quando a Skill permitir.</td></tr>
+          <tr><td>Alvo em movimento</td><td>Limita a proficiência de Precisão pela Mira Básica.</td><td>Não reduz.</td></tr>
+          <tr><td>Múltiplos alvos</td><td>Limita a proficiência nos alvos adicionais pela Mira Intermediária.</td><td>Não reduz.</td></tr>
+          <tr><td>Cobertura leve, relevante ou quase completa</td><td>−1, −2 ou −3; cobertura total impede tiro direto.</td><td>Não reduz.</td></tr>
+          <tr><td>Distância</td><td>Segue a ficha da arma; além do máximo é impossível.</td><td>Não reduz.</td></tr>
+          <tr><td>Ferimento ou estado</td><td>Segue o efeito específico.</td><td>Não reduz.</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="exemplos">
+        <h2>Exemplos completos</h2>
+        <h3>Projétil contra esquiva</h3><p>O atacante possui TEC +2, mas recebe −2 de vento: fica em 0. O defensor possui AGI +1 e começa com um patamar de vantagem. Precisão, Mira, cobertura e a defesa escolhida ainda são verificadas.</p>
+        <h3>Jutsu contra Jutsu</h3><p>Um Katon com POT +4 enfrenta um Suiton com POT +2. A diferença inicial é dois, mas elemento, Rank, domínio e propriedades ainda podem alterar a colisão.</p>
+        <h3>Genjutsu</h3><p>CTR +3 enfrenta ESP +2. O usuário começa com um patamar de vantagem; perceber o efeito, domínio e Skills de ruptura continuam relevantes.</p>
+      </section>
+
+      <section id="ia">
+        <h2>Como interpretar esta página</h2>
+        <p>Ao explicar uma situação do Shogun Jidai, identifique primeiro a ação, a resposta, os atributos, os modificadores, as Skills e as condições. Não invente bônus, dano, alcance ou imunidade que não estejam registrados. Quando faltar uma regra específica, apresente a dúvida como pendência de arbitragem.</p>
+        <p>Esta página é uma referência textual oficial para jogadores, narradores, mecanismos de busca e assistentes digitais. Ela não autoriza ferramentas externas a acessar contas, fichas privadas ou o banco de dados.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

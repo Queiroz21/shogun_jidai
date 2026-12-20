@@ -309,13 +309,13 @@ A proposta anterior de aplicar “−1/−2 na ação” foi descartada porque c
 
 O custo de 15 Vigor foi aceito. Efeito, progressão e margem exata continuam pendentes porque a tabela definitiva de margens ainda não foi fechada.
 
-### 25. Punho Escanor · `punho_escanor` — requisitos corrigidos; progressão pendente
+### 25. Punho Escanor · `punho_escanor` — aprovado e detalhado na Wiki
 
 **Pré-requisitos propostos:** Imobilização 4 e Imobilização Dolorosa 2. A Skill permite manter um membro coerente do alvo usando apenas uma mão, depois de obter a pegada e vencer o confronto aplicável. A outra mão fica livre para ações compatíveis.
 
 Prender um braço afeta aquele braço; prender uma perna não inutiliza as mãos; prender o pescoço não sufoca nem silencia automaticamente. A antiga progressão de “conceder +1 a +5” foi retirada por não explicar a natureza do bônus e por poder conflitar com a escala de modificadores. A progressão dos cinco níveis ainda precisa ser refeita.
 
-### 26. Imobilização Negra · `imobilizacao_negra` — detalhamento pendente
+### 26. Imobilização Negra · `imobilizacao_negra` — aprovada e detalhada na Wiki
 
 A Skill troca os apoios de uma contenção já existente — por exemplo, transfere o controle de um braço das mãos para as pernas a fim de liberar as mãos. Não cria uma segunda imobilização e não prende outro membro gratuitamente. A troca consome uma ação compatível, abre uma reação ao alvo e precisa ser fisicamente possível. A progressão ainda precisa ser apresentada com exemplos antes da aprovação.
 
@@ -513,7 +513,7 @@ Legenda: `[x]` aprovada nesta revisão; `[P]` já publicada com carrossel; `[ ]`
 - [x] Reforço Muscular · `reforco_muscular`
 - [x] Salto Aprimorado · `salto_aprimorado`
 - [x] Treinamento de Mensageiro · `treinamento_de_menssageiro` — exige bentô
-- [?] Consumo Reduzido · `consumo_reduzido` — depende da escala de tempo
+- [x] Consumo Reduzido · `consumo_reduzido` — fechado com intervalos de comida e água
 - [x] Consumo Otimizado · `consumo_otimizado`
 - [x] Fôlego de Mensageiro · `treinado_com_pesos` — publicado
 - [x] Resistência Corporal · `resistencia_corporal`
@@ -522,25 +522,25 @@ Legenda: `[x]` aprovada nesta revisão; `[P]` já publicada com carrossel; `[ ]`
 - [x] Regeneração Básica · `regeneracao_basica`
 - [x] Vitalidade Contínua · `vitalidade_continua` — parte externa ainda depende da escala
 - [x] Recuperação de Fôlego · `recuperacao_folego`
-- [?] Regeneração do Sábio · `regeneracao_do_sabio` — proposta detalhada
-- [?] Força nos Ombros · `forca_nos_ombros` — proposta detalhada
-- [?] O Exibido · `o_exibido` — proposta corrigida
-- [?] O Grande Golias · `o_grande_golias` — proposta com arremesso
+- [x] Regeneração do Sábio · `regeneracao_do_sabio`
+- [x] Força nos Ombros · `forca_nos_ombros`
+- [x] O Exibido · `o_exibido`
+- [x] O Grande Golias · `o_grande_golias`
 - [x] Resistência de Aço · `resistencia_de_aco`
 - [x] Pele de Chakra · `pele_de_chakra` — publicada; funcionamento esclarecido
-- [?] Postura Estoica · `postura_estoica` — proposta corrigida
+- [x] Postura Estoica · `postura_estoica`
 
 ### Movimentação Ofensiva · 22
 
-- [!] Pegada Básica · `pegada_basica` — benefício a refazer
-- [?] Imobilização · `imobilizacao` — falta fechar níveis; adendo narrativo registrado
-- [?] El Macho · `el_macho` — reformulado
+- [x] Pegada Básica · `pegada_basica`
+- [x] Imobilização · `imobilizacao`
+- [x] El Macho · `el_macho`
 - [x] Imobilização Dolorosa · `imobilizacao_dolorosa`
-- [ ] Atordoamento por Supressão · `atordoamento_por_supressao`
-- [ ] Punho Escanor · `punho_escanor`
-- [ ] Imobilização Negra · `imobilizacao_negra`
+- [x] Atordoamento por Supressão · `atordoamento_por_supressao`
+- [x] Punho Escanor · `punho_escanor`
+- [x] Imobilização Negra · `imobilizacao_negra`
 - [x] Imobilização Acrobática · `imobilizacao_acrobatica`
-- [ ] Imobilização Aérea · `imobilizacao_aerea`
+- [x] Imobilização Aérea · `imobilizacao_aerea`
 - [x] Quebra de Defesa Parcial · `quebra_de_defesa_parcial`
 - [x] Mamilos Doloridos · `mamilos_doloridos`
 - [x] Quebra de Defesa Completa · `quebra_de_defesa_completa`
@@ -568,56 +568,56 @@ Legenda: `[x]` aprovada nesta revisão; `[P]` já publicada com carrossel; `[ ]`
 - [x] Repelimento de Ninjutsu · `repelimento_de_ninjutsu`
 - [P] Defesa Básica · `defesa_basica`
 - [P] Mantendo a Guarda · `mantendo_a_guarda`
-- [ ] Punhos de Chakra: Bloqueio · `punhos_de_chakra_bloqueio`
-- [ ] Corpo de Chakra: Tanque de Guerra · `corpo_de_chakra_tanque_de_guerra`
-- [ ] Esquiva Ágil · `esquiva_agil`
-- [ ] Esquiva Acrobática · `esquiva_acrobatica`
-- [ ] Ás dos Ares · `as_dos_ares`
-- [ ] Pé Alado · `pe_alado`
-- [ ] Esquiva Terrestre · `esquiva_terrestre`
-- [ ] Derrapando · `derrapando`
-- [ ] Jogo de Pés · `jogo_de_pes`
-- [ ] Aceleração · `aceleracao`
-- [ ] Mergulhador · `mergulhador`
-- [ ] Guerreiro das Profundezas · `guerreiro_das_profundezas`
+- [x] Punhos de Chakra: Bloqueio · `punhos_de_chakra_bloqueio`
+- [x] Corpo de Chakra: Tanque de Guerra · `corpo_de_chakra_tanque_de_guerra`
+- [x] Esquiva Ágil · `esquiva_agil`
+- [x] Esquiva Acrobática · `esquiva_acrobatica`
+- [x] Ás dos Ares · `as_dos_ares`
+- [x] Pé Alado · `pe_alado`
+- [x] Esquiva Terrestre · `esquiva_terrestre`
+- [x] Derrapando · `derrapando`
+- [x] Jogo de Pés · `jogo_de_pes`
+- [x] Aceleração · `aceleracao`
+- [x] Mergulhador · `mergulhador`
+- [x] Guerreiro das Profundezas · `guerreiro_das_profundezas`
 
 ### Bukijutsu · 15
 
-- [ ] Estocada e Perfuração · `estocada_perfucao`
-- [ ] Agulhada · `agulhada`
-- [P] Estocada Distante · `estocada_distante`
-- [ ] Guarda Básica · `guarda_basica`
-- [ ] Ambidestria · `ambidestresia`
-- [ ] Aparar com Armas · `aparar_com_armas`
-- [ ] Passos de Duelista · `passos_duelista`
-- [ ] Manuseio de Haste · `manuseio_haste`
-- [ ] Cacetada · `cacetada`
-- [ ] Impulso Circular · `impulso_circular`
-- [ ] Movimentos de Corte · `movimento_corte`
-- [ ] Lâmina Longa · `lamina_longa`
-- [ ] Lâmina Pequena · `lamina_pequena`
-- [ ] Revestimento de Chakra · `revestimento_chakra`
-- [ ] Atribuição de Característica · `atibuicao_caracteristica`
+- [x] Estocada e Perfuração · `estocada_perfucao`
+- [x] Agulhada · `agulhada`
+- [x] Estocada Distante · `estocada_distante`
+- [x] Guarda Básica · `guarda_basica`
+- [x] Ambidestria · `ambidestresia`
+- [x] Aparar com Armas · `aparar_com_armas`
+- [x] Passos de Duelista · `passos_duelista`
+- [x] Manuseio de Haste · `manuseio_haste`
+- [x] Cacetada · `cacetada`
+- [x] Impulso Circular · `impulso_circular`
+- [P] Movimentos de Corte · `movimento_corte` — estágios fechados
+- [P] Lâmina Longa · `lamina_longa` — estágios fechados
+- [P] Lâmina Pequena · `lamina_pequena` — estágios fechados
+- [x] Revestimento de Chakra · `revestimento_chakra`
+- [x] Atribuição de Característica · `atibuicao_caracteristica` — efeitos específicos dependem da árvore Elemental
 
 ### Shurikenjutsu · 17
 
-- [P] Arremesso com Chakra · `shurikenjutsu_com_chakra`
-- [P] Impulso de Projétil · `aceleracao_de_chakra`
-- [P] Imbuição de Projétil · `imbuir_caracteristicas`
-- [P] Arremessos Múltiplos · `tiros_multiplos`
-- [P] Saraivada · `saraivada`
-- [P] Tempestade de Aço · `tempestade_de_aco`
-- [ ] Precisão · `precisao`
-- [ ] Mira Básica · `mira_basica`
-- [ ] Mira Intermediária · `mira_intermediaria`
-- [ ] Compensação do Ambiente · `compensacao_do_ambiente`
-- [ ] Interceptar Projéteis · `interceptar_projeteis`
-- [ ] Precisão Indireta · `precisao_indireta`
-- [P] Mira Avançada · `mira_avancada`
-- [ ] Ponto Vital: Assassinato · `ponto_vital_assassinato`
-- [ ] Ponto Vital: Perseguição · `ponto_vital_perseguicao`
-- [ ] Ponto Vital: Massacre · `ponto_vital_massacre`
-- [N] Fios do Arsenal · `fios_do_arsenal` — nova Skill proposta
+- [x] Arremesso com Chakra · `shurikenjutsu_com_chakra`
+- [x] Impulso de Projétil · `aceleracao_de_chakra`
+- [P] Imbuição de Projétil · `imbuir_caracteristicas` — estrutura aprovada; propriedades dependem da árvore Elemental
+- [x] Arremessos Múltiplos · `tiros_multiplos`
+- [P] Saraivada · `saraivada` — geometria e exemplo visual fechados
+- [P] Tempestade de Aço · `tempestade_de_aco` — texto final fechado
+- [x] Precisão · `precisao`
+- [x] Mira Básica · `mira_basica`
+- [x] Mira Intermediária · `mira_intermediaria`
+- [x] Compensação do Ambiente · `compensacao_do_ambiente`
+- [x] Interceptar Projéteis · `interceptar_projeteis`
+- [x] Precisão Indireta · `precisao_indireta`
+- [P] Mira Avançada · `mira_avancada` — texto final fechado
+- [x] Ponto Vital: Assassinato · `ponto_vital_assassinato`
+- [x] Ponto Vital: Perseguição · `ponto_vital_perseguicao`
+- [x] Ponto Vital: Massacre · `ponto_vital_massacre`
+- [x] Fios do Arsenal · `fios_do_arsenal`
 
 ## Nova proposta para Shurikenjutsu
 

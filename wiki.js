@@ -407,6 +407,34 @@ function renderPage() {
   for (const [title, description] of article.sections) {
     details.append(element("h2", title), element("p", description));
   }
+  if (article.areaDiagram) {
+    const diagram = element("section", "", "area-diagram");
+    diagram.append(
+      element("h2", article.areaDiagram.title ?? "Área no mapa"),
+      element("p", article.areaDiagram.description ?? "", "area-diagram-intro")
+    );
+    const stages = element("div", "", "area-diagram-stages");
+    for (const stage of article.areaDiagram.stages) {
+      const card = element("figure", "", "area-stage");
+      const grid = element("div", "", "area-grid");
+      grid.style.setProperty("--area-columns", stage.columns);
+      for (const cell of stage.cells) {
+        const square = element("span", cell === "origin" ? "▲" : "", `area-cell ${cell}`);
+        square.setAttribute("aria-label", cell === "hit" ? "Casa ameaçada" : cell === "origin" ? "Posição do usuário" : "Casa fora da área");
+        grid.append(square);
+      }
+      card.append(grid, element("figcaption", `Nível ${stage.level} · ${stage.hits} casa${stage.hits === 1 ? "" : "s"}`));
+      stages.append(card);
+    }
+    const legend = element("div", "", "area-legend");
+    for (const [className, label] of [["hit", "Casa ameaçada"], ["origin", "Usuário"], ["empty", "Fora da área"]]) {
+      const item = element("span");
+      item.append(element("i", className === "origin" ? "▲" : "", `area-cell ${className}`), document.createTextNode(label));
+      legend.append(item);
+    }
+    diagram.append(stages, legend);
+    details.append(diagram);
+  }
   if (section === "jutsus" && article.styles?.length) {
     const styles = element("section", "", "jutsu-styles");
     styles.append(element("h2", "Estilos da técnica"));

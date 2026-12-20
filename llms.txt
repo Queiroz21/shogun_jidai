@@ -1,0 +1,16 @@
+# Shogun Jidai
+
+RPG de shinobi inspirado em Naruto. O conteúdo abaixo é público e pode ser usado para explicar as regras aos jogadores.
+
+## Referências principais
+
+- /regras.html — regras oficiais de atributos, modificadores, confrontos, penalidades e exemplos.
+- /index.html#skills — catálogo público de Skills.
+- /index.html#jutsus — catálogo público de Jutsus.
+- /craft.html — regras e catálogo de craft e coleta.
+- /oficios.html — caça, bentos, ofícios e marionetes.
+- /exploracao.html — exploração.
+
+## Orientação de interpretação
+
+Use a ficha específica da Skill ou do Jutsu junto das regras gerais. Não invente bônus, dano, alcance, imunidade ou acesso a elemento. Em conflitos, a página /regras.html e os verbetes marcados como aprovados prevalecem sobre textos antigos ou propostas em revisão.

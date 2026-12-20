@@ -70,14 +70,16 @@ Escala-base atualmente adotada para desenvolvimento e testes:
 | Pontos | Modificador | Leitura aproximada |
 |---:|---:|---|
 | 0–19 | -4 | Deficiência severa |
-| 20–39 | -2 | Abaixo do padrão ninja |
-| 40–79 | 0 | Capacidade funcional |
-| 80–119 | +1 | Treinado |
-| 120–159 | +2 | Experiente |
-| 160–199 | +3 | Especialista |
-| 200–249 | +4 | Elite |
-| 250–299 | +5 | Mestre |
-| 300–399 | +6 | Excepcional |
+| 20–39 | -3 | Muito abaixo do padrão ninja |
+| 40–59 | -2 | Abaixo do padrão ninja |
+| 60–79 | -1 | Desenvolvimento inicial |
+| 80–119 | 0 | Capacidade funcional |
+| 120–159 | +1 | Treinado |
+| 160–199 | +2 | Experiente |
+| 200–249 | +3 | Especialista |
+| 250–299 | +4 | Elite |
+| 300–349 | +5 | Mestre |
+| 350–399 | +6 | Excepcional |
 | 400–499 | +7 | Lendário naquele aspecto |
 | 500+ | +8 | Patamar extraordinário/sobrenatural |
 
