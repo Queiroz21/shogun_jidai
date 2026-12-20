@@ -244,7 +244,9 @@
               ]
             }
           ],
-          "status": "aprovado"
+          "status": "aprovado",
+          "cla_exclusivo": "Hattori",
+          "contrato_inicial": true
         },
         {
           "id": "cobra",
@@ -5382,7 +5384,9 @@
           ],
           "status": "aprovado",
           "raiz_nome": "Api-/Hachi-",
-          "tema": "enxame, mel e ferrão"
+          "tema": "enxame, mel e ferrão",
+          "cla_exclusivo": "Kamizuru",
+          "contrato_inicial": true
         },
         {
           "id": "marsupianos",

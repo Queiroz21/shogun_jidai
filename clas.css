@@ -1,0 +1,9 @@
+/* Página Clãs */
+.clan-card { margin: 0 0 1rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.clan-card h2 { margin: 0 0 .2rem; font-size: 1.2rem; }
+.clan-card .clan-passiva { margin: 0 0 .5rem; color: var(--accent); font-style: italic; }
+.clan-card .clan-arvore { margin: .3rem 0; padding: .35rem .6rem; border-left: 3px solid #c9a24a; background: rgba(201,162,74,.10); border-radius: 4px; }
+.clan-card .clan-revisao { margin: .4rem 0 0; color: var(--muted); font-size: .9rem; }
+.clan-region { margin: 1.4rem 0 .6rem; }
+#list a { display: block; padding: .15rem 0; }
+#list h3 { margin: .8rem 0 .2rem; font-size: .95rem; color: var(--muted); }

@@ -108,6 +108,7 @@ async function loadClans() {
     select.replaceChildren(new Option("Selecione um clã", ""));
     snap.forEach(docSnap => {
       const data = docSnap.data();
+      if (data.status === "Bloqueado") return;
       registrationClans.set(docSnap.id, data);
     });
     const search = document.getElementById("cla-search");
@@ -138,7 +139,10 @@ async function loadClans() {
       preview.textContent = clan ? [
         clan.regiao && `Região: ${clan.regiao}`,
         bonuses.length && `Bônus da árvore: ${bonuses.join(", ")}`,
-        doujutsus.length && `Dōjutsu de linhagem: ${doujutsus.join(", ")}`
+        doujutsus.length && `Dōjutsu de linhagem: ${doujutsus.join(", ")}`,
+        clan.bonus_arvore && `Árvore: ${clan.bonus_arvore}`,
+        clan.passiva && `Passiva: ${clan.passiva}`,
+        clan.efeito && `Efeito: ${clan.efeito}`
       ].filter(Boolean).join(" · ") || "Sem benefícios iniciais estruturados neste registro." : "";
     });
     select.disabled = false;

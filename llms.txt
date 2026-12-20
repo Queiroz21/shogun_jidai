@@ -13,6 +13,7 @@ RPG de shinobi inspirado em Naruto. O conteúdo abaixo é público e pode ser us
 - /index.html#dominio-doton — maestria Doton: construção e modelagem.
 - /index.html#skills — catálogo público de Skills.
 - /index.html#jutsus — catálogo público de Jutsus.
+- /clas.html — clãs: região, passiva, efeito e bônus de árvore (só os disponíveis).
 - /craft.html — regras e catálogo de craft e coleta.
 - /oficios.html — caça, bentos, ofícios e marionetes.
 - /exploracao.html — exploração.

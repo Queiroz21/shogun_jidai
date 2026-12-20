@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wiki do Shogun Jidai: clãs, regiões, passivas e bônus de árvore de cada clã.">
+  <title>Clãs | Wiki Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=menu-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=menu-completo">
+  <link rel="stylesheet" href="craft.css?v=imagens-catalogo">
+  <link rel="stylesheet" href="oficios.css?v=marionetes1">
+  <link rel="stylesheet" href="clas.css?v=clas1">
+  <script src="portal-theme.js?v=marionetes1"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+      <nav class="portal-actions" aria-label="Acesso ao portal">
+        <a href="index.html">Wiki</a>
+        <a href="mapa.html" class="portal-primary">Mapa</a>
+      </nav>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da wiki">
+    <a href="index.html#jutsus">Jutsus</a>
+    <a href="index.html#skills">Skills</a>
+    <a href="regras.html">Regras</a>
+    <a href="clas.html" aria-current="page">Clãs</a>
+    <a href="craft.html">Craft e coleta</a>
+    <a href="oficios.html">Caça, bentos e ofícios</a>
+    <a href="exploracao.html">Exploração</a>
+    <a href="estoques.html">Estoques</a>
+  </nav>
+  <div class="layout">
+    <aside>
+      <form id="craft-search" role="search">
+        <label for="search">Buscar clã</label>
+        <input id="search" type="search" placeholder="Nome, passiva ou efeito" autocomplete="off">
+      </form>
+      <div id="filters">
+        <label for="region-filter">Região</label><select id="region-filter"></select>
+      </div>
+      <p id="search-status" role="status"></p>
+      <nav id="list" aria-label="Clãs"></nav>
+    </aside>
+    <main id="article"><p role="status">Carregando…</p></main>
+  </div>
+  <noscript>Ative o JavaScript para consultar a wiki.</noscript>
+  <script type="module" src="clas.js?v=clas1"></script>
+</body>
+</html>
