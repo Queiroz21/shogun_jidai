@@ -107,3 +107,27 @@ Remove de um a cinco marcadores próprios ao custo de 10 Chakra por marcador; no
 
 Primeiro Tomoe, Percepção Aprimorada, Leitura Corporal Básica, Leitura de Chakra Básica e Segundo Tomoe foram aprovados com resolução por modificadores. PER resolve leitura, AGI resolve a defesa corporal posterior, TEC representa a execução do ataque, CTR protege fluxo ocultado e INT interpreta tecnicamente o que foi observado. Bônus oculares da mesma etapa não acumulam e ficam limitados a +1 situacional neste bloco.
 
+Todas as fichas aprovadas do Sharingan passam a apresentar uma seção própria de **Fraquezas e contrajogo**. Essa seção informa o que interrompe ou limita a Skill, quais atributos participam do confronto e por que perceber uma ameaça não significa possuir velocidade, ação ou resposta suficiente para evitá-la.
+
+## Sharingan — lote 2 aprovado
+
+### Genjutsu Visual Iniciante
+
+Requer Primeiro Tomoe 5 e Controle de Energia Mental Básica 1. Autoriza Jutsus de ilusão visual simples e progride de uma distração breve até a manutenção de uma ilusão por dois turnos. Usa CTR contra ESP. A Skill não define sozinha custo, alcance, dano ou controle e pode ser enfrentada rompendo a condição visual, resistindo ao efeito ou usando as formas de ruptura previstas pelo Jutsu.
+
+### Visão Cinética
+
+Lê uma ou duas trajetórias relacionadas, reduz penalidades de PER causadas por velocidade e, no estágio 5, converte uma leitura vencida em +1 situacional de AGI ou TEC contra aquela trajetória. Não aumenta a velocidade real do corpo e não se acumula com Leitura Corporal na mesma resposta.
+
+### Terceiro Tomoe
+
+Requer Segundo Tomoe 5, Visão Cinética 5, personagem nível 20 e investimento mínimo de 25 pontos no ramo Sharingan. Integra corpo, mãos e Chakra, acompanha padrões de dois alvos e abre Predição de Movimento e Visão Analítica. Informação não concede ações adicionais e o estágio 5 não desperta automaticamente o Mangekyō.
+
+### Predição de Movimento
+
+Usa PER contra TEC para antecipar a continuação provável de uma ação iniciada ou preparada. Pode auxiliar defesa ou contra-ataque, mas exige margem, ação ou reação disponível. Não enxerga o futuro, não cria deslocamento e perde utilidade contra efeitos invisíveis, instantâneos ou sem preparação observável.
+
+### Visão Analítica
+
+Separa observação e interpretação: PER registra a execução e INT analisa sua estrutura. Progride da classificação geral até o registro necessário para uma futura tentativa de cópia compatível. Não concede afinidade, linhagem, anatomia, reserva ou qualquer requisito ausente.
+

@@ -1,5 +1,5 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=sharingan-lote1-01")
+  import("./wiki-acervo-loader.js?v=sharingan-lote2-01")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
       await loadScript("wiki.js?v=prioridade-01");

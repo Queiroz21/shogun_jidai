@@ -575,6 +575,26 @@ function parseSkillLevels(desc) {
    Retorna: null se formato não-padronizado (fallback pro mega texto)
    Usado em: makeCard() quando skill.desc.includes("lvl 1 →")
 ========================================================= */
+const WIKI_SKILL_SLUGS = {
+  "Ativação Inicial": "ativacao-inicial-byakugan",
+  "Percepção de Fluxo Básica": "percepcao-fluxo-basica-byakugan",
+  "Precisão Visual": "precisao-visual-byakugan",
+  "Visão de Chakra Avançada": "visao-chakra-avancada-byakugan",
+  "Percepção de Fluxo Intermediária": "percepcao-fluxo-intermediaria-byakugan",
+  "Percepção Aprimorada": "percepcao-aprimorada-sharingan",
+  "Leitura de Chakra Básica": "leitura-chakra-basica-sharingan"
+};
+
+function wikiSkillSlug(skill) {
+  if (WIKI_SKILL_SLUGS[skill.name]) return WIKI_SKILL_SLUGS[skill.name];
+  return String(skill.name || skill.id || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 function renderCarrossel(skill) {
   const parsed = parseSkillLevels(skill.desc);
   if (!parsed) return null; // Formato não-padronizado
@@ -621,6 +641,15 @@ function renderCarrossel(skill) {
           return `<div class="req-item">${req}</div>`;
         }).join('')}
       </div>
+    `;
+  }
+
+  const wikiSlug = wikiSkillSlug(skill);
+  if (wikiSlug) {
+    html += `
+      <a class="skill-wiki-link" href="index.html#${encodeURIComponent(wikiSlug)}" target="_blank" rel="noopener">
+        Ver ficha completa na Wiki
+      </a>
     `;
   }
 
