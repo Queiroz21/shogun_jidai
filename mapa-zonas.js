@@ -10,6 +10,7 @@
   // a categoria aparece pelo símbolo no nome.
   const CAT_ICON = { fogo:"🔥", agua:"💧", ventos:"🌪", relampago:"⚡", pedra:"🪨", terra:"🌱", errante:"◇", mar:"🌊" };
   const KIND = { ervas:{ icon:"🌿", label:"Ervas" }, mina:{ icon:"⛏", label:"Minas" }, novo:{ icon:"◆", label:"Locais novos" } };
+  const claSlug = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
   const stage = document.getElementById("map-stage");
   const tools = document.querySelector(".map-tools");
@@ -155,7 +156,8 @@
           showCard(`<p class="map-zone-card-cat">Base do clã ${esc(clan.cla)} · Povoado · ${CAT_ICON[clan.categoria] || ""} ${esc(areaById.get(clan.area)?.nome || cat?.nome || "")}</p><h3>${esc(clan.nome_local || clan.cla)}</h3>
             ${clan.descricao ? `<p>${esc(clan.descricao)}</p>` : ""}
             ${clan.bloqueado ? `<p class="map-zone-card-small">Clã bloqueado por enquanto: ainda não dá para criar ficha nele.</p>` : ""}
-            ${leader ? `<p><b>Líder (NPC):</b> ${esc(leader.nome)} · nível ${esc(leader.nivel)}<br>${esc(leader.especializacao)}<br><small>${esc(leader.jeito)}</small></p>` : ""}`, clan.x, clan.y);
+            ${leader ? `<p><b>Líder (NPC):</b> ${esc(leader.nome)} · nível ${esc(leader.nivel)}<br>${esc(leader.especializacao)}<br><small>${esc(leader.jeito)}</small></p>` : ""}
+            <a href="clas.html#${claSlug(clan.cla)}">Ver o clã na wiki</a>`, clan.x, clan.y);
         } else if (button.dataset.collect) {
           const place = pointById.get(button.dataset.collect), cat = category.get(place.categoria), pos = place.pos;
           const resources = place.recursos.map(r => `<li><b>${esc(r.rank || "")}</b> ${esc(items.get(r.item)?.nome || r.item)}${r.chance ? ` <small>(${esc(r.chance)})</small>` : ""}</li>`).join("");
