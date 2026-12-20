@@ -90,3 +90,54 @@ Aplica contenção de viscosidade em 1–5 casas conectadas. Entrar ou começar 
 - Convergência combina propriedades somente em fichas compatíveis.
 - Ambiente usa quantidade limitada, nunca o mapa inteiro.
 - Assinatura é uma vez por cena e não concede Rank ou KKG.
+
+## Fechamento dos outros quatro elementos
+
+### Katon, 35 Perks
+
+`Afinidade Katon → Centelha Interna → Fluxo Térmico → Pressão Incandescente` e `Centelha Interna → Combustão Aprimorada → Propagação Ígnea`, convergindo em Domínio Katon.
+
+- Calor, pressão e combustão são propriedades separadas.
+- Propagação custa, como base, 5 Chakra por casa adicional e nunca duplica o Jutsu.
+- A técnica precisa registrar combustível, permanência, forma de apagar e versão de cada propriedade.
+- A Chave Katon pode participar de elegibilidade para Yōton, Futton, Shakuton e outras combinações autorizadas.
+
+### Fuuton, 35 Perks
+
+`Afinidade Fuuton → Sensibilidade Aérea → Lâmina de Vento → Corte Aprimorado` e `Sensibilidade Aérea → Pressão dos Ventos → Propagação Aérea`, convergindo em Domínio Fuuton.
+
+- Corte ignora apenas mitigação plana expressamente compatível, de 1 a 5.
+- Empuxo exige confronto e a ficha define casas ou massa deslocada.
+- Propagação redistribui área e não cria uma segunda instância do Jutsu.
+- A Chave Fuuton pode participar de elegibilidade para Hyōton, Shakuton e combinações autorizadas.
+
+### Raiton, 35 Perks
+
+`Afinidade Raiton → Pulso Elétrico → Condução Nervosa → Penetração Relâmpago` e `Pulso Elétrico → Descarga Aprimorada → Propagação Elétrica`, convergindo em Domínio Raiton.
+
+- Interferência nervosa possui confronto, duração e perda graduada de movimento ou ação.
+- Nunca concede paralisia absoluta, turno extra ou crítico automático.
+- Propagação exige meio condutor, custa 5 Chakra por salto e causa 50% do dano nos alvos adicionais.
+- A Chave Raiton pode participar de elegibilidade para Ranton, Bakuton e combinações autorizadas.
+
+### Doton, 35 Perks
+
+`Afinidade Doton → Conexão com o Solo → Duro como Pedra → Criador de Muralhas` e `Conexão com o Solo → Enrijecer e Aprimorar → Modelagem Mineral`, convergindo em Domínio Doton.
+
+- Unidade Mineral mede massa funcional da técnica, sem peso universal fora dela.
+- Construção registra casas, UM, HP ou resistência, duração e fundação.
+- Modelagem redistribui a massa existente e nunca cria material adicional.
+- Absorção Mineral continua opcional e não integra o caminho obrigatório.
+- A Chave Doton pode participar de elegibilidade para Mokuton, Yōton, Bakuton e combinações autorizadas.
+
+## Auditoria final de paridade
+
+| Elemento | Skills | Perks próprios | Dois ramos de 10 | Chave no estágio 5 | Domínio 30–35 |
+|---|---:|---:|---:|---:|---:|
+| Suiton | 7 | 35 | Sim | Sim | Sim |
+| Katon | 7 | 35 | Sim | Sim | Sim |
+| Fuuton | 7 | 35 | Sim | Sim | Sim |
+| Raiton | 7 | 35 | Sim | Sim | Sim |
+| Doton | 7 | 35 | Sim | Sim | Sim |
+
+Os 35 verbetes possuem estágio, requisitos, ativação, limites e exemplo. Nenhum Domínio concede Rank, KKG ou bônus global de dano.
