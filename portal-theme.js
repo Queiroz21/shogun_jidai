@@ -9,6 +9,8 @@
   root.dataset.portalTheme = valid(saved) ? saved : requested === "chakra" ? "sol" : "lua";
   let controls;
 
+  // Menu único do portal: mesma ordem e mesma posição em todas as páginas.
+  // Nenhum botão some nem muda de lugar; só o da página atual fica destacado.
   const portalLinks = [
     ["Wiki", "index.html"], ["Perfil", "perfil.html"], ["Mapa", "mapa.html"],
     ["Habilidades", "arvore_habilidade.html"], ["Invocações", "invocacoes.html"], ["Loja", "loja.html"],
@@ -16,48 +18,86 @@
     ["Ofícios e bentos", "oficios.html"], ["Exploração", "exploracao.html"], ["Estoques", "estoques.html"],
     ["Roleta de encontros", "expedicoes.html"]
   ];
+  // Segunda linha, só nas páginas da wiki: sempre igual, na mesma ordem.
+  const wikiLinks = [
+    ["Jutsus", "index.html#jutsus", "catalog-jutsus"], ["Skills", "index.html#skills", "catalog-skills"],
+    ["Regras", "regras.html"], ["Clãs", "clas.html"], ["Marionetes", "oficios.html#marionetes"],
+    ["Guia da Wiki", "guia.html"]
+  ];
 
-  function setupPortalNavigation(banner) {
-    const local = document.querySelector(".catalog-bar");
-    const toolbar = document.getElementById("top-header");
-    if (!local && !toolbar) return;
-    const nav = local || document.createElement("nav");
-    if (!local) {
-      nav.hidden = true;
-      nav.setAttribute("aria-label", "Seções do portal");
-      (toolbar || banner).after(nav);
-    }
-    nav.classList.add("portal-destinations");
-    const current = location.pathname.split("/").pop() || "index.html";
-    const known = new Set([...nav.querySelectorAll("a")].map(link => `${new URL(link.href).pathname.split("/").pop()}${link.hash}`));
-    const restricted = [];
-    for (const [label, path] of portalLinks) {
-      if (known.has(path)) continue;
-      const link = document.createElement("a");
-      link.href = path;
+  function currentLink(list) {
+    const page = location.pathname.split("/").pop() || "index.html";
+    const exact = list.find(([, path]) => path === page + location.hash);
+    if (exact) return exact[1];
+    const sameHashPrefix = list.find(([, path]) => path.includes("#") && location.hash && (page + location.hash).startsWith(path + "/"));
+    if (sameHashPrefix) return sameHashPrefix[1];
+    const samePage = list.find(([, path]) => path === page);
+    return samePage ? samePage[1] : null;
+  }
+
+  function markCurrent(nav, list) {
+    const current = currentLink(list);
+    nav.querySelectorAll("a[data-path]:not([data-page-owned])").forEach(link => {
+      if (link.dataset.path === current) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function buildLinks(nav, list) {
+    const page = location.pathname.split("/").pop() || "index.html";
+    for (const [label, path, id] of list) {
+      // A wiki (wiki.js) já guarda os links Jutsus/Skills pelo id: reaproveita o mesmo elemento.
+      const existing = id && document.getElementById(id);
+      const link = existing || document.createElement("a");
+      if (existing) link.dataset.pageOwned = "true";
+      const [file, hash] = path.split("#");
+      link.href = hash && file === page ? `#${hash}` : path;
+      link.dataset.path = path;
+      if (id) link.id = id;
       link.textContent = label;
-      if (current === path) link.setAttribute("aria-current", "page");
-      link.hidden = true;
-      restricted.push(link);
       nav.append(link);
     }
-    if (local) {
-      const signOut = document.createElement("button");
-      signOut.type = "button";
-      signOut.textContent = "Sair";
-      signOut.hidden = true;
-      restricted.push(signOut);
-      signOut.onclick = async () => {
+    markCurrent(nav, list);
+    window.addEventListener("hashchange", () => markCurrent(nav, list));
+  }
+
+  function setupPortalNavigation(banner) {
+    const toolbar = document.getElementById("top-header");
+    const wikiBar = document.querySelector(".catalog-bar");
+    if (!toolbar && !wikiBar) return;
+
+    const nav = document.createElement("nav");
+    nav.className = "portal-destinations";
+    nav.setAttribute("aria-label", "Seções do portal");
+    buildLinks(nav, portalLinks);
+    const signOut = document.createElement("button");
+    signOut.type = "button";
+    signOut.className = "portal-sign-out";
+    signOut.textContent = "Sair";
+    signOut.hidden = true;
+    signOut.addEventListener("click", async () => {
+      signOut.disabled = true;
+      try {
         const { logout } = await import("./oauth.js");
         await logout();
-      };
-      nav.append(signOut);
+      } catch (error) {
+        console.error("Falha ao encerrar a sessão", error);
+        signOut.disabled = false;
+      }
+    });
+    nav.append(signOut);
+    (toolbar || banner).after(nav);
+
+    if (wikiBar) {
+      const old = [...wikiBar.children];
+      wikiBar.classList.add("wiki-subnav");
+      wikiBar.setAttribute("aria-label", "Seções da wiki");
+      buildLinks(wikiBar, wikiLinks);
+      old.forEach(element => { if (!element.dataset.path) element.remove(); });
     }
+
     if (location.protocol !== "file:") import("./oauth.js").then(({ observeSession }) => {
-      observeSession(user => {
-        if (!local) nav.hidden = !user;
-        restricted.forEach(link => { link.hidden = !user; });
-      });
+      observeSession(user => { signOut.hidden = !user; });
     }).catch(error => console.warn("Menu da conta indisponível.", error));
   }
 

@@ -7,8 +7,8 @@
   <title>Shogun Jidai | Wiki do RPG</title>
   <link rel="stylesheet" href="wiki.css?v=defesa-01">
   <script defer src="wiki-cache.js?v=elementos-kkg-01"></script>
-  <link rel="stylesheet" href="portal-theme.css?v=menu-completo">
-  <script src="portal-theme.js?v=marionetes1"></script>
+  <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
+  <script src="portal-theme.js?v=menu-fixo1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -19,8 +19,6 @@
       <nav class="portal-actions" aria-label="Acesso ao portal">
         <a href="login.html" data-guest>Login</a>
         <a href="cadastro.html" class="portal-primary" data-guest>Criar conta</a>
-        <a href="arvore_habilidade.html" class="portal-primary" id="portal-skills" hidden>Árvore de Skills</a>
-        <a href="mapa.html" class="portal-primary" id="portal-map" hidden>Mapa</a>
       </nav>
     </div>
   </header>
@@ -61,8 +59,6 @@
       import("./oauth.js").then(({ observeSession }) => {
         observeSession(user => {
           document.querySelectorAll("[data-guest]").forEach(link => { link.hidden = Boolean(user); });
-          document.getElementById("portal-skills").hidden = !user;
-          document.getElementById("portal-map").hidden = !user;
         });
       }).catch(error => console.warn("A sessão do portal não pôde ser consultada", error));
     }

@@ -3,57 +3,30 @@
   const actions = document.getElementById("header-right");
   if (!header || !actions) return;
 
-  const pages = [
-    ["btnPerfil", "Perfil", "perfil.html"],
-    ["btnLoja", "Loja", "loja.html"],
-    ["btnInvocacoes", "Invocações", "invocacoes.html"],
-    ["btnHabilidades", "Habilidades", "arvore_habilidade.html"],
-    ["btnSolicitarXP", "Solicitar XP", "solicitar_xp.html"],
-    ["btnMapa", "Mapa", "mapa.html"],
-    ["btnWiki", "Wiki", "index.html"],
-    ["btnAdmin", "Admin", "admin.html"],
-    ["btnGodMode", "GodMode", "godmode.html"],
-    ["btnLogout", "Sair", null]
-  ];
-  const currentPage = location.pathname.split("/").pop() || "arvore_habilidade.html";
+  // Os links das páginas e o "Sair" ficam no menu único do portal (portal-theme.js),
+  // sempre na mesma ordem. Aqui no topo só sobram a ficha, o XP e os botões da ADM.
+  ["btnPerfil", "btnLoja", "btnInvocacoes", "btnHabilidades", "btnSolicitarXP", "btnMapa", "btnWiki", "btnLogout"]
+    .forEach(id => document.getElementById(id)?.remove());
+  const currentPage = location.pathname.split("/").pop() || "index.html";
 
-  pages.forEach(([id, label, page]) => {
+  [["btnAdmin", "Admin", "admin.html"], ["btnGodMode", "GodMode", "godmode.html"]].forEach(([id, label, page]) => {
     let button = document.getElementById(id);
-    let wasCreated = false;
     if (!button) {
       button = document.createElement("button");
-      wasCreated = true;
       button.id = id;
       button.className = "header-btn";
-      if (id === "btnAdmin" || id === "btnGodMode") button.hidden = true;
+      button.hidden = true;
+      if (id === "btnAdmin") button.addEventListener("click", () => {
+        if (page !== currentPage) location.href = page;
+      });
     }
     button.type = "button";
     button.textContent = label;
     actions.appendChild(button);
-
-    if (wasCreated && page) {
-      button.addEventListener("click", () => {
-        if (page !== currentPage) location.href = page;
-      });
-    }
-
     if (page === currentPage) {
       button.classList.add("active");
       button.setAttribute("aria-current", "page");
       button.disabled = true;
-    }
-  });
-
-  const logoutButton = document.getElementById("btnLogout");
-  logoutButton.addEventListener("click", async () => {
-    logoutButton.disabled = true;
-    try {
-      const { logout } = await import("./oauth.js");
-      await logout();
-    } catch (error) {
-      console.error("Falha ao encerrar a sessão", error);
-      window.alert("Não foi possível sair. Tente novamente.");
-      logoutButton.disabled = false;
     }
   });
 
@@ -85,25 +58,5 @@
     }
   }
 
-  const menuButton = document.createElement("button");
-  menuButton.type = "button";
-  menuButton.className = "header-menu-toggle";
-  menuButton.setAttribute("aria-label", "Abrir menu");
-  menuButton.setAttribute("aria-expanded", "false");
-  menuButton.textContent = "☰";
-  header.insertBefore(menuButton, actions);
-
-  const closeMenu = () => {
-    header.classList.remove("menu-open");
-    menuButton.setAttribute("aria-expanded", "false");
-  };
-
-  menuButton.addEventListener("click", () => {
-    const isOpen = header.classList.toggle("menu-open");
-    menuButton.setAttribute("aria-expanded", String(isOpen));
-  });
-  actions.addEventListener("click", closeMenu);
-  document.addEventListener("click", event => {
-    if (!header.contains(event.target)) closeMenu();
-  });
+  actions.hidden = true;
 })();
