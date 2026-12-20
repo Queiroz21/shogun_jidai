@@ -15,19 +15,20 @@ function el(tag, text, className) {
   return node;
 }
 
+function section(title, ...children) {
+  const part = el("div", "", "clan-secao");
+  part.append(el("h3", title), ...children);
+  return part;
+}
+
 function card(clan) {
   const box = el("section", "", "clan-card");
   box.id = slug(clan.id);
   box.append(el("h2", clan.id));
-  if (clan.passiva) box.append(el("p", clan.passiva, "clan-passiva"));
   const historia = lore.clas?.[clan.id];
-  if (historia) box.append(el("p", historia, "clan-historia"));
-  if (clan.bonus_arvore) {
-    const tree = el("p", "", "clan-arvore");
-    tree.append(el("b", "Árvore: "), document.createTextNode(clan.bonus_arvore));
-    box.append(tree);
-  }
-  if (clan.efeito) box.append(el("p", clan.efeito));
+  if (historia) box.append(section("História", el("p", historia, "clan-historia")));
+  const estilo = lore.estilo?.[clan.id];
+  if (estilo) box.append(section("Estilo de luta", el("p", estilo)));
   const base = bases.get(clan.id);
   if (base) {
     const info = el("div", "", "clan-base");
@@ -38,7 +39,7 @@ function card(clan) {
     title.append(place, document.createTextNode(` · Povoado · `));
     const area = el("a", areas.get(base.area)?.nome || base.area);
     area.href = `craft.html#zona/${encodeURIComponent(base.area)}`;
-    title.append(area);
+    title.append(area, document.createTextNode(` (${clan.regiao})`));
     info.append(title);
     if (base.descricao) info.append(el("p", base.descricao));
     if (base.lider) {
@@ -46,17 +47,35 @@ function card(clan) {
       leader.append(el("b", "Líder (NPC): "), document.createTextNode(`${base.lider.nome} · nível ${base.lider.nivel}. ${base.lider.especializacao} ${base.lider.jeito || ""}`.trim()));
       info.append(leader);
     }
-    box.append(info);
+    box.append(section("Onde vive", info));
   } else if (clan.regiao === "Globais") {
-    box.append(el("p", "Clã global: não tem base no mapa; seus membros estão espalhados pelo mundo.", "clan-revisao"));
+    box.append(section("Onde vive", el("p", "Clã global: não tem base no mapa; seus membros estão espalhados pelo mundo e escolhem onde nascer.")));
   }
-  if (clan.revisao) box.append(el("p", "Em revisão: " + clan.revisao, "clan-revisao"));
+  const regras = [];
+  if (clan.passiva) regras.push(el("p", clan.passiva, "clan-passiva"));
+  if (clan.bonus_arvore) {
+    const tree = el("p", "", "clan-arvore");
+    tree.append(el("b", "Árvore: "), document.createTextNode(clan.bonus_arvore));
+    regras.push(tree);
+  }
+  if (clan.efeito) regras.push(el("p", clan.efeito));
+  if (clan.revisao) regras.push(el("p", "Em revisão: " + clan.revisao, "clan-revisao"));
+  if (regras.length) box.append(section("Passiva e regras", ...regras));
+  const perguntas = lore.faq?.[clan.id];
+  if (perguntas?.length) {
+    const lista = perguntas.map(([pergunta, resposta]) => {
+      const item = el("details");
+      item.append(el("summary", pergunta), el("p", resposta));
+      return item;
+    });
+    box.append(section("Perguntas rápidas", ...lista));
+  }
   return box;
 }
 
 const [data, lore, zonas] = await Promise.all([
   fetch("data/clas.json?v=clas1").then(r => r.json()),
-  fetch("data/clas-historia.json?v=historia1").then(r => r.json()).catch(() => ({})),
+  fetch("data/clas-historia.json?v=historia2").then(r => r.json()).catch(() => ({})),
   fetch("data/zonas-mundo.json?v=clas3").then(r => r.json()).catch(() => ({}))
 ]);
 const bases = new Map((zonas.clas_pontos || []).map(point => [point.cla, point]));

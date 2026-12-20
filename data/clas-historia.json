@@ -1,58 +1,467 @@
 {
  "atualizado": "2026-12-20",
  "perguntas": [
-  { "p": "Como escolho meu clã?", "r": "Na criação da ficha. Cada clã tem uma região de origem, uma passiva e, em alguns casos, um bônus na árvore de habilidades. Leia a passiva com calma: ela acompanha o personagem pelo RPG inteiro." },
-  { "p": "Onde meu personagem nasce?", "r": "No primeiro acesso, a ficha escolhe entre ficar na base do clã ou seguir sem rumo, como errante (aí é preciso contar a história). Clãs das Zonas Errantes já nascem sem afiliação, numa zona errante. Clãs globais escolhem em qual região nascer. Depois de confirmar, só a ADM muda." },
-  { "p": "O que é a base do clã?", "r": "É o lugar do clã no mapa mundi: um Povoado (um nível acima de Assentamento) dentro da região do clã, com nome próprio, descrição e um líder. Toque no ponto do clã no mapa para ver." },
-  { "p": "Quem é o líder do clã?", "r": "Cada base tem um líder NPC, conduzido pela ADM, com nível, especialização e um jeito próprio. As fichas dos líderes não mostram os jutsus que eles sabem: isso se descobre em cena." },
-  { "p": "Por que alguns clãs não aparecem aqui?", "r": "Clãs bloqueados ficam fora da lista: ainda não dá para criar ficha neles. No mapa, o ponto deles aparece cinza." },
-  { "p": "O que são os clãs globais?", "r": "Clãs sem região fixa, espalhados pelo mundo (médicos, ferreiros, assassinos, pesquisadores). Eles não têm base no mapa e não começam como errantes: isso só pode acontecer durante o RPG." },
-  { "p": "E se eu não quiser clã nenhum?", "r": "Existe o Sem Clã: rende o dobro em coleta, cultivo, pesca e caça e pode aprender uma técnica comum de outro clã, ensinada em cena por um membro dele." }
+  {
+   "p": "Como escolho meu clã?",
+   "r": "Na criação da ficha. Cada clã tem uma região de origem, uma passiva e, em alguns casos, um bônus na árvore de habilidades. Leia a passiva com calma: ela acompanha o personagem pelo RPG inteiro."
+  },
+  {
+   "p": "Onde meu personagem nasce?",
+   "r": "No primeiro acesso, a ficha escolhe entre ficar na base do clã ou seguir sem rumo, como errante (aí é preciso contar a história). Clãs das Zonas Errantes já nascem sem afiliação, numa zona errante. Clãs globais escolhem em qual região nascer. Depois de confirmar, só a ADM muda."
+  },
+  {
+   "p": "O que é a base do clã?",
+   "r": "É o lugar do clã no mapa mundi: um Povoado (um nível acima de Assentamento) dentro da região do clã, com nome próprio, descrição e um líder. Toque no ponto do clã no mapa para ver."
+  },
+  {
+   "p": "Quem é o líder do clã?",
+   "r": "Cada base tem um líder NPC, conduzido pela ADM, com nível, especialização e um jeito próprio. As fichas dos líderes não mostram os jutsus que eles sabem: isso se descobre em cena."
+  },
+  {
+   "p": "Por que alguns clãs não aparecem aqui?",
+   "r": "Clãs bloqueados ficam fora da lista: ainda não dá para criar ficha neles. No mapa, o ponto deles aparece cinza."
+  },
+  {
+   "p": "O que são os clãs globais?",
+   "r": "Clãs sem região fixa, espalhados pelo mundo (médicos, ferreiros, assassinos, pesquisadores). Eles não têm base no mapa e não começam como errantes: isso só pode acontecer durante o RPG."
+  },
+  {
+   "p": "E se eu não quiser clã nenhum?",
+   "r": "Existe o Sem Clã: rende o dobro em coleta, cultivo, pesca e caça e pode aprender uma técnica comum de outro clã, ensinada em cena por um membro dele."
+  }
  ],
  "clas": {
-  "Aburame": "Vivem em silêncio sob a copa da Floresta do Fogo, partilhando o próprio corpo com colônias de insetos. Para um Aburame, cada luta é um estudo: o enxame lembra o que enfrentou e volta mais preparado na próxima vez.",
-  "Hyuuga": "Uma das casas mais antigas da Região do Fogo, dividida entre a família principal e a secundária. Os olhos brancos do clã enxergam o fluxo de chakra, e o estilo de luta deles foi feito para fechá-lo golpe a golpe.",
-  "Inuzuka": "Ninguém chega a uma base Inuzuka sem ser farejado antes. O clã cresce junto com seus cães: cada filhote treinado vira parceiro de vida, e a matilha é tratada como família.",
-  "Nara": "Parecem preguiçosos, mas raramente perdem uma guerra de planos. Os Nara vivem entre cervos, num bosque escuro, e dominam técnicas de chakra Yin que prendem o inimigo pela própria sombra.",
-  "Sarutobi": "Guardiões de uma fogueira que nunca apagou nas Ilhas Vulcânicas. Acreditam que a vontade queima devagar: quanto mais uma batalha dura, mais firme fica o fogo de um Sarutobi.",
-  "Senju": "Construíram casas de madeira viva no meio da cinza vulcânica, provando que algo pode crescer em qualquer chão. São conhecidos pela vitalidade e por sonharem com a paz entre os clãs.",
-  "Uchiha": "Orgulhosos e reservados, guardam o leque do clã nas portas do templo das Ilhas Rubras. Os olhos vermelhos copiam e leem o inimigo, e cada Uchiha carrega um elemento só seu.",
-  "Hoshigaki": "Vivem em palafitas sobre um recife onde tubarões nadam debaixo das casas. Lutam como predadores do mar: cada mordida tira um pouco do chakra de quem está na frente.",
-  "Hōzuki": "Um clã que passa a vida molhado, entre poças e fontes nas Cascatas do Oeste. Dominam a arte de tornar o corpo líquido, imunes a lâminas, mas sempre com medo do raio e do fogo.",
-  "Kurosuki": "Espadachins da névoa que forjam e treinam escondidos num estaleiro do mangue. Preferem lâminas grandes e pesadas, capazes de atravessar a guarda de qualquer oponente.",
-  "Terumi": "Seu povoado cerca fontes ferventes nos Pântanos das Marés, entre vapor e lama quente. Os Terumi misturam elementos como quem cozinha, e quanto mais se dedicam a um deles, mais forte ele fica.",
-  "Yuki": "Guardam uma lagoa que não derrete nem no verão. Unem água e vento num gelo cortante e se sentem em casa na Região da Água, mas sofrem longe dela, nos ventos secos.",
-  "Chikamatsu": "Artesãos do deserto que constroem marionetes do zero, sem comprar uma peça sequer. Em cada janela do povoado há um boneco pendurado, e dizem que os mais velhos conversam com eles.",
-  "Hayabusa": "Carregam nas costas um selo que vira asas conforme o ninja evolui. Moram em ninhos no alto dos rochedos da tundra e aprendem a voar antes de aprender a confiar em alguém.",
-  "Ryuudoin": "Engenheiros da tundra que montam e desmontam o próprio forte a cada estação. Com um selo, erguem bonecos de encaixe, armadilhas e até casas inteiras.",
-  "Sabaku": "Senhores do deserto, protegidos por tempestades que cercam a fortaleza de areia compactada. Comandam areia, vento e magnetismo com uma força que diminui longe de casa.",
-  "Shirogane": "Guardam um kinjutsu proibido: marionetes que carregam o espírito de chakra de outras pessoas. O ateliê isolado na neve assusta os visitantes, porque os bonecos parecem respirar.",
-  "Yamanaka": "Mestres da mente que transformaram o deserto num grande bazar de miragens. Vendem informação e flores raras, quase nunca andam sozinhos e sempre sabem mais do que dizem.",
-  "Chinoike": "Vivem à beira de um lago avermelhado nas montanhas da Região do Relâmpago. Suas ilusões prendem justamente quem mais confia nos próprios olhos.",
-  "Clã Ē": "Um povo que resolve tudo na arena, uma pedra rachada pelos raios no alto dos Picos do Oeste. Aguentam golpes que derrubariam qualquer um e devolvem cada um deles mais forte.",
-  "Hatake": "Espadachins de um vale nevado que treinam em dupla com seus parceiros invocados. Parecem distraídos, mas reparam em tudo, e a lâmina deles acerta mais fundo quando o parceiro ataca junto.",
-  "Kidomaru": "Moram em casas penduradas em teias gigantes entre as falésias, balançando a cada trovão. Seus seis braços tecem fios duros como pedra ou moles como cola, e qualquer passagem pode virar armadilha.",
-  "Otenki": "Observam o céu do pico mais alto da cordilheira, cercados de cata-ventos, sinos e tambores de chuva. Uma vez por luta, um Otenki muda o clima da cena a seu favor.",
-  "Sakon": "No mosteiro dos Sakon, tudo existe em par. O clã aprende desde cedo a dividir a mente entre dois corpos, e unidos eles lutam como um só ninja com o dobro da força.",
-  "Yuino": "Trabalham numa pedreira da Cordilheira Nevada e dobram a rocha mesmo debaixo de tempestade. Para um Yuino, a pedra não é arma: é companheira de trabalho.",
-  "Akimichi": "No alto do Planalto Central, os fornos dos Akimichi nunca esfriam e todo dia tem banquete. Transformam o próprio corpo numa armadura viva e resolvem qualquer briga à mesa.",
-  "Amagiri": "Escondidos numa névoa que nunca sai dos morros entre os rios, os Amagiri são mestres da ocultação. Na montanha, nem os melhores sensores encontram o grupo deles.",
-  "Guren": "Cultivam cristais roxos que brotam do chão entre os rios. Calmos e perfeccionistas, erguem defesas de ametista mais fortes do que o treino deles faria esperar.",
-  "Kamikaze Roxo": "As colmeias roxas do clã zumbem no planalto, e o ar em volta cheira a veneno. Os enxames guardam as toxinas do ambiente para devolvê-las num ataque explosivo.",
-  "Kamizuru": "Vivem em casas em forma de favo, com mel escorrendo pelas paredes. Já nascem com contrato com as Abelhas Kamizuru, invocação exclusiva do clã, e ficam furiosos quando alguém mexe na colmeia.",
-  "Tsuchigumo": "Guardam uma biblioteca escavada na rocha da Ilha Rochosa do Sul, cheia de pergaminhos selados. Escritores de selos, ampliam e reforçam técnicas de selamento como ninguém.",
-  "Hattori": "Foragidos que encontraram abrigo em cavernas aquecidas no meio do gelo do Refúgio do Degelo. Nascem com contrato com as Salamandras e conhecem receitas de veneno que poucos sobrevivem para provar.",
-  "Hoshi": "Ergueram o vilarejo na borda da cratera onde caiu uma estrela. Um fragmento do meteorito dá ao vento deles um poder que fere aos poucos, mas que envenena o ambiente se for usado demais.",
-  "Juugo": "Vivem numa clareira cercada de árvores retorcidas, perto da natureza, para acalmar a fúria do sangue. Podem absorver o chakra natural para se curar, mas cada vez ficam um pouco mais selvagens.",
-  "Kaguya": "Moram atrás de muralhas feitas de ossos antigos na Savana dos Sem-Clã. Moldam armas com os próprios ossos e resolvem qualquer disputa num duelo.",
-  "Morino": "Guardam os segredos dos outros numa torre de pedra no frio, onde ninguém entra sem ser revistado. São interrogadores: diante de um Morino, mentes fracas acabam dizendo a verdade.",
-  "Shimura": "Errantes que treinam num mosteiro em ruínas onde o vento some de repente. Aprendem a respirar o silêncio e a cortar com o vácuo, deixando o Fuuton muito mais letal.",
-  "Uzumaki": "Escondidos na savana, em casas em espiral com selos pintados nas portas. Têm reservas de chakra enormes, aprendem selamentos mais rápido e costumam receber bem quem chega perdido.",
-  "Haruno": "Não têm terra própria: estão espalhados pelo mundo, conhecidos pelo controle de chakra impecável. Cada Haruno escolhe uma especialidade e fica melhor nela a cada técnica que domina.",
-  "Houki": "Médicos reconhecidos em todo o mundo ninja, contratados quase como mercenários. Com a bandana médica, um Houki entra em qualquer país como andarilho.",
-  "Kajiwara": "Ferreiros vindos das terras de calor extremo, que trabalham o metal com chamas. Também são uma família de comerciantes (os antigos Leilong), e todo Kajiwara começa com uma arma feita pelas próprias mãos.",
-  "Kubisaki": "Assassinos de aluguel que vivem nas sombras de qualquer país. Contra quem não os percebeu, um único golpe de lâmina costuma bastar.",
-  "Kumanoi": "Os médicos da peste: pesquisadores e extratores que andam onde ninguém quer ir. Tiram o dobro de recursos de cada busca e aguentam venenos que derrubariam outros.",
-  "Sem Clã": "Gente comum do mundo ninja, sem sangue especial nem dever de clã. Compensam com trabalho: rendem mais na coleta, no cultivo, na pesca e na caça, e podem aprender um pouco com os clãs que encontrarem."
+  "Aburame": "Os Aburame vivem sob a copa da Floresta do Fogo desde que um ancestral aceitou abrigar uma colmeia de kikaichuu no próprio corpo em troca de proteção. Cada geração nasce com sua colônia e aprende a conversar com ela antes de aprender a falar. São discretos, raramente mostram o rosto inteiro e guardam o que os insetos descobrem sobre cada inimigo.",
+  "Inuzuka": "Os Inuzuka criam cães ninja nas Ilhas Rubras há séculos e dizem que nenhum membro do clã jamais lutou sozinho. Cada criança recebe um filhote no dia em que entra na academia, e os dois crescem como irmãos. O canil do clã é o maior da região e abastece patrulhas de todo o País do Fogo.",
+  "Nara": "Os Nara vivem no Bosque das Sombras, onde a luz quase não chega ao chão. Ficaram conhecidos como conselheiros de guerra: preferem vencer uma batalha antes que ela comece. Muitos parecem preguiçosos, mas pensam dez jogadas à frente.",
+  "Sarutobi": "Os Sarutobi guardam o Forte da Chama Eterna, nas Ilhas Vulcânicas, onde uma fogueira acesa pelo fundador nunca se apagou. Acreditam que a vontade se prova com resistência, e por isso treinam em lutas longas, à beira da lava. Já deram ao País do Fogo muitos dos seus melhores comandantes.",
+  "Senju": "Os Senju contam que o primeiro do clã brotou das raízes de uma árvore que nasceu na pedra vulcânica. Vivem nas Raízes Vulcânicas, cercados de troncos que crescem onde nada deveria crescer. São conhecidos pela vitalidade: um Senju ferido costuma ser o último a cair.",
+  "Uchiha": "Os Uchiha vivem no Templo do Leque, uma fortaleza de pedra escura. O clã acredita que o Sharingan desperta com emoção forte, e cada membro guarda uma afinidade própria com um elemento. São orgulhosos, desconfiados de estranhos e leais até o fim aos seus.",
+  "Hyuuga": "Os Hyuuga vivem na Mansão dos Olhos Brancos, cercada de jardins de pedra. Seus olhos enxergam o fluxo de chakra de quem está por perto, e o clã transformou isso no Juuken, o punho suave. Valorizam disciplina, tradição e hierarquia rígida.",
+  "Hoshigaki": "Os Hoshigaki vivem no Recife dos Tubarões, onde as crianças aprendem a nadar antes de andar. Têm pele azulada e dentes afiados, e dizem descender de um pacto antigo com os tubarões do recife. São temidos como caçadores de ninjas.",
+  "Hōzuki": "Os Hōzuki vivem nas Fontes Líquidas, um conjunto de lagoas termais no País da Água. Aprenderam a transformar o próprio corpo em água, e quase nunca se separam de um cantil. São brincalhões e difíceis de prender.",
+  "Yuki": "Os Yuki vivem na Lagoa Congelada, um lago que não derrete nem no verão. Foram perseguidos por muito tempo por causa do gelo no sangue e ainda desconfiam de quem chega. Entre si, são unidos e silenciosos.",
+  "Terumi": "Os Terumi vivem nas Fontes de Lava do Pântano, onde água e fogo se encontram. Dominam elementos que nascem da mistura, como lava, vapor e ácido. São ambiciosos e costumam chegar a cargos de liderança.",
+  "Kurosuki": "Os Kurosuki guardam a Doca das Lâminas, de onde saem os espadachins mais temidos do País da Água. Cada membro escolhe uma lâmina pesada ainda jovem e treina com ela até o fim da vida.",
+  "Chikamatsu": "Os Chikamatsu mantêm a Oficina das Marionetes no Deserto dos Ventos. Fabricam bonecos do zero, da madeira às engrenagens, e guardam projetos de gerações. Dizem que um mestre Chikamatsu conhece cada peça de cada boneco que já fez.",
+  "Ryuudoin": "Os Ryuudoin vivem no Forte de Encaixe, uma construção que muda de forma conforme a necessidade. Criaram peças de encaixe moldáveis com um selo próprio. Para eles, toda passagem pode virar armadilha.",
+  "Sabaku": "Os Sabaku comandam a Fortaleza das Dunas, no coração do deserto. Dominam areia, vento e magnetismo, e são a família mais influente da Região dos Ventos. Fora do deserto, perdem parte da força.",
+  "Shirogane": "Os Shirogane guardam o Ateliê dos Espíritos, onde fazem marionetes com o chakra de outras pessoas. É um kinjutsu que só eles conhecem e que muitos países consideram proibido.",
+  "Yamanaka": "Os Yamanaka mantêm o Bazar das Miragens no deserto, onde vendem informações e itens no mercado negro. Dominam a mente: leitura, troca de corpo e telepatia. Quase nunca andam sozinhos, porque o corpo fica exposto quando a mente sai.",
+  "Hayabusa": "Os Hayabusa vivem no Ninho dos Falcões, no alto dos penhascos dos ventos. Carregam um selo nas costas que faz crescer asas conforme o ninja evolui. Têm visão de falcão e são os melhores atiradores da região.",
+  "Chinoike": "Os Chinoike vivem às margens do Lago de Sangue, no País do Relâmpago. Seus olhos vermelhos prendem a mente de quem os encara. São temidos e evitados pelos outros clãs.",
+  "Kidomaru": "Os Kidomaru vivem no Penhasco das Teias, entre rochas cobertas de fios. Nascem com seis braços e produzem teia do próprio corpo. São ótimos armadores de emboscadas.",
+  "Clã Ē": "O Clã Ē mantém a Arena do Berserker, onde a dor é parte do treino. Seus membros aprendem a apanhar antes de aprender a bater. Quanto mais feridos, mais perigosos ficam.",
+  "Hatake": "Os Hatake vivem no Vale dos Lobos Brancos, onde treinam espada ao lado das suas invocações. A lenda do clã fala de uma presa branca que nunca perdeu um duelo.",
+  "Sakon": "Os Sakon vivem no Mosteiro das Duas Mentes. Nascem como um só corpo que pode se dividir em dois. Aprendem desde cedo a pensar em dupla.",
+  "Yuino": "Os Yuino trabalham a Pedreira do Trovão, onde a rocha é cortada debaixo de tempestade. Dominam a terra mesmo num país de raios.",
+  "Otenki": "Os Otenki mantêm o Observatório das Nuvens, no alto dos picos do relâmpago. Estudam o céu há gerações e aprenderam a mudar o clima.",
+  "Guren": "Os Guren vivem no Jardim de Ametista, entre cristais que crescem do chão. Moldam cristal com chakra e são famosos pelas defesas.",
+  "Kamikaze Roxo": "O clã Kamikaze Roxo vive na Colmeia da Peste. Seus insetos absorvem venenos do ambiente e os guardam para um ataque explosivo.",
+  "Tsuchigumo": "Os Tsuchigumo guardam o Arquivo da Ilha Rochosa, cheio de pergaminhos de selamento. São escritores de selos e pesquisadores.",
+  "Kamizuru": "Os Kamizuru vivem no Favo Dourado, onde as Abelhas Kamizuru constroem colmeias gigantes. Cada membro nasce com o contrato das abelhas.",
+  "Akimichi": "Os Akimichi comandam a Grande Cozinha do Planalto. Comem muito porque o corpo precisa de energia para crescer em batalha.",
+  "Amagiri": "Os Amagiri vivem na Vila da Névoa Alta, escondida entre montanhas. São mestres em ocultação e quase ninguém sabe onde fica a vila.",
+  "Shimura": "Os Shimura vivem no Mosteiro do Vácuo, nas zonas errantes. São foragidos que aprenderam a cortar com o silêncio.",
+  "Hoshi": "Os Hoshi guardam a Cratera da Estrela Caída, onde um meteorito caiu há séculos. Fragmentos dele dão poder ao Fuuton, mas usados demais envenenam o ar.",
+  "Uzumaki": "Os Uzumaki vivem no Redemoinho Rubro. Têm chakra abundante e são os melhores pesquisadores de selos do mundo.",
+  "Morino": "Os Morino mantêm a Torre do Interrogatório. Vivem de arrancar a verdade de prisioneiros e vender informação.",
+  "Juugo": "Os Juugo vivem na Clareira Selvagem. Absorvem a energia da natureza, mas a cada uso perdem um pouco da razão.",
+  "Kaguya": "Os Kaguya vivem no Ossuário Branco. Moldam os próprios ossos em armas e lutam até o fim.",
+  "Hattori": "Os Hattori vieram dos brejos venenosos do sul e foram expulsos do seu país por envenenarem um daimyō. Desde então vivem nas zonas errantes, vendendo toxinas no mercado negro. Cada criança do clã é apresentada a uma salamandra ainda no berço, e as duas crescem juntas.",
+  "Houki": "Os Houki são o clã médico do mundo ninja, contratados quase como mercenários. Com a bandana médica, entram em qualquer país.",
+  "Haruno": "Os Haruno são famosos pelo controle de chakra fino. Cada um escolhe uma especialidade e se torna mestre nela.",
+  "Kumanoi": "Os Kumanoi são os Plague Doctors do mundo: pesquisadores de doenças, drogas e recursos.",
+  "Sem Clã": "Os Sem Clã são os filhos do mundo: órfãos, viajantes e quem nunca teve família ninja. Não têm base, mas aprendem um pouco de tudo.",
+  "Kajiwara": "Os Kajiwara são forjadores e comerciantes de armas. Os antigos Leilong, família de mercadores, hoje fazem parte do clã.",
+  "Kubisaki": "Os Kubisaki são assassinos de aluguel. Ninguém sabe onde vivem, e quem os contrata nunca vê o rosto deles."
+ },
+ "estilo": {
+  "Aburame": "Observam primeiro e atacam depois. Usam a primeira troca de golpes para os insetos registrarem o chakra do inimigo e ficam mais perigosos a cada encontro com o mesmo alvo.",
+  "Inuzuka": "Lutam em dupla com o cão, cercando o inimigo por dois lados. Rastreio pelo faro e ataques em sequência rápida são a marca do clã.",
+  "Nara": "Controlam o campo à distância com técnicas Yin e preparam armadilhas. Evitam a luta direta e encerram o combate prendendo o inimigo.",
+  "Sarutobi": "Começam a luta com calma e ficam mais fortes conforme ela dura. Quanto mais longa a batalha, mais barato fica o Katon deles.",
+  "Senju": "Aguentam a luta no corpo a corpo e se recuperam enquanto lutam. Combinam Suiton, Doton e força física.",
+  "Uchiha": "Leem o inimigo com o Sharingan e respondem com o elemento da sua linhagem. Cada Uchiha tem um estilo diferente, porque o elemento é sorteado para cada um.",
+  "Hyuuga": "Lutam de perto, acertando os pontos de chakra do inimigo. Cada golpe enfraquece o corpo e o chakra de quem recebe.",
+  "Hoshigaki": "Fecham a distância e mordem, drenando o chakra a cada acerto. Ficam mais fortes quanto mais a luta se arrasta.",
+  "Hōzuki": "Deixam o inimigo bater e se desfazem em água. Contra elementos que fervem, congelam ou eletrizam, fogem da luta.",
+  "Yuki": "Unem água e vento para criar gelo cortante. Ficam mais fortes perto da água e mais fracos no deserto.",
+  "Terumi": "Misturam elementos para criar técnicas que poucos sabem defender. Quem se especializa num elemento fica ainda mais forte nele.",
+  "Kurosuki": "Lutam com espadas grandes, com golpes largos que atravessam a defesa. Preferem o corpo a corpo direto.",
+  "Chikamatsu": "Lutam de longe, controlando marionetes com fios de chakra. Quanto mais bonecos, mais chakra têm para o marionetismo.",
+  "Ryuudoin": "Montam o campo de batalha antes da luta, com casas-armadilha e bonecos combatentes.",
+  "Sabaku": "Controlam o campo com areia e vento, atacando e defendendo à distância.",
+  "Shirogane": "Lutam com marionetes que têm alma própria. Algumas explodem, outras se fortificam ou viram barreira.",
+  "Yamanaka": "Enganam e controlam o inimigo, usando miragens de areia para confundir.",
+  "Hayabusa": "Lutam do alto, com voo e armas arremessadas, sem dar chance de aproximação.",
+  "Chinoike": "Usam genjutsu para prender o inimigo, especialmente quem confia nos próprios olhos.",
+  "Kidomaru": "Preparam teias e armadilhas, endurecendo ou amolecendo os fios conforme a luta pede.",
+  "Clã Ē": "Avançam direto, aguentam os golpes e respondem com força dobrada.",
+  "Hatake": "Lutam em dupla com a invocação, combinando espada e ataque do parceiro.",
+  "Sakon": "Lutam separados para cercar o inimigo ou unidos para dobrar a força.",
+  "Yuino": "Usam Doton para defender e esmagar. Ficam mais fortes dentro do País do Raio.",
+  "Otenki": "Mudam o clima da arena para favorecer o próprio elemento ou atrapalhar o inimigo.",
+  "Guren": "Defendem com cristais e contra-atacam quando o inimigo se cansa.",
+  "Kamikaze Roxo": "Recolhem veneno durante a luta e soltam tudo de uma vez numa explosão.",
+  "Tsuchigumo": "Selam e prendem o inimigo de longe, com alcance maior que o normal.",
+  "Kamizuru": "Lutam com enxames e invocações, cercando o inimigo por todos os lados.",
+  "Akimichi": "Expandem o corpo e viram uma armadura viva, avançando como muralha.",
+  "Amagiri": "Escondem a si e aos aliados com névoa e poeira, atacando sem ser vistos.",
+  "Shimura": "Usam Fuuton e vácuo para cortes precisos e golpes à distância.",
+  "Hoshi": "Usam Fuuton com fragmentos do meteorito para causar dano ao longo do tempo.",
+  "Uzumaki": "Aguentam lutas longas com chakra de sobra e selam o inimigo.",
+  "Morino": "Evitam lutar; capturam e interrogam.",
+  "Juugo": "Recuperam força no meio da luta, ficando mais selvagens a cada vez.",
+  "Kaguya": "Atacam de perto com ossos, gastando chakra ou o próprio HP.",
+  "Hattori": "Lutam de longe e de forma indireta. Enfraquecem o inimigo com nuvens de veneno e deixam a salamandra cuidar de quem se aproxima. Raramente entram em luta corpo a corpo.",
+  "Houki": "Ficam na retaguarda curando aliados, mas sabem se defender.",
+  "Haruno": "Varia: cada Haruno é especialista numa árvore.",
+  "Kumanoi": "Pouco combate direto; suporte com pesquisa e resistência a venenos.",
+  "Sem Clã": "Livres: coletam muito e aprendem técnicas comuns de outros clãs.",
+  "Kajiwara": "Lutam com armas que eles mesmos forjaram, usando chamas para trabalhar o metal.",
+  "Kubisaki": "Furtividade e um golpe certeiro, de preferência sem serem vistos."
+ },
+ "faq": {
+  "Aburame": [
+   [
+    "Os insetos morrem em combate?",
+    "Podem morrer. Ao fim da cena a ADM rola dados para ver se algum volta e gera resistência nas próximas proles."
+   ],
+   [
+    "Quantas invocações um Aburame pode ter?",
+    "Até 3, uma a mais que os outros jogadores."
+   ]
+  ],
+  "Inuzuka": [
+   [
+    "O cão evolui sozinho?",
+    "Sim. A cada semana real ele sobe de rank e passa a executar jutsus um rank acima do seu."
+   ],
+   [
+    "E se o cão morrer?",
+    "O treino recomeça com um novo filhote."
+   ]
+  ],
+  "Nara": [
+   [
+    "Qual o bônus prático do Nara?",
+    "Técnicas de chakra Yin custam 10% menos chakra."
+   ],
+   [
+    "Outro clã pode aprender as sombras?",
+    "Não. As sombras são um dom do clã e ficam de fora até para o Sem Clã."
+   ]
+  ],
+  "Sarutobi": [
+   [
+    "Como funciona o desconto do Katon?",
+    "A cada 4 turnos de luta o Katon fica 4% mais barato, até 5 vezes (20%)."
+   ]
+  ],
+  "Senju": [
+   [
+    "O Senju começa com Mokuton?",
+    "Não. O Mokuton só vem com evolução e aprovação da ADM."
+   ],
+   [
+    "Como funcionam os 4 pontos?",
+    "São 4 pontos dados uma vez, para gastar só entre Suiton, Doton e Físico."
+   ]
+  ],
+  "Uchiha": [
+   [
+    "O Uchiha já começa com o Sharingan?",
+    "Sim. A ficha recebe o Sharingan com 1 ponto no Primeiro Tomoe no primeiro acesso."
+   ],
+   [
+    "Como funciona o elemento?",
+    "No primeiro acesso o Uchiha sorteia um elemento, uma vez só. Esse elemento custa 10% menos chakra para ele."
+   ]
+  ],
+  "Hyuuga": [
+   [
+    "O Hyuuga começa com o Byakugan?",
+    "Sim. A ficha recebe o Byakugan com 1 ponto em Ativação Inicial no primeiro acesso."
+   ],
+   [
+    "O Juuken tira chakra?",
+    "Sim, em teste: tira do chakra do alvo o equivalente a 10% do dano causado."
+   ]
+  ],
+  "Hoshigaki": [
+   [
+    "Quanto chakra o Hoshigaki absorve?",
+    "5% do chakra do alvo a cada acerto."
+   ]
+  ],
+  "Hōzuki": [
+   [
+    "O Hōzuki é imune a golpes?",
+    "Na forma líquida, sim: imune a golpes físicos, cortantes e perfurantes."
+   ],
+   [
+    "Qual a fraqueza?",
+    "Katon, Hyouton e Raiton causam o dobro de dano, mesmo vindo por uma arma."
+   ]
+  ],
+  "Yuki": [
+   [
+    "Como funciona a especialização?",
+    "A cada 3 pontos num mesmo elemento (Suiton ou Fuuton), ganha +1 nele. Pontos espalhados não contam."
+   ],
+   [
+    "O bônus muda por região?",
+    "Sim: 10% menos chakra, 20% na Região da Água e 10% a mais na Região dos Ventos."
+   ]
+  ],
+  "Terumi": [
+   [
+    "Como funciona a especialização?",
+    "A cada 3 pontos num mesmo elemento (Katon, Doton ou Suiton), ganha +1 nele. Espalhar pontos não dá bônus."
+   ]
+  ],
+  "Kurosuki": [
+   [
+    "Como funcionam os 4 pontos?",
+    "São 4 pontos dados uma vez, só para Bukijutsu."
+   ],
+   [
+    "Qual o efeito das espadas grandes?",
+    "Ignoram 10% da defesa do alvo."
+   ]
+  ],
+  "Chikamatsu": [
+   [
+    "Precisa comprar esqueleto de marionete?",
+    "Não. O Chikamatsu cria marionetes do zero."
+   ],
+   [
+    "Outro clã aprende os fios?",
+    "Não. Os fios de chakra das marionetes são do clã."
+   ]
+  ],
+  "Ryuudoin": [
+   [
+    "Quantas peças por dia?",
+    "Até 30 peças por dia vivendo com o clã. Um boneco de treino usa 10."
+   ]
+  ],
+  "Sabaku": [
+   [
+    "O bônus muda por região?",
+    "Sim: 10% menos chakra, 20% na Região dos Ventos e 10% a mais na Região da Água."
+   ]
+  ],
+  "Shirogane": [
+   [
+    "Marionetes de NPC têm limite?",
+    "Sim, não passam do rank C."
+   ]
+  ],
+  "Yamanaka": [
+   [
+    "Qual o bônus prático?",
+    "Técnicas mentais custam 10% menos chakra, e 1x por cena uma miragem de areia absorve 1 ataque."
+   ]
+  ],
+  "Hayabusa": [
+   [
+    "Como crescem as asas?",
+    "Conforme o rank: de 0,3 m no E até 2 m no A e S, com voo e defesas novas a cada rank."
+   ],
+   [
+    "Qual o bônus de mira?",
+    "+2 quadrados de visão e +20% de precisão com armas arremessadas."
+   ]
+  ],
+  "Chinoike": [
+   [
+    "Por que os genjutsus pegam mais em dōjutsus?",
+    "É a passiva do clã: quem usa dōjutsu tem mais dificuldade de sair das ilusões Chinoike."
+   ]
+  ],
+  "Kidomaru": [
+   [
+    "Quanto dura a teia?",
+    "Itens de teia duram 2 turnos; armadilhas duram até o fim da cena."
+   ],
+   [
+    "Tem desvantagem?",
+    "Sim, os seis braços atrapalham a furtividade."
+   ]
+  ],
+  "Clã Ē": [
+   [
+    "Como funciona a passiva?",
+    "Recebe 20% menos dano e, depois de receber dano, os ataques ficam 20% mais fortes."
+   ]
+  ],
+  "Hatake": [
+   [
+    "Como funcionam os 2 pontos?",
+    "São 2 pontos dados uma vez, só para Bukijutsu."
+   ]
+  ],
+  "Sakon": [
+   [
+    "Quando a união dobra os atributos?",
+    "A partir do nível 10. Dobram só os atributos principais; HP, Chakra, Vigor e TEC não."
+   ]
+  ],
+  "Yuino": [
+   [
+    "Como funciona a especialização?",
+    "A cada 2 pontos em Doton, ganha +1 em Doton."
+   ]
+  ],
+  "Otenki": [
+   [
+    "Quanto dura o clima?",
+    "Até o fim da cena, 1x por cena."
+   ],
+   [
+    "O que cada clima faz?",
+    "Chuva dá +10% de dano em Suiton e Raiton, sol em Katon, vento em Fuuton, e neblina tira 20% da precisão de todos."
+   ]
+  ],
+  "Guren": [
+   [
+    "Qual o efeito do Coração de Ametista?",
+    "Jutsus de defesa com cristais defendem como se fossem um rank acima."
+   ]
+  ],
+  "Kamikaze Roxo": [
+   [
+    "Quanto tempo o veneno fica guardado?",
+    "Até duas cenas seguintes."
+   ],
+   [
+    "Funciona com veneno próprio?",
+    "Não. Só com venenos do ambiente ou do oponente."
+   ]
+  ],
+  "Tsuchigumo": [
+   [
+    "Qual o bônus?",
+    "Fuuinjutsu com +1 quadrado de alcance por rank e 20% mais barato em selamento e restrição."
+   ]
+  ],
+  "Kamizuru": [
+   [
+    "Outros jogadores podem ter as abelhas?",
+    "Não. As Abelhas Kamizuru são exclusivas do clã."
+   ],
+   [
+    "Quantas invocações?",
+    "Até 3."
+   ]
+  ],
+  "Akimichi": [
+   [
+    "Quanto de defesa ganha?",
+    "+50 de DF por rank da habilidade enquanto ativa (E = 50 até S = 300)."
+   ]
+  ],
+  "Amagiri": [
+   [
+    "Qual o bônus prático?",
+    "Jutsus de ocultação custam 10% menos chakra, e em montanha aliados a até 2 quadrados não são detectados por sensoriais de rank igual ou menor."
+   ]
+  ],
+  "Shimura": [
+   [
+    "Qual o bônus?",
+    "Fuuton e vácuo causam 20% a mais de dano."
+   ]
+  ],
+  "Hoshi": [
+   [
+    "O que acontece se usar demais?",
+    "Com 5 Fuuton na mesma luta, a arena fica radioativa por 1 dia real e machuca todos, inclusive o usuário."
+   ]
+  ],
+  "Uzumaki": [
+   [
+    "Qual o bônus de chakra?",
+    "Todo ponto de Chakra que a ficha recebe conta em dobro."
+   ]
+  ],
+  "Morino": [
+   [
+    "A regra da verdade está pronta?",
+    "Está em revisão, porque o atributo antigo (PM) não existe mais."
+   ]
+  ],
+  "Juugo": [
+   [
+    "Quantas vezes pode usar?",
+    "3x por batalha, recuperando 25% do HP e do chakra."
+   ]
+  ],
+  "Kaguya": [
+   [
+    "Como funciona o custo?",
+    "Técnicas com ossos custam 1,5x de chakra ou metade do valor em HP. Ossos feitos com HP causam 50% mais dano."
+   ]
+  ],
+  "Hattori": [
+   [
+    "Outros jogadores podem ter a Salamandra?",
+    "Sim, tentando o contrato pelo caminho normal. Os Hattori só já nascem com ela."
+   ],
+   [
+    "Quantas invocações um Hattori pode ter?",
+    "Até 3. Os outros jogadores podem ter 2."
+   ],
+   [
+    "O Hattori começa errante?",
+    "Sim. O clã é de foragidos, então no primeiro acesso ele só escolhe a zona errante."
+   ]
+  ],
+  "Houki": [
+   [
+    "Como ganham pontos de Medicina?",
+    "Cada perk de Medicina no nível 5 dá +1 ponto na árvore de Medicina."
+   ]
+  ],
+  "Haruno": [
+   [
+    "Como funciona a especialidade?",
+    "Escolhe 1 árvore na criação. Cada habilidade masterizada nela dá +1 ponto nela."
+   ]
+  ],
+  "Kumanoi": [
+   [
+    "Qual o bônus?",
+    "Extraem o dobro de materiais e recebem metade do dano de veneno."
+   ]
+  ],
+  "Sem Clã": [
+   [
+    "O que o Sem Clã pode aprender?",
+    "1 técnica comum de outro clã, até rank C, ensinada em cena por um membro desse clã."
+   ],
+   [
+    "O que não pode?",
+    "Dōjutsus, marionetes, selamentos Uzumaki, sombras Nara e outros dons de clã."
+   ]
+  ],
+  "Kajiwara": [
+   [
+    "Com que arma começa?",
+    "Uma arma forjada por ele, até rank C."
+   ],
+   [
+    "Tem desconto na loja?",
+    "15% em armas e armaduras."
+   ]
+  ],
+  "Kubisaki": [
+   [
+    "O que é o crítico garantido?",
+    "1x por cena, um ataque de lâmina em alvo que não percebeu o usuário causa dano x1,5."
+   ]
+  ]
  }
 }
