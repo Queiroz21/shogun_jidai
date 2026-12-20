@@ -316,6 +316,26 @@ function renderPage() {
         element("p", "Fica meu agradecimento a quem jogou, narrou e administrou RPGs comigo ao longo dos anos. Muito do carinho que coloquei aqui veio dessas mesas. E a vocês, que dão vida a esse mundo, obrigado por jogar com a gente.", "intro"),
         element("p", "Crie seu shinobi, escolha seu clã e explore a Wiki para descobrir as Skills e os Jutsus que vão marcar a sua história.", "intro")
       );
+      const steps = element("ol", "", "wiki-first-steps");
+      const firstSteps = [
+        ["Conheça o mundo", "Leia o Ramo principal para entender o cenário e abra Brotos para imaginar o lugar do seu personagem nessa história.", [["História", "historia.html"], ["Brotos", "historia.html#e-voce"]]],
+        ["Crie seu shinobi", "Confira as regiões e as passivas dos clãs antes de criar a ficha. Se já tiver personagem, abra o perfil.", [["Clãs", "clas.html"], ["Criar ficha", "cadastro.html"], ["Meu perfil", "perfil.html"]]],
+        ["Entenda o básico da ficha", "Veja para que servem os atributos e confira o que cada Skill e Jutsu exige antes de planejar suas compras.", [["Atributos", "regras.html#atributos"], ["Skills", "#skills"], ["Jutsus", "#jutsus"]]],
+        ["Entre na primeira cena", "Localize sua região no mapa. Uma conversa com um NPC ou uma coleta são formas de começar. Depois da cena, envie o link para avaliação de XP.", [["Mapa", "mapa.html"], ["O que fazer em cena", "exploracao.html#exploration-activities"], ["Solicitar XP", "solicitar_xp.html"]]]
+      ];
+      for (const [title, description, destinations] of firstSteps) {
+        const step = element("li");
+        const links = element("div", "", "wiki-first-step-links");
+        for (const [label, href] of destinations) {
+          const link = element("a", label);
+          link.href = href;
+          links.append(link);
+        }
+        step.append(element("strong", title), element("p", description), links);
+        steps.append(step);
+      }
+      intro.append(element("h2", "Primeiros passos"), steps,
+        element("p", "Se tiver dúvida sobre uma regra, técnica ou material, abra o Shogunito pelo botão ? da Wiki."));
     }
     articlePanel.append(intro, element("h2", currentSection === "skills" ? "Catálogo de Skills" : "Catálogo de Jutsus"));
     const list = element("ul", "", "index");
