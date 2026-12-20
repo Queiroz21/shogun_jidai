@@ -335,6 +335,9 @@ function lotLocation(home, dx, dy) {
   return { ...home, id:lotDocId(home, dx, dy), lot:{ dx, dy }, home, name:`${home.name} · lote ${lotName(dx, dy)}` };
 }
 const isRealVillage = location => location?.type === "vila" && !String(location.id).startsWith("base-") && !String(location.id).startsWith("pending-") && !location.privateSecret;
+// Vila de exemplo (País de Hinode): todos veem, só a ADM mexe (as regras do Firestore também travam).
+const ADMIN_ONLY_VILLAGES = new Set(["pais-exemplo-hinode"]);
+const lockedForPlayers = home => ADMIN_ONLY_VILLAGES.has(home?.id) && !isAdmin;
 const canManageVillage = home => isRealVillage(home) && currentUser && (isAdmin || home.creatorId === currentUser.uid);
 async function loadVillageLots(home) {
   villageHome = home; villageLots = new Map();
@@ -1392,7 +1395,7 @@ const pointInRing = (x, y, ring) => {
   return inside;
 };
 async function routeBentoNeed(points, type, checkHome) {
-  zonasMundo ||= await fetch("data/zonas-mundo.json?v=pedra1").then(response => response.json());
+  zonasMundo ||= await fetch("data/zonas-mundo.json?v=zonas2").then(response => response.json());
   const samples = [];
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i], b = points[i + 1];
@@ -1400,7 +1403,8 @@ async function routeBentoNeed(points, type, checkHome) {
     for (let k = 0; k < steps; k++) samples.push({ x:a.x + (b.x - a.x) * k / steps, y:a.y + (b.y - a.y) * k / steps });
   }
   samples.push(points.at(-1));
-  const findArea = point => zonasMundo.areas.find(area => area.poligonos.some(ring => pointInRing(Number(point.x), Number(point.y), ring)));
+  // Par-ou-ímpar entre os anéis: o Grande Mar tem furos onde fica a terra.
+  const findArea = point => zonasMundo.areas.find(area => area.poligonos.filter(ring => pointInRing(Number(point.x), Number(point.y), ring)).length % 2 === 1);
   const sampledAreas = samples.map(findArea);
   const areas = sampledAreas.filter(Boolean);
   const start = areas[0], distance = routeDistance(points);
@@ -1843,7 +1847,7 @@ async function openRegion(location, { exact = false } = {}) {
     const tile = grid.querySelector(`[data-x="${x}"][data-y="${y}"]`);
     if (tile) renderRegionPiece(tile, type);
   });
-  const canEdit = isAdmin || (!String(home.id).startsWith("pending-") && (home.creatorId === currentUser.uid || isVillageMember(home)));
+  const canEdit = isAdmin || (!lockedForPlayers(home) && !String(home.id).startsWith("pending-") && (home.creatorId === currentUser.uid || isVillageMember(home)));
   regionCanEdit = canEdit;
   document.getElementById("region-editor").hidden = !canEdit;
   if (location.lot) {

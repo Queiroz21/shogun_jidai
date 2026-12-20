@@ -1,5 +1,5 @@
 {
- "versao": "coleta1",
+ "versao": "coleta2",
  "fonte": "Proposta 07/12: faixas de rank por área, 13 minas do Guia 3 (Localização de Minerais) e locais novos para ervas sem local.",
  "regra_errante": "Territórios errantes têm itens D–C das categorias vizinhas, com mais perigo.",
  "faixas": [
@@ -49,8 +49,9 @@
   },
   {
    "categoria": "agua",
-   "area": "mar-do-redemoinho",
+   "area": "manguezal-do-leste",
    "ranks": [
+    "A",
     "S"
    ]
   },
@@ -61,6 +62,14 @@
     "E",
     "D",
     "C",
+    "B",
+    "A"
+   ]
+  },
+  {
+   "categoria": "ventos",
+   "area": "ilha-das-cerejeiras",
+   "ranks": [
     "B",
     "A"
    ]
@@ -84,6 +93,14 @@
   },
   {
    "categoria": "relampago",
+   "area": "penhascos-dos-trovoes",
+   "ranks": [
+    "C",
+    "B"
+   ]
+  },
+  {
+   "categoria": "relampago",
    "area": "cordilheira-nevada",
    "ranks": [
     "B",
@@ -103,8 +120,10 @@
   },
   {
    "categoria": "pedra",
-   "area": "penhascos-do-oeste",
+   "area": "campos-dos-rios",
    "ranks": [
+    "D",
+    "C",
     "B",
     "A"
    ]
@@ -117,23 +136,6 @@
    ]
   },
   {
-   "categoria": "pedra",
-   "area": "campos-dos-rios",
-   "ranks": [
-    "E",
-    "D",
-    "C"
-   ]
-  },
-  {
-   "categoria": "fogo",
-   "area": "ilha-das-cerejeiras",
-   "ranks": [
-    "B",
-    "A"
-   ]
-  },
-  {
    "categoria": "fogo",
    "area": "refugio-do-degelo",
    "ranks": [
@@ -170,33 +172,6 @@
    "errante": true
   },
   {
-   "categoria": "fogo",
-   "area": "estreito-dos-renegados",
-   "ranks": [
-    "D",
-    "C"
-   ],
-   "errante": true
-  },
-  {
-   "categoria": "pedra",
-   "area": "estreito-dos-renegados",
-   "ranks": [
-    "D",
-    "C"
-   ],
-   "errante": true
-  },
-  {
-   "categoria": "relampago",
-   "area": "estreito-dos-renegados",
-   "ranks": [
-    "D",
-    "C"
-   ],
-   "errante": true
-  },
-  {
    "categoria": "agua",
    "area": "vale-dos-foragidos",
    "ranks": [
@@ -216,6 +191,24 @@
   },
   {
    "categoria": "pedra",
+   "area": "vale-dos-foragidos",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "relampago",
+   "area": "vale-dos-foragidos",
+   "ranks": [
+    "D",
+    "C"
+   ],
+   "errante": true
+  },
+  {
+   "categoria": "ventos",
    "area": "vale-dos-foragidos",
    "ranks": [
     "D",
@@ -253,33 +246,6 @@
   {
    "categoria": "ventos",
    "area": "savana-dos-sem-cla",
-   "ranks": [
-    "D",
-    "C"
-   ],
-   "errante": true
-  },
-  {
-   "categoria": "agua",
-   "area": "ilhotas-dos-contrabandistas",
-   "ranks": [
-    "D",
-    "C"
-   ],
-   "errante": true
-  },
-  {
-   "categoria": "fogo",
-   "area": "ilhotas-dos-contrabandistas",
-   "ranks": [
-    "D",
-    "C"
-   ],
-   "errante": true
-  },
-  {
-   "categoria": "pedra",
-   "area": "ilhotas-dos-contrabandistas",
    "ranks": [
     "D",
     "C"
@@ -340,8 +306,8 @@
   "floresta-brumosa": {
    "area": "pantanos-das-mares",
    "posicao": {
-    "x": 65.0,
-    "y": 65.0
+    "x": 87.3,
+    "y": 86.3
    }
   },
   "caverna-salina": {
@@ -373,10 +339,10 @@
    }
   },
   "pilar-abissal": {
-   "area": "penhascos-do-oeste",
+   "area": "campos-dos-rios",
    "posicao": {
-    "x": 9.0,
-    "y": 50.0
+    "x": 44.6,
+    "y": 69.6
    }
   },
   "dunas-cortantes": {
@@ -508,8 +474,8 @@
    "area": "pantanos-das-mares",
    "categoria": "agua",
    "posicao": {
-    "x": 84.0,
-    "y": 72.0
+    "x": 78.1,
+    "y": 91.7
    },
    "descricao": "Poço costeiro parcialmente inundado, com rumor de fantasmas. Lâminas D- enferrujam aqui.",
    "recursos": [
@@ -687,11 +653,11 @@
    "id": "sala-dos-gigantes-adormecidos",
    "nome": "Sala dos Gigantes Adormecidos",
    "tipo": "mina",
-   "area": "penhascos-do-oeste",
+   "area": "ilha-rochosa-do-sul",
    "categoria": "pedra",
    "posicao": {
-    "x": 6.0,
-    "y": 47.0
+    "x": 17.1,
+    "y": 92.3
    },
    "descricao": "Salões com colunas naturais; dizem que a rocha respira quando ninguém olha.",
    "recursos": [
@@ -766,8 +732,8 @@
    "area": "picos-do-oeste",
    "categoria": "relampago",
    "posicao": {
-    "x": 9.0,
-    "y": 21.0
+    "x": 14.7,
+    "y": 35.6
    },
    "descricao": "Meio da montanha, vento cortante; o metal canta ao toque. Vantagem para Raiton.",
    "recursos": [
@@ -909,11 +875,11 @@
    "id": "estufa-dos-renegados",
    "nome": "Estufa dos Renegados",
    "tipo": "ervas",
-   "area": "estreito-dos-renegados",
+   "area": "vale-dos-foragidos",
    "categoria": "errante",
    "posicao": {
-    "x": 19.0,
-    "y": 39.0
+    "x": 28.2,
+    "y": 59.6
    },
    "descricao": "Canteiros escondidos dos ex-ninjas do Relâmpago e do Fogo.",
    "recursos": [
@@ -1021,11 +987,11 @@
    "id": "doca-dos-venenos",
    "nome": "Doca dos Venenos",
    "tipo": "ervas",
-   "area": "ilhotas-dos-contrabandistas",
+   "area": "vale-dos-foragidos",
    "categoria": "errante",
    "posicao": {
-    "x": 50.0,
-    "y": 73.0
+    "x": 23.3,
+    "y": 66.1
    },
    "descricao": "Doca escondida de contrabando entre as ilhotas.",
    "recursos": [
@@ -1049,7 +1015,7 @@
    "nome": "Santuário das Pétalas Eternas",
    "tipo": "ervas",
    "area": "ilha-das-cerejeiras",
-   "categoria": "fogo",
+   "categoria": "ventos",
    "posicao": {
     "x": 37.0,
     "y": 82.0
@@ -1093,8 +1059,8 @@
    "area": "ilhas-vulcanicas",
    "categoria": "fogo",
    "posicao": {
-    "x": 87.0,
-    "y": 20.0
+    "x": 87.2,
+    "y": 7.6
    },
    "descricao": "Cratera ativa; gases e rocha quente.",
    "recursos": [
@@ -1113,11 +1079,11 @@
    "id": "olho-do-redemoinho",
    "nome": "Olho do Redemoinho",
    "tipo": "ervas",
-   "area": "mar-do-redemoinho",
+   "area": "manguezal-do-leste",
    "categoria": "agua",
    "posicao": {
-    "x": 24.0,
-    "y": 77.0
+    "x": 85.5,
+    "y": 64.4
    },
    "descricao": "Centro do grande redemoinho; só se chega na calmaria.",
    "recursos": [

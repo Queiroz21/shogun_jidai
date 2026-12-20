@@ -300,7 +300,7 @@ EQUIP = {"E": "vara simples, rede de mão ou cesto", "D": "vara reforçada (linh
          "B": "arpão de ferro (Barra C) e barco pequeno", "A": "arpão de chakra (Barra B) e barco", "S": "expedição: barco, 3+ pessoas e arpão S",
          "SS": "evento da ADM"}
 TAMANHO = {"E": "pequeno", "D": "médio", "C": "grande", "B": "grande", "A": "enorme", "S": "colossal", "SS": "lendário"}
-AREAS_OCEANO = ["mar-do-norte", "mar-do-sul", "mar-do-redemoinho"]
+AREAS_OCEANO = ["mar-grande"]  # 20/12: os três mares viraram o Grande Mar contínuo
 peixes = []
 for nome, agua, regiao, rank, habitat, carne, isca, per, alq, mat, desc in P:
     pid = slug(nome)

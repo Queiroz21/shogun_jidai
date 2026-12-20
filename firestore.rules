@@ -412,11 +412,16 @@ service cloud.firestore {
             && request.resource.data.get('members', []).hasAll(request.resource.data.get('vices', [])));
     }
 
+    // Vila de exemplo (País de Hinode): todos veem, só a ADM mexe.
+    function isAdminOnlyVillage(locationId) {
+      return locationId == 'pais-exemplo-hinode';
+    }
+
     match /map_locations/{locationId} {
       allow read: if request.auth != null;
       allow create, update, delete: if isAdmin();
       // Dono da vila: cor, lote central (★, "dx,dy"), membros, vice-líderes e escala (calculada; nunca reino).
-      allow update: if request.auth != null
+      allow update: if request.auth != null && !isAdminOnlyVillage(locationId)
         && resource.data.creatorId == request.auth.uid
         && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale'])
         && validMemberLists() && validVices() && validPlayerScale()
@@ -424,14 +429,14 @@ service cloud.firestore {
         && (!locChanged().hasAny(['centerLot']) || (request.resource.data.centerLot is string
             && request.resource.data.centerLot.matches('^-?[0-9]{1,2},-?[0-9]{1,2}$')));
       // Vice-líder: só ADICIONA membros (a lista nova contém a antiga) e grava a escala calculada.
-      allow update: if request.auth != null
+      allow update: if request.auth != null && !isAdminOnlyVillage(locationId)
         && request.auth.uid in resource.data.get('vices', [])
         && request.auth.uid in resource.data.get('members', [])
         && locChanged().hasOnly(['members', 'memberNicks', 'scale'])
         && validMemberLists() && validPlayerScale()
         && request.resource.data.get('members', []).hasAll(resource.data.get('members', []));
       // Membro pode sair da vila: só tira a si mesmo da lista (e da de vices, se era vice).
-      allow update: if request.auth != null
+      allow update: if request.auth != null && !isAdminOnlyVillage(locationId)
         && request.auth.uid in resource.data.get('members', [])
         && locChanged().hasOnly(['members', 'memberNicks', 'vices'])
         && request.resource.data.members is list
@@ -456,7 +461,7 @@ service cloud.firestore {
         && request.resource.data.pieces is list && request.resource.data.pieces.size() == 0
       );
       allow update: if isAdmin() || (
-        request.auth != null
+        request.auth != null && !isAdminOnlyVillage(resource.data.locationId)
         && (resource.data.ownerId == request.auth.uid || isVillageMember(resource.data.locationId))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pieces', 'updatedBy', 'updatedAt'])
         && request.resource.data.pieces is list && request.resource.data.pieces.size() <= 500
@@ -532,7 +537,7 @@ service cloud.firestore {
         && request.resource.data.pieces.size() <= 500
       );
       allow update: if isAdmin() || (
-        request.auth != null
+        request.auth != null && !isAdminOnlyVillage(locationId)
         && (resource.data.ownerId == request.auth.uid || isVillageMember(locationId))
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.locationId == resource.data.locationId

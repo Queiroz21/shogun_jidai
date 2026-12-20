@@ -3,8 +3,8 @@ import { constructionMaterialLabel, constructionRecipe, villageConstructionScale
 import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=craft1";
-const ZONES_URL = "data/zonas-mundo.json?v=pedra1";  // 6 categorias e 22 regiões cobrindo o mapa todo
-const COLETA_URL = "data/coleta-mundo.json?v=pedra1";  // faixas de rank por área, minas, minérios e locais novos
+const ZONES_URL = "data/zonas-mundo.json?v=zonas2";  // 3 regiões por categoria em terra + o Grande Mar
+const COLETA_URL = "data/coleta-mundo.json?v=zonas2";  // faixas de rank por área, minas, minérios e locais novos
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‑-]/g, " ").toLowerCase();
 
@@ -107,7 +107,8 @@ function insidePolygon(x, y, ring) {
   }
   return inside;
 }
-const insideArea = (x, y, entry) => entry.poligonos.some(ring => insidePolygon(x, y, ring));
+// Par-ou-ímpar entre todos os anéis: o Grande Mar tem furos onde fica a terra.
+const insideArea = (x, y, entry) => entry.poligonos.filter(ring => insidePolygon(x, y, ring)).length % 2 === 1;
 
 // Posição de cada local: X-Y do JSON se existir; senão um anel em volta do centro da 1ª área da categoria,
 // encolhido até cair dentro dela (provisório).
@@ -130,7 +131,7 @@ function worldMap({ regions = [], places = [], areas = [] } = {}) {
   const isOn = entry => regions.includes(entry.categoria) || areas.includes(entry.id);
   const shapes = zones.areas.map(entry => {
     const cls = `zone${entry.categoria === "errante" ? " errante" : ""}${isOn(entry) ? " ativa" : focus ? " apagada" : ""}`;
-    return `<a href="#zona/${entry.id}" aria-label="${esc(entry.nome)}"><path class="${cls}" style="--zone:${REGION_COLOR[entry.categoria]}"
+    return `<a href="#zona/${entry.id}" aria-label="${esc(entry.nome)}"><path class="${cls}" fill-rule="evenodd" style="--zone:${REGION_COLOR[entry.categoria]}"
       d="${entry.poligonos.map(ring => "M" + ring.map(([x, y]) => `${x} ${y}`).join("L") + "Z").join("")}"><title>${esc(entry.nome)} · ${esc(region.get(entry.categoria).nome)}</title></path></a>`;
   }).join("");
   const labels = zones.areas.map(entry => `<a class="zone-label${entry.categoria === "errante" ? " errante" : ""}${isOn(entry) ? " ativa" : focus ? " apagada" : ""}" href="#zona/${entry.id}"
@@ -210,6 +211,8 @@ function areaPage(entry) {
       ${collectTilesFor([...byRank.flatMap(([, rows]) => rows.map(it => it.id)), ...places.flatMap(other => other.recursos.map(r => r.item))])}
       <h2>Locais de coleta e minas</h2>${places.length ? `<ul class="chain">${places.map(other => `<li>${PIN_ICON[other.tipo] || "📍"} ${placeLink(other.id)}${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}<ul>${other.recursos.map(r => `<li>${rankTag(r.rank)} ${itemLink(r.item)}</li>`).join("")}</ul></li>`).join("")}</ul>` : `<p>${pend("nenhum local definido nesta região ainda")}</p>`}
       <h2>Recursos e madeiras</h2>${byRank.length ? `${entry.categoria === "errante" ? `<p>${esc(coleta.regra_errante)}</p>` : ""}<ul class="chain">${byRank.map(([rank, rows]) => `<li>${rankTag(rank)} ${rows.map(it => itemLink(it.id)).join(", ")}</li>`).join("")}</ul>` : `<p>${pend("sem recursos nesta região")}</p>`}
+      ${(zones.clas_pontos || []).some(c => c.area === entry.id) ? `<h2>Clãs que nascem aqui</h2><p>${(zones.clas_pontos || []).filter(c => c.area === entry.id).map(c => esc(c.cla) + (c.bloqueado ? " <small>(bloqueado)</small>" : "")).join(", ")}</p>` : ""}
+      ${entry.categoria === "mar" ? `<p>O Grande Mar não tem região dominante: ninguém funda vila no mar.</p>` : ""}
       <h2>Faz divisa com</h2><p>${entry.vizinhas.map(areaLink).join(", ")}</p>
     </div>${facts([["Categoria", regionLink(entry.categoria)], ["Área do mundo", `${entry.area_pct}%`], ["Id", `<code>${esc(entry.id)}</code>`]])}</div>`;
 }
@@ -293,7 +296,7 @@ function buildingPage(entry) {
 
 function overview(tab) {
   const intro = {
-    regioes:["Regiões do mundo", "O mapa inteiro é dividido em 6 categorias (Fogo, Água, Vento, Relâmpago, Pedra e Errante), cada uma com regiões espalhadas. Toque numa região no mapa."],
+    regioes:["Regiões do mundo", "A terra é dividida em 6 categorias (Fogo, Água, Vento, Relâmpago, Pedra e Errante), com 3 regiões cada; em volta de tudo fica o Grande Mar, sem região dominante. Toque numa região no mapa."],
     locais:["Lugares de coleta", "Escolha o que procura e negocie a quantidade com um NPC em troca de ajuda, missão ou outros bens. A coleta direta depende do local e da cena."],
     itens:[currentItemGroup ? ITEM_GROUPS[currentItemGroup].label : "Itens", "Escolha uma categoria ou busque um item pelo nome."],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],

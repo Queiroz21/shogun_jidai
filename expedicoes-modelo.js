@@ -20,23 +20,20 @@ export const locais = {
   "ilhas-rubras": "Ancoradouro das Velas Rubras",
   "pantanos-das-mares": "Palafitas dos Assaltantes da Névoa",
   "cascatas-do-oeste": "Passarela dos Salteadores da Cascata",
-  "mar-do-redemoinho": "Fundeadouro dos Corsários do Redemoinho",
-  "mar-do-norte": "Balsa dos Corsários do Norte",
-  "mar-do-sul": "Cais Flutuante dos Contrabandistas do Sul",
+  "manguezal-do-leste": "Palafitas dos Contrabandistas do Mangue",
+  "mar-grande": "Frota dos Corsários do Grande Mar",
   "deserto-dos-ventos": "Abrigo dos Bandidos da Duna",
   "tundra-dos-ventos-gelados": "Acampamento dos Caçadores da Geada",
   "picos-do-oeste": "Posto dos Saqueadores do Pico",
   "cordilheira-nevada": "Cabana dos Renegados da Neve",
   "planalto-central": "Abrigo dos Bandidos de Kitaishi",
-  "penhascos-do-oeste": "Mirante dos Salteadores da Falésia",
+  "penhascos-dos-trovoes": "Mirante dos Salteadores do Trovão",
   "ilha-rochosa-do-sul": "Pedreira dos Corsários",
   "campos-dos-rios": "Ponte dos Bandidos do Vau",
   "ilha-das-cerejeiras": "Pavilhão dos Renegados das Pétalas",
   "refugio-do-degelo": "Gruta dos Foragidos do Degelo",
-  "estreito-dos-renegados": "Balsa dos Contrabandistas da Estufa",
   "vale-dos-foragidos": "Acampamento dos Batedores do Charco",
-  "savana-dos-sem-cla": "Barracas dos Saqueadores da Caravana",
-  "ilhotas-dos-contrabandistas": "Armazém da Doca dos Venenos"
+  "savana-dos-sem-cla": "Barracas dos Saqueadores da Caravana"
 };
 
 const roles = [
@@ -59,8 +56,7 @@ export function hpRange(level) {
 
 export function areaRanks(area, bands) {
   const found = new Set(bands.filter(band => band.area === area).flatMap(band => band.ranks));
-  if (area === "mar-do-norte") return ["C", "B"];
-  if (area === "mar-do-sul") return ["B", "A"];
+  if (area === "mar-grande") return ["C", "B", "A"];
   return rankOrder.filter(rank => found.has(rank));
 }
 

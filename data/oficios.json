@@ -8113,9 +8113,7 @@
    "rank": "E",
    "habitat": "cardumes da costa",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "O peixe mais comum das marés; salgada, aguenta dias na mochila.",
    "carne": "Carne leve, ótima salgada",
@@ -8157,9 +8155,7 @@
    "rank": "E",
    "habitat": "bocas de rio e praias",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Salta fora d'água quando a maré enche; fácil de pegar com rede.",
    "carne": "Carne gordurosa",
@@ -8201,9 +8197,7 @@
    "rank": "E",
    "habitat": "areia rasa da arrebentação",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Crustáceo miúdo que se enterra na areia; vem aos montes na peneira.",
    "carne": "Carne doce e simples",
@@ -8445,9 +8439,7 @@
    "rank": "D",
    "habitat": "mar aberto perto da costa",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Rápida e forte; os cardumes passam como uma sombra azul.",
    "carne": "Carne energética",
@@ -8489,9 +8481,7 @@
    "rank": "D",
    "habitat": "recifes rasos",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Solta tinta preta ao fugir. A tinta vale ouro para os calígrafos.",
    "carne": "Carne elástica",
@@ -8533,9 +8523,7 @@
    "rank": "D",
    "habitat": "fundo arenoso",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Achatado e da cor da areia; só se vê quando se mexe.",
    "carne": "Carne delicada",
@@ -8777,9 +8765,7 @@
    "rank": "C",
    "habitat": "mar aberto",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Puxa o barco por horas; precisa de dois pescadores.",
    "carne": "Carne forte",
@@ -8821,9 +8807,7 @@
    "rank": "C",
    "habitat": "correntes quentes",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "O bico já corta rede; jovem ainda, mas perigoso.",
    "carne": "Carne branca",
@@ -8865,9 +8849,7 @@
    "rank": "C",
    "habitat": "recifes",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Incha quando assustado. Mal preparado, mata quem come.",
    "carne": "Comestível só com preparo de mestre",
@@ -9109,9 +9091,7 @@
    "rank": "B",
    "habitat": "alto-mar",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Do tamanho de um barco pequeno; uma pesca alimenta uma vila.",
    "carne": "Carne de banquete",
@@ -9153,9 +9133,7 @@
    "rank": "B",
    "habitat": "correntes fundas",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Salta e golpeia com o bico; já furou cascos de barco.",
    "carne": "Carne nobre",
@@ -9197,9 +9175,7 @@
    "rank": "B",
    "habitat": "abismo raso à noite",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Sobe do fundo à noite. A tinta densa segura selos melhor que qualquer outra.",
    "carne": "Carne elástica",
@@ -9441,9 +9417,7 @@
    "rank": "A",
    "habitat": "alto-mar distante",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "O rei da pesca em alto-mar. Briga por um dia inteiro.",
    "carne": "Carne nobre",
@@ -9485,9 +9459,7 @@
    "rank": "A",
    "habitat": "abismo",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "A luz que carrega na testa nunca apaga, nem fora d'água.",
    "carne": "Carne rara",
@@ -9529,9 +9501,7 @@
    "rank": "A",
    "habitat": "mar aberto",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Plana na água como uma ave no céu. Não ataca; foge.",
    "carne": "Carne delicada",
@@ -9773,9 +9743,7 @@
    "rank": "S",
    "habitat": "correntes do Mar do Redemoinho",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "O bico corta ondas. Marinheiros juram que já partiu um navio ao meio.",
    "carne": "Carne mítica",
@@ -9817,9 +9785,7 @@
    "rank": "S",
    "habitat": "abismo do Mar do Sul",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Os tentáculos alcançam a superfície. A tinta dela escreve selos que não se apagam.",
    "carne": "Carne proibida",
@@ -9861,9 +9827,7 @@
    "rank": "S",
    "habitat": "rota das baleias",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Uma lenda de pescador que de fato existe. Alimenta um exército.",
    "carne": "Carne de banquete",
@@ -9985,9 +9949,7 @@
    "rank": "SS",
    "habitat": "centro do Mar do Redemoinho (evento)",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "O redemoinho gira em volta dele. Ninguém voltou de lá para contar.",
    "carne": "Carne divina",
@@ -10029,9 +9991,7 @@
    "rank": "SS",
    "habitat": "fossa mais funda do mar (evento)",
    "areas": [
-    "mar-do-norte",
-    "mar-do-sul",
-    "mar-do-redemoinho"
+    "mar-grande"
    ],
    "descricao": "Mais velho que os bijuus. Não morre de velhice.",
    "carne": "Carne eterna",
