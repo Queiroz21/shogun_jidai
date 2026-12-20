@@ -15,6 +15,11 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
 })[char]);
 
+// O modelo de atributos define se a ficha pertence à progressão atual.
+// O marcador pode ainda não existir em fichas anteriores à migração.
+const isActiveFicha = ficha => ficha?.atributosBase && typeof ficha.atributosBase === "object"
+  && !Array.isArray(ficha.atributosBase) && ficha.progressionStatus !== "legacy_frozen";
+
 function formatDate(timestamp) {
   const date = timestamp?.toDate?.() || (timestamp ? new Date(timestamp) : null);
   return date && !Number.isNaN(date.valueOf()) ? date.toLocaleString("pt-BR") : "agora";
@@ -23,6 +28,7 @@ function formatDate(timestamp) {
 async function loadFichas() {
   const snapshot = await getDocs(collection(db, "fichas"));
   fichas = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+    .filter(isActiveFicha)
     .sort((a, b) => String(a.nick || a.id).localeCompare(String(b.nick || b.id), "pt-BR"));
 
   document.getElementById("participants-list").innerHTML = fichas.map(ficha => {
@@ -118,8 +124,15 @@ document.getElementById("request-form").addEventListener("submit", async event =
       document.querySelectorAll('#participants-list input:checked:not(:disabled)')
     ).map(input => input.value)];
     const uniqueIds = [...new Set(selectedIds)];
+    const currentParticipants = await Promise.all(uniqueIds.map(async id => {
+      const snapshot = await getDoc(doc(db, "fichas", id));
+      if (!snapshot.exists() || !isActiveFicha(snapshot.data())) {
+        throw new Error("Uma das fichas selecionadas é legada ou não está disponível. Recarregue a página.");
+      }
+      return { id, ...snapshot.data() };
+    }));
     const participants = uniqueIds.map(id => {
-      const ficha = fichas.find(item => item.id === id);
+      const ficha = currentParticipants.find(item => item.id === id);
       return { id, nick: ficha?.nick || id, status: "pending" };
     });
 
@@ -154,5 +167,11 @@ onAuthStateChanged(auth, async user => {
   if (!fichaSnapshot.exists()) return;
   currentFicha = fichaSnapshot.data();
   document.getElementById("request-app").hidden = false;
+  if (!isActiveFicha(currentFicha)) {
+    document.getElementById("request-form").hidden = true;
+    document.getElementById("my-requests").innerHTML = '<p class="request-help">Ficha legado: apenas consulta. Selecione uma ficha do modelo novo para solicitar avaliação.</p>';
+    await loadNotifications();
+    return;
+  }
   await Promise.all([loadFichas(), loadMyRequests(), loadNotifications()]);
 });

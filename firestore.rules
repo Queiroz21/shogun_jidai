@@ -396,6 +396,11 @@ service cloud.firestore {
     match /xp_requests/{requestId} {
       allow create: if request.auth != null
         && request.resource.data.requesterId == request.auth.uid
+        && request.resource.data.requesterFichaId is string
+        && ownsFicha(request.resource.data.requesterFichaId)
+        && exists(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId))
+        && get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data.keys().hasAny(['atributosBase'])
+        && !isLegacyFrozen(get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data)
         && request.resource.data.status == 'pending';
       allow read: if request.auth != null
         && (resource.data.requesterId == request.auth.uid || isAdmin());

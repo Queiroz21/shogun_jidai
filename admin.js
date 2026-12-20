@@ -2273,29 +2273,17 @@ async function loadPlayers() {
       return true;
     });
 
-    // Se não encontrou players na coleção dedicada, tentar carregar a partir de `fichas`
+    // A ficha, e não o registro auxiliar em players, determina se pode receber XP.
+    const fichasSnap = await getDocs(collection(db, "fichas"));
+    const fichasById = new Map(fichasSnap.docs.map(item => [item.id, item.data()]));
     if (players.length === 0) {
-
-      try {
-        const fichasSnap = await getDocs(collection(db, "fichas"));
-        fichasSnap.forEach(docSnap => {
-          const data = docSnap.data() || {};
-          players.push({
-            id: docSnap.id,
-            nick: data.nick || data.nome || docSnap.id,
-            cla: data.cla || data.clan || "Nenhum",
-            xp: data.xp || 0,
-            nivel: data.nivel || data.level || 1,
-            pontos: data.pontos || 0,
-            progressionStatus: data.progressionStatus || ''
-          });
-        });
-
-      } catch (fErr) {
-
-      }
+      players = fichasSnap.docs.map(item => ({ id: item.id, ...item.data() }));
     } else {
-
+      players = players.map(player => {
+        const ficha = fichasById.get(player.id);
+        return { ...player, progressionStatus: ficha?.progressionStatus || "",
+          atributosBase: ficha?.atributosBase || null };
+      });
     }
 
     // Ordena por nome A->Z (nick ou id)
@@ -2360,7 +2348,7 @@ function loadPlayersSelect() {
     seenIds.add(player.id);
     const option = document.createElement("option");
     option.value = player.id;
-    const frozen = player.progressionStatus === "legacy_frozen";
+    const frozen = player.progressionStatus === "legacy_frozen" || !player.atributosBase;
     option.textContent = `${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"}${frozen ? " · LEGADO CONGELADO" : ""}`;
     option.disabled = frozen;
     select.appendChild(option);
@@ -3020,7 +3008,9 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));
       if (!player.exists()) throw new Error("Jogador não encontrado.");
       const playerData = player.data();
-      if (playerData.progressionStatus === "legacy_frozen") throw new Error("Esta ficha é legado congelado.");
+      if (!ficha.exists() || !ficha.data().atributosBase || ficha.data().progressionStatus === "legacy_frozen") {
+        throw new Error("Esta ficha é legado congelado e não pode receber XP.");
+      }
       const newXP = (Number(playerData.xp) || 0) + amount;
       const progression = progressionAfterXP(playerData.nivel, playerData.pontos, newXP);
       if (requestRef) {
