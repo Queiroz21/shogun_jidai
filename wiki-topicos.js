@@ -8,7 +8,7 @@ const originalDescription = meta?.content;
 const intro = article.querySelector(":scope > p.intro, :scope > p[data-topic-intro]");
 const topics = [...article.querySelectorAll(":scope > section")].map(section => {
   const title = section.querySelector("h2");
-  return { section, title, id: section.id || title.id, name: title.textContent,
+  return { section, title, id: section.id || title.id, name: title.textContent, group: section.dataset.topicGroup,
     questions: [...section.querySelectorAll(":scope > details[id]")].map(details => ({
       section: details, id: details.id, name: details.querySelector("summary").textContent
     })) };
@@ -31,7 +31,21 @@ function directory(entries) {
 
 const back = link("inicio", "← Todos os artigos", "wiki-topic-back");
 heading.before(back);
-const index = directory(topics);
+const index = topics.some(topic => topic.group) ? document.createElement("div") : directory(topics);
+if (topics.some(topic => topic.group)) {
+  index.className = "wiki-topic-groups";
+  const groups = new Map();
+  for (const topic of topics) {
+    const label = topic.group || "Outros artigos";
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(topic);
+  }
+  for (const [label, entries] of groups) {
+    const title = document.createElement("h2");
+    title.textContent = label;
+    index.append(title, directory(entries));
+  }
+}
 article.append(index);
 const navigation = document.querySelector(".rules-index, aside nav[aria-label='Partes da história']");
 if (navigation) navigation.prepend(link("inicio", "Todos os artigos"));

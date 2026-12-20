@@ -8,3 +8,7 @@
 .lore .lore-links { margin-top: 1.6rem; font-weight: 600; }
 .lore-index-title { margin: 0 0 .4rem; font-weight: 600; color: var(--muted); }
 aside nav[aria-label="Partes da história"] a { display: block; padding: .2rem 0; }
+.lore .wiki-topic-groups h2 { margin: 1.6rem 0 .6rem; }
+.lore .wiki-topic-groups .wiki-topic-grid { grid-template-columns: 1fr; gap: .45rem; }
+.lore .wiki-topic-groups .wiki-topic-link { border-left: 3px solid var(--accent); }
+aside nav[aria-label="Partes da história"] .lore-index-title { margin-top: 1rem; }
