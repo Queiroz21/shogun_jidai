@@ -1,0 +1,10 @@
+/* Página A história de Shogun Jidai */
+.lore { max-width: 46rem; line-height: 1.7; }
+.lore h1 { margin: .2rem 0 1rem; }
+.lore h2 { margin: 2rem 0 .8rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
+.lore p { margin: 0 0 .9rem; }
+.lore .lore-kicker { margin: 0; color: var(--muted); font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; }
+.lore .lore-destaque { margin: 1.1rem 0; padding: .5rem .9rem; border-left: 3px solid #3fae7a; font-weight: 600; font-style: italic; }
+.lore .lore-links { margin-top: 1.6rem; font-weight: 600; }
+.lore-index-title { margin: 0 0 .4rem; font-weight: 600; color: var(--muted); }
+aside nav[aria-label="Partes da história"] a { display: block; padding: .2rem 0; }

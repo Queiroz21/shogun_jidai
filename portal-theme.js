@@ -21,7 +21,7 @@
   // Segunda linha, só nas páginas da wiki: sempre igual, na mesma ordem.
   const wikiLinks = [
     ["Jutsus", "index.html#jutsus", "catalog-jutsus"], ["Skills", "index.html#skills", "catalog-skills"],
-    ["Regras", "regras.html"], ["Clãs", "clas.html"], ["Marionetes", "oficios.html#marionetes"],
+    ["Regras", "regras.html"], ["História", "historia.html"], ["Clãs", "clas.html"], ["Marionetes", "oficios.html#marionetes"],
     ["Guia da Wiki", "guia.html"]
   ];
 
