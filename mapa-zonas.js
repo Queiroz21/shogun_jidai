@@ -2,7 +2,7 @@
 // e minas/locais novos (data/coleta-mundo.json), com um painel simples de filtros.
 // Arquivo separado do mapa.js: só desenha por cima do #map-stage e liga dois botões na barra do mapa.
 (() => {
-  const ZONES_URL = "data/zonas-mundo.json?v=zonas2";
+  const ZONES_URL = "data/zonas-mundo.json?v=clas3";
   const CRAFT_URL = "data/craft.json?v=neve1";
   const COLETA_URL = "data/coleta-mundo.json?v=neve1";
   const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
@@ -94,7 +94,8 @@
       const pins = points.map(point => `<button type="button" class="map-collect-pin kind-${point.kind}" data-collect="${esc(point.id)}" style="left:${point.pos.x}%;top:${point.pos.y}%" title="${esc(point.nome)}">${KIND[point.kind].icon}<span>${esc(point.nome)}</span></button>`).join("");
       // Um ponto por clã regional (data/zonas-mundo.json → clas_pontos); clãs globais não têm ponto.
       const clans = zones.clas_pontos || [];
-      const clanPins = clans.map((clan, index) => `<button type="button" class="map-clan-pin${clan.bloqueado ? " bloqueado" : ""}" data-clan="${index}" style="left:${clan.x}%;top:${clan.y}%" title="Clã ${esc(clan.cla)}"><span>${esc(clan.cla)}</span></button>`).join("");
+      // Cada ponto é a base do clã, na escala Povoado (ícone de escala), com nome próprio.
+      const clanPins = clans.map((clan, index) => `<button type="button" class="map-clan-pin${clan.bloqueado ? " bloqueado" : ""}" data-clan="${index}" style="left:${clan.x}%;top:${clan.y}%" title="${esc(clan.nome_local || "Clã " + clan.cla)}"><img src="assets/map-icons/escala-${esc(clan.escala || "povoado")}.png" alt=""><span>${esc(clan.nome_local || clan.cla)} · ${esc(clan.cla)}</span></button>`).join("");
       layer.innerHTML = svg + `<div class="map-zone-labels">${labels}</div><div class="map-clan-pins">${clanPins}</div><div class="map-collect-pins">${pins}</div>`;
 
       panel.innerHTML = `<p class="map-filter-title">Mostrar no mapa</p>
@@ -150,8 +151,11 @@
             <a href="craft.html#zona/${encodeURIComponent(area.id)}">Ver na wiki</a>`, area.rotulo.x, area.rotulo.y);
         } else if (button.dataset.clan) {
           const clan = clans[button.dataset.clan], cat = category.get(clan.categoria);
-          showCard(`<p class="map-zone-card-cat">Clã · ${CAT_ICON[clan.categoria] || ""} ${esc(cat?.nome || clan.categoria)} · ${esc(areaById.get(clan.area)?.nome || "")}</p><h3>${esc(clan.cla)}</h3>
-            <p>${clan.bloqueado ? "Clã bloqueado por enquanto: ainda não dá para criar ficha nele." : "Lugar de origem do clã. Quem cria ficha nele nasce nesta região."}</p>`, clan.x, clan.y);
+          const leader = clan.lider;
+          showCard(`<p class="map-zone-card-cat">Base do clã ${esc(clan.cla)} · Povoado · ${CAT_ICON[clan.categoria] || ""} ${esc(areaById.get(clan.area)?.nome || cat?.nome || "")}</p><h3>${esc(clan.nome_local || clan.cla)}</h3>
+            ${clan.descricao ? `<p>${esc(clan.descricao)}</p>` : ""}
+            ${clan.bloqueado ? `<p class="map-zone-card-small">Clã bloqueado por enquanto: ainda não dá para criar ficha nele.</p>` : ""}
+            ${leader ? `<p><b>Líder (NPC):</b> ${esc(leader.nome)} · nível ${esc(leader.nivel)}<br>${esc(leader.especializacao)}<br><small>${esc(leader.jeito)}</small></p>` : ""}`, clan.x, clan.y);
         } else if (button.dataset.collect) {
           const place = pointById.get(button.dataset.collect), cat = category.get(place.categoria), pos = place.pos;
           const resources = place.recursos.map(r => `<li><b>${esc(r.rank || "")}</b> ${esc(items.get(r.item)?.nome || r.item)}${r.chance ? ` <small>(${esc(r.chance)})</small>` : ""}</li>`).join("");

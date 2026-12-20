@@ -49,6 +49,11 @@ for x,y in (("Sabaku","Rinha"),("Kidomaru","Clã Ē"),("Terumi","Hoshigaki")):
 BLOQ={"Gelel","Rinha","Ranmaru"}
 pts=[p for p in pts if p["cla"] not in ("Amatsukõ","Leilong")]  # fusões de 20/12: Amatsukõ→Hayabusa, Leilong→Kajiwara
 clas=[dict(cla=p["cla"],categoria=p["categoria"],area=p["area"],x=p["x"],y=p["y"],bloqueado=p["cla"] in BLOQ) for p in pts]
+# mantém o que foi escrito à mão em cada ponto (nome do lugar, descrição, escala, líder NPC)
+old={c["cla"]:c for c in z.get("clas_pontos",[])}
+for c in clas:
+    for k in ("nome_local","descricao","escala","lider","bloqueado"):
+        if k in old.get(c["cla"],{}): c[k]=old[c["cla"]][k]
 z.update(versao="zonas2",fonte="Reset aprovado pelo usuário em 20/12/2026: 3 regiões por categoria só em terra + Grande Mar contínuo; gerado por tools/mapa-regioes/.",
          categorias=cats,areas=areas,clas_pontos=clas)
 z["regras_clas_pontos"]="Um ponto por clã regional (planilha de clãs), dentro de uma região da categoria dele. Clãs globais não têm ponto."

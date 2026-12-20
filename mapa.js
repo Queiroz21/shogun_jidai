@@ -196,7 +196,7 @@ function territoryLayer(villages) {
 const MAIN_PLACE_RADIUS_KM = 30;
 const PLAYER_TYPES_NEAR_MAIN = ["ponto", "evento"];
 function mainPlaceNear(point) {
-  return BASE_LOCATIONS.find(item => pointDistanceKm(item, point) < MAIN_PLACE_RADIUS_KM) || null;
+  return null;  // 20/12: sem locais fixos no mapa mundi
 }
 // Pontos especiais de coleta (ervas, minas, locais novos) vêm de mapa-zonas.js. Regra do Sr. Queiroz:
 // ninguém constrói em cima deles; vila, dojo e território só a partir de 10 km.
@@ -1396,7 +1396,7 @@ const pointInRing = (x, y, ring) => {
   return inside;
 };
 async function routeBentoNeed(points, type, checkHome) {
-  zonasMundo ||= await fetch("data/zonas-mundo.json?v=zonas2").then(response => response.json());
+  zonasMundo ||= await fetch("data/zonas-mundo.json?v=clas3").then(response => response.json());
   const samples = [];
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i], b = points[i + 1];
@@ -2228,7 +2228,7 @@ document.getElementById("save-region").addEventListener("click", async event => 
 async function loadLocations() {
   const snapshot = await getDocs(query(collection(db, "map_locations"), limit(300)));
   locations = [
-    ...BASE_LOCATIONS,
+    // 20/12: os 8 locais fixos (BASE_LOCATIONS) saíram do mapa a pedido do usuário; ficam só no código para os mapas locais.
     ...snapshot.docs.map(item => ({ id:item.id, ...item.data() })),
     ...(isAdmin ? secretLocations.filter(item => !item.visible || item.type === "bijuu").map(item => ({
       ...item, id:`secret-${item.id}`, name:`${item.name} (secreto)`, privateSecret:true

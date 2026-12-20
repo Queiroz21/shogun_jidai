@@ -156,7 +156,9 @@ function showChooser({ ficha, clan, zonas, onSave }) {
       const snap = await getDoc(doc(db, "fichas", fichaId));
       if (!snap.exists()) return;
       const ficha = snap.data();
-      if (ficha.origem || ficha.progressionStatus === "legacy_frozen" || !ficha.cla) return;
+      if (ficha.origem || ficha.progressionStatus === "legacy_frozen" || !ficha.cla || ficha.admin === true) return;
+      // A conta ADM vê o mapa inteiro sem bloqueio: não pede origem nem quando a ADM está com outra ficha selecionada.
+      if (fichaId !== user.uid && (await getDoc(doc(db, "fichas", user.uid))).data()?.admin === true) return;
       const [clanSnap, zonas] = await Promise.all([
         getDoc(doc(db, "clas", ficha.cla)),
         fetch("data/zonas-mundo.json?v=origem1").then(response => response.json())

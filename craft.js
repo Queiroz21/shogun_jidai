@@ -3,7 +3,7 @@ import { constructionMaterialLabel, constructionRecipe, villageConstructionScale
 import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=neve1";
-const ZONES_URL = "data/zonas-mundo.json?v=zonas2";  // 3 regiões por categoria em terra + o Grande Mar
+const ZONES_URL = "data/zonas-mundo.json?v=clas3";  // 3 regiões por categoria em terra + o Grande Mar
 const COLETA_URL = "data/coleta-mundo.json?v=neve1";  // faixas de rank por área, minas, minérios e locais novos
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‑-]/g, " ").toLowerCase();
@@ -213,7 +213,7 @@ function areaPage(entry) {
       ${collectTilesFor([...byRank.flatMap(([, rows]) => rows.map(it => it.id)), ...places.flatMap(other => other.recursos.map(r => r.item))])}
       <h2>Locais de coleta e minas</h2>${places.length ? `<ul class="chain">${places.map(other => `<li>${PIN_ICON[other.tipo] || "📍"} ${placeLink(other.id)}${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}<ul>${other.recursos.map(r => `<li>${rankTag(r.rank)} ${itemLink(r.item)}</li>`).join("")}</ul></li>`).join("")}</ul>` : `<p>${pend("nenhum local definido nesta região ainda")}</p>`}
       <h2>Recursos e madeiras</h2>${byRank.length ? `${entry.categoria === "errante" ? `<p>${esc(coleta.regra_errante)}</p>` : ""}<ul class="chain">${byRank.map(([rank, rows]) => `<li>${rankTag(rank)} ${rows.map(it => itemLink(it.id)).join(", ")}</li>`).join("")}</ul>` : `<p>${pend("sem recursos nesta região")}</p>`}
-      ${(zones.clas_pontos || []).some(c => c.area === entry.id) ? `<h2>Clãs que nascem aqui</h2><p>${(zones.clas_pontos || []).filter(c => c.area === entry.id).map(c => esc(c.cla) + (c.bloqueado ? " <small>(bloqueado)</small>" : "")).join(", ")}</p>` : ""}
+      ${(zones.clas_pontos || []).some(c => c.area === entry.id) ? `<h2>Bases de clã aqui</h2><ul class="chain">${(zones.clas_pontos || []).filter(c => c.area === entry.id).map(c => `<li><strong>${esc(c.nome_local || c.cla)}</strong> — clã ${esc(c.cla)} · Povoado${c.bloqueado ? " <small>(bloqueado)</small>" : ""}${c.descricao ? `<br>${esc(c.descricao)}` : ""}${c.lider ? `<br><small>Líder (NPC): ${esc(c.lider.nome)}, nível ${esc(c.lider.nivel)}. ${esc(c.lider.especializacao)} ${esc(c.lider.jeito)}</small>` : ""}</li>`).join("")}</ul>` : ""}
       ${entry.categoria === "mar" ? `<p>O Grande Mar não tem região dominante: ninguém funda vila no mar.</p>` : ""}
       <h2>Faz divisa com</h2><p>${entry.vizinhas.map(areaLink).join(", ")}</p>
     </div>${facts([["Categoria", regionLink(entry.categoria)], ["Área do mundo", `${entry.area_pct}%`], ["Id", `<code>${esc(entry.id)}</code>`]])}</div>`;
