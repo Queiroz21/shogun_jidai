@@ -4,8 +4,8 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=oficios2";
-const CRAFT_URL = "data/craft.json?v=craft1";
+const DATA_URL = "data/oficios.json?v=neve1";
+const CRAFT_URL = "data/craft.json?v=neve1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios3`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
@@ -283,10 +283,10 @@ function overview(tab) {
 }
 
 // ---------------- lista lateral ----------------
-const row = (e, sub) => ({ href:`#${e.kind}/${encodeURIComponent(e.id)}`, label:e.nome, sub, rank:e.rank, region:e.regiao || (e.regioes || [])[0], pic:KIND[e.kind].pic(e), tile:KIND[e.kind].tile, text:[e.nome, e.nome_planilha, e.descricao, e.propriedade, e.grupo, e.habitat, e.tipo, e.slot].join(" ") });
+const row = (e, sub) => ({ href:`#${e.kind}/${encodeURIComponent(e.id)}`, label:e.nome, sub, rank:e.rank, region:e.regiao || (e.regioes || [])[0], pic:KIND[e.kind].pic(e), tile:KIND[e.kind].tile, text:[e.nome, e.nome_planilha, e.descricao, e.propriedade, e.grupo, e.habitat, e.tipo, e.slot, e.neve ? "neve gelo frio" : ""].join(" ") });
 function entries(tab) {
-  if (tab === "caca") return data.animais.map(e => row(e, `${regionName(e.regiao)} · ${e.rank}${e.comestivel ? "" : " · não comestível"}`));
-  if (tab === "pesca") return [...data.peixes.map(e => row(e, `${e.agua === "doce" ? "água doce" : "oceano"} · ${regionName(e.regiao)} · ${e.rank}`)),
+  if (tab === "caca") return data.animais.map(e => row(e, `${regionName(e.regiao)}${e.neve ? " ❄ neve" : ""} · ${e.rank}${e.comestivel ? "" : " · não comestível"}`));
+  if (tab === "pesca") return [...data.peixes.map(e => row(e, `${e.agua === "doce" ? "água doce" : "oceano"} · ${regionName(e.regiao)}${e.neve ? " ❄ neve" : ""} · ${e.rank}`)),
     ...data.animais.filter(a => a.pesca).map(e => row(e, `oceano · bestiário · ${e.rank}`))];
   if (tab === "bentos") return data.bentos.map(e => row(e, `${regionName(e.regiao)} · ${e.rank}`));
   if (tab === "armas") return data.armas.map(e => row(e, `${e.tipo} · ${regionName(e.regiao)} · ATK ${e.atk}`));

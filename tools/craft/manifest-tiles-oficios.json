@@ -1930,5 +1930,329 @@
   "nome": "Pergaminho perdido S",
   "camada": "objeto",
   "rank": "S"
+ },
+ "caca-neve-lebre-das-neves": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lebre-das-Neves",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "lebre-das-neves"
+ },
+ "caca-neve-perdiz-branca": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Perdiz-Branca",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "perdiz-branca"
+ },
+ "caca-neve-lemingue-cinzento": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lemingue-Cinzento",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "lemingue-cinzento"
+ },
+ "caca-neve-arminho-de-gelo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Arminho-de-Gelo",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "relampago",
+  "item": "arminho-de-gelo"
+ },
+ "caca-neve-raposa-polar": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Raposa-Polar",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "raposa-polar"
+ },
+ "caca-neve-foca-de-gelo-fino": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Foca-de-Gelo-Fino",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "foca-de-gelo-fino"
+ },
+ "caca-neve-coruja-nival": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Coruja-Nival",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "ventos",
+  "item": "coruja-nival"
+ },
+ "caca-neve-cabra-lanosa-dos-picos": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Cabra-Lanosa-dos-Picos",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "relampago",
+  "item": "cabra-lanosa-dos-picos"
+ },
+ "caca-neve-lobo-da-nevasca": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo-da-Nevasca",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "lobo-da-nevasca"
+ },
+ "caca-neve-rena-da-tundra": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Rena-da-Tundra",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "rena-da-tundra"
+ },
+ "caca-neve-boi-lanudo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Boi-Lanudo",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "boi-lanudo"
+ },
+ "caca-neve-glutao-das-geleiras": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Glutão-das-Geleiras",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "relampago",
+  "item": "glutao-das-geleiras"
+ },
+ "caca-neve-urso-branco-da-banquisa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso-Branco-da-Banquisa",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "urso-branco-da-banquisa"
+ },
+ "caca-neve-leopardo-das-neves": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Leopardo-das-Neves",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "relampago",
+  "item": "leopardo-das-neves"
+ },
+ "caca-neve-morsa-presa-longa": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Morsa-Presa-Longa",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "morsa-presa-longa"
+ },
+ "caca-neve-alce-de-gelo": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Alce-de-Gelo",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "alce-de-gelo"
+ },
+ "caca-neve-mamute-da-geada": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Mamute-da-Geada",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "ventos",
+  "item": "mamute-da-geada"
+ },
+ "caca-neve-tigre-da-nevasca": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Tigre-da-Nevasca",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "tigre-da-nevasca"
+ },
+ "caca-neve-aguia-rei-glacial": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Águia-Rei Glacial",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "aguia-rei-glacial"
+ },
+ "caca-neve-lobo-branco-anciao": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo-Branco Ancião",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "ventos",
+  "item": "lobo-branco-anciao"
+ },
+ "caca-neve-urso-tita-da-geleira-eterna": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Urso-Titã da Geleira Eterna",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "urso-tita-da-geleira-eterna"
+ },
+ "caca-neve-verme-de-gelo-ancestral": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Verme-de-Gelo Ancestral",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "verme-de-gelo-ancestral"
+ },
+ "caca-neve-lobo-aurora": {
+  "categoria": "fauna",
+  "grupo": "caca",
+  "nome": "Caça: Lobo-Aurora",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "ventos",
+  "item": "lobo-aurora"
+ },
+ "pesca-doce-wakasagi-do-gelo": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Wakasagi-do-Gelo",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "ventos",
+  "item": "wakasagi-do-gelo"
+ },
+ "pesca-mar-capelim-prateado": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Capelim-Prateado",
+  "camada": "objeto",
+  "rank": "E",
+  "regiao": "agua",
+  "item": "capelim-prateado"
+ },
+ "pesca-doce-truta-nival": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Truta-Nival",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "relampago",
+  "item": "truta-nival"
+ },
+ "pesca-mar-caranguejo-real-do-gelo": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Caranguejo-Real-do-Gelo",
+  "camada": "objeto",
+  "rank": "D",
+  "regiao": "agua",
+  "item": "caranguejo-real-do-gelo"
+ },
+ "pesca-doce-lucio-glacial": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Lúcio-Glacial",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "ventos",
+  "item": "lucio-glacial"
+ },
+ "pesca-mar-bacalhau-do-norte": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Bacalhau-do-Norte",
+  "camada": "objeto",
+  "rank": "C",
+  "regiao": "agua",
+  "item": "bacalhau-do-norte"
+ },
+ "pesca-doce-salmao-de-geleira": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Salmão-de-Geleira",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "ventos",
+  "item": "salmao-de-geleira"
+ },
+ "pesca-mar-halibute-gigante": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Halibute-Gigante",
+  "camada": "objeto",
+  "rank": "B",
+  "regiao": "agua",
+  "item": "halibute-gigante"
+ },
+ "pesca-doce-taimen-da-geleira": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Taimen-da-Geleira",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "relampago",
+  "item": "taimen-da-geleira"
+ },
+ "pesca-mar-tubarao-dormente-do-gelo": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Tubarão-Dormente do Gelo",
+  "camada": "objeto",
+  "rank": "A",
+  "regiao": "agua",
+  "item": "tubarao-dormente-do-gelo"
+ },
+ "pesca-doce-esturjao-branco-glacial": {
+  "categoria": "fauna",
+  "grupo": "pesca-doce",
+  "nome": "Pesca: Esturjão-Branco Glacial",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "relampago",
+  "item": "esturjao-branco-glacial"
+ },
+ "pesca-mar-orca-rei-do-mar-gelado": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Orca-Rei do Mar Gelado",
+  "camada": "objeto",
+  "rank": "S",
+  "regiao": "agua",
+  "item": "orca-rei-do-mar-gelado"
+ },
+ "pesca-mar-narval-da-aurora": {
+  "categoria": "fauna",
+  "grupo": "pesca-oceano",
+  "nome": "Pesca: Narval da Aurora",
+  "camada": "objeto",
+  "rank": "SS",
+  "regiao": "agua",
+  "item": "narval-da-aurora"
  }
 }

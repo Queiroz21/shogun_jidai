@@ -228,20 +228,58 @@ def d_colosso(c, col):
     c.px(14, 7, (250, 200, 80)); c.px(19, 7, (250, 200, 80)); c.rect(3, 11, 7, 22, mul(col, .9)); c.rect(26, 11, 30, 22, mul(col, .9))
     for x, y in ((11, 14), (17, 17), (21, 13)): c.line([(x, y), (x + 3, y + 2)], mul(col, .55))
 
+# ---- neve (20/12): mamute, boi-lanudo e detalhes próprios dos bichos de frio
+def d_mamute(c, col):
+    hx, hy, yb = quad(c, col, L=18, H=11, leg=5, head=7, tail="curta", x0=5, extra=corcova)
+    c.line([(hx + 6, hy + 5), (hx + 7, hy + 9), (hx + 6, hy + 12)], mul(col, .9), 2)  # tromba
+    c.line([(hx + 4, hy + 7), (hx + 8, hy + 9), (hx + 10, hy + 7)], (240, 232, 210), 1)  # presas curvas
+    for x in range(7, 22, 2): c.px(x, yb + 11, mul(col, .7))  # franja de pelo
+def d_boi(c, col):
+    hx, hy, yb = quad(c, col, L=16, H=10, leg=4, head=5, tail="curta", x0=6, extra=corcova)
+    c.line([(hx, hy + 1), (hx - 1, hy + 4), (hx + 1, hy + 5)], (230, 220, 200)); c.line([(hx + 5, hy + 1), (hx + 7, hy + 4), (hx + 5, hy + 5)], (230, 220, 200))
+    for x in range(7, 22, 2): c.line([(x, yb + 9), (x, yb + 12)], mul(col, .75))  # saia de lã
+NEVE_COR = {"lebre-das-neves": (236, 238, 242), "perdiz-branca": (232, 232, 226), "lemingue-cinzento": (140, 130, 120), "arminho-de-gelo": (240, 240, 236),
+            "raposa-polar": (232, 236, 242), "foca-de-gelo-fino": (170, 176, 184), "coruja-nival": (240, 240, 236), "cabra-lanosa-dos-picos": (238, 234, 222),
+            "lobo-da-nevasca": (214, 222, 232), "rena-da-tundra": (184, 168, 146), "boi-lanudo": (96, 70, 52), "glutao-das-geleiras": (84, 62, 48),
+            "urso-branco-da-banquisa": (240, 236, 222), "leopardo-das-neves": (210, 210, 204), "morsa-presa-longa": (150, 110, 90), "alce-de-gelo": (92, 70, 56),
+            "mamute-da-geada": (130, 92, 64), "tigre-da-nevasca": (238, 238, 234), "aguia-rei-glacial": (120, 150, 190), "lobo-branco-anciao": (244, 244, 240),
+            "urso-tita-da-geleira-eterna": (200, 226, 244), "verme-de-gelo-ancestral": (170, 214, 240), "lobo-aurora": (130, 230, 200)}
+def neve_detalhe(c, a, col):
+    i = a["id"]
+    if i == "arminho-de-gelo": c.line([(9, 24), (5, 22), (3, 18)], (30, 26, 30), 1)  # ponta da cauda preta
+    elif i in ("leopardo-das-neves",):
+        for x, y in ((11, 15), (15, 17), (19, 15), (13, 19), (17, 20)): c.px(x, y, (70, 70, 76))
+    elif i == "tigre-da-nevasca":
+        for x in range(10, 22, 3): c.line([(x, 14), (x + 1, 19)], (70, 70, 80))
+    elif i == "alce-de-gelo":  # galhada larga em pá, com geada
+        c.rect(18, 2, 30, 4, (226, 214, 180)); c.line([(19, 1), (19, 2)], (226, 214, 180)); c.line([(29, 1), (29, 2)], (226, 214, 180))
+        for x in (21, 24, 27): c.px(x, 2, (240, 250, 255))
+    elif i == "morsa-presa-longa": c.line([(26, 18), (26, 23)], (240, 236, 220)); c.line([(28, 18), (28, 22)], (240, 236, 220))
+    elif i == "lobo-aurora":
+        for x, y, k in ((10, 14, (250, 120, 220)), (14, 13, (120, 200, 255)), (18, 14, (160, 255, 170))): c.px(x, y, k); c.px(x + 1, y, k)
+    elif i == "verme-de-gelo-ancestral":
+        for x, y in ((9, 15), (13, 11), (20, 12)): c.px(x, y, (250, 255, 255))
+def monte_de_neve(n=34):
+    l = Image.new("RGBA", (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(l)
+    d.ellipse([3, 25, 31, 33], fill=(150, 176, 206, 255)); d.ellipse([4, 24, 30, 31], fill=(236, 244, 252, 255)); d.ellipse([9, 25, 19, 28], fill=(255, 255, 255, 255))
+    return l
+
 DES = {"lobo": d_lobo, "felino": d_felino, "urso": d_urso, "javali": d_javali, "cervo": d_cervo, "cabra": d_cabra,
        "coelho": d_coelho, "roedor": d_roedor, "ave": d_ave, "coruja": d_coruja, "rapina": d_rapina, "ave-grande": d_ave_grande,
        "sapo": d_sapo, "tartaruga": d_tartaruga, "serpente": d_serpente, "lagarto": d_lagarto, "escorpiao": d_escorpiao,
        "inseto": d_inseto, "caranguejo": d_caranguejo, "concha": d_concha, "polvo": d_polvo, "peixe": d_peixe,
-       "tubarao": d_tubarao, "raia": d_raia, "foca": d_foca, "baleia": d_baleia, "verme": d_verme, "colosso": d_colosso}
+       "tubarao": d_tubarao, "raia": d_raia, "foca": d_foca, "baleia": d_baleia, "verme": d_verme, "colosso": d_colosso,
+       "mamute": d_mamute, "boi": d_boi}
 
 def animal_tile(a):
     c = Px(34); rank = a["rank"]; arq = a["arquetipo"]
     if "leao" in a["id"]: fn = d_leao
     else: fn = DES[arq]
-    col = cor_de(a["nome"], arq, a["regiao"])
+    col = NEVE_COR.get(a["id"], (230, 234, 240)) if a.get("neve") else cor_de(a["nome"], arq, a["regiao"])
     fn(c, col)
+    if a.get("neve"): neve_detalhe(c, a, col)
     c.shade(); c.outline()
-    c.under(ground_shadow(34, 17, 29, 12, 3))
+    c.under(monte_de_neve() if a.get("neve") else ground_shadow(34, 17, 29, 12, 3))
     if RI[rank] >= 4: c.under(aura_layer(34, 17, 17, 16, mul(RANKC[rank], 1.1), 60 + 15 * (RI[rank] - 4)))
     if RI[rank] >= 4:
         random.seed(a["id"])

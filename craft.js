@@ -2,9 +2,9 @@
 import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
 import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
-const DATA_URL = "data/craft.json?v=craft1";
+const DATA_URL = "data/craft.json?v=neve1";
 const ZONES_URL = "data/zonas-mundo.json?v=zonas2";  // 3 regiões por categoria em terra + o Grande Mar
-const COLETA_URL = "data/coleta-mundo.json?v=zonas2";  // faixas de rank por área, minas, minérios e locais novos
+const COLETA_URL = "data/coleta-mundo.json?v=neve1";  // faixas de rank por área, minas, minérios e locais novos
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‑-]/g, " ").toLowerCase();
 
@@ -47,7 +47,9 @@ const areaLink = id => area.get(id) ? link("zona", id, area.get(id).nome) : esc(
 const areasOf = categoryId => zones.areas.filter(entry => entry.categoria === categoryId);
 const RANK_ORDER = ["E", "D", "C", "B", "A", "S", "SS"];
 // Áreas onde um recurso/madeira aparece, pelas faixas de rank de data/coleta-mundo.json.
-const itemAreas = entry => coleta.faixas.filter(f => entry.regioes.includes(f.categoria) && f.ranks.includes(entry.rank)).map(f => f.area);
+// Itens da neve (bioma "neve") ficam só nas áreas deles; os comuns usam ranks_base nas áreas de neve.
+const bandRanks = (f, entry) => f.bioma && entry.bioma !== f.bioma ? f.ranks_base || f.ranks : f.ranks;
+const itemAreas = entry => entry.areas?.length ? entry.areas : coleta.faixas.filter(f => entry.regioes.includes(f.categoria) && bandRanks(f, entry).includes(entry.rank)).map(f => f.area);
 const PIN_ICON = { mina:"⛏", ervas:"🌿" };
 
 // ---------------- Imagens: sprites dos itens, prédios e tiles do mapa ----------------
@@ -240,6 +242,7 @@ function itemPage(entry) {
     <div class="item-art">${sprite(entry, "sprite")}${collectTileFor(entry) ? `<span class="item-tile">${tileImg(collectTileFor(entry), 72)}<small>no mapa</small></span>` : ""}</div>
     <h1>${esc(entry.nome)} ${rankTag(entry.rank)}</h1>
     ${entry.funcao ? `<p class="intro">${esc(entry.funcao)}</p>` : ""}
+    ${entry.descricao ? `<p>${entry.bioma === "neve" ? "❄ " : ""}${esc(entry.descricao)}</p>` : ""}
     ${areas.length ? worldMap({ areas, places:entry.locais }) : entry.locais.length || entry.regioes.length ? worldMap({ regions:entry.regioes, places:entry.locais }) : ""}
     <div class="content"><div>
       ${produced ? `<h2>Como criar</h2>${recipeBody(produced)}` : ""}
@@ -424,7 +427,7 @@ Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL)]).then((
   });
   route();
   // Tiles do mapa local: carregados à parte, para a wiki funcionar mesmo se o atlas falhar.
-  import("./mapa-tiles.js?v=predios2").then(async tiles => {
+  import("./mapa-tiles.js?v=neve1").then(async tiles => {
     ZONE_AT = pos => pos ? tiles.zoneFor(pos) : null;
     ZONE_BY_ID = id => tiles.ZONES.find(zone => zone.id === id);
     tileset = await tiles.loadTileset();

@@ -235,7 +235,19 @@ def cristal(c, x0, y0, L, H, sp):  # corpo facetado de cristal
     for dx, dy in ((.35, -.1), (.55, .2), (.68, -.3)): c.px(x0 + L * dx, cy + H * dy, WHITE)
     return cy
 
-ESPECIAL = {"camarao": camarao, "lula": lula, "enguia": enguia, "raia": raia, "linguado": linguado, "baiacu": baiacu,
+def caranguejo(c, x0, y0, L, H, sp):  # caranguejo-real (neve): corpo largo, pernas compridas e pinças
+    col = sp["dorso"]; cx = x0 + L // 2; cy = y0 + H // 2 + 4; w = L * .28
+    for k in (-3, -1, 1, 3):
+        c.line([(cx + k * w * .25, cy + 2), (cx + k * w * .55, cy + H * .35), (cx + k * w * .75, cy + H * .75)], mul(col, .8), 1)
+    c.ell(cx - w, cy - H * .3, cx + w, cy + H * .35, col); c.ell(cx - w * .6, cy - H * .22, cx + w * .2, cy, mul(col, 1.2))
+    for sx in (-1, 1):
+        c.line([(cx + sx * w * .8, cy - 1), (cx + sx * w * 1.3, cy - H * .4)], col, 2)
+        c.ell(cx + sx * w * 1.3 - 3, cy - H * .4 - 4, cx + sx * w * 1.3 + 3, cy - H * .4 + 1, mul(col, 1.05))
+    for x in (cx - 2, cx + 2): c.px(x, cy - H * .3 - 1, EYE)
+    for x, y in ((cx - 4, cy - 2), (cx + 3, cy - 3), (cx, cy + 1)): c.px(x, y, mul(col, 1.4))
+    return cy
+
+ESPECIAL = {"caranguejo": caranguejo, "camarao": camarao, "lula": lula, "enguia": enguia, "raia": raia, "linguado": linguado, "baiacu": baiacu,
             "lanterna": lanterna, "cardume": cardume, "cristal": cristal}
 
 SILVER = (206, 212, 222); CREAM = (240, 230, 200)
@@ -293,6 +305,20 @@ SP = {
  "lula-colosso-abissal": dict(forma="lula", dorso=(40, 40, 96), ventre=(80, 80, 140), padrao="pontos_brancos"),
  "atum-imperador": dict(dorso=(40, 50, 150), ventre=(252, 226, 150), finletas=GOLD, cauda="lunar", cor_cauda=GOLD, coroa=True, H=.42, pico=.48, pedunculo=.1, nadadeira=GOLD, curva=3),
  "peixe-rei-do-redemoinho": dict(dorso=(20, 150, 150), ventre=(200, 250, 240), padrao="espiral", cor_padrao=(130, 240, 230), coroa=True, dorsal="alta", cauda="veu", H=.44, curva=4),
+ # ---------------- neve (20/12)
+ "wakasagi-do-gelo": dict(dorso=(170, 190, 200), ventre=(240, 246, 250), faixa_lateral=(200, 220, 240), dorsal="dupla", H=.24, nariz=3, tam=.6, curva=2, dorso_escuro=False),
+ "capelim-prateado": dict(forma="cardume", dorso=(90, 130, 110), ventre=(236, 240, 244), faixa_lateral=(200, 220, 220), dorsal="baixa"),
+ "truta-nival": dict(dorso=(150, 170, 180), ventre=(250, 236, 236), padrao="pintas", cor_padrao=(240, 150, 170), cauda="reta", H=.32, nadadeira=(230, 170, 170), curva=3, tam=.82),
+ "caranguejo-real-do-gelo": dict(forma="caranguejo", dorso=(196, 70, 56), ventre=CREAM, tam=.95),
+ "lucio-glacial": dict(dorso=(90, 120, 110), ventre=(226, 234, 230), padrao="pontos_claros", cor_padrao=(220, 240, 230), dentes=True, nariz=1.4, pico=.42, H=.22, dorsal="baixa", cauda="bifurcada", curva=0, tam=1.0),
+ "bacalhau-do-norte": dict(dorso=(140, 130, 96), ventre=(236, 232, 220), padrao="pintas", cor_padrao=(100, 90, 60), faixa_lateral=(236, 232, 220), dorsal="dupla", barbilhoes=True, H=.32, cauda="reta", curva=-1, tam=.9),
+ "salmao-de-geleira": dict(dorso=(70, 110, 140), ventre=(236, 210, 200), padrao="pintas", cor_padrao=(30, 40, 60), faixa_lateral=(230, 120, 110), gancho=True, cima=1.15, cauda="reta", dorsal="corcova", H=.34, curva=4),
+ "halibute-gigante": dict(forma="linguado", dorso=(110, 100, 84), ventre=CREAM, tam=1.05),
+ "taimen-da-geleira": dict(dorso=(110, 90, 70), ventre=(230, 190, 160), padrao="pintas", cor_padrao=(40, 30, 30), cor_cauda=(200, 60, 40), nadadeira=(200, 80, 50), cauda="reta", nariz=1.6, H=.26, curva=3, tam=1.05),
+ "tubarao-dormente-do-gelo": dict(dorso=(96, 98, 104), ventre=(170, 172, 178), padrao="pontos_claros", cor_padrao=(150, 156, 166), cauda="hetero", nariz=1.6, pico=.5, H=.26, dorsal="baixa", olho_grande=False, iris=(160, 220, 240), curva=1, tam=1.05),
+ "esturjao-branco-glacial": dict(dorso=(210, 220, 230), ventre=(250, 252, 255), padrao="placas", cauda="hetero", barbilhoes=True, nariz=1.1, H=.24, nadadeira=(170, 200, 230), dorso_escuro=False, curva=-1, tam=1.05),
+ "orca-rei-do-mar-gelado": dict(dorso=(26, 26, 34), ventre=(244, 244, 248), cauda="lunar", dorsal="alta", nadadeira=(30, 30, 40), H=.36, pico=.5, nariz=2.5, anal=False, coroa=True, curva=2, tam=1.05),
+ "narval-da-aurora": dict(dorso=(150, 160, 176), ventre=(230, 236, 246), padrao="arco", bico=9, cor_bico=(250, 246, 230), cauda="lunar", dorsal="baixa", H=.32, nariz=2.5, anal=False, curva=3),
  "celacanto-abissal-eterno": dict(dorso=(26, 40, 100), ventre=(70, 100, 160), padrao="pontos_brancos", cauda="lobada", nadadeira=(50, 80, 150), H=.38, iris=(120, 220, 255), curva=-2),
 }
 
@@ -304,7 +330,11 @@ def desenha(c, sp, x0, y0, L):
 
 def fish_tile(p):
     rank = p["rank"]; sp = SP[slug(p["nome"])]; c = Px(34); random.seed(p["id"])
-    if p["agua"] == "doce":
+    if p.get("neve"):  # buraco no gelo (lago) ou placa de gelo no mar do norte
+        c.ell(0, 20, 33, 32, (210, 226, 240)); c.ell(1, 21, 32, 31, (240, 246, 252))
+        c.ell(5, 22, 28, 30, (30, 70, 120) if p["agua"] == "oceano" else (50, 110, 150)); c.ell(7, 23, 26, 29, (70, 140, 190) if p["agua"] == "doce" else (40, 96, 170))
+        for x, y in ((3, 26), (30, 25), (16, 31)): c.px(x, y, (190, 210, 230))
+    elif p["agua"] == "doce":
         c.ell(1, 21, 32, 32, (56, 120, 90)); c.ell(2, 22, 31, 31, (80, 170, 190)); c.ell(5, 23, 28, 29, (120, 200, 214))
         c.ell(23, 27, 28, 30, (70, 150, 70)); c.px(25, 28, (110, 190, 90))
         for x, h in ((3, 7), (5, 9), (30, 6)): c.line([(x, 25), (x, 25 - h)], (90, 130, 60)); c.rect(x, 25 - h, x, 25 - h + 2, (120, 80, 50))
@@ -324,8 +354,12 @@ def fish_tile(p):
 
 def fish_sprite(p):
     rank = p["rank"]; sp = SP[slug(p["nome"])]; c = Px(40)
-    c.poly([(2, 30), (10, 25), (30, 24), (39, 27), (30, 32), (10, 33)], (70, 140, 60)); c.line([(4, 29), (37, 27)], (120, 190, 90))
-    c.poly([(2, 30), (10, 25), (12, 26), (4, 30)], (96, 170, 80))
+    if p.get("neve"):  # sobre gelo
+        c.poly([(2, 30), (10, 25), (30, 24), (39, 27), (30, 32), (10, 33)], (200, 222, 240)); c.line([(4, 29), (37, 27)], (246, 250, 255))
+        c.poly([(2, 30), (10, 25), (12, 26), (4, 30)], (230, 240, 250))
+    else:
+        c.poly([(2, 30), (10, 25), (30, 24), (39, 27), (30, 32), (10, 33)], (70, 140, 60)); c.line([(4, 29), (37, 27)], (120, 190, 90))
+        c.poly([(2, 30), (10, 25), (12, 26), (4, 30)], (96, 170, 80))
     fish = Px(40); L = int(36 * sp.get("tam", 1)); Hr = sp.get("H", .35)
     desenha(fish, sp, (40 - L) // 2, 9 if Hr < .45 else 6 if Hr < .6 else 3, L)
     fish.outline(); c.img.alpha_composite(fish.img); c.outline()

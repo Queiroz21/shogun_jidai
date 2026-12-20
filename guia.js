@@ -60,7 +60,7 @@ async function importCatalogs() {
   const items = new Map([...(gathering?.minerios ?? []), ...(craft?.itens ?? [])].map(item => [item.id, item]));
   for (const item of items.values()) {
     const exact = places.filter(place => item.locais?.includes(place.id) || place.recursos?.some(resource => resource.item === item.id)).map(place => place.nome);
-    const bands = (gathering?.faixas ?? []).filter(band => item.regioes?.includes(band.categoria) && band.ranks.includes(item.rank));
+    const bands = (gathering?.faixas ?? []).filter(band => item.regioes?.includes(band.categoria) && (band.bioma && item.bioma !== band.bioma ? band.ranks_base || band.ranks : band.ranks).includes(item.rank) && (!item.areas?.length || item.areas.includes(band.area)));
     const probable = [...new Set(bands.map(band => areaNames.get(band.area)).filter(Boolean))];
     const source = exact.length ? `Locais na Wiki: ${[...new Set(exact)].slice(0, 4).join(", ")}.` : probable.length ? `Áreas com a faixa de coleta: ${probable.slice(0, 4).join(", ")}.` : "Consulte o verbete para ver a origem e os usos conhecidos.";
     add(item.nome, `craft.html#item/${item.id}`, `${item.rank ? `Rank ${item.rank}. ` : ""}${source}`, [...(item.aliases ?? []), item.tipo, item.rank].join(" "), [item.funcao, ...exact, ...probable].join(" "));

@@ -6079,6 +6079,643 @@
     "preco": null,
     "icone": "assets/itens/raiz-primordial-dos-picos.png"
    }
+  },
+  {
+   "id": "folha-de-labrador",
+   "nome": "Folha-de-Labrador",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "E",
+   "funcao": "chá que aquece: cura leve e tira o frio leve",
+   "descricao": "Arbusto baixo de folhas peludas por baixo. O chá esquenta o corpo.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/folha-de-labrador.png"
+   }
+  },
+  {
+   "id": "raiz-rosada-da-tundra",
+   "nome": "Raiz-Rosada-da-Tundra",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "D",
+   "funcao": "tira o cansaço e recupera um pouco de chakra",
+   "descricao": "Raiz que cheira a rosa quando cortada.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-rosada-da-tundra.png"
+   }
+  },
+  {
+   "id": "flor-de-edelvais",
+   "nome": "Flor-de-Edelvais",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "C",
+   "funcao": "pomada para queimadura de frio, cura média",
+   "descricao": "Estrela branca e felpuda que só nasce nas encostas altas.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/flor-de-edelvais.png"
+   }
+  },
+  {
+   "id": "lirio-da-neve-azul",
+   "nome": "Lírio-da-Neve Azul",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "B",
+   "funcao": "base de antídoto forte",
+   "descricao": "Lírio azul que floresce furando a neve.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/lirio-da-neve-azul.png"
+   }
+  },
+  {
+   "id": "lotus-de-gelo",
+   "nome": "Lótus-de-Gelo",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "A",
+   "funcao": "congela o ferimento e estanca sangramento grave",
+   "descricao": "Lótus de pétalas transparentes que boia nos lagos da geleira.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/lotus-de-gelo.png"
+   }
+  },
+  {
+   "id": "flor-da-aurora-eterna",
+   "nome": "Flor da Aurora Eterna",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-medicinal",
+   "rank": "S",
+   "funcao": "cura grande; só floresce sob a aurora",
+   "descricao": "Abre uma vez por ano, na noite de aurora, e brilha nas cores do céu.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/flor-da-aurora-eterna.png"
+   }
+  },
+  {
+   "id": "agulha-de-geada",
+   "nome": "Agulha-de-Geada",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "E",
+   "funcao": "dormência leve nas mãos",
+   "antidoto": "folha-de-labrador",
+   "descricao": "Espinho fino coberto de geada; a picada adormece os dedos.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/agulha-de-geada.png"
+   }
+  },
+  {
+   "id": "cicuta-branca",
+   "nome": "Cicuta-Branca",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "D",
+   "funcao": "paralisia lenta das pernas",
+   "antidoto": "raiz-rosada-da-tundra",
+   "descricao": "Flor branca em guarda-chuva, igual a uma erva de chá. Engana muita gente.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cicuta-branca.png"
+   }
+  },
+  {
+   "id": "aconito-azul",
+   "nome": "Acônito-Azul",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "C",
+   "funcao": "coração lento e tontura",
+   "antidoto": "flor-de-edelvais",
+   "descricao": "O torikabuto dos ninjas: flor azul em forma de capacete, raiz mortal.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/aconito-azul.png"
+   }
+  },
+  {
+   "id": "cogumelo-sono-branco",
+   "nome": "Cogumelo-Sono-Branco",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "B",
+   "funcao": "sono gelado: a vítima dorme e perde calor",
+   "antidoto": "lirio-da-neve-azul",
+   "descricao": "Cogumelo branco que cresce em cavernas de gelo.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-sono-branco.png"
+   }
+  },
+  {
+   "id": "orvalho-negro-da-geleira",
+   "nome": "Orvalho-Negro da Geleira",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "A",
+   "funcao": "o sangue engrossa e trava o movimento",
+   "antidoto": "lotus-de-gelo",
+   "descricao": "Musgo negro que solta gotas escuras no degelo.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/orvalho-negro-da-geleira.png"
+   }
+  },
+  {
+   "id": "suspiro-do-inverno-eterno",
+   "nome": "Suspiro do Inverno Eterno",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "erva-venenosa",
+   "rank": "S",
+   "funcao": "congela o chakra",
+   "antidoto": "flor-da-aurora-eterna",
+   "descricao": "Flor cristalina; o pólen é tão frio que congela o chakra de quem respira.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/suspiro-do-inverno-eterno.png"
+   }
+  },
+  {
+   "id": "madeira-de-pinheiro-anao",
+   "nome": "Madeira de Pinheiro-Anão",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "E",
+   "funcao": "lenha e cabo simples",
+   "descricao": "Pinheiro baixo e torto da borda da tundra.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-pinheiro-anao.png"
+   }
+  },
+  {
+   "id": "madeira-de-betula-branca",
+   "nome": "Madeira de Bétula-Branca",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "D",
+   "funcao": "casca impermeável para tocha, telhado e papel de casca",
+   "descricao": "Tronco branco de manchas pretas; a casca descasca como papel.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-betula-branca.png"
+   }
+  },
+  {
+   "id": "madeira-de-larico-dourado",
+   "nome": "Madeira de Lariço-Dourado",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "C",
+   "funcao": "resina e madeira que não apodrece",
+   "descricao": "Conífera que fica dourada no outono e perde as agulhas no inverno.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-larico-dourado.png"
+   }
+  },
+  {
+   "id": "madeira-de-abeto-prateado",
+   "nome": "Madeira de Abeto-Prateado",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "B",
+   "funcao": "leve e rígida, boa para arcos e lanças",
+   "descricao": "Abeto alto de agulhas prateadas pela geada.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-abeto-prateado.png"
+   }
+  },
+  {
+   "id": "madeira-de-cedro-gelado-anciao",
+   "nome": "Madeira de Cedro-Gelado Ancião",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "A",
+   "funcao": "dura como pedra, para prédios da fase 5 em diante",
+   "descricao": "Cedro de mil anos com gelo dentro dos anéis.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-cedro-gelado-anciao.png"
+   }
+  },
+  {
+   "id": "madeira-de-pinheiro-eterno-da-aurora",
+   "nome": "Madeira de Pinheiro Eterno da Aurora",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "madeira",
+   "rank": "S",
+   "funcao": "nunca congela e quase não queima",
+   "descricao": "Pinheiro que cresce no gelo da Geleira da Aurora.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/madeira-de-pinheiro-eterno-da-aurora.png"
+   }
+  },
+  {
+   "id": "liquen-de-rena",
+   "nome": "Líquen-de-Rena",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "E",
+   "funcao": "forragem, isca e chá ralo",
+   "descricao": "Líquen claro que cobre a tundra; as renas vivem dele.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-de-rena.png"
+   }
+  },
+  {
+   "id": "baga-mirtilo-das-neves",
+   "nome": "Baga-Mirtilo das Neves",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "baga",
+   "rank": "E",
+   "funcao": "alimento rápido, vegetal de bento",
+   "descricao": "Mirtilo azul que amadurece debaixo da neve.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/baga-mirtilo-das-neves.png"
+   }
+  },
+  {
+   "id": "baga-dourada-da-tundra",
+   "nome": "Baga-Dourada da Tundra",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "baga",
+   "rank": "D",
+   "funcao": "vegetal de bento que conserva bem no frio",
+   "descricao": "Amora dourada da tundra, doce e azedinha.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/baga-dourada-da-tundra.png"
+   }
+  },
+  {
+   "id": "raiz-batata-da-neve",
+   "nome": "Raiz-Batata da Neve",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "raiz",
+   "rank": "D",
+   "funcao": "vegetal pesado de bento",
+   "descricao": "Tubérculo pequeno que adoça com o frio.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/raiz-batata-da-neve.png"
+   }
+  },
+  {
+   "id": "cogumelo-de-betula",
+   "nome": "Cogumelo-de-Bétula",
+   "aliases": [],
+   "regioes": [
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "cogumelo",
+   "rank": "C",
+   "funcao": "chá tônico, vegetal de bento",
+   "descricao": "Calombo preto (chaga) que cresce no tronco da bétula.",
+   "bioma": "neve",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/cogumelo-de-betula.png"
+   }
+  },
+  {
+   "id": "liquen-cristal-de-pico",
+   "nome": "Líquen-Cristal de Pico",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "liquen",
+   "rank": "B",
+   "funcao": "reagente de pílula contra o frio",
+   "descricao": "Líquen que parece vidro, só nos picos.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/liquen-cristal-de-pico.png"
+   }
+  },
+  {
+   "id": "fruto-de-gelo",
+   "nome": "Fruto-de-Gelo",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "fruto",
+   "rank": "A",
+   "funcao": "só amadurece congelado; vegetal de bento",
+   "descricao": "Fruto azul-claro que racha de doce quando congela.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fruto-de-gelo.png"
+   }
+  },
+  {
+   "id": "semente-do-degelo-eterno",
+   "nome": "Semente-do-Degelo Eterno",
+   "aliases": [],
+   "regioes": [
+    "relampago"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "recurso",
+   "subtipo": "semente",
+   "rank": "S",
+   "funcao": "complemento de bento S",
+   "descricao": "Semente que germina no gelo e nunca morre de frio.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/semente-do-degelo-eterno.png"
+   }
+  },
+  {
+   "id": "gelo-glacial",
+   "nome": "Gelo Glacial",
+   "aliases": [],
+   "regioes": [
+    "relampago",
+    "ventos"
+   ],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "insumo",
+   "rank": "C",
+   "funcao": "conserva: o bento dura +2 dias",
+   "descricao": "Bloco de gelo antigo da geleira, demora dias para derreter.",
+   "bioma": "neve",
+   "areas": [
+    "cordilheira-nevada",
+    "tundra-dos-ventos-gelados"
+   ],
+   "status": "proposta",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/gelo-glacial.png"
+   }
   }
  ],
  "receitas": [

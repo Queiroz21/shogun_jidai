@@ -78,9 +78,18 @@
    "categoria": "ventos",
    "area": "tundra-dos-ventos-gelados",
    "ranks": [
+    "E",
+    "D",
+    "C",
+    "B",
     "A",
     "S"
-   ]
+   ],
+   "ranks_base": [
+    "A",
+    "S"
+   ],
+   "bioma": "neve"
   },
   {
    "categoria": "relampago",
@@ -103,10 +112,19 @@
    "categoria": "relampago",
    "area": "cordilheira-nevada",
    "ranks": [
+    "E",
+    "D",
+    "C",
     "B",
     "A",
     "S"
-   ]
+   ],
+   "ranks_base": [
+    "B",
+    "A",
+    "S"
+   ],
+   "bioma": "neve"
   },
   {
    "categoria": "pedra",
@@ -1048,9 +1066,26 @@
     {
      "item": "luz-imortal",
      "rank": "SS"
+    },
+    {
+     "item": "flor-da-aurora-eterna",
+     "rank": "S"
+    },
+    {
+     "item": "suspiro-do-inverno-eterno",
+     "rank": "S"
+    },
+    {
+     "item": "madeira-de-pinheiro-eterno-da-aurora",
+     "rank": "S"
     }
    ],
-   "proposta": true
+   "proposta": true,
+   "recursos_neve": [
+    "flor-da-aurora-eterna",
+    "suspiro-do-inverno-eterno",
+    "madeira-de-pinheiro-eterno-da-aurora"
+   ]
   },
   {
    "id": "cratera-fumegante",
@@ -1097,6 +1132,170 @@
     }
    ],
    "proposta": true
+  },
+  {
+   "id": "lago-dos-buracos-de-gelo",
+   "nome": "Lago dos Buracos de Gelo",
+   "tipo": "pesca",
+   "area": "tundra-dos-ventos-gelados",
+   "categoria": "ventos",
+   "posicao": {
+    "x": 66.0,
+    "y": 19.0
+   },
+   "descricao": "Lago congelado da tundra, cheio de buracos de pesca no gelo. Perigo: gelo fino.",
+   "recursos": [
+    {
+     "item": "folha-de-labrador",
+     "rank": "E"
+    },
+    {
+     "item": "agulha-de-geada",
+     "rank": "E"
+    },
+    {
+     "item": "raiz-rosada-da-tundra",
+     "rank": "D"
+    },
+    {
+     "item": "baga-mirtilo-das-neves",
+     "rank": "E"
+    },
+    {
+     "item": "liquen-de-rena",
+     "rank": "E"
+    }
+   ],
+   "proposta": true,
+   "bioma": "neve"
+  },
+  {
+   "id": "bosque-das-betulas-brancas",
+   "nome": "Bosque das Bétulas Brancas",
+   "tipo": "ervas",
+   "area": "tundra-dos-ventos-gelados",
+   "categoria": "ventos",
+   "posicao": {
+    "x": 61.0,
+    "y": 21.0
+   },
+   "descricao": "Bosque de troncos brancos no sul da tundra, na divisa com o Refúgio do Degelo.",
+   "recursos": [
+    {
+     "item": "madeira-de-pinheiro-anao",
+     "rank": "E"
+    },
+    {
+     "item": "madeira-de-betula-branca",
+     "rank": "D"
+    },
+    {
+     "item": "cogumelo-de-betula",
+     "rank": "C"
+    },
+    {
+     "item": "cicuta-branca",
+     "rank": "D"
+    },
+    {
+     "item": "baga-dourada-da-tundra",
+     "rank": "D"
+    },
+    {
+     "item": "raiz-batata-da-neve",
+     "rank": "D"
+    }
+   ],
+   "proposta": true,
+   "bioma": "neve"
+  },
+  {
+   "id": "banquisa-do-norte",
+   "nome": "Banquisa do Norte",
+   "tipo": "caca",
+   "area": "tundra-dos-ventos-gelados",
+   "categoria": "ventos",
+   "posicao": {
+    "x": 74.0,
+    "y": 7.0
+   },
+   "descricao": "Costa de gelo flutuante: focas, morsas, urso-branco, caranguejo-real e bacalhau. Perigo: placas que se soltam.",
+   "recursos": [
+    {
+     "item": "gelo-glacial",
+     "rank": "C"
+    }
+   ],
+   "proposta": true,
+   "bioma": "neve"
+  },
+  {
+   "id": "glaciar-dos-picos-eternos",
+   "nome": "Glaciar dos Picos Eternos",
+   "tipo": "ervas",
+   "area": "cordilheira-nevada",
+   "categoria": "relampago",
+   "posicao": {
+    "x": 42.0,
+    "y": 8.0
+   },
+   "descricao": "Glaciar no alto da cordilheira, entre os picos nevados. Perigo: frio extremo e fendas no gelo.",
+   "recursos": [
+    {
+     "item": "flor-de-edelvais",
+     "rank": "C"
+    },
+    {
+     "item": "aconito-azul",
+     "rank": "C"
+    },
+    {
+     "item": "lirio-da-neve-azul",
+     "rank": "B"
+    },
+    {
+     "item": "cogumelo-sono-branco",
+     "rank": "B"
+    },
+    {
+     "item": "lotus-de-gelo",
+     "rank": "A"
+    },
+    {
+     "item": "orvalho-negro-da-geleira",
+     "rank": "A"
+    },
+    {
+     "item": "madeira-de-larico-dourado",
+     "rank": "C"
+    },
+    {
+     "item": "madeira-de-abeto-prateado",
+     "rank": "B"
+    },
+    {
+     "item": "madeira-de-cedro-gelado-anciao",
+     "rank": "A"
+    },
+    {
+     "item": "liquen-cristal-de-pico",
+     "rank": "B"
+    },
+    {
+     "item": "fruto-de-gelo",
+     "rank": "A"
+    },
+    {
+     "item": "semente-do-degelo-eterno",
+     "rank": "S"
+    },
+    {
+     "item": "gelo-glacial",
+     "rank": "C"
+    }
+   ],
+   "proposta": true,
+   "bioma": "neve"
   }
  ],
  "minerios": [

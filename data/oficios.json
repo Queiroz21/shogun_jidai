@@ -40,7 +40,8 @@
     "Cada região tem seus animais (planilha do bestiário): Fogo 38, Água 30, Vento 30, Relâmpago 30, Pedra 30.",
     "Caçar gasta expedição (mesma regra da coleta: você escolhe o animal e o site sorteia quanto rende). Rank B ou maior gasta 2 expedições.",
     "Rank C ou maior pede grupo (C 2 · A 3 · S 4 pessoas). Animal não comestível só dá partes (alquimia e equipamento).",
-    "Zona errante não tem animais: quem vai para lá leva o bento pronto."
+    "Zona errante não tem animais: quem vai para lá leva o bento pronto.",
+    "Neve (Tundra dos Ventos Gelados e Cordilheira Nevada): 23 animais de frio, borda E–C e interior B–S. Carne da neve dá o bônus Sangue Quente."
    ]
   },
   {
@@ -53,6 +54,7 @@
     "Água doce existe em todas as regiões; oceano só nos mares e na costa.",
     "Cada peixe pede isca e equipamento do rank (vara simples no E até expedição com barco no S).",
     "SS só aparece em evento da ADM.",
+    "Na neve se pesca por um buraco no gelo dos lagos; no mar gelado do norte, só da costa ou de barco reforçado.",
     "Lulas dão a tinta dos pergaminhos; peixes com espinho dão venenos."
    ]
   },
@@ -295,6 +297,75 @@
   "penalidade": "Viagem feita por fora (cena de viagem enviada antes de traçar a rota): o mapa avisa e marca a rota como 'feita depois da cena'. A ADM aplica Fadiga de Viagem: −25% do XP da cena e −15% de Stamina e Chakra na próxima cena. Reincidência dobra.",
   "consumo": "Quando a ADM aprova a cena, o bento é dado como comido (1 por viajante)."
  },
+ "neve": {
+  "nome": "Neve",
+  "icone": "❄",
+  "bonus": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+  "areas": [
+   "tundra-dos-ventos-gelados",
+   "cordilheira-nevada"
+  ],
+  "faixas": {
+   "tundra-dos-ventos-gelados": [
+    "E",
+    "D",
+    "C",
+    "B",
+    "A",
+    "S"
+   ],
+   "cordilheira-nevada": [
+    "E",
+    "D",
+    "C",
+    "B",
+    "A",
+    "S"
+   ]
+  },
+  "regra": "Borda (sul da Tundra, sopé da Cordilheira, costa gelada) E–C; interior e picos B–S. Os itens ficam na categoria da área.",
+  "animais": [
+   "lebre-das-neves",
+   "perdiz-branca",
+   "lemingue-cinzento",
+   "arminho-de-gelo",
+   "raposa-polar",
+   "foca-de-gelo-fino",
+   "coruja-nival",
+   "cabra-lanosa-dos-picos",
+   "lobo-da-nevasca",
+   "rena-da-tundra",
+   "boi-lanudo",
+   "glutao-das-geleiras",
+   "urso-branco-da-banquisa",
+   "leopardo-das-neves",
+   "morsa-presa-longa",
+   "alce-de-gelo",
+   "mamute-da-geada",
+   "tigre-da-nevasca",
+   "aguia-rei-glacial",
+   "lobo-branco-anciao",
+   "urso-tita-da-geleira-eterna",
+   "verme-de-gelo-ancestral",
+   "lobo-aurora"
+  ],
+  "peixes": [
+   "wakasagi-do-gelo",
+   "capelim-prateado",
+   "truta-nival",
+   "caranguejo-real-do-gelo",
+   "lucio-glacial",
+   "bacalhau-do-norte",
+   "salmao-de-geleira",
+   "halibute-gigante",
+   "taimen-da-geleira",
+   "tubarao-dormente-do-gelo",
+   "esturjao-branco-glacial",
+   "orca-rei-do-mar-gelado",
+   "narval-da-aurora"
+  ],
+  "status": "proposta"
+ },
  "avanco_bentos": [
   {
    "regiao": "fogo",
@@ -347,37 +418,37 @@
     {
      "rank": "E",
      "carnes": 5,
-     "peixes": 4,
+     "peixes": 5,
      "vegetais": 3
     },
     {
      "rank": "D",
      "carnes": 5,
-     "peixes": 4,
+     "peixes": 5,
      "vegetais": 3
     },
     {
      "rank": "C",
      "carnes": 5,
-     "peixes": 4,
+     "peixes": 5,
      "vegetais": 3
     },
     {
      "rank": "B",
      "carnes": 5,
-     "peixes": 4,
+     "peixes": 5,
      "vegetais": 3
     },
     {
      "rank": "A",
      "carnes": 5,
-     "peixes": 4,
+     "peixes": 5,
      "vegetais": 2
     },
     {
      "rank": "S",
      "carnes": 5,
-     "peixes": 4,
+     "peixes": 5,
      "vegetais": 2
     }
    ]
@@ -389,31 +460,31 @@
    "ranks": [
     {
      "rank": "E",
-     "carnes": 4,
-     "peixes": 1,
-     "vegetais": 3
+     "carnes": 7,
+     "peixes": 2,
+     "vegetais": 4
     },
     {
      "rank": "D",
-     "carnes": 5,
+     "carnes": 8,
      "peixes": 1,
-     "vegetais": 3
+     "vegetais": 5
     },
     {
      "rank": "C",
-     "carnes": 5,
-     "peixes": 1,
-     "vegetais": 3
+     "carnes": 8,
+     "peixes": 2,
+     "vegetais": 4
     },
     {
      "rank": "B",
-     "carnes": 4,
-     "peixes": 1,
+     "carnes": 7,
+     "peixes": 2,
      "vegetais": 3
     },
     {
      "rank": "A",
-     "carnes": 4,
+     "carnes": 6,
      "peixes": 1,
      "vegetais": 2
     },
@@ -438,8 +509,8 @@
     },
     {
      "rank": "D",
-     "carnes": 5,
-     "peixes": 1,
+     "carnes": 6,
+     "peixes": 2,
      "vegetais": 3
     },
     {
@@ -457,14 +528,14 @@
     {
      "rank": "A",
      "carnes": 5,
-     "peixes": 1,
-     "vegetais": 2
+     "peixes": 2,
+     "vegetais": 3
     },
     {
      "rank": "S",
-     "carnes": 4,
-     "peixes": 1,
-     "vegetais": 2
+     "carnes": 5,
+     "peixes": 2,
+     "vegetais": 3
     }
    ]
   },
@@ -7902,6 +7973,1076 @@
     "kanabo-despertar-da-terra"
    ],
    "status": "planilha"
+  },
+  {
+   "id": "lebre-das-neves",
+   "num": 159,
+   "nome": "Lebre-das-Neves",
+   "regiao": "ventos",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Borda da Tundra",
+   "comestivel": true,
+   "descricao": "Lebre que fica toda branca no inverno; só se vê quando pula.",
+   "carne": "Carne leve e magra",
+   "comportamento": "Fica parada na neve e dispara em zigue-zague",
+   "uso_alquimico": "Sangue usado em pomadas contra frio",
+   "recursos": "Pelo branco para forro de capuz e camuflagem na neve",
+   "arquetipo": "coelho",
+   "tile": "caca-neve-lebre-das-neves",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-lebre-das-neves",
+    "sangue-lebre-das-neves",
+    "pelo-branco-de-lebre-das-neves"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "perdiz-branca",
+   "num": 160,
+   "nome": "Perdiz-Branca",
+   "regiao": "ventos",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Borda da Tundra",
+   "comestivel": true,
+   "descricao": "Ave gordinha que dorme dentro de buracos na neve.",
+   "carne": "Carne leve",
+   "comportamento": "Se enterra na neve e voa de repente quando alguém chega perto",
+   "uso_alquimico": "Moela usada em digestivos",
+   "recursos": "Penas brancas para flechas silenciosas",
+   "arquetipo": "ave",
+   "tile": "caca-neve-perdiz-branca",
+   "caca": {
+    "metodo": "arco ou zarabatana",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-perdiz-branca",
+    "moela-perdiz-branca",
+    "penas-brancas-de-perdiz-branca"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "lemingue-cinzento",
+   "num": 161,
+   "nome": "Lemingue-Cinzento",
+   "regiao": "ventos",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Túneis sob a neve da Tundra",
+   "comestivel": true,
+   "descricao": "Roedor pequeno que corre em túneis debaixo da neve, aos montes.",
+   "carne": "Carne pouca e simples",
+   "comportamento": "Vive em túneis; captura com armadilha de toca",
+   "uso_alquimico": "Gordura usada em pomada contra rachadura de frio",
+   "recursos": "Pele miúda para remendos",
+   "arquetipo": "roedor",
+   "tile": "caca-neve-lemingue-cinzento",
+   "caca": {
+    "metodo": "armadilha",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-lemingue-cinzento",
+    "gordura-lemingue-cinzento",
+    "pele-miuda-de-lemingue-cinzento"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "arminho-de-gelo",
+   "num": 162,
+   "nome": "Arminho-de-Gelo",
+   "regiao": "relampago",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Sopé da Cordilheira",
+   "comestivel": false,
+   "descricao": "Pequeno caçador branco de ponta de cauda preta. A pele é disputada pelos alfaiates.",
+   "carne": "",
+   "comportamento": "Ágil e furtivo, foge entre as pedras",
+   "uso_alquimico": "Glândula de cheiro usada em iscas",
+   "recursos": "Pele nobre pequena para golas",
+   "arquetipo": "roedor",
+   "tile": "caca-neve-arminho-de-gelo",
+   "caca": {
+    "metodo": "rastreio e contra-emboscada",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "glandula-de-cheiro-arminho-de-gelo",
+    "pele-nobre-pequena-de-arminho-de-gelo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "cordilheira-nevada"
+   ]
+  },
+  {
+   "id": "raposa-polar",
+   "num": 163,
+   "nome": "Raposa-Polar",
+   "regiao": "ventos",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Tundra",
+   "comestivel": true,
+   "descricao": "Raposa de pelo branco e espesso que aguenta a nevasca deitada.",
+   "carne": "Carne leve",
+   "comportamento": "Astuta, segue outros caçadores para roubar a presa",
+   "uso_alquimico": "Bile usada em digestivos",
+   "recursos": "Pele grossa para luvas e botas térmicas",
+   "arquetipo": "lobo",
+   "tile": "caca-neve-raposa-polar",
+   "caca": {
+    "metodo": "armadilha",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-raposa-polar",
+    "bile-raposa-polar",
+    "pele-grossa-de-raposa-polar"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "foca-de-gelo-fino",
+   "num": 164,
+   "nome": "Foca-de-Gelo-Fino",
+   "regiao": "ventos",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Costa gelada da Tundra",
+   "comestivel": true,
+   "descricao": "Foca pequena que dorme nas placas de gelo fino da costa.",
+   "carne": "Carne pesada e gordurosa",
+   "comportamento": "Descansa no gelo e mergulha ao menor barulho",
+   "uso_alquimico": "Gordura usada em óleo de lamparina",
+   "recursos": "Banha para conservar bento; Couro liso para bolsas impermeáveis",
+   "arquetipo": "foca",
+   "tile": "caca-neve-foca-de-gelo-fino",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-foca-de-gelo-fino",
+    "gordura-foca-de-gelo-fino",
+    "banha-de-foca-de-gelo-fino",
+    "couro-liso-de-foca-de-gelo-fino"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "coruja-nival",
+   "num": 165,
+   "nome": "Coruja-Nival",
+   "regiao": "ventos",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Tundra e sopé",
+   "comestivel": true,
+   "descricao": "Coruja grande e branca de olhos amarelos; enxerga um rato a cem passos na neve.",
+   "carne": "Carne leve",
+   "comportamento": "Caça de dia e de noite, voo silencioso",
+   "uso_alquimico": "Olhos usados em colírio de visão na neve",
+   "recursos": "Penas brancas de coruja para pincéis",
+   "arquetipo": "coruja",
+   "tile": "caca-neve-coruja-nival",
+   "caca": {
+    "metodo": "arco ou zarabatana",
+    "periodo": "noturno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-coruja-nival",
+    "olhos-coruja-nival",
+    "penas-brancas-de-coruja"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "cabra-lanosa-dos-picos",
+   "num": 166,
+   "nome": "Cabra-Lanosa-dos-Picos",
+   "regiao": "relampago",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Encostas da Cordilheira",
+   "comestivel": true,
+   "descricao": "Cabra de lã comprida que vive nas encostas mais íngremes.",
+   "carne": "Carne pesada",
+   "comportamento": "Escala paredões; foge para onde ninguém alcança",
+   "uso_alquimico": "Leite usado em fortificantes",
+   "recursos": "Lã grossa para fio de costura da neve",
+   "arquetipo": "cabra",
+   "tile": "caca-neve-cabra-lanosa-dos-picos",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-cabra-lanosa-dos-picos",
+    "leite-cabra-lanosa-dos-picos",
+    "la-grossa-de-cabra-lanosa-dos-picos"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "cordilheira-nevada"
+   ]
+  },
+  {
+   "id": "lobo-da-nevasca",
+   "num": 167,
+   "nome": "Lobo-da-Nevasca",
+   "regiao": "ventos",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Tundra (matilha)",
+   "comestivel": true,
+   "descricao": "Lobos brancos que aparecem junto com a nevasca e somem com ela.",
+   "carne": "Carne energética",
+   "comportamento": "Caça em matilha coordenada durante a nevasca",
+   "uso_alquimico": "Sangue usado em estimulantes",
+   "recursos": "Presas para pontas de arma; Pele de nevasca para mantos",
+   "arquetipo": "lobo",
+   "tile": "caca-neve-lobo-da-nevasca",
+   "caca": {
+    "metodo": "caçada em grupo",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "C",
+    "perfil": "energetica",
+    "bonus_perfil": "Fôlego: recupera 5% de Stamina por dia de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-lobo-da-nevasca",
+    "sangue-lobo-da-nevasca",
+    "presas-de-lobo-da-nevasca",
+    "pele-de-nevasca"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "rena-da-tundra",
+   "num": 168,
+   "nome": "Rena-da-Tundra",
+   "regiao": "ventos",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Tundra",
+   "comestivel": true,
+   "descricao": "Rena de chifres largos que atravessa a tundra em manadas enormes.",
+   "carne": "Carne energética",
+   "comportamento": "Anda em manada; foge em corrida longa",
+   "uso_alquimico": "Musgo do estômago usado em digestivos",
+   "recursos": "Chifres para cabos de arma; Couro de rena para botas",
+   "arquetipo": "cervo",
+   "tile": "caca-neve-rena-da-tundra",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "C",
+    "perfil": "energetica",
+    "bonus_perfil": "Fôlego: recupera 5% de Stamina por dia de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-rena-da-tundra",
+    "musgo-do-estomago-rena-da-tundra",
+    "chifres-de-rena-da-tundra",
+    "couro-de-rena"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "boi-lanudo",
+   "num": 169,
+   "nome": "Boi-Lanudo",
+   "regiao": "ventos",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Tundra",
+   "comestivel": true,
+   "descricao": "Boi baixo e peludo; a manada protege os filhotes no meio do círculo.",
+   "carne": "Carne pesada e abundante",
+   "comportamento": "Forma círculo de chifres quando atacado",
+   "uso_alquimico": "Gordura usada em pomadas duráveis",
+   "recursos": "Couro grosso de boi-lanudo para armaduras; Lã de boi-lanudo para mantos",
+   "arquetipo": "boi",
+   "tile": "caca-neve-boi-lanudo",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "C",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-boi-lanudo",
+    "gordura-boi-lanudo",
+    "couro-grosso-de-boi-lanudo",
+    "la-de-boi-lanudo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "glutao-das-geleiras",
+   "num": 170,
+   "nome": "Glutão-das-Geleiras",
+   "regiao": "relampago",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Sopé e geleiras da Cordilheira",
+   "comestivel": false,
+   "descricao": "Pequeno, feroz e incansável. A pele dele nunca congela.",
+   "carne": "",
+   "comportamento": "Brutal e teimoso, ataca até urso",
+   "uso_alquimico": "Glândula usada em venenos de cheiro",
+   "recursos": "Garras para garras de escalar; Pele antigelo para forros",
+   "arquetipo": "roedor",
+   "tile": "caca-neve-glutao-das-geleiras",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "glandula-glutao-das-geleiras",
+    "garras-de-glutao-das-geleiras",
+    "pele-antigelo-de-glutao-das-geleiras"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "cordilheira-nevada"
+   ]
+  },
+  {
+   "id": "urso-branco-da-banquisa",
+   "num": 171,
+   "nome": "Urso-Branco-da-Banquisa",
+   "regiao": "ventos",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Costa e banquisa da Tundra",
+   "comestivel": true,
+   "descricao": "O maior caçador da costa gelada. O fígado mata quem come.",
+   "carne": "Carne nobre (o fígado é venenoso)",
+   "comportamento": "Caça focas no gelo; investida brutal",
+   "uso_alquimico": "Fígado usado em venenos (excesso de vitalidade)",
+   "recursos": "Gordura de urso-branco para pomadas; Pele branca de urso para mantos; Garras de urso-branco para armas",
+   "arquetipo": "urso",
+   "tile": "caca-neve-urso-branco-da-banquisa",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-urso-branco-da-banquisa",
+    "figado-urso-branco-da-banquisa",
+    "gordura-de-urso-branco",
+    "pele-branca-de-urso",
+    "garras-de-urso-branco"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "leopardo-das-neves",
+   "num": 172,
+   "nome": "Leopardo-das-Neves",
+   "regiao": "relampago",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Cordilheira",
+   "comestivel": false,
+   "descricao": "Fantasma da montanha: cinza-claro de rosetas escuras, salta dez metros.",
+   "carne": "",
+   "comportamento": "Emboscada furtiva nos penhascos",
+   "uso_alquimico": "Bigodes usados em reagente sensorial",
+   "recursos": "Couro furtivo para camuflagem; Presas de leopardo para armas",
+   "arquetipo": "felino",
+   "tile": "caca-neve-leopardo-das-neves",
+   "caca": {
+    "metodo": "rastreio e contra-emboscada",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "bigodes-leopardo-das-neves",
+    "couro-furtivo-de-leopardo-das-neves",
+    "presas-de-leopardo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "cordilheira-nevada"
+   ]
+  },
+  {
+   "id": "morsa-presa-longa",
+   "num": 173,
+   "nome": "Morsa-Presa-Longa",
+   "regiao": "ventos",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Costa gelada da Tundra",
+   "comestivel": true,
+   "descricao": "Morsa enorme de presas compridas como espadas curtas.",
+   "carne": "Carne pesada e gordurosa",
+   "comportamento": "Em grupo na praia; combate frontal com as presas",
+   "uso_alquimico": "Gordura usada em óleo de lamparina",
+   "recursos": "Marfim para cabos, kunai e senbon; Couro grosso de morsa para armaduras",
+   "arquetipo": "foca",
+   "tile": "caca-neve-morsa-presa-longa",
+   "caca": {
+    "metodo": "caçada em grupo",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-morsa-presa-longa",
+    "gordura-morsa-presa-longa",
+    "marfim-de-morsa-presa-longa",
+    "couro-grosso-de-morsa"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "alce-de-gelo",
+   "num": 174,
+   "nome": "Alce-de-Gelo",
+   "regiao": "ventos",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Interior da Tundra",
+   "comestivel": true,
+   "descricao": "Alce gigante com geada presa nos chifres o ano todo.",
+   "carne": "Carne pesada",
+   "comportamento": "Investida frontal com os chifres",
+   "uso_alquimico": "Medula usada em fortificantes",
+   "recursos": "Chifres largos para escudos e tessen; Couro de alce para armaduras",
+   "arquetipo": "cervo",
+   "tile": "caca-neve-alce-de-gelo",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-alce-de-gelo",
+    "medula-alce-de-gelo",
+    "chifres-largos-de-alce-de-gelo",
+    "couro-de-alce"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "mamute-da-geada",
+   "num": 175,
+   "nome": "Mamute-da-Geada",
+   "regiao": "ventos",
+   "rank": "A",
+   "grupo": "Elite",
+   "bioma": "Interior da Tundra",
+   "comestivel": true,
+   "descricao": "Gigante peludo de presas curvas. Uma caçada alimenta uma vila por semanas.",
+   "carne": "Carne pesada e abundante",
+   "comportamento": "Manada; investida brutal que derruba árvores",
+   "uso_alquimico": "Medula usada em fortificantes fortes",
+   "recursos": "Marfim de mamute para armas; Lã de mamute para mantos; Couro de mamute para armaduras",
+   "arquetipo": "mamute",
+   "tile": "caca-neve-mamute-da-geada",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "A",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-mamute-da-geada",
+    "medula-mamute-da-geada",
+    "marfim-de-mamute",
+    "la-de-mamute",
+    "couro-de-mamute"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "tigre-da-nevasca",
+   "num": 176,
+   "nome": "Tigre-da-Nevasca",
+   "regiao": "relampago",
+   "rank": "A",
+   "grupo": "Elite",
+   "bioma": "Cordilheira alta",
+   "comestivel": false,
+   "descricao": "Tigre branco de listras cinzentas que caça no meio da nevasca.",
+   "carne": "",
+   "comportamento": "Emboscada furtiva e combate brutal",
+   "uso_alquimico": "Coração usado em estimulantes fortes",
+   "recursos": "Couro listrado para armaduras; Presas de tigre para armas",
+   "arquetipo": "felino",
+   "tile": "caca-neve-tigre-da-nevasca",
+   "caca": {
+    "metodo": "rastreio e contra-emboscada",
+    "periodo": "diurno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "coracao-tigre-da-nevasca",
+    "couro-listrado-de-tigre-da-nevasca",
+    "presas-de-tigre"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "cordilheira-nevada"
+   ]
+  },
+  {
+   "id": "aguia-rei-glacial",
+   "num": 177,
+   "nome": "Águia-Rei Glacial",
+   "regiao": "relampago",
+   "rank": "A",
+   "grupo": "Elite",
+   "bioma": "Picos da Cordilheira",
+   "comestivel": false,
+   "descricao": "Águia de asas azuladas que faz ninho no gelo dos picos.",
+   "carne": "",
+   "comportamento": "Voo alto, difícil de alcançar",
+   "uso_alquimico": "Olhos usados em colírio de visão distante",
+   "recursos": "Penas que não molham para flechas e mantos",
+   "arquetipo": "rapina",
+   "tile": "caca-neve-aguia-rei-glacial",
+   "caca": {
+    "metodo": "arco ou zarabatana",
+    "periodo": "diurno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "olhos-aguia-rei-glacial",
+    "penas-que-nao-molham-de-aguia-rei-glacial"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "cordilheira-nevada"
+   ]
+  },
+  {
+   "id": "lobo-branco-anciao",
+   "num": 178,
+   "nome": "Lobo-Branco Ancião",
+   "regiao": "ventos",
+   "rank": "A",
+   "grupo": "Elite",
+   "bioma": "Interior da Tundra",
+   "comestivel": true,
+   "descricao": "Lobo velho do tamanho de um cavalo. As matilhas da tundra obedecem a ele.",
+   "carne": "Carne sagrada",
+   "comportamento": "Líder de matilha, combate coordenado",
+   "uso_alquimico": "Sangue usado em pílulas de chakra",
+   "recursos": "Pelo branco ancestral para mantos; Presas anciãs para armas",
+   "arquetipo": "lobo",
+   "tile": "caca-neve-lobo-branco-anciao",
+   "caca": {
+    "metodo": "caçada em grupo",
+    "periodo": "diurno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "A",
+    "perfil": "ritual",
+    "bonus_perfil": "Chakra vivo: recupera 5% de Chakra por dia de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 3,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-lobo-branco-anciao",
+    "sangue-lobo-branco-anciao",
+    "pelo-branco-ancestral-de-lobo-branco-anciao",
+    "presas-ancias-de-lobo-branco-anciao"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
+  },
+  {
+   "id": "urso-tita-da-geleira-eterna",
+   "num": 179,
+   "nome": "Urso-Titã da Geleira Eterna",
+   "regiao": "relampago",
+   "rank": "S",
+   "grupo": "Lendários",
+   "bioma": "Geleira mais alta da Cordilheira",
+   "comestivel": true,
+   "descricao": "Dorme dentro da geleira por anos. Quando acorda, a montanha treme.",
+   "carne": "Carne mítica",
+   "comportamento": "Combate brutal; acorda furioso",
+   "uso_alquimico": "Coração usado em alquimia S",
+   "recursos": "Pele de titã para armaduras; Garras de titã para armas",
+   "arquetipo": "urso",
+   "tile": "caca-neve-urso-tita-da-geleira-eterna",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "letal",
+    "grupo_minimo": 4,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "S",
+    "perfil": "ritual",
+    "bonus_perfil": "Chakra vivo: recupera 5% de Chakra por dia de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 4,
+    "conserva_dias": 3,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-urso-tita-da-geleira-eterna",
+    "coracao-urso-tita-da-geleira-eterna",
+    "pele-de-tita",
+    "garras-de-tita"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "cordilheira-nevada"
+   ]
+  },
+  {
+   "id": "verme-de-gelo-ancestral",
+   "num": 180,
+   "nome": "Verme-de-Gelo Ancestral",
+   "regiao": "relampago",
+   "rank": "S",
+   "grupo": "Lendários",
+   "bioma": "Dentro da geleira",
+   "comestivel": false,
+   "descricao": "Verme colossal que abre túneis na geleira. Onde ele passa, o gelo nunca derrete.",
+   "carne": "",
+   "comportamento": "Nada dentro do gelo e ataca por baixo",
+   "uso_alquimico": "Veneno de frio usado em venenos S",
+   "recursos": "Escamas de gelo eterno para armaduras",
+   "arquetipo": "verme",
+   "tile": "caca-neve-verme-de-gelo-ancestral",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "letal",
+    "grupo_minimo": 4,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "veneno-de-frio-verme-de-gelo-ancestral",
+    "escamas-de-gelo-eterno"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "cordilheira-nevada"
+   ]
+  },
+  {
+   "id": "lobo-aurora",
+   "num": 181,
+   "nome": "Lobo-Aurora",
+   "regiao": "ventos",
+   "rank": "S",
+   "grupo": "Lendários",
+   "bioma": "Tundra, só em noite de aurora",
+   "comestivel": false,
+   "descricao": "Espírito-lobo de pelo que brilha nas cores da aurora. Só aparece em noite de aurora.",
+   "carne": "",
+   "comportamento": "Aparece e some com a luz da aurora",
+   "uso_alquimico": "Pelo luminoso usado em selos e pergaminhos S",
+   "recursos": "Pelo de aurora para mantos",
+   "arquetipo": "lobo",
+   "tile": "caca-neve-lobo-aurora",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "letal",
+    "grupo_minimo": 4,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "pelo-luminoso-lobo-aurora",
+    "pelo-de-aurora"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "neve": true,
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
   }
  ],
  "peixes": [
@@ -10024,6 +11165,565 @@
    "tile": "pesca-mar-celacanto-abissal-eterno",
    "status": "proposta",
    "sprite": "peixe-celacanto-abissal-eterno"
+  },
+  {
+   "id": "wakasagi-do-gelo",
+   "nome": "Wakasagi-do-Gelo",
+   "agua": "doce",
+   "regiao": "ventos",
+   "rank": "E",
+   "habitat": "buraco no gelo dos lagos da Tundra",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "descricao": "Peixinho prateado pescado aos montes por um buraco no gelo; frito, vai inteiro no bento.",
+   "carne": "Carne leve e macia",
+   "tamanho": "pequeno",
+   "pesca": {
+    "isca": "larva viva",
+    "equipamento": "vara simples, rede de mão ou cesto",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "aviso": null
+   },
+   "uso_alquimico": "Óleo (base de pomada fria)",
+   "materiais": [
+    "carne-wakasagi-do-gelo",
+    "oleo-wakasagi-do-gelo",
+    "escamas-miudas-de-wakasagi-do-gelo"
+   ],
+   "tile": "pesca-doce-wakasagi-do-gelo",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-wakasagi-do-gelo"
+  },
+  {
+   "id": "capelim-prateado",
+   "nome": "Capelim-Prateado",
+   "agua": "oceano",
+   "regiao": "agua",
+   "rank": "E",
+   "habitat": "costa gelada do norte",
+   "areas": [
+    "mar-grande"
+   ],
+   "descricao": "Chega à costa gelada em cardumes enormes; serve de isca para peixe grande.",
+   "carne": "Carne leve",
+   "tamanho": "pequeno",
+   "pesca": {
+    "isca": "rede de mão",
+    "equipamento": "vara simples, rede de mão ou cesto",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 1,
+    "conserva_dias": 3,
+    "aviso": null
+   },
+   "uso_alquimico": "Ovas (fortificante leve)",
+   "materiais": [
+    "carne-capelim-prateado",
+    "ovas-capelim-prateado",
+    "escamas-finas-de-capelim-prateado"
+   ],
+   "tile": "pesca-mar-capelim-prateado",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-capelim-prateado"
+  },
+  {
+   "id": "truta-nival",
+   "nome": "Truta-Nival",
+   "agua": "doce",
+   "regiao": "relampago",
+   "rank": "D",
+   "habitat": "lagos da Cordilheira",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "descricao": "Truta clara de pintas rosadas que vive em lagos de degelo.",
+   "carne": "Carne nobre",
+   "tamanho": "médio",
+   "pesca": {
+    "isca": "mosca de pena branca",
+    "equipamento": "vara reforçada (linha grossa)",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "aviso": null
+   },
+   "uso_alquimico": "Escamas (pigmento claro)",
+   "materiais": [
+    "carne-truta-nival",
+    "escamas-truta-nival",
+    "escamas-claras-de-truta-nival"
+   ],
+   "tile": "pesca-doce-truta-nival",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-truta-nival"
+  },
+  {
+   "id": "caranguejo-real-do-gelo",
+   "nome": "Caranguejo-Real-do-Gelo",
+   "agua": "oceano",
+   "regiao": "agua",
+   "rank": "D",
+   "habitat": "fundo gelado da costa",
+   "areas": [
+    "mar-grande"
+   ],
+   "descricao": "Caranguejo de pernas longas; a carapaça vira placa de armadura leve.",
+   "carne": "Carne nobre e doce",
+   "tamanho": "médio",
+   "pesca": {
+    "isca": "armadilha de cesto",
+    "equipamento": "vara reforçada (linha grossa)",
+    "periodo": "noturno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 3,
+    "aviso": null
+   },
+   "uso_alquimico": "Casca (pó de cálcio)",
+   "materiais": [
+    "carne-caranguejo-real-do-gelo",
+    "casca-caranguejo-real-do-gelo",
+    "carapaca-real-de-caranguejo-real-do-gelo"
+   ],
+   "tile": "pesca-mar-caranguejo-real-do-gelo",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-caranguejo-real-do-gelo"
+  },
+  {
+   "id": "lucio-glacial",
+   "nome": "Lúcio-Glacial",
+   "agua": "doce",
+   "regiao": "ventos",
+   "rank": "C",
+   "habitat": "lagos fundos da Tundra",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "descricao": "Predador comprido de boca cheia de dentes; ataca tudo que se mexe sob o gelo.",
+   "carne": "Carne pesada",
+   "tamanho": "grande",
+   "pesca": {
+    "isca": "isca viva",
+    "equipamento": "vara de bambu temperado ou arpão leve",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "C",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "aviso": null
+   },
+   "uso_alquimico": "Dentes (lâminas finas)",
+   "materiais": [
+    "carne-lucio-glacial",
+    "dentes-lucio-glacial",
+    "mandibula-de-lucio-glacial"
+   ],
+   "tile": "pesca-doce-lucio-glacial",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-lucio-glacial"
+  },
+  {
+   "id": "bacalhau-do-norte",
+   "nome": "Bacalhau-do-Norte",
+   "agua": "oceano",
+   "regiao": "agua",
+   "rank": "C",
+   "habitat": "norte do mar",
+   "areas": [
+    "mar-grande"
+   ],
+   "descricao": "Seco e salgado, dura semanas na mochila. A comida dos marinheiros do norte.",
+   "carne": "Carne seca e salgada",
+   "tamanho": "grande",
+   "pesca": {
+    "isca": "linha de fundo",
+    "equipamento": "vara de bambu temperado ou arpão leve",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "C",
+    "perfil": "conserva",
+    "bonus_perfil": "Conserva: o bento dura +1 dia antes de estragar.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 5,
+    "aviso": null
+   },
+   "uso_alquimico": "Óleo de fígado (vigor)",
+   "materiais": [
+    "carne-bacalhau-do-norte",
+    "oleo-de-figado-bacalhau-do-norte",
+    "espinha-dorsal-de-bacalhau-do-norte"
+   ],
+   "tile": "pesca-mar-bacalhau-do-norte",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-bacalhau-do-norte"
+  },
+  {
+   "id": "salmao-de-geleira",
+   "nome": "Salmão-de-Geleira",
+   "agua": "doce",
+   "regiao": "ventos",
+   "rank": "B",
+   "habitat": "rios de degelo",
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ],
+   "descricao": "Sobe os rios de degelo na primavera; os ursos esperam por ele.",
+   "carne": "Carne energética",
+   "tamanho": "grande",
+   "pesca": {
+    "isca": "isca viva",
+    "equipamento": "arpão de ferro (Barra C) e barco pequeno",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 1,
+    "expedicoes": 2,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "energetica",
+    "bonus_perfil": "Fôlego: recupera 5% de Stamina por dia de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "aviso": null
+   },
+   "uso_alquimico": "Ovas laranja (regeneração)",
+   "materiais": [
+    "carne-salmao-de-geleira",
+    "ovas-laranja-salmao-de-geleira",
+    "escamas-de-degelo-de-salmao-de-geleira"
+   ],
+   "tile": "pesca-doce-salmao-de-geleira",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-salmao-de-geleira"
+  },
+  {
+   "id": "halibute-gigante",
+   "nome": "Halibute-Gigante",
+   "agua": "oceano",
+   "regiao": "agua",
+   "rank": "B",
+   "habitat": "fundo do mar gelado",
+   "areas": [
+    "mar-grande"
+   ],
+   "descricao": "Peixe chato do tamanho de uma porta; rende porção para muita gente.",
+   "carne": "Carne pesada e abundante",
+   "tamanho": "grande",
+   "pesca": {
+    "isca": "isca grande + linha de fundo",
+    "equipamento": "arpão de ferro (Barra C) e barco pequeno",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 3,
+    "aviso": null
+   },
+   "uso_alquimico": "Fígado (pomada durável)",
+   "materiais": [
+    "carne-halibute-gigante",
+    "figado-halibute-gigante",
+    "pele-lisa-de-halibute-gigante"
+   ],
+   "tile": "pesca-mar-halibute-gigante",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-halibute-gigante"
+  },
+  {
+   "id": "taimen-da-geleira",
+   "nome": "Taimen-da-Geleira",
+   "agua": "doce",
+   "regiao": "relampago",
+   "rank": "A",
+   "habitat": "rio da geleira",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "descricao": "Truta gigante que come patos e ratos. Os pescadores da serra a chamam de lobo do rio.",
+   "carne": "Carne nobre",
+   "tamanho": "enorme",
+   "pesca": {
+    "isca": "isca de rato",
+    "equipamento": "arpão de chakra (Barra B) e barco",
+    "periodo": "diurno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "A",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "aviso": null
+   },
+   "uso_alquimico": "Escamas rubras (foco)",
+   "materiais": [
+    "carne-taimen-da-geleira",
+    "escamas-rubras-taimen-da-geleira",
+    "escamas-grandes-de-taimen-da-geleira"
+   ],
+   "tile": "pesca-doce-taimen-da-geleira",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-taimen-da-geleira"
+  },
+  {
+   "id": "tubarao-dormente-do-gelo",
+   "nome": "Tubarão-Dormente do Gelo",
+   "agua": "oceano",
+   "regiao": "agua",
+   "rank": "A",
+   "habitat": "fundo gelado do mar",
+   "areas": [
+    "mar-grande"
+   ],
+   "descricao": "Lento e velho, vive séculos no fundo gelado. Cru envenena; fermentado vira conserva.",
+   "carne": "Carne proibida (crua é venenosa)",
+   "tamanho": "enorme",
+   "pesca": {
+    "isca": "isca de carne podre",
+    "equipamento": "arpão de chakra (Barra B) e barco",
+    "periodo": "noturno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "A",
+    "perfil": "proibida",
+    "bonus_perfil": "Carne proibida: recupera 10% de Chakra por dia, mas a 1ª noite dá náusea (−5% Stamina).",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 4,
+    "aviso": "crua é venenosa: só serve fermentada (conserva) na Casa de Chá; sem preparo, envenena (Veneno Muscular C)"
+   },
+   "uso_alquimico": "Fígado (veneno de frio)",
+   "materiais": [
+    "carne-tubarao-dormente-do-gelo",
+    "figado-tubarao-dormente-do-gelo",
+    "couro-aspero-de-tubarao-dormente-do-gelo"
+   ],
+   "tile": "pesca-mar-tubarao-dormente-do-gelo",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-tubarao-dormente-do-gelo"
+  },
+  {
+   "id": "esturjao-branco-glacial",
+   "nome": "Esturjão-Branco Glacial",
+   "agua": "doce",
+   "regiao": "relampago",
+   "rank": "S",
+   "habitat": "lago sob a geleira",
+   "areas": [
+    "cordilheira-nevada"
+   ],
+   "descricao": "Esturjão pálido que nada no lago escondido debaixo da geleira.",
+   "carne": "Carne mítica",
+   "tamanho": "colossal",
+   "pesca": {
+    "isca": "linha de minério S",
+    "equipamento": "expedição: barco, 3+ pessoas e arpão S",
+    "periodo": "noturno",
+    "perigo": "letal",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "S",
+    "perfil": "ritual",
+    "bonus_perfil": "Chakra vivo: recupera 5% de Chakra por dia de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 4,
+    "conserva_dias": 3,
+    "aviso": null
+   },
+   "uso_alquimico": "Ovas brancas (regeneração S)",
+   "materiais": [
+    "carne-esturjao-branco-glacial",
+    "ovas-brancas-esturjao-branco-glacial",
+    "placas-glaciais-de-esturjao-branco-glacial"
+   ],
+   "tile": "pesca-doce-esturjao-branco-glacial",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-esturjao-branco-glacial"
+  },
+  {
+   "id": "orca-rei-do-mar-gelado",
+   "nome": "Orca-Rei do Mar Gelado",
+   "agua": "oceano",
+   "regiao": "agua",
+   "rank": "S",
+   "habitat": "mar aberto do norte",
+   "areas": [
+    "mar-grande"
+   ],
+   "descricao": "Rainha do mar do norte. Caça baleias e afunda barcos que chegam perto.",
+   "carne": "Carne de banquete",
+   "tamanho": "colossal",
+   "pesca": {
+    "isca": "expedição em alto-mar",
+    "equipamento": "expedição: barco, 3+ pessoas e arpão S",
+    "periodo": "diurno",
+    "perigo": "letal",
+    "grupo_minimo": 4,
+    "expedicoes": 2,
+    "evento": false
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "S",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 4,
+    "conserva_dias": 3,
+    "aviso": null
+   },
+   "uso_alquimico": "Gordura real (vigor S)",
+   "materiais": [
+    "carne-orca-rei-do-mar-gelado",
+    "gordura-real-orca-rei-do-mar-gelado",
+    "dentes-de-orca-rei-do-mar-gelado"
+   ],
+   "tile": "pesca-mar-orca-rei-do-mar-gelado",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-orca-rei-do-mar-gelado"
+  },
+  {
+   "id": "narval-da-aurora",
+   "nome": "Narval da Aurora",
+   "agua": "oceano",
+   "regiao": "agua",
+   "rank": "SS",
+   "habitat": "norte do mar, só em noite de aurora (evento)",
+   "areas": [
+    "mar-grande"
+   ],
+   "descricao": "Baleia de chifre espiral que só sobe à superfície sob a aurora.",
+   "carne": "Carne divina",
+   "tamanho": "lendário",
+   "pesca": {
+    "isca": "evento da ADM",
+    "equipamento": "evento da ADM",
+    "periodo": "noturno",
+    "perigo": "apocalíptico",
+    "grupo_minimo": 5,
+    "expedicoes": 2,
+    "evento": true
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "SS",
+    "perfil": "ritual",
+    "bonus_perfil": "Chakra vivo: recupera 5% de Chakra por dia de viagem.",
+    "bonus_regiao": "Sangue Quente: ignora a penalidade de frio e de nevasca na viagem.",
+    "porcoes": 5,
+    "conserva_dias": 4,
+    "aviso": null
+   },
+   "uso_alquimico": "Óleo de aurora (essência SS)",
+   "materiais": [
+    "carne-narval-da-aurora",
+    "oleo-de-aurora-narval-da-aurora",
+    "chifre-espiral-de-narval-da-aurora"
+   ],
+   "tile": "pesca-mar-narval-da-aurora",
+   "status": "proposta",
+   "neve": true,
+   "sprite": "peixe-narval-da-aurora"
   }
  ],
  "materiais": [
@@ -10146,6 +11846,19 @@
     "agua"
    ],
    "origem": "camarao-de-areia",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-capelim-prateado",
+   "nome": "Carne de Capelim-Prateado",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "capelim-prateado",
    "uso": "proteína de bento",
    "perfil": "leve",
    "status": "proposta"
@@ -10359,6 +12072,32 @@
    "status": "proposta"
   },
   {
+   "id": "carne-lebre-das-neves",
+   "nome": "Carne de Lebre-das-Neves",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lebre-das-neves",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-lemingue-cinzento",
+   "nome": "Carne de Lemingue-Cinzento",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lemingue-cinzento",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
    "id": "carne-mexilhao-cinza",
    "nome": "Carne de Mexilhão-Cinza",
    "tipo": "proteina",
@@ -10432,6 +12171,19 @@
     "agua"
    ],
    "origem": "peixe-prata-raso",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-perdiz-branca",
+   "nome": "Carne de Perdiz-Branca",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "perdiz-branca",
    "uso": "proteína de bento",
    "perfil": "leve",
    "status": "proposta"
@@ -10590,6 +12342,19 @@
    "origem": "truta-pedrisco",
    "uso": "proteína de bento",
    "perfil": "conserva",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-wakasagi-do-gelo",
+   "nome": "Carne de Wakasagi-do-Gelo",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "wakasagi-do-gelo",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
    "status": "proposta"
   },
   {
@@ -10821,6 +12586,18 @@
    "status": "planilha"
   },
   {
+   "id": "escamas-finas-de-capelim-prateado",
+   "nome": "Escamas finas de Capelim-Prateado",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "capelim-prateado",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
    "id": "escamas-finas-de-peixe-prata-raso",
    "nome": "Escamas finas de Peixe-Prata Raso",
    "tipo": "material",
@@ -10865,6 +12642,18 @@
     "fogo"
    ],
    "origem": "lambari-de-riacho",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
+   "id": "escamas-miudas-de-wakasagi-do-gelo",
+   "nome": "Escamas miúdas de Wakasagi-do-Gelo",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "wakasagi-do-gelo",
    "uso": "artesanato, armas e armaduras",
    "status": "proposta"
   },
@@ -10926,6 +12715,18 @@
    ],
    "origem": "toupeira-rede",
    "uso": "escavação",
+   "status": "planilha"
+  },
+  {
+   "id": "glandula-de-cheiro-arminho-de-gelo",
+   "nome": "Glândula de cheiro de Arminho-de-Gelo",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "arminho-de-gelo",
+   "uso": "Glândula de cheiro usada em iscas",
    "status": "planilha"
   },
   {
@@ -11013,6 +12814,18 @@
    "status": "planilha"
   },
   {
+   "id": "gordura-lemingue-cinzento",
+   "nome": "Gordura de Lemingue-Cinzento",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lemingue-cinzento",
+   "uso": "Gordura usada em pomada contra rachadura de frio",
+   "status": "planilha"
+  },
+  {
    "id": "gordura-pato-de-lago",
    "nome": "Gordura de Pato-de-Lago",
    "tipo": "alquimico",
@@ -11022,6 +12835,18 @@
    ],
    "origem": "pato-de-lago",
    "uso": "Gordura usada como base de pomada",
+   "status": "planilha"
+  },
+  {
+   "id": "moela-perdiz-branca",
+   "nome": "Moela de Perdiz-Branca",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "perdiz-branca",
+   "uso": "Moela usada em digestivos",
    "status": "planilha"
   },
   {
@@ -11081,6 +12906,18 @@
     "relampago"
    ],
    "origem": "truta-pedrisco",
+   "uso": "Óleo (base de pomada fria)",
+   "status": "proposta"
+  },
+  {
+   "id": "oleo-wakasagi-do-gelo",
+   "nome": "Óleo de Wakasagi-do-Gelo",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "wakasagi-do-gelo",
    "uso": "Óleo (base de pomada fria)",
    "status": "proposta"
   },
@@ -11167,6 +13004,18 @@
    "origem": "roedor-de-pedra",
    "uso": "Ossos moídos (pílulas E)",
    "status": "planilha"
+  },
+  {
+   "id": "ovas-capelim-prateado",
+   "nome": "Ovas de Capelim-Prateado",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "capelim-prateado",
+   "uso": "Ovas (fortificante leve)",
+   "status": "proposta"
   },
   {
    "id": "ovas-tainha-de-mare",
@@ -11277,6 +13126,30 @@
    "status": "proposta"
   },
   {
+   "id": "pele-miuda-de-lemingue-cinzento",
+   "nome": "Pele miúda de Lemingue-Cinzento",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lemingue-cinzento",
+   "uso": "remendos",
+   "status": "planilha"
+  },
+  {
+   "id": "pele-nobre-pequena-de-arminho-de-gelo",
+   "nome": "Pele nobre pequena de Arminho-de-Gelo",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "arminho-de-gelo",
+   "uso": "golas",
+   "status": "planilha"
+  },
+  {
    "id": "pele-rustica-de-raposa-pequena",
    "nome": "Pele rústica de Raposa Pequena",
    "tipo": "material",
@@ -11286,6 +13159,30 @@
    ],
    "origem": "raposa-pequena",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "pelo-branco-de-lebre-das-neves",
+   "nome": "Pelo branco de Lebre-das-Neves",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lebre-das-neves",
+   "uso": "forro de capuz e camuflagem na neve",
+   "status": "planilha"
+  },
+  {
+   "id": "penas-brancas-de-perdiz-branca",
+   "nome": "Penas brancas de Perdiz-Branca",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "perdiz-branca",
+   "uso": "flechas silenciosas",
    "status": "planilha"
   },
   {
@@ -11433,6 +13330,18 @@
    "status": "planilha"
   },
   {
+   "id": "sangue-lebre-das-neves",
+   "nome": "Sangue de Lebre-das-Neves",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lebre-das-neves",
+   "uso": "Sangue usado em pomadas contra frio",
+   "status": "planilha"
+  },
+  {
    "id": "sangue-neutralizante-leve-raposa-pequena",
    "nome": "Sangue neutralizante leve de Raposa Pequena",
    "tipo": "alquimico",
@@ -11454,6 +13363,18 @@
    ],
    "origem": "escorpiao-amarelo",
    "uso": "Veneno irritante",
+   "status": "planilha"
+  },
+  {
+   "id": "banha-de-foca-de-gelo-fino",
+   "nome": "Banha de Foca-de-Gelo-Fino",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "foca-de-gelo-fino",
+   "uso": "conservar bento",
    "status": "planilha"
   },
   {
@@ -11481,6 +13402,18 @@
    "status": "proposta"
   },
   {
+   "id": "bile-raposa-polar",
+   "nome": "Bile de Raposa-Polar",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "raposa-polar",
+   "uso": "Bile usada em digestivos",
+   "status": "planilha"
+  },
+  {
    "id": "caldo-alquimico-lagosta-escura",
    "nome": "Caldo alquímico de Lagosta-Escura",
    "tipo": "alquimico",
@@ -11503,6 +13436,18 @@
    "origem": "caranguejo-de-rio",
    "uso": "Carapaça moída para defesa",
    "status": "planilha"
+  },
+  {
+   "id": "carapaca-real-de-caranguejo-real-do-gelo",
+   "nome": "Carapaça real de Caranguejo-Real-do-Gelo",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "caranguejo-real-do-gelo",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
   },
   {
    "id": "carapaca-rigida-de-lagosta-escura",
@@ -11556,6 +13501,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-cabra-lanosa-dos-picos",
+   "nome": "Carne de Cabra-Lanosa-dos-Picos",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "cabra-lanosa-dos-picos",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
    "id": "carne-cabrito-pedra",
    "nome": "Carne de Cabrito-Pedra",
    "tipo": "proteina",
@@ -11592,6 +13550,19 @@
    "origem": "caranguejo-de-rio",
    "uso": "proteína de bento",
    "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-caranguejo-real-do-gelo",
+   "nome": "Carne de Caranguejo-Real-do-Gelo",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "caranguejo-real-do-gelo",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
    "status": "proposta"
   },
   {
@@ -11699,6 +13670,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-coruja-nival",
+   "nome": "Carne de Coruja-Nival",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "coruja-nival",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
    "id": "carne-enguia-cega-de-gruta",
    "nome": "Carne de Enguia-Cega de Gruta",
    "tipo": "proteina",
@@ -11735,6 +13719,19 @@
    "origem": "felino-trepador",
    "uso": "proteína de bento",
    "perfil": "conserva",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-foca-de-gelo-fino",
+   "nome": "Carne de Foca-de-Gelo-Fino",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "foca-de-gelo-fino",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
    "status": "proposta"
   },
   {
@@ -11933,6 +13930,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-raposa-polar",
+   "nome": "Carne de Raposa-Polar",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "raposa-polar",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
    "id": "carne-rena-baixa",
    "nome": "Carne de Rena Baixa",
    "tipo": "proteina",
@@ -12008,6 +14018,31 @@
    "origem": "truta-arco-iris-serrana",
    "uso": "proteína de bento",
    "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-truta-nival",
+   "nome": "Carne de Truta-Nival",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "truta-nival",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
+   "id": "casca-caranguejo-real-do-gelo",
+   "nome": "Casca de Caranguejo-Real-do-Gelo",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "caranguejo-real-do-gelo",
+   "uso": "Casca (pó de cálcio)",
    "status": "proposta"
   },
   {
@@ -12131,6 +14166,18 @@
    "status": "proposta"
   },
   {
+   "id": "couro-liso-de-foca-de-gelo-fino",
+   "nome": "Couro liso de Foca-de-Gelo-Fino",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "foca-de-gelo-fino",
+   "uso": "bolsas impermeáveis",
+   "status": "planilha"
+  },
+  {
    "id": "couro-resistente-de-cabrito-pedra",
    "nome": "Couro resistente de Cabrito-Pedra",
    "tipo": "material",
@@ -12191,6 +14238,18 @@
    "status": "proposta"
   },
   {
+   "id": "escamas-claras-de-truta-nival",
+   "nome": "Escamas claras de Truta-Nival",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "truta-nival",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
    "id": "escamas-furta-cor-de-truta-arco-iris-serrana",
    "nome": "Escamas furta-cor de Truta-Arco-Íris Serrana",
    "tipo": "material",
@@ -12224,6 +14283,18 @@
    ],
    "origem": "carpa-malhada",
    "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
+   "id": "escamas-truta-nival",
+   "nome": "Escamas de Truta-Nival",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "truta-nival",
+   "uso": "Escamas (pigmento claro)",
    "status": "proposta"
   },
   {
@@ -12299,6 +14370,18 @@
    "status": "planilha"
   },
   {
+   "id": "gordura-foca-de-gelo-fino",
+   "nome": "Gordura de Foca-de-Gelo-Fino",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "foca-de-gelo-fino",
+   "uso": "Gordura usada em óleo de lamparina",
+   "status": "planilha"
+  },
+  {
    "id": "gordura-javali-riscado",
    "nome": "Gordura de Javali Riscado",
    "tipo": "alquimico",
@@ -12308,6 +14391,30 @@
    ],
    "origem": "javali-riscado",
    "uso": "Gordura para pomadas D",
+   "status": "planilha"
+  },
+  {
+   "id": "la-grossa-de-cabra-lanosa-dos-picos",
+   "nome": "Lã grossa de Cabra-Lanosa-dos-Picos",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "cabra-lanosa-dos-picos",
+   "uso": "fio de costura da neve",
+   "status": "planilha"
+  },
+  {
+   "id": "leite-cabra-lanosa-dos-picos",
+   "nome": "Leite de Cabra-Lanosa-dos-Picos",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "cabra-lanosa-dos-picos",
+   "uso": "Leite usado em fortificantes",
    "status": "planilha"
   },
   {
@@ -12380,6 +14487,18 @@
    ],
    "origem": "coruja-do-crepusculo",
    "uso": "Olhos para foco",
+   "status": "planilha"
+  },
+  {
+   "id": "olhos-coruja-nival",
+   "nome": "Olhos de Coruja-Nival",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "coruja-nival",
+   "uso": "Olhos usados em colírio de visão na neve",
    "status": "planilha"
   },
   {
@@ -12491,6 +14610,18 @@
    "status": "proposta"
   },
   {
+   "id": "pele-grossa-de-raposa-polar",
+   "nome": "Pele grossa de Raposa-Polar",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "raposa-polar",
+   "uso": "luvas e botas térmicas",
+   "status": "planilha"
+  },
+  {
    "id": "pele-leve-de-lebre-das-dunas",
    "nome": "Pele leve de Lebre-das-Dunas",
    "tipo": "material",
@@ -12536,6 +14667,18 @@
    ],
    "origem": "raposa-da-pedra-seca",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "penas-brancas-de-coruja",
+   "nome": "Penas brancas de coruja",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "coruja-nival",
+   "uso": "pincéis",
    "status": "planilha"
   },
   {
@@ -13061,6 +15204,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-bacalhau-do-norte",
+   "nome": "Carne de Bacalhau-do-Norte",
+   "tipo": "proteina",
+   "rank": "C",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "bacalhau-do-norte",
+   "uso": "proteína de bento",
+   "perfil": "conserva",
+   "status": "proposta"
+  },
+  {
    "id": "carne-bagre-rocha-cego",
    "nome": "Carne de Bagre-Rocha Cego",
    "tipo": "proteina",
@@ -13084,6 +15240,19 @@
    "origem": "baiacu-venenoso",
    "uso": "proteína de bento",
    "perfil": "leve",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-boi-lanudo",
+   "nome": "Carne de Boi-Lanudo",
+   "tipo": "proteina",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "boi-lanudo",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
    "status": "proposta"
   },
   {
@@ -13269,6 +15438,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-lobo-da-nevasca",
+   "nome": "Carne de Lobo-da-Nevasca",
+   "tipo": "proteina",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-da-nevasca",
+   "uso": "proteína de bento",
+   "perfil": "energetica",
+   "status": "proposta"
+  },
+  {
    "id": "carne-lobo-da-serra",
    "nome": "Carne de Lobo-da-Serra",
    "tipo": "proteina",
@@ -13279,6 +15461,19 @@
    "origem": "lobo-da-serra",
    "uso": "proteína de bento",
    "perfil": "conserva",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-lucio-glacial",
+   "nome": "Carne de Lúcio-Glacial",
+   "tipo": "proteina",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lucio-glacial",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
    "status": "proposta"
   },
   {
@@ -13357,6 +15552,19 @@
    "origem": "rato-das-eredas",
    "uso": "proteína de bento",
    "perfil": "leve",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-rena-da-tundra",
+   "nome": "Carne de Rena-da-Tundra",
+   "tipo": "proteina",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "rena-da-tundra",
+   "uso": "proteína de bento",
+   "perfil": "energetica",
    "status": "proposta"
   },
   {
@@ -13536,6 +15744,18 @@
    "status": "planilha"
   },
   {
+   "id": "chifres-de-rena-da-tundra",
+   "nome": "Chifres de Rena-da-Tundra",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "rena-da-tundra",
+   "uso": "cabos de arma",
+   "status": "planilha"
+  },
+  {
    "id": "corpo-transparente-peixe-miragem",
    "nome": "Corpo transparente de Peixe-Miragem",
    "tipo": "alquimico",
@@ -13546,6 +15766,18 @@
    "origem": "peixe-miragem",
    "uso": "Corpo transparente (reagente de ilusão)",
    "status": "proposta"
+  },
+  {
+   "id": "couro-de-rena",
+   "nome": "Couro de rena",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "rena-da-tundra",
+   "uso": "botas",
+   "status": "planilha"
   },
   {
    "id": "couro-elastico-de-enguia-densa",
@@ -13581,6 +15813,18 @@
    ],
    "origem": "antilope-seco",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-grosso-de-boi-lanudo",
+   "nome": "Couro grosso de boi-lanudo",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "boi-lanudo",
+   "uso": "armaduras",
    "status": "planilha"
   },
   {
@@ -13666,6 +15910,18 @@
    "origem": "rato-das-eredas",
    "uso": "artesanato, armas e armaduras",
    "status": "planilha"
+  },
+  {
+   "id": "dentes-lucio-glacial",
+   "nome": "Dentes de Lúcio-Glacial",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lucio-glacial",
+   "uso": "Dentes (lâminas finas)",
+   "status": "proposta"
   },
   {
    "id": "escamas-condutoras-de-salmao-trovao",
@@ -13764,6 +16020,18 @@
    "status": "proposta"
   },
   {
+   "id": "espinha-dorsal-de-bacalhau-do-norte",
+   "nome": "Espinha dorsal de Bacalhau-do-Norte",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "bacalhau-do-norte",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
    "id": "ferroes-alquimicos-de-escorpiao-da-mata",
    "nome": "Ferrões alquímicos de Escorpião da Mata",
    "tipo": "material",
@@ -13788,6 +16056,18 @@
    "status": "proposta"
   },
   {
+   "id": "garras-de-glutao-das-geleiras",
+   "nome": "Garras de Glutão-das-Geleiras",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "glutao-das-geleiras",
+   "uso": "garras de escalar",
+   "status": "planilha"
+  },
+  {
    "id": "garras-resistentes-de-coruja-ferro",
    "nome": "Garras resistentes de Coruja-Ferro",
    "tipo": "material",
@@ -13809,6 +16089,30 @@
    ],
    "origem": "doninha-rapida",
    "uso": "Glândula adrenal",
+   "status": "planilha"
+  },
+  {
+   "id": "glandula-glutao-das-geleiras",
+   "nome": "Glândula de Glutão-das-Geleiras",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "glutao-das-geleiras",
+   "uso": "Glândula usada em venenos de cheiro",
+   "status": "planilha"
+  },
+  {
+   "id": "gordura-boi-lanudo",
+   "nome": "Gordura de Boi-Lanudo",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "boi-lanudo",
+   "uso": "Gordura usada em pomadas duráveis",
    "status": "planilha"
   },
   {
@@ -13872,6 +16176,18 @@
    "status": "planilha"
   },
   {
+   "id": "la-de-boi-lanudo",
+   "nome": "Lã de boi-lanudo",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "boi-lanudo",
+   "uso": "mantos",
+   "status": "planilha"
+  },
+  {
    "id": "lingua-ossea-pirarucu-do-pantano",
    "nome": "Língua óssea de Pirarucu-do-Pântano",
    "tipo": "alquimico",
@@ -13881,6 +16197,18 @@
    ],
    "origem": "pirarucu-do-pantano",
    "uso": "Língua óssea (lixa alquímica)",
+   "status": "proposta"
+  },
+  {
+   "id": "mandibula-de-lucio-glacial",
+   "nome": "Mandíbula de Lúcio-Glacial",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lucio-glacial",
+   "uso": "artesanato, armas e armaduras",
    "status": "proposta"
   },
   {
@@ -13905,6 +16233,30 @@
    ],
    "origem": "salmao-trovao",
    "uso": "Músculo eletrizado (estimulante)",
+   "status": "proposta"
+  },
+  {
+   "id": "musgo-do-estomago-rena-da-tundra",
+   "nome": "Musgo do estômago de Rena-da-Tundra",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "rena-da-tundra",
+   "uso": "Musgo do estômago usado em digestivos",
+   "status": "planilha"
+  },
+  {
+   "id": "oleo-de-figado-bacalhau-do-norte",
+   "nome": "Óleo de fígado de Bacalhau-do-Norte",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "bacalhau-do-norte",
+   "uso": "Óleo de fígado (vigor)",
    "status": "proposta"
   },
   {
@@ -13956,6 +16308,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-antigelo-de-glutao-das-geleiras",
+   "nome": "Pele antigelo de Glutão-das-Geleiras",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "glutao-das-geleiras",
+   "uso": "forros",
+   "status": "planilha"
+  },
+  {
    "id": "pele-camuflada-de-jaguatirica-baixa",
    "nome": "Pele camuflada de Jaguatirica Baixa",
    "tipo": "material",
@@ -13977,6 +16341,18 @@
    ],
    "origem": "lobo-alfa",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "pele-de-nevasca",
+   "nome": "Pele de nevasca",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-da-nevasca",
+   "uso": "mantos",
    "status": "planilha"
   },
   {
@@ -14112,6 +16488,18 @@
    "status": "planilha"
   },
   {
+   "id": "presas-de-lobo-da-nevasca",
+   "nome": "Presas de Lobo-da-Nevasca",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-da-nevasca",
+   "uso": "pontas de arma",
+   "status": "planilha"
+  },
+  {
    "id": "presas-ocas-de-serpente-cuspideira",
    "nome": "Presas ocas de Serpente-Cuspideira",
    "tipo": "material",
@@ -14217,6 +16605,18 @@
    ],
    "origem": "lobo-alfa",
    "uso": "Sangue estimulante",
+   "status": "planilha"
+  },
+  {
+   "id": "sangue-lobo-da-nevasca",
+   "nome": "Sangue de Lobo-da-Nevasca",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-da-nevasca",
+   "uso": "Sangue usado em estimulantes",
    "status": "planilha"
   },
   {
@@ -14364,6 +16764,18 @@
    "status": "proposta"
   },
   {
+   "id": "bigodes-leopardo-das-neves",
+   "nome": "Bigodes de Leopardo-das-Neves",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "leopardo-das-neves",
+   "uso": "Bigodes usados em reagente sensorial",
+   "status": "planilha"
+  },
+  {
    "id": "carapaca-do-escorpiao-gigante-terrano",
    "nome": "Carapaça do Escorpião-Gigante Terrano",
    "tipo": "material",
@@ -14374,6 +16786,19 @@
    "origem": "escorpiao-gigante-terrano",
    "uso": "armaduras (citado na aba Armaduras)",
    "status": "planilha"
+  },
+  {
+   "id": "carne-alce-de-gelo",
+   "nome": "Carne de Alce-de-Gelo",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "alce-de-gelo",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
   },
   {
    "id": "carne-atum-gigante",
@@ -14462,6 +16887,19 @@
     "fogo"
    ],
    "origem": "esturjao-musgo",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-halibute-gigante",
+   "nome": "Carne de Halibute-Gigante",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "halibute-gigante",
    "uso": "proteína de bento",
    "perfil": "pesada",
    "status": "proposta"
@@ -14636,6 +17074,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-morsa-presa-longa",
+   "nome": "Carne de Morsa-Presa-Longa",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "morsa-presa-longa",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
    "id": "carne-peixe-escorpiao-das-areias",
    "nome": "Carne de Peixe-Escorpião das Areias",
    "tipo": "proteina",
@@ -14701,6 +17152,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-salmao-de-geleira",
+   "nome": "Carne de Salmão-de-Geleira",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "salmao-de-geleira",
+   "uso": "proteína de bento",
+   "perfil": "energetica",
+   "status": "proposta"
+  },
+  {
    "id": "carne-serpente-quebra-osso",
    "nome": "Carne de Serpente-Quebra-Osso",
    "tipo": "proteina",
@@ -14737,6 +17201,19 @@
    "origem": "tubarao-areia",
    "uso": "proteína de bento",
    "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-urso-branco-da-banquisa",
+   "nome": "Carne de Urso-Branco-da-Banquisa",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "urso-branco-da-banquisa",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
    "status": "proposta"
   },
   {
@@ -14777,6 +17254,18 @@
    "status": "planilha"
   },
   {
+   "id": "chifres-largos-de-alce-de-gelo",
+   "nome": "Chifres largos de Alce-de-Gelo",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "alce-de-gelo",
+   "uso": "escudos e tessen",
+   "status": "planilha"
+  },
+  {
    "id": "chifres-largos-de-cervo-de-chifre-largo",
    "nome": "Chifres Largos de Cervo de Chifre Largo",
    "tipo": "material",
@@ -14813,6 +17302,30 @@
    "status": "planilha"
   },
   {
+   "id": "couro-de-alce",
+   "nome": "Couro de alce",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "alce-de-gelo",
+   "uso": "armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-furtivo-de-leopardo-das-neves",
+   "nome": "Couro furtivo de Leopardo-das-Neves",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "leopardo-das-neves",
+   "uso": "camuflagem",
+   "status": "planilha"
+  },
+  {
    "id": "couro-grosso-de-lobo-do-deserto",
    "nome": "Couro grosso de Lobo-do-Deserto",
    "tipo": "material",
@@ -14834,6 +17347,18 @@
    ],
    "origem": "lobo-do-planalto",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-grosso-de-morsa",
+   "nome": "Couro grosso de morsa",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "morsa-presa-longa",
+   "uso": "armaduras",
    "status": "planilha"
   },
   {
@@ -14918,6 +17443,18 @@
    ],
    "origem": "truta-relampago",
    "uso": "Escamas carregadas (catalisador raiton)",
+   "status": "proposta"
+  },
+  {
+   "id": "escamas-de-degelo-de-salmao-de-geleira",
+   "nome": "Escamas de degelo de Salmão-de-Geleira",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "salmao-de-geleira",
+   "uso": "artesanato, armas e armaduras",
    "status": "proposta"
   },
   {
@@ -15029,6 +17566,42 @@
    "status": "planilha"
   },
   {
+   "id": "figado-halibute-gigante",
+   "nome": "Fígado de Halibute-Gigante",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "halibute-gigante",
+   "uso": "Fígado (pomada durável)",
+   "status": "proposta"
+  },
+  {
+   "id": "figado-urso-branco-da-banquisa",
+   "nome": "Fígado de Urso-Branco-da-Banquisa",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "urso-branco-da-banquisa",
+   "uso": "Fígado usado em venenos (excesso de vitalidade)",
+   "status": "planilha"
+  },
+  {
+   "id": "garras-de-urso-branco",
+   "nome": "Garras de urso-branco",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "urso-branco-da-banquisa",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
    "id": "glandula-de-vigor-lagarto-de-espora-ossea",
    "nome": "Glândula de vigor de Lagarto-de-Espora Óssea",
    "tipo": "alquimico",
@@ -15077,6 +17650,18 @@
    "status": "planilha"
   },
   {
+   "id": "gordura-de-urso-branco",
+   "nome": "Gordura de urso-branco",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "urso-branco-da-banquisa",
+   "uso": "pomadas",
+   "status": "planilha"
+  },
+  {
    "id": "gordura-do-ventre-atum-gigante",
    "nome": "Gordura do ventre de Atum-Gigante",
    "tipo": "alquimico",
@@ -15110,6 +17695,18 @@
    ],
    "origem": "javardo-ferro",
    "uso": "Gordura usada em pomadas duráveis",
+   "status": "planilha"
+  },
+  {
+   "id": "gordura-morsa-presa-longa",
+   "nome": "Gordura de Morsa-Presa-Longa",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "morsa-presa-longa",
+   "uso": "Gordura usada em óleo de lamparina",
    "status": "planilha"
   },
   {
@@ -15149,6 +17746,30 @@
    "status": "planilha"
   },
   {
+   "id": "marfim-de-morsa-presa-longa",
+   "nome": "Marfim de Morsa-Presa-Longa",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "morsa-presa-longa",
+   "uso": "cabos, kunai e senbon",
+   "status": "planilha"
+  },
+  {
+   "id": "medula-alce-de-gelo",
+   "nome": "Medula de Alce-de-Gelo",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "alce-de-gelo",
+   "uso": "Medula usada em fortificantes",
+   "status": "planilha"
+  },
+  {
    "id": "oleo-cortante-peixe-serrote",
    "nome": "Óleo cortante de Peixe-Serrote",
    "tipo": "alquimico",
@@ -15173,6 +17794,18 @@
    "status": "planilha"
   },
   {
+   "id": "ovas-laranja-salmao-de-geleira",
+   "nome": "Ovas laranja de Salmão-de-Geleira",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "salmao-de-geleira",
+   "uso": "Ovas laranja (regeneração)",
+   "status": "proposta"
+  },
+  {
    "id": "ovas-negras-esturjao-musgo",
    "nome": "Ovas negras de Esturjão-Musgo",
    "tipo": "alquimico",
@@ -15183,6 +17816,18 @@
    "origem": "esturjao-musgo",
    "uso": "Ovas negras (regeneração)",
    "status": "proposta"
+  },
+  {
+   "id": "pele-branca-de-urso",
+   "nome": "Pele branca de urso",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "urso-branco-da-banquisa",
+   "uso": "mantos",
+   "status": "planilha"
   },
   {
    "id": "pele-de-lobo-anciao",
@@ -15281,6 +17926,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-lisa-de-halibute-gigante",
+   "nome": "Pele lisa de Halibute-Gigante",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "halibute-gigante",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
    "id": "penas-e-couro-de-avestruz-das-areias",
    "nome": "Penas e couro de Avestruz-das-Areias",
    "tipo": "material",
@@ -15338,6 +17995,18 @@
    ],
    "origem": "javardo-ferro",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "presas-de-leopardo",
+   "nome": "Presas de leopardo",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "leopardo-das-neves",
+   "uso": "armas",
    "status": "planilha"
   },
   {
@@ -15676,6 +18345,32 @@
    "status": "proposta"
   },
   {
+   "id": "carne-lobo-branco-anciao",
+   "nome": "Carne de Lobo-Branco Ancião",
+   "tipo": "proteina",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-branco-anciao",
+   "uso": "proteína de bento",
+   "perfil": "ritual",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-mamute-da-geada",
+   "nome": "Carne de Mamute-da-Geada",
+   "tipo": "proteina",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "mamute-da-geada",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
    "id": "carne-marlim-azul",
    "nome": "Carne de Marlim-Azul",
    "tipo": "proteina",
@@ -15871,6 +18566,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-taimen-da-geleira",
+   "nome": "Carne de Taimen-da-Geleira",
+   "tipo": "proteina",
+   "rank": "A",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "taimen-da-geleira",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
    "id": "carne-tubarao-cinza-costeiro",
    "nome": "Carne de Tubarão-Cinza Costeiro",
    "tipo": "proteina",
@@ -15881,6 +18589,19 @@
    "origem": "tubarao-cinza-costeiro",
    "uso": "proteína de bento",
    "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-tubarao-dormente-do-gelo",
+   "nome": "Carne de Tubarão-Dormente do Gelo",
+   "tipo": "proteina",
+   "rank": "A",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "tubarao-dormente-do-gelo",
+   "uso": "proteína de bento",
+   "perfil": "proibida",
    "status": "proposta"
   },
   {
@@ -15934,6 +18655,18 @@
    "status": "proposta"
   },
   {
+   "id": "coracao-tigre-da-nevasca",
+   "nome": "Coração de Tigre-da-Nevasca",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "tigre-da-nevasca",
+   "uso": "Coração usado em estimulantes fortes",
+   "status": "planilha"
+  },
+  {
    "id": "couraca-pesada-de-lagarto-colosso-rochoso",
    "nome": "Couraça pesada de Lagarto-Colosso Rochoso",
    "tipo": "material",
@@ -15958,6 +18691,18 @@
    "status": "planilha"
   },
   {
+   "id": "couro-aspero-de-tubarao-dormente-do-gelo",
+   "nome": "Couro áspero de Tubarão-Dormente do Gelo",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "tubarao-dormente-do-gelo",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
    "id": "couro-bruto-de-tubarao-cinza-costeiro",
    "nome": "Couro bruto de Tubarão-Cinza Costeiro",
    "tipo": "material",
@@ -15967,6 +18712,18 @@
    ],
    "origem": "tubarao-cinza-costeiro",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-de-mamute",
+   "nome": "Couro de mamute",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "mamute-da-geada",
+   "uso": "armaduras",
    "status": "planilha"
   },
   {
@@ -16004,6 +18761,18 @@
    "origem": "poraque-das-mares",
    "uso": "artesanato, armas e armaduras",
    "status": "proposta"
+  },
+  {
+   "id": "couro-listrado-de-tigre-da-nevasca",
+   "nome": "Couro listrado de Tigre-da-Nevasca",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "tigre-da-nevasca",
+   "uso": "armaduras",
+   "status": "planilha"
   },
   {
    "id": "couro-premium-de-leao-das-alturas",
@@ -16114,6 +18883,18 @@
    "status": "proposta"
   },
   {
+   "id": "escamas-grandes-de-taimen-da-geleira",
+   "nome": "Escamas grandes de Taimen-da-Geleira",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "taimen-da-geleira",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
    "id": "escamas-raras-de-serpente-imperial-da-pedra-viva",
    "nome": "Escamas raras de Serpente-Imperial da Pedra Viva",
    "tipo": "material",
@@ -16148,6 +18929,18 @@
    "origem": "serpente-imperial-das-dunas",
    "uso": "artesanato, armas e armaduras",
    "status": "planilha"
+  },
+  {
+   "id": "escamas-rubras-taimen-da-geleira",
+   "nome": "Escamas rubras de Taimen-da-Geleira",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "taimen-da-geleira",
+   "uso": "Escamas rubras (foco)",
+   "status": "proposta"
   },
   {
    "id": "escamas-solares-de-peixe-sol-do-oasis-escondido",
@@ -16210,6 +19003,18 @@
    "status": "planilha"
   },
   {
+   "id": "figado-tubarao-dormente-do-gelo",
+   "nome": "Fígado de Tubarão-Dormente do Gelo",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "tubarao-dormente-do-gelo",
+   "uso": "Fígado (veneno de frio)",
+   "status": "proposta"
+  },
+  {
    "id": "garras-curvas-de-pantera-do-sub-bosque",
    "nome": "Garras Curvas de Pantera do Sub-Bosque",
    "tipo": "material",
@@ -16258,6 +19063,18 @@
    "status": "planilha"
   },
   {
+   "id": "la-de-mamute",
+   "nome": "Lã de mamute",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "mamute-da-geada",
+   "uso": "mantos",
+   "status": "planilha"
+  },
+  {
    "id": "lanterna-abissal-de-peixe-lanterna-abissal",
    "nome": "Lanterna abissal de Peixe-Lanterna Abissal",
    "tipo": "material",
@@ -16282,6 +19099,30 @@
    "status": "proposta"
   },
   {
+   "id": "marfim-de-mamute",
+   "nome": "Marfim de mamute",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "mamute-da-geada",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
+   "id": "medula-mamute-da-geada",
+   "nome": "Medula de Mamute-da-Geada",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "mamute-da-geada",
+   "uso": "Medula usada em fortificantes fortes",
+   "status": "planilha"
+  },
+  {
    "id": "oleo-denso-morsa-de-pedra",
    "nome": "Óleo denso de Morsa-de-Pedra",
    "tipo": "alquimico",
@@ -16291,6 +19132,18 @@
    ],
    "origem": "morsa-de-pedra",
    "uso": "Óleo denso",
+   "status": "planilha"
+  },
+  {
+   "id": "olhos-aguia-rei-glacial",
+   "nome": "Olhos de Águia-Rei Glacial",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "aguia-rei-glacial",
+   "uso": "Olhos usados em colírio de visão distante",
    "status": "planilha"
   },
   {
@@ -16426,6 +19279,18 @@
    "status": "planilha"
   },
   {
+   "id": "pelo-branco-ancestral-de-lobo-branco-anciao",
+   "nome": "Pelo branco ancestral de Lobo-Branco Ancião",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-branco-anciao",
+   "uso": "mantos",
+   "status": "planilha"
+  },
+  {
    "id": "penas-lendaveis-de-aguia-rei-dos-picos",
    "nome": "Penas lendáveis de Águia-Rei dos Picos",
    "tipo": "material",
@@ -16435,6 +19300,42 @@
    ],
    "origem": "aguia-rei-dos-picos",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "penas-que-nao-molham-de-aguia-rei-glacial",
+   "nome": "Penas que não molham de Águia-Rei Glacial",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "aguia-rei-glacial",
+   "uso": "flechas e mantos",
+   "status": "planilha"
+  },
+  {
+   "id": "presas-ancias-de-lobo-branco-anciao",
+   "nome": "Presas anciãs de Lobo-Branco Ancião",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-branco-anciao",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
+   "id": "presas-de-tigre",
+   "nome": "Presas de tigre",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "tigre-da-nevasca",
+   "uso": "armas",
    "status": "planilha"
   },
   {
@@ -16531,6 +19432,18 @@
    ],
    "origem": "leao-terrano-das-planicies",
    "uso": "Sangue de foco",
+   "status": "planilha"
+  },
+  {
+   "id": "sangue-lobo-branco-anciao",
+   "nome": "Sangue de Lobo-Branco Ancião",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-branco-anciao",
+   "uso": "Sangue usado em pílulas de chakra",
    "status": "planilha"
   },
   {
@@ -16767,6 +19680,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-esturjao-branco-glacial",
+   "nome": "Carne de Esturjão-Branco Glacial",
+   "tipo": "proteina",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "esturjao-branco-glacial",
+   "uso": "proteína de bento",
+   "perfil": "ritual",
+   "status": "proposta"
+  },
+  {
    "id": "carne-esturjao-petreo-milenar",
    "nome": "Carne de Esturjão-Pétreo Milenar",
    "tipo": "proteina",
@@ -16842,6 +19768,19 @@
    "origem": "lula-colosso-abissal",
    "uso": "proteína de bento",
    "perfil": "proibida",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-orca-rei-do-mar-gelado",
+   "nome": "Carne de Orca-Rei do Mar Gelado",
+   "tipo": "proteina",
+   "rank": "S",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "orca-rei-do-mar-gelado",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
    "status": "proposta"
   },
   {
@@ -16988,6 +19927,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-urso-tita-da-geleira-eterna",
+   "nome": "Carne de Urso-Titã da Geleira Eterna",
+   "tipo": "proteina",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "urso-tita-da-geleira-eterna",
+   "uso": "proteína de bento",
+   "perfil": "ritual",
+   "status": "proposta"
+  },
+  {
    "id": "carne-urso-tita-da-montanha",
    "nome": "Carne de Urso-Titã da Montanha",
    "tipo": "proteina",
@@ -17063,6 +20015,18 @@
    "status": "planilha"
   },
   {
+   "id": "coracao-urso-tita-da-geleira-eterna",
+   "nome": "Coração de Urso-Titã da Geleira Eterna",
+   "tipo": "alquimico",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "urso-tita-da-geleira-eterna",
+   "uso": "Coração usado em alquimia S",
+   "status": "planilha"
+  },
+  {
    "id": "couro-do-leviatinho",
    "nome": "Couro do Leviatinho",
    "tipo": "material",
@@ -17135,6 +20099,18 @@
    "status": "planilha"
   },
   {
+   "id": "dentes-de-orca-rei-do-mar-gelado",
+   "nome": "Dentes de Orca-Rei do Mar Gelado",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "orca-rei-do-mar-gelado",
+   "uso": "artesanato, armas e armaduras",
+   "status": "proposta"
+  },
+  {
    "id": "escamas-ancestrais-de-carpa-dragao-ancestral",
    "nome": "Escamas ancestrais de Carpa-Dragão Ancestral",
    "tipo": "material",
@@ -17157,6 +20133,18 @@
    "origem": "peixe-aquifero-ancestral",
    "uso": "artesanato, armas e armaduras",
    "status": "proposta"
+  },
+  {
+   "id": "escamas-de-gelo-eterno",
+   "nome": "Escamas de gelo eterno",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "verme-de-gelo-ancestral",
+   "uso": "armaduras",
+   "status": "planilha"
   },
   {
    "id": "escamas-de-raio-de-salmao-raijin",
@@ -17399,6 +20387,30 @@
    "status": "planilha"
   },
   {
+   "id": "garras-de-tita",
+   "nome": "Garras de titã",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "urso-tita-da-geleira-eterna",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
+   "id": "gordura-real-orca-rei-do-mar-gelado",
+   "nome": "Gordura real de Orca-Rei do Mar Gelado",
+   "tipo": "alquimico",
+   "rank": "S",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "orca-rei-do-mar-gelado",
+   "uso": "Gordura real (vigor S)",
+   "status": "proposta"
+  },
+  {
    "id": "lingua-real-pirarucu-rei-dos-mangues",
    "nome": "Língua real de Pirarucu-Rei dos Mangues",
    "tipo": "alquimico",
@@ -17483,6 +20495,18 @@
    "status": "planilha"
   },
   {
+   "id": "ovas-brancas-esturjao-branco-glacial",
+   "nome": "Ovas brancas de Esturjão-Branco Glacial",
+   "tipo": "alquimico",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "esturjao-branco-glacial",
+   "uso": "Ovas brancas (regeneração S)",
+   "status": "proposta"
+  },
+  {
    "id": "ovas-de-pedra-esturjao-petreo-milenar",
    "nome": "Ovas de pedra de Esturjão-Pétreo Milenar",
    "tipo": "alquimico",
@@ -17495,6 +20519,18 @@
    "status": "proposta"
   },
   {
+   "id": "pele-de-tita",
+   "nome": "Pele de titã",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "urso-tita-da-geleira-eterna",
+   "uso": "armaduras",
+   "status": "planilha"
+  },
+  {
    "id": "pele-de-urso-colosso",
    "nome": "Pele de Urso Colosso",
    "tipo": "material",
@@ -17504,6 +20540,30 @@
    ],
    "origem": "urso-colosso-ancestral",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "pelo-de-aurora",
+   "nome": "Pelo de aurora",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-aurora",
+   "uso": "mantos",
+   "status": "planilha"
+  },
+  {
+   "id": "pelo-luminoso-lobo-aurora",
+   "nome": "Pelo luminoso de Lobo-Aurora",
+   "tipo": "alquimico",
+   "rank": "S",
+   "regioes": [
+    "ventos"
+   ],
+   "origem": "lobo-aurora",
+   "uso": "Pelo luminoso usado em selos e pergaminhos S",
    "status": "planilha"
   },
   {
@@ -17552,6 +20612,18 @@
    ],
    "origem": "carpa-dragao-ancestral",
    "uso": "Pérola do bigode (essência)",
+   "status": "proposta"
+  },
+  {
+   "id": "placas-glaciais-de-esturjao-branco-glacial",
+   "nome": "Placas glaciais de Esturjão-Branco Glacial",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "esturjao-branco-glacial",
+   "uso": "artesanato, armas e armaduras",
    "status": "proposta"
   },
   {
@@ -17735,6 +20807,18 @@
    "status": "planilha"
   },
   {
+   "id": "veneno-de-frio-verme-de-gelo-ancestral",
+   "nome": "Veneno de frio de Verme-de-Gelo Ancestral",
+   "tipo": "alquimico",
+   "rank": "S",
+   "regioes": [
+    "relampago"
+   ],
+   "origem": "verme-de-gelo-ancestral",
+   "uso": "Veneno de frio usado em venenos S",
+   "status": "planilha"
+  },
+  {
    "id": "veneno-puro-serpente-marechal",
    "nome": "Veneno puro de Serpente-Marechal",
    "tipo": "alquimico",
@@ -17810,6 +20894,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-narval-da-aurora",
+   "nome": "Carne de Narval da Aurora",
+   "tipo": "proteina",
+   "rank": "SS",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "narval-da-aurora",
+   "uso": "proteína de bento",
+   "perfil": "ritual",
+   "status": "proposta"
+  },
+  {
    "id": "carne-peixe-rei-do-redemoinho",
    "nome": "Carne de Peixe-Rei do Redemoinho",
    "tipo": "proteina",
@@ -17820,6 +20917,18 @@
    "origem": "peixe-rei-do-redemoinho",
    "uso": "proteína de bento",
    "perfil": "ritual",
+   "status": "proposta"
+  },
+  {
+   "id": "chifre-espiral-de-narval-da-aurora",
+   "nome": "Chifre espiral de Narval da Aurora",
+   "tipo": "material",
+   "rank": "SS",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "narval-da-aurora",
+   "uso": "artesanato, armas e armaduras",
    "status": "proposta"
   },
   {
@@ -17916,6 +21025,18 @@
    ],
    "origem": "enguia-trovao-primordial",
    "uso": "Núcleo do trovão",
+   "status": "proposta"
+  },
+  {
+   "id": "oleo-de-aurora-narval-da-aurora",
+   "nome": "Óleo de aurora de Narval da Aurora",
+   "tipo": "alquimico",
+   "rank": "SS",
+   "regioes": [
+    "agua"
+   ],
+   "origem": "narval-da-aurora",
+   "uso": "Óleo de aurora (essência SS)",
    "status": "proposta"
   }
  ],
@@ -18578,7 +21699,8 @@
       "rato-do-deserto",
       "passaro-da-duna",
       "inseto-cascudo",
-      "peixe-gato-do-oasis"
+      "lebre-das-neves",
+      "perdiz-branca"
      ],
      "nota": "carne ou peixe comestível de rank igual ou maior; o perfil da carne dá um bônus"
     },
@@ -18590,7 +21712,8 @@
      "exemplos": [
       "cogumelo-seco-palido",
       "fruto-ressequido",
-      "raiz-rija"
+      "raiz-rija",
+      "baga-mirtilo-das-neves"
      ],
      "nota": "cogumelo, raiz, fruto, baga ou semente do rank (Guia 3)"
     },
@@ -18903,7 +22026,7 @@
       "besouro-pedra",
       "coruja-do-crepusculo",
       "lebre-das-dunas",
-      "bagre-das-dunas"
+      "raposa-polar"
      ],
      "nota": "carne ou peixe comestível de rank igual ou maior; o perfil da carne dá um bônus"
     },
@@ -18915,7 +22038,9 @@
      "exemplos": [
       "cogumelo-amargo-solar",
       "raiz-refrescante",
-      "semente-oleosa-do-vento"
+      "semente-oleosa-do-vento",
+      "baga-dourada-da-tundra",
+      "raiz-batata-da-neve"
      ],
      "nota": "cogumelo, raiz, fruto, baga ou semente do rank (Guia 3)"
     },
@@ -18968,7 +22093,7 @@
       "coruja-de-altura",
       "cabrito-pedra",
       "carcara-das-alturas",
-      "truta-arco-iris-serrana"
+      "cabra-lanosa-dos-picos"
      ],
      "nota": "carne ou peixe comestível de rank igual ou maior; o perfil da carne dá um bônus"
     },
@@ -19236,7 +22361,7 @@
       "serpente-cuspideira",
       "antilope-seco",
       "abutre-do-sol",
-      "peixe-miragem"
+      "lobo-da-nevasca"
      ],
      "nota": "carne ou peixe comestível de rank igual ou maior; o perfil da carne dá um bônus"
     },
@@ -19248,7 +22373,8 @@
      "exemplos": [
       "baga-casca-dura",
       "cogumelo-vigor-seco",
-      "raiz-rubra-quente"
+      "raiz-rubra-quente",
+      "cogumelo-de-betula"
      ],
      "nota": "cogumelo, raiz, fruto, baga ou semente do rank (Guia 3)"
     },
@@ -19578,7 +22704,8 @@
       "lobo-do-deserto",
       "lagarto-de-crista",
       "avestruz-das-areias",
-      "peixe-escorpiao-das-areias"
+      "urso-branco-da-banquisa",
+      "morsa-presa-longa"
      ],
      "nota": "carne ou peixe comestível de rank igual ou maior; o perfil da carne dá um bônus"
     },
@@ -19919,7 +23046,8 @@
       "leao-de-areia",
       "hiena-alfa-do-vento",
       "lagarto-colosso-solar",
-      "peixe-sol-do-oasis-escondido"
+      "mamute-da-geada",
+      "lobo-branco-anciao"
      ],
      "nota": "carne ou peixe comestível de rank igual ou maior; o perfil da carne dá um bônus"
     },
@@ -19999,7 +23127,8 @@
      "qtd": 2,
      "exemplos": [
       "cogumelo-nobre-trovejante",
-      "raiz-antiga-condutora"
+      "raiz-antiga-condutora",
+      "fruto-de-gelo"
      ],
      "nota": "cogumelo, raiz, fruto, baga ou semente do rank (Guia 3)"
     },
@@ -20323,6 +23452,7 @@
       "urso-tita-da-montanha",
       "serpente-deus-das-rochas",
       "leao-ancestral-do-pico",
+      "urso-tita-da-geleira-eterna",
       "salmao-raijin"
      ],
      "nota": "carne ou peixe comestível de rank igual ou maior; o perfil da carne dá um bônus"
@@ -20334,7 +23464,8 @@
      "qtd": 2,
      "exemplos": [
       "cogumelo-vital-do-trovao",
-      "raiz-primordial-dos-picos"
+      "raiz-primordial-dos-picos",
+      "semente-do-degelo-eterno"
      ],
      "nota": "cogumelo, raiz, fruto, baga ou semente do rank (Guia 3)"
     },
@@ -20703,7 +23834,13 @@
    "alma-renascida",
    "luz-imortal",
    "nevoa-divina",
-   "vida-profunda"
+   "vida-profunda",
+   "folha-de-labrador",
+   "raiz-rosada-da-tundra",
+   "flor-de-edelvais",
+   "lirio-da-neve-azul",
+   "lotus-de-gelo",
+   "flor-da-aurora-eterna"
   ],
   "veneno": [
    "espinho-louco",
@@ -20735,7 +23872,13 @@
    "beijo-final",
    "grito-nada",
    "mar-seco-interno",
-   "ossos-que-choram"
+   "ossos-que-choram",
+   "agulha-de-geada",
+   "cicuta-branca",
+   "aconito-azul",
+   "cogumelo-sono-branco",
+   "orvalho-negro-da-geleira",
+   "suspiro-do-inverno-eterno"
   ],
   "minerio": [
    "bronze-comum",
@@ -20848,7 +23991,13 @@
    "raiz-primordial-da-terra",
    "raiz-primordial-das-mares",
    "raiz-primordial-do-deserto",
-   "raiz-primordial-dos-picos"
+   "raiz-primordial-dos-picos",
+   "baga-mirtilo-das-neves",
+   "baga-dourada-da-tundra",
+   "raiz-batata-da-neve",
+   "cogumelo-de-betula",
+   "fruto-de-gelo",
+   "semente-do-degelo-eterno"
   ],
   "madeira": [
    "madeira-clara",
@@ -20933,7 +24082,13 @@
    "madeira-silenciosa",
    "madeira-silenciosa-abissal",
    "madeira-silenciosa-da-tempestade",
-   "madeira-silenciosa-do-deserto"
+   "madeira-silenciosa-do-deserto",
+   "madeira-de-pinheiro-anao",
+   "madeira-de-betula-branca",
+   "madeira-de-larico-dourado",
+   "madeira-de-abeto-prateado",
+   "madeira-de-cedro-gelado-anciao",
+   "madeira-de-pinheiro-eterno-da-aurora"
   ]
  },
  "armas": [

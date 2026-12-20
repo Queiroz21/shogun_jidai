@@ -8,12 +8,12 @@ let tilesetPromise = null;
 export function loadTileset() {
   tilesetPromise ||= (async () => {
     const [manifest, image] = await Promise.all([
-      fetch("assets/map-tiles/manifest.json?v=5").then(response => response.json()),
+      fetch("assets/map-tiles/manifest.json?v=6").then(response => response.json()),
       new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = () => resolve(image);
         image.onerror = () => reject(new Error("Não foi possível carregar os tiles do mapa."));
-        image.src = "assets/map-tiles/atlas.png?v=5";
+        image.src = "assets/map-tiles/atlas.png?v=6";
       })
     ]);
     return { manifest, image };
@@ -76,9 +76,10 @@ export function allowedInZone(zone, name) {
   if (name.startsWith("corte-")) { const region = COLETA_REGIAO[zone.id]; return !region || name.startsWith(`corte-${region}-`); }
   if (name.startsWith("veio-") || name.startsWith("erva-") || name.startsWith("coleta-")) return true;
   // Caça: animal só na região dele (zona sem par mostra todos). Pesca: água doce em todo lugar, mar só na costa e nas ilhas.
-  if (name.startsWith("caca-")) { const region = COLETA_REGIAO[zone.id]; return !region || name.startsWith(`caca-${region}-`); }
+  if (name.startsWith("caca-neve-")) return zone.id === "neve";  // bichos de frio só nas terras geladas
+  if (name.startsWith("caca-")) { const region = COLETA_REGIAO[zone.id]; return zone.id !== "neve" && (!region || name.startsWith(`caca-${region}-`)); }
   if (name.startsWith("pesca-doce-") || name.startsWith("pergaminho-perdido-")) return true;
-  if (name.startsWith("pesca-mar-")) return ["costa", "pantano", "vulcanico", "cerejeira", "outono"].includes(zone.id);
+  if (name.startsWith("pesca-mar-")) return ["costa", "pantano", "vulcanico", "cerejeira", "outono", "neve"].includes(zone.id);
   const own = [...zone.ground, ...zone.patch, ...zone.trees, ...zone.bushes, ...zone.rocks, ...zone.flowers, ...zone.houses, ...zone.special, zone.canopy, zone.water, zone.fence].filter(Boolean);
   const base = name.replace(/-\d+-\d+$/, "").replace(/-[01]{4}$/, "");
   return own.some(item => name === item || base === item || name.startsWith(`${item}-`)) || UNIVERSAL.some(prefix => name.startsWith(prefix));

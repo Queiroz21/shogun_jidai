@@ -35,6 +35,15 @@ rows = [r for r in wb["Animais"].iter_rows(min_row=2, values_only=True) if r[1]]
 arm_rows = [r for r in wb["Armaduras"].iter_rows(min_row=2, values_only=True) if r[1]]
 bioma_desc = {REG[r[0]]: (r[1], r[2]) for r in wb["Regiões"].iter_rows(min_row=2, values_only=True) if r[0] in REG}
 
+# fauna da neve (tools/craft/neve.py, pedido de 20/12): entra como se fosse linha da planilha, marcada com neve=True
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import neve as NEVE
+NEVE_NOMES = {}
+for k, (nome, reg_txt, rank, onde, carne, comport, alq, recursos, desc) in enumerate(NEVE.ANIMAIS):
+    rows.append((len(rows) + 1, nome, reg_txt, rank, None, carne or "", comport, alq, recursos, "Sim" if carne else "Não", onde, desc))
+    NEVE_NOMES[nome] = NEVE.AREA_ANIMAL[reg_txt]
+
 # ------------------------------------------- propriedades derivadas (proposta)
 PERFIS = {
     # perfil: (bônus no bento, dias de conserva da carne crua)
@@ -74,6 +83,8 @@ GRUPO_MIN = {"E": 1, "D": 1, "C": 2, "B": 2, "A": 3, "S": 4, "SS": 5}
 PORCOES = {"E": 1, "D": 2, "C": 2, "B": 3, "A": 3, "S": 4, "SS": 5}
 
 ARQUETIPOS = [  # palavra no nome -> desenho do tile
+    ("mamute", "mamute"), ("boi", "boi"), ("alce", "cervo"), ("perdiz", "ave"), ("lemingue", "roedor"), ("arminho", "roedor"),
+    ("glutao", "roedor"), ("tigre", "felino"),  # neve (20/12)
     ("baleia", "baleia"), ("leviat", "baleia"), ("verme", "verme"), ("colosso de areia", "colosso"), ("colosso terrano", "colosso"),
     ("guardiao", "colosso"), ("escorpiao", "escorpiao"), ("besouro", "inseto"), ("inseto", "inseto"), ("caranguejo", "caranguejo"),
     ("lagosta", "caranguejo"), ("mexilhao", "concha"), ("polvo", "polvo"), ("tubarao", "tubarao"), ("raia", "raia"),
@@ -170,6 +181,9 @@ for r in rows:
         "pesca": regiao == "agua" and arq in AQUATICOS,
         "materiais": mats, "armaduras": [], "armas": [], "status": "planilha",
     }
+    if nome in NEVE_NOMES:
+        a["neve"] = True; a["areas"] = NEVE_NOMES[nome]; a["tile"] = f"caca-neve-{aid}"; a["status"] = "proposta"
+        if come: a["bento"]["bonus_regiao"] = NEVE.BONUS
     animais.append(a)
     por_nome[slug(nome)] = a
 
@@ -296,6 +310,8 @@ P = [
  ("Peixe-Rei do Redemoinho","oceano","agua","SS","centro do Mar do Redemoinho (evento)","Carne divina","evento da ADM","diurno","Coroa de espinhas (essência SS)","Escamas do redemoinho","O redemoinho gira em volta dele. Ninguém voltou de lá para contar."),
  ("Celacanto Abissal Eterno","oceano","agua","SS","fossa mais funda do mar (evento)","Carne eterna","evento da ADM","noturno","Fóssil vivo (essência SS)","Escamas eternas","Mais velho que os bijuus. Não morre de velhice."),
 ]
+NEVE_PEIXES = {slug(t[0]) for t in NEVE.PEIXES}
+P += NEVE.PEIXES
 EQUIP = {"E": "vara simples, rede de mão ou cesto", "D": "vara reforçada (linha grossa)", "C": "vara de bambu temperado ou arpão leve",
          "B": "arpão de ferro (Barra C) e barco pequeno", "A": "arpão de chakra (Barra B) e barco", "S": "expedição: barco, 3+ pessoas e arpão S",
          "SS": "evento da ADM"}
@@ -331,6 +347,10 @@ for nome, agua, regiao, rank, habitat, carne, isca, per, alq, mat, desc in P:
                   "aviso": "exige preparo de mestre (Restaurante e Casa de Chá); mal preparado, envenena (Veneno Muscular C)" if "Baiacu" in nome else None},
         "uso_alquimico": alq, "materiais": mats, "tile": f"pesca-{'doce' if agua == 'doce' else 'mar'}-{pid}", "status": "proposta",
     })
+    if pid in NEVE_PEIXES:
+        peixes[-1].update({"neve": True, "areas": [NEVE.AREAS["mar"]] if agua == "oceano" else ([NEVE.AREAS["tundra"]] if regiao == "ventos" else [NEVE.AREAS["cordilheira"]])})
+        peixes[-1]["bento"]["bonus_regiao"] = NEVE.BONUS
+        if "Tubarão" in nome: peixes[-1]["bento"]["aviso"] = "crua é venenosa: só serve fermentada (conserva) na Casa de Chá; sem preparo, envenena (Veneno Muscular C)"
 
 # ---------------------------------------------------------------- barras e materiais de ofício (proposta)
 MINERIO_POR_RANK = {}
@@ -394,8 +414,6 @@ for rank, tnome, alcance, dias, pqtd, extra, onde, prop in TIERS:
         })
 
 # ---------------------------------------------------------------- armas (v2: refeitas uma a uma em equipamentos.py)
-import os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import equipamentos as EQ
 MADEIRA_RANK = {}
 for i in craft["itens"]:
@@ -569,11 +587,13 @@ CATEGORIAS = [
   "como_funciona": ["Cada região tem seus animais (planilha do bestiário): Fogo 38, Água 30, Vento 30, Relâmpago 30, Pedra 30.",
                     "Caçar gasta expedição (mesma regra da coleta: você escolhe o animal e o site sorteia quanto rende). Rank B ou maior gasta 2 expedições.",
                     "Rank C ou maior pede grupo (C 2 · A 3 · S 4 pessoas). Animal não comestível só dá partes (alquimia e equipamento).",
-                    "Zona errante não tem animais: quem vai para lá leva o bento pronto."]},
+                    "Zona errante não tem animais: quem vai para lá leva o bento pronto.",
+                    f"Neve (Tundra dos Ventos Gelados e Cordilheira Nevada): {sum(1 for a in animais if a.get('neve'))} animais de frio, borda E–C e interior B–S. Carne da neve dá o bônus Sangue Quente."]},
  {"id": "pesca", "nome": "Pesca", "icone": "🎣", "oficio": "caca", "resumo": "Peixes de água doce (rios, lagos, oásis, grutas) e de oceano, do rank E ao SS.",
   "como_funciona": ["Água doce existe em todas as regiões; oceano só nos mares e na costa.",
                     "Cada peixe pede isca e equipamento do rank (vara simples no E até expedição com barco no S).",
                     "SS só aparece em evento da ADM.",
+                    "Na neve se pesca por um buraco no gelo dos lagos; no mar gelado do norte, só da costa ou de barco reforçado.",
                     "Lulas dão a tinta dos pergaminhos; peixes com espinho dão venenos."]},
  {"id": "recursos", "nome": "Recursos", "icone": "🌿", "oficio": "coleta", "resumo": "Ervas medicinais, ervas venenosas e minérios (Guia 3), além de vegetais e madeiras.",
   "como_funciona": ["Medicinal vira pomada, pílula e antídoto; veneno vira veneno de arma; minério vira barra na forja.",
@@ -639,7 +659,10 @@ out = {
     "regra_terra": "a planilha usa 'Terra'; aqui virou Pedra (não existe categoria Terra)",
     "regioes": {r: {"nome": REG_NOME[r], "bioma": (bioma_desc.get(r) or ("", ""))[0], "descricao": (bioma_desc.get(r) or ("", ""))[1] or ""} for r in REG_NOME},
     "categorias": CATEGORIAS, "oficios": OFICIOS, "perfis_carne": {k: v[0] for k, v in PERFIS.items()},
-    "bonus_regiao": REGIAO_BONUS, "regras_viagem": REGRAS_VIAGEM, "avanco_bentos": avanco,
+    "bonus_regiao": REGIAO_BONUS, "regras_viagem": REGRAS_VIAGEM,
+    "neve": {"nome": "Neve", "icone": "❄", "bonus": NEVE.BONUS, "areas": list(NEVE.FAIXAS), "faixas": NEVE.FAIXAS,
+             "regra": "Borda (sul da Tundra, sopé da Cordilheira, costa gelada) E–C; interior e picos B–S. Os itens ficam na categoria da área.",
+             "animais": [a["id"] for a in animais if a.get("neve")], "peixes": [p["id"] for p in peixes if p.get("neve")], "status": "proposta"}, "avanco_bentos": avanco,
     "animais": animais, "peixes": peixes, "materiais": sorted(materiais.values(), key=lambda m: (RI.get(m["rank"], 9), m["id"])),
     "materiais_oficio": materiais_oficio, "barras": barras, "bentos": bentos, "pocoes": pocoes, "recursos": recursos,
     "armas": armas, "armaduras": armaduras, "pergaminhos": pergaminhos,
