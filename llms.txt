@@ -6,6 +6,7 @@ RPG de shinobi inspirado em Naruto. O conteúdo abaixo é público e pode ser us
 
 - /regras.html — regras oficiais de atributos, modificadores, confrontos, penalidades e exemplos.
 - /regras.html#chakra — Chakra, Complexidade de Molde, Rank, especialização e confronto elemental.
+- /index.html#dominio-suiton — exemplo completo de especialização elemental, paridade e Chave de Natureza.
 - /index.html#skills — catálogo público de Skills.
 - /index.html#jutsus — catálogo público de Jutsus.
 - /craft.html — regras e catálogo de craft e coleta.

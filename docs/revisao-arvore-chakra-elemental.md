@@ -277,6 +277,8 @@ Ainda precisam ser definidos os números específicos de cada elemento, o custo 
 
 O personagem pode desenvolver mais de uma natureza se possuir acesso narrativo ou mecânico válido. Cada afinidade, fundamento, especialização e Domínio é comprado integralmente. Fundamentos gerais de Chakra compartilhados são pagos uma vez. Comprar uma segunda natureza não reduz a primeira e não concede Kekkei Genkai; combinações de natureza dependem de linhagem, Jutsu ou regra própria.
 
+No estágio 5, cada Afinidade concede sua **Chave de Natureza**. Combinações de Chaves cumprem o requisito elemental de uma KKG compatível, mas não concedem a KKG: ainda são obrigatórios acesso de linhagem/clã/evento, ramo próprio e requisitos específicos.
+
 ### Ciclo elemental
 
 O ciclo padrão é `Katon > Fuuton > Raiton > Doton > Suiton > Katon`. Em colisão direta compatível, o lado favorecido recebe +1 situacional no confronto de POT. A vantagem é aplicada uma vez, mesmo que várias descrições repitam a relação. Ela não dobra dano, não garante vitória e não se aplica quando a interação concreta da ficha contradizer o ciclo.

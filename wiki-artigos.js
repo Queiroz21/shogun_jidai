@@ -144,6 +144,7 @@ const articles = [
     related: ["fluxo-de-chakra", "chicote-de-agua"]
   },
   ...(typeof chakraSkillArticles === "undefined" ? [] : chakraSkillArticles),
+  ...(typeof elementalSkillArticles === "undefined" ? [] : elementalSkillArticles),
   ...(typeof physicalSkillArticles === "undefined" ? [] : physicalSkillArticles),
   ...(typeof fuinjutsuArticles === "undefined" ? [] : fuinjutsuArticles),
   ...kekkaiEntries,
