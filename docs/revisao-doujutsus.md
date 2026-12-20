@@ -103,3 +103,7 @@ Libera Penetração Interna 1–5. A propriedade somente produz o efeito descrit
 
 Remove de um a cinco marcadores próprios ao custo de 10 Chakra por marcador; no estágio 4 permite reação até três marcadores uma vez por cena. Não remove Fūinjutsu ou dano físico da rede.
 
+## Sharingan — lote 1 aprovado
+
+Primeiro Tomoe, Percepção Aprimorada, Leitura Corporal Básica, Leitura de Chakra Básica e Segundo Tomoe foram aprovados com resolução por modificadores. PER resolve leitura, AGI resolve a defesa corporal posterior, TEC representa a execução do ataque, CTR protege fluxo ocultado e INT interpreta tecnicamente o que foi observado. Bônus oculares da mesma etapa não acumulam e ficam limitados a +1 situacional neste bloco.
+

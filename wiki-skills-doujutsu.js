@@ -27,7 +27,12 @@ Object.assign(skillArticleMetadata, {
   "injecao-chakra-distancia": { type:"Em definição", activation:"Em revisão", prerequisites:[req("juuken-avancado","Jūken Avançado",1)] },
   "fechamento-tenketsu-avancado": { type:"Em definição", activation:"Em revisão", prerequisites:[req("fechamento-tenketsu-intermediario","Fechamento de Tenketsu Intermediário",5)] },
   "zoom-optico-byakugan": { type:"Em definição", activation:"Em revisão", prerequisites:[req("byakugan-masterizado","Byakugan Masterizado",1)] },
-  "liberacao-tenketsu-aprisionado": { type:"Em definição", activation:"Em revisão", prerequisites:[req("deteccao-microlesoes","Detecção de Microlesões",1)] }
+  "liberacao-tenketsu-aprisionado": { type:"Em definição", activation:"Em revisão", prerequisites:[req("deteccao-microlesoes","Detecção de Microlesões",1)] },
+  "primeiro-tomoe": { type:"Dōjutsu ativo", activation:"Conforme regra comum dos Dōjutsus", cost:"Custo ocular geral", prerequisites:[] },
+  "percepcao-aprimorada-sharingan": { type:"Percepção ocular passiva", activation:"Com o Sharingan ativo", prerequisites:[req("primeiro-tomoe","Primeiro Tomoe",1)] },
+  "leitura-corporal-basica": { type:"Leitura ocular aplicada", activation:"Antes de uma defesa contra ação visível", prerequisites:[req("primeiro-tomoe","Primeiro Tomoe",2)] },
+  "leitura-chakra-basica-sharingan": { type:"Percepção ocular de Chakra", activation:"Com o Sharingan ativo", prerequisites:[req("primeiro-tomoe","Primeiro Tomoe",3),req("percepcao-aprimorada-sharingan","Percepção Aprimorada",2)] },
+  "segundo-tomoe": { type:"Evolução ocular", activation:"Com o Sharingan ativo", prerequisites:[req("primeiro-tomoe","Primeiro Tomoe",5),req("percepcao-aprimorada-sharingan","Percepção Aprimorada",5)] }
 });
 
 const doujutsuSkillArticles = [
@@ -133,5 +138,32 @@ const doujutsuSkillArticles = [
   { id:"liberacao-tenketsu-aprisionado", name:"Liberação de Tenketsu Aprisionado Inicial", category:"Skill · Dōjutsu · Byakugan · Controle", status:"Em revisão", summary:"Ramo médico planejado para reabrir pontos bloqueados em outra pessoa; custo, risco e requisitos médicos ainda serão definidos.", facts:{Estado:"Em revisão",Compra:"Bloqueada"}, sections:[
     ["Pendente","Definir ação, confronto, risco de dano, alcance por toque e dependência de conhecimento médico."],
     ["Limite atual","Detecção de Microlesões identifica o problema, mas não autoriza tratá-lo com esta Skill ainda."],
-    ["Exemplo","A ficha final mostrará uma tentativa assistida de reabrir um ponto sem transformar diagnóstico em cura automática."]], related:["deteccao-microlesoes","liberacao-chakra-tenketsu"] }
+    ["Exemplo","A ficha final mostrará uma tentativa assistida de reabrir um ponto sem transformar diagnóstico em cura automática."]], related:["deteccao-microlesoes","liberacao-chakra-tenketsu"] },
+  { id:"primeiro-tomoe", name:"Primeiro Tomoe", category:"Skill · Dōjutsu · Sharingan", status:"Aprovada", aliases:["Sharingan", "Olho do clã Uchiha"], summary:"Desperta o Sharingan e estabiliza sua primeira camada de leitura visual sem conceder previsão ou cópia automática.", facts:{Estágios:"5",Acesso:"Clã Uchiha; começa no estágio 1",Atributo:"PER","Bônus máximo":"Nenhum bônus permanente"}, sections:[
+    ["Estágios","Nível 1 ativa o Sharingan e autoriza confrontos de leitura usando PER. Nível 2 ignora −1 causado somente por distração visual leve. Nível 3 acompanha padrões repetidos de um alvo. Nível 4 reduz em um uma penalidade visual forte, sem convertê-la em bônus. Nível 5 estabiliza o olho e libera suas especializações iniciais."],
+    ["Modificadores","Reduções afetam penalidades temporárias, não os pontos de PER. Uma penalidade −2 vira −1 no estágio 4; uma penalidade −1 pode ser ignorada no estágio 2. O resultado nunca se torna +1 por essa redução."],
+    ["Exemplo","Fumaça leve aplicaria −1 em PER. Primeiro Tomoe 2 ignora essa penalidade. Fumaça forte de −2 é reduzida para −1 apenas no estágio 4."],
+    ["Limites","Não prevê ações, não copia Jutsus, não acrescenta AGI ou TEC e não identifica uma técnica automaticamente."]], related:["percepcao-aprimorada-sharingan","leitura-corporal-basica","leitura-chakra-basica-sharingan"] },
+  { id:"percepcao-aprimorada-sharingan", name:"Percepção Aprimorada", category:"Skill · Dōjutsu · Sharingan · Percepção", status:"Aprovada", summary:"Amplia a leitura visual de gestos, armas e canalização sem substituir a esquiva corporal.", facts:{Estágios:"5",Confronto:"PER contra execução ou ocultação","Bônus situacional":"Até +1"}, sections:[
+    ["Estágios","Nível 1 acompanha gestos amplos. Nível 2 lê respiração, equilíbrio e olhar. Nível 3 concede +1 situacional em PER contra armas pequenas ou movimentos rápidos visíveis. Nível 4 permite esse +1 contra o início de canalização visível. Nível 5 acompanha corpo, mãos e Chakra de um alvo em um único confronto."],
+    ["Resolução","Compare o modificador de PER do Uchiha, incluindo no máximo +1 ocular, contra o modificador usado para executar, ocultar ou disfarçar a ação. A leitura fornece informação; a defesa posterior continua usando AGI ou a resposta escolhida."],
+    ["Exemplo","PER 145 corresponde a +1. Contra uma kunai rápida, o estágio 3 concede +1 situacional: a leitura ocorre com +2. Isso não significa que o personagem desviou."],
+    ["Acúmulo","O +1 não acumula com outro bônus ocular aplicado à mesma etapa de leitura. Use somente o benefício mais específico."],
+    ["Limites","Não concede reação, acerto, esquiva ou contra-ataque automático."]], related:["leitura-corporal-basica","leitura-chakra-basica-sharingan","segundo-tomoe"] },
+  { id:"leitura-corporal-basica", name:"Leitura Corporal Básica", category:"Skill · Dōjutsu · Sharingan · Combate", status:"Aprovada", summary:"Converte uma leitura ocular vitoriosa em auxílio limitado para a próxima defesa contra aquela ação.", facts:{Estágios:"5",Leitura:"PER contra TEC do atacante",Benefício:"+1 situacional na AGI após vitória"}, sections:[
+    ["Resolução","Antes da defesa, compare PER mais benefício ocular contra a TEC do atacante. Vitória concede +1 situacional na próxima defesa com AGI contra aquela ação observada; empate informa a direção sem bônus; derrota não produz leitura útil."],
+    ["Estágios","Nível 1 lê peso de alvo parado ou lento. Nível 2 lê direção inicial. Nível 3 lê preparação de golpe, salto ou esquiva. Nível 4 disputa fintas usando PER contra TEC ou INT. Nível 5 memoriza o padrão corporal durante a cena."],
+    ["Exemplo completo","Atacante tem TEC 175, modificador +2. O Uchiha possui PER 170, modificador +2, e recebe +1 ocular: total +3. Ele vence e recebe +1 na AGI apenas contra aquele ataque."],
+    ["Limites","O benefício desaparece ao terminar a ação observada e não vale contra outro atacante, outro golpe ou ameaça invisível."]], related:["percepcao-aprimorada-sharingan","segundo-tomoe"] },
+  { id:"leitura-chakra-basica-sharingan", name:"Leitura de Chakra Básica", category:"Skill · Dōjutsu · Sharingan · Chakra", status:"Aprovada", summary:"Observa concentração e alteração de Chakra sem reproduzir a visão anatômica do Byakugan.", facts:{Estágios:"5",Confronto:"PER contra CTR quando houver ocultação","Análise técnica":"INT"}, sections:[
+    ["Estágios","Nível 1 percebe concentração evidente. Nível 2 separa circulação natural de canalização ativa. Nível 3 localiza a região corporal da concentração. Nível 4 compara assinatura já observada na cena. Nível 5 percebe alteração brusca por interrupção, perda de controle ou influência externa."],
+    ["Resolução","Chakra evidente é observado normalmente. Quando o fluxo for ocultado ou estabilizado contra leitura, compare PER do Sharingan contra CTR do alvo. Depois de perceber, use INT ou conhecimento específico para interpretar a causa."],
+    ["Exemplo","O olho percebe Chakra estranho interferindo no alvo. PER encontra a alteração; INT e conhecimento determinam se parece Genjutsu, selo, veneno de Chakra ou outra condição."],
+    ["Limites","Não enxerga Tenketsu, não revela toda a rede, não informa reserva exata e não identifica automaticamente o Jutsu."]], related:["percepcao-aprimorada-sharingan","segundo-tomoe"] },
+  { id:"segundo-tomoe", name:"Segundo Tomoe", category:"Skill · Dōjutsu · Sharingan · Evolução", status:"Aprovada", summary:"Integra leitura corporal e energética e abre a progressão intermediária do Sharingan.", facts:{Estágios:"5","Nível mínimo":"10","Confronto principal":"PER","Bônus máximo por leitura":"+1"}, sections:[
+    ["Requisitos","Primeiro Tomoe 5, Percepção Aprimorada 5 e personagem nível 10."],
+    ["Estágios","Nível 1 combina leitura corporal e de Chakra no mesmo confronto. Nível 2 acompanha duas regiões do mesmo alvo sem penalidade por atenção dividida. Nível 3 concede +1 contra finta que repita padrão observado. Nível 4 troca o alvo principal uma vez no turno sem apagar padrões memorizados. Nível 5 libera Visão Cinética, leitura intermediária, Genjutsu Intermediário e o caminho do Terceiro Tomoe."],
+    ["Acúmulo","Se Percepção Aprimorada e Segundo Tomoe permitirem +1 na mesma leitura, o total continua +1. Benefícios oculares da mesma etapa não se somam."],
+    ["Exemplo","Uchiha com PER +2 enfrenta finta repetida de TEC +2. Segundo Tomoe 3 fornece +1: leitura +3 contra +2. Se possuir Leitura Corporal, a vitória concede +1 na AGI contra o ataque decorrente da finta."],
+    ["Limites","Ainda não existe previsão completa, cópia de Jutsu, ação adicional ou contra-ataque gratuito."]], related:[] }
 ];
