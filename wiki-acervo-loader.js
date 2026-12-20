@@ -81,6 +81,9 @@ export function loadWikiCatalog() {
     if (typeof elementalSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-elemental.js?v=elementos-kkg-01");
     }
+    if (typeof doujutsuSkillCatalogLoaded === "undefined") {
+      await loadScript("wiki-skills-doujutsu.js?v=byakugan-aprovado-01");
+    }
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     return { articles, styleGuides };

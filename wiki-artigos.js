@@ -145,6 +145,7 @@ const articles = [
   },
   ...(typeof chakraSkillArticles === "undefined" ? [] : chakraSkillArticles),
   ...(typeof elementalSkillArticles === "undefined" ? [] : elementalSkillArticles),
+  ...(typeof doujutsuSkillArticles === "undefined" ? [] : doujutsuSkillArticles),
   ...(typeof physicalSkillArticles === "undefined" ? [] : physicalSkillArticles),
   ...(typeof fuinjutsuArticles === "undefined" ? [] : fuinjutsuArticles),
   ...kekkaiEntries,
