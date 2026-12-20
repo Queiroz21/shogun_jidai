@@ -9,11 +9,17 @@
     body { text-align:left; }
     .request-shell { width:min(980px,calc(100% - 32px)); margin:18px auto 60px; }
     .request-shell h1 { color:#4af; text-align:center; }
-    .request-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:18px; }
+    .request-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr); gap:18px; align-items:start; }
     .request-card { background:rgba(5,10,25,.9); border:1px solid rgba(74,170,255,.35); border-radius:12px; padding:18px; }
     .request-card h2 { color:#4af; margin-top:0; font-size:18px; }
     .request-field { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
     .request-field input,.request-field textarea { background:#070d1e; color:white; border:1px solid rgba(74,170,255,.5); border-radius:7px; padding:10px; box-sizing:border-box; width:100%; }
+    #legacy-request-notice { border-left-color:#ffb347; color:#e8efff; line-height:1.5; }
+    #legacy-request-notice p { margin:10px 0; }
+    #active-ficha-switch { display:grid; gap:9px; margin-top:16px; }
+    #active-ficha-switch[hidden], #no-active-ficha[hidden], #legacy-request-notice[hidden] { display:none; }
+    #active-ficha-select { width:100%; padding:10px; border:1px solid rgba(74,170,255,.5); border-radius:7px; background:#070d1e; color:white; }
+    #no-active-ficha a { color:#ffb347; }
     .request-field textarea { min-height:150px; resize:vertical; }
     #participants-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; max-height:220px; overflow:auto; padding:8px; background:#050a18; border-radius:8px; }
     .participant-option { display:flex; gap:8px; align-items:center; padding:8px; border:1px solid rgba(74,170,255,.18); border-radius:7px; cursor:pointer; }
@@ -43,7 +49,17 @@
     <h1>Solicitar XP</h1>
     <div class="request-grid">
       <section class="request-card">
-        <h2>Nova solicitação</h2>
+        <h2 id="request-card-title">Nova solicitação</h2>
+        <div id="legacy-request-notice" class="status-item" role="status" hidden>
+          <strong>Novas solicitações indisponíveis para esta ficha</strong>
+          <p>Esta ficha legado continua disponível para consulta. Você pode acompanhar seus pedidos anteriores ao lado, mas não enviar uma nova solicitação de XP com ela.</p>
+          <div id="active-ficha-switch" hidden>
+            <label for="active-ficha-select">Usar uma ficha ativa desta conta</label>
+            <select id="active-ficha-select" aria-label="Ficha ativa para solicitar XP"></select>
+            <button id="switch-active-ficha" type="button" class="request-submit">Trocar ficha</button>
+          </div>
+          <p id="no-active-ficha" class="request-help" hidden>Não há outra ficha ativa nesta conta. Consulte sua ficha no <a href="perfil.html">Perfil</a>.</p>
+        </div>
         <form id="request-form">
           <div class="request-field">
             <label for="scene-url">Link da cena *</label>
@@ -85,6 +101,6 @@
   </main>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="solicitar_xp.js?v=legado-ativo-1"></script>
+  <script type="module" src="solicitar_xp.js?v=legado-ativo-2"></script>
 </body>
 </html>

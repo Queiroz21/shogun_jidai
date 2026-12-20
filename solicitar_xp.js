@@ -1,4 +1,4 @@
-import { auth, db, requireAuth } from "./oauth.js";
+import { auth, db, loadLinkedFichaIds, requireAuth } from "./oauth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   addDoc, collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where
@@ -110,6 +110,30 @@ function renderNotifications() {
 
 document.getElementById("notification-limit").addEventListener("change", renderNotifications);
 
+document.getElementById("switch-active-ficha").addEventListener("click", () => {
+  const fichaId = document.getElementById("active-ficha-select").value;
+  if (!fichaId) return;
+  localStorage.setItem("selectedFichaUID", fichaId);
+  window.location.reload();
+});
+
+async function showLegacyNotice(linkedIds) {
+  document.getElementById("request-card-title").textContent = "Ficha legado";
+  document.getElementById("request-form").hidden = true;
+  document.getElementById("legacy-request-notice").hidden = false;
+  const linkedFichas = await Promise.all(linkedIds.filter(id => id !== currentFichaId)
+    .map(async id => {
+      const snapshot = await getDoc(doc(db, "fichas", id));
+      return snapshot.exists() && isActiveFicha(snapshot.data())
+        ? { id, nick: snapshot.data().nick || id } : null;
+    }));
+  const activeFichas = linkedFichas.filter(Boolean);
+  document.getElementById("active-ficha-switch").hidden = activeFichas.length === 0;
+  document.getElementById("no-active-ficha").hidden = activeFichas.length > 0;
+  document.getElementById("active-ficha-select").innerHTML = activeFichas
+    .map(ficha => `<option value="${escapeHtml(ficha.id)}">${escapeHtml(ficha.nick)}</option>`).join("");
+}
+
 document.getElementById("request-form").addEventListener("submit", async event => {
   event.preventDefault();
   // event.currentTarget é limpo pelo navegador após o primeiro await.
@@ -162,15 +186,15 @@ document.getElementById("request-form").addEventListener("submit", async event =
 onAuthStateChanged(auth, async user => {
   if (!user) return;
   currentUser = user;
-  currentFichaId = localStorage.getItem("selectedFichaUID") || user.uid;
+  const linkedIds = await loadLinkedFichaIds(user.uid);
+  const selectedId = localStorage.getItem("selectedFichaUID");
+  currentFichaId = selectedId && linkedIds.includes(selectedId) ? selectedId : user.uid;
   const fichaSnapshot = await getDoc(doc(db, "fichas", currentFichaId));
   if (!fichaSnapshot.exists()) return;
   currentFicha = fichaSnapshot.data();
   document.getElementById("request-app").hidden = false;
   if (!isActiveFicha(currentFicha)) {
-    document.getElementById("request-form").hidden = true;
-    document.getElementById("my-requests").innerHTML = '<p class="request-help">Ficha legado: apenas consulta. Selecione uma ficha do modelo novo para solicitar avaliação.</p>';
-    await loadNotifications();
+    await Promise.all([showLegacyNotice(linkedIds), loadMyRequests(), loadNotifications()]);
     return;
   }
   await Promise.all([loadFichas(), loadMyRequests(), loadNotifications()]);
