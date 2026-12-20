@@ -47,6 +47,7 @@ pos={p["cla"]:p for p in pts}
 for x,y in (("Sabaku","Rinha"),("Kidomaru","Clã Ē"),("Terumi","Hoshigaki")):
     for k in ("x","y","area","categoria"): pos[x][k],pos[y][k]=pos[y][k],pos[x][k]
 BLOQ={"Gelel","Rinha","Ranmaru"}
+pts=[p for p in pts if p["cla"] not in ("Amatsukõ","Leilong")]  # fusões de 20/12: Amatsukõ→Hayabusa, Leilong→Kajiwara
 clas=[dict(cla=p["cla"],categoria=p["categoria"],area=p["area"],x=p["x"],y=p["y"],bloqueado=p["cla"] in BLOQ) for p in pts]
 z.update(versao="zonas2",fonte="Reset aprovado pelo usuário em 20/12/2026: 3 regiões por categoria só em terra + Grande Mar contínuo; gerado por tools/mapa-regioes/.",
          categorias=cats,areas=areas,clas_pontos=clas)
