@@ -3,7 +3,7 @@
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { pontosPorAvanco } from "./ficha-base.js";
 import {
-  doc, getDoc, updateDoc, collection, getDocs
+  doc, getDoc, updateDoc, collection, getDocs, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -19,6 +19,31 @@ let skills = [];
 let currentCategory = "fisico";
 let lastScroll = { left: 0, top: 0 };
 let openNodes = new Set();
+
+// Textos aprovados que precisam aparecer de forma idêntica na árvore e na Wiki.
+// O cadastro remoto continua responsável por posição, custo e requisitos.
+const skillPresentationOverrides = {
+  estocada_distante: {
+    desc: `Descrição: Antes de uma estocada com arma de haste longa, avance em linha reta até o limite do estágio, pagando o movimento normalmente.
+lvl 1 → Avance até 1 casa antes da estocada.
+lvl 2 → Avance até 1 casa antes da estocada.
+lvl 3 → Avance até 2 casas antes da estocada.
+lvl 4 → Avance até 2 casas antes da estocada.
+lvl 5 → Avance até 3 casas; a primeira casa desse avanço não consome movimento.
+Regras fixas:
+• Exige trajetória livre e arma de haste longa compatível.
+• O avanço deve terminar dentro do alcance válido da estocada.
+• Não atravessa obstáculos, não faz curvas e não concede uma segunda estocada.`
+  }
+};
+
+const MAX_PLAYER_LEVEL = 100;
+
+// Fichas de teste que já estavam acima do teto permanecem acima dele e podem
+// continuar avançando. Fichas comuns nunca ultrapassam o nível 100.
+function progressionLevelCap(currentLevel = 1) {
+  return Number(currentLevel) > MAX_PLAYER_LEVEL ? Number.POSITIVE_INFINITY : MAX_PLAYER_LEVEL;
+}
 
 function isLegacyFrozen(data = userData) {
   return data?.progressionStatus === "legacy_frozen";
@@ -46,7 +71,7 @@ function xpToReachLevel(level) {
 // Usado em: checkLevelUp()
 function calculateLevelFromXP(xp) {
   let level = 1;
-  while (xp >= xpToReachLevel(level + 1)) {
+  while (level < MAX_PLAYER_LEVEL && xp >= xpToReachLevel(level + 1)) {
     level++;
   }
   return level;
@@ -113,6 +138,7 @@ async function loadSkills() {
   const loaded = rawSkills;
 
   loaded.forEach(s => {
+    Object.assign(s, skillPresentationOverrides[s.id] ?? {});
     s.level = Number(skillsState[s.id]) || 0;
     s.requires = s.requires ?? [];
     // ✅ NÃO forçar max = 5 (mantém max 0 nas skills-guia)
@@ -290,23 +316,26 @@ function xpTotalForLevel(level) {
 // Mostra popup com informações dos ganhos
 async function checkLevelUp() {
   if (isLegacyFrozen()) return;
-  let oldLevel = userData.nivel;
-
-  while (userData.xp >= xpTotalForLevel(userData.nivel + 1)) {
-    userData.nivel++;
-  }
-
-  if (userData.nivel > oldLevel) {
-    const gainedLevels = userData.nivel - oldLevel;
+  if (userData.nivel >= progressionLevelCap(userData.nivel) || userData.xp < xpTotalForLevel(userData.nivel + 1)) return;
+  const fichaRef = doc(db, "fichas", currentFichaUID);
+  const progression = await runTransaction(db, async transaction => {
+    const fresh = (await transaction.get(fichaRef)).data();
+    if (!fresh || fresh.progressionStatus === "legacy_frozen") return null;
+    const oldLevel = Number(fresh.nivel) || 1;
+    const cap = progressionLevelCap(oldLevel);
+    let nivel = oldLevel;
+    while (nivel < cap && fresh.xp >= xpTotalForLevel(nivel + 1)) nivel++;
+    const pontos = (Number(fresh.pontos) || 0) + (nivel - oldLevel) * 2;
+    if (nivel > oldLevel) transaction.update(fichaRef, { nivel, pontos });
+    return { oldLevel, nivel, pontos, xp: fresh.xp };
+  });
+  if (!progression) return;
+  const { oldLevel, ...updated } = progression;
+  Object.assign(userData, updated);
+  if (updated.nivel > oldLevel) {
+    const gainedLevels = updated.nivel - oldLevel;
     const gainedTreePoints = gainedLevels * 2; // ✅ 2 pontos por nível na árvore
     const gainedAttrPoints = gainedLevels * (userData.atributosBase ? pontosPorAvanco : 40);
-
-    userData.pontos += gainedTreePoints;
-
-    await updateDoc(doc(db, "fichas", currentFichaUID), {
-      nivel: userData.nivel,
-      pontos: userData.pontos
-    });
 
     // Mensagem melhorada
     const message =
@@ -471,14 +500,34 @@ function parseSkillLevels(desc) {
 
   const lines = desc.split('\n').map(l => l.trim()).filter(l => l);
   const levels = [];
+  const summary = [];
+  const rules = [];
   let requirements = [];
 
   let inRequirements = false;
+  let inRules = false;
 
   for (const line of lines) {
     // Detectar início da seção de requisitos
     if (line.toLowerCase().startsWith('requisitos:')) {
       inRequirements = true;
+      inRules = false;
+      continue;
+    }
+
+    if (/^(regras|limites|regras fixas):/i.test(line)) {
+      inRules = true;
+      inRequirements = false;
+      const inlineRule = line.replace(/^[^:]+:\s*/i, '').trim();
+      if (inlineRule) rules.push(inlineRule);
+      continue;
+    }
+
+    if (/^(descri[cç][aã]o|funcionamento):/i.test(line)) {
+      inRules = false;
+      inRequirements = false;
+      const inlineSummary = line.replace(/^[^:]+:\s*/i, '').trim();
+      if (inlineSummary) summary.push(inlineSummary);
       continue;
     }
 
@@ -490,6 +539,8 @@ function parseSkillLevels(desc) {
         // Capturar linhas soltas que são requisitos (sem • ou -)
         requirements.push(line);
       }
+    } else if (inRules) {
+      rules.push(line.replace(/^[•-]\s*/, '').trim());
     } else {
       // Procura por "lvl N →"
       const match = line.match(/^lvl\s+(\d+)\s*→\s*(.+)$/i);
@@ -498,6 +549,8 @@ function parseSkillLevels(desc) {
           level: parseInt(match[1]),
           desc: match[2].trim()
         });
+      } else {
+        summary.push(line.replace(/^[•-]\s*/, '').trim());
       }
     }
   }
@@ -505,7 +558,7 @@ function parseSkillLevels(desc) {
   // Retorna null se não encontrou formato padrão
   if (levels.length === 0) return null;
 
-  return { levels, requirements };
+  return { levels, requirements, summary: summary.join(' '), rules };
 }
 
 /* =========================================================
@@ -526,7 +579,7 @@ function renderCarrossel(skill) {
   const parsed = parseSkillLevels(skill.desc);
   if (!parsed) return null; // Formato não-padronizado
 
-  const { levels, requirements } = parsed;
+  const { levels, requirements, summary, rules } = parsed;
   const skillLevel = skill.level ?? 0;
 
   // Determinar cor do primeiro nível (baseado se skill foi desbloqueada)
@@ -535,6 +588,7 @@ function renderCarrossel(skill) {
 
   // Template inicial do carrossel (vai ser modificado por JS)
   let html = `
+    ${summary ? `<div class="carousel-summary"><strong>Funcionamento:</strong> ${summary}</div>` : ''}
     <div class="tooltip-carousel" data-skill-id="${skill.id}" data-max-level="${levels.length}" data-current-level="${skillLevel}">
       <button class="carousel-btn prev" data-action="prev">◄</button>
       <div class="carousel-content">
@@ -543,6 +597,12 @@ function renderCarrossel(skill) {
       </div>
       <button class="carousel-btn next" data-action="next">►</button>
     </div>
+    ${rules.length ? `
+      <div class="carousel-rules">
+        <strong>Regras fixas:</strong>
+        ${rules.map(rule => `<div>• ${rule}</div>`).join('')}
+      </div>
+    ` : ''}
   `;
 
   // Adicionar requisitos (se houver)
@@ -813,9 +873,11 @@ function render(focusSkillId = null) {
   // ===== XP / LEVEL =====
   const xpCurrent = xpToReachLevel(userData.nivel);
   const xpNext = xpToReachLevel(userData.nivel + 1);
+  const atNormalLevelCap = userData.nivel === MAX_PLAYER_LEVEL;
 
-  const progress =
-    ((userData.xp - xpCurrent) / (xpNext - xpCurrent)) * 100;
+  const progress = atNormalLevelCap
+    ? 100
+    : ((userData.xp - xpCurrent) / (xpNext - xpCurrent)) * 100;
 
   const xpBar = document.getElementById("xp-bar");
   if (xpBar) {
@@ -826,7 +888,7 @@ function render(focusSkillId = null) {
   const playerOnlyXp = document.getElementById("playerOnlyXp");
   if (playerOnlyXp) {
     playerOnlyXp.textContent =
-      `XP: ${userData.xp} / ${xpNext}`;
+      atNormalLevelCap ? `XP: ${userData.xp} · Nível máximo` : `XP: ${userData.xp} / ${xpNext}`;
   }
   const playerOnlyPontos = document.getElementById("playerOnlyPontos");
 
@@ -838,7 +900,7 @@ function render(focusSkillId = null) {
   const playerXp = document.getElementById("player-xp");
   if (playerXp) {
     playerXp.textContent =
-      `XP: ${userData.xp} / ${xpNext} | Pontos de FICHA: ${250 + (userData.nivel - 1) * 40}`;
+      `${atNormalLevelCap ? `XP: ${userData.xp} · Nível máximo` : `XP: ${userData.xp} / ${xpNext}`} | Pontos de FICHA: ${100 + (userData.nivel - 1) * pontosPorAvanco}`;
   }
 
   // ===== ÁRVORE / CATEGORIAS =====
@@ -1027,15 +1089,22 @@ async function levelUp(id) {
   if (!sk || sk.level >= sk.max || userData.pontos <= 0) return;
   if (!checkRequirements(sk).unlocked) return;
 
-  sk.level++;
-  userData.pontos--;
-  skillsState[id] = sk.level;
-
-  await updateDoc(doc(db, "fichas", currentFichaUID), {
-    skills: skillsState,
-    pontos: userData.pontos
+  const fichaRef = doc(db, "fichas", currentFichaUID);
+  const purchase = await runTransaction(db, async transaction => {
+    const current = (await transaction.get(fichaRef)).data();
+    if (!current || current.progressionStatus === "legacy_frozen") return null;
+    const owned = current.skills ?? {};
+    const currentStage = Number(owned[id]?.level ?? owned[id]) || 0;
+    const balance = Number(current.pontos) || 0;
+    if (currentStage !== sk.level || currentStage >= sk.max || balance < 1) return null;
+    const updated = { skills: { ...owned, [id]: currentStage + 1 }, pontos: balance - 1 };
+    transaction.update(fichaRef, updated);
+    return updated;
   });
-
+  if (!purchase) return;
+  skillsState = purchase.skills;
+  sk.level = purchase.skills[id];
+  userData.pontos = purchase.pontos;
   render();
 }
 

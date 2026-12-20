@@ -152,19 +152,33 @@ lvl 5 → Gaste 10% do Chakra máximo para recuperar 15% do Vigor máximo.
 
 **Exemplo preservado:** no estágio 3, com 100 Chakra máximo e 200 Vigor máximo, gaste 12 Chakra e recupere 26 Vigor. Se estiver em 185/200, chega a 200 e ainda paga o custo integral.
 
-### 13. Regeneração do Sábio · `regeneracao_do_sabio` — proposta detalhada
+### 13A. Adaptação à Energia Natural · `adaptacao_energia_natural` — aprovada em conceito
 
-**Gatilho:** uma vez por cena, quando uma recuperação real de HP fizer o personagem atravessar o limiar do estágio de baixo para cima. Escudo, HP temporário e começar a cena acima do limiar não ativam a Skill. Cair abaixo e subir novamente na mesma cena não gera outro uso.
-
-**Ferimento elegível:** dano físico identificado na ficha ou na cena. Não remove veneno, doença, maldição, efeito mental, membro perdido ou parte completamente destruída. Recuperar um órgão não devolve automaticamente o HP que causou a lesão.
+**Posição:** Skill intermediária separada. Exige Vitalidade Contínua 5 e Mestre do Senjutsu 5. Prepara o corpo para a Regeneração do Sábio, acrescenta cinco pontos reais ao caminho e não recupera HP.
 
 ```text
-lvl 1 → Ao cruzar 80% do HP máximo, feche uma ferida profunda e encerre o sangramento causado por ela.
-lvl 2 → Ao cruzar 77% do HP máximo, também pode regenerar uma queimadura física grave localizada.
-lvl 3 → Ao cruzar 75% do HP máximo, também pode estabilizar uma fratura ou ruptura muscular; a parte precisa permanecer presente e alinhada.
-lvl 4 → Ao cruzar 72% do HP máximo, também pode restaurar um órgão vital danificado, mas ainda presente.
-lvl 5 → Ao cruzar 70% do HP máximo, trate simultaneamente todos os ferimentos físicos elegíveis descritos nos níveis anteriores.
+lvl 1 · Compatibilidade Natural → No primeiro turno em que aplicar Senjutsu no próprio corpo, não sofra dano, perda de ação ou perda de controle apenas pela rejeição inicial. Custos, excesso de energia e outras consequências continuam válidos.
+lvl 2 · Equilíbrio em Movimento → Depois de estabilizar a energia, realize seu movimento normal sem interromper a manutenção do Senjutsu. Não absorva energia natural nova enquanto se move, salvo permissão expressa de outro efeito.
+lvl 3 · Ancoragem Natural → Uma vez por cena, quando o dano sofrido quebraria a concentração ou expulsaria a energia natural, mantenha o Senjutsu. Receba o dano integralmente; inconsciência, selamento e outras interrupções continuam válidas.
+lvl 4 · Circulação Tríplice → Realize uma ação ofensiva, defensiva ou lance um Jutsu que não exija outra concentração enquanto mantém o Senjutsu no próprio corpo. Não concede ação adicional e todos os custos são pagos normalmente.
+lvl 5 · Homeostase Sábia → Dentro da capacidade segura da técnica, não sofra rejeição, dano interno ou perda de controle apenas pela manutenção normal da energia natural. Excesso, selamento, inconsciência, técnica inimiga e quebra externa ainda podem encerrar o efeito. Habilita Regeneração do Sábio.
 ```
+
+Não concede Modo Sábio, geração ou absorção de energia natural, aumento de dano, defesa, alcance, ação extra ou duas concentrações simultâneas.
+
+### 13B. Regeneração do Sábio · `regeneracao_do_sabio` — estrutura aprovada; texto final pendente
+
+**Pré-requisito:** Adaptação à Energia Natural 5. Uma vez por cena, ativa automaticamente quando o personagem vivo chega a 20% ou menos do HP máximo. Dura três turnos, inclusive se o personagem continuar recebendo dano. O Chakra gasto equivale a 50% do HP efetivamente recuperado, arredondado para baixo.
+
+```text
+lvl 1 · personagem nível 25 → Recupere 5% do HP máximo por turno durante três turnos.
+lvl 2 · personagem nível 26 → Recupere 7% do HP máximo por turno durante três turnos.
+lvl 3 · personagem nível 27 → Recupere 9% do HP máximo por turno durante três turnos.
+lvl 4 · personagem nível 28 → Recupere 12% do HP máximo por turno durante três turnos.
+lvl 5 · personagem nível 30 → Recupere 15% do HP máximo por turno durante três turnos.
+```
+
+O tratamento progressivo de sangramentos, queimaduras, fraturas e órgãos ainda precisa ser distribuído entre os cinco estágios. Não cura veneno, doença, maldição ou efeito mental; não ressuscita nem recria membros completamente perdidos. A reconstrução de membros fica reservada para uma evolução futura.
 
 ### 14. Força nos Ombros · `forca_nos_ombros` — proposta com usos
 

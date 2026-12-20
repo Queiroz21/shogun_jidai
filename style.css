@@ -306,6 +306,26 @@ h1 { margin-top: 15px; }
 }
 
 /* CARROSSEL DE NÍVEIS */
+.carousel-summary,
+.carousel-rules {
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 5px;
+  background: rgba(74, 170, 255, 0.08);
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.carousel-summary strong,
+.carousel-rules strong {
+  color: #4af;
+}
+
+.carousel-rules > div {
+  margin-top: 3px;
+}
+
 .tooltip-carousel {
   display: flex;
   align-items: center;

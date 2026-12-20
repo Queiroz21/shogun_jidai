@@ -50,10 +50,26 @@ const skillArticleMetadata = {
   "aparar-projeteis": { type: "Resposta ativa", activation: "Resposta defensiva", cost: "8% do Vigor máximo", duration: "Uma ação de projéteis", prerequisites: [{ id: "punhos-de-chakra-aparar", name: "Punhos de Chakra: Aparar", level: 1 }] },
   "repelimento-continuo": { type: "Ativa sustentada", activation: "Ação bônus", cost: "Vigor pela manutenção", duration: "Enquanto sustentada", maintenance: "10% / 9% / 8% / 7% / 6% do Vigor máximo", concentration: "Sim", prerequisites: [{ id: "aparar-projeteis", name: "Aparar Projéteis", level: 5 }] },
   "repelimento-pesado": { type: "Resposta ativa com Chakra", activation: "Resposta defensiva", cost: "10% do Chakra máximo", duration: "Uma tentativa", prerequisites: [{ id: "aparar-projeteis", name: "Aparar Projéteis", level: 1 }] },
-  "repelimento-de-ninjutsu": { type: "Resposta ativa com Chakra", activation: "Resposta defensiva", cost: "Pelo menos 50% do custo de Chakra do Jutsu", duration: "Uma tentativa", prerequisites: [{ id: "repelimento-pesado", name: "Repelimento Pesado", level: 3 }] }
+  "repelimento-de-ninjutsu": { type: "Resposta ativa com Chakra", activation: "Resposta defensiva", cost: "Pelo menos 50% do custo de Chakra do Jutsu", duration: "Uma tentativa", prerequisites: [{ id: "repelimento-pesado", name: "Repelimento Pesado", level: 3 }] },
+  "estocada-distante": { type: "Passiva aplicada à estocada", activation: "Antes de uma estocada compatível", cost: "Movimento percorrido", duration: "Uma estocada", prerequisites: [{ id: "estocada-e-perfuracao", name: "Estocada e Perfuração", level: 3 }] }
 };
 
 const physicalSkillArticles = [
+  {
+    id: "estocada-distante",
+    name: "Estocada Distante",
+    category: "Skill · Físico · Bukijutsu · Armas de haste longa",
+    status: "Aprovada",
+    summary: "Permite avançar em linha reta antes de uma estocada com arma de haste longa.",
+    facts: { "Estágios": "5", "Avanço máximo": "1 / 1 / 2 / 2 / 3 casas", "Custo": "Movimento normal" },
+    sections: [
+      ["Funcionamento", "Antes da estocada, avance em linha reta até o limite do estágio, pagando o movimento normalmente. O avanço e a estocada formam a mesma declaração, mas não concedem ação ofensiva adicional."],
+      ["Estágios", "Nível 1: 1 casa. Nível 2: 1 casa. Nível 3: 2 casas. Nível 4: 2 casas. Nível 5: 3 casas e a primeira casa desse avanço não consome movimento."],
+      ["Regras fixas", "Exige trajetória livre, arma de haste longa compatível e término do avanço dentro do alcance válido da estocada. Não atravessa obstáculos, não faz curvas e não concede uma segunda estocada."],
+      ["Exemplo", "No nível 3, o personagem pode avançar até duas casas em linha reta, pagar essas duas casas de movimento e então executar sua estocada normal."]
+    ],
+    related: ["estocada-e-perfuracao"]
+  },
   {
     id: "reforco-muscular",
     name: "Reforço Muscular",

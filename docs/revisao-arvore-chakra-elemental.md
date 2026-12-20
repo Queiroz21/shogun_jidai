@@ -1,0 +1,272 @@
+# Revisão da árvore de Chakra e especializações elementais
+
+## Objetivo aprovado para a revisão
+
+- Um personagem pode aprender e desenvolver um elemento antes, mas não deve alcançar o patamar de especialista completo cedo.
+- O início do Domínio Elemental deve acontecer aproximadamente no nível 30.
+- O último estágio do Domínio Elemental deve acontecer aproximadamente no nível 35.
+- Cada avanço de personagem concede 2 pontos de Skill; o nível 1 começa com zero.
+- Rank de Jutsu, controle geral de Chakra e especialização elemental precisam ser progressões relacionadas, mas diferentes.
+
+## Diagnóstico do cadastro atual
+
+### Custo dos Domínios atuais
+
+| Elemento | Custo acumulado atual do Domínio 5 | Nível aproximado em que cabe |
+|---|---:|---:|
+| Raiton | 14 | 8 |
+| Katon | 15 | 9 |
+| Doton | 15 | 9 |
+| Suiton | 17 | 10 |
+| Fuuton | 21 | 12 |
+
+Os custos não são equivalentes e todos permitem um Domínio muito cedo. A diferença não representa apenas identidade: alguns elementos possuem mais nós ou requisitos que outros.
+
+### Problemas transversais
+
+1. **Mestre do Molde está barato demais.** O cadastro atual permite chegar ao estágio que aprende Rank S com custo acumulado de apenas 8 pontos.
+2. **Ranks aparecem em galhos elementais isolados.** Criador de Muralhas libera Rank A, enquanto outros elementos não possuem uma permissão equivalente.
+3. **Os cinco elementos não seguem a mesma profundidade.** Suiton possui um galho curto e Domínio sem descrição; Fuuton possui caminho bem mais caro.
+4. **Muitos textos não são resolvíveis.** Expressões como "aumenta drasticamente", "técnicas fracas", "mais impacto" e "domina o campo" não indicam custo, alcance, duração ou confronto.
+5. **Bônus globais substituem as fichas dos Jutsus.** Algumas Skills prometem dano, alcance, área, perfuração e duração simultaneamente.
+6. **Há efeitos excessivos ou sem custo.** Propagação Aérea 5 duplica todo Jutsu pelo mesmo Chakra; criação de água produz volumes sem uma regra comum; Raiton sugere críticos sem confronto definido.
+7. **KKG não deve despertar por uma Skill elemental genérica.** A Skill pode ser requisito de uma Kekkei Genkai, mas não concedê-la automaticamente.
+8. **Doton mistura maestria elemental e absorção de Chakra.** Aperto Vampírico deve ser uma especialização opcional, não uma etapa obrigatória para todo mestre de Terra.
+9. **Suiton está incompleto.** Falta uma progressão de pressão/corte, regras para fonte de água e o texto integral de Domínio.
+
+## Arquitetura recomendada
+
+```text
+Chakra
+├─ Essência da Natureza
+│  ├─ Canalização
+│  ├─ Fluxo
+│  ├─ Selos
+│  └─ Molde de Chakra: Básico → Intermediário → Avançado → Mestre
+└─ Chakra Elemental
+   └─ Elemento inicial
+      ├─ fundamento do elemento
+      ├─ especialização A
+      ├─ especialização B
+      └─ Domínio Elemental 1–5
+```
+
+### Três progressões diferentes
+
+| Progressão | Responde a qual pergunta? |
+|---|---|
+| Molde de Chakra | Quão complexa pode ser a forma do Jutsu? |
+| Rank do Jutsu | Quão avançada é a técnica que pode ser aprendida? |
+| Domínio Elemental | Quais propriedades daquele elemento o personagem sabe aplicar? |
+
+Ter Domínio Katon 5 não deve permitir aprender automaticamente qualquer Rank S. Ter Mestre do Molde não deve dar Domínio de nenhum elemento.
+
+## Progressão de Rank recomendada
+
+| Patamar | Liberação sugerida |
+|---|---|
+| Rank E | criação da ficha ou Moldar Chakra Básico 1 |
+| Rank D | Moldar Chakra Básico 3 e nível de personagem 3 |
+| Rank C | Moldar Chakra Intermediário 1 e nível de personagem 8 |
+| Rank B | Moldar Chakra Avançado 1 e nível de personagem 15 |
+| Rank A | Mestre do Molde 1 e nível de personagem 25 |
+| Rank S | Mestre do Molde 5 e nível de personagem 35 |
+
+Os requisitos específicos do Jutsu continuam valendo. Rank indica permissão para aprender; não concede gratuitamente uma técnica.
+
+## Meta de custo para um especialista elemental
+
+| Bloco | Meta de pontos |
+|---|---:|
+| Molde completo | 20 |
+| Fundamentos compartilhados de canalização/fluxo | 5–10 |
+| Caminho específico do elemento | 30–35 |
+| Total, descontando requisitos compartilhados | 55–65 |
+
+Com 2 pontos por avanço, 55–65 pontos ocupam aproximadamente os níveis 29–34. Os bloqueios de nível do Domínio completam a chegada ao patamar final no nível 35.
+
+### Bloqueios do Domínio Elemental
+
+```text
+Domínio 1 → personagem nível 30
+Domínio 2 → personagem nível 31
+Domínio 3 → personagem nível 32
+Domínio 4 → personagem nível 33
+Domínio 5 → personagem nível 35
+```
+
+O nível 34 pode ser usado para completar requisitos, comprar outra Skill ou preparar o quinto estágio; não é necessário entregar um estágio de Domínio em todos os níveis.
+
+## Estrutura comum dos cinco elementos
+
+Cada elemento deve possuir:
+
+1. uma Skill inicial de afinidade;
+2. um fundamento de geração ou manipulação;
+3. uma especialização de potência/penetração;
+4. uma especialização de propagação/campo;
+5. uma convergência de Domínio com cinco estágios.
+
+As duas especializações devem ser escolhas funcionais desde cedo. Domínio 1 exige ambas em estágio alto ou máximo, para representar conhecimento completo do elemento.
+
+## Revisão por elemento
+
+### Katon
+
+**Identidade:** calor, combustão, pressão e propagação.
+
+```text
+Katon
+└─ Centelha Interna
+   └─ Fluxo Térmico
+      └─ Combustão Aprimorada
+         ├─ Pressão Incandescente
+         └─ Propagação Ígnea
+            └─ Domínio do Katon (exige as duas)
+```
+
+Melhorias necessárias:
+
+- separar queimadura persistente, pressão e área em propriedades diferentes;
+- declarar quantos turnos o fogo permanece e qual custo de manutenção;
+- retirar "desperta KKG";
+- definir como combustível, óleo e Fuuton alteram uma ficha compatível;
+- Domínio não deve conceder bônus geral indefinido a todo Katon.
+
+### Fuuton
+
+**Identidade:** corte, pressão, empuxo, trajetória e turbulência.
+
+```text
+Fuuton
+├─ Lâmina de Vento → Corte Aprimorado
+└─ Fluxo Aéreo → Pressão dos Ventos → Propagação Aérea
+   └─ Domínio do Fuuton (exige corte e fluxo)
+```
+
+Melhorias necessárias:
+
+- substituir a duplicação gratuita de Jutsu em Propagação Aérea 5;
+- diferenciar cortar, empurrar e mudar trajetória;
+- declarar deslocamento e área em quadrados nas fichas compatíveis;
+- transformar sinergia com Katon numa regra de Renkei, não num bônus passivo universal;
+- exigir os dois sub-ramos antes de Domínio.
+
+### Raiton
+
+**Identidade:** velocidade de condução, interferência muscular, penetração e propagação por meios condutores.
+
+```text
+Raiton
+└─ Pulso Elétrico
+   └─ Condução Nervosa
+      └─ Descarga Aprimorada
+         ├─ Penetração Relâmpago
+         └─ Propagação Elétrica
+            └─ Domínio do Raiton (exige as duas)
+```
+
+Melhorias necessárias:
+
+- paralisia e travamento precisam de confronto e duração;
+- "facilita crítico" deve virar uma condição mensurável;
+- terreno eletrificado precisa declarar área, duração, intervalo e interação com água;
+- retirar "desperta KKG";
+- separar velocidade narrativa de ação adicional: Raiton não concede turnos extras sem texto expresso.
+
+### Doton
+
+**Identidade:** massa, resistência, construção, terreno e reforço.
+
+```text
+Doton
+└─ Conexão com o Solo
+   ├─ Duro como Pedra → Criador de Muralhas
+   └─ Enrijecer e Aprimorar
+      └─ Domínio do Doton (exige construção e reforço)
+
+Especialização opcional:
+Enrijecer e Aprimorar → Absorção Mineral → Aperto Vampírico
+```
+
+Melhorias necessárias:
+
+- remover Rank A de Criador de Muralhas; Rank pertence ao Molde;
+- separar alcance, massa e resistência e fazer cada ficha declarar quais aceita;
+- permanência de construções precisa de duração e regra fora de combate;
+- absorção de Chakra não deve ser obrigatória para Domínio;
+- dreno de seres vivos exige confronto, limite por turno e imunidades.
+
+### Suiton
+
+**Identidade:** fonte de água, volume, fluxo, pressão, corte e alteração de viscosidade.
+
+```text
+Suiton
+└─ Criação de Água
+   ├─ Manipulação de Correntes → Pressão Aquática (nova)
+   └─ Alteração de Viscosidade → Líquido Pegajoso
+      └─ Domínio do Suiton (exige os dois sub-ramos)
+```
+
+Melhorias necessárias:
+
+- escrever integralmente Domínio do Suiton;
+- adicionar o sub-ramo de pressão/corte para equilibrar a profundidade;
+- definir volume criado, custo e diferença entre usar fonte existente ou criar água;
+- imobilização por viscosidade exige confronto e formas de escapar;
+- controle de corrente oceânica deve ser uma capacidade de navegação/cena, não poder de combate irrestrito;
+- retirar "desperta KKG".
+
+## Proposta para os cinco estágios de Domínio
+
+Esta é uma moldura comum. Cada elemento deve traduzir a moldura para sua identidade.
+
+| Estágio | Função comum |
+|---:|---|
+| 1 | Autoridade: melhora a resolução de confrontos contra o mesmo elemento, dentro da regra de modificadores que ainda será fechada. |
+| 2 | Eficiência: libera uma opção elemental de menor desperdício, com custo definido na ficha do Jutsu. |
+| 3 | Convergência: permite combinar, numa técnica compatível, as duas especializações daquele elemento. |
+| 4 | Ambiente: permite usar uma propriedade presente no cenário sem transformar todo o mapa gratuitamente. |
+| 5 | Assinatura: libera uma modificação suprema e limitada; não duplica Jutsu, não concede Rank e não desperta KKG. |
+
+Ainda precisam ser definidos os números específicos de cada elemento, o custo das modificações e o confronto elemental.
+
+## Essência da Natureza e fundamentos de Chakra
+
+### Manter
+
+- Canalização Micro possui alcance claro de 2 a 10 metros.
+- Canalização Fluida revisada separa redirecionamento, movimento e duração.
+- Fluxo de Chakra revisado informa onde o Chakra pode ser sustentado.
+- Chakra nos Pés possui uma progressão funcional de aderência e superfícies.
+- Distribuição de Selos possui valores claros e limite mínimo de um selo.
+- Moldar Chakra Básico, Intermediário e Avançado revisados remetem corretamente à ficha do Jutsu.
+
+### Rever
+
+- Jutsu Contínuo ainda promete repetir técnicas e reutilizar Jutsu sem selos de forma ampla demais.
+- Manipulação Refinada possui apenas a frase "seus Jutsus estão na melhor forma" e precisa ser reconstruída.
+- Mestre do Molde preserva alcance e desconto global antigos, conflitantes com a regra de cada Jutsu possuir sua própria ficha.
+- Os requisitos entre Canalização, Fluxo, Molde e elemento precisam ser recalculados pagando fundamentos compartilhados uma única vez.
+
+## Ordem recomendada de execução
+
+1. Fechar a progressão geral de Rank e os bloqueios de nível.
+2. Revisar Mestre do Molde, Jutsu Contínuo e Manipulação Refinada.
+3. Fixar uma arquitetura e um custo comum para os cinco elementos.
+4. Revisar um elemento por vez, começando por Suiton por estar incompleto.
+5. Definir a regra de confronto entre elementos e entre usuários do mesmo elemento.
+6. Recalcular custos das builds nos níveis 10, 25, 30, 35, 50 e 100.
+7. Somente depois migrar os documentos no banco e publicar a Wiki.
+
+## Decisões pendentes
+
+- [ ] Confirmar os níveis de liberação dos Ranks E–S.
+- [ ] Confirmar Domínio 1 no nível 30 e Domínio 5 no nível 35.
+- [ ] Definir se uma ficha pode dominar mais de um elemento e qual o custo da segunda afinidade.
+- [ ] Definir os confrontos e modificadores elementais.
+- [ ] Definir custo, duração, área e intervalo das propriedades de campo.
+- [ ] Reconstruir Suiton e seu Domínio.
+- [ ] Retirar o despertar automático de KKG das Skills comuns.
+- [ ] Recalcular a árvore com requisitos compartilhados e bloqueios de nível.

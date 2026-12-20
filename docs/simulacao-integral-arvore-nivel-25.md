@@ -1,4 +1,6 @@
-# Simulação integral da árvore de Skills · nível 25
+# Simulação integral da árvore de Skills · nível 25 — histórica
+
+> **Documento desatualizado:** esta simulação foi produzida com 3 pontos por avanço. A regra vigente concede 2, portanto o orçamento correto do nível 25 é **48 pontos**. As combinações e sobras abaixo não devem ser usadas para balanceamento atual até a simulação ser regenerada.
 
 Snapshot de game_data/skills_v1: 2026-12-03T18:18:58.169931Z. Orçamento: **72 pontos de Skill** no nível 25, com zero na criação e 3 por avanço. A progressão de atributos é separada: 100 iniciais e 8 por avanço, ou 292 no nível 25.
 

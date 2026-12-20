@@ -1,4 +1,6 @@
-# Recálculo das simulações · atributos, Skills e combate
+# Recálculo das simulações · atributos, Skills e combate — histórico
+
+> **Documento desatualizado:** os cálculos de Skills desta versão usam 3 pontos por avanço. A progressão oficial usa 2: nível 25 = 48, nível 50 = 98 e nível 100 = 198 pontos. As builds e conclusões de orçamento abaixo permanecem apenas como registro histórico.
 
 Data: 7 de dezembro de 2026. Este documento reúne o recálculo que substitui **as conclusões de orçamento** dos testes antigos. Os relatos de rodada anteriores continuam como registros do que foi ensaiado, mas usavam hipóteses de Skill e movimento diferentes. Nenhuma ficha de jogador, Skill ou Jutsu do portal foi alterada.
 

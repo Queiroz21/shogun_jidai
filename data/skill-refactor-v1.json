@@ -62,7 +62,7 @@
     {
       "id": "resistencia_corporal",
       "eixo": "mitigação passiva física",
-      "observacao": "Passiva permanente, sem consumo ou limite por rodada. Vale para o impacto físico de um golpe reforçado por jutsu, mas não para bola de fogo direta, veneno ou efeitos sem impacto físico.",
+      "observacao": "Aprovada na revisão Skill a Skill. Passiva permanente, sem consumo ou limite por rodada. Vale para cada impacto físico, inclusive golpe físico reforçado por jutsu, mas não para fogo direto, veneno, doença ou efeito sem impacto físico.",
       "stages": [
         "Reduza 2 de dano de cada impacto físico recebido.",
         "Reduza 4 de dano de cada impacto físico recebido.",
@@ -74,13 +74,13 @@
     {
       "id": "reforco_muscular",
       "eixo": "economia de Vigor por movimento físico",
-      "observacao": "Aplique o desconto uma vez a cada movimento físico elegível pago em Vigor, conforme sua classe de esforço. Não aplique por casa nem por impacto. O custo do jutsu é separado e não recebe desconto, inclusive quando pago em Vigor por falta de Chakra. Os custos-base 10/15/20 continuam em teste; a classificação de caminhada, corrida e saltos ainda não foi definida.",
+      "observacao": "Aprovada na revisão Skill a Skill. Aplique o desconto uma vez por movimento físico elegível pago em Vigor. Não aplique por casa, impacto, ataque, técnica ou jutsu. Vigor usado no lugar de Chakra também não recebe o desconto. O custo nunca fica abaixo de zero.",
       "stages": [
-        "A cada movimento físico pago e elegível, reduza o custo em 1 Vigor se simples, 2 se mediano ou 3 se complexo.",
-        "A cada movimento físico pago e elegível, reduza o custo em 2 Vigor se simples, 3 se mediano ou 4 se complexo.",
-        "A cada movimento físico pago e elegível, reduza o custo em 3 Vigor se simples, 4 se mediano ou 5 se complexo.",
-        "A cada movimento físico pago e elegível, reduza o custo em 4 Vigor se simples, 5 se mediano ou 6 se complexo.",
-        "A cada movimento físico pago e elegível, reduza o custo em 5 Vigor se simples, 6 se mediano ou 7 se complexo."
+        "Uma vez por movimento físico elegível, reduza seu custo em 1 Vigor, até o mínimo de zero.",
+        "Uma vez por movimento físico elegível, reduza seu custo em 2 Vigor, até o mínimo de zero.",
+        "Uma vez por movimento físico elegível, reduza seu custo em 3 Vigor, até o mínimo de zero.",
+        "Uma vez por movimento físico elegível, reduza seu custo em 4 Vigor, até o mínimo de zero.",
+        "Uma vez por movimento físico elegível, reduza seu custo em 5 Vigor, até o mínimo de zero."
       ]
     },
     {

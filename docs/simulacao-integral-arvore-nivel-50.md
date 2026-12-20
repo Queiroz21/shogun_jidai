@@ -1,4 +1,6 @@
-# Simulação integral da árvore de Skills · nível 50
+# Simulação integral da árvore de Skills · nível 50 — histórica
+
+> **Documento desatualizado:** esta simulação foi produzida com 3 pontos por avanço. A regra vigente concede 2, portanto o orçamento correto do nível 50 é **98 pontos**. As combinações e sobras abaixo não devem ser usadas para balanceamento atual até a simulação ser regenerada.
 
 Snapshot de game_data/skills_v1: 2026-12-03T18:18:58.169931Z. Orçamento: **147 pontos de Skill** no nível 50, com zero na criação e 3 por avanço. A progressão de atributos é separada: 100 iniciais e 8 por avanço, ou 492 no nível 50.
 

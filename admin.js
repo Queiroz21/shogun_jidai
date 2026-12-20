@@ -2,7 +2,7 @@
 
 import { auth, db, loadLinkedFichaIds } from "./oauth.js";
 import {
-  doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp
+  doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -22,6 +22,26 @@ let regionsObj = {};
 let pendingJutsus = []; // Jutsus sendo adicionados à nova invocação
 let editingJutsus = []; // Jutsus sendo editados na invocação selecionada
 let activeXPRequestContext = null;
+
+const MAX_PLAYER_LEVEL = 100;
+
+function xpTotalForLevel(level) {
+  return 100 * (level - 1) * level / 2;
+}
+
+function progressionAfterXP(currentLevel, currentPoints, totalXP) {
+  const oldLevel = Math.max(1, Number(currentLevel) || 1);
+  // Preserva a exceção das fichas de teste que já estavam acima do teto.
+  const levelCap = oldLevel > MAX_PLAYER_LEVEL ? Number.POSITIVE_INFINITY : MAX_PLAYER_LEVEL;
+  let level = oldLevel;
+  while (level < levelCap && totalXP >= xpTotalForLevel(level + 1)) level++;
+  const gainedLevels = level - oldLevel;
+  return {
+    level,
+    gainedLevels,
+    points: (Number(currentPoints) || 0) + gainedLevels * 2
+  };
+}
 
 /* =========================================================
    AUTH CHECK
@@ -57,8 +77,11 @@ onAuthStateChanged(auth, async user => {
   const playerPontosElement = document.getElementById("playerOnlyPontos");
 
   if (playerXpElement) {
-    const nextLevelXP = 100 * userData.nivel * (userData.nivel + 1) / 2;
-    playerXpElement.textContent = `XP: ${userData.xp || 0} / ${nextLevelXP}`;
+    const isAtNormalLevelCap = userData.nivel === MAX_PLAYER_LEVEL;
+    const nextLevelXP = xpTotalForLevel(userData.nivel + 1);
+    playerXpElement.textContent = isAtNormalLevelCap
+      ? `XP: ${userData.xp || 0} · Nível máximo`
+      : `XP: ${userData.xp || 0} / ${nextLevelXP}`;
   }
   if (playerPontosElement) {
     playerPontosElement.textContent = `Pontos: ${userData.pontos || 0}`;
@@ -2858,40 +2881,30 @@ function setupAddDoujutsuForm() {
 async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = []) {
   try {
     let invocationXpPerAnimal = 0;
-    // Primeiro tenta procurar em /players
-    let playerRef = doc(db, "players", playerId);
-    let playerSnap = await getDoc(playerRef);
-    let playerData = playerSnap.data();
-    let isFromFichas = false;
-
-    // Se não encontrou em /players, tenta em /fichas
-    if (!playerSnap.exists()) {
-
-      playerRef = doc(db, "fichas", playerId);
-      playerSnap = await getDoc(playerRef);
-      playerData = playerSnap.data();
-      isFromFichas = true;
-    }
-
-    if (!playerSnap.exists()) {
-      showXPError("Jogador não encontrado em nenhuma coleção!");
-      return;
-    }
-
-    const fichaStatusSnap = await getDoc(doc(db, "fichas", playerId));
-    const fichaStatus = fichaStatusSnap.exists() ? fichaStatusSnap.data()?.progressionStatus : null;
-    if (playerData?.progressionStatus === "legacy_frozen" || fichaStatus === "legacy_frozen") {
-      showXPError("Esta ficha é legado congelado e não pode receber XP, Ryous, itens, invocações ou bônus de árvore.");
-      return;
-    }
-
-    const newXP = (playerData.xp || 0) + amount;
-    const newRyous = (playerData.ryous || 0) + ryous;
-
-    // Atualiza XP e Ryous do jogador na coleção correta
-    await updateDoc(playerRef, {
-      xp: newXP,
-      ryous: newRyous
+    const requestId = activeXPRequestContext?.playerId === playerId ? activeXPRequestContext.requestId : null;
+    const requestRef = requestId ? doc(db, "xp_requests", requestId) : null;
+    const { playerData, isFromFichas, newXP, progression } = await runTransaction(db, async transaction => {
+      const ficha = await transaction.get(doc(db, "fichas", playerId));
+      const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));
+      if (!player.exists()) throw new Error("Jogador não encontrado.");
+      const playerData = player.data();
+      if (playerData.progressionStatus === "legacy_frozen") throw new Error("Esta ficha é legado congelado.");
+      const newXP = (Number(playerData.xp) || 0) + amount;
+      const progression = progressionAfterXP(playerData.nivel, playerData.pontos, newXP);
+      if (requestRef) {
+        const request = await transaction.get(requestRef);
+        const participants = request.data()?.participants || [];
+        const participant = participants.find(item => item.id === playerId);
+        if (!participant || participant.status === "evaluated") throw new Error("Esta avaliação já foi concluída ou o participante não está na solicitação.");
+        const evaluated = participants.map(item => item.id === playerId
+          ? { ...item, status: "evaluated", xpGranted: amount, evaluatedAt: new Date(), evaluatorId: currentUID } : item);
+        transaction.update(requestRef, { participants: evaluated,
+          status: evaluated.every(item => item.status === "evaluated") ? "completed" : "in_review",
+          updatedAt: serverTimestamp() });
+      }
+      transaction.update(player.ref, { xp: newXP, ryous: (Number(playerData.ryous) || 0) + ryous,
+        nivel: progression.level, pontos: progression.points });
+      return { playerData, isFromFichas: ficha.exists(), newXP, progression };
     });
 
     // Carregar dados do admin para obter o nick
@@ -3037,19 +3050,22 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         treeBonus,
         itemsAdded: itemsAdicionados,
         itemsRemoved: itemsRemovidos,
-        requestId: activeXPRequestContext?.playerId === playerId ? activeXPRequestContext.requestId : null
+        requestId
       });
     } catch (notificationError) {
 
     }
     try {
-      await completeXPRequestEvaluation(playerId, amount);
+      if (requestId) {
+        activeXPRequestContext = null;
+        await loadXPRequests();
+      }
     } catch (requestError) {
 
     }
 
     // Feedback
-    showXPSuccess(`✅ ${amount} XP adicionado a ${playerData.nick || playerData.nome || playerId} com sucesso!`);
+    showXPSuccess(`✅ ${amount} XP para ${playerData.nick || playerData.nome || playerId}. Nível ${progression.level} · ${progression.gainedLevels * 2} Perks concedidos.`);
 
     // Limpa formulário
     document.getElementById("xp-form").reset();
@@ -4425,26 +4441,4 @@ function prepareXPRequestEvaluation(request, playerId) {
   document.getElementById("xp-comment").dispatchEvent(new Event("input", { bubbles: true }));
   document.getElementById("xp-amount").focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-async function completeXPRequestEvaluation(playerId, xpAmount) {
-  if (!activeXPRequestContext || activeXPRequestContext.playerId !== playerId) return;
-  const requestRef = doc(db, "xp_requests", activeXPRequestContext.requestId);
-  const requestSnapshot = await getDoc(requestRef);
-  if (!requestSnapshot.exists()) return;
-
-  const requestData = requestSnapshot.data();
-  const participants = (requestData.participants || []).map(participant =>
-    participant.id === playerId
-      ? { ...participant, status: "evaluated", xpGranted: xpAmount, evaluatedAt: new Date(), evaluatorId: currentUID }
-      : participant
-  );
-  const completed = participants.length > 0 && participants.every(item => item.status === "evaluated");
-  await updateDoc(requestRef, {
-    participants,
-    status: completed ? "completed" : "in_review",
-    updatedAt: serverTimestamp()
-  });
-  activeXPRequestContext = null;
-  await loadXPRequests();
 }

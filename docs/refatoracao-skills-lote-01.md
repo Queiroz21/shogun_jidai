@@ -129,14 +129,14 @@ lvl 5 → Reduza 10 de dano de cada impacto físico recebido.
 
 ### Reforço Muscular · `reforco_muscular`
 
-**Texto fixado:** Aplique o desconto uma vez a cada movimento físico elegível pago em Vigor, conforme sua classe de esforço. Não aplique por casa nem por impacto. O custo do jutsu é separado e não recebe desconto, inclusive quando pago em Vigor por falta de Chakra. Os custos-base 10/15/20 continuam em teste; a classificação de caminhada, corrida e saltos ainda não foi definida.
+**Texto aprovado:** Aplique o desconto uma vez por movimento físico elegível pago em Vigor. Não aplique por casa, impacto, ataque, técnica ou jutsu. Vigor usado no lugar de Chakra também não recebe o desconto. O custo nunca fica abaixo de zero.
 
 ```text
-lvl 1 → A cada movimento físico pago e elegível, reduza o custo em 1 Vigor se simples, 2 se mediano ou 3 se complexo.
-lvl 2 → A cada movimento físico pago e elegível, reduza o custo em 2 Vigor se simples, 3 se mediano ou 4 se complexo.
-lvl 3 → A cada movimento físico pago e elegível, reduza o custo em 3 Vigor se simples, 4 se mediano ou 5 se complexo.
-lvl 4 → A cada movimento físico pago e elegível, reduza o custo em 4 Vigor se simples, 5 se mediano ou 6 se complexo.
-lvl 5 → A cada movimento físico pago e elegível, reduza o custo em 5 Vigor se simples, 6 se mediano ou 7 se complexo.
+lvl 1 → Uma vez por movimento físico elegível, reduza seu custo em 1 Vigor, até o mínimo de zero.
+lvl 2 → Uma vez por movimento físico elegível, reduza seu custo em 2 Vigor, até o mínimo de zero.
+lvl 3 → Uma vez por movimento físico elegível, reduza seu custo em 3 Vigor, até o mínimo de zero.
+lvl 4 → Uma vez por movimento físico elegível, reduza seu custo em 4 Vigor, até o mínimo de zero.
+lvl 5 → Uma vez por movimento físico elegível, reduza seu custo em 5 Vigor, até o mínimo de zero.
 ```
 
 ### Resistencia de Aço · `resistencia_de_aco`
