@@ -47,6 +47,7 @@ export function progresso(afinidade) {
 // Contratos que a ADM gravou na ficha (Familia_Invocação: { familia: [{ id, name, afinidade }] }).
 export function lerContratos(ficha) {
   const mapa = new Map();
+  mapa.cla = normalizar(ficha?.cla);
   Object.values(ficha?.Familia_Invocação || {}).forEach(lista => {
     if (!Array.isArray(lista)) return;
     lista.forEach(item => {
@@ -59,8 +60,11 @@ export function lerContratos(ficha) {
 
 export function estadoDoAnimal(animal, regiao, contratos) {
   const contrato = contratos.get(normalizar(animal.id)) || contratos.get(normalizar(animal.nome));
+  const nato = !!animal.cla_nato && normalizar(animal.cla_nato) === contratos.cla;
   if (animal.bloqueada) return { tipo: "bloqueada" };
-  if (contrato) return { tipo: "contrato", contrato, prog: progresso(contrato.afinidade) };
+  if (contrato) return { tipo: "contrato", contrato, nato, prog: progresso(contrato.afinidade) };
+  if (nato) return { tipo: "contrato", contrato: { afinidade: 0 }, nato, prog: progresso(0) };
+  if (animal.cla_exclusivo) return { tipo: "exclusiva" };
   if (regiao.tipo === "demonios") return { tipo: "selado" };
   if (!animal.evolucoes?.length) return { tipo: "em-breve" };
   return { tipo: "sem-contrato" };
@@ -195,9 +199,10 @@ export function desenharFamilias(container, catalogo, regiao, contratos, aberta,
       card.append(el("p", "inv-card-linha", "Linhagem ainda em criação"));
     }
 
+    if (estado.tipo === "exclusiva") card.append(el("p", "inv-card-linha", `Só para o clã ${animal.cla_exclusivo}`));
     const chip = {
-      contrato: "Contrato firmado", "sem-contrato": "Sem contrato",
-      selado: "Selado", bloqueada: "Bloqueada", "em-breve": "Em breve"
+      contrato: estado.nato ? "Contrato de nascença" : "Contrato firmado", "sem-contrato": "Sem contrato",
+      selado: "Selado", bloqueada: "Bloqueada", "em-breve": "Em breve", exclusiva: `Clã ${animal.cla_exclusivo}`
     }[estado.tipo];
     card.append(el("span", `inv-chip chip-${estado.tipo}`, chip));
     card.addEventListener("click", () => aoAbrir(animal.id));
@@ -285,8 +290,14 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
   const tiers = el("div", "inv-tiers");
   const evolucoes = animal.evolucoes || [];
 
+  if (estado.tipo === "exclusiva") {
+    container.append(resumoFamilia(catalogo, regiao, animal));
+    container.append(el("p", "inv-aviso inv-aviso-contrato", `Esta família só firma contrato com o clã ${animal.cla_exclusivo}. Os membros do clã já nascem com ela.`));
+    return;
+  }
   if (estado.tipo === "sem-contrato") {
     container.append(resumoFamilia(catalogo, regiao, animal));
+    if (animal.cla_nato) container.append(el("p", "inv-aviso inv-aviso-contrato", `O clã ${animal.cla_nato} já nasce com esta família. Os outros podem tentar o contrato pelo caminho normal, se houver vaga de líder.`));
     container.append(el("p", "inv-aviso inv-aviso-contrato", "As formas desta família ficam ocultas até você firmar um contrato. A ADM libera o contrato na sua ficha; depois disso, cada forma aparece quando sua afinidade chegar ao nível dela."));
     return;
   }
@@ -330,8 +341,12 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
 }
 
 /* ---------- monta a página inteira ---------- */
-export function montarArvore({ catalogo, ficha, abas, familias, pergaminho }) {
+export function montarArvore({ catalogo, ficha, abas, familias, pergaminho, contador }) {
   const contratos = lerContratos(ficha);
+  const regras = catalogo.regras_contrato || { contratos_por_pessoa: 2, clas_com_3_contratos: [] };
+  const limite = (regras.clas_com_3_contratos || []).some(c => normalizar(c) === contratos.cla) ? 3 : regras.contratos_por_pessoa;
+  const firmados = catalogo.regioes.reduce((n, r) => n + r.invocacoes.filter(a => estadoDoAnimal(a, r, contratos).tipo === "contrato").length, 0);
+  if (contador) contador.textContent = `Contratos: ${firmados} de ${limite}`;
   const primeiraComContrato = catalogo.regioes.find(r => r.invocacoes.some(a => estadoDoAnimal(a, r, contratos).tipo === "contrato"));
   let regiaoId = (primeiraComContrato || catalogo.regioes[0]).id;
   let aberta = null;

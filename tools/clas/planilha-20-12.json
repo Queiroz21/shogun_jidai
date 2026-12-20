@@ -109,7 +109,7 @@
   "passiva": "Salamandra Venenosa",
   "status": "Disponível",
   "bonus_arvore": "",
-  "efeito": "Já nasce com contrato com a Salamandra, invocação exclusiva do clã (começa na forma rank E). Pode usar todos os seus venenos cuspindo-os como nuvem de gás do pulmão (não começa com veneno, precisa pesquisar)."
+  "efeito": "Já nasce com contrato com as Salamandras; a Salamandrita (rank E) é a companheira inicial e ajuda em venenos intermediários. A Salamandra não é exclusiva: outros podem tentar o contrato pelo caminho normal. Pode usar todos os seus venenos cuspindo-os como nuvem de gás do pulmão (não começa com veneno, precisa pesquisar)."
  },
  {
   "id": "Chinoike",
@@ -189,7 +189,7 @@
   "passiva": "Senhores da Colmeia",
   "status": "Disponível",
   "bonus_arvore": "",
-  "efeito": "Já nasce com contrato com as abelhas (Abeille Royale), invocação exclusiva do clã. Invocações custam 20% menos chakra; podem ter contrato com mais dois animais além da família das abelhas."
+  "efeito": "Já nasce com contrato com as abelhas (Abelhas Kamizuru), invocação exclusiva do clã. Invocações custam 20% menos chakra; podem ter contrato com mais dois animais além da família das abelhas."
  },
  {
   "id": "Akimichi",

@@ -24,7 +24,7 @@ const invocacoesParaFichas = () => [
 ];
 async function carregarInvocacoesArvore() {
   try {
-    const resp = await fetch("data/invocacoes.json?v=arvore1");
+    const resp = await fetch("data/invocacoes.json?v=arvore2");
     if (!resp.ok) return;
     const catalogo = await resp.json();
     invocacoesArvore = (catalogo.regioes || []).flatMap(regiao => (regiao.invocacoes || [])
@@ -34,9 +34,57 @@ async function carregarInvocacoesArvore() {
         name: animal.nome,
         family: regiao.nome,
         region: regiao.id,
-        rotulo: `${animal.nome} (${regiao.nome}${regiao.tipo === "demonios" ? ", pacto" : ""})`
+        claNato: animal.cla_nato || null,
+        claExclusivo: animal.cla_exclusivo || null,
+        rotulo: `${animal.nome} (${regiao.nome}${regiao.tipo === "demonios" ? ", pacto" : ""}${animal.cla_exclusivo ? `, só clã ${animal.cla_exclusivo}` : animal.cla_nato ? `, nasce com ${animal.cla_nato}` : ""})`
       })));
+    regrasContrato = catalogo.regras_contrato || regrasContrato;
   } catch (err) { invocacoesArvore = []; }
+}
+
+/* Regras de contrato: cada ficha tem 2 contratos (3 para alguns clãs) e cada invocação tem até 3 líderes naturais. */
+let regrasContrato = { lideres_por_invocacao: 3, contratos_por_pessoa: 2, clas_com_3_contratos: ["Hattori", "Kamizuru", "Aburame"] };
+const normCla = t => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const mesmoAnimal = (registro, definicao) => {
+  const chave = String(registro?.id || registro?.name || registro || "");
+  return chave === definicao.id || chave === definicao.name;
+};
+function contratosDaFicha(data) {
+  const chaves = new Set();
+  Object.values(data?.Familia_Invocação || {}).forEach(lista => {
+    if (!Array.isArray(lista)) return;
+    lista.forEach(registro => {
+      const def = invocacoesParaFichas().find(d => mesmoAnimal(registro, d));
+      chaves.add(normCla(def ? def.id : (registro?.id || registro?.name || registro)));
+    });
+  });
+  invocacoesArvore.filter(d => d.claNato && normCla(d.claNato) === normCla(data?.cla)).forEach(d => chaves.add(normCla(d.id)));
+  return chaves;
+}
+function limiteContratos(data) {
+  return regrasContrato.clas_com_3_contratos.some(c => normCla(c) === normCla(data?.cla)) ? 3 : regrasContrato.contratos_por_pessoa;
+}
+// Devolve null se pode firmar o contrato novo, ou o motivo do bloqueio.
+async function motivoBloqueioContrato(fichaId, data, definicao) {
+  if (definicao.claNato && normCla(definicao.claNato) === normCla(data?.cla)) return null;
+  if (definicao.claExclusivo && normCla(definicao.claExclusivo) !== normCla(data?.cla)) {
+    return `${definicao.name} é exclusiva do clã ${definicao.claExclusivo}.`;
+  }
+  const atuais = contratosDaFicha(data);
+  if (atuais.has(normCla(definicao.id))) return null;
+  const limite = limiteContratos(data);
+  if (atuais.size >= limite) return `${data?.nick || "A ficha"} já tem ${atuais.size} de ${limite} contratos de invocação.`;
+  const vagas = regrasContrato.lideres_por_invocacao - (definicao.claNato ? 1 : 0);
+  const fichas = await getDocs(collection(db, "fichas"));
+  let lideres = 0;
+  fichas.forEach(f => {
+    if (f.id === fichaId) return;
+    const outra = f.data() || {};
+    if (definicao.claNato && normCla(outra.cla) === normCla(definicao.claNato)) return;
+    if (Object.values(outra.Familia_Invocação || {}).some(l => Array.isArray(l) && l.some(r => mesmoAnimal(r, definicao)))) lideres++;
+  });
+  if (lideres >= vagas) return `${definicao.name} já tem ${lideres} de ${vagas} líderes naturais${definicao.claNato ? ` (mais o clã ${definicao.claNato})` : ""}.`;
+  return null;
 }
 let selectedInv = null;
 let classificationsList = [];
@@ -2830,6 +2878,8 @@ function setupAddInvocacaoPlayerForm() {
       // Verificar se já existe
       const exists = familiaInvocacao[familia].find(a => a.id === invId || a.name === invocation.name);
       if (exists) return alert('Jogador já possui essa invocação');
+      const bloqueio = await motivoBloqueioContrato(playerId, data, invocation);
+      if (bloqueio) return alert(`Contrato não firmado: ${bloqueio}`);
 
       // Adicionar novo animal à família com afinidade inicial 1
       familiaInvocacao[familia].push({
@@ -2993,6 +3043,11 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
           );
 
           if (!animal) {
+            const bloqueio = await motivoBloqueioContrato(playerId, fichaData, definition);
+            if (bloqueio) {
+              alert(`XP da invocação não aplicado: ${bloqueio}`);
+              continue;
+            }
             animal = {
               id: definition.id || invocationId,
               name: definition.name || invocationId,

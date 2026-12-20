@@ -245,8 +245,7 @@
             }
           ],
           "status": "aprovado",
-          "cla_exclusivo": "Hattori",
-          "contrato_inicial": true
+          "cla_nato": "Hattori"
         },
         {
           "id": "cobra",
@@ -5206,7 +5205,7 @@
       "invocacoes": [
         {
           "id": "abeille-royale",
-          "nome": "Abeille Royale",
+          "nome": "Abelhas Kamizuru",
           "regiao": "terra",
           "marcado_ok": false,
           "marcador_no_mapa": null,
@@ -5385,8 +5384,9 @@
           "status": "aprovado",
           "raiz_nome": "Api-/Hachi-",
           "tema": "enxame, mel e ferrão",
-          "cla_exclusivo": "Kamizuru",
-          "contrato_inicial": true
+          "nome_antigo": "Abeille Royale",
+          "cla_nato": "Kamizuru",
+          "cla_exclusivo": "Kamizuru"
         },
         {
           "id": "marsupianos",
@@ -6312,37 +6312,235 @@
           "regiao": "demonios",
           "marcado_ok": false,
           "marcador_no_mapa": null,
-          "evolucoes": [],
-          "status": "sem_evolucoes"
+          "evolucoes": [
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Limiaron",
+                  "nome_jp": "Rashōkage",
+                  "classe": "Mh",
+                  "descricao": "Portão menor, bloqueia passagens e prende inimigos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Portalis",
+                  "nome_jp": "Rashōmon",
+                  "classe": "Mz",
+                  "descricao": "O portão inteiro, invoca braços demoníacos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Limbor",
+                  "nome_jp": "Rashōmon-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável, abre e fecha o submundo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Rashō-/Limi-",
+          "tema": "o portão do submundo"
         },
         {
-          "id": "oni-1",
-          "nome": "Oni 1",
+          "id": "oni-vermelho",
+          "nome": "Oni Vermelho",
           "regiao": "demonios",
           "marcado_ok": false,
           "marcador_no_mapa": null,
-          "evolucoes": [],
-          "status": "sem_evolucoes"
+          "evolucoes": [
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Rubrax",
+                  "nome_jp": "Akaoni",
+                  "classe": "m",
+                  "descricao": "Força bruta, clava de ferro",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Rubrion",
+                  "nome_jp": "Akaoni-ō",
+                  "classe": "Mh",
+                  "descricao": "Fúria que cresce a cada golpe recebido",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Sanguinar",
+                  "nome_jp": "Akaoni-shin",
+                  "classe": "S",
+                  "descricao": "Deus da fúria, mutável",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Aka-/Rubr-",
+          "tema": "fúria",
+          "nome_antigo_no_mapa": "Oni 1"
         },
         {
-          "id": "oni-2",
-          "nome": "Oni 2",
+          "id": "oni-azul",
+          "nome": "Oni Azul",
           "regiao": "demonios",
           "marcado_ok": false,
           "marcador_no_mapa": null,
-          "evolucoes": [],
-          "status": "sem_evolucoes"
+          "evolucoes": [
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Ceruleon",
+                  "nome_jp": "Aooni",
+                  "classe": "m",
+                  "descricao": "Estrategista, ilusões e maldições",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Azurak",
+                  "nome_jp": "Aooni-ō",
+                  "classe": "Mh",
+                  "descricao": "Congela o chakra dos inimigos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Azurion",
+                  "nome_jp": "Aooni-shin",
+                  "classe": "S",
+                  "descricao": "Deus da astúcia, mutável",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Ao-/Azur-",
+          "tema": "astúcia",
+          "nome_antigo_no_mapa": "Oni 2"
         }
+      ],
+      "restrita": true,
+      "regras": [
+        "Só invoca quem for rank B ou maior.",
+        "Precisa de pacto liberado pela ADM (cena aprovada).",
+        "Cada personagem só pode ter 1 linhagem demoníaca.",
+        "Invocar custa HP além de chakra."
       ]
     }
   ],
   "pendencias": [
-    "Todas as outras invocações com evoluções têm só o modelo 'Cavalo Menor' copiado (nome null no JSON).",
-    "Sem evoluções no mapa: Shenlong, Rashomon, Oni 1, Oni 2. Nue (Quimeras) está bloqueado.",
-    "No mapa, Cachorros, Macacos, Tartaruga e Sapo (Fogo) estavam marcados '(ok)': perguntar se já existiam linhas prontas."
+    "No mapa, Cachorros, Macacos, Tartaruga e Sapo (Fogo) estavam marcados '(ok)': perguntar se já existiam linhas prontas.",
+    "Nue (Quimeras, Errante) está bloqueado e sem evoluções."
   ],
   "classes_decididas": {
     "nota": "M e MM do mapa resolvidos na Salamandra em 20/12: Couraçada (C)=m, Salamance (B)=Mh, Hanzo (A)=Mh."
   },
-  "nota_nomes": "nome = versão brasileira (principal, fácil de chamar no jogo); nome_jp = versão japonesa."
+  "nota_nomes": "nome = versão brasileira (principal, fácil de chamar no jogo); nome_jp = versão japonesa.",
+  "regras_contrato": {
+    "lideres_por_invocacao": 3,
+    "contratos_por_pessoa": 2,
+    "clas_com_3_contratos": [
+      "Hattori",
+      "Kamizuru",
+      "Aburame"
+    ],
+    "nota": "Usuário 20/12: toda invocação tem até 3 líderes naturais (o clã de nascença conta como 1); cada pessoa só pode ter 2 invocações, exceto Hattori, Kamizuru e Aburame (3). Salamandra nasce com os Hattori mas não é exclusiva; abelhas são exclusivas dos Kamizuru."
+  }
 }

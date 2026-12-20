@@ -2,7 +2,7 @@
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { montarArvore } from "./invocacoes-arvore.js?v=arvore1";
+import { montarArvore } from "./invocacoes-arvore.js?v=arvore2";
 
 requireAuth();
 
@@ -38,13 +38,13 @@ onAuthStateChanged(auth, async user => {
     const fichaId = salva && vinculadas.includes(salva) ? salva : user.uid;
     const [snap, resp] = await Promise.all([
       getDoc(doc(db, "fichas", fichaId)),
-      fetch("data/invocacoes.json?v=arvore1")
+      fetch("data/invocacoes.json?v=arvore2")
     ]);
     if (!snap.exists()) throw new Error("A ficha selecionada não foi encontrada.");
     if (!resp.ok) throw new Error("Catálogo de invocações indisponível.");
     const catalogo = await resp.json();
     await carregarFichas(user.uid, fichaId);
-    montarArvore({ catalogo, ficha: snap.data(), abas: $("inv-abas"), familias: $("inv-familias"), pergaminho: $("inv-pergaminho") });
+    montarArvore({ catalogo, ficha: snap.data(), abas: $("inv-abas"), familias: $("inv-familias"), pergaminho: $("inv-pergaminho"), contador: $("inv-contador") });
   } catch (e) {
     erro(`Não foi possível abrir a árvore de invocações: ${e.message}`);
   }

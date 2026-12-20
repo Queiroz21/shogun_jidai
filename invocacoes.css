@@ -31,6 +31,9 @@
 .chip-contrato { color: #1a1418; background: var(--cor); border-color: var(--cor); }
 .chip-sem-contrato { color: #cbbdb5; border-color: #554a57; }
 .chip-selado, .chip-bloqueada { color: #ff9fb6; border-color: #7a3044; background: #2a141b; }
+.chip-exclusiva { color: #ffe08a; border-color: #7a6330; background: #241e12; }
+.estado-exclusiva { opacity: .85; }
+.inv-contador { margin: .35rem 0 0; font-size: .85rem; color: #cbbdb5; }
 .chip-em-breve { color: #a99c95; border-color: #3d3540; border-style: dashed; }
 .estado-selado, .estado-bloqueada, .estado-em-breve { opacity: .78; }
 .estado-selado .inv-selo { filter: grayscale(.4); }
