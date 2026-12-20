@@ -3082,7 +3082,8 @@ async function setupFichaSwitcher(uid) {
     const saved = localStorage.getItem("selectedFichaUID");
     const chosen = list.find(item => item.id === saved) || list.find(item => item.id === uid) || list[0];
     if (chosen && chosen.id !== uid) currentFicha = { ...chosen.data };
-    isAdmin = currentFicha.admin === true;
+    // ADM é da conta (fichas/{uid}.admin, como nas regras): trocar para outra ficha não tira a visão total do mapa.
+    isAdmin = isAdmin || currentFicha.admin === true;
     select.innerHTML = list.map(item => `<option value="${escapeHtml(item.id)}"${item === chosen ? " selected" : ""}>${escapeHtml(item.nick)}${item.cla ? ` - ${escapeHtml(item.cla)}` : ""} (Lv ${Number(item.nivel) || 1})${item.primary ? " ⭐" : ""}</option>`).join("");
     select.disabled = list.length <= 1;
     select.addEventListener("change", () => {
