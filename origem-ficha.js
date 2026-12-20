@@ -1,5 +1,6 @@
 // Primeira escolha da ficha: ficar na base do clã ou seguir sem rumo (zona errante).
 // Grava fichas/{id}.origem = { tipo: "cla" | "errante", area, categoria, historia?, em }.
+// Também dá o dōjutsu do clã (1 ponto em Sharingan/Byakugan) e o sorteio de elemento do Uchiha (fichas.elementoCla).
 // Usa o app Firebase que a página já iniciou (mesmo módulo do CDN), sem iniciar outro.
 import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -144,6 +145,58 @@ function showChooser({ ficha, clan, zonas, onSave }) {
   });
 }
 
+// Dōjutsu de linhagem: a ficha recebe o dōjutsu do clã e 1 ponto na primeira habilidade dele.
+const PRIMEIRA_SKILL = { sharingan: "primeiro_tomoe", byakugan: "ativacao_inicial" };
+const ELEMENTOS = ["Katon", "Suiton", "Raiton", "Fuuton", "Doton"];
+
+async function grantDoujutsu(db, fichaId, ficha, clan) {
+  const doClan = Array.isArray(clan?.doujutsus) ? clan.doujutsus.filter(name => typeof name === "string") : [];
+  if (!doClan.length) return;
+  const atuais = Array.isArray(ficha.doujutsus) ? ficha.doujutsus : (typeof ficha.doujutsu === "string" ? [ficha.doujutsu] : []);
+  const faltam = doClan.filter(name => !atuais.includes(name));
+  if (!faltam.length) return;
+  const update = { doujutsus: [...atuais, ...faltam] };
+  for (const name of faltam) {
+    const skill = PRIMEIRA_SKILL[name];
+    if (skill && !(Number(ficha.skills?.[skill]) > 0)) update[`skills.${skill}`] = 1;
+  }
+  await updateDoc(doc(db, "fichas", fichaId), update);
+}
+
+function showUchihaDraw(ficha, onSave) {
+  addStyle();
+  return new Promise(resolve => {
+    const fundo = el("div", { class: "origem-fundo", role: "dialog", "aria-modal": "true", "aria-labelledby": "uchiha-titulo" });
+    const caixa = el("div", { class: "origem-caixa" });
+    const erro = el("p", { class: "origem-erro", role: "alert" });
+    const resultado = el("p", { "aria-live": "polite" });
+    const botao = el("button", { type: "button", text: "Sortear elemento" });
+    caixa.append(el("h2", { id: "uchiha-titulo", text: "Olhos do Ódio" }),
+      el("p", { text: `${ficha.nick || "Seu Uchiha"} desperta o Sharingan. Sorteie o elemento da sua linhagem: ele vai custar 10% menos chakra para você. O sorteio é feito uma vez só.` }),
+      resultado, erro, el("div", { class: "origem-acoes" }, botao));
+    fundo.append(caixa);
+    document.body.append(fundo);
+    let feito = null;
+    botao.addEventListener("click", async () => {
+      if (feito) { fundo.remove(); resolve(feito); return; }
+      botao.disabled = true;
+      erro.textContent = "";
+      const sorteado = ELEMENTOS[crypto.getRandomValues(new Uint32Array(1))[0] % ELEMENTOS.length];
+      try {
+        await onSave({ elemento: sorteado, em: serverTimestamp() });
+        feito = sorteado;
+        resultado.replaceChildren(el("b", { text: `Elemento sorteado: ${sorteado}.` }), document.createTextNode(" Jutsus de " + sorteado + " custam 10% menos chakra para você."));
+        botao.textContent = "Fechar";
+        botao.disabled = false;
+      } catch (error) {
+        console.error("Não foi possível salvar o sorteio", error);
+        erro.textContent = "Não foi possível salvar. Tente de novo.";
+        botao.disabled = false;
+      }
+    });
+  });
+}
+
 (async () => {
   if (location.protocol === "file:") return;
   const app = await waitForApp();
@@ -156,15 +209,20 @@ function showChooser({ ficha, clan, zonas, onSave }) {
       const snap = await getDoc(doc(db, "fichas", fichaId));
       if (!snap.exists()) return;
       const ficha = snap.data();
-      if (ficha.origem || ficha.progressionStatus === "legacy_frozen" || !ficha.cla || ficha.admin === true) return;
+      if (ficha.progressionStatus === "legacy_frozen" || !ficha.cla) return;
       // A conta ADM vê o mapa inteiro sem bloqueio: não pede origem nem quando a ADM está com outra ficha selecionada.
-      if (fichaId !== user.uid && (await getDoc(doc(db, "fichas", user.uid))).data()?.admin === true) return;
-      const [clanSnap, zonas] = await Promise.all([
-        getDoc(doc(db, "clas", ficha.cla)),
-        fetch("data/zonas-mundo.json?v=origem1").then(response => response.json())
-      ]);
-      showChooser({ ficha, clan: clanSnap.data(), zonas,
-        onSave: origem => updateDoc(doc(db, "fichas", fichaId), { origem }) });
+      const isAdminAccount = ficha.admin === true ||
+        (fichaId !== user.uid && (await getDoc(doc(db, "fichas", user.uid))).data()?.admin === true);
+      const clan = (await getDoc(doc(db, "clas", ficha.cla))).data();
+      if (!ficha.origem && !isAdminAccount) {
+        const zonas = await fetch("data/zonas-mundo.json?v=origem1").then(response => response.json());
+        await new Promise(resolve => showChooser({ ficha, clan, zonas,
+          onSave: async origem => { await updateDoc(doc(db, "fichas", fichaId), { origem }); resolve(); } }));
+      }
+      await grantDoujutsu(db, fichaId, ficha, clan).catch(error => console.warn("Dōjutsu do clã não aplicado.", error));
+      if (ficha.cla === "Uchiha" && !ficha.elementoCla) {
+        await showUchihaDraw(ficha, elementoCla => updateDoc(doc(db, "fichas", fichaId), { elementoCla }));
+      }
     } catch (error) {
       console.warn("Escolha de origem indisponível.", error);
     }

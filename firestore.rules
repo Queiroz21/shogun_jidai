@@ -170,6 +170,11 @@ service cloud.firestore {
               || (!('origem' in resource.data)
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origem'])
                 && request.resource.data.origem.tipo in ['cla', 'errante']))
+            // elementoCla (sorteio do Uchiha): uma vez só pelo jogador.
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['elementoCla'])
+              || (!('elementoCla' in resource.data)
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['elementoCla'])
+                && request.resource.data.elementoCla.elemento in ['Katon', 'Suiton', 'Raiton', 'Fuuton', 'Doton']))
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['atributosBase'])
               || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['atributosBase'])
                 && isValidInitialAttributes(resource.data.get('atributosBase', {}), 0)
