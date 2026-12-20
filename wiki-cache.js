@@ -1,8 +1,8 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=byakugan-aprovado-01")
+  import("./wiki-acervo-loader.js?v=prioridade-01")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
-      await loadScript("wiki.js?v=acervo-compartilhado");
+      await loadScript("wiki.js?v=prioridade-01");
     })
     .catch(error => {
       console.error(error);

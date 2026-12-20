@@ -296,6 +296,7 @@
     <div class="tabs-container">
       <button class="tab-btn active" data-tab="xp">Adicionar XP</button>
       <button class="tab-btn" data-tab="xp-requests">Solicitações XP <span id="xp-request-count" style="opacity:.75">(0)</span></button>
+      <button class="tab-btn" data-tab="wiki-priority">Prioridades da Wiki <span id="wiki-priority-count" style="opacity:.75">(0)</span></button>
       <button class="tab-btn" data-tab="players">Gerenciar Jogadores</button>
       <button class="tab-btn" data-tab="skills">Editar Skills</button>
       <button class="tab-btn" data-tab="create-skill">Criar Habilidade</button>
@@ -317,6 +318,14 @@
         <h2 style="margin-top:0; color:#ffb347;">Solicitações de XP</h2>
         <p style="color:#9fb4ce;">Avalie cada participante separadamente. O formulário de XP será preenchido com a cena e o resumo.</p>
         <div id="xp-requests-list"><p style="color:#888;">Carregando solicitações…</p></div>
+      </div>
+    </div>
+
+    <div id="wiki-priority-tab" class="tab-content">
+      <div class="form-container">
+        <h2 style="margin-top:0; color:#ffb347;">Prioridades solicitadas na Wiki</h2>
+        <p style="color:#9fb4ce;">Os pedidos são agrupados por ficha em revisão. Um jogador conta apenas uma vez por artigo.</p>
+        <div id="wiki-priority-list"><p style="color:#888;">Carregando pedidos…</p></div>
       </div>
     </div>
 
@@ -998,6 +1007,6 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=progressao-xp"></script>
+  <script type="module" src="admin.js?v=wiki-prioridades-01"></script>
 </body>
 </html>

@@ -23,7 +23,11 @@ Object.assign(skillArticleMetadata, {
   "byakugan-masterizado": { type:"Maestria ocular", activation:"Com o Byakugan ativo", prerequisites:[req("byakugan-aprimorado","Byakugan Aprimorado",5),req("visao-chakra-avancada-byakugan","Visão de Chakra Avançada",5),req("identificacao-pontos-chakra","Identificação de Pontos de Chakra",5)] },
   "fechamento-tenketsu-intermediario": { type:"Aptidão avançada de Jūken", activation:"Após acerto de técnica de fechamento", duration:"3 turnos após o último fechamento", prerequisites:[req("fechamento-tenketsu-basico","Fechamento de Tenketsu Básico",5),req("byakugan-masterizado","Byakugan Masterizado",1)] },
   "juuken-avancado": { type:"Maestria de Jūken", activation:"Durante técnica compatível", prerequisites:[req("precisao-golpe-interno","Precisão de Golpe Interno",5),req("byakugan-masterizado","Byakugan Masterizado",2),req("identificacao-pontos-chakra","Identificação de Pontos de Chakra",5)] },
-  "liberacao-tenketsu-extrema": { type:"Controle corporal avançado", activation:"Ação principal; reação no estágio 4 uma vez por cena", cost:"10 Chakra por marcador removido", prerequisites:[req("liberacao-chakra-tenketsu","Liberação de Chakra por Tenketsu",5),req("byakugan-masterizado","Byakugan Masterizado",3)] }
+  "liberacao-tenketsu-extrema": { type:"Controle corporal avançado", activation:"Ação principal; reação no estágio 4 uma vez por cena", cost:"10 Chakra por marcador removido", prerequisites:[req("liberacao-chakra-tenketsu","Liberação de Chakra por Tenketsu",5),req("byakugan-masterizado","Byakugan Masterizado",3)] },
+  "injecao-chakra-distancia": { type:"Em definição", activation:"Em revisão", prerequisites:[req("juuken-avancado","Jūken Avançado",1)] },
+  "fechamento-tenketsu-avancado": { type:"Em definição", activation:"Em revisão", prerequisites:[req("fechamento-tenketsu-intermediario","Fechamento de Tenketsu Intermediário",5)] },
+  "zoom-optico-byakugan": { type:"Em definição", activation:"Em revisão", prerequisites:[req("byakugan-masterizado","Byakugan Masterizado",1)] },
+  "liberacao-tenketsu-aprisionado": { type:"Em definição", activation:"Em revisão", prerequisites:[req("deteccao-microlesoes","Detecção de Microlesões",1)] }
 });
 
 const doujutsuSkillArticles = [
@@ -113,5 +117,21 @@ const doujutsuSkillArticles = [
   { id:"liberacao-tenketsu-extrema", name:"Liberação de Chakra por Tenketsu Extrema", category:"Skill · Dōjutsu · Byakugan · Controle", status:"Aprovada", summary:"Usa emissão corporal avançada para remover fechamentos recebidos.", facts:{Estágios:"5",Remoção:"1 / 2 / 3 / reação até 3 / até 5",Custo:"10 Chakra por marcador"}, sections:[
     ["Estágios","Nível 1 remove um marcador com ação principal; nível 2 remove dois; nível 3 remove três e permite movimento autorizado; nível 4 permite reação uma vez por cena para remover até três novos; nível 5 remove até cinco com ação principal e emissão corporal completa."],
     ["Exemplo","Com quatro marcadores e estágio 3, pague 30 Chakra para remover três; um permanece."],
-    ["Limites","Não desfaz Fūinjutsu, veneno, dano permanente ou destruição física da rede."]], related:["liberacao-chakra-tenketsu","fechamento-tenketsu-intermediario"] }
+    ["Limites","Não desfaz Fūinjutsu, veneno, dano permanente ou destruição física da rede."]], related:["liberacao-chakra-tenketsu","fechamento-tenketsu-intermediario"] },
+  { id:"injecao-chakra-distancia", name:"Injeção de Chakra à Distância", category:"Skill · Dōjutsu · Byakugan · Jūken", status:"Em revisão", summary:"Evolução planejada para aplicar Chakra sobre alvos sem contato; alcance, confronto e interação com Tenketsu ainda serão definidos.", facts:{Estado:"Em revisão",Compra:"Bloqueada"}, sections:[
+    ["Pendente","Definir distância, custo, defesa aplicável e se a Skill apenas prepara ou também permite fechamento remoto."],
+    ["Limite atual","Não pode ser comprada ou usada até a publicação da ficha aprovada."],
+    ["Exemplo","O exemplo final será escrito junto da regra de confronto para impedir interpretação como acerto remoto automático."]], related:["juuken-avancado","impulso-chakra-direto"] },
+  { id:"fechamento-tenketsu-avancado", name:"Fechamento de Tenketsu Avançado", category:"Skill · Dōjutsu · Byakugan · Jūken", status:"Em revisão", summary:"Culminação planejada do fechamento de Chakra; quantidade, duração e formas de saída permanecem bloqueadas para balanceamento.", facts:{Estado:"Em revisão",Compra:"Bloqueada"}, sections:[
+    ["Pendente","Definir teto de marcadores, penalidade máxima, duração e proteção contra bloqueio absoluto de personagem."],
+    ["Limite atual","Não amplia os dez marcadores do estágio intermediário enquanto estiver em revisão."],
+    ["Exemplo","A ficha final deverá mostrar custo de Jutsu antes e depois da penalidade e uma forma concreta de recuperação."]], related:["fechamento-tenketsu-intermediario","liberacao-tenketsu-extrema"] },
+  { id:"zoom-optico-byakugan", name:"Zoom Óptico", category:"Skill · Dōjutsu · Byakugan · Percepção", status:"Em revisão", summary:"Especialização de longa distância preservada do cadastro antigo; sua escala de vinte níveis será substituída por uma progressão compatível com a árvore atual.", facts:{Estado:"Em revisão","Problema atual":"Cadastro antigo possui 20 estágios",Compra:"Bloqueada"}, sections:[
+    ["Pendente","Definir cinco estágios, distância, perda de detalhe e interação com Leitura Sensorial de Médio Alcance."],
+    ["Limite atual","Não concede alcance adicional enquanto a nova escala não for aprovada."],
+    ["Exemplo","A versão final diferenciará enxergar uma silhueta distante de analisar Chakra ou anatomia nessa distância."]], related:["leitura-sensorial-medio-alcance","byakugan-masterizado"] },
+  { id:"liberacao-tenketsu-aprisionado", name:"Liberação de Tenketsu Aprisionado Inicial", category:"Skill · Dōjutsu · Byakugan · Controle", status:"Em revisão", summary:"Ramo médico planejado para reabrir pontos bloqueados em outra pessoa; custo, risco e requisitos médicos ainda serão definidos.", facts:{Estado:"Em revisão",Compra:"Bloqueada"}, sections:[
+    ["Pendente","Definir ação, confronto, risco de dano, alcance por toque e dependência de conhecimento médico."],
+    ["Limite atual","Detecção de Microlesões identifica o problema, mas não autoriza tratá-lo com esta Skill ainda."],
+    ["Exemplo","A ficha final mostrará uma tentativa assistida de reabrir um ponto sem transformar diagnóstico em cura automática."]], related:["deteccao-microlesoes","liberacao-chakra-tenketsu"] }
 ];

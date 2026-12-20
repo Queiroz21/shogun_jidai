@@ -241,6 +241,9 @@ async function initAdmin() {
   // Carrega solicitações enviadas pelos jogadores
   await loadXPRequests();
 
+  // Carrega os pedidos de prioridade enviados pela Wiki
+  await loadWikiPriorityRequests();
+
   // Carrega skills para edição
   await loadSkillsForEditing();
 
@@ -268,6 +271,61 @@ async function initAdmin() {
   // Setup forms for adding invocações and doujutsu to players
   setupAddInvocacaoPlayerForm();
   setupAddDoujutsuForm();
+}
+
+let wikiPriorityGroups = new Map();
+
+async function loadWikiPriorityRequests() {
+  const container = document.getElementById("wiki-priority-list");
+  const counter = document.getElementById("wiki-priority-count");
+  if (!container || !counter) return;
+  try {
+    const snapshot = await getDocs(collection(db, "wiki_priority_votes"));
+    wikiPriorityGroups = new Map();
+    snapshot.forEach(vote => {
+      const data = vote.data() || {};
+      if (!data.articleId || data.status === "completed") return;
+      if (!wikiPriorityGroups.has(data.articleId)) {
+        wikiPriorityGroups.set(data.articleId, { articleId:data.articleId, articleName:data.articleName || data.articleId, category:data.category || "Wiki", votes:[] });
+      }
+      wikiPriorityGroups.get(data.articleId).votes.push({ ref:vote.ref, ...data });
+    });
+    const groups = [...wikiPriorityGroups.values()].sort((a, b) => b.votes.length - a.votes.length || a.articleName.localeCompare(b.articleName, "pt-BR"));
+    counter.textContent = `(${groups.reduce((total, group) => total + group.votes.length, 0)})`;
+    if (!groups.length) {
+      container.innerHTML = '<p style="color:#888;">Nenhuma prioridade pendente.</p>';
+      return;
+    }
+    container.innerHTML = groups.map(group => {
+      const inProgress = group.votes.some(vote => vote.status === "in_progress");
+      const names = group.votes.map(vote => escapeHTML(vote.requesterName || "Jogador")).join(", ");
+      return `<article style="background:rgba(5,10,25,.72);border:1px solid rgba(255,179,71,.35);border-radius:10px;padding:14px;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><strong style="color:#ffb347">${escapeHTML(group.articleName)}</strong><small style="display:block;color:#9fb4ce">${escapeHTML(group.category)} · ${group.votes.length} pedido(s)</small></div>
+          <a href="index.html#${encodeURIComponent(group.articleId)}" target="_blank" rel="noopener" style="color:#4af">Abrir ficha ↗</a>
+        </div>
+        <p style="color:#c7d1e2">Solicitantes: ${names}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="wiki-priority-action" data-article="${escapeHTML(group.articleId)}" data-status="in_progress" ${inProgress ? "disabled" : ""}>${inProgress ? "Em andamento" : "Marcar em andamento"}</button>
+          <button type="button" class="wiki-priority-action" data-article="${escapeHTML(group.articleId)}" data-status="completed">Concluir pedidos</button>
+        </div>
+      </article>`;
+    }).join("");
+    container.querySelectorAll(".wiki-priority-action").forEach(button => button.addEventListener("click", async () => {
+      const group = wikiPriorityGroups.get(button.dataset.article);
+      if (!group) return;
+      button.disabled = true;
+      try {
+        await Promise.all(group.votes.map(vote => updateDoc(vote.ref, { status:button.dataset.status, updatedAt:serverTimestamp() })));
+        await loadWikiPriorityRequests();
+      } catch (error) {
+        button.disabled = false;
+        alert(`Não foi possível atualizar os pedidos: ${error.message}`);
+      }
+    }));
+  } catch (error) {
+    container.innerHTML = `<p style="color:#f88;">Erro ao carregar prioridades: ${escapeHTML(error.message)}</p>`;
+  }
 }
 
 /* =========================================================

@@ -348,6 +348,17 @@ function renderPage() {
     element("span", stateOf(article), "status"),
     element("p", article.summary, "intro")
   );
+  if (stateOf(article) === "Em revisão") {
+    const priorityMount = element("div", "", "wiki-priority-mount");
+    articlePanel.append(priorityMount);
+    if (location.protocol === "file:") {
+      priorityMount.append(element("p", "Pedidos de prioridade ficam disponíveis no site."));
+    } else {
+      import("./wiki-priority.js?v=prioridade-01")
+        .then(({ mountWikiPriorityRequest }) => mountWikiPriorityRequest(article, priorityMount))
+        .catch(() => priorityMount.append(element("p", "Pedidos de prioridade indisponíveis agora.")));
+    }
+  }
 
   const content = element("div", "", "content");
   const sidebar = element("div", "", "facts");
