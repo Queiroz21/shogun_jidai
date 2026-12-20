@@ -1,0 +1,170 @@
+// Primeira escolha da ficha: ficar na base do clã ou seguir sem rumo (zona errante).
+// Grava fichas/{id}.origem = { tipo: "cla" | "errante", area, categoria, historia?, em }.
+// Usa o app Firebase que a página já iniciou (mesmo módulo do CDN), sem iniciar outro.
+import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const norm = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+const CATEGORIA = { fogo: "fogo", agua: "agua", vento: "ventos", ventos: "ventos", relampago: "relampago", raio: "relampago", pedra: "pedra", terra: "pedra" };
+
+async function waitForApp() {
+  for (let i = 0; i < 100 && !getApps().length; i++) await new Promise(resolve => setTimeout(resolve, 100));
+  return getApps()[0];
+}
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children);
+  return node;
+}
+
+function addStyle() {
+  if (document.getElementById("origem-ficha-style")) return;
+  const style = el("style", { id: "origem-ficha-style" });
+  style.textContent = `
+  .origem-fundo{position:fixed;inset:0;z-index:9999;background:rgba(5,6,10,.78);display:grid;place-items:center;padding:1rem}
+  .origem-caixa{width:min(560px,100%);max-height:92vh;overflow:auto;background:#15171f;color:#eee;border:1px solid #c9a24a;border-radius:.7rem;padding:1.2rem 1.3rem;font:inherit}
+  .origem-caixa h2{margin:0 0 .4rem;font-size:1.25rem;color:#e2bd62}
+  .origem-caixa p{margin:.3rem 0 .7rem;line-height:1.4}
+  .origem-opcoes{display:grid;gap:.6rem;margin:.6rem 0}
+  .origem-opcao{display:grid;gap:.2rem;text-align:left;padding:.7rem .9rem;border:1px solid #444;border-radius:.5rem;background:#1d2029;color:inherit;cursor:pointer;font:inherit}
+  .origem-opcao[aria-pressed="true"]{border-color:#e2bd62;background:#2a2617}
+  .origem-opcao small{color:#aaa}
+  .origem-caixa label{display:block;margin:.7rem 0 .25rem;font-weight:600}
+  .origem-caixa select,.origem-caixa textarea{width:100%;box-sizing:border-box;padding:.45rem;border-radius:.4rem;border:1px solid #555;background:#0f1117;color:#eee;font:inherit}
+  .origem-caixa textarea{min-height:90px}
+  .origem-acoes{display:flex;justify-content:flex-end;margin-top:1rem}
+  .origem-acoes button{padding:.55rem 1.1rem;border-radius:.45rem;border:0;background:#c9a24a;color:#111;font-weight:700;cursor:pointer;font:inherit}
+  .origem-acoes button:disabled{opacity:.5;cursor:default}
+  .origem-erro{color:#ff8a8a;min-height:1.2em}`;
+  document.head.append(style);
+}
+
+function showChooser({ ficha, clan, zonas, onSave }) {
+  addStyle();
+  const regiaoCla = norm(clan?.regiao);
+  const errantes = zonas.areas.filter(area => area.categoria === "errante");
+  const terras = zonas.areas.filter(area => area.categoria !== "errante" && area.categoria !== "mar");
+  const ponto = zonas.clas_pontos?.find(item => item.cla === ficha.cla);
+  const isErranteDeNascenca = regiaoCla === "zonas errantes" || regiaoCla === "errante";
+  const isGlobal = regiaoCla === "globais" || regiaoCla === "global";
+  const categoria = CATEGORIA[regiaoCla];
+  const baseArea = ponto ? zonas.areas.find(area => area.id === ponto.area) : null;
+
+  const fundo = el("div", { class: "origem-fundo", role: "dialog", "aria-modal": "true", "aria-labelledby": "origem-titulo" });
+  const caixa = el("div", { class: "origem-caixa" });
+  const erro = el("p", { class: "origem-erro", role: "alert" });
+  const salvar = el("button", { type: "button", text: "Confirmar" });
+  const extra = el("div");
+  let escolha = null;
+
+  const select = (areas, selected) => {
+    const s = el("select", { id: "origem-area" });
+    s.append(new Option("Escolha a zona", ""));
+    for (const area of areas) s.append(new Option(area.nome, area.id, false, area.id === selected));
+    return s;
+  };
+
+  caixa.append(el("h2", { id: "origem-titulo", text: `Onde ${ficha.nick || "seu ninja"} começa?` }));
+  const opcoes = el("div", { class: "origem-opcoes" });
+
+  function pick(tipo) {
+    escolha = tipo;
+    opcoes.querySelectorAll(".origem-opcao").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.tipo === tipo)));
+    extra.replaceChildren();
+    erro.textContent = "";
+    if (tipo === "errante") {
+      extra.append(el("label", { for: "origem-area", text: "Qual zona errante será a sua?" }),
+        select(errantes, isErranteDeNascenca ? ponto?.area : ""));
+      if (!isErranteDeNascenca) {
+        extra.append(el("label", { for: "origem-historia", text: "Como e por que você renegou o clã?" }),
+          el("textarea", { id: "origem-historia", maxlength: "1500", placeholder: "Conte em poucas linhas. A ADM pode pedir mais detalhes." }));
+      }
+    } else if (tipo === "cla" && isGlobal) {
+      extra.append(el("label", { for: "origem-area", text: "Seu clã é global. Em qual região você vai nascer?" }), select(terras, ""));
+    }
+  }
+
+  if (isErranteDeNascenca) {
+    caixa.append(el("p", { text: `O clã ${ficha.cla} é de foragidos: você nasce sem afiliação, em uma zona errante.` }));
+  } else if (isGlobal) {
+    caixa.append(el("p", { text: `O clã ${ficha.cla} é global. Ninjas globais não começam como errantes: isso só pode acontecer durante o RPG.` }));
+  } else {
+    caixa.append(el("p", { text: "Escolha se vai ficar na base do seu clã ou seguir sem rumo, como errante. Depois de confirmar, só a ADM muda." }));
+    const base = el("button", { type: "button", class: "origem-opcao", "data-tipo": "cla", "aria-pressed": "false" },
+      el("b", { text: "Ficar na base do clã" }),
+      el("small", { text: baseArea ? `Você começa em ${baseArea.nome}, junto do clã ${ficha.cla}.` : `Você começa na região do clã ${ficha.cla}.` }));
+    const sem = el("button", { type: "button", class: "origem-opcao", "data-tipo": "errante", "aria-pressed": "false" },
+      el("b", { text: "Seguir sem rumo" }),
+      el("small", { text: "Você renega o clã e vive em uma zona errante. Precisa contar a história." }));
+    base.addEventListener("click", () => pick("cla"));
+    sem.addEventListener("click", () => pick("errante"));
+    opcoes.append(base, sem);
+    caixa.append(opcoes);
+  }
+  caixa.append(extra, erro, el("div", { class: "origem-acoes" }, salvar));
+  fundo.append(caixa);
+  document.body.append(fundo);
+  if (isErranteDeNascenca) pick("errante");
+  if (isGlobal) pick("cla");
+
+  salvar.addEventListener("click", async () => {
+    erro.textContent = "";
+    if (!escolha) { erro.textContent = "Escolha uma das opções."; return; }
+    let area = null, historia = "";
+    if (escolha === "errante" || isGlobal) {
+      area = document.getElementById("origem-area")?.value || "";
+      if (!area) { erro.textContent = "Escolha a zona."; return; }
+    } else {
+      area = baseArea?.id || null;
+    }
+    if (escolha === "errante" && !isErranteDeNascenca) {
+      historia = document.getElementById("origem-historia")?.value.trim() || "";
+      if (historia.length < 30) { erro.textContent = "Conte a história em pelo menos uma ou duas frases."; return; }
+    }
+    const areaInfo = zonas.areas.find(item => item.id === area);
+    const origem = { tipo: escolha, area, categoria: areaInfo?.categoria || categoria || null, em: serverTimestamp() };
+    if (historia) origem.historia = historia;
+    salvar.disabled = true;
+    try {
+      await onSave(origem);
+      fundo.remove();
+      window.dispatchEvent(new CustomEvent("origem-ficha", { detail: origem }));
+    } catch (error) {
+      console.error("Não foi possível salvar a origem", error);
+      erro.textContent = "Não foi possível salvar. Tente de novo.";
+      salvar.disabled = false;
+    }
+  });
+}
+
+(async () => {
+  if (location.protocol === "file:") return;
+  const app = await waitForApp();
+  if (!app) return;
+  const auth = getAuth(app), db = getFirestore(app);
+  onAuthStateChanged(auth, async user => {
+    if (!user) return;
+    const fichaId = localStorage.getItem("selectedFichaUID") || user.uid;
+    try {
+      const snap = await getDoc(doc(db, "fichas", fichaId));
+      if (!snap.exists()) return;
+      const ficha = snap.data();
+      if (ficha.origem || ficha.progressionStatus === "legacy_frozen" || !ficha.cla) return;
+      const [clanSnap, zonas] = await Promise.all([
+        getDoc(doc(db, "clas", ficha.cla)),
+        fetch("data/zonas-mundo.json?v=origem1").then(response => response.json())
+      ]);
+      showChooser({ ficha, clan: clanSnap.data(), zonas,
+        onSave: origem => updateDoc(doc(db, "fichas", fichaId), { origem }) });
+    } catch (error) {
+      console.warn("Escolha de origem indisponível.", error);
+    }
+  });
+})();

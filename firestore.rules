@@ -165,6 +165,11 @@ service cloud.firestore {
           (
             ownsFicha(userId)
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin'])
+            // origem (base do clã ou zona errante): o jogador escolhe uma vez; depois só a ADM muda.
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['origem'])
+              || (!('origem' in resource.data)
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origem'])
+                && request.resource.data.origem.tipo in ['cla', 'errante']))
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['atributosBase'])
               || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['atributosBase'])
                 && isValidInitialAttributes(resource.data.get('atributosBase', {}), 0)

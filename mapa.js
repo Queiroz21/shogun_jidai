@@ -1386,6 +1386,7 @@ function addRoutePoint(point) {
 const BENTO_RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
 const BENTO_LIMITES = { curtaKm:150, excursaoKm:4000 };  // o mapa tem 6.000 km de largura; vizinhas ficam a ~1.000 km
 let zonasMundo = null;
+window.addEventListener("origem-ficha", event => { if (currentFicha) currentFicha.origem = event.detail; });
 const pointInRing = (x, y, ring) => {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -1423,7 +1424,9 @@ async function routeBentoNeed(points, type, checkHome) {
   if (checkHome && chosenArea && sampledAreas.every(area => area?.id === chosenArea.id)) {
     const homes = locations.filter(location => isRealVillage(location) && (isVillageOwner(location) || isVillageMember(location)));
     staysInHomeArea = homes.some(home => findArea(home)?.id === chosenArea.id);
-    if (!homes.length && currentFicha?.cla) {
+    // Origem escolhida no primeiro acesso (base do clã ou zona errante) vale como casa sem vila.
+    if (!homes.length && currentFicha?.origem?.area) staysInHomeArea = currentFicha.origem.area === chosenArea.id;
+    else if (!homes.length && currentFicha?.cla) {
       try {
         const clan = await getDoc(doc(db, "clas", currentFicha.cla));
         const normalized = String(clan.data()?.regiao ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
