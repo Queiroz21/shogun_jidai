@@ -138,10 +138,12 @@ const articles = [
     sections: [
       ["Estágios 1 e 2", "Redirecione uma técnica externa sustentada. No segundo estágio, faça um reposicionamento curto durante a manutenção."],
       ["Estágios 3 a 5", "No terceiro estágio, libere a primeira extensão de duração prevista pela técnica. No quarto, mantenha a técnica enquanto se desloca normalmente, dentro dos limites dela. No quinto, use as extensões adicionais que a ficha permitir."],
+      ["Exemplo de mesa", "Um chicote sustentado permite uma extensão de duração e deslocamento do usuário. Canalização Fluida 3 libera a extensão; no estágio 4, o usuário também pode caminhar normalmente enquanto paga a manutenção. Isso não concede outro ataque com o chicote."],
       ["Manutenção e dano", "A ficha de cada Jutsu registra o custo, o limite de duração e o efeito por turno. Quando uma técnica exige uma ação para atacar, manter a técnica apenas a deixa disponível para esse ataque."]
     ],
     related: ["fluxo-de-chakra", "chicote-de-agua"]
   },
+  ...(typeof chakraSkillArticles === "undefined" ? [] : chakraSkillArticles),
   ...(typeof physicalSkillArticles === "undefined" ? [] : physicalSkillArticles),
   ...(typeof fuinjutsuArticles === "undefined" ? [] : fuinjutsuArticles),
   ...kekkaiEntries,

@@ -75,6 +75,9 @@ export function loadWikiCatalog() {
     if (typeof physicalSkillComplementLoaded === "undefined") {
       await loadScript("wiki-skills-fisico-complemento.js?v=fisico-fechado-01");
     }
+    if (typeof chakraSkillCatalogLoaded === "undefined") {
+      await loadScript("wiki-skills-chakra.js?v=chakra-geral-01");
+    }
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     return { articles, styleGuides };

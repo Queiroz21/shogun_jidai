@@ -1,0 +1,179 @@
+const chakraSkillCatalogLoaded = true;
+
+Object.assign(skillArticleMetadata, {
+  "moldar-chakra-basico": { type: "Passiva de aprendizado", activation: "Ao aprender ou executar Jutsu", prerequisites: [] },
+  "moldar-chakra-intermediario": { type: "Passiva de aprendizado", activation: "Ao aprender ou executar Jutsu", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 5 }] },
+  "moldar-chakra-avancado": { type: "Passiva de aprendizado", activation: "Ao aprender ou executar Jutsu", prerequisites: [{ id: "moldar-chakra-intermediario", name: "Moldar Chakra Intermediário", level: 5 }] },
+  "mestre-do-molde": { type: "Passiva de aprendizado", activation: "Ao aprender ou executar Jutsu", prerequisites: [{ id: "moldar-chakra-avancado", name: "Moldar Chakra Avançado", level: 5 }] },
+  "jutsu-continuo": { type: "Passiva de sustentação", activation: "Durante técnica marcada como contínua", cost: "Manutenção da ficha do Jutsu", duration: "Conforme a ficha", concentration: "Quando exigida", prerequisites: [{ id: "canalizacao-fluida", name: "Canalização Fluida", level: 3 }] },
+  "manipulacao-refinada": { type: "Passiva aplicada", activation: "Ao executar técnica com propriedade ajustável", prerequisites: [{ id: "canalizacao-fluida", name: "Canalização Fluida", level: 3 }, { id: "moldar-chakra-intermediario", name: "Moldar Chakra Intermediário", level: 1 }] }
+});
+
+Object.assign(skillArticleMetadata, {
+  "compreensao-basica-do-espaco": { type: "Passiva espacial", activation: "Ao preparar técnica Espaço-Tempo", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 3 }] },
+  "invocacao-menor": { type: "Passiva de invocação", activation: "Ao executar Jutsu de invocação", prerequisites: [{ id: "compreensao-basica-do-espaco", name: "Compreensão Básica do Espaço", level: 2 }] },
+  "invocacao-media": { type: "Passiva de invocação", activation: "Ao executar Jutsu de invocação", prerequisites: [{ id: "invocacao-menor", name: "Invocação Menor", level: 5 }, { id: "moldar-chakra-intermediario", name: "Moldar Chakra Intermediário", level: 1 }] },
+  "invocacao-maior": { type: "Passiva de invocação", activation: "Ao executar Jutsu de invocação", prerequisites: [{ id: "invocacao-media", name: "Invocação Média", level: 5 }, { id: "moldar-chakra-avancado", name: "Moldar Chakra Avançado", level: 1 }] },
+  "invocacao-multipla": { type: "Passiva aplicada", activation: "Ao dividir Jutsu de invocação compatível", prerequisites: [{ id: "invocacao-media", name: "Invocação Média", level: 3 }] },
+  "selamento-basico": { type: "Passiva de Fūinjutsu", activation: "Ao executar selamento compatível", prerequisites: [{ id: "compreensao-basica-do-espaco", name: "Compreensão Básica do Espaço", level: 2 }] },
+  "selamento-intermediario": { type: "Passiva de Fūinjutsu", activation: "Ao executar selamento compatível", prerequisites: [{ id: "selamento-basico", name: "Selamento Básico", level: 5 }, { id: "moldar-chakra-intermediario", name: "Moldar Chakra Intermediário", level: 1 }] },
+  "selamento-avancado": { type: "Passiva de Fūinjutsu", activation: "Ao executar selamento compatível", prerequisites: [{ id: "selamento-intermediario", name: "Selamento Intermediário", level: 5 }, { id: "moldar-chakra-avancado", name: "Moldar Chakra Avançado", level: 1 }] },
+  "selamento-de-energias": { type: "Especialização de Fūinjutsu", activation: "Ao executar selo de energia", prerequisites: [{ id: "selamento-intermediario", name: "Selamento Intermediário", level: 3 }] }
+});
+
+const chakraSkillArticles = [
+  {
+    id: "moldar-chakra-basico", name: "Moldar Chakra Básico", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
+    summary: "Autoriza estruturas de Complexidade 1–5 e inicia a permissão de Ranks E e D.",
+    facts: { "Estágios": "5", "Complexidade": "1 / 2 / 3 / 4 / 5", "Ranks": "E no estágio 1; D no estágio 3 e nível 3" },
+    sections: [
+      ["Estágios", "Cada estágio aumenta em um a Complexidade de Molde máxima: 1, 2, 3, 4 ou 5. Rank E abre no estágio 1. Rank D exige estágio 3 e personagem nível 3."],
+      ["Como ler uma ficha", "Um Jutsu informa Rank e Complexidade. Para aprender um Rank D de Complexidade 4, o personagem precisa estar no nível 3, possuir Moldar Chakra Básico 4 e cumprir os demais requisitos."],
+      ["Exemplo", "Um personagem nível 4 com esta Skill 3 pode aprender Rank D de Complexidade até 3, mas não uma técnica Rank D de Complexidade 4."],
+      ["Limites", "Não ensina Jutsu, não reduz custo e não aumenta dano, alcance, duração ou número de alvos."]
+    ], related: ["moldar-chakra-intermediario", "selos-de-mao"]
+  },
+  {
+    id: "moldar-chakra-intermediario", name: "Moldar Chakra Intermediário", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
+    summary: "Autoriza estruturas de Complexidade 6–10 e técnicas Rank C a partir do nível 8.",
+    facts: { "Estágios": "5", "Complexidade": "6 / 7 / 8 / 9 / 10", "Rank C": "Estágio 1 e personagem nível 8" },
+    sections: [
+      ["Estágios", "Os cinco estágios elevam a Complexidade máxima para 6, 7, 8, 9 ou 10. Rank C exige pelo menos o estágio 1 e nível de personagem 8."],
+      ["Exemplo", "Uma barreira Rank C de Complexidade 9 exige Intermediário 4. Ter nível 8 e apenas Intermediário 1 não basta."],
+      ["Limites", "Não libera automaticamente múltiplos alvos, barreira, sustentação ou alteração de forma; essas propriedades vêm da ficha e das especializações."]
+    ], related: ["moldar-chakra-basico", "moldar-chakra-avancado", "manipulacao-refinada"]
+  },
+  {
+    id: "moldar-chakra-avancado", name: "Moldar Chakra Avançado", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
+    summary: "Autoriza estruturas de Complexidade 11–15 e técnicas Rank B a partir do nível 15.",
+    facts: { "Estágios": "5", "Complexidade": "11 / 12 / 13 / 14 / 15", "Rank B": "Estágio 1 e personagem nível 15" },
+    sections: [
+      ["Estágios", "Os cinco estágios elevam a Complexidade máxima para 11, 12, 13, 14 ou 15. Rank B exige estágio 1 e personagem nível 15."],
+      ["Exemplo", "Um Jutsu Rank B de Complexidade 12 exige Avançado 2. Avançado 5 não permite Rank A, pois essa permissão pertence ao Mestre do Molde."],
+      ["Limites", "Complexidade representa estrutura, não potência. Um Jutsu simples pode ser poderoso por sua ficha sem exigir Complexidade 15."]
+    ], related: ["moldar-chakra-intermediario", "mestre-do-molde"]
+  },
+  {
+    id: "mestre-do-molde", name: "Mestre do Molde", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
+    summary: "Conclui a formação geral com Complexidade 16–20, Rank A no nível 25 e Rank S no nível 35.",
+    facts: { "Estágios": "5", "Complexidade": "16 / 17 / 18 / 19 / 20", "Ranks": "A no estágio 1 e nível 25; S no estágio 5 e nível 35" },
+    sections: [
+      ["Estágios", "Os estágios elevam a Complexidade máxima para 16, 17, 18, 19 ou 20. Rank A exige estágio 1 e nível 25. Rank S exige estágio 5 e nível 35."],
+      ["Exemplo", "No nível 30, Mestre do Molde 5 permite Complexidade 20 e Rank A, mas Rank S continua bloqueado até o nível 35."],
+      ["Limites", "Não concede desconto global, alcance, elemento, efeito composto ou qualquer Jutsu. Especializações continuam obrigatórias."]
+    ], related: ["moldar-chakra-avancado"]
+  },
+  {
+    id: "jutsu-continuo", name: "Jutsu Contínuo", category: "Skill · Chakra · Fundamentos · Sustentação", status: "Aprovada",
+    summary: "Permite sustentar técnicas explicitamente marcadas como contínuas, pagando sua manutenção.",
+    facts: { "Estágios": "5", "Rank contínuo máximo": "E / D / C / B / A", "Rank S": "Exige regra própria" },
+    sections: [
+      ["Estágios", "Cada estágio permite sustentar uma técnica contínua até Rank E, D, C, B ou A. A técnica precisa ter custo de manutenção, duração e regra de concentração definidos."],
+      ["Ações durante manutenção", "Manter deixa o efeito existente ativo. Se a ficha exigir ação para atacar, mover ou aplicar novamente, essa ação continua obrigatória. Fluxo e Canalização Fluida determinam onde e como o efeito pode ser mantido."],
+      ["Exemplo", "Um chicote Rank C exige 8 Chakra por turno e ação para golpear. Jutsu Contínuo 3 permite mantê-lo, mas o usuário paga 8 e ainda gasta a ação sempre que quiser atacar."],
+      ["Limites", "Não repete dano gratuitamente, não remove selos da ativação inicial e não permite sustentar duas técnicas sem autorização expressa."]
+    ], related: ["canalizacao-fluida", "fluxo-de-chakra"]
+  },
+  {
+    id: "manipulacao-refinada", name: "Manipulação Refinada", category: "Skill · Chakra · Fundamentos · Controle", status: "Aprovada",
+    summary: "Ajusta propriedades que a ficha do Jutsu marque expressamente como manipuláveis.",
+    facts: { "Estágios": "5", "Categorias dominadas": "1 / 2 / 3 / 4 / 5", "Categorias": "Direção, origem, forma, distribuição e trajetória" },
+    sections: [
+      ["Estágios", "Escolha uma nova categoria por estágio: direção, ponto de origem, forma, distribuição entre alvos ou trajetória. A escolha fica registrada e só funciona em Jutsu que autorize aquela categoria."],
+      ["Exemplo", "O Jutsu permite ajustar direção e forma. Um personagem que escolheu apenas direção pode curvá-lo dentro dos limites da ficha, mas não transformá-lo em cone."],
+      ["Confronto", "Se o ajuste ocorrer sob pressão ou disputar controle com outro efeito, use CTR e o domínio pertinente. A ficha determina dificuldade e consequência."],
+      ["Limites", "Não aumenta dano, área, alcance, duração ou alvos; redistribuir nunca ultrapassa os totais da ficha."]
+    ], related: ["canalizacao-fluida", "moldar-chakra-intermediario"]
+  },
+  {
+    id: "compreensao-basica-do-espaco", name: "Compreensão Básica do Espaço", category: "Skill · Chakra · Espaço-Tempo · Fundamento", status: "Aprovada",
+    summary: "Ensina a reconhecer, preparar e estabilizar âncoras usadas por invocações e selamentos; não teletransporta sozinho.",
+    facts: { "Estágios": "5", "Âncoras próprias": "Reconhecer / 1 / 2 / 3 / 5", "Pré-requisito": "Moldar Chakra Básico 3" },
+    sections: [
+      ["Estágios", "Nível 1: reconheça contrato, selo e âncora espacial próprios. Nível 2: prepare uma âncora temporária por cena numa superfície tocada. Nível 3: mantenha duas. Nível 4: mantenha três e reconheça direção aproximada na mesma região. Nível 5: mantenha até cinco e estabilize uma técnica compatível sob pressão usando CTR."],
+      ["Exemplo", "No nível 3, o usuário marca o acampamento e uma sala segura. Uma invocação que exija âncora pode usar uma delas se sua própria ficha permitir; a Skill não cria uma passagem entre os dois pontos."],
+      ["Limites", "Não concede teleporte, contrato, invocação, armazenamento ou rastreamento de âncora alheia. Cada Jutsu define alcance, permanência e consumo da marca."]
+    ], related: ["invocacao-menor", "selamento-basico"]
+  },
+  {
+    id: "invocacao-menor", name: "Invocação Menor", category: "Skill · Chakra · Espaço-Tempo · Invocação", status: "Aprovada",
+    summary: "Autoriza Carga de Invocação 1–5 em técnicas e contratos compatíveis.",
+    facts: { "Estágios": "5", "Carga máxima": "1 / 2 / 3 / 4 / 5", "Cria contrato": "Não" },
+    sections: [
+      ["Funcionamento", "Cada estágio permite uma Carga total de 1 a 5. A ficha da criatura ou objeto informa sua Carga; Rank, custo, contrato, duração e ações vêm do Jutsu."],
+      ["Exemplo", "Com estágio 4, invoque uma criatura de Carga 4 ou, se possuir Invocação Múltipla e fichas compatíveis, duas de Carga 2. Todos os custos continuam."],
+      ["Limites", "Não cria contrato, criatura ou item. Não permite trazer pessoa resistente sem técnica específica e consentimento ou confronto previsto."]
+    ], related: ["invocacao-media", "invocacao-multipla"]
+  },
+  {
+    id: "invocacao-media", name: "Invocação Média", category: "Skill · Chakra · Espaço-Tempo · Invocação", status: "Aprovada",
+    summary: "Amplia a Carga de Invocação para 6–10 sem reduzir o custo das entidades trazidas.",
+    facts: { "Estágios": "5", "Carga máxima": "6 / 7 / 8 / 9 / 10", "Pré-requisito": "Invocação Menor 5" },
+    sections: [
+      ["Funcionamento", "Os estágios autorizam Carga total 6, 7, 8, 9 ou 10. A técnica ainda precisa respeitar Molde, Rank, contrato e espaço físico de chegada."],
+      ["Exemplo", "Invocação Média 3 autoriza Carga 8. Uma criatura de Carga 9 continua indisponível, mesmo que o usuário tenha Chakra suficiente."],
+      ["Limites", "Não aumenta estatísticas da invocação, não prolonga duração e não permite sobrepor criaturas na mesma casa."]
+    ], related: ["invocacao-menor", "invocacao-maior", "invocacao-multipla"]
+  },
+  {
+    id: "invocacao-maior", name: "Invocação Maior", category: "Skill · Chakra · Espaço-Tempo · Invocação", status: "Aprovada",
+    summary: "Autoriza Carga de Invocação 11–15 para entidades e objetos de escala excepcional.",
+    facts: { "Estágios": "5", "Carga máxima": "11 / 12 / 13 / 14 / 15", "Pré-requisito": "Invocação Média 5" },
+    sections: [
+      ["Funcionamento", "Os estágios autorizam Carga total 11–15. Invocações de Rank S continuam exigindo Mestre do Molde 5, personagem nível 35 e ficha específica."],
+      ["Exemplo", "Uma criatura Rank A de Carga 13 exige Invocação Maior 3, Molde e Rank suficientes, contrato válido e o custo integral registrado."],
+      ["Limites", "Carga mede capacidade de atravessar a invocação, não poder de combate. Tamanho, atributos e técnicas vêm da ficha invocada."]
+    ], related: ["invocacao-media", "invocacao-multipla"]
+  },
+  {
+    id: "invocacao-multipla", name: "Invocação Múltipla", category: "Skill · Chakra · Espaço-Tempo · Invocação", status: "Aprovada",
+    summary: "Divide a Carga total disponível entre várias invocações compatíveis.",
+    facts: { "Estágios": "5", "Quantidade máxima": "2 / 3 / 4 / 5 / 6", "Carga adicional": "Nenhuma" },
+    sections: [
+      ["Funcionamento", "Invoque até 2, 3, 4, 5 ou 6 entidades, desde que a soma das Cargas não ultrapasse seu limite e a ficha permita execução múltipla. Pague custo por entidade ou o custo múltiplo escrito no Jutsu."],
+      ["Exemplo", "Com Carga máxima 8 e Múltipla 3, invoque três entidades de Carga 2, total 6; três de Carga 3 seriam total 9 e não caberiam."],
+      ["Limites", "Não duplica criatura única, não reduz custo e não concede ações extras ao invocador."]
+    ], related: ["invocacao-menor", "invocacao-media", "invocacao-maior"]
+  },
+  {
+    id: "selamento-basico", name: "Selamento Básico", category: "Skill · Chakra · Espaço-Tempo · Fūinjutsu", status: "Aprovada",
+    summary: "Autoriza selos de Complexidade 1–5 para armazenamento e marcações simples.",
+    facts: { "Estágios": "5", "Complexidade de Selo": "1 / 2 / 3 / 4 / 5", "Rank": "Segue Molde geral e ficha" },
+    sections: [
+      ["Funcionamento", "Cada estágio autoriza Complexidade de Selo 1–5. A ficha informa o que pode ser selado, capacidade, preparação, superfície, duração e condição de abertura."],
+      ["Exemplo", "Um selo de inventário Rank D e Complexidade 4 exige Selamento Básico 4, Rank D liberado e material de inscrição indicado."],
+      ["Limites", "Não sela seres, Chakra hostil ou Jutsu ativo sem ficha específica. Não cria espaço infinito."]
+    ], related: ["selamento-intermediario", "selamento-de-energias"]
+  },
+  {
+    id: "selamento-intermediario", name: "Selamento Intermediário", category: "Skill · Chakra · Espaço-Tempo · Fūinjutsu", status: "Aprovada",
+    summary: "Autoriza selos de Complexidade 6–10 e estruturas com condições ou manutenção.",
+    facts: { "Estágios": "5", "Complexidade de Selo": "6 / 7 / 8 / 9 / 10", "Pré-requisito": "Selamento Básico 5" },
+    sections: [
+      ["Funcionamento", "Autoriza Complexidade 6–10. Selos intermediários podem possuir condição, manutenção ou múltiplas camadas somente quando a ficha descrever essas propriedades."],
+      ["Exemplo", "Uma barreira selada de Complexidade 8 exige Intermediário 3. A Skill não define a área nem a resistência; esses valores vêm da técnica."],
+      ["Limites", "Não concede confinamento absoluto, ativação remota ou gatilho inteligente sem regra específica."]
+    ], related: ["selamento-basico", "selamento-avancado", "selamento-de-energias"]
+  },
+  {
+    id: "selamento-avancado", name: "Selamento Avançado", category: "Skill · Chakra · Espaço-Tempo · Fūinjutsu", status: "Aprovada",
+    summary: "Autoriza selos de Complexidade 11–15; técnicas superiores continuam dependentes de Rank, preparo e contrajogo.",
+    facts: { "Estágios": "5", "Complexidade de Selo": "11 / 12 / 13 / 14 / 15", "Pré-requisito": "Selamento Intermediário 5" },
+    sections: [
+      ["Funcionamento", "Autoriza Complexidade 11–15 para selos avançados. Cada ficha precisa informar confronto, capacidade, quebra, duração e consequências de falha."],
+      ["Exemplo", "Um confinamento Rank A de Complexidade 14 exige Avançado 4, Mestre do Molde 1, nível 25 e os requisitos próprios."],
+      ["Limites", "Não sela automaticamente Bijū, linhagem, alma ou alvo consciente. Esses casos exigem técnica exclusiva e confronto explícito."]
+    ], related: ["selamento-intermediario", "selamento-de-energias"]
+  },
+  {
+    id: "selamento-de-energias", name: "Selamento de Energias", category: "Skill · Chakra · Espaço-Tempo · Fūinjutsu", status: "Aprovada",
+    summary: "Especializa selos para uma categoria de energia conhecida, sem conceder absorção universal.",
+    facts: { "Estágios": "5", "Categorias conhecidas": "1 / 2 / 3 / 4 / 5", "Exemplos": "Chakra comum, elemental, natural, mental ou amaldiçoado" },
+    sections: [
+      ["Estágios", "Escolha uma categoria de energia por estágio. A escolha permite usar selos compatíveis contra aquela categoria; não ensina técnicas que ainda não possui."],
+      ["Confronto", "Energia ativa ou controlada resiste usando POT, CTR ou atributo indicado pela técnica contra CTR e domínio do selador. Empate contém até o fim do turno; derrota rompe a tentativa."],
+      ["Exemplo", "O usuário escolheu Chakra elemental. Pode executar um selo que declare conter uma chama de Chakra, mas não selar energia natural sem ter escolhido essa categoria."],
+      ["Limites", "Não absorve Chakra, não converte energia em reserva e não remove vínculo de Jinchūriki, maldição ou contrato sem técnica específica."]
+    ], related: ["selamento-basico", "selamento-intermediario", "selamento-avancado"]
+  }
+];

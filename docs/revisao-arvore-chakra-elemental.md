@@ -262,11 +262,31 @@ Ainda precisam ser definidos os números específicos de cada elemento, o custo 
 
 ## Decisões pendentes
 
-- [ ] Confirmar os níveis de liberação dos Ranks E–S.
-- [ ] Confirmar Domínio 1 no nível 30 e Domínio 5 no nível 35.
-- [ ] Definir se uma ficha pode dominar mais de um elemento e qual o custo da segunda afinidade.
-- [ ] Definir os confrontos e modificadores elementais.
+- [x] Confirmados os níveis de liberação dos Ranks E–S e a Complexidade de Molde 1–20.
+- [x] Confirmado Domínio 1 no nível 30 e Domínio 5 no nível 35.
+- [x] Uma ficha pode aprender mais de um elemento, pagando integralmente cada ramo; não existe sobretaxa genérica nem elemento gratuito.
+- [x] Confronto elemental direto usa POT, domínio e propriedades. Vantagem elemental concede +1 situacional uma única vez ao lado favorecido; não dobra dano.
 - [ ] Definir custo, duração, área e intervalo das propriedades de campo.
 - [ ] Reconstruir Suiton e seu Domínio.
-- [ ] Retirar o despertar automático de KKG das Skills comuns.
+- [x] Retirado o despertar automático de KKG das Skills comuns.
 - [ ] Recalcular a árvore com requisitos compartilhados e bloqueios de nível.
+
+## Decisões canônicas acrescentadas
+
+### Múltiplas afinidades
+
+O personagem pode desenvolver mais de uma natureza se possuir acesso narrativo ou mecânico válido. Cada afinidade, fundamento, especialização e Domínio é comprado integralmente. Fundamentos gerais de Chakra compartilhados são pagos uma vez. Comprar uma segunda natureza não reduz a primeira e não concede Kekkei Genkai; combinações de natureza dependem de linhagem, Jutsu ou regra própria.
+
+### Ciclo elemental
+
+O ciclo padrão é `Katon > Fuuton > Raiton > Doton > Suiton > Katon`. Em colisão direta compatível, o lado favorecido recebe +1 situacional no confronto de POT. A vantagem é aplicada uma vez, mesmo que várias descrições repitam a relação. Ela não dobra dano, não garante vitória e não se aplica quando a interação concreta da ficha contradizer o ciclo.
+
+Depois da colisão, dano, área, estado e duração seguem a técnica vencedora. O bônus energético de Revestimento de Chakra e Imbuição continua usando sua regra própria de dobrar ou reduzir pela metade somente aquele componente, nunca o dano físico inteiro.
+
+### Mesmo elemento
+
+Em Jutsu do mesmo elemento, compare POT e, quando a diferença estiver próxima, o estágio da especialização diretamente envolvida. Domínio Elemental serve como desempate técnico apenas quando ambos usam a mesma propriedade. Rank sozinho não vence automaticamente.
+
+### Ambiente
+
+Material já presente pode reduzir o custo de criação ou liberar uma aplicação somente quando a ficha declarar essa interação. A árvore geral não transforma floresta, oceano, tempestade ou montanha em controle irrestrito. Propriedades de campo sempre informam área em casas, duração em turnos, custo inicial, manutenção, intervalo de aplicação e forma de sair ou neutralizar.
