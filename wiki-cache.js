@@ -1,5 +1,5 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=suiton-paridade-01")
+  import("./wiki-acervo-loader.js?v=elementos-kkg-01")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
       await loadScript("wiki.js?v=acervo-compartilhado");

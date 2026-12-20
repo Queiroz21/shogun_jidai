@@ -1,6 +1,7 @@
 const elementalSkillCatalogLoaded = true;
 
 Object.assign(skillArticleMetadata, {
+  "kekkei-genkai-em-manutencao": { type: "Bloco temporariamente bloqueado", activation: "Indisponível durante a manutenção", cost: "Nenhuma compra permitida", cooldown: "Não se aplica", prerequisites: [] },
   "afinidade-suiton": { type: "Passiva elemental", activation: "Ao aprender ou executar Suiton", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 1 }] },
   "criacao-de-agua": { type: "Passiva aplicada", activation: "Durante Jutsu Suiton que permita criar fonte", cost: "Recomendação-base de 10 Chakra por UA", prerequisites: [{ id: "afinidade-suiton", name: "Afinidade Suiton", level: 2 }] },
   "manipulacao-de-correntes": { type: "Passiva aplicada", activation: "Durante Jutsu de fluxo compatível", prerequisites: [{ id: "criacao-de-agua", name: "Criação de Água", level: 3 }] },
@@ -278,6 +279,19 @@ elementalSkillArticles.push(
     ], related: ["afinidade-fuuton", "corte-aprimorado", "propagacao-aerea"]
   }
 );
+
+elementalSkillArticles.push({
+  id: "kekkei-genkai-em-manutencao", name: "Kekkei Genkai Elementais", category: "Skill · Kekkei Genkai", status: "Em manutenção",
+  summary: "Os requisitos universais e as Chaves de Natureza estão definidos, mas os ramos individuais ainda não estão liberados para compra.",
+  facts: { "Estado": "Em manutenção", "Estrutura prevista": "25 Perks por KKG", "Conclusão especializada": "Aproximadamente nível 37", "Compra": "Bloqueada até revisão individual" },
+  sections: [
+    ["O que já está válido", "Afinidade elemental 5 concede uma Chave de Natureza. Duas Chaves compatíveis, acesso de linhagem/clã/evento, Molde suficiente e requisitos particulares tornam o personagem elegível para iniciar uma KKG."],
+    ["O que permanece bloqueado", "Futton, Jiton, Yōton e os demais ramos ainda precisam de cinco estágios, custos, confrontos, exemplos, progressão de Rank e migração dos requisitos antigos. Enquanto estiverem em manutenção, as Chaves não autorizam compras ou Jutsus KKG."],
+    ["Progressão planejada", "Rank E: nível 10 e Fundamento 1. Rank D: nível 12 e Fundamento 2. Rank C: nível 15 e Fundamento 3. Rank B: nível 20 e Fundamento 4. Rank A: nível 25 e Fundamento 5. Rank S: nível 35, Mestre do Molde 5 e Domínio da KKG 5."],
+    ["Exemplo", "Um personagem com Chave Suiton e Chave Fuuton pode ser elegível para Hyōton se possuir origem válida. Enquanto Hyōton estiver em manutenção, ele não pode comprar o ramo nem aprender seus Jutsus apenas por possuir as Chaves."],
+    ["Segurança da liberação", "Acesso à KKG deve ser validado no servidor ou nas regras do banco. Alterar a interface ou o console do navegador não pode conceder linhagem, pontos ou Rank."]
+  ], related: ["afinidade-suiton", "afinidade-fuuton", "afinidade-katon", "afinidade-raiton", "afinidade-doton"]
+});
 
 elementalSkillArticles.push(
   elementalAffinityArticle({ id: "afinidade-raiton", name: "Afinidade Raiton", element: "Raiton", keyExamples: "Raiton pode participar de elegibilidade como Raiton + Suiton para Ranton, Raiton + Doton para Bakuton ou combinações autorizadas pelo ramo específico.", foundation: "pulso-eletrico" }),

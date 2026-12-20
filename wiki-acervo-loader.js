@@ -79,7 +79,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-chakra.js?v=chakra-geral-01");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-elemental.js?v=suiton-paridade-01");
+      await loadScript("wiki-skills-elemental.js?v=elementos-kkg-01");
     }
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
