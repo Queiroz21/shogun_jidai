@@ -147,4 +147,10 @@ h1 + .japanese-name { margin: -.45rem 0 .75rem; }
 .rules-table-wrap thead th { background: #2b2037; color: #ffcea9; }
 .rules-table-wrap tbody th { color: #ffcea9; }
 .rules-article li { margin: .35rem 0; }
+.wiki-topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .65rem; margin: .8rem 0 1.4rem; }
+.wiki-topic-link { display: block; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; }
+.wiki-topic-link:hover, .wiki-topic-link:focus-visible { border-color: var(--accent); color: var(--accent); }
+.wiki-topic-link small { display: block; color: var(--muted); font-size: .8rem; margin-top: .25rem; font-weight: 400; }
+.wiki-topic-back { display: inline-block; margin: 0 0 .7rem; }
+.wiki-topic-grid[hidden], .wiki-topic-back[hidden], [data-wiki-topics] [hidden] { display: none !important; }
 @media (max-width: 760px) { .rules-layout { display: block; } .rules-layout aside { position: static; } }

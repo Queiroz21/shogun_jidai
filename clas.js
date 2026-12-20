@@ -17,14 +17,14 @@ function el(tag, text, className) {
 
 function section(title, ...children) {
   const part = el("div", "", "clan-secao");
-  part.append(el("h3", title), ...children);
+  part.append(el("h2", title), ...children);
   return part;
 }
 
 function card(clan) {
   const box = el("section", "", "clan-card");
   box.id = slug(clan.id);
-  box.append(el("h2", clan.id));
+  box.append(el("h1", clan.id));
   const historia = lore.clas?.[clan.id];
   if (historia) box.append(section("História", el("p", historia, "clan-historia")));
   const estilo = lore.estilo?.[clan.id];
@@ -83,6 +83,12 @@ const areas = new Map((zonas.areas || []).map(area => [area.id, area]));
 regionFilter.append(new Option("Todas", ""));
 data.regioes.forEach(region => regionFilter.append(new Option(region, region)));
 
+function clanLink(clan, className) {
+  const link = el("a", clan.id, className);
+  link.href = "#" + slug(clan.id);
+  return link;
+}
+
 function render() {
   const query = normalize(search.value.trim());
   const region = regionFilter.value;
@@ -90,38 +96,85 @@ function render() {
     (!query || normalize([clan.id, clan.passiva, clan.efeito, clan.bonus_arvore, lore.clas?.[clan.id], bases.get(clan.id)?.nome_local, bases.get(clan.id)?.lider?.nome].join(" ")).includes(query)));
   article.replaceChildren();
   list.replaceChildren();
+  const selectedId = location.hash.slice(1);
+  const selected = data.clas.find(clan => slug(clan.id) === selectedId);
+  const faqSelected = selectedId === "perguntas" || selectedId.startsWith("perguntas/");
+  const selectedQuestion = faqSelected && lore.perguntas?.find(item => `perguntas/${slug(item.p)}` === selectedId);
+  const home = el("a", "Todos os clãs");
+  home.href = "#inicio";
+  if (!selected && !faqSelected) home.setAttribute("aria-current", "page");
+  list.append(home);
+  const faqLink = el("a", "Perguntas e respostas");
+  faqLink.href = "#perguntas";
+  if (faqSelected) faqLink.setAttribute("aria-current", "page");
+  if (lore.perguntas?.length) list.append(faqLink);
   const intro = el("div", "", "howto");
   intro.append(el("h2", "Clãs do Shogun Jidai"));
   intro.append(el("p", "Cada clã tem uma região, uma passiva e, em alguns casos, um bônus na árvore de habilidades. Pontos de bônus \"só em\" uma árvore são dados uma vez e só podem ser gastos nela. Clãs bloqueados não aparecem aqui."));
-  article.append(intro);
-  if (!query && !region && lore.perguntas?.length) {
+  if (selected) {
+    const back = el("a", "← Todos os clãs", "wiki-topic-back");
+    back.href = "#inicio";
+    article.append(back, el("p", `Clãs · ${selected.regiao}`, "category"), card(selected));
+  } else if (faqSelected && lore.perguntas?.length) {
+    const back = el("a", selectedQuestion ? "← Perguntas e respostas" : "← Todos os clãs", "wiki-topic-back");
+    back.href = selectedQuestion ? "#perguntas" : "#inicio";
+    article.append(back);
     const faq = el("section", "", "clan-faq");
     faq.id = "perguntas";
-    faq.append(el("h2", "Perguntas e respostas"));
-    for (const item of lore.perguntas) {
-      const entry = el("details");
-      entry.append(el("summary", item.p), el("p", item.r));
-      faq.append(entry);
+    faq.append(el("h1", selectedQuestion?.p || "Perguntas e respostas"));
+    if (selectedQuestion) faq.append(el("p", selectedQuestion.r));
+    else {
+      const grid = el("div", "", "wiki-topic-grid");
+      for (const item of lore.perguntas) {
+        const entry = el("a", item.p, "wiki-topic-link");
+        entry.href = `#perguntas/${slug(item.p)}`;
+        grid.append(entry);
+      }
+      faq.append(grid);
     }
     article.append(faq);
+  } else {
+    article.append(intro);
+    if (!query && !region && lore.perguntas?.length) {
+      const link = el("a", "Perguntas e respostas", "wiki-topic-link");
+      link.href = "#perguntas";
+      article.append(link);
+    }
   }
   for (const name of data.regioes) {
     const clans = shown.filter(clan => clan.regiao === name);
     if (!clans.length) continue;
-    article.append(el("h2", name, "clan-region"));
     list.append(el("h3", name));
+    const grid = el("div", "", "wiki-topic-grid");
     for (const clan of clans) {
-      article.append(card(clan));
-      const link = el("a", clan.id);
-      link.href = "#" + slug(clan.id);
+      const link = clanLink(clan);
+      if (selected === clan) link.setAttribute("aria-current", "page");
       list.append(link);
+      const entry = clanLink(clan, "wiki-topic-link");
+      if (clan.passiva) entry.append(el("small", clan.passiva));
+      grid.append(entry);
     }
+    if (!selected && !faqSelected) article.append(el("h2", name, "clan-region"), grid);
   }
+  if (!shown.length && !selected && !faqSelected) article.append(el("p", "Nenhum clã corresponde à busca."));
   status.textContent = `${shown.length} de ${data.clas.length} clãs`;
+  document.title = `${selected?.id || selectedQuestion?.p || (faqSelected ? "Perguntas sobre clãs" : "Clãs")} | Wiki Shogun Jidai`;
+  document.querySelector('meta[name="description"]').content = selected
+    ? [selected.id, selected.regiao, selected.passiva, selected.efeito].filter(Boolean).join(" · ").slice(0, 300)
+    : "Wiki do Shogun Jidai: clãs, regiões, passivas e bônus de árvore de cada clã.";
 }
-search.addEventListener("input", render);
-regionFilter.addEventListener("change", render);
+function filter() {
+  if (location.hash && location.hash !== "#inicio") history.replaceState(null, "", "#inicio");
+  render();
+}
+search.addEventListener("input", filter);
+regionFilter.addEventListener("change", filter);
+document.getElementById("craft-search").addEventListener("submit", event => {
+  event.preventDefault();
+  article.querySelector(".wiki-topic-grid a")?.click();
+});
 render();
-const goToHash = () => { if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); };
-window.addEventListener("hashchange", goToHash);
-goToHash();
+window.addEventListener("hashchange", () => {
+  render();
+  article.scrollIntoView({ block: "start" });
+});

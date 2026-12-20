@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Exploração | Wiki Shogun Jidai</title>
-  <link rel="stylesheet" href="wiki.css?v=menu-topo">
+  <link rel="stylesheet" href="wiki.css?v=topicos1">
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
   <link rel="stylesheet" href="expedicoes.css">
   <script src="portal-theme.js?v=menu-fixo1"></script>
@@ -26,9 +26,9 @@
     <a href="expedicoes.html">Roleta de encontros</a>
     <a href="#duvidas-comuns">Dúvidas comuns</a>
   </nav>
-  <main class="expedition-page">
+  <main class="expedition-page" data-wiki-topics>
     <h1>Exploração</h1>
-    <p>O clã pode organizar uma missão de exploração para localizar um recurso, ajudar alguém da região ou investigar um local. Definam o objetivo, os participantes e o rank adequado ao lugar antes de começar a cena.</p>
+    <p data-topic-intro>O clã pode organizar uma missão de exploração para localizar um recurso, ajudar alguém da região ou investigar um local. Definam o objetivo, os participantes e o rank adequado ao lugar antes de começar a cena.</p>
     <section class="expedition-panel" aria-labelledby="exploration-activities">
       <h2 id="exploration-activities">Na cena</h2>
       <dl>
@@ -59,11 +59,11 @@
         <summary>Preciso de bento para caçar perto de casa?</summary>
         <p>Uma caçada C de meio dia na própria região fica dispensada. A mesma caçada com um dia inteiro exige bento. No mapa, indique atividade, rank e duração. Se for cozinhar, vincule a cena e marque o preparo em cena.</p>
       </details>
-      <details>
+      <details id="onde-vejo-estoques">
         <summary>Onde vejo os estoques?</summary>
         <p>Em <a href="estoques.html">Estoques</a>, escolha sua ficha para ver o inventário pessoal. No <a href="mapa.html">Mapa</a>, abra o mapa local da sua vila e expanda <strong>Estoque da vila</strong>. Membros podem consultar e adicionar recursos. Líder e vice também podem gastar do estoque coletivo ao salvar uma construção.</p>
       </details>
-      <details>
+      <details id="quantidade-de-inimigos">
         <summary>Quantos inimigos uma cena pode sortear?</summary>
         <p>Dois jogadores numa cena de rank D podem encontrar de 1 a 10 inimigos. Com seis ou mais, o teto é 30, mesmo em rank baixo. Cada conta espera 10 minutos entre sorteios. Confira as fichas de E a B na <a href="expedicoes.html">roleta de encontros</a>.</p>
       </details>
@@ -91,7 +91,7 @@
         <p>A roda proposta para os cinco elementos básicos é Fogo → Vento → Raio → Terra → Água → Fogo. Quando os efeitos elementais se enfrentam, aplique +50% a favor ou −50% contra, depois arredonde o dano para o múltiplo de cinco mais próximo. Um golpe de 40 fica em 60 com vantagem ou em 20 com desvantagem.</p>
         <p>As linhas do diagrama de combinações mostram quais naturezas formam outras, como Água e Vento formando Gelo. Gelo, Lava e outros elementos combinados aguardam regra própria. Ataques neutros e relações sem vantagem usam multiplicador 1.</p>
       </details>
-      <details>
+      <details id="chance-de-acerto">
         <summary>A porcentagem na ficha garante que eu possa atacar?</summary>
         <p>A ficha calcula uma simulação opcional com dois d20, usando os patamares dos atributos. Alcance, linha, movimento e resposta continuam exigidos. Num empate, vence quem defende. A versão atual da mesa não depende dessa rolagem.</p>
       </details>
@@ -113,6 +113,7 @@
       }
     }
   </script>
+  <script type="module" src="wiki-topicos.js?v=1"></script>
   <script type="module" src="clas-links.js?v=links1"></script>
 </body>
 </html>
