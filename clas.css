@@ -7,3 +7,12 @@
 .clan-region { margin: 1.4rem 0 .6rem; }
 #list a { display: block; padding: .15rem 0; }
 #list h3 { margin: .8rem 0 .2rem; font-size: .95rem; color: var(--muted); }
+.clan-card .clan-historia { margin: .2rem 0 .6rem; line-height: 1.5; }
+.clan-card .clan-base { margin: .6rem 0 .2rem; padding: .45rem .7rem; border-left: 3px solid var(--accent); background: rgba(127,127,127,.08); border-radius: 4px; }
+.clan-card .clan-base p { margin: .2rem 0; }
+.clan-card .clan-lider { font-size: .95rem; }
+.clan-faq { margin: 0 0 1.2rem; }
+.clan-faq details { margin: .3rem 0; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); }
+.clan-faq summary { cursor: pointer; font-weight: 600; }
+.clan-faq details p { margin: .4rem 0 .1rem; }
+a.cla-link { text-decoration: underline dotted; }

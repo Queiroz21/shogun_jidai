@@ -1,4 +1,5 @@
-// Página Clãs: lê data/clas.json (só clãs disponíveis; bloqueados não aparecem).
+// Página Clãs: lê data/clas.json (só clãs disponíveis; bloqueados não aparecem), data/clas-historia.json
+// (história de cada clã e perguntas e respostas) e data/zonas-mundo.json (base no mapa e líder NPC).
 const article = document.getElementById("article");
 const list = document.getElementById("list");
 const search = document.getElementById("search");
@@ -19,18 +20,47 @@ function card(clan) {
   box.id = slug(clan.id);
   box.append(el("h2", clan.id));
   if (clan.passiva) box.append(el("p", clan.passiva, "clan-passiva"));
+  const historia = lore.clas?.[clan.id];
+  if (historia) box.append(el("p", historia, "clan-historia"));
   if (clan.bonus_arvore) {
     const tree = el("p", "", "clan-arvore");
     tree.append(el("b", "Árvore: "), document.createTextNode(clan.bonus_arvore));
     box.append(tree);
   }
   if (clan.efeito) box.append(el("p", clan.efeito));
+  const base = bases.get(clan.id);
+  if (base) {
+    const info = el("div", "", "clan-base");
+    const title = el("p");
+    title.append(el("b", "Base: "));
+    const place = el("a", base.nome_local || clan.id);
+    place.href = "mapa.html";
+    title.append(place, document.createTextNode(` · Povoado · `));
+    const area = el("a", areas.get(base.area)?.nome || base.area);
+    area.href = `craft.html#zona/${encodeURIComponent(base.area)}`;
+    title.append(area);
+    info.append(title);
+    if (base.descricao) info.append(el("p", base.descricao));
+    if (base.lider) {
+      const leader = el("p", "", "clan-lider");
+      leader.append(el("b", "Líder (NPC): "), document.createTextNode(`${base.lider.nome} · nível ${base.lider.nivel}. ${base.lider.especializacao} ${base.lider.jeito || ""}`.trim()));
+      info.append(leader);
+    }
+    box.append(info);
+  } else if (clan.regiao === "Globais") {
+    box.append(el("p", "Clã global: não tem base no mapa; seus membros estão espalhados pelo mundo.", "clan-revisao"));
+  }
   if (clan.revisao) box.append(el("p", "Em revisão: " + clan.revisao, "clan-revisao"));
   return box;
 }
 
-const res = await fetch("data/clas.json?v=clas1");
-const data = await res.json();
+const [data, lore, zonas] = await Promise.all([
+  fetch("data/clas.json?v=clas1").then(r => r.json()),
+  fetch("data/clas-historia.json?v=historia1").then(r => r.json()).catch(() => ({})),
+  fetch("data/zonas-mundo.json?v=clas3").then(r => r.json()).catch(() => ({}))
+]);
+const bases = new Map((zonas.clas_pontos || []).map(point => [point.cla, point]));
+const areas = new Map((zonas.areas || []).map(area => [area.id, area]));
 regionFilter.append(new Option("Todas", ""));
 data.regioes.forEach(region => regionFilter.append(new Option(region, region)));
 
@@ -38,13 +68,24 @@ function render() {
   const query = normalize(search.value.trim());
   const region = regionFilter.value;
   const shown = data.clas.filter(clan => (!region || clan.regiao === region) &&
-    (!query || normalize([clan.id, clan.passiva, clan.efeito, clan.bonus_arvore].join(" ")).includes(query)));
+    (!query || normalize([clan.id, clan.passiva, clan.efeito, clan.bonus_arvore, lore.clas?.[clan.id], bases.get(clan.id)?.nome_local, bases.get(clan.id)?.lider?.nome].join(" ")).includes(query)));
   article.replaceChildren();
   list.replaceChildren();
   const intro = el("div", "", "howto");
   intro.append(el("h2", "Clãs do Shogun Jidai"));
   intro.append(el("p", "Cada clã tem uma região, uma passiva e, em alguns casos, um bônus na árvore de habilidades. Pontos de bônus \"só em\" uma árvore são dados uma vez e só podem ser gastos nela. Clãs bloqueados não aparecem aqui."));
   article.append(intro);
+  if (!query && !region && lore.perguntas?.length) {
+    const faq = el("section", "", "clan-faq");
+    faq.id = "perguntas";
+    faq.append(el("h2", "Perguntas e respostas"));
+    for (const item of lore.perguntas) {
+      const entry = el("details");
+      entry.append(el("summary", item.p), el("p", item.r));
+      faq.append(entry);
+    }
+    article.append(faq);
+  }
   for (const name of data.regioes) {
     const clans = shown.filter(clan => clan.regiao === name);
     if (!clans.length) continue;
@@ -62,4 +103,6 @@ function render() {
 search.addEventListener("input", render);
 regionFilter.addEventListener("change", render);
 render();
-if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+const goToHash = () => { if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView(); };
+window.addEventListener("hashchange", goToHash);
+goToHash();
