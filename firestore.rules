@@ -196,6 +196,11 @@ service cloud.firestore {
               || (!('elementoCla' in resource.data)
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['elementoCla'])
                 && request.resource.data.elementoCla.elemento in ['Katon', 'Suiton', 'Raiton', 'Fuuton', 'Doton']))
+            // especialidadeHaruno: árvore de especialidade do Haruno, escolhida uma vez só pelo jogador.
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['especialidadeHaruno'])
+              || (!('especialidadeHaruno' in resource.data)
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['especialidadeHaruno'])
+                && request.resource.data.especialidadeHaruno is string))
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['atributosBase'])
               || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['atributosBase'])
                 && isValidInitialAttributes(resource.data.get('atributosBase', {}), 0)

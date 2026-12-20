@@ -2,6 +2,7 @@
 
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { pontosPorAvanco } from "./ficha-base.js";
+import { reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=pontos1";
 import {
   doc, getDoc, updateDoc, collection, getDocs, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -207,6 +208,13 @@ onAuthStateChanged(auth, async user => {
     Object.entries(userData.skills).map(([k,v]) => [k, Number(v) || 0])
   );
   skills = await loadSkills();
+  if (userData.cla === "Haruno" && !userData.especialidadeHaruno && !isLegacyFrozen()) {
+    escolherEspecialidadeHaruno(skills, async raiz => {
+      await updateDoc(doc(db, "fichas", fichaACarregar), { especialidadeHaruno: raiz });
+      userData.especialidadeHaruno = raiz;
+      render();
+    });
+  }
 
   await checkLevelUp();
   render(skillFromLink());
@@ -890,7 +898,7 @@ function render(focusSkillId = null) {
   const points = document.getElementById("points");
   if (points) {
     points.textContent =
-      `Pontos Disponíveis: ${userData.pontos}`;
+      `Pontos Disponíveis: ${userData.pontos}${(() => { const clan = resumoReservas(skills, skillsState, userData); return clan ? ` · Pontos de clã: ${clan}` : ""; })()}`;
   }
 
   const playerLevel = document.getElementById("player-level");
@@ -923,7 +931,7 @@ function render(focusSkillId = null) {
 
   if (playerOnlyPontos) {
     playerOnlyPontos.textContent =
-      `Pontos disponíveis: ${userData.pontos || 0}`;
+      `Pontos disponíveis: ${userData.pontos || 0}${(() => { const clan = resumoReservas(skills, skillsState, userData); return clan ? ` · Pontos de clã: ${clan}` : ""; })()}`;
 
   }
   const playerXp = document.getElementById("player-xp");
@@ -1115,7 +1123,10 @@ async function levelUp(id) {
     return;
   }
   const sk = skills.find(s => s.id === id);
-  if (!sk || sk.level >= sk.max || userData.pontos <= 0) return;
+  if (!sk || sk.level >= sk.max) return;
+  // Pontos de clã presos a uma árvore são usados antes dos pontos normais.
+  const reserva = reservaPara(skills, skillsState, userData, sk);
+  if (!reserva && userData.pontos <= 0) return;
   if (!checkRequirements(sk).unlocked) return;
 
   const fichaRef = doc(db, "fichas", currentFichaUID);
@@ -1125,15 +1136,20 @@ async function levelUp(id) {
     const owned = current.skills ?? {};
     const currentStage = Number(owned[id]?.level ?? owned[id]) || 0;
     const balance = Number(current.pontos) || 0;
-    if (currentStage !== sk.level || currentStage >= sk.max || balance < 1) return null;
-    const updated = { skills: { ...owned, [id]: currentStage + 1 }, pontos: balance - 1 };
+    if (currentStage !== sk.level || currentStage >= sk.max || (!reserva && balance < 1)) return null;
+    const gastos = { ...(current.pontosClaGastos ?? {}) };
+    if (reserva) gastos[reserva.chave] = (Number(gastos[reserva.chave]) || 0) + 1;
+    const updated = reserva
+      ? { skills: { ...owned, [id]: currentStage + 1 }, pontosClaGastos: gastos }
+      : { skills: { ...owned, [id]: currentStage + 1 }, pontos: balance - 1 };
     transaction.update(fichaRef, updated);
     return updated;
   });
   if (!purchase) return;
   skillsState = purchase.skills;
   sk.level = purchase.skills[id];
-  userData.pontos = purchase.pontos;
+  if (purchase.pontosClaGastos) userData.pontosClaGastos = purchase.pontosClaGastos;
+  else userData.pontos = purchase.pontos;
   render();
 }
 
@@ -1153,7 +1169,7 @@ function openConfirm(skill) {
   <b>${skill.name}</b><br>
   Nível atual: ${skill.level ?? 0}<br>
   Próximo nível: ${(skill.level ?? 0) + 1}<br>
-  Custo: 1 ponto
+  Custo: ${(() => { const reserva = reservaPara(skills, skillsState, userData, skill); return reserva ? `1 ponto de clã (${reserva.nome})` : "1 ponto"; })()}
 `;
 
   document.getElementById("confirmModal").classList.remove("hidden");
