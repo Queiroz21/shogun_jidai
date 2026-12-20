@@ -1,299 +1,39 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Árvore de Invocações</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="arvore_habilidade.css">
-    <link rel="stylesheet" href="ceu-estrelado.css">
-    <script src="ceu-estrelado.js" defer></script>
-    <style>
-        #org-chart.invocacao-tree {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: nowrap;
-            gap: clamp(24px, 4vw, 64px);
-            justify-content: center;
-            align-items: flex-start;
-            margin-top: 20px;
-            min-width: 100%;
-            width: max-content;
-            padding: 10px 40px max(160px, 30vh);
-            box-sizing: border-box;
-        }
-
-        .familia-node {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 160px;
-            width: 160px;
-            flex: 0 0 160px;
-            position: relative;
-            overflow: visible;
-        }
-
-        .familia-header {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            transition: transform 0.2s;
-            position: relative;
-        }
-
-        .familia-header:hover {
-            transform: scale(1.05);
-        }
-
-        .familia-icon {
-            width: 90px;
-            height: 90px;
-            border-radius: 8px;
-            object-fit: cover;
-            border: 2px solid #4af;
-            transition: filter 0.2s, border-color 0.2s;
-        }
-
-        .familia-header:hover .familia-icon {
-            filter: drop-shadow(0 0 8px #4af);
-        }
-
-        .familia-nome {
-            color: #4af;
-            font-size: 1.1rem;
-            font-weight: bold;
-            text-align: center;
-            max-width: 150px;
-        }
-
-        .familia-toggle {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            border: 1px solid #4af;
-            background: rgba(0,0,0,0.7);
-            color: #4af;
-            cursor: pointer;
-            font-size: 18px;
-            line-height: 1;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .familia-toggle:hover {
-            background: #4af;
-            color: #000;
-        }
-
-        .animais-grid {
-            margin-top: 40px;
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            align-items: flex-start;
-            flex-direction: row;
-            min-width: max-content;
-            padding-top: 22px;
-            border-top: 1px solid rgba(74, 170, 255, 0.7);
-            position: relative;
-        }
-
-        .animais-grid::before {
-            content: "";
-            position: absolute;
-            left: 50%;
-            bottom: 100%;
-            width: 1px;
-            height: 40px;
-            background: rgba(74, 170, 255, 0.7);
-        }
-
-        @media (max-width: 700px) {
-            #org-chart.invocacao-tree {
-                justify-content: flex-start;
-                gap: 24px;
-            }
-        }
-
-        .animal-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 120px;
-            cursor: pointer;
-            transition: transform 0.2s;
-            position: relative;
-        }
-
-        .animal-card:hover {
-            transform: scale(1.08);
-        }
-
-        .animal-icon {
-            width: 70px;
-            height: 70px;
-            border-radius: 6px;
-            object-fit: cover;
-            border: 2px solid #4af;
-            transition: filter 0.2s, border-color 0.2s;
-        }
-
-        .animal-card:hover .animal-icon {
-            filter: drop-shadow(0 0 6px #4af);
-        }
-
-        .animal-icon.bloqueado {
-            opacity: 0.5;
-            filter: grayscale(70%);
-            border-color: #f66;
-        }
-
-        .animal-card:hover .animal-icon.bloqueado {
-            filter: grayscale(70%) drop-shadow(0 0 6px #f66);
-        }
-
-        .animal-nome {
-            color: #eee;
-            font-size: 0.9rem;
-            text-align: center;
-            margin-top: 8px;
-            max-width: 120px;
-            min-height: 20px;
-        }
-
-        .region-tabs {
-            width: 100%;
-        }
-
-        .familia-header,
-        .animal-card {
-            box-sizing: border-box;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: #20232b;
-            box-shadow: 0 6px 18px #0003;
-        }
-
-        .familia-header { width: 160px; }
-        .familia-nome, .animal-nome { color: var(--text); white-space: normal; }
-        .familia-icon, .animal-icon { border-color: var(--border); }
-        .familia-header:hover, .animal-card:hover { border-color: var(--accent); transform: none; }
-        .familia-header:hover .familia-icon, .animal-card:hover .animal-icon { filter: none; }
-        .animal-card:hover .animal-icon.bloqueado { filter: grayscale(70%); }
-
-        .familia-toggle {
-            border-color: #77503d;
-            background: #30251f;
-            color: #ffd2b5;
-        }
-
-        .familia-toggle:hover { background: #523528; color: #ffd2b5; }
-        .animais-grid { border-top-color: #776256; }
-        .animais-grid::before { background: #776256; }
-
-        .tooltip {
-            position: absolute;
-            bottom: 110%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(10, 10, 25, 0.98);
-            color: #fff;
-            padding: 10px 14px;
-            border-radius: 8px;
-            border: 1px solid #4af;
-            font-size: 12px;
-            width: 200px;
-            text-align: left;
-            z-index: 999999999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.2s ease-in-out;
-            white-space: pre-line;
-            box-shadow: 0 0 10px #4af;
-            display: none;
-            line-height: 1.4;
-        }
-
-        .animal-card .tooltip {
-            bottom: 100%;
-            margin-bottom: 8px;
-        }
-
-        .animal-card:hover .tooltip {
-            opacity: 1;
-            display: block;
-            pointer-events: auto;
-        }
-
-        .tooltip::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            left: 50%;
-            margin-left: -6px;
-            border-width: 6px;
-            border-style: solid;
-            border-color: #77503d transparent transparent transparent;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Árvore de Invocações</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="arvore_habilidade.css">
+  <link rel="stylesheet" href="ceu-estrelado.css">
+  <link rel="stylesheet" href="invocacoes.css?v=arvore1">
+  <script src="ceu-estrelado.js" defer></script>
   <link rel="stylesheet" href="portal-theme.css?v=menu-completo">
   <script src="portal-theme.js?v=receitas2"></script>
 </head>
-
 <body class="skills-page ceu-estrelado">
-    <header id="top-header">
-        <div id="header-left">
-        </div>
-        <div id="header-center">
-            <select id="selectFicha" aria-label="Ficha do personagem"></select>
-        </div>
-        <div id="header-right">
-            <button class="header-btn" id="btnPerfil">Perfil</button>
-            <button class="header-btn" id="btnLoja">⚙️ Loja</button>
-            <button class="header-btn" id="btnHabilidades">Árvore de Habilidades</button>
-            <button class="header-btn" id="btnAdmin" style="display: none; background: #ff6b00;">Admin</button>
-            <button class="header-btn" id="btnLogout">🚪 Sair</button>
-        </div>
-    </header>
+  <header id="top-header">
+    <div id="header-left"></div>
+    <div id="header-center"><select id="selectFicha" aria-label="Ficha do personagem"></select></div>
+    <div id="header-right"></div>
+  </header>
 
-    <main class="skills-main">
-        <div class="skills-overview">
-            <h1>Árvore de Invocações</h1>
-            <div class="skills-progress" aria-label="Progressão da ficha">
-                <span id="playerOnlyXp">XP: — / —</span>
-                <span id="playerOnlyPontos">Pontos: —</span>
-            </div>
-        </div>
-        <section class="skills-board" aria-label="Invocações por região">
-            <div class="skills-board-header">
-                <div class="category-bar region-tabs" id="region-tabs" role="group" aria-label="Regiões"></div>
-            </div>
-            <div id="tree-viewport" tabindex="0" role="region" aria-label="Famílias de invocações">
-                <div id="org-chart" class="invocacao-tree"></div>
-            </div>
-        </section>
-    </main>
-
-    <div id="confirmModal" class="modal hidden">
-        <div class="modal-box">
-            <h3 id="modalTitle"></h3>
-            <p id="modalText"></p>
-            <div id="modalJutsus" style="margin:12px 0; max-height:120px; overflow-y:auto;"></div>
-            <div class="modal-actions">
-                <button id="btnConfirm">Confirmar</button>
-                <button id="btnCancel">Cancelar</button>
-            </div>
-        </div>
+  <main class="inv-main">
+    <div class="inv-intro">
+      <h1><span>口寄せ · KUCHIYOSE</span>Árvore de Invocações</h1>
+      <ul class="inv-legenda" aria-label="Legenda">
+        <li><i style="background:#ffae79"></i>Contrato firmado: família estendida</li>
+        <li><i style="background:#554a57"></i>Sem contrato: só o resumo</li>
+        <li><i style="background:#7a3044"></i>Selado: pacto da ADM</li>
+      </ul>
     </div>
+    <nav class="inv-abas" id="inv-abas" aria-label="Regiões"></nav>
+    <section class="inv-familias" id="inv-familias" aria-label="Famílias da região"><p class="inv-card-linha">Carregando…</p></section>
+    <section class="inv-pergaminho" id="inv-pergaminho" aria-live="polite" hidden></section>
+  </main>
 
-    <script src="site-header.js"></script>
-    <script type="module" src="invocacoes.js?v=20261130-1"></script>
+  <script src="site-header.js"></script>
+  <script type="module" src="invocacoes.js?v=arvore1"></script>
 </body>
-
 </html>

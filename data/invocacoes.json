@@ -1,0 +1,6344 @@
+{
+  "_fonte": "MindMeister: mapa INVOCAÇÃO (3869149646), lido em 2026-12-20",
+  "ranks": [
+    "E",
+    "D",
+    "C",
+    "B",
+    "A",
+    "S"
+  ],
+  "nota_ranks": "Cada invocação evolui de E a S. Cada forma ainda tem subranks E..S (nível dentro da forma).",
+  "classificacao_tamanho": [
+    {
+      "codigo": "S",
+      "descricao": "Sábia mutável",
+      "tamanho_texto": "1,20m-25,0m",
+      "tamanho_min_m": 1.2,
+      "tamanho_max_m": 25.0
+    },
+    {
+      "codigo": "Sz",
+      "descricao": "Sábia especial, não possui mudança de forma",
+      "tamanho_texto": "2,0m-3,0m",
+      "tamanho_min_m": 2.0,
+      "tamanho_max_m": 3.0
+    },
+    {
+      "codigo": "Mz",
+      "descricao": "Classe dos megazords",
+      "tamanho_texto": "15,0m-22,0m",
+      "tamanho_min_m": 15.0,
+      "tamanho_max_m": 22.0
+    },
+    {
+      "codigo": "Mh",
+      "descricao": "Maiores que humanos (dobro e até o triplo do tamanho)",
+      "tamanho_texto": "3,0-7,0m",
+      "tamanho_min_m": 3.0,
+      "tamanho_max_m": 7.0
+    },
+    {
+      "codigo": "m",
+      "descricao": "Do tamanho de humanos",
+      "tamanho_texto": "1,20m-2,0m",
+      "tamanho_min_m": 1.2,
+      "tamanho_max_m": 2.0
+    },
+    {
+      "codigo": "Ma",
+      "descricao": "Tamanho de animais comuns",
+      "tamanho_texto": "45cm-1,20m",
+      "tamanho_min_m": 0.45,
+      "tamanho_max_m": 1.2
+    },
+    {
+      "codigo": "mm",
+      "descricao": "Menor do que animais comuns",
+      "tamanho_texto": "5-45cm",
+      "tamanho_min_m": 0.05,
+      "tamanho_max_m": 0.45
+    }
+  ],
+  "regioes": [
+    {
+      "id": "errante",
+      "nome": "Errante",
+      "tipo": "errante",
+      "invocacoes": [
+        {
+          "id": "salamandra",
+          "nome": "Salamandra",
+          "regiao": "errante",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Salamandrita",
+                  "nome_jp": "Sanshōko",
+                  "classe": "mm",
+                  "descricao": "Filhote, pele levemente tóxica",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Salavex",
+                  "nome_jp": "Salanuma",
+                  "classe": "Ma",
+                  "descricao": "Ramo do veneno: pele que paralisa ao toque",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Salanévoa",
+                  "nome_jp": "Kemurizama",
+                  "classe": "Ma",
+                  "descricao": "Ramo da fumaça: solta névoa venenosa",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Salatox",
+                  "nome_jp": "Dokugawa",
+                  "classe": "m",
+                  "descricao": "Bípede, cospe veneno ácido (vem do Brejo)",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Salacor",
+                  "nome_jp": "Salakōra",
+                  "classe": "m",
+                  "descricao": "Pele dura como escama, tanque (vem do Brejo)",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Salaumbra",
+                  "nome_jp": "Kagezama",
+                  "classe": "m",
+                  "descricao": "Some na fumaça, assassina (vem da Kemurizama)",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Salamance",
+                  "nome_jp": "Sanshōga",
+                  "classe": "Mh",
+                  "descricao": "Fera de veneno do tamanho de uma casa (vem da Couraçada)",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Salandiz",
+                  "nome_jp": "Sanshōjin",
+                  "classe": "m",
+                  "descricao": "Mestre da névoa e do veneno (vem da Dokugawa ou Kagezama)",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Hanzo",
+                  "nome_jp": "Hanzō",
+                  "classe": "Mh",
+                  "descricao": "Montaria de guerra lendária",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Salamandra Rei",
+                  "nome_jp": "Sanshō-ō",
+                  "classe": "Sz",
+                  "descricao": "Sábia, não muda de forma",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado"
+        },
+        {
+          "id": "cobra",
+          "nome": "Cobra",
+          "regiao": "errante",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Serpin",
+                  "nome_jp": "Tsuchihebi",
+                  "classe": "mm",
+                  "descricao": "Vive no chão, rastreia pelo tremor",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Ofidra",
+                  "nome_jp": "Kagejya",
+                  "classe": "Ma",
+                  "descricao": "Ramo da emboscada, bote venenoso",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Arenys",
+                  "nome_jp": "Sunajya",
+                  "classe": "Ma",
+                  "descricao": "Ramo do deserto, se esconde na areia",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Velozar",
+                  "nome_jp": "Hayajya",
+                  "classe": "m",
+                  "descricao": "Rapidíssima, ataca e some",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Constrix",
+                  "nome_jp": "Shimejya",
+                  "classe": "Mh",
+                  "descricao": "Prende e esmaga, imobiliza alvos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Toxira",
+                  "nome_jp": "Tsubajya",
+                  "classe": "m",
+                  "descricao": "Cega o inimigo com veneno à distância",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Devorax",
+                  "nome_jp": "Uwabami",
+                  "classe": "Mz",
+                  "descricao": "Serpente gigante que engole inimigos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Nagaron",
+                  "nome_jp": "Nagarō",
+                  "classe": "m",
+                  "descricao": "Meio humana, usa armas e selos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Tryodra",
+                  "nome_jp": "Mitsuorochi",
+                  "classe": "Mh",
+                  "descricao": "Serpente de três cabeças",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Alvoryn",
+                  "nome_jp": "Hakuja",
+                  "classe": "S",
+                  "descricao": "Sábia mutável, de 1,20 m a 25 m",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado"
+        },
+        {
+          "id": "corvos",
+          "nome": "Corvos",
+          "regiao": "errante",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Corvin",
+                  "nome_jp": "Kogarasu",
+                  "classe": "mm",
+                  "descricao": "Corvinho mensageiro",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Corvista",
+                  "nome_jp": "Megarasu",
+                  "classe": "Ma",
+                  "descricao": "Ramo da espionagem, vê pelo olho do invocador",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Ilusor",
+                  "nome_jp": "Maborasu",
+                  "classe": "Ma",
+                  "descricao": "Ramo do genjutsu, cria cópias falsas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Navalor",
+                  "nome_jp": "Hagarasu",
+                  "classe": "m",
+                  "descricao": "Garras de aço, ataca em bando",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Corvanto",
+                  "nome_jp": "Ōgarasu",
+                  "classe": "Mh",
+                  "descricao": "Corvo montaria, carrega um ninja",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Espelhor",
+                  "nome_jp": "Kagarasu",
+                  "classe": "m",
+                  "descricao": "Ilusões que confundem o alvo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Umbrakor",
+                  "nome_jp": "Yamigarasu",
+                  "classe": "Mz",
+                  "descricao": "Asa que cobre o céu, transporte em massa",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Corvaz",
+                  "nome_jp": "Torijin",
+                  "classe": "m",
+                  "descricao": "Homem-corvo, espião perfeito",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Yatagar",
+                  "nome_jp": "Yatagarasu",
+                  "classe": "Mh",
+                  "descricao": "Corvo de três patas, guia e visão do futuro",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Negrumor",
+                  "nome_jp": "Kuro-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável, mestre das ilusões",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado"
+        },
+        {
+          "id": "oni-errante",
+          "nome": "Oni Errante",
+          "regiao": "errante",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Onito",
+                  "nome_jp": "Kokki",
+                  "classe": "mm",
+                  "descricao": "Diabrete brincalhão, rouba itens",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Andoni",
+                  "nome_jp": "Rōki",
+                  "classe": "Ma",
+                  "descricao": "Ramo da força",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Cornifax",
+                  "nome_jp": "Orezuno",
+                  "classe": "Ma",
+                  "descricao": "Ramo da lâmina",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Brutagor",
+                  "nome_jp": "Gōki",
+                  "classe": "Mh",
+                  "descricao": "Clava gigante, quebra defesas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Roninar",
+                  "nome_jp": "Ronki",
+                  "classe": "m",
+                  "descricao": "Espadachim sem mestre",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Mascaron",
+                  "nome_jp": "Menki",
+                  "classe": "m",
+                  "descricao": "Usa máscaras para mudar de estilo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Montanor",
+                  "nome_jp": "Yamaki",
+                  "classe": "Mz",
+                  "descricao": "Gigante de montanha",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Bigumar",
+                  "nome_jp": "Nitōki",
+                  "classe": "m",
+                  "descricao": "Domina duas espadas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Shutendor",
+                  "nome_jp": "Shuten-dōji",
+                  "classe": "Mh",
+                  "descricao": "Rei dos oni bebedores, força brutal",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Magnoni",
+                  "nome_jp": "Senki",
+                  "classe": "Sz",
+                  "descricao": "Sábio, não muda de forma",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "nome_antigo_no_mapa": "Oni 3"
+        },
+        {
+          "id": "nue",
+          "nome": "Nue",
+          "regiao": "errante",
+          "marcado_ok": false,
+          "marcador_no_mapa": "💢",
+          "evolucoes": [],
+          "status": "bloqueada",
+          "grupo": "Quimeras",
+          "bloqueada": true,
+          "descricao": "Macaco, tanuki, tigre e cobra; traz trovão e azar"
+        }
+      ]
+    },
+    {
+      "id": "relampago",
+      "nome": "Relâmpago",
+      "tipo": "elemental",
+      "invocacoes": [
+        {
+          "id": "tatus",
+          "nome": "Tatus",
+          "regiao": "relampago",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Armadin",
+                  "nome_jp": "Arupon",
+                  "classe": "mm",
+                  "descricao": "Rola como bolinha e dá choquinhos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Armadur",
+                  "nome_jp": "Arukoro",
+                  "classe": "Ma",
+                  "descricao": "Ramo da defesa: carapaça que descarrega",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Cavarmo",
+                  "nome_jp": "Arumogu",
+                  "classe": "Ma",
+                  "descricao": "Ramo do subsolo: cava e surge com descarga",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Blindor",
+                  "nome_jp": "Arugeki",
+                  "classe": "m",
+                  "descricao": "Escudo vivo, absorve raios",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Rolatron",
+                  "nome_jp": "Arurai",
+                  "classe": "Mh",
+                  "descricao": "Rola em alta velocidade, atropela com relâmpago",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Sismarmo",
+                  "nome_jp": "Arushin",
+                  "classe": "m",
+                  "descricao": "Solta tremores elétricos pelo chão",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Fortarmon",
+                  "nome_jp": "Arudaimon",
+                  "classe": "Mz",
+                  "descricao": "Fortaleza viva, canhão de raio nas costas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Escudarmo",
+                  "nome_jp": "Arukabuto",
+                  "classe": "m",
+                  "descricao": "Bípede, luta com placas como escudos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Raiarmor",
+                  "nome_jp": "Aruyoroi",
+                  "classe": "Mh",
+                  "descricao": "Armadura do trovão, protege aliados",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Armagno",
+                  "nome_jp": "Arujiji",
+                  "classe": "Sz",
+                  "descricao": "Velho sábio da tempestade",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Aru-",
+          "tema": "defesa e choque"
+        },
+        {
+          "id": "pegasus",
+          "nome": "Pegasus",
+          "regiao": "relampago",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Pegalin",
+                  "nome_jp": "Pegapi",
+                  "classe": "mm",
+                  "descricao": "Potrinho de asas faiscantes",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Velocéu",
+                  "nome_jp": "Tenba",
+                  "classe": "Ma",
+                  "descricao": "Ramo da velocidade",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Nimbel",
+                  "nome_jp": "Kumoba",
+                  "classe": "Ma",
+                  "descricao": "Ramo da tempestade, voa dentro de nuvens",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Pegasor",
+                  "nome_jp": "Pegashō",
+                  "classe": "m",
+                  "descricao": "Montaria rápida para um ninja",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Tronal",
+                  "nome_jp": "Tenraiga",
+                  "classe": "Mh",
+                  "descricao": "Leva dois ninjas, coices elétricos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Nimbor",
+                  "nome_jp": "Unpega",
+                  "classe": "m",
+                  "descricao": "Esconde-se nas nuvens e ataca do alto",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Tempestar",
+                  "nome_jp": "Raitenma",
+                  "classe": "Mz",
+                  "descricao": "Asas que geram trovoadas sobre uma área",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Relampex",
+                  "nome_jp": "Inazumaru",
+                  "classe": "m",
+                  "descricao": "Mais rápido que o som, rastro de raio",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Celestor",
+                  "nome_jp": "Hayatenma",
+                  "classe": "Mh",
+                  "descricao": "Corcel celestial lendário",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Pegaurum",
+                  "nome_jp": "Pegasora",
+                  "classe": "S",
+                  "descricao": "Sábio mutável do céu",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Ten-/Pega-",
+          "tema": "velocidade aérea"
+        },
+        {
+          "id": "sleipnir",
+          "nome": "Sleipnir",
+          "regiao": "relampago",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Sleipin",
+                  "nome_jp": "Surabo",
+                  "classe": "mm",
+                  "descricao": "Potro de seis patas, desajeitado e veloz",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Sleipar",
+                  "nome_jp": "Suradon",
+                  "classe": "Ma",
+                  "descricao": "Ramo da investida",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbrais",
+                  "nome_jp": "Surakage",
+                  "classe": "Ma",
+                  "descricao": "Ramo oculto, corre entre sombras",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Octaleip",
+                  "nome_jp": "Surahachi",
+                  "classe": "Mh",
+                  "descricao": "Oito patas, carrega carga pesada",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Disparion",
+                  "nome_jp": "Suraden",
+                  "classe": "m",
+                  "descricao": "Investida em linha reta com choque",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Runaleip",
+                  "nome_jp": "Surajin",
+                  "classe": "m",
+                  "descricao": "Runas nas patas que abrem atalhos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Bellator",
+                  "nome_jp": "Suragōra",
+                  "classe": "Mz",
+                  "descricao": "Arrasta máquinas de guerra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Viandar",
+                  "nome_jp": "Surawatari",
+                  "classe": "m",
+                  "descricao": "Atravessa regiões em pouco tempo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Sleipnir",
+                  "nome_jp": "Hachisura",
+                  "classe": "Mh",
+                  "descricao": "O corcel de oito patas completo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Encruzar",
+                  "nome_jp": "Suramichi",
+                  "classe": "Sz",
+                  "descricao": "Senhor dos caminhos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Sura-",
+          "tema": "investida e viagem rápida"
+        },
+        {
+          "id": "shenlong",
+          "nome": "Shenlong",
+          "regiao": "relampago",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Jadin",
+                  "nome_jp": "Shenpi",
+                  "classe": "mm",
+                  "descricao": "Serpentezinha de bigodes faiscantes",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Correndra",
+                  "nome_jp": "Ryūsen",
+                  "classe": "Ma",
+                  "descricao": "Ramo da água elétrica",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Nimbudra",
+                  "nome_jp": "Kumoryū",
+                  "classe": "Ma",
+                  "descricao": "Ramo do céu",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Shenvel",
+                  "nome_jp": "Shenmaru",
+                  "classe": "m",
+                  "descricao": "Nada pelo ar como peixe",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Escamadra",
+                  "nome_jp": "Urokodon",
+                  "classe": "Mh",
+                  "descricao": "Escamas que refletem golpes",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Perolis",
+                  "nome_jp": "Shinjuryū",
+                  "classe": "m",
+                  "descricao": "Pérola que guarda chakra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Tormendra",
+                  "nome_jp": "Tenryūga",
+                  "classe": "Mz",
+                  "descricao": "Cobre o céu, chama tempestades",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Sapiendra",
+                  "nome_jp": "Shenrō",
+                  "classe": "m",
+                  "descricao": "Forma humana, conselheiro ancião",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Jadeon",
+                  "nome_jp": "Shenryū",
+                  "classe": "Mh",
+                  "descricao": "Dragão oriental completo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Shenlong",
+                  "nome_jp": "Shenlong",
+                  "classe": "S",
+                  "descricao": "Sábio mutável, concede um desejo por era",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Shen-/Ryū",
+          "tema": "o mapa não tinha evoluções"
+        },
+        {
+          "id": "kirin",
+          "nome": "Kirin",
+          "regiao": "relampago",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Kirilum",
+                  "nome_jp": "Kirimaru",
+                  "classe": "mm",
+                  "descricao": "Cervinho de chifre luminoso",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Sanalux",
+                  "nome_jp": "Kirisuzu",
+                  "classe": "Ma",
+                  "descricao": "Ramo da cura, choque que reanima",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Lancir",
+                  "nome_jp": "Kirisaki",
+                  "classe": "Ma",
+                  "descricao": "Ramo do ataque, chifre perfurante",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Guardir",
+                  "nome_jp": "Kirimamori",
+                  "classe": "m",
+                  "descricao": "Guardião, paralisa inimigos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Raikir",
+                  "nome_jp": "Kiraiden",
+                  "classe": "Mh",
+                  "descricao": "Galopa sobre raios",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Veredix",
+                  "nome_jp": "Kirisabaki",
+                  "classe": "m",
+                  "descricao": "Juiz, sente mentiras",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Tropelar",
+                  "nome_jp": "Kiriarashi",
+                  "classe": "Mz",
+                  "descricao": "Pisoteia exércitos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Purikir",
+                  "nome_jp": "Kirikiyome",
+                  "classe": "m",
+                  "descricao": "Purifica venenos e maldições",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Aurin",
+                  "nome_jp": "Kōrin",
+                  "classe": "Mh",
+                  "descricao": "Kirin lendário de escamas douradas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Kirion",
+                  "nome_jp": "Kirinsen",
+                  "classe": "Sz",
+                  "descricao": "Sábio ancestral",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Kiri-",
+          "tema": "cura e julgamento"
+        },
+        {
+          "id": "rinoceronte",
+          "nome": "Rinoceronte",
+          "regiao": "relampago",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Rinin",
+                  "nome_jp": "Saibō",
+                  "classe": "mm",
+                  "descricao": "Filhote de cabeçadas faiscantes",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Faiscor",
+                  "nome_jp": "Saiden",
+                  "classe": "Ma",
+                  "descricao": "Ramo da velocidade",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Paredor",
+                  "nome_jp": "Saikabe",
+                  "classe": "Ma",
+                  "descricao": "Ramo da defesa",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Arietor",
+                  "nome_jp": "Saigōn",
+                  "classe": "Mh",
+                  "descricao": "Aríete, derruba portões",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Cornax",
+                  "nome_jp": "Sairaigeki",
+                  "classe": "m",
+                  "descricao": "Investida rápida com chifre carregado",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Ferrino",
+                  "nome_jp": "Saitetsu",
+                  "classe": "m",
+                  "descricao": "Placas de ferro que conduzem raio",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Titanox",
+                  "nome_jp": "Daisaigon",
+                  "classe": "Mz",
+                  "descricao": "Titã que destrói muralhas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Pugilox",
+                  "nome_jp": "Saikenpo",
+                  "classe": "m",
+                  "descricao": "Lutador bípede de mãos pesadas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Trovarino",
+                  "nome_jp": "Raisaijū",
+                  "classe": "Mh",
+                  "descricao": "Cada passo solta um raio",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Rinomagno",
+                  "nome_jp": "Saisennin",
+                  "classe": "S",
+                  "descricao": "Sábio mutável do trovão",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Sai-",
+          "tema": "impacto"
+        }
+      ]
+    },
+    {
+      "id": "fogo",
+      "nome": "Fogo",
+      "tipo": "elemental",
+      "invocacoes": [
+        {
+          "id": "cachorros",
+          "nome": "Cachorros",
+          "regiao": "fogo",
+          "marcado_ok": true,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Canin",
+                  "nome_jp": "Kenpi",
+                  "classe": "mm",
+                  "descricao": "Filhote de pelo em brasa",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Farejor",
+                  "nome_jp": "Hanaken",
+                  "classe": "Ma",
+                  "descricao": "Ramo do faro: rastreia pelo cheiro de chakra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Presax",
+                  "nome_jp": "Kibaken",
+                  "classe": "Ma",
+                  "descricao": "Ramo da presa: mordida incandescente",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Ignicão",
+                  "nome_jp": "Enken",
+                  "classe": "m",
+                  "descricao": "Segue rastros e os incendeia",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Lobrasa",
+                  "nome_jp": "Rōen",
+                  "classe": "Mh",
+                  "descricao": "Lobo de fogo, montaria de caça",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Gêmino",
+                  "nome_jp": "Sōken",
+                  "classe": "m",
+                  "descricao": "Ataca sempre em dupla com um clone de chama",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Cerbrasa",
+                  "nome_jp": "Daienken",
+                  "classe": "Mz",
+                  "descricao": "Cão infernal gigante de três caudas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Matilhor",
+                  "nome_jp": "Kenjin",
+                  "classe": "m",
+                  "descricao": "Bípede, guerreiro da matilha",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Noturnis",
+                  "nome_jp": "Okurihi",
+                  "classe": "Mh",
+                  "descricao": "Segue o alvo na noite e não o deixa fugir",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Alvorin",
+                  "nome_jp": "Shirohi",
+                  "classe": "S",
+                  "descricao": "Sábio mutável de chama branca",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Ken-",
+          "tema": "faro e matilha"
+        },
+        {
+          "id": "macacos",
+          "nome": "Macacos",
+          "regiao": "fogo",
+          "marcado_ok": true,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Simiel",
+                  "nome_jp": "Sarubi",
+                  "classe": "mm",
+                  "descricao": "Macaquinho que joga brasas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Acrobaz",
+                  "nome_jp": "Sarukaen",
+                  "classe": "Ma",
+                  "descricao": "Ramo acrobata, salta entre chamas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Bastonar",
+                  "nome_jp": "Sarutsue",
+                  "classe": "Ma",
+                  "descricao": "Ramo do bastão",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Bugior",
+                  "nome_jp": "Hihimaru",
+                  "classe": "m",
+                  "descricao": "Babuíno furioso, golpes em sequência",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Magmor",
+                  "nome_jp": "Sarugōen",
+                  "classe": "Mh",
+                  "descricao": "Gorila de lava",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Monjor",
+                  "nome_jp": "Saruhōshi",
+                  "classe": "m",
+                  "descricao": "Monge, bastão que vira arma de fogo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Vulcanor",
+                  "nome_jp": "Daienkō",
+                  "classe": "Mz",
+                  "descricao": "Macaco gigante da montanha vulcânica",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Bordonar",
+                  "nome_jp": "Sarukenshin",
+                  "classe": "m",
+                  "descricao": "Mestre do bastão em chamas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Simiarca",
+                  "nome_jp": "Hihiō",
+                  "classe": "Mh",
+                  "descricao": "Rei dos babuínos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Simarion",
+                  "nome_jp": "Saruōjin",
+                  "classe": "S",
+                  "descricao": "Sábio mutável, ancião da floresta em chamas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Saru-/Hihi-",
+          "tema": "agilidade e bastão"
+        },
+        {
+          "id": "tartaruga",
+          "nome": "Tartaruga",
+          "regiao": "fogo",
+          "marcado_ok": true,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Quelin",
+                  "nome_jp": "Kamebi",
+                  "classe": "mm",
+                  "descricao": "Casco morno, cospe faíscas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Quelpedra",
+                  "nome_jp": "Kameiwa",
+                  "classe": "Ma",
+                  "descricao": "Ramo da pedra: defesa",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Lavaquel",
+                  "nome_jp": "Kameyōgan",
+                  "classe": "Ma",
+                  "descricao": "Ramo da lava: ataque",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Cascor",
+                  "nome_jp": "Kamekōra",
+                  "classe": "m",
+                  "descricao": "Escudo vivo, protege o invocador",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Crateron",
+                  "nome_jp": "Kazangame",
+                  "classe": "Mh",
+                  "descricao": "Casco com cratera que solta lava",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Canhoquel",
+                  "nome_jp": "Kamehō",
+                  "classe": "m",
+                  "descricao": "Canhão de fogo pela boca",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Insulor",
+                  "nome_jp": "Daikazan",
+                  "classe": "Mz",
+                  "descricao": "Ilha-vulcão viva",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Portalon",
+                  "nome_jp": "Kamejin",
+                  "classe": "m",
+                  "descricao": "Bípede guardião de portões",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Genbrasa",
+                  "nome_jp": "Yōgenbu",
+                  "classe": "Mh",
+                  "descricao": "Tartaruga-serpente de lava",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Millequel",
+                  "nome_jp": "Sennengame",
+                  "classe": "S",
+                  "descricao": "Sábia de mil anos, mutável",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Kame-",
+          "tema": "defesa e lava"
+        },
+        {
+          "id": "sapo",
+          "nome": "Sapo",
+          "regiao": "fogo",
+          "marcado_ok": true,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Bufin",
+                  "nome_jp": "Hikipon",
+                  "classe": "mm",
+                  "descricao": "Sapinho que solta bolhas de óleo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Bufoleo",
+                  "nome_jp": "Hikiabura",
+                  "classe": "Ma",
+                  "descricao": "Ramo do óleo inflamável",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Linguax",
+                  "nome_jp": "Hikishita",
+                  "classe": "Ma",
+                  "descricao": "Ramo da língua, agarra e puxa",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Bufoignis",
+                  "nome_jp": "Hikien",
+                  "classe": "m",
+                  "descricao": "Cospe fogo com óleo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Bufonte",
+                  "nome_jp": "Hikidaruma",
+                  "classe": "Mh",
+                  "descricao": "Gordo e resistente, tanque",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Gladibufo",
+                  "nome_jp": "Hikinin",
+                  "classe": "m",
+                  "descricao": "Sapo espadachim",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Bufaxor",
+                  "nome_jp": "Daihiki",
+                  "classe": "Mz",
+                  "descricao": "Chefe gigante dos sapos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Bufolâmina",
+                  "nome_jp": "Hikiken",
+                  "classe": "m",
+                  "descricao": "Mestre da espada e do óleo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Bufarius",
+                  "nome_jp": "Aburaō",
+                  "classe": "Mh",
+                  "descricao": "Rei do óleo, mar de chamas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Magnobufo",
+                  "nome_jp": "Hikigoshō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável do pântano de fogo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Hiki-",
+          "tema": "óleo e fogo"
+        },
+        {
+          "id": "garuda-fogo",
+          "nome": "Garuda",
+          "regiao": "fogo",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Garuvel",
+                  "nome_jp": "Karupi",
+                  "classe": "mm",
+                  "descricao": "Filhote de penas incandescentes",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Garupena",
+                  "nome_jp": "Karuhane",
+                  "classe": "Ma",
+                  "descricao": "Ramo das penas: dispara penas de fogo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Garrigar",
+                  "nome_jp": "Karutsume",
+                  "classe": "Ma",
+                  "descricao": "Ramo das garras",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Rasantor",
+                  "nome_jp": "Karuen",
+                  "classe": "m",
+                  "descricao": "Mergulha em chamas sobre o alvo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Grandala",
+                  "nome_jp": "Karuyoku",
+                  "classe": "Mh",
+                  "descricao": "Grandes asas, carrega um ninja",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Bicoru",
+                  "nome_jp": "Karubashi",
+                  "classe": "m",
+                  "descricao": "Bico de fogo perfurante",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Renascor",
+                  "nome_jp": "Hōkaru",
+                  "classe": "Mz",
+                  "descricao": "Ave de fogo que renasce das cinzas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Garuvarão",
+                  "nome_jp": "Karujin",
+                  "classe": "m",
+                  "descricao": "Homem-pássaro guerreiro",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Garudar",
+                  "nome_jp": "Karura",
+                  "classe": "Mh",
+                  "descricao": "Rei das aves de fogo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Auriala",
+                  "nome_jp": "Kinshikaru",
+                  "classe": "S",
+                  "descricao": "Sábio mutável de asas douradas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Karu-",
+          "tema": "voo e chama sagrada"
+        },
+        {
+          "id": "oni-tora",
+          "nome": "Oni-Tora",
+          "regiao": "fogo",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Tigrin",
+                  "nome_jp": "Torako",
+                  "classe": "mm",
+                  "descricao": "Filhote de tigre com chifrinhos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Tigrax",
+                  "nome_jp": "Torakiba",
+                  "classe": "Ma",
+                  "descricao": "Ramo das presas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Ungor",
+                  "nome_jp": "Torazume",
+                  "classe": "Ma",
+                  "descricao": "Ramo das garras",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Ignitigre",
+                  "nome_jp": "Entora",
+                  "classe": "m",
+                  "descricao": "Tigre de chamas, emboscadas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Brutigre",
+                  "nome_jp": "Gōtora",
+                  "classe": "Mh",
+                  "descricao": "Tigre demoníaco, força bruta",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbratigre",
+                  "nome_jp": "Kagetora",
+                  "classe": "m",
+                  "descricao": "Tigre das sombras de fogo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Infernigre",
+                  "nome_jp": "Kaenko",
+                  "classe": "Mz",
+                  "descricao": "Tigre gigante de fogo infernal",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Rajador",
+                  "nome_jp": "Kojin",
+                  "classe": "m",
+                  "descricao": "Guerreiro tigre bípede",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Rajaoni",
+                  "nome_jp": "Kitora",
+                  "classe": "Mh",
+                  "descricao": "O oni-tigre completo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Tigramago",
+                  "nome_jp": "Toragoshin",
+                  "classe": "Sz",
+                  "descricao": "Sábio guardião, não muda de forma",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Tora-/Ko-",
+          "tema": "fúria"
+        }
+      ]
+    },
+    {
+      "id": "agua",
+      "nome": "Água",
+      "tipo": "elemental",
+      "invocacoes": [
+        {
+          "id": "marisco",
+          "nome": "Marisco",
+          "regiao": "agua",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Conchin",
+                  "nome_jp": "Kaipo",
+                  "classe": "mm",
+                  "descricao": "Conchinha que fecha e morde",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Perlax",
+                  "nome_jp": "Kaiseki",
+                  "classe": "Ma",
+                  "descricao": "Ramo da pérola: dispara pérolas duras",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Valvor",
+                  "nome_jp": "Kaiha",
+                  "classe": "Ma",
+                  "descricao": "Ramo da lâmina: bordas da concha cortam",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Perolum",
+                  "nome_jp": "Shinju",
+                  "classe": "m",
+                  "descricao": "Guarda chakra numa pérola e devolve em rajada",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Carapax",
+                  "nome_jp": "Kaigara",
+                  "classe": "Mh",
+                  "descricao": "Concha-fortaleza, abriga aliados dentro",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Miragis",
+                  "nome_jp": "Shinkirō",
+                  "classe": "m",
+                  "descricao": "Solta vapor que cria miragens",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Concharca",
+                  "nome_jp": "Ōhamaguri",
+                  "classe": "Mz",
+                  "descricao": "Concha gigante, uma ilha que respira",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Marinel",
+                  "nome_jp": "Kaijin",
+                  "classe": "m",
+                  "descricao": "Guerreiro de armadura de madrepérola",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Perolarca",
+                  "nome_jp": "Hamaguri-ō",
+                  "classe": "Mh",
+                  "descricao": "Rei das pérolas, prende inimigos em ilusões",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Miragon",
+                  "nome_jp": "Shinkiryū",
+                  "classe": "S",
+                  "descricao": "Sábio mutável das miragens",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Conch-/Kai-",
+          "tema": "defesa, pérolas e miragens"
+        },
+        {
+          "id": "tubarao",
+          "nome": "Tubarão",
+          "regiao": "agua",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Squalin",
+                  "nome_jp": "Samepi",
+                  "classe": "mm",
+                  "descricao": "Filhote faminto de dentes finos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Dentrix",
+                  "nome_jp": "Samekiba",
+                  "classe": "Ma",
+                  "descricao": "Ramo da mordida",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbrafim",
+                  "nome_jp": "Kagesame",
+                  "classe": "Ma",
+                  "descricao": "Ramo da tocaia: nada nas sombras do fundo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Squalor",
+                  "nome_jp": "Fukazame",
+                  "classe": "m",
+                  "descricao": "Caçador rápido, sente sangue de longe",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Marteleon",
+                  "nome_jp": "Ōsame",
+                  "classe": "Mh",
+                  "descricao": "Cabeça de martelo, investida que racha cascos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Navalfim",
+                  "nome_jp": "Kirisame",
+                  "classe": "m",
+                  "descricao": "Barbatanas afiadas como lâminas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Megalodor",
+                  "nome_jp": "Kaizame",
+                  "classe": "Mz",
+                  "descricao": "Predador colossal das profundezas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Squalgar",
+                  "nome_jp": "Samebito",
+                  "classe": "m",
+                  "descricao": "Homem-tubarão de pele que rasga",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Squalarca",
+                  "nome_jp": "Umisame-ō",
+                  "classe": "Mh",
+                  "descricao": "Rei dos mares, frenesi em cardume",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Tritonar",
+                  "nome_jp": "Samegami",
+                  "classe": "Sz",
+                  "descricao": "Sábio guardião dos mares, não muda de forma",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Squal-/Same-",
+          "tema": "caça e frenesi"
+        },
+        {
+          "id": "kraken",
+          "nome": "Kraken",
+          "regiao": "agua",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Krakin",
+                  "nome_jp": "Takopi",
+                  "classe": "mm",
+                  "descricao": "Polvinho que solta tinta",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Tintor",
+                  "nome_jp": "Sumitako",
+                  "classe": "Ma",
+                  "descricao": "Ramo da tinta: cega e esconde",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Lulax",
+                  "nome_jp": "Ikaken",
+                  "classe": "Ma",
+                  "descricao": "Ramo da velocidade: lula disparada",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Tentaclor",
+                  "nome_jp": "Ōdako",
+                  "classe": "Mh",
+                  "descricao": "Prende vários alvos com tentáculos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Krakan",
+                  "nome_jp": "Ikabito",
+                  "classe": "m",
+                  "descricao": "Meio humano, usa armas com os braços",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Tintumbra",
+                  "nome_jp": "Sumikage",
+                  "classe": "m",
+                  "descricao": "Some em nuvens de tinta",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Krakenor",
+                  "nome_jp": "Akkorokamui",
+                  "classe": "Mz",
+                  "descricao": "Polvo gigante que afunda navios",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Polvarco",
+                  "nome_jp": "Takojin",
+                  "classe": "m",
+                  "descricao": "Mestre de oito lâminas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Kraketon",
+                  "nome_jp": "Umibōzu",
+                  "classe": "Mh",
+                  "descricao": "Sombra do mar que engole barcos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Krakarion",
+                  "nome_jp": "Daiko-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável das fossas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Krak-/Tako-",
+          "tema": "tentáculos e tinta"
+        },
+        {
+          "id": "leviata",
+          "nome": "Leviatã",
+          "regiao": "agua",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Levin",
+                  "nome_jp": "Umihebiko",
+                  "classe": "mm",
+                  "descricao": "Serpente-marinha filhote",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Turbilor",
+                  "nome_jp": "Uzuhebi",
+                  "classe": "Ma",
+                  "descricao": "Ramo do redemoinho",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Ondalis",
+                  "nome_jp": "Namihebi",
+                  "classe": "Ma",
+                  "descricao": "Ramo das ondas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Leviaron",
+                  "nome_jp": "Kairyū",
+                  "classe": "m",
+                  "descricao": "Dragão-marinho jovem",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Marejor",
+                  "nome_jp": "Ōumihebi",
+                  "classe": "Mh",
+                  "descricao": "Controla a maré ao redor",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Maresal",
+                  "nome_jp": "Shiohebi",
+                  "classe": "m",
+                  "descricao": "Cospe jatos de água salgada que cortam",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Leviagon",
+                  "nome_jp": "Watatsumi",
+                  "classe": "Mz",
+                  "descricao": "Serpente que abraça ilhas inteiras",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Abismar",
+                  "nome_jp": "Ryūgūbito",
+                  "classe": "m",
+                  "descricao": "Guardião do palácio do fundo do mar",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Leviatar",
+                  "nome_jp": "Isonade",
+                  "classe": "Mh",
+                  "descricao": "Arrasta barcos com a cauda",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Leviatã",
+                  "nome_jp": "Ryūjin",
+                  "classe": "S",
+                  "descricao": "Sábio mutável, senhor dos oceanos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Levi-/Umihebi-",
+          "tema": "marés e redemoinhos"
+        },
+        {
+          "id": "rukh",
+          "nome": "Rukh",
+          "regiao": "agua",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Rukin",
+                  "nome_jp": "Umidori",
+                  "classe": "mm",
+                  "descricao": "Filhote de ave marinha",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Brisar",
+                  "nome_jp": "Shiokaze",
+                  "classe": "Ma",
+                  "descricao": "Ramo do vento salgado",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Espumor",
+                  "nome_jp": "Namitori",
+                  "classe": "Ma",
+                  "descricao": "Ramo do mergulho entre ondas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Rukar",
+                  "nome_jp": "Ōwashi",
+                  "classe": "m",
+                  "descricao": "Garras que pescam até tubarões",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Grandruk",
+                  "nome_jp": "Ōtori",
+                  "classe": "Mh",
+                  "descricao": "Montaria, carrega dois ninjas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Cortevel",
+                  "nome_jp": "Kazekiri",
+                  "classe": "m",
+                  "descricao": "Asas que cortam o vento em lâminas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Tormarok",
+                  "nome_jp": "Daiōwashi",
+                  "classe": "Mz",
+                  "descricao": "Ave colossal que levanta tempestades",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Rukavar",
+                  "nome_jp": "Umidorijin",
+                  "classe": "m",
+                  "descricao": "Guerreiro alado do litoral",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Rukeon",
+                  "nome_jp": "Ruku-ō",
+                  "classe": "Mh",
+                  "descricao": "Rei das aves do oceano",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Rukharion",
+                  "nome_jp": "Tenkūruku",
+                  "classe": "S",
+                  "descricao": "Sábio mutável do céu e do mar",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Ruk-/Washi-",
+          "tema": "tempestade sobre o mar"
+        },
+        {
+          "id": "enguia-eletrica",
+          "nome": "Enguia Elétrica",
+          "regiao": "agua",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Voltin",
+                  "nome_jp": "Unapi",
+                  "classe": "mm",
+                  "descricao": "Enguiazinha de faíscas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Faiscel",
+                  "nome_jp": "Raiunagi",
+                  "classe": "Ma",
+                  "descricao": "Ramo do choque",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Limor",
+                  "nome_jp": "Numaunagi",
+                  "classe": "Ma",
+                  "descricao": "Ramo do lodo: esconde-se no fundo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Voltaron",
+                  "nome_jp": "Denkiunagi",
+                  "classe": "m",
+                  "descricao": "Descarga que paralisa em área",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Engulion",
+                  "nome_jp": "Ōunagi",
+                  "classe": "Mh",
+                  "descricao": "Enrola e eletrocuta",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbravolt",
+                  "nome_jp": "Kageunagi",
+                  "classe": "m",
+                  "descricao": "Ataca das sombras da água",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Voltakor",
+                  "nome_jp": "Raijinunagi",
+                  "classe": "Mz",
+                  "descricao": "Enguia gigante que eletrifica um lago",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Galvar",
+                  "nome_jp": "Unagibito",
+                  "classe": "m",
+                  "descricao": "Guerreiro de pele condutora",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Fulgoron",
+                  "nome_jp": "Ikazuchiunagi",
+                  "classe": "Mh",
+                  "descricao": "Raio vivo debaixo d'água",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Voltarion",
+                  "nome_jp": "Raiunagi-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável das tempestades submersas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Volt-/Unagi-",
+          "tema": "choque na água"
+        }
+      ]
+    },
+    {
+      "id": "vento",
+      "nome": "Vento",
+      "tipo": "elemental",
+      "invocacoes": [
+        {
+          "id": "fuinha",
+          "nome": "Fuinha",
+          "regiao": "vento",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Fuinel",
+                  "nome_jp": "Itachibo",
+                  "classe": "mm",
+                  "descricao": "Filhote veloz, arranha com rajadas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Ventix",
+                  "nome_jp": "Kazeitachi",
+                  "classe": "Ma",
+                  "descricao": "Ramo da velocidade",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Foicel",
+                  "nome_jp": "Kamaitachiko",
+                  "classe": "Ma",
+                  "descricao": "Ramo da foice: corta com vento",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Ceifor",
+                  "nome_jp": "Kamaitachi",
+                  "classe": "m",
+                  "descricao": "Corta sem ser visto",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Furacor",
+                  "nome_jp": "Ōitachi",
+                  "classe": "Mh",
+                  "descricao": "Corre em círculos e cria furacões",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Girandel",
+                  "nome_jp": "Senpūitachi",
+                  "classe": "m",
+                  "descricao": "Gira como redemoinho de lâminas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Ciclonar",
+                  "nome_jp": "Daikamaitachi",
+                  "classe": "Mz",
+                  "descricao": "Ciclone vivo que arrasa campos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Fuinar",
+                  "nome_jp": "Itachijin",
+                  "classe": "m",
+                  "descricao": "Guerreiro com foices nos braços",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Tornadax",
+                  "nome_jp": "Kamaitachi-ō",
+                  "classe": "Mh",
+                  "descricao": "Senhor dos tornados cortantes",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Ventarion",
+                  "nome_jp": "Fūjin-itachi",
+                  "classe": "S",
+                  "descricao": "Sábio mutável dos ventos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Fuin-/Itachi-",
+          "tema": "lâminas de vento"
+        },
+        {
+          "id": "escorpiao",
+          "nome": "Escorpião",
+          "regiao": "vento",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Scorpin",
+                  "nome_jp": "Sasoribo",
+                  "classe": "mm",
+                  "descricao": "Filhote de ferrão fraco, mas teimoso",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Areiax",
+                  "nome_jp": "Sunasasori",
+                  "classe": "Ma",
+                  "descricao": "Ramo da areia: some nas dunas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Aguilhor",
+                  "nome_jp": "Dokubari",
+                  "classe": "Ma",
+                  "descricao": "Ramo do ferrão venenoso",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Ventorp",
+                  "nome_jp": "Kazesasori",
+                  "classe": "m",
+                  "descricao": "Levanta tempestades de areia",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Tenazor",
+                  "nome_jp": "Ōsasori",
+                  "classe": "Mh",
+                  "descricao": "Pinças que esmagam armaduras",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbrorp",
+                  "nome_jp": "Kagesasori",
+                  "classe": "m",
+                  "descricao": "Ataca das sombras das rochas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Dunarax",
+                  "nome_jp": "Sabakusasori",
+                  "classe": "Mz",
+                  "descricao": "Escorpião colossal do deserto",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Scorpar",
+                  "nome_jp": "Sasorijin",
+                  "classe": "m",
+                  "descricao": "Meio humano, cauda como chicote",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Scorpeon",
+                  "nome_jp": "Tenkasasori",
+                  "classe": "Mh",
+                  "descricao": "Rei das areias",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Scorpharion",
+                  "nome_jp": "Sasori-ō",
+                  "classe": "Sz",
+                  "descricao": "Sábio do deserto, não muda de forma",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Scorp-/Sasori-",
+          "tema": "areia e ferrão"
+        },
+        {
+          "id": "lagartos",
+          "nome": "Lagartos",
+          "regiao": "vento",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Lacertin",
+                  "nome_jp": "Tokapi",
+                  "classe": "mm",
+                  "descricao": "Lagartixa que gruda em qualquer parede",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Planix",
+                  "nome_jp": "Kazetokage",
+                  "classe": "Ma",
+                  "descricao": "Ramo do voo: plana com membranas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Mudacor",
+                  "nome_jp": "Irokage",
+                  "classe": "Ma",
+                  "descricao": "Ramo da camuflagem",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Lacertal",
+                  "nome_jp": "Hiryūtokage",
+                  "classe": "m",
+                  "descricao": "Plana longas distâncias",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Varanor",
+                  "nome_jp": "Ōtokage",
+                  "classe": "Mh",
+                  "descricao": "Lagarto-monitor de mordida pesada",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbracert",
+                  "nome_jp": "Kagetokage",
+                  "classe": "m",
+                  "descricao": "Invisível parado",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Varanox",
+                  "nome_jp": "Daitokage",
+                  "classe": "Mz",
+                  "descricao": "Lagarto gigante das encostas ventosas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Lagarth",
+                  "nome_jp": "Tokagejin",
+                  "classe": "m",
+                  "descricao": "Guerreiro escamoso ágil",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Draconel",
+                  "nome_jp": "Fūtokage",
+                  "classe": "Mh",
+                  "descricao": "Quase um dragão, voa curto",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Lacertion",
+                  "nome_jp": "Tokage-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável das escarpas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Lacert-/Tokage-",
+          "tema": "planar e camuflar"
+        },
+        {
+          "id": "komainu",
+          "nome": "Komainu",
+          "regiao": "vento",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Leonin",
+                  "nome_jp": "Komapi",
+                  "classe": "mm",
+                  "descricao": "Filhote de cão-leão de pedra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Aberon",
+                  "nome_jp": "Agyō",
+                  "classe": "Ma",
+                  "descricao": "Ramo da boca aberta: rugido que empurra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Silenor",
+                  "nome_jp": "Ungyō",
+                  "classe": "Ma",
+                  "descricao": "Ramo da boca fechada: sela ataques",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Leonar",
+                  "nome_jp": "Shishi",
+                  "classe": "m",
+                  "descricao": "Guardião de templo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Portaleon",
+                  "nome_jp": "Ōkoma",
+                  "classe": "Mh",
+                  "descricao": "Bloqueia passagens inteiras",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Ventaleon",
+                  "nome_jp": "Kazekoma",
+                  "classe": "m",
+                  "descricao": "Corre no vento e protege rotas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Santuleon",
+                  "nome_jp": "Daikomainu",
+                  "classe": "Mz",
+                  "descricao": "Guardião colossal de santuário",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Guardeon",
+                  "nome_jp": "Komajin",
+                  "classe": "m",
+                  "descricao": "Bípede de escudo de pedra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Leomagno",
+                  "nome_jp": "Shishi-ō",
+                  "classe": "Mh",
+                  "descricao": "Rei dos guardiões",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Leontarion",
+                  "nome_jp": "Kongōshishi",
+                  "classe": "Sz",
+                  "descricao": "Sábio guardião, não muda de forma",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Leon-/Koma-",
+          "tema": "guardiões em par"
+        },
+        {
+          "id": "basilisco",
+          "nome": "Basilisco",
+          "regiao": "vento",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Basilin",
+                  "nome_jp": "Bajiko",
+                  "classe": "mm",
+                  "descricao": "Filhote de olhar que trava",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Petrix",
+                  "nome_jp": "Sekigan",
+                  "classe": "Ma",
+                  "descricao": "Ramo do olhar petrificante",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Miasmor",
+                  "nome_jp": "Dokufū",
+                  "classe": "Ma",
+                  "descricao": "Ramo do vento venenoso",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Basilar",
+                  "nome_jp": "Ganja",
+                  "classe": "m",
+                  "descricao": "Olhar que paralisa por segundos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Petrarco",
+                  "nome_jp": "Ōbaji",
+                  "classe": "Mh",
+                  "descricao": "Pele de pedra, tanque",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Brisatox",
+                  "nome_jp": "Kazebaji",
+                  "classe": "m",
+                  "descricao": "Sopra nuvens tóxicas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Basilagon",
+                  "nome_jp": "Daibajirisu",
+                  "classe": "Mz",
+                  "descricao": "Colosso que transforma terreno em pedra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Basilor",
+                  "nome_jp": "Bajijin",
+                  "classe": "m",
+                  "descricao": "Guerreiro de olhos vendados",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Gorgonel",
+                  "nome_jp": "Ja-ō",
+                  "classe": "Mh",
+                  "descricao": "Rei das serpentes de olhar mortal",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Basilarion",
+                  "nome_jp": "Sekika-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável da petrificação",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Basil-/Baji-",
+          "tema": "olhar e miasma"
+        },
+        {
+          "id": "tengu",
+          "nome": "Tengu",
+          "regiao": "vento",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Alezin",
+                  "nome_jp": "Kotengu",
+                  "classe": "mm",
+                  "descricao": "Pequeno duende alado travesso",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Alequim",
+                  "nome_jp": "Hanetengu",
+                  "classe": "Ma",
+                  "descricao": "Ramo do leque: rajadas de vento",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Montaris",
+                  "nome_jp": "Yamabushi",
+                  "classe": "Ma",
+                  "descricao": "Ramo do monge da montanha",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Vendaval",
+                  "nome_jp": "Kazetengu",
+                  "classe": "m",
+                  "descricao": "Leque que derruba tropas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Montaron",
+                  "nome_jp": "Ōtengu",
+                  "classe": "Mh",
+                  "descricao": "Tengu grande de nariz longo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbrales",
+                  "nome_jp": "Kagetengu",
+                  "classe": "m",
+                  "descricao": "Ilusões e emboscadas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Cumear",
+                  "nome_jp": "Daitengu",
+                  "classe": "Mz",
+                  "descricao": "Senhor do cume, chama vendavais",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Ascetar",
+                  "nome_jp": "Tengujin",
+                  "classe": "m",
+                  "descricao": "Mestre de espada e disciplina",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Montarca",
+                  "nome_jp": "Sōjōbō",
+                  "classe": "Mh",
+                  "descricao": "Rei dos tengu",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Zephyron",
+                  "nome_jp": "Tengu-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável do céu das montanhas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Ales-/Tengu-",
+          "tema": "montanha, leque e vento"
+        }
+      ]
+    },
+    {
+      "id": "terra",
+      "nome": "Terra",
+      "tipo": "elemental",
+      "invocacoes": [
+        {
+          "id": "abeille-royale",
+          "nome": "Abeille Royale",
+          "regiao": "terra",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Apin",
+                  "nome_jp": "Mitsubachiko",
+                  "classe": "mm",
+                  "descricao": "Abelhinha que zumbe alarme",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Melix",
+                  "nome_jp": "Hachimitsu",
+                  "classe": "Ma",
+                  "descricao": "Ramo do mel: cura aliados",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Espinel",
+                  "nome_jp": "Harihachi",
+                  "classe": "Ma",
+                  "descricao": "Ramo do ferrão",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Colmar",
+                  "nome_jp": "Hatarakibachi",
+                  "classe": "m",
+                  "descricao": "Operária, constrói barreiras de cera",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Vespador",
+                  "nome_jp": "Ōsuzumebachi",
+                  "classe": "Mh",
+                  "descricao": "Vespa gigante de ferrão paralisante",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Zumbel",
+                  "nome_jp": "Kagebachi",
+                  "classe": "m",
+                  "descricao": "Enxame que cega e confunde",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Colmeion",
+                  "nome_jp": "Hachisujō",
+                  "classe": "Mz",
+                  "descricao": "Colmeia-fortaleza viva",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Apiar",
+                  "nome_jp": "Hachijin",
+                  "classe": "m",
+                  "descricao": "Guerreira de lança-ferrão",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Apiregina",
+                  "nome_jp": "Joōbachi",
+                  "classe": "Mh",
+                  "descricao": "A Rainha, comanda o enxame",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Apirion",
+                  "nome_jp": "Hachi-ō",
+                  "classe": "S",
+                  "descricao": "Sábia mutável do enxame",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Api-/Hachi-",
+          "tema": "enxame, mel e ferrão"
+        },
+        {
+          "id": "marsupianos",
+          "nome": "Marsupianos",
+          "regiao": "terra",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Marsupin",
+                  "nome_jp": "Fukuroko",
+                  "classe": "mm",
+                  "descricao": "Filhote que carrega um item na bolsa",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Saltix",
+                  "nome_jp": "Tobifukuro",
+                  "classe": "Ma",
+                  "descricao": "Ramo do salto",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Bolsor",
+                  "nome_jp": "Fukuronezumi",
+                  "classe": "Ma",
+                  "descricao": "Ramo da bolsa: guarda e entrega itens",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Pugilaro",
+                  "nome_jp": "Kenfukuro",
+                  "classe": "m",
+                  "descricao": "Boxeador de golpes rápidos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Bolsarco",
+                  "nome_jp": "Ōfukuro",
+                  "classe": "Mh",
+                  "descricao": "Carrega um ninja na bolsa",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Fingeron",
+                  "nome_jp": "Kagefukuro",
+                  "classe": "m",
+                  "descricao": "Finge de morto e contra-ataca",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Marsulosso",
+                  "nome_jp": "Daifukuro",
+                  "classe": "Mz",
+                  "descricao": "Gigante dos campos, salto que treme o chão",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Marsugar",
+                  "nome_jp": "Fukurobushi",
+                  "classe": "m",
+                  "descricao": "Guerreiro de chutes poderosos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Diprotor",
+                  "nome_jp": "Fukuro-ō",
+                  "classe": "Mh",
+                  "descricao": "Fera ancestral das planícies",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Marsurion",
+                  "nome_jp": "Fukurosen",
+                  "classe": "S",
+                  "descricao": "Sábio mutável das planícies",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Marsu-/Fukuro-",
+          "tema": "bolsa, salto e truques"
+        },
+        {
+          "id": "tsuchigumo",
+          "nome": "Tsuchigumo",
+          "regiao": "terra",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Aracnin",
+                  "nome_jp": "Kumoko",
+                  "classe": "mm",
+                  "descricao": "Aranhinha que tece fios finos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Tecelor",
+                  "nome_jp": "Itokumo",
+                  "classe": "Ma",
+                  "descricao": "Ramo da teia",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Toxarac",
+                  "nome_jp": "Dokugumo",
+                  "classe": "Ma",
+                  "descricao": "Ramo do veneno",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Aracnor",
+                  "nome_jp": "Tsuchigumo",
+                  "classe": "m",
+                  "descricao": "Aranha-da-terra, emboscadas em túneis",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Tarantor",
+                  "nome_jp": "Ōgumo",
+                  "classe": "Mh",
+                  "descricao": "Tarântula gigante peluda",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbrarac",
+                  "nome_jp": "Kagegumo",
+                  "classe": "m",
+                  "descricao": "Desce do teto sem som",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Aracnarca",
+                  "nome_jp": "Jorōgumo",
+                  "classe": "Mz",
+                  "descricao": "Aranha colossal, teias como pontes",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Arakhar",
+                  "nome_jp": "Kumojin",
+                  "classe": "m",
+                  "descricao": "Guerreiro de seis braços",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Aracnagon",
+                  "nome_jp": "Tsuchigumo-ō",
+                  "classe": "Mh",
+                  "descricao": "Rainha das cavernas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Aracnelis",
+                  "nome_jp": "Kumohime",
+                  "classe": "Sz",
+                  "descricao": "Sábia tecelã, não muda de forma",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Arac-/Kumo-",
+          "tema": "teias e cavernas"
+        },
+        {
+          "id": "tatsuo",
+          "nome": "Tatsuo",
+          "regiao": "terra",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Terrin",
+                  "nome_jp": "Tatsuko",
+                  "classe": "mm",
+                  "descricao": "Dragãozinho de escamas de pedra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Rochadra",
+                  "nome_jp": "Iwatatsu",
+                  "classe": "Ma",
+                  "descricao": "Ramo da rocha",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Duneon",
+                  "nome_jp": "Sunatatsu",
+                  "classe": "Ma",
+                  "descricao": "Ramo da areia",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Terradon",
+                  "nome_jp": "Tsuchiryū",
+                  "classe": "m",
+                  "descricao": "Nada pela terra como na água",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Montedra",
+                  "nome_jp": "Ōtatsu",
+                  "classe": "Mh",
+                  "descricao": "Dragão-montanha, tanque",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Ferrodra",
+                  "nome_jp": "Kanetatsu",
+                  "classe": "m",
+                  "descricao": "Escamas de metal",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Sismagon",
+                  "nome_jp": "Jishinryū",
+                  "classe": "Mz",
+                  "descricao": "Causa terremotos ao pousar",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Rochedor",
+                  "nome_jp": "Tatsujin",
+                  "classe": "m",
+                  "descricao": "Guerreiro de pele de granito",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Gaiadra",
+                  "nome_jp": "Tatsuo-ō",
+                  "classe": "Mh",
+                  "descricao": "Senhor dos dragões da terra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Terrarion",
+                  "nome_jp": "Chiryū-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável das profundezas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Terr-/Tatsu-",
+          "tema": "dragão da terra"
+        },
+        {
+          "id": "javali",
+          "nome": "Javali",
+          "regiao": "terra",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Javalin",
+                  "nome_jp": "Urinbo",
+                  "classe": "mm",
+                  "descricao": "Filhote listrado e teimoso",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Dentor",
+                  "nome_jp": "Kibaino",
+                  "classe": "Ma",
+                  "descricao": "Ramo das presas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Fossor",
+                  "nome_jp": "Tsuchiino",
+                  "classe": "Ma",
+                  "descricao": "Ramo da terra: fuça e abre buracos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Javalor",
+                  "nome_jp": "Inoshishi",
+                  "classe": "m",
+                  "descricao": "Investida que derruba guerreiros",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Avalanchor",
+                  "nome_jp": "Ōinoshishi",
+                  "classe": "Mh",
+                  "descricao": "Arrasta tudo morro abaixo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Basaltor",
+                  "nome_jp": "Iwaino",
+                  "classe": "m",
+                  "descricao": "Couro de pedra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Javagon",
+                  "nome_jp": "Daiinoshishi",
+                  "classe": "Mz",
+                  "descricao": "Javali colossal da floresta",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Javarco",
+                  "nome_jp": "Inobushi",
+                  "classe": "m",
+                  "descricao": "Guerreiro de presas como lâminas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Terremor",
+                  "nome_jp": "Ino-ō",
+                  "classe": "Mh",
+                  "descricao": "Cada passo é um tremor",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Javarion",
+                  "nome_jp": "Yamanoino",
+                  "classe": "Sz",
+                  "descricao": "Sábio da montanha, não muda de forma",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "substitui": "Garuda (repetida em Fogo)",
+          "raiz_nome": "Javal-/Ino-",
+          "tema": "investida e força"
+        },
+        {
+          "id": "morcego",
+          "nome": "Morcego",
+          "regiao": "terra",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [
+            {
+              "rank": "E",
+              "formas": [
+                {
+                  "nome": "Vespin",
+                  "nome_jp": "Kōmoriko",
+                  "classe": "mm",
+                  "descricao": "Morceguinho de grito agudo",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "D",
+              "formas": [
+                {
+                  "nome": "Ecor",
+                  "nome_jp": "Onkōmori",
+                  "classe": "Ma",
+                  "descricao": "Ramo do eco: localiza inimigos",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Sanguix",
+                  "nome_jp": "Chisuikōmori",
+                  "classe": "Ma",
+                  "descricao": "Ramo do sangue: drena chakra",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "C",
+              "formas": [
+                {
+                  "nome": "Noctor",
+                  "nome_jp": "Yamikōmori",
+                  "classe": "m",
+                  "descricao": "Caça no escuro total",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Vesparco",
+                  "nome_jp": "Ōkōmori",
+                  "classe": "Mh",
+                  "descricao": "Asas largas, carrega um ninja",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Umbresp",
+                  "nome_jp": "Kagekōmori",
+                  "classe": "m",
+                  "descricao": "Bando que esconde o invocador",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "B",
+              "formas": [
+                {
+                  "nome": "Cavernax",
+                  "nome_jp": "Daikōmori",
+                  "classe": "Mz",
+                  "descricao": "Morcego colossal das cavernas",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                },
+                {
+                  "nome": "Vespar",
+                  "nome_jp": "Kōmorijin",
+                  "classe": "m",
+                  "descricao": "Guerreiro alado noturno",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "A",
+              "formas": [
+                {
+                  "nome": "Noctarca",
+                  "nome_jp": "Kōmori-ō",
+                  "classe": "Mh",
+                  "descricao": "Rei da noite",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            },
+            {
+              "rank": "S",
+              "formas": [
+                {
+                  "nome": "Vesperion",
+                  "nome_jp": "Yoru-no-ō",
+                  "classe": "S",
+                  "descricao": "Sábio mutável da escuridão",
+                  "subranks": [
+                    "E",
+                    "D",
+                    "C",
+                    "B",
+                    "A",
+                    "S"
+                  ]
+                }
+              ]
+            }
+          ],
+          "status": "aprovado",
+          "raiz_nome": "Vesp-/Kōmori-",
+          "tema": "eco e escuridão"
+        }
+      ]
+    },
+    {
+      "id": "demonios",
+      "nome": "Demônios",
+      "tipo": "demonios",
+      "invocacoes": [
+        {
+          "id": "rashomon",
+          "nome": "Rashomon",
+          "regiao": "demonios",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [],
+          "status": "sem_evolucoes"
+        },
+        {
+          "id": "oni-1",
+          "nome": "Oni 1",
+          "regiao": "demonios",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [],
+          "status": "sem_evolucoes"
+        },
+        {
+          "id": "oni-2",
+          "nome": "Oni 2",
+          "regiao": "demonios",
+          "marcado_ok": false,
+          "marcador_no_mapa": null,
+          "evolucoes": [],
+          "status": "sem_evolucoes"
+        }
+      ]
+    }
+  ],
+  "pendencias": [
+    "Todas as outras invocações com evoluções têm só o modelo 'Cavalo Menor' copiado (nome null no JSON).",
+    "Sem evoluções no mapa: Shenlong, Rashomon, Oni 1, Oni 2. Nue (Quimeras) está bloqueado.",
+    "No mapa, Cachorros, Macacos, Tartaruga e Sapo (Fogo) estavam marcados '(ok)': perguntar se já existiam linhas prontas."
+  ],
+  "classes_decididas": {
+    "nota": "M e MM do mapa resolvidos na Salamandra em 20/12: Couraçada (C)=m, Salamance (B)=Mh, Hanzo (A)=Mh."
+  },
+  "nota_nomes": "nome = versão brasileira (principal, fácil de chamar no jogo); nome_jp = versão japonesa."
+}

@@ -16,6 +16,28 @@ let skillsList = [];
 let selectedSkill = null;
 let currentRequirements = [];
 let invocationsList = [];
+// Animais da árvore nova (data/invocacoes.json). Só servem para contrato/XP na ficha; nunca são gravados em game_data.
+let invocacoesArvore = [];
+const invocacoesParaFichas = () => [
+  ...invocationsList,
+  ...invocacoesArvore.filter(a => !invocationsList.some(i => i.id === a.id || i.name === a.name))
+];
+async function carregarInvocacoesArvore() {
+  try {
+    const resp = await fetch("data/invocacoes.json?v=arvore1");
+    if (!resp.ok) return;
+    const catalogo = await resp.json();
+    invocacoesArvore = (catalogo.regioes || []).flatMap(regiao => (regiao.invocacoes || [])
+      .filter(animal => !animal.bloqueada)
+      .map(animal => ({
+        id: animal.id,
+        name: animal.nome,
+        family: regiao.nome,
+        region: regiao.id,
+        rotulo: `${animal.nome} (${regiao.nome}${regiao.tipo === "demonios" ? ", pacto" : ""})`
+      })));
+  } catch (err) { invocacoesArvore = []; }
+}
 let selectedInv = null;
 let classificationsList = [];
 let regionsObj = {};
@@ -259,6 +281,7 @@ function getXPFamilyValue() {
    INVOCACOES — CARREGAMENTO E EDIÇÃO
 ========================================================= */
 async function loadInvocationsForEditing() {
+  await carregarInvocacoesArvore();
   try {
     const snap = await getDoc(doc(db, "game_data", "invocacoes_v1"));
     if (!snap.exists()) {
@@ -2389,7 +2412,7 @@ function setupXPForm() {
     }
     const selectedInvId = opts[0];
     // find in invocationsList
-    const inv = (invocationsList || []).find(i => (i.id === selectedInvId) || (i.name === selectedInvId) || (String(i) === selectedInvId));
+    const inv = invocacoesParaFichas().find(i => (i.id === selectedInvId) || (i.name === selectedInvId) || (String(i) === selectedInvId));
     if (!inv) {
       hideRegionFamilyContainers(true);
       return;
@@ -2739,15 +2762,16 @@ async function loadPlayerInvocations(playerId) {
     if (!select) return;
     select.innerHTML = '<option value="">-- Selecione --</option>';
 
-    if (!invocationsList.length) {
+    const catalogoFichas = invocacoesParaFichas();
+    if (!catalogoFichas.length) {
       select.innerHTML = '<option disabled>Nenhum animal disponível no catálogo</option>';
       return;
     }
 
-    invocationsList.forEach(inv => {
+    catalogoFichas.forEach(inv => {
       const opt = document.createElement("option");
       const val = inv.id || inv.name;
-      const label = inv.name || inv.id;
+      const label = inv.rotulo || inv.name || inv.id;
       opt.value = val;
       opt.textContent = registered.has(inv.id) || registered.has(inv.name)
         ? `✓ ${label} (cadastrado)`
@@ -2775,7 +2799,7 @@ function setupAddInvocacaoPlayerForm() {
     players.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.nick || p.id; playerSel.appendChild(o); });
     // invocations
     invSel.innerHTML = '<option value="">Selecione uma invocação...</option>';
-    invocationsList.forEach(inv => { const o = document.createElement('option'); o.value = inv.id || inv.name; o.textContent = inv.name || inv.id; invSel.appendChild(o); });
+    invocacoesParaFichas().forEach(inv => { const o = document.createElement('option'); o.value = inv.id || inv.name; o.textContent = inv.rotulo || inv.name || inv.id; invSel.appendChild(o); });
   }
 
   refresh();
@@ -2792,7 +2816,7 @@ function setupAddInvocacaoPlayerForm() {
       const data = snap.exists() ? snap.data() : {};
 
       // Encontrar a invocação para pegar a família
-      const invocation = invocationsList.find(i => i.id === invId || i.name === invId);
+      const invocation = invocacoesParaFichas().find(i => i.id === invId || i.name === invId);
       if (!invocation) return alert('Invocação não encontrada no banco');
 
       // Criar estrutura Familia_Invocação
@@ -2954,7 +2978,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         const familiaInvocacao = fichaData.Familia_Invocação || {};
 
         for (const invocationId of invocationsUsed) {
-          const definition = invocationsList.find(inv =>
+          const definition = invocacoesParaFichas().find(inv =>
             inv.id === invocationId || inv.name === invocationId
           );
           if (!definition) continue;
@@ -4335,7 +4359,7 @@ window.rejectTransaction = async function(txId) {
 
 async function createXPUpdateNotification(playerId, update) {
   const invocations = (update.invocationsUsed || []).map(invocationId => {
-    const definition = invocationsList.find(invocation =>
+    const definition = invocacoesParaFichas().find(invocation =>
       invocation.id === invocationId || invocation.name === invocationId
     );
     return {
