@@ -612,7 +612,7 @@ CATEGORIAS = [
  {"id": "armas", "nome": "Armas", "icone": "🗡", "oficio": "ferraria", "resumo": "60 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
   "como_funciona": ["Cada arma = parte principal de uma criatura (lâmina, ponta, peso) + parte de outra criatura (cabo, corda, borla) + banho alquímico (do rank C para cima) + barra de metal + madeira da região (armas com cabo).",
                     "Estilo por região: Fogo = caçadores da mata (foices, arcos, lanças) · Água = pescadores (agulhas, arpões, correntes, leques) · Vento = nômades (estrelas de vento, zarabatanas, leques) · Relâmpago = guerreiros da serra (garras de escalar, espadas longas, arcos) · Pedra = mineiros (porretes, martelos, estrepes).",
-                    "ATK = dano extra em cada acerto físico (golpe + 2 × mod. de FOR + ATK). Depende do rank e da classe: leve / média / pesada = E 5/5/10 · D 5/10/10 · C 10/15/20 · B 15/20/25 · A 20/25/35 · S 25/35/45.",
+                    "ATK = dano extra em cada acerto físico (golpe do rank + ATK, sem modificador de atributo). Depende do rank e da classe: leve / média / pesada = E 5/5/10 · D 5/10/10 · C 10/15/20 · B 15/20/25 · A 20/25/35 · S 25/35/45.",
                     "Peso pelo tipo da arma (leves até 0,6 kg, pesadas 2,2 kg ou mais), +10% no C, +20% no B e +30% no A e S. Regra completa em Regras › Armas e armaduras.",
                     "O elemento do minério da barra passa para a arma (zarabatanas não têm metal)."]},
  {"id": "armaduras", "nome": "Armaduras", "icone": "🛡", "oficio": "curtume", "resumo": "90 peças da planilha, cada uma com nome de peça japonesa, história e efeito próprio.",

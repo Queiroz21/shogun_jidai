@@ -4,7 +4,7 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=atkdef1";
+const DATA_URL = "data/oficios.json?v=atkdef2";
 const CRAFT_URL = "data/craft.json?v=neve1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios3`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
@@ -208,7 +208,7 @@ function armasTabela() {
   const ATK = { E: [5, 5, 10], D: [5, 10, 10], C: [10, 15, 20], B: [15, 20, 25], A: [20, 25, 35], S: [25, 35, 45] };
   const lista = data.armas.filter(passes);
   return `<h2>Dano das armas (ATK)</h2>
-    <p>O ATK é somado ao golpe físico: <b>golpe do rank + 2 × modificador de FOR + ATK</b>. Arredonde o total ao múltiplo de 5 mais próximo. <a href="regras.html#equipamentos">Regra completa</a>.</p>
+    <p>O ATK é somado ao golpe físico: <b>golpe do rank + ATK</b>, sem modificador de atributo. <a href="regras.html#equipamentos">Regra completa</a>.</p>
     <table class="craft"><thead><tr><th>Rank</th>${classes.map(c => `<th>${c[0].toUpperCase() + c.slice(1)}</th>`).join("")}</tr></thead><tbody>
     ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td>${ATK[r].map((v, i) => `<td>+${val(r, classes[i]) ?? v}</td>`).join("")}</tr>`).join("")}</tbody></table>
     <p><small>Leves: kunai, shuriken, senbon, fukiya, tantō, sai, kama, jitte, kakute, tekko-kagi, makibishi. Médias: katana, wakizashi, tessen, hankyū, yumi, fūma shuriken, kusari-fundo, kusarigama. Pesadas: mori, yari, nodachi, naginata, kanabō, ōtsuchi.</small></p>
