@@ -315,19 +315,35 @@ service cloud.firestore {
     }
 
     match /market_listings/{listingId} {
+      function validListing() {
+        let data = request.resource.data;
+        return data.precoVenda is int && data.precoVenda > 0
+          && data.quantidade is int && data.quantidade > 0
+          && data.inventoryItemIds is list && data.inventoryItemIds.size() > 0;
+      }
+      function validReservation() {
+        let data = request.resource.data;
+        let tx = getAfter(/databases/$(database)/documents/market_transactions/$(data.pendingTransaction)).data;
+        return resource.data.status == 'active' && data.status == 'pending'
+          && data.diff(resource.data).affectedKeys().hasOnly(['status', 'pendingBuyer', 'pendingTransaction'])
+          && ownsFicha(data.pendingBuyer) && data.pendingBuyer != data.sellerId
+          && tx.status == 'pending' && tx.listingId == listingId
+          && tx.buyerId == data.pendingBuyer && tx.sellerId == data.sellerId
+          && tx.quantidade is int && tx.quantidade > 0 && tx.quantidade <= resource.data.quantidade
+          && tx.unitPrice == resource.data.precoVenda && tx.price == tx.unitPrice * tx.quantidade
+          && tx.price is int && tx.price > 0;
+      }
       allow read: if request.auth != null;
       allow create: if request.auth != null
         && ownsFicha(request.resource.data.sellerId)
-        && request.resource.data.status == 'active';
-      allow update: if request.auth != null
-        && (
-          resource.data.sellerId == request.auth.uid ||
-          isAdmin() ||
-          (
-            request.resource.data.status == 'pending'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-          )
-        );
+        && request.resource.data.status == 'active' && validListing();
+      allow update: if request.auth != null && (
+        isAdmin() ||
+        (ownsFicha(resource.data.sellerId) && resource.data.status == 'active'
+          && request.resource.data.status == 'removed'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'removedDate'])) ||
+        validReservation()
+      );
       allow delete: if request.auth != null && resource.data.sellerId == request.auth.uid;
     }
 
@@ -340,10 +356,25 @@ service cloud.firestore {
     }
 
     match /market_transactions/{txId} {
+      function validPurchase() {
+        let tx = request.resource.data;
+        let listingPath = /databases/$(database)/documents/market_listings/$(tx.listingId);
+        let listing = get(listingPath).data;
+        let reserved = getAfter(listingPath).data;
+        let buyerPath = /databases/$(database)/documents/fichas/$(tx.buyerId);
+        return tx.status == 'pending' && listing.status == 'active'
+          && reserved.status == 'pending' && reserved.pendingTransaction == txId
+          && reserved.pendingBuyer == tx.buyerId && tx.sellerId == listing.sellerId
+          && tx.sellerId != tx.buyerId && tx.quantidade is int
+          && tx.quantidade > 0 && tx.quantidade <= listing.quantidade
+          && tx.unitPrice == listing.precoVenda && tx.price is int && tx.price > 0
+          && tx.price == tx.unitPrice * tx.quantidade
+          && get(buyerPath).data.ryous >= tx.price
+          && getAfter(buyerPath).data.ryous == get(buyerPath).data.ryous - tx.price;
+      }
       allow read, update, delete: if isAdmin();
       allow create: if request.auth != null
-        && ownsFicha(request.resource.data.buyerId)
-        && request.resource.data.status == 'pending';
+        && ownsFicha(request.resource.data.buyerId) && validPurchase();
     }
 
     match /xp_logs/{logId} {

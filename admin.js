@@ -4280,7 +4280,7 @@ async function loadPendingTransactions() {
               <div><strong style="color: #0f8;">Comprador:</strong> ${escapeHTML(tx.buyerNick)}</div>
               <div><strong style="color: #f80;">Vendedor:</strong> ${escapeHTML(tx.sellerNick)}</div>
               <div><strong>Preço:</strong> ${Number(tx.price || 0)} 💰</div>
-              <div><strong>Qtd:</strong> ${Number(tx.quantidade || 1)}</div>
+              <div><strong>Qtd:</strong> ${Number(tx.unitPrice == null ? 1 : tx.quantidade)}</div>
             </div>
             ${tx.description ? `<p style="margin: 8px 0 0 0; padding: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; font-size: 0.85rem; color: #aaa;">${escapeHTML(tx.description)}</p>` : ''}
           </div>
@@ -4308,95 +4308,69 @@ window.approveTransaction = async function(txId) {
   if (!confirm('Aprovar esta transação?')) return;
 
   try {
-    const txRef = doc(db, 'market_transactions', txId);
-    const txSnap = await getDoc(txRef);
-
-    if (!txSnap.exists()) {
-      alert('❌ Transação não encontrada');
-      return;
-    }
-
-    const tx = txSnap.data();
-
-    // creditar vendedor
-    const sellerRef = doc(db, 'fichas', tx.sellerId);
-    const sellerSnap = await getDoc(sellerRef);
-    const sellerRyous = (sellerSnap.data()?.ryous || 0) + tx.price;
-    await updateDoc(sellerRef, { ryous: sellerRyous });
-
-    // marcar item como vendido no inventário do vendedor
-    if (tx.inventoryItemIds && tx.inventoryItemIds.length > 0) {
-      const itemRef = doc(db, 'player_inventory', tx.sellerId, 'items', tx.inventoryItemIds[0]);
-      await updateDoc(itemRef, {
-        vendido: true,
-        vendidoEm: serverTimestamp(),
-        soldTo: tx.buyerId
+    const txRef = doc(db, "market_transactions", txId);
+    const logRef = doc(collection(db, "market_logs"));
+    await runTransaction(db, async transaction => {
+      const tx = (await transaction.get(txRef)).data();
+      if (!tx || tx.status !== "pending") throw new Error("Transação indisponível.");
+      const listingRef = doc(db, "market_listings", tx.listingId);
+      const sellerRef = doc(db, "fichas", tx.sellerId);
+      const [listingSnap, sellerSnap, adminSnap] = await Promise.all([
+        transaction.get(listingRef), transaction.get(sellerRef), transaction.get(doc(db, "fichas", currentUID))
+      ]);
+      const listing = listingSnap.data();
+      const count = tx.unitPrice == null ? 1 : Number(tx.quantidade);
+      if (!listing || listing.status !== "pending" || listing.sellerId !== tx.sellerId ||
+          (listing.pendingBuyer && listing.pendingBuyer !== tx.buyerId) ||
+          (listing.pendingTransaction && listing.pendingTransaction !== txId) ||
+          !Number.isSafeInteger(count) || count < 1 || count > Number(listing.quantidade || 1) ||
+          !Number.isSafeInteger(tx.price) || tx.price <= 0 ||
+          (tx.unitPrice != null && (tx.unitPrice !== listing.precoVenda || tx.price !== tx.unitPrice * count))) {
+        throw new Error("Quantidade, preço ou anúncio inválido.");
+      }
+      const ids = listing.inventoryItemIds?.length ? listing.inventoryItemIds : [listing.sellerItemId].filter(Boolean);
+      const sellerItems = await Promise.all(ids.map(id => transaction.get(doc(db, "player_inventory", tx.sellerId, "items", id))));
+      const quantities = { ...listing.inventoryQuantities };
+      const remainingIds = [];
+      let remaining = count;
+      for (const snap of sellerItems) {
+        const item = snap.data();
+        const reserved = Number(quantities[snap.id] ?? 1);
+        const stock = Number(item?.quantidade ?? 1);
+        if (!item || item.vendido || item.consumido || !item.forSale || item.listingId !== tx.listingId ||
+            !Number.isSafeInteger(reserved) || reserved <= 0 || stock < reserved) throw new Error("Estoque reservado inválido.");
+        const sold = Math.min(remaining, reserved);
+        if (sold) {
+          const left = reserved - sold;
+          if (stock === sold) transaction.update(snap.ref, { vendido: true, vendidoEm: serverTimestamp(), soldTo: tx.buyerId, forSale: false });
+          else transaction.update(snap.ref, { quantidade: stock - sold, forSale: left > 0, listingId: left > 0 ? tx.listingId : null });
+          const { vendido, forSale, soldTo, vendidoEm, listingId, ...details } = item;
+          transaction.set(doc(collection(db, "player_inventory", tx.buyerId, "items")), {
+            ...details, quantidade: sold, preco: tx.marketPrice || item.preco || 0, adquiridoEm: serverTimestamp()
+          });
+          remaining -= sold;
+        }
+        if (reserved > sold) {
+          remainingIds.push(snap.id);
+          quantities[snap.id] = reserved - sold;
+        } else delete quantities[snap.id];
+      }
+      if (remaining) throw new Error("Estoque insuficiente para concluir o pedido.");
+      const left = Number(listing.quantidade || 1) - count;
+      transaction.update(sellerRef, { ryous: Number(sellerSnap.data()?.ryous || 0) + tx.price });
+      transaction.update(listingRef, {
+        quantidade: left, inventoryItemIds: remainingIds, inventoryQuantities: quantities,
+        status: left ? "active" : "sold", pendingBuyer: null, pendingTransaction: null,
+        ...(left ? {} : { buyerId: tx.buyerId, soldDate: serverTimestamp(), salePrice: tx.price })
       });
-    }
-
-    // adicionar item ao inventário do comprador
-    await addDoc(collection(db, 'player_inventory', tx.buyerId, 'items'), {
-      nome: tx.itemName,
-      descricao: tx.description || '',
-      icone: tx.itemIcon || '',
-      preco: tx.marketPrice || 0,
-      ranking: tx.ranking || '',
-      regiao: tx.regiao || 'Geral',
-      adquiridoEm: serverTimestamp()
-    });
-
-    // atualizar status do listing
-    const listingRef = doc(db, 'market_listings', tx.listingId);
-    const listingSnap = await getDoc(listingRef);
-    const currentQtd = listingSnap.data()?.quantidade || 1;
-
-    if (currentQtd > 1) {
-      // decrementar quantidade do listing
-      const newQtd = currentQtd - 1;
-      const newIds = tx.inventoryItemIds.slice(1);
-      await updateDoc(listingRef, {
-        quantidade: newQtd,
-        inventoryItemIds: newIds,
-        status: newQtd === 0 ? 'sold' : 'active',
-        pendingBuyer: null
+      const admin = adminSnap.data() || {};
+      transaction.set(logRef, {
+        sellerId: tx.sellerId, buyerId: tx.buyerId, itemName: tx.itemName, price: tx.price,
+        marketPrice: tx.marketPrice || 0, quantidade: count, description: tx.description || "",
+        sellerNick: tx.sellerNick || "", buyerNick: tx.buyerNick || "", date: serverTimestamp(),
+        approvedBy: currentUID, adminId: currentUID, adminNick: admin.nick || admin.nome || "Admin"
       });
-    } else {
-      await updateDoc(listingRef, {
-        status: 'sold',
-        buyerId: tx.buyerId,
-        soldDate: serverTimestamp(),
-        salePrice: tx.price,
-        pendingBuyer: null
-      });
-    }
-
-    // buscar nick do admin aprovador
-    const adminRef = doc(db, 'fichas', currentUID);
-    const adminSnap = await getDoc(adminRef);
-    const adminData = adminSnap.data() || {};
-    const adminNick = adminData.nick || adminData.nome || 'Admin';
-
-    // registrar log
-    await addDoc(collection(db, 'market_logs'), {
-      sellerId: tx.sellerId,
-      buyerId: tx.buyerId,
-      itemName: tx.itemName,
-      price: tx.price,
-      marketPrice: tx.marketPrice,
-      description: tx.description || '',
-      sellerNick: tx.sellerNick,
-      buyerNick: tx.buyerNick,
-      date: serverTimestamp(),
-      approvedBy: currentUID,
-      adminId: currentUID,
-      adminNick: adminNick
-    });
-
-    // marcar transação como aprovada
-    await updateDoc(txRef, {
-      status: 'approved',
-      approvedAt: serverTimestamp(),
-      approvedBy: currentUID
+      transaction.update(txRef, { status: "approved", approvedAt: serverTimestamp(), approvedBy: currentUID });
     });
 
     alert('✅ Transação aprovada com sucesso!');
@@ -4412,33 +4386,20 @@ window.rejectTransaction = async function(txId) {
   if (!confirm('Rejeitar esta transação? O dinheiro será devolvido ao comprador.')) return;
 
   try {
-    const txRef = doc(db, 'market_transactions', txId);
-    const txSnap = await getDoc(txRef);
-
-    if (!txSnap.exists()) {
-      alert('❌ Transação não encontrada');
-      return;
-    }
-
-    const tx = txSnap.data();
-
-    // devolver ryous ao comprador
-    const buyerRef = doc(db, 'fichas', tx.buyerId);
-    const buyerSnap = await getDoc(buyerRef);
-    const buyerRyous = (buyerSnap.data()?.ryous || 0) + tx.price;
-    await updateDoc(buyerRef, { ryous: buyerRyous });
-
-    // restaurar status do listing
-    await updateDoc(doc(db, 'market_listings', tx.listingId), {
-      status: 'active',
-      pendingBuyer: null
-    });
-
-    // marcar transação como rejeitada
-    await updateDoc(txRef, {
-      status: 'rejected',
-      rejectedAt: serverTimestamp(),
-      rejectedBy: currentUID
+    const txRef = doc(db, "market_transactions", txId);
+    await runTransaction(db, async transaction => {
+      const tx = (await transaction.get(txRef)).data();
+      if (!tx || tx.status !== "pending") throw new Error("Transação indisponível.");
+      const buyerRef = doc(db, "fichas", tx.buyerId);
+      const listingRef = doc(db, "market_listings", tx.listingId);
+      const [buyerSnap, listingSnap] = await Promise.all([transaction.get(buyerRef), transaction.get(listingRef)]);
+      const listing = listingSnap.data();
+      if (!listing || listing.status !== "pending" ||
+          (listing.pendingTransaction && listing.pendingTransaction !== txId) ||
+          !Number.isSafeInteger(tx.price) || tx.price <= 0) throw new Error("Pedido inválido.");
+      transaction.update(buyerRef, { ryous: Number(buyerSnap.data()?.ryous || 0) + tx.price });
+      transaction.update(listingRef, { status: "active", pendingBuyer: null, pendingTransaction: null });
+      transaction.update(txRef, { status: "rejected", rejectedAt: serverTimestamp(), rejectedBy: currentUID });
     });
 
     alert('✅ Transação rejeitada. Ryous devolvidos ao comprador.');

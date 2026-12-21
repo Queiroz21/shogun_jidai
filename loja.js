@@ -5,7 +5,7 @@ import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { basicPrice, basicStockLimit, stockCycle, stockCycleMs } from "./economia-exploracao.js";
+import { basicPrice, basicStockLimit, stockCycle, stockCycleMs, itemReferencePrice } from "./economia-exploracao.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -24,6 +24,7 @@ let timerHandle = null;
 
 // flag para prevenir múltiplas compras simultâneas
 let comprando = false;
+let vendendo = false;
 
 // mercado peer-to-peer
 let marketListings = [];
@@ -57,6 +58,32 @@ const readKitStaples = fetch("data/kit-inicial.json?v=kit1").then(response => {
   return response.json();
 }).then(data => (data.loja_basica || []).map(item => ({ ...item, id:`basico-${item.id}`, ranking:"E" })))
   .catch(error => { console.warn(error); return []; });
+
+const quantidadeItem = item => item.quantidade == null ? 1 : (Number.isSafeInteger(item.quantidade) && item.quantidade > 0 ? item.quantidade : 0);
+const disponivel = item => !item.vendido && !item.forSale && !item.consumido && quantidadeItem(item) > 0;
+const nomeNormalizado = nome => String(nome || "").trim().normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+function valorMercado(item) {
+  const catalog = [...itensDoJogo, ...basics];
+  const id = item.catalogId || "";
+  const nome = nomeNormalizado(item.nome || item.itemName);
+  const match = catalog.find(i => id && (i.id === id || i.id === "basico-" + id))
+    || catalog.find(i => nome && nomeNormalizado(i.nome) === nome);
+  if (match && Number(match.preco) > 0) return storefrontRank(match) === "E" ? basicPrice(Number(match.preco)) : Number(match.preco);
+  const saved = Number(item.marketPrice || item.preco);
+  return saved > 0 ? saved : itemReferencePrice(String(item.ranking || item.rank || "").toUpperCase());
+}
+const precoValido = n => Number.isSafeInteger(n) && n > 0;
+const quantidadeValida = (n, max) => Number.isSafeInteger(n) && n > 0 && n <= max;
+const estoqueDoItem = item => (userData.inventario || []).filter(i => i.nome === item.nome && disponivel(i));
+const unidadesDoAnuncio = l => Number(l.quantidade ?? 1);
+function atualizarTotalCompra() {
+  const listing = itemSelecionado;
+  if (!listing?.sellerId) return;
+  const qty = Number(document.getElementById("qtyCompra").value);
+  const total = qty * Number(listing.precoVenda);
+  document.getElementById("modalItemPrice").innerHTML = quantidadeValida(qty, unidadesDoAnuncio(listing)) && precoValido(total)
+    ? "Total: " + precoHTML(total) : "Quantidade ou preço inválido";
+}
 
 /* =========================================================
    LISTEN DE AUTH - INICIALIZAR
@@ -341,8 +368,8 @@ function renderMarketListings() {
     return;
   }
   container.innerHTML = marketListings.map(l => cartaoHTML({
-    tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, desc: l.descricao,
-    meta: `Vendido por ${escapeHTML(l.sellerNick || l.sellerId)}<br>Valor de mercado: ${Number(l.marketPrice || 0)} ryous`,
+    tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, rank: l.ranking, desc: l.descricao,
+    meta: `Vendido por ${escapeHTML(l.sellerNick || l.sellerId)}<br>Valor de mercado/un.: ${valorMercado(l) ?? "?"} ryous<br>Preço por unidade`,
     preco: l.precoVenda,
     botao: `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(l.id)}','listing')">Comprar</button>`
   })).join("");
@@ -356,8 +383,8 @@ function renderMyListings() {
     return;
   }
   container.innerHTML = myListings.map(l => cartaoHTML({
-    tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, desc: l.descricao,
-    meta: l.status === 'active' ? 'Anúncio ativo' : 'Vendido',
+    tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, rank: l.ranking, desc: l.descricao,
+    meta: (l.status === "active" ? "Anúncio ativo" : "Vendido") + "<br>Preço por unidade",
     preco: l.precoVenda,
     botao: `<button class="item-btn secundario" onclick="retirarListing('${escapeHTML(l.id)}')">Retirar</button>`
   })).join("");
@@ -415,7 +442,7 @@ function atualizarDisplay() {
   }
 
   // filtra inventário para excluir items vendidos ou já listados
-  const availableItems = (userData.inventario || []).filter(it => !it.vendido && !it.forSale);
+  const availableItems = (userData.inventario || []).filter(disponivel);
 
   // agrupa items com mesmo nome e soma quantidade
   const groupedItems = {};
@@ -424,11 +451,11 @@ function atualizarDisplay() {
     if (!groupedItems[key]) {
       groupedItems[key] = {
         ...item,
-        quantidade: 1,
+        quantidade: quantidadeItem(item),
         allIds: [item.id]
       };
     } else {
-      groupedItems[key].quantidade++;
+      groupedItems[key].quantidade += quantidadeItem(item);
       groupedItems[key].allIds.push(item.id);
     }
   });
@@ -448,6 +475,7 @@ function atualizarDisplay() {
    ABRIR MODAL COMPRA
 ========================================================= */
 window.abrirModalCompra = function(itemId, type = 'store') {
+  document.getElementById('compraQuantidade').hidden = type !== 'listing';
   if (type === 'listing') {
     itemSelecionado = marketListings.find(l => l.id === itemId);
     if (!itemSelecionado) return;
@@ -462,7 +490,11 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     document.getElementById("modalItemName").textContent = `${itemSelecionado.itemName}${itemSelecionado.quantidade > 1 ? ` (×${Number(itemSelecionado.quantidade)})` : ""}`;
 
     document.getElementById("modalItemDesc").textContent = itemSelecionado.descricao || "Sem descrição";
-    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.precoVenda);
+    const qty = document.getElementById("qtyCompra");
+    qty.max = unidadesDoAnuncio(itemSelecionado);
+    qty.value = 1;
+    document.getElementById("qtyCompraLabel").textContent = `Quantidade (até ${qty.max}) · ${itemSelecionado.precoVenda} ryous/un.`;
+    atualizarTotalCompra();
   } else {
     itemSelecionado = itensDisponiveis.find(i => i.id === itemId);
     if (!itemSelecionado) return;
@@ -494,7 +526,13 @@ window.confirmarCompra = async function() {
 
   // determine se é um listing de jogador ou item da loja
   const isListing = !!itemSelecionado.sellerId;
-  const preco = isListing ? itemSelecionado.precoVenda : itemSelecionado.preco;
+  const quantidade = isListing ? Number(document.getElementById("qtyCompra").value) : 1;
+  const preco = isListing ? Number(itemSelecionado.precoVenda) * quantidade : itemSelecionado.preco;
+  if (isListing && (!quantidadeValida(quantidade, unidadesDoAnuncio(itemSelecionado)) || !precoValido(preco) || !precoValido(Number(itemSelecionado.precoVenda)))) {
+    alert("Quantidade ou preço inválido.");
+    comprando = false;
+    return;
+  }
 
   if (isListing && ryousAtuais < preco) {
     alert("❌ Você não tem Ryous suficientes!");
@@ -533,45 +571,33 @@ window.confirmarCompra = async function() {
           catalogId:selected.id, adquiridoEm:serverTimestamp() });
       });
     } else {
-      // compra de anúncio parceiro – criar transação pendente para aprovação do admin
       const listing = itemSelecionado;
-
-
-      // debitar ryous do comprador e bloquear item
-      await updateDoc(doc(db, "fichas", fichaACarregar), {
-        ryous: ryousAtuais - preco
+      const buyerId = fichaACarregar;
+      const listingRef = doc(db, "market_listings", listing.id);
+      const buyerRef = doc(db, "fichas", buyerId);
+      const txRef = doc(collection(db, "market_transactions"));
+      await runTransaction(db, async transaction => {
+        const [listingSnap, buyerSnap] = await Promise.all([transaction.get(listingRef), transaction.get(buyerRef)]);
+        const fresh = listingSnap.data();
+        const buyer = buyerSnap.data();
+        if (!fresh || fresh.status !== "active" || fresh.sellerId === buyerId ||
+            !quantidadeValida(quantidade, unidadesDoAnuncio(fresh)) || fresh.precoVenda !== listing.precoVenda) {
+          throw new Error("O anúncio mudou ou não tem mais essa quantidade. Abra novamente.");
+        }
+        const saldo = Number(buyer?.ryous || 0);
+        if (saldo < preco) throw new Error("Você não tem Ryous suficientes.");
+        transaction.update(buyerRef, { ryous: saldo - preco });
+        transaction.set(txRef, {
+          listingId: listing.id, sellerId: fresh.sellerId, sellerNick: fresh.sellerNick || "Vendedor",
+          buyerId, buyerNick: buyer.nick || buyer.nome || "Comprador",
+          itemName: fresh.itemName, itemIcon: fresh.icone || "", price: preco,
+          unitPrice: fresh.precoVenda, marketPrice: valorMercado(fresh) ?? 0,
+          quantidade, inventoryItemIds: fresh.inventoryItemIds || [],
+          description: fresh.descricao || "", ranking: fresh.ranking || "", regiao: fresh.regiao || "Geral",
+          status: "pending", createdAt: serverTimestamp()
+        });
+        transaction.update(listingRef, { status: "pending", pendingBuyer: buyerId, pendingTransaction: txRef.id });
       });
-
-
-
-      // criar transação pendente
-      const txDoc = await addDoc(collection(db, "market_transactions"), {
-        listingId: listing.id,
-        sellerId: listing.sellerId,
-        sellerNick: listing.sellerNick || 'Vendedor',
-        buyerId: fichaACarregar,
-        buyerNick: userData.nick || userData.nome || 'Comprador',
-        itemName: listing.itemName,
-        itemIcon: listing.icone || '',
-        price: preco,
-        marketPrice: listing.marketPrice || 0,
-        quantidade: listing.quantidade || 1,
-        inventoryItemIds: listing.inventoryItemIds || [],
-        description: listing.descricao || '',
-        ranking: listing.ranking || '',
-        regiao: listing.regiao || 'Geral',
-        status: 'pending',
-        createdAt: serverTimestamp()
-      });
-
-
-
-      // marcar listing como pendente
-      await updateDoc(doc(db, "market_listings", listing.id), {
-        status: 'pending',
-        pendingBuyer: fichaACarregar
-      });
-
 
       alert(`🚨 Pedido enviado! Aguarde aprovação do administrador.\n\nOs ${preco} Ryous foram debitados e serão devolvidos se a compra for rejeitada.`);
 
@@ -616,14 +642,16 @@ window.confirmarCompra = async function() {
    ABRIR MODAL VENDA
 ========================================================= */
 window.abrirModalVenda = function(itemId, maxQuantidade = 1) {
-  itemSelecionadoParaVenda = userData.inventario.find(i => i.id === itemId && !i.vendido);
+  itemSelecionadoParaVenda = userData.inventario.find(i => i.id === itemId && disponivel(i));
   if (!itemSelecionadoParaVenda) return;
 
   document.getElementById('modalVendItemImg').src = itemSelecionadoParaVenda.icone || 'assets/icons/kuchiyose.png';
   document.getElementById('modalVendItemName').textContent = itemSelecionadoParaVenda.nome;
   document.getElementById('modalVendItemDesc').textContent = itemSelecionadoParaVenda.descricao || 'Sem descrição';
-  document.getElementById('precoVenda').value = Math.floor(itemSelecionadoParaVenda.preco * 0.7);
-  document.getElementById('valorMercado').value = itemSelecionadoParaVenda.preco || '';
+  const referencia = valorMercado(itemSelecionadoParaVenda);
+  document.getElementById('precoVenda').value = referencia ? Math.floor(referencia * 0.7) : '';
+  document.getElementById('valorMercado').value = referencia ?? '?';
+  maxQuantidade = estoqueDoItem(itemSelecionadoParaVenda).reduce((sum, item) => sum + quantidadeItem(item), 0);
   document.getElementById('descricaoVenda').value = '';
 
   // configurar selector de quantidade
@@ -635,6 +663,7 @@ window.abrirModalVenda = function(itemId, maxQuantidade = 1) {
     if (qtyLabel) qtyLabel.textContent = `Quantidade (até ${maxQuantidade})`;
   }
 
+  atualizarTotalVenda();
   document.getElementById("modalVenda").classList.add("show");
 };
 
@@ -642,64 +671,84 @@ window.abrirModalVenda = function(itemId, maxQuantidade = 1) {
    CONFIRMAR VENDA
 ========================================================= */
 window.confirmarVenda = async function() {
-  if (!itemSelecionadoParaVenda) return;
-
-  const precoVenda = Number(document.getElementById('precoVenda').value);
-  const descricao = document.getElementById('descricaoVenda').value || '';
-  const quantidade = Math.max(1, Math.floor(Number(document.getElementById('qtyVenda').value) || 1));
-
-  if (precoVenda <= 0) {
-    alert('❌ Digite um preço válido!');
+  if (!itemSelecionadoParaVenda || vendendo) return;
+  const selected = itemSelecionadoParaVenda;
+  const sellerId = fichaACarregar;
+  const precoVenda = Number(document.getElementById("precoVenda").value);
+  const descricao = document.getElementById("descricaoVenda").value || "";
+  const quantidade = Number(document.getElementById("qtyVenda").value);
+  const candidates = estoqueDoItem(selected);
+  const max = candidates.reduce((sum, item) => sum + quantidadeItem(item), 0);
+  if (!quantidadeValida(quantidade, max)) {
+    alert(`Quantidade inválida. Você tem ${max} unidades disponíveis.`);
     return;
   }
-
+  if (!precoValido(precoVenda) || !precoValido(precoVenda * quantidade)) {
+    alert("Digite um preço unitário inteiro e positivo.");
+    return;
+  }
+  vendendo = true;
   try {
-    // encontrar todos os items com esse nome para listar
-    const itemsAVender = (userData.inventario || []).filter(it =>
-      it.nome === itemSelecionadoParaVenda.nome && !it.vendido && !it.forSale
-    ).slice(0, quantidade);
-
-    if (itemsAVender.length === 0) {
-      alert('❌ Nenhum item disponível!');
-      return;
-    }
-
-    // criar UM ÚNICO anúncio com quantidade
-    const listingRef = await addDoc(collection(db, 'market_listings'), {
-      sellerId: fichaACarregar,
-      sellerNick: userData.nick || userData.nome || '',
-      itemName: itemSelecionadoParaVenda.nome,
-      icone: itemSelecionadoParaVenda.icone || '',
-      ranking: itemSelecionadoParaVenda.ranking || itemSelecionadoParaVenda.rank || '',
-      type: itemSelecionadoParaVenda.type || '',
-      marketPrice: itemSelecionadoParaVenda.preco || 0,
-      precoVenda: precoVenda,
-      descricao: descricao,
-      quantidade: itemsAVender.length,
-      inventoryItemIds: itemsAVender.map(i => i.id),
-      status: 'active',
-      dateListed: serverTimestamp()
-    });
-
-    // marcar todos os items como listados
-    for (const item of itemsAVender) {
-      await updateDoc(doc(db, 'player_inventory', fichaACarregar, 'items', item.id), {
-        listingId: listingRef.id,
-        forSale: true
+    const listingRef = doc(collection(db, "market_listings"));
+    const inventory = collection(db, "player_inventory", sellerId, "items");
+    await runTransaction(db, async transaction => {
+      const snaps = await Promise.all(candidates.map(item => transaction.get(doc(inventory, item.id))));
+      const fresh = snaps.filter(snap => snap.exists() && snap.data().nome === selected.nome && disponivel(snap.data()));
+      const total = fresh.reduce((sum, snap) => sum + quantidadeItem(snap.data()), 0);
+      if (total < quantidade) throw new Error(`Você tem apenas ${total} unidades disponíveis.`);
+      const inventoryItemIds = [];
+      const inventoryQuantities = {};
+      let remaining = quantidade;
+      for (const snap of fresh) {
+        if (!remaining) break;
+        const item = snap.data();
+        const stock = quantidadeItem(item);
+        const count = Math.min(stock, remaining);
+        const reserved = count === stock ? snap.ref : doc(inventory);
+        if (count < stock) {
+          transaction.update(snap.ref, { quantidade: stock - count });
+          transaction.set(reserved, { ...item, quantidade: count, listingId: listingRef.id, forSale: true });
+        } else {
+          transaction.update(reserved, { listingId: listingRef.id, forSale: true });
+        }
+        inventoryItemIds.push(reserved.id);
+        inventoryQuantities[reserved.id] = count;
+        remaining -= count;
+      }
+      transaction.set(listingRef, {
+        sellerId, sellerNick: userData.nick || userData.nome || "", itemName: selected.nome,
+        icone: selected.icone || "", ranking: selected.ranking || selected.rank || "", type: selected.type || "",
+        catalogId: selected.catalogId || "", marketPrice: valorMercado(selected) ?? 0,
+        precoVenda, descricao, quantidade, inventoryItemIds, inventoryQuantities,
+        status: "active", dateListed: serverTimestamp()
       });
-    }
-
-    fecharModal('modalVenda');
+    });
+    fecharModal("modalVenda");
     await carregarDados();
     atualizarDisplay();
-
-    const msgItem = itemsAVender.length === 1 ? 'Item' : `${itemsAVender.length} itens`;
-    alert(`✅ ${msgItem} "${itemSelecionadoParaVenda.nome}" listado para venda!`);
+    alert(`${quantidade} unidade(s) de "${selected.nome}" anunciada(s)!`);
   } catch (err) {
-
-    alert('❌ Erro ao listar item!');
+    alert("Erro ao listar item: " + err.message);
+  } finally {
+    vendendo = false;
   }
 };
+
+function atualizarTotalVenda() {
+  const qty = document.getElementById("qtyVenda");
+  const preco = Number(document.getElementById("precoVenda").value);
+  const total = preco * Number(qty.value);
+  document.getElementById("totalVenda").textContent = quantidadeValida(Number(qty.value), Number(qty.max)) && precoValido(preco) && precoValido(total)
+    ? `Total do lote: ${total.toLocaleString("pt-BR")} ryous` : "Informe quantidade e preço válidos.";
+}
+document.getElementById("qtyVenda").addEventListener("input", atualizarTotalVenda);
+document.getElementById("precoVenda").addEventListener("input", atualizarTotalVenda);
+document.getElementById("qtyCompra").addEventListener("input", atualizarTotalCompra);
+document.getElementById("comprarLote").addEventListener("click", () => {
+  const qty = document.getElementById("qtyCompra");
+  qty.value = qty.max;
+  atualizarTotalCompra();
+});
 
 /* =========================================================
    FECHAR MODAL
@@ -727,30 +776,19 @@ window.retirarListing = async function(listingId) {
   if (!confirm('Deseja realmente retirar este anúncio?')) return;
   try {
     const listingRef = doc(db, "market_listings", listingId);
-    const snap = await getDoc(listingRef);
-    if (snap.exists()) {
+    await runTransaction(db, async transaction => {
+      const snap = await transaction.get(listingRef);
       const data = snap.data();
-      if (data.sellerId === fichaACarregar && data.status === 'active') {
-        await updateDoc(listingRef, { status: 'removed', removedDate: serverTimestamp() });
-
-        // desmarcar todos os items como forSale (suporta formato antigo e novo)
-        let inventoryItemIds = [];
-        if (Array.isArray(data.inventoryItemIds) && data.inventoryItemIds.length) {
-          inventoryItemIds = data.inventoryItemIds.slice();
-        } else if (data.sellerItemId) {
-          inventoryItemIds = [data.sellerItemId];
-        }
-        for (const itemId of inventoryItemIds) {
-          await updateDoc(doc(db, "player_inventory", fichaACarregar, "items", itemId), {
-            listingId: null,
-            forSale: false
-          });
-        }
+      if (!data || data.sellerId !== fichaACarregar || data.status !== "active") throw new Error("Anúncio indisponível.");
+      const ids = data.inventoryItemIds?.length ? data.inventoryItemIds : [data.sellerItemId].filter(Boolean);
+      const items = await Promise.all(ids.map(id => transaction.get(doc(db, "player_inventory", data.sellerId, "items", id))));
+      transaction.update(listingRef, { status: "removed", removedDate: serverTimestamp() });
+      for (const item of items) {
+        if (item.exists() && item.data().listingId === listingId) transaction.update(item.ref, { listingId: null, forSale: false });
       }
-    }
-    await carregarMarketListings();
-    renderMarketListings();
-    renderMyListings();
+    });
+    await carregarDados();
+    atualizarDisplay();
     alert('Anúncio retirado.');
   } catch (err) {
 
