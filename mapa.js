@@ -5,6 +5,7 @@ import { bentoWaiver } from "./mapa-provisoes.js";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=coordenadas-fogueira1";
+import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=povoados1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -376,7 +377,7 @@ async function createLot(dx, dy) {
   try {
     regionTileset ||= await loadTileset();
     const neighbors = { N:await lotTerrain(dx, dy - 1), S:await lotTerrain(dx, dy + 1), W:await lotTerrain(dx - 1, dy), E:await lotTerrain(dx + 1, dy) };
-    const model = generateLotMap(home, regionTileset.manifest, { dx, dy, neighbors });
+    const model = generateLotMap(home, regionTileset.manifest, { dx, dy, neighbors, zone:isClanVillage(home) ? zoneById(AREA_ZONE[home.area]) : undefined });
     const data = {
       locationId:home.id, ownerId:home.creatorId || currentUser.uid, dx, dy,
       zone:model.zone, pathRow:model.pathRow ?? null, terrain:model.terrain, objects:model.objects, spawns:model.spawns, mine:model.mine || null,
@@ -822,6 +823,21 @@ async function loadClanBases() {
   const response = await fetch("data/assentamentos-errantes.json?v=1");
   if (!response.ok) throw new Error("Assentamentos errantes indisponíveis.");
   errantSettlements = (await response.json()).map(item => ({ ...item, type:"vila", errantSettlement:true, scale:"assentamento", categoria:"errante" }));
+}
+// Povoado de clã gravado no banco (map_locations com "cla") assume o lugar do ponto fixo do clã.
+function mergeClanVillages(saved) {
+  clanBases = clanBases.map(base => {
+    const village = saved.find(item => item.cla && clanSlug(item.cla) === clanSlug(base.clan));
+    if (!village) return base;
+    if (hereLocationId === base.id) hereLocationId = village.id;
+    return { ...base, ...village, clanBase:true };
+  });
+}
+const isClanVillage = home => Boolean(home?.cla) && !String(home.id).startsWith("base-");
+function clanVillageModel(home, manifest) {
+  const sizes = Object.fromEntries(VILLAGE_BUILDING_BY_ID);
+  sizes.t = manifest.buildings;
+  return clanVillage({ cla:home.cla, area:home.area, categoria:home.categoria }, sizes);
 }
 function openClanBase(clan) {
   const base = clanBases.find(item => clanSlug(item.clan) === clanSlug(clan));
@@ -1695,6 +1711,7 @@ async function buildRegionModel(location, tileset) {
     const lot = villageLots.get(lotKey(location.lot.dx, location.lot.dy));
     if (lot) return { zone:lot.zone, terrain:lot.terrain, objects:lot.objects || {}, buildings:[], pathRow:lot.pathRow ?? undefined, spawns:lot.spawns || [] };
   }
+  if (isClanVillage(location)) return clanVillageModel(location, tileset.manifest);
   if (location.id === "base-bosque") {
     forestPreset ||= await fetch("assets/map-tiles/forest-preset.json?v=1").then(response => response.json());
     return { ...forestPreset, zone:"floresta", spawns:REGION_ROUTES.forest.spawns, routePaths:REGION_ROUTES.forest.paths };
@@ -2376,11 +2393,13 @@ document.getElementById("save-region").addEventListener("click", async event => 
 
 async function loadLocations() {
   const snapshot = await getDocs(query(collection(db, "map_locations"), limit(300)));
+  const saved = snapshot.docs.map(item => ({ id:item.id, ...item.data() }));
+  mergeClanVillages(saved);
   locations = [
     // 20/12: os 8 locais fixos (BASE_LOCATIONS) saíram do mapa a pedido do usuário; ficam só no código para os mapas locais.
     ...clanBases,
     ...errantSettlements,
-    ...snapshot.docs.map(item => ({ id:item.id, ...item.data() })),
+    ...saved.filter(item => !item.cla),
     ...(isAdmin ? secretLocations.filter(item => !item.visible || item.type === "bijuu").map(item => ({
       ...item, id:`secret-${item.id}`, name:`${item.name} (secreto)`, privateSecret:true
     })) : [])
@@ -2874,7 +2893,7 @@ async function renderVillageMembers(home) {
   const sortedGroups = [...groups.entries()].sort((a, b) => (a[0] === "Sem clã") - (b[0] === "Sem clã") || b[1].length - a[1].length || a[0].localeCompare(b[0], "pt"));
   const groupCard = ([cla, list]) => `<section class="member-clan" style="--clan:hsl(${clanHue(cla)} 70% 62%)"><h4><span>${escapeHtml(cla)}</span><small>${list.length}</small></h4><ul>${list.sort((a, b) => a.nick.localeCompare(b.nick, "pt")).map(row).join("")}</ul></section>`;
   const index = VILLAGE_SCALES.findIndex(scale => scale.id === current.id);
-  const scaleSource = current.id === "reino" ? "marcada pela ADM" : home.scaleLocked ? "fixada pela ADM (região de teste)" : "calculada pelos membros";
+  const scaleSource = current.id === "reino" ? "marcada pela ADM" : isClanVillage(home) ? "fixada pela ADM (povoado do clã)" : home.scaleLocked ? "fixada pela ADM (região de teste)" : "calculada pelos membros";
   const steps = VILLAGE_SCALES.map((scale, i) => `<span class="scale-step${i < index ? " done" : i === index ? " now" : ""}" title="Fase ${i + 1} · ${escapeHtml(scale.label)}"></span>`).join("");
   const slots = (home.members || []).length;
   box.hidden = false;
