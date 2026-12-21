@@ -18,6 +18,11 @@ Object.assign(skillArticleMetadata, {
   ,"leitura-vestigios-naturais": { type:"Passiva de rastreamento", activation:"Ao examinar vestígios naturais", prerequisites:[mentalReq("cacador-amador","Caçador Amador",5)] }
   ,"passos-de-cacador": { type:"Passiva de furtividade", activation:"Durante aproximação cautelosa", prerequisites:[mentalReq("cacador-amador","Caçador Amador",5)] }
   ,"rastreador-avido": { type:"Passiva de rastreamento avançado", activation:"Ao reunir pistas coerentes", prerequisites:[mentalReq("leitura-vestigios-naturais","Leitura de Vestígios Naturais",5),mentalReq("leitura-olfativa","Leitura Olfativa",3)] }
+  ,"preparacao-armadilhas": { type:"Passiva de preparação", activation:"Ao montar e administrar armadilha", prerequisites:[] }
+  ,"fios-ativacao": { type:"Especialização de armadilhas", activation:"Ao instalar gatilho por fio", prerequisites:[mentalReq("preparacao-armadilhas","Preparação de Armadilhas",1)] }
+  ,"fios-translucidos": { type:"Especialização de ocultação", activation:"Ao instalar fio com material apropriado", prerequisites:[mentalReq("fios-ativacao","Fios de Ativação",5)] }
+  ,"armadilhas-terrestres-basicas": { type:"Especialização de armadilhas", activation:"Ao preparar armadilha no terreno", prerequisites:[mentalReq("preparacao-armadilhas","Preparação de Armadilhas",2)] }
+  ,"mecanismos-simples": { type:"Especialização mecânica", activation:"Ao construir gatilho mecânico", prerequisites:[mentalReq("preparacao-armadilhas","Preparação de Armadilhas",3)] }
 });
 
 const mentalSkillArticles = [
@@ -80,5 +85,27 @@ const mentalSkillArticles = [
   { id:"rastreador-avido", name:"Rastreador Ávido", category:"Skill · Mental · Reconhecimento de Terreno · Caça", status:"Aprovada", summary:"Cruza múltiplas pistas para aprofundar uma trilha específica sem revelar condições exatas da presa.", facts:{Estágios:"5",Requisitos:"Vestígios Naturais 5 e Leitura Olfativa 3 ou sentido equivalente","Bônus máximo":"+1 PER"}, sections:[
     ["Estágios","Nível 1 examina área pequena em uma ação de busca. Nível 2 diferencia rastros sobrepostos de até três criaturas. Nível 3 identifica descanso, alimentação, confronto ou ninho. Nível 4 estima condição geral: normal, cansada, ferida ou carregando peso. Nível 5, após três pistas coerentes, concede +1 PER para localizar a continuação daquela trilha."],
     ["Exemplo","Pegadas irregulares, sangue e apoio excessivo de um lado indicam presa ferida. Isso não informa HP, doença ou ferimento exato."],
-    ["Fraquezas e contrajogo","Pistas plantadas confrontam PER com INT ou TEC de quem as produziu. O bônus vale apenas para a trilha investigada e some quando as condições invalidarem as pistas."]], related:["leitura-olfativa","leitura-vestigios-naturais"] }
+    ["Fraquezas e contrajogo","Pistas plantadas confrontam PER com INT ou TEC de quem as produziu. O bônus vale apenas para a trilha investigada e some quando as condições invalidarem as pistas."]], related:["leitura-olfativa","leitura-vestigios-naturais"] },
+  { id:"preparacao-armadilhas", name:"Preparação de Armadilhas", category:"Skill · Mental · Criação de Armadilhas", status:"Aprovada", summary:"Define preparação, gatilhos e quantidade administrada sem criar componentes ou efeitos gratuitamente.", facts:{Estágios:"5","Armadilhas simultâneas":"1 / 2 / 2 / 3 / 3","Tempo mínimo em combate":"Uma ação completa"}, sections:[
+    ["Estágios","Nível 1 prepara uma armadilha simples com um gatilho. Nível 2 mantém até duas próprias. Nível 3 escolhe contato, pressão, passagem ou ruptura. Nível 4 mantém até três. Nível 5 reduz pela metade o tempo comum de uma armadilha simples, nunca abaixo de uma ação completa em combate."],
+    ["Ficha obrigatória","Declare componente, gatilho, área, efeito, detecção, desarme e tempo de preparação. O equipamento determina dano, contenção e duração."],
+    ["Exemplo","Uma linha derruba uma rede numa casa. A Skill permite montar o sistema; a ficha da rede determina resistência e duração."],
+    ["Fraquezas e contrajogo","Exige materiais, tempo e acesso ao local. Não cria explosivo, veneno, dano ou equipamento."]], related:["fios-ativacao","armadilhas-terrestres-basicas","mecanismos-simples"] },
+  { id:"fios-ativacao", name:"Fios de Ativação", category:"Skill · Mental · Criação de Armadilhas", status:"Aprovada", summary:"Instala gatilhos por tensão que continuam detectáveis e contornáveis.", facts:{Estágios:"5",Requisito:"Preparação de Armadilhas 1",Detecção:"PER contra TEC"}, sections:[
+    ["Estágios","Nível 1 instala fio evidente entre pontos próximos. Nível 2 posiciona abaixo da linha comum de visão. Nível 3 liga a mecanismo simples. Nível 4 usa até um apoio para mudar direção. Nível 5 diferencia tensão, evitando disparo por objeto muito leve."],
+    ["Exemplo","Folhas ao vento não acionam o gatilho configurado para uma pessoa; animal de porte equivalente ainda pode ativá-lo."],
+    ["Fraquezas e contrajogo","Pode ser visto, rompido, contornado ou acionado à distância. O instalador precisa estimar a força que deseja detectar."]], related:["fios-translucidos","mecanismos-simples"] },
+  { id:"fios-translucidos", name:"Fios Translúcidos", category:"Skill · Mental · Criação de Armadilhas", status:"Aprovada", summary:"Dificulta a observação de fios apropriados sem torná-los invisíveis.", facts:{Estágios:"5",Requisitos:"Fios de Ativação 5 e material apropriado",Penalidade:"−1 PER"}, sections:[
+    ["Estágios","Nível 1 reduz a visibilidade sob luz comum. Nível 2 mantém em vegetação ou construção compatível. Nível 3 aplica −1 PER para localizar fio parado. Nível 4 mantém durante observação em movimento cauteloso. Nível 5 confunde direção e origem após preparação prolongada."],
+    ["Exemplo","PER +2 sofre −1 contra instalador TEC +3: busca +1 contra +3."],
+    ["Fraquezas e contrajogo","Luz lateral, poeira, chuva, fumaça, sensor, Byakugan e contato podem revelar. A penalidade não acumula com outra produzida pelo mesmo material."]], related:["fios-ativacao"] },
+  { id:"armadilhas-terrestres-basicas", name:"Armadilhas Terrestres Básicas", category:"Skill · Mental · Criação de Armadilhas", status:"Aprovada", summary:"Prepara contenções simples no solo com detecção, ativação e escape separados.", facts:{Estágios:"5",Requisito:"Preparação de Armadilhas 2",Área:"Até 1 casa"}, sections:[
+    ["Estágios","Nível 1 prepara cavidade, laço ou superfície instável. Nível 2 oculta alterações evidentes. Nível 3 cobre uma casa. Nível 4 adapta para lama, areia, neve ou vegetação. Nível 5 escolhe derrubar, prender membro ou atrasar movimento conforme o equipamento."],
+    ["Resolução","Detectar usa PER contra TEC; evitar após ativação usa AGI contra TEC; escapar usa FOR ou TEC contra a resistência do equipamento."],
+    ["Exemplo","Ao falhar na detecção de um laço, o alvo ainda usa AGI para retirar o pé. Preso, usa FOR ou técnica adequada."],
+    ["Fraquezas e contrajogo","Terreno incompatível, chuva, escavação visível e passagem anterior denunciam ou destroem. Não causa dano sem componente próprio."]], related:["preparacao-armadilhas"] },
+  { id:"mecanismos-simples", name:"Mecanismos Simples", category:"Skill · Mental · Criação de Armadilhas", status:"Aprovada", summary:"Constrói gatilhos mecânicos previsíveis sem reconhecimento de aliados ou decisões autônomas.", facts:{Estágios:"5",Requisito:"Preparação de Armadilhas 3",Funcionamento:"Mecânico"}, sections:[
+    ["Estágios","Nível 1 constrói gatilho de pressão, peso ou tração. Nível 2 liga a mecanismo simples. Nível 3 inclui trava de segurança. Nível 4 adiciona atraso pequeno ou disparo imediato. Nível 5 usa dois estados simples: armado/desarmado ou aberto/fechado."],
+    ["Exemplo","Placa de pressão libera kunais de um lançador. A Skill faz o gatilho; munição, dano e alcance vêm do equipamento."],
+    ["Fraquezas e contrajogo","Pode emperrar, ser sabotado ou falhar sem manutenção. Não reconhece aliados, decide ou sincroniza múltiplas armadilhas."]], related:["preparacao-armadilhas","fios-ativacao"] }
 ];

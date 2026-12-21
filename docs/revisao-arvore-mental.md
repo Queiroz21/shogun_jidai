@@ -58,6 +58,12 @@ Foram aprovadas Caçador Amador, Leitura Olfativa, Leitura de Vestígios Naturai
 
 As Skills mentais interpretam pistas e sentidos disponíveis; elas não concedem anatomia animal, alcance sensorial sobrenatural ou rastreamento baseado em informação externa à cena. Olfato aprimorado e outras capacidades físicas continuam sendo requisitos próprios.
 
+## Lote 4 aprovado — criação de armadilhas
+
+Foram aprovadas Preparação de Armadilhas, Fios de Ativação, Fios Translúcidos, Armadilhas Terrestres Básicas e Mecanismos Simples.
+
+Toda armadilha declara componente, gatilho, área, efeito, detecção, desarme e preparação. A Skill permite construir e ocultar; dano, contenção, munição, resistência e duração pertencem aos componentes. Detecção usa PER contra TEC, enquanto evitar e escapar usam o confronto adequado ao efeito.
+
 ## Situação da árvore Física
 
 O desenho agora permite comparar os cinco ramos principais e explorar a árvore completa por base. Isso melhora a leitura da **estrutura**, mas não conclui o balanceamento: 95 Skills compráveis, 83 sem cinco estágios explícitos no snapshot de origem. O rascunho local reescreve oito Skills físicas; os demais nomes e objetivos no mapa são propostas de revisão, não regras aprovadas ou aplicadas ao Firebase. Também faltam testes de custo de rota, dano, defesa e interação entre especializações.
