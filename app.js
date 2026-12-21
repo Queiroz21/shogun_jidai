@@ -676,11 +676,8 @@ function wikiSkillSlug(skill) {
     .replace(/^-+|-+$/g, "");
 }
 
-function renderCarrossel(skill) {
-  const parsed = parseSkillLevels(skill.desc);
-  if (!parsed) return null; // Formato não-padronizado
-
-  const { levels, requirements, summary, rules } = parsed;
+function renderCarrossel(skill, parsed) {
+  const { levels, summary, rules } = parsed;
   const skillLevel = skill.level ?? 0;
 
   // Determinar cor do primeiro nível (baseado se skill foi desbloqueada)
@@ -690,13 +687,13 @@ function renderCarrossel(skill) {
   // Template inicial do carrossel (vai ser modificado por JS)
   let html = `
     ${summary ? `<div class="carousel-summary"><strong>Funcionamento:</strong> ${summary}</div>` : ''}
-    <div class="tooltip-carousel" data-skill-id="${skill.id}" data-max-level="${levels.length}" data-current-level="${skillLevel}">
-      <button class="carousel-btn prev" data-action="prev">◄</button>
+    <div class="tooltip-carousel" data-skill-id="${skill.id}" data-max-level="${levels.length}" data-current-level="1">
+      <button type="button" class="carousel-btn prev" data-action="prev" aria-label="Estágio anterior" disabled>◄</button>
       <div class="carousel-content">
         <div class="carousel-level" data-level="1">Lvl <span class="level-num">1</span>/<span class="level-max">${levels.length}</span></div>
         <div class="carousel-desc ${descClass}" data-level="1">${levels[0]?.desc || ''}</div>
       </div>
-      <button class="carousel-btn next" data-action="next">►</button>
+      <button type="button" class="carousel-btn next" data-action="next" aria-label="Próximo estágio"${levels.length <= 1 ? " disabled" : ""}>►</button>
     </div>
     ${rules.length ? `
       <div class="carousel-rules">
@@ -705,25 +702,6 @@ function renderCarrossel(skill) {
       </div>
     ` : ''}
   `;
-
-  // Adicionar requisitos (se houver)
-  if (requirements.length > 0) {
-    html += `
-      <div class="tooltip-requirements">
-        <div class="req-title">Requisitos (Lvl 1):</div>
-        ${requirements.map(req => {
-          // Simples parse: "Habilidade: X / Y"
-          const match = req.match(/(.+):\s*(\d+)\s*\/\s*(\d+)/);
-          if (match) {
-            const [_, name, current, need] = match;
-            const isMet = parseInt(current) >= parseInt(need);
-            return `<div class="req-item ${isMet ? 'met' : 'unmet'}">• ${req}</div>`;
-          }
-          return `<div class="req-item">${req}</div>`;
-        }).join('')}
-      </div>
-    `;
-  }
 
   const wikiSlug = wikiSkillSlug(skill);
   if (wikiSlug) {
@@ -765,7 +743,11 @@ function makeCard(skill) {
 
   /* ========================= TOOLTIP — 3 TIPOS ========================= */
 
-  let tooltipHTML = `<strong>${skill.name}</strong>`;
+  const requirements = skill.max > 0 ? compactRequirements(skill) : "";
+  const parsed = parseSkillLevels(skill.desc);
+  const tooltipRequirements = skill.requires?.length ? requirements : parsed?.requirements.join(" · ") || requirements;
+  let tooltipHTML = `<strong class="skill-tooltip-title">${skill.name}</strong>
+    ${requirements ? `<div class="tooltip-requirements"><div class="req-title">Requisitos</div><div>${tooltipRequirements}</div></div>` : ""}`;
 
   // TIPO 1: SKILL GUIA (max = 0)
   if (skill.max === 0) {
@@ -775,63 +757,9 @@ function makeCard(skill) {
     `;
   }
   // TIPO 2: SKILL COMPRADA COM FORMATO PADRONIZADO
-  else if (skill.desc?.includes("lvl 1 →")) {
-    tooltipHTML += `<br><small>Nível: ${skill.level ?? 0} / ${skill.max}</small><br><br>`;
-    const carrossel = renderCarrossel(skill);
-    if (carrossel) {
-      tooltipHTML += carrossel;
-    }
-
-    // Adicionar requisitos do Firestore para carrossel
-    if (skill.requires?.length) {
-      tooltipHTML += `<br><strong>Requisitos (Lvl 1):</strong><br>`;
-
-      skill.requires.forEach(req => {
-        const type = req.type ?? "skill";
-        let label = "";
-        let current = "-";
-        let need = "-";
-        let ok = "❌";
-
-        if (type === "skill") {
-          const sk = skills.find(s => s.id === req.id);
-          current = sk?.level ?? 0;
-          need = req.level ?? req.lvl ?? 1;
-          label = sk?.name ?? req.id;
-          ok = current >= need ? "✔" : "❌";
-        }
-
-        if (type === "playerLevel") {
-          current = userData.nivel ?? 0;
-          need = req.level;
-          label = "Nível";
-          ok = current >= need ? "✔" : "❌";
-        }
-
-        if (type === "doujutsu") {
-          current = normalizeDoujutsus().join(", ") || "Nenhum";
-          need = req.value;
-          label = "Doujutsu";
-          ok = normalizeDoujutsus().includes(req.value) ? "✔" : "❌";
-        }
-
-        if (type === "region") {
-          current = userData.regiao ?? "Nenhuma";
-          need = req.value;
-          label = "Região";
-          ok = current === need ? "✔" : "❌";
-        }
-
-        if (type === "clan") {
-          current = userData.cla ?? "Nenhum";
-          need = req.value;
-          label = "Clã";
-          ok = current === need ? "✔" : "❌";
-        }
-
-        tooltipHTML += `• ${label}: ${current} / ${need} ${ok}<br>`;
-      });
-    }
+  else if (parsed) {
+    tooltipHTML += `<small class="skill-tooltip-level">Nível atual ${level}/${skill.max}</small>`;
+    tooltipHTML += renderCarrossel(skill, parsed);
   }
   // TIPO 3: SKILL NÃO-FORMATADA (em desenvolvimento)
   else {
@@ -842,63 +770,10 @@ function makeCard(skill) {
     `;
   }
 
-  // Adicionar requisitos SOMENTE se não for SKILL GUIA e não tiver carrossel
-  if (skill.max > 0 && !skill.desc?.includes("lvl 1 →")) {
-    if (skill.requires?.length) {
-      tooltipHTML += `<br><br><strong>Requisitos:</strong><br>`;
-
-      skill.requires.forEach(req => {
-        const type = req.type ?? "skill";
-        let label = "";
-        let current = "-";
-        let need = "-";
-        let ok = "❌";
-
-        if (type === "skill") {
-          const sk = skills.find(s => s.id === req.id);
-          current = sk?.level ?? 0;
-          need = req.level ?? req.lvl ?? 1;
-          label = sk?.name ?? req.id;
-          ok = current >= need ? "✔" : "❌";
-        }
-
-        if (type === "playerLevel") {
-          current = userData.nivel ?? 0;
-          need = req.level;
-          label = "Conta";
-          ok = current >= need ? "✔" : "❌";
-        }
-
-        if (type === "doujutsu") {
-          current = normalizeDoujutsus().join(", ") || "Nenhum";
-          need = req.value;
-          label = "Doujutsu";
-          ok = normalizeDoujutsus().includes(req.value) ? "✔" : "❌";
-        }
-
-        if (type === "region") {
-          current = userData.regiao ?? "Nenhuma";
-          need = req.value;
-          label = "Região";
-          ok = current === need ? "✔" : "❌";
-        }
-
-        if (type === "clan") {
-          current = userData.cla ?? "Nenhum";
-          need = req.value;
-          label = "Clã";
-          ok = current === need ? "✔" : "❌";
-        }
-
-        tooltipHTML += `• ${label}: ${current} / ${need} ${ok}<br>`;
-      });
-    }
-  }
-
   el.innerHTML = `
     <img src="${currentIcon}" alt="">
     <div class="skill-name">${skill.name}</div>
-    ${skill.max > 0 ? `<div class="skill-card-requirement">Requer: ${compactRequirements(skill)}</div>` : ""}
+    ${skill.max > 0 ? `<div class="skill-card-requirement"><strong>Requisitos</strong> ${requirements}</div>` : ""}
     <div class="skill-status">${status}${skill.max > 0 ? ` · ${level}/${skill.max}` : ""}</div>
     <div class="tooltip">${tooltipHTML}</div>
   `;
@@ -1315,12 +1190,6 @@ document.addEventListener('click', (e) => {
   if (descElement && levelData) {
     descElement.textContent = levelData.desc;
     descElement.className = `carousel-desc ${isUnlocked ? 'unlocked' : 'locked'}`;
-  }
-
-  // Atualizar requisitos (se houver)
-  const reqsContainer = carousel.nextElementSibling;
-  if (reqsContainer?.classList.contains('tooltip-requirements')) {
-    reqsContainer.querySelector('.req-title').textContent = `Requisitos (Lvl ${currentLevel}):`;
   }
 
   // Atualizar estado dos botões

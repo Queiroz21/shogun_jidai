@@ -256,10 +256,48 @@ body.skills-page {
 .skills-board .node-toggle[aria-expanded="true"] { background: #523528; }
 
 .skills-board .tooltip {
-  max-width: calc(100vw - 76px);
   border-color: #77503d;
   background: #242128;
   box-shadow: 0 12px 30px #0009;
 }
 
 .skills-board .empty { color: var(--muted); text-align: center; }
+
+.skills-board .skill-card-requirement {
+  font-size: .8rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.skills-board .skill-card-requirement strong { display: block; color: var(--text); }
+.skills-board .tooltip {
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(400px, calc(100vh - 100px));
+  padding: 14px;
+  font-size: .9rem;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.skills-board .skill-tooltip-title,
+.skills-board .skill-tooltip-level { display: block; }
+.skills-board .skill-tooltip-title { font-size: 1rem; }
+.skills-board .skill-tooltip-level { margin-top: 8px; color: #d1c7d7; }
+.skills-board .tooltip-requirements {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #77503d;
+  border-radius: 6px;
+  background: #30251f;
+  font-size: .875rem;
+}
+.skills-board .req-title { color: #ffd2b5; }
+.skills-board .tooltip-carousel { align-items: flex-start; }
+.skills-board .carousel-content { min-width: 0; text-align: left; }
+.skills-board .carousel-desc,
+.skills-board .carousel-summary,
+.skills-board .carousel-rules { font-size: .875rem; line-height: 1.5; }
+.skills-board .carousel-desc.locked,
+.skills-board .carousel-desc.unlocked { color: #f5efea; }
+.skills-board .carousel-btn { flex: 0 0 26px; height: 26px; }
+.skills-board .skill-wiki-link { font-size: .8125rem; }
