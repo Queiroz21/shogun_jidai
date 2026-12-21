@@ -2,7 +2,7 @@
 
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { pontosPorAvanco } from "./ficha-base.js";
-import { reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=pontos1";
+import { PONTOS_EXTRAS_DE_CLA_ATIVOS, reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=sem-extras1";
 import {
   doc, getDoc, updateDoc, collection, getDocs, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -208,7 +208,7 @@ onAuthStateChanged(auth, async user => {
     Object.entries(userData.skills).map(([k,v]) => [k, Number(v) || 0])
   );
   skills = await loadSkills();
-  if (userData.cla === "Haruno" && !userData.especialidadeHaruno && !isLegacyFrozen()) {
+  if (PONTOS_EXTRAS_DE_CLA_ATIVOS && userData.cla === "Haruno" && !userData.especialidadeHaruno && !isLegacyFrozen()) {
     escolherEspecialidadeHaruno(skills, async raiz => {
       await updateDoc(doc(db, "fichas", fichaACarregar), { especialidadeHaruno: raiz });
       userData.especialidadeHaruno = raiz;

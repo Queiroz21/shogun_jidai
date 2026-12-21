@@ -1,5 +1,6 @@
 // Página Clãs: lê data/clas.json (só clãs disponíveis; bloqueados não aparecem), data/clas-historia.json
 // (história de cada clã e perguntas e respostas) e data/zonas-mundo.json (base no mapa e líder NPC).
+import { PONTOS_EXTRAS_DE_CLA_ATIVOS, efeitoVisivelDoCla } from "./clan-pontos.js?v=sem-extras1";
 const article = document.getElementById("article");
 const list = document.getElementById("list");
 const search = document.getElementById("search");
@@ -76,12 +77,13 @@ function card(clan) {
   }
   const regras = [];
   if (clan.passiva) regras.push(el("p", clan.passiva, "clan-passiva"));
-  if (clan.bonus_arvore) {
+  if (PONTOS_EXTRAS_DE_CLA_ATIVOS && clan.bonus_arvore) {
     const tree = el("p", "", "clan-arvore");
     tree.append(el("b", "Árvore: "), document.createTextNode(clan.bonus_arvore));
     regras.push(tree);
   }
-  if (clan.efeito) regras.push(el("p", clan.efeito));
+  const efeito = efeitoVisivelDoCla(clan.efeito);
+  if (efeito) regras.push(el("p", efeito));
   if (Array.isArray(clan.especies) && clan.especies.length) {
     const lista = el("ul", "", "clan-especies");
     for (const esp of clan.especies) {
@@ -113,7 +115,7 @@ function card(clan) {
 
 const [data, lore, zonas, partnerRules] = await Promise.all([
   fetch("data/clas.json?v=clas1").then(r => r.json()),
-  fetch("data/clas-historia.json?v=inuzuka-cao1").then(r => r.json()).catch(() => ({})),
+  fetch("data/clas-historia.json?v=sem-extras1").then(r => r.json()).catch(() => ({})),
   fetch("data/zonas-mundo.json?v=clas3").then(r => r.json()).catch(() => ({})),
   fetch("data/clas-parceiros.json?v=1").then(r => r.json())
 ]);
@@ -132,7 +134,7 @@ function render() {
   const query = normalize(search.value.trim());
   const region = regionFilter.value;
   const shown = data.clas.filter(clan => (!region || clan.regiao === region) &&
-    (!query || normalize([clan.id, clan.passiva, clan.efeito, clan.bonus_arvore, lore.clas?.[clan.id], bases.get(clan.id)?.nome_local, bases.get(clan.id)?.lider?.nome].join(" ")).includes(query)));
+    (!query || normalize([clan.id, clan.passiva, efeitoVisivelDoCla(clan.efeito), PONTOS_EXTRAS_DE_CLA_ATIVOS ? clan.bonus_arvore : "", lore.clas?.[clan.id], bases.get(clan.id)?.nome_local, bases.get(clan.id)?.lider?.nome].join(" ")).includes(query)));
   article.replaceChildren();
   list.replaceChildren();
   const selectedId = location.hash.slice(1);
@@ -149,7 +151,7 @@ function render() {
   if (lore.perguntas?.length) list.append(faqLink);
   const intro = el("div", "", "howto");
   intro.append(el("h2", "Clãs do Shogun Jidai"));
-  intro.append(el("p", "Cada clã tem uma região, uma passiva e, em alguns casos, um bônus na árvore de habilidades. Pontos de bônus \"só em\" uma árvore são dados uma vez e só podem ser gastos nela. Clãs bloqueados não aparecem aqui."));
+  intro.append(el("p", "Consulte a região, a história e a passiva de cada clã disponível."));
   if (selected) {
     const back = el("a", "← Todos os clãs", "wiki-topic-back");
     back.href = "#inicio";
@@ -199,8 +201,8 @@ function render() {
   status.textContent = `${shown.length} de ${data.clas.length} clãs`;
   document.title = `${selected?.id || selectedQuestion?.p || (faqSelected ? "Perguntas sobre clãs" : "Clãs")} | Wiki Shogun Jidai`;
   document.querySelector('meta[name="description"]').content = selected
-    ? [selected.id, selected.regiao, selected.passiva, selected.efeito].filter(Boolean).join(" · ").slice(0, 300)
-    : "Wiki do Shogun Jidai: clãs, regiões, passivas e bônus de árvore de cada clã.";
+    ? [selected.id, selected.regiao, selected.passiva, efeitoVisivelDoCla(selected.efeito)].filter(Boolean).join(" · ").slice(0, 300)
+    : "Wiki do Shogun Jidai: clãs, regiões e passivas.";
 }
 function filter() {
   if (location.hash && location.hash !== "#inicio") history.replaceState(null, "", "#inicio");

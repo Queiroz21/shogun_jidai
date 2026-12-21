@@ -3,7 +3,7 @@
  "perguntas": [
   {
    "p": "Como escolho meu clã?",
-   "r": "Na criação da ficha. Cada clã tem uma região de origem, uma passiva e, em alguns casos, um bônus na árvore de habilidades. Leia a passiva com calma: ela acompanha o personagem pelo RPG inteiro."
+   "r": "Na criação da ficha. Consulte a região de origem e a passiva do clã antes de escolher. A passiva acompanha o personagem pelo RPG inteiro."
   },
   {
    "p": "Onde meu personagem nasce?",
@@ -163,10 +163,6 @@
    [
     "O Senju começa com Mokuton?",
     "Não. O Mokuton só vem com evolução e aprovação da ADM."
-   ],
-   [
-    "Como funcionam os 4 pontos?",
-    "São 4 pontos dados uma vez, para gastar só entre Suiton, Doton e Físico."
    ]
   ],
   "Uchiha": [
@@ -207,25 +203,17 @@
   ],
   "Yuki": [
    [
-    "Como funciona a especialização?",
-    "A cada 3 pontos num mesmo elemento (Suiton ou Fuuton), ganha +1 nele. Pontos espalhados não contam."
-   ],
-   [
     "O bônus muda por região?",
     "Sim: 10% menos chakra, 20% na Região da Água e 10% a mais na Região dos Ventos."
    ]
   ],
   "Terumi": [
    [
-    "Como funciona a especialização?",
-    "A cada 3 pontos num mesmo elemento (Katon, Doton ou Suiton), ganha +1 nele. Espalhar pontos não dá bônus."
+    "Quais elementos gastam menos chakra?",
+    "Doton, Katon, Youton e Futton gastam 10% menos chakra."
    ]
   ],
   "Kurosuki": [
-   [
-    "Como funcionam os 4 pontos?",
-    "São 4 pontos dados uma vez, só para Bukijutsu."
-   ],
    [
     "Qual o efeito das espadas grandes?",
     "Ignoram 10% da defesa do alvo."
@@ -297,12 +285,6 @@
     "Recebe 20% menos dano e, depois de receber dano, os ataques ficam 20% mais fortes."
    ]
   ],
-  "Hatake": [
-   [
-    "Como funcionam os 2 pontos?",
-    "São 2 pontos dados uma vez, só para Bukijutsu."
-   ]
-  ],
   "Sakon": [
    [
     "Quando a união dobra os atributos?",
@@ -311,8 +293,8 @@
   ],
   "Yuino": [
    [
-    "Como funciona a especialização?",
-    "A cada 2 pontos em Doton, ganha +1 em Doton."
+    "Qual é o bônus de Doton?",
+    "Os jutsus de Doton ficam 10% mais fortes. No País do Raio, o bônus é de 20%."
    ]
   ],
   "Otenki": [
@@ -421,14 +403,8 @@
   ],
   "Houki": [
    [
-    "Como ganham pontos de Medicina?",
-    "Cada perk de Medicina no nível 5 dá +1 ponto na árvore de Medicina."
-   ]
-  ],
-  "Haruno": [
-   [
-    "Como funciona a especialidade?",
-    "Escolhe 1 árvore na criação. Cada habilidade masterizada nela dá +1 ponto nela."
+    "O que a bandana médica permite?",
+    "Um Houki pode circular como andarilho por qualquer país se usar a bandana médica."
    ]
   ],
   "Kumanoi": [

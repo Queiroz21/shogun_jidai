@@ -2,6 +2,7 @@
 
 import { ajudaAtributos, atributosBase, categoriasDeBonus, distribuicaoInicialValida, pontosIniciais, recursosDaFicha, totalDistribuido } from "./ficha-base.js?v=ajuda";
 import { prepareAvatar } from "./perfil-ficha.js";
+import { PONTOS_EXTRAS_DE_CLA_ATIVOS, efeitoVisivelDoCla } from "./clan-pontos.js?v=sem-extras1";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getAuth,
@@ -138,11 +139,11 @@ async function loadClans() {
       const doujutsus = Array.isArray(clan?.doujutsus) ? clan.doujutsus.filter(name => typeof name === "string") : [];
       preview.textContent = clan ? [
         clan.regiao && `Região: ${clan.regiao}`,
-        bonuses.length && `Bônus da árvore: ${bonuses.join(", ")}`,
+        PONTOS_EXTRAS_DE_CLA_ATIVOS && bonuses.length && `Bônus da árvore: ${bonuses.join(", ")}`,
         doujutsus.length && `Dōjutsu de linhagem: ${doujutsus.join(", ")}`,
-        clan.bonus_arvore && `Árvore: ${clan.bonus_arvore}`,
+        PONTOS_EXTRAS_DE_CLA_ATIVOS && clan.bonus_arvore && `Árvore: ${clan.bonus_arvore}`,
         clan.passiva && `Passiva: ${clan.passiva}`,
-        clan.efeito && `Efeito: ${clan.efeito}`
+        efeitoVisivelDoCla(clan.efeito)
       ].filter(Boolean).join(" · ") || "Sem benefícios iniciais estruturados neste registro." : "";
     });
     select.disabled = false;

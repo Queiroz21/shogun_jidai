@@ -5,6 +5,14 @@
 // O que já foi gasto fica em fichas.pontosClaGastos { chave: quantidade }.
 const norm = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[_-]+/g, " ").trim();
 
+// Regra desativada. As tabelas ficam como referência para eventual revisão.
+export const PONTOS_EXTRAS_DE_CLA_ATIVOS = false;
+
+export function efeitoVisivelDoCla(efeito) {
+  if (PONTOS_EXTRAS_DE_CLA_ATIVOS || !efeito) return efeito;
+  return efeito.split(/(?<=\.)\s+/).filter(sentence => !/^(?:Especialização: a cada|Pontos espalhados|Os \d+ pontos de Bukijutsu|Cada perk de Medicina|Pela ótima especialidade em controle de chakra, escolhe|Cada habilidade masterizada nessa árvore|Kekkei Genkai, Dōjutsu e Jinchūriki não podem ser escolhidos)/i.test(sentence)).join(" ");
+}
+
 const FIXOS = {
   Kurosuki: [{ chave: "bukijutsu", nome: "Bukijutsu", total: 4, arvores: [["bukijutsu"]] }],
   Kubisaki: [{ chave: "bukijutsu", nome: "Bukijutsu", total: 2, arvores: [["bukijutsu"]] }],
@@ -62,6 +70,7 @@ const levelsIn = (skills, root, estado) => skills.filter(skill => inTree(skills,
 
 // Lista de reservas de pontos de clã da ficha, com quanto ainda resta em cada uma.
 export function reservasDoCla(skills, estado, ficha) {
+  if (!PONTOS_EXTRAS_DE_CLA_ATIVOS) return [];
   const gastos = ficha.pontosClaGastos || {};
   const out = [];
   for (const fixo of FIXOS[ficha.cla] || []) {
