@@ -58,6 +58,18 @@ Foram aprovadas Caçador Amador, Leitura Olfativa, Leitura de Vestígios Naturai
 
 As Skills mentais interpretam pistas e sentidos disponíveis; elas não concedem anatomia animal, alcance sensorial sobrenatural ou rastreamento baseado em informação externa à cena. Olfato aprimorado e outras capacidades físicas continuam sendo requisitos próprios.
 
+### Próxima rodada de testes do lote 3
+
+As cinco skills já têm nós de cinco estágios na árvore. A próxima revisão começa por Caçador Amador e Leitura de Vestígios Naturais, seguindo o [roteiro de publicação](publicacao-de-skills.md).
+
+| Skill | Caso para testar em mesa |
+| --- | --- |
+| Caçador Amador | Usar PER para interpretar sinais de um animal e aplicar PER contra TEC quando houver ocultação. A captura é resolvida separadamente. |
+| Leitura Olfativa | Comparar um odor perceptível com um rastro disperso pela chuva e conferir o requisito de olfato. |
+| Leitura de Vestígios Naturais | Distinguir uma trilha legível de uma interrompida por água. Registrar o que a pista sustenta antes de concluir a direção. |
+| Passos de Caçador | Testar a aproximação em terreno aberto e com cobertura. Conferir o limite de +1 TEC. |
+| Rastreador Ávido | Cruzar pistas coerentes e testar uma pista falsa. Conferir o limite de +1 PER e o que pode ser inferido sobre a presa. |
+
 ## Lote 4 aprovado — criação de armadilhas
 
 Foram aprovadas Preparação de Armadilhas, Fios de Ativação, Fios Translúcidos, Armadilhas Terrestres Básicas e Mecanismos Simples.
