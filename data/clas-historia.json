@@ -136,7 +136,7 @@
   "Inuzuka": [
    [
     "O cão evolui sozinho?",
-    "Sim. A cada semana real ele sobe de rank e passa a executar jutsus um rank acima do seu."
+    "Sim. A evolução semanal de Rank precisa ser registrada na ficha. Os oito atributos do cão acompanham os do dono: Ranks E, D e C usam 1/4; B e A usam 1/2; S usa 3/4. O portal mostra a mini ficha do parceiro no Perfil Inuzuka. Os valores são inteiros, arredondados para baixo, e o cão usa sua própria ficha quando age sozinho. Ele passa a executar jutsus um Rank acima do seu conforme a passiva do clã."
    ],
    [
     "E se o cão morrer?",

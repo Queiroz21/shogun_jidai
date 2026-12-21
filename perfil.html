@@ -492,7 +492,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=carga1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=inuzuka-cao1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=menu-fixo1"></script>
@@ -571,6 +571,17 @@ height: auto;
       </figure>
     </div>
   </div>
+  <section class="attributes-section" id="inuzuka-cao" aria-label="Ficha do cão Inuzuka" hidden>
+    <h2>🐾 Meu parceiro canino</h2>
+    <p>Mini ficha do filhote. Os atributos são derivados dos seus atributos atuais. Sem Rank registrado, o parceiro aparece como filhote Rank E. A evolução semanal precisa ser validada pela staff.</p>
+    <label for="inuzuka-cao-nome">Nome do cão</label>
+    <div class="inuzuka-cao-name"><input id="inuzuka-cao-nome" maxlength="60" placeholder="Nome do filhote"><button type="button" id="inuzuka-cao-salvar">Salvar nome</button></div>
+    <p id="inuzuka-cao-status" role="status"></p>
+    <p><strong>Rank:</strong> <span id="inuzuka-cao-rank">E</span> · <span id="inuzuka-cao-fator">¼</span> dos atributos do shinobi</p>
+    <table class="base-attributes-table"><caption>Atributos do cão</caption><thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead><tbody id="inuzuka-cao-atributos"></tbody></table>
+    <dl id="inuzuka-cao-recursos" class="base-resources" aria-label="Recursos derivados do cão"></dl>
+    <p>O cão age com estes valores quando atua sozinho. Técnicas conjuntas seguem a regra do Jutsu. <a href="clas.html#inuzuka">Ver o clã Inuzuka na Wiki</a>.</p>
+  </section>
   <div class="base-sheet-actions">
     <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
     <button type="button" id="btnCopyBaseSheet">Copiar ficha em texto</button>
@@ -748,6 +759,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
+import { fichaCaoInuzuka } from "./inuzuka-cao.js?v=1";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
 import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
 import { setupCarga } from "./perfil-carga.js?v=carga1";
@@ -1026,7 +1038,54 @@ if (!base) {
   document.getElementById("perfil-atributos-totais").textContent = pontosIniciais + (userData.nivel - 1) * pontosPorAvanco;
 }
 renderAttributeSheet();
+renderInuzukaCao();
 }
+
+function renderInuzukaCao() {
+  const panel = document.getElementById("inuzuka-cao");
+  const base = userData.atributosBase;
+  panel.hidden = userData.cla !== "Inuzuka" || !base || userData.progressionStatus === "legacy_frozen";
+  if (panel.hidden) return;
+  const rawRank = userData.caoInuzuka?.rank ?? "E";
+  const ficha = fichaCaoInuzuka(base, rawRank);
+  document.getElementById("inuzuka-cao-nome").value = userData.caoInuzuka?.nome ?? "";
+  document.getElementById("inuzuka-cao-rank").textContent = ficha.rank;
+  document.getElementById("inuzuka-cao-fator").textContent = ({ .25: "¼", .5: "½", .75: "¾" })[ficha.fator];
+  const rows = document.getElementById("inuzuka-cao-atributos");
+  rows.replaceChildren();
+  for (const [id, label] of Object.entries(atributosBase)) {
+    const row = rows.insertRow();
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = label;
+    row.append(name);
+    row.insertCell().textContent = ficha.atributos[id];
+  }
+  const resources = document.getElementById("inuzuka-cao-recursos");
+  resources.replaceChildren();
+  for (const [name, value] of Object.entries(ficha.recursos)) {
+    const group = document.createElement("div");
+    group.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value }));
+    resources.append(group);
+  }
+}
+
+document.getElementById("inuzuka-cao-salvar").addEventListener("click", async () => {
+  const name = document.getElementById("inuzuka-cao-nome").value.trim();
+  const status = document.getElementById("inuzuka-cao-status");
+  if (!name) { status.textContent = "Digite o nome do cão."; return; }
+  const button = document.getElementById("inuzuka-cao-salvar");
+  button.disabled = true;
+  try {
+    const caoInuzuka = { ...userData.caoInuzuka, nome: name, rank: userData.caoInuzuka?.rank ?? "E" };
+    await updateDoc(doc(db, "fichas", selectedFichaUID || currentUID), { caoInuzuka });
+    userData.caoInuzuka = caoInuzuka;
+    status.textContent = "Nome salvo na ficha.";
+  } catch (error) {
+    console.error("Falha ao salvar cão Inuzuka", error);
+    status.textContent = "Não foi possível salvar. Tente novamente.";
+  } finally { button.disabled = false; }
+});
 
 function setupDeferredAttributes(fichaId) {
   const base = userData.atributosBase;
@@ -1047,6 +1106,7 @@ function setupDeferredAttributes(fichaId) {
       await updateDoc(doc(db, "fichas", fichaId), { atributosBase: values });
       userData.atributosBase = values;
       renderAttributeSheet();
+      renderInuzukaCao();
       panel.hidden = true;
     } catch (error) {
       console.error("Falha ao salvar atributos iniciais", error);
