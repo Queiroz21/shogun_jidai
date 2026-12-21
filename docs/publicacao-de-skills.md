@@ -47,3 +47,11 @@
 - Leitura Olfativa exige Caçador Amador 3 mais Olfato Aguçado 1, Faro Animal 1 ou Detecção por Odor 1. Rastreador Ávido exige Vestígios Naturais 5 mais Leitura Olfativa 3, Faro Animal 3 ou Detecção por Odor 3. Passos de Caçador exige Caçador Amador 5.
 - O odor precisa ser perceptível e conhecido. Água corrente pode eliminar a pista. Passos usa TEC contra PER, encerra ao correr ou atacar e reduz apenas a penalidade existente. Rastreador exige três pistas independentes e coerentes, sujeitas a confrontos contra pistas falsas.
 - Wiki, catálogo e `skill_purchase_rules` atualizados. As regras de compra aceitam até três grupos alternativos de condições cumulativas. Validação: seis combinações válidas e doze insuficientes na lógica da árvore, compilação e publicação do Firestore, releitura dos documentos de compra e catálogo.
+
+### Preparação de Armadilhas, Fios de Ativação e Armadilhas Terrestres Básicas
+
+- Slugs `preparacao-armadilhas`, `fios-ativacao`, `armadilhas-terrestres-basicas`; IDs `preparacao_armadilhas`, `fios_ativacao`, `armadilhas_terrestres_basicas`. Requisitos: nível 1, Preparação 1 e Preparação 2, respectivamente. Cinco estágios de 1 Perk cada.
+- Detecção PER contra TEC do instalador; reação AGI contra TEC na janela do gatilho; fuga FOR ou TEC compatível contra resistência do equipamento, utilizando uma ação no turno da presa em combate.
+- Resistência, dano e duração vêm do componente. A armadilha disparada exige rearme e componentes rompidos exigem reposição. Contenção limita movimentos incompatíveis com o membro preso; captura exige assegurar a presa e transporte.
+- Caso aprovado em mesa: javali não detecta nem evita o laço, mas rompe o componente simples. A resistência hipotética superior pode impedir a fuga por força. Valores de resistência do exemplo continuam em teste.
+- Wiki e catálogo sincronizados. Verificados IDs, pais, cinco estágios, status aprovado e igualdade dos requisitos existentes com as regras de compra. Alteradas somente as três descrições no Firestore.

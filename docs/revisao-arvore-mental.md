@@ -96,7 +96,34 @@ Foram aprovadas Preparação de Armadilhas, Fios de Ativação, Fios Translúcid
 
 Toda armadilha declara componente, gatilho, área, efeito, detecção, desarme e preparação. A Skill permite construir e ocultar; dano, contenção, munição, resistência e duração pertencem aos componentes. Detecção usa PER contra TEC, enquanto evitar e escapar usam o confronto adequado ao efeito.
 
-Próxima revisão de mesa: Preparação de Armadilhas, Fios de Ativação e Armadilhas Terrestres Básicas. Testar um laço de caça instalado com materiais reais, sua detecção (PER contra TEC), a reação após disparo (AGI contra TEC) e a fuga da contenção (FOR ou TEC contra resistência do equipamento). Definir como a preparação e o reaproveitamento funcionam fora de combate e evitar duplicação de componentes. Propostas ainda pendentes de aprovação.
+Revisão de mesa aprovada: Preparação de Armadilhas, Fios de Ativação e Armadilhas Terrestres Básicas. As regras de captura, reação, fuga e reaproveitamento de componentes foram sincronizadas na Wiki e no catálogo. Os valores de resistência do exemplo continuam provisórios.
+
+#### Simulação de mesa — laço de caça (revisão aprovada)
+
+Caçada local curta, em uma clareira da mata. Caçador nível 25, com 292 pontos: FOR 20, AGI 80, PER 80, CON 22, INT 40, ESP 20, CTR 20 e POT 10. TEC = 160 (+2), HP = 126, Chakra = 120, Vigor = 84. Preparação 3, Fios 2 e Terrestres Básicas 3 custam 8 Perks e satisfazem os requisitos internos do ramo.
+
+Presa simulada (javali), sem equivalência a uma ficha de produção: FOR 160 (+2), AGI 100 (0), PER 90 (0), CON 120 (+1), INT 20 (-3), ESP 30 (-3), CTR 0 (-4), POT 0 (-4). TEC = 190 (+2), HP = 840. O animal pode tentar romper o laço com FOR; TEC somente se tiver uma técnica de fuga compatível. O laço é um componente hipotético de contenção de um membro, sem dano, instalado em uma casa da trilha com fio e ancoragem. Resistência de teste +1 para o laço simples e +3 para o reforçado; valores provisórios.
+
+| Etapa | Confronto | Resultado |
+| --- | --- | --- |
+| Detecção | PER 90 (0) da presa contra TEC 160 (+2) do instalador | Não percebe o fio oculto. |
+| Reação ao gatilho | AGI 100 (0) contra TEC 160 (+2) | Não retira a pata antes do fechamento. Fica contida. |
+| Fuga do laço simples | FOR 160 (+2) contra resistência +1 | Rompe o laço. A captura falha se ninguém assegurar a presa antes. |
+| Fuga do laço reforçado | FOR +2 contra resistência +3 | Não rompe pela força; ainda pode tentar uma saída compatível se a condição mudar. |
+| Variação: presa alerta | PER 200 (+3) contra TEC +2 | Detecta e pode contornar o gatilho. |
+| Variação: presa veloz | AGI 200 (+3) contra TEC +2, se não detectar | Evita o fechamento. |
+
+Regras aprovadas: uma armadilha disparada precisa ser rearmada; componente rompido precisa de reposição. Em combate, a reação ao gatilho usa a janela de resposta e a tentativa de fuga usa uma ação no turno da presa. Contenção impede apenas o movimento incompatível com o membro preso; o alvo continua capaz de atacar ou agir quando possível. Capturar exige assegurar imobilização e transporte. Empates usam condições e propriedades da cena. O laço só causa dano de HP com componente de dano registrado. A duração e resistência dependem da ficha do equipamento, e os números acima são apenas parâmetros de teste.
+
+#### Próximo lote em revisão
+
+| Skill | Pré-requisito confirmado na árvore | Teste planejado |
+| --- | --- | --- |
+| Fios Translúcidos | Fios de Ativação 5; material apropriado para uso | Conferir a penalidade de -1 PER, luz lateral, chuva e sensores. |
+| Mecanismos Simples | Preparação de Armadilhas 3 | Testar placa de pressão, trava de segurança, disparo imediato e atraso. |
+| Armadilhas Terrestres Intermediárias | Terrestres Básicas 5 e Preparação de Armadilhas 5 | Testar gatilho na casa A, rede na casa B e reação do alvo antes de a rede cair. |
+
+Cada skill possui cinco estágios de 1 Perk. Próxima cena proposta: um fugitivo atravessa um caminho estreito com fio translúcido e mecanismo de rede em duas casas. Conferir descoberta, interpretação com INT, sabotagem e contenção, com componentes independentes e sem duplicar área ou dano. Revisão pendente antes de publicar alterações.
 
 ## Lote 5 aprovado — armadilhas intermediárias e contramedidas
 
