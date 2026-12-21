@@ -162,7 +162,15 @@ function detalheItem(item) {
   const partes = [item.tipo, item.rank && !item.nome.endsWith(` ${item.rank}`) ? `Rank ${item.rank}` : ""];
   if (Number.isFinite(Number(item.atk)) && item.atk !== undefined) partes.push(`ATK ${item.atk}`);
   if (Number.isFinite(Number(item.def)) && item.def !== undefined) partes.push(`DEF ${item.def}`);
-  const efeito = item.propriedade || item.descricao;
+  const efeito = efeitoDoRank(item.propriedade || item.descricao, item);
   if (efeito) partes.push(efeito.length > 105 ? `${efeito.slice(0, 102).trimEnd()}…` : efeito);
   return partes.filter(Boolean).join(" · ");
+}
+
+function efeitoDoRank(efeito, item) {
+  if (!efeito || !/^etiqueta-explosiva-[edcbas]$/i.test(item.catalogId) && !/^Etiqueta Explosiva [EDCBAS]$/i.test(item.nome)) return efeito;
+  const rank = String(item.rank || item.nome.match(/\b([EDCBAS])$/i)?.[1] || "").toUpperCase();
+  const valores = Object.fromEntries([...efeito.matchAll(/\b([EDCBAS])\s+(\d+)\b/g)].map(([, r, dano]) => [r, dano]));
+  if (!valores[rank]) return efeito;
+  return efeito.replace(/Dano:\s*E\s+\d+\s*·\s*D\s+\d+\s*·\s*C\s+\d+\s*·\s*B\s+\d+\s*·\s*A\s+\d+\s*·\s*S\s+\d+/, `Dano: ${valores[rank]}`);
 }
