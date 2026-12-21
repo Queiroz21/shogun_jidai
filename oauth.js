@@ -95,6 +95,12 @@ export function requireAuth() {
 ========================================================= */
 const registrationClans = new Map();
 
+function initialOcularProgression(clanId) {
+  if (clanId === "Hyuuga") return { skills: { ativacao_inicial: 1 }, doujutsus: ["byakugan"] };
+  if (clanId === "Uchiha") return { skills: { primeiro_tomoe: 1 }, doujutsus: ["sharingan"] };
+  return { skills: {} };
+}
+
 async function loadClans() {
   const select = document.getElementById("claSelect");
   if (!select) return;
@@ -124,7 +130,7 @@ async function loadClans() {
       select.replaceChildren(new Option(matches.length ? "Selecione um clã" : "Nenhum clã encontrado", ""));
       for (const [id, clan] of matches) {
         const name = clan.nome ?? id;
-        const context = id === "Hyuga" ? " · Byakugan" : id === "Hyuuga" ? " · Fogo" : "";
+        const context = id === "Hyuuga" || id === "Hyuga" ? " · Byakugan" : "";
         select.add(new Option(name + context, id));
       }
       select.value = matches.some(([id]) => id === selected) ? selected : "";
@@ -281,7 +287,7 @@ if (document.getElementById("btnCriar")) {
         const batch = writeBatch(db);
         batch.set(fichaRef, {
           nick, idade, cla,
-          xp: 0, nivel: 1, pontos: 2, inicialBonus2: true, skills: {},
+          xp: 0, nivel: 1, pontos: 2, inicialBonus2: true, ...initialOcularProgression(cla),
           progressionStatus: "active",
           atributosBase: atributos,
           ...avatarFields,
@@ -331,7 +337,7 @@ if (document.getElementById("btnCriar")) {
           nivel: 1,
           pontos: 2,
           inicialBonus2: true,
-          skills: {},
+          ...initialOcularProgression(cla),
           progressionStatus: "active",
           atributosBase: atributos,
           ...avatarFields,
@@ -369,7 +375,7 @@ if (document.getElementById("btnCriar")) {
           nivel: 1,
           pontos: 2,
           inicialBonus2: true,
-          skills: {},
+          ...initialOcularProgression(cla),
           progressionStatus: "active",
           atributosBase: atributos,
           ...avatarFields,

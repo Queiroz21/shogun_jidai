@@ -174,7 +174,11 @@ service cloud.firestore {
         || (req.get('type', '') == 'region'
           && req.get('value', '') is string
           && req.value != ''
-          && ficha.get('regiao', '') == req.value);
+          && ficha.get('regiao', '') == req.value)
+        || (req.get('type', '') == 'clan'
+          && req.get('value', '') is string
+          && req.value != ''
+          && ficha.get('cla', '') == req.value);
     }
 
     function skillRequirementsMet(requirements, ficha) {
@@ -240,14 +244,21 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'nick', 'idade', 'cla', 'xp', 'nivel', 'pontos', 'skills',
           'isPrimary', 'linkedTo', 'createdAt', 'atributosBase', 'avatar',
-          'progressionStatus', 'inicialBonus2'
+          'progressionStatus', 'inicialBonus2', 'doujutsus'
         ])
         && (!request.resource.data.keys().hasAny(['avatar']) || isValidFichaAvatar(request.resource.data))
         && (!request.resource.data.keys().hasAny(['atributosBase'])
           || (isValidStartingAttributes(request.resource.data.atributosBase)
             && request.resource.data.cla is string
-            && exists(/databases/$(database)/documents/clas/$(request.resource.data.cla))
-            && request.resource.data.skills == {}))
+            && exists(/databases/$(database)/documents/clas/$(request.resource.data.cla))))
+        && (request.resource.data.cla == 'Hyuuga'
+          ? (request.resource.data.skills == {'ativacao_inicial': 1}
+            && request.resource.data.get('doujutsus', []) == ['byakugan'])
+          : request.resource.data.cla == 'Uchiha'
+            ? (request.resource.data.skills == {'primeiro_tomoe': 1}
+              && request.resource.data.get('doujutsus', []) == ['sharingan'])
+            : (request.resource.data.skills == {}
+              && !request.resource.data.keys().hasAny(['doujutsus'])))
         && request.resource.data.xp == 0
         && request.resource.data.nivel == 1
         && request.resource.data.pontos == 2

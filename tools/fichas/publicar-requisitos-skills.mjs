@@ -24,7 +24,7 @@ const valid = entries.map(item => item.mapValue?.fields).filter(Boolean).filter(
     const type = req.type?.stringValue ?? 'skill';
     return type === 'skill' ? Boolean(req.id?.stringValue) && Number(req.lvl?.integerValue ?? req.level?.integerValue ?? 1) >= 1
       : type === 'playerLevel' ? Number(req.level?.integerValue ?? 0) >= 1
-      : type === 'region' ? Boolean(req.value?.stringValue)
+      : type === 'region' || type === 'clan' ? Boolean(req.value?.stringValue)
       : false;
   });
 });
