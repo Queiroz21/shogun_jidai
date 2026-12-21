@@ -2747,7 +2747,7 @@ function syncRegionScale(location) {
     document.getElementById("region-lots").textContent = "";
     reinoButton.hidden = true;
     document.getElementById("region-colors").hidden = true;
-    renderVillageMembers(null);
+    renderVillageMembers(location);
     return;
   }
   const scale = villageScale(location);
@@ -2767,7 +2767,7 @@ function syncRegionScale(location) {
   const current = villageColor(location).id;
   const colors = document.getElementById("region-colors");
   colors.hidden = !canColor;
-  renderVillageMembers(realLocation ? location : null);
+  renderVillageMembers(realLocation || location.clanBase ? location : null);
   colors.innerHTML = canColor ? VILLAGE_COLORS.map(color => `<button type="button" class="village-color-swatch${color.id === current ? " active" : ""}" data-village-color="${color.id}" style="--swatch:${color.hex}" title="${color.label}" aria-label="Cor ${color.label}"></button>`).join("") : "";
 }
 document.getElementById("region-colors").addEventListener("click", async event => {
@@ -2822,6 +2822,28 @@ async function villagePeople(home, members = home.members || [], memberNicks = h
   people.forEach(person => { if (person.cla) clans.set(person.cla, (clans.get(person.cla) || 0) + 1); });
   return { people, clans };
 }
+
+async function villageResidents(home) {
+  if ((!home.clanBase && !home.errantSettlement) || !home.area) return [];
+  const snapshot = await getDocs(query(collection(db, "fichas"), where("origem.area", "==", home.area)));
+  return snapshot.docs.map(record => ({ uid:record.id, ...record.data() }))
+    .filter(ficha => ficha.nick && !ficha.admin && ficha.progressionStatus !== "legacy_frozen"
+      && (home.errantSettlement ? ficha.origem?.tipo === "errante"
+        : ficha.origem?.tipo === "cla" && clanSlug(ficha.cla) === clanSlug(home.clan || home.cla)))
+    .sort((a, b) => a.nick.localeCompare(b.nick, "pt-BR"));
+}
+
+function villageResidentsHTML(home, residents) {
+  const leader = home.lider;
+  const npc = leader?.npc && leader.nome ? `<details class="members-scale"><summary>Ficha de NPC · ${escapeHtml(leader.nome)}</summary>
+    <small>Liderança do clã ${escapeHtml(home.clan || home.cla || "")}${leader.nivel ? ` · Nível ${escapeHtml(leader.nivel)}` : ""}</small>
+    ${leader.especializacao ? `<div>${escapeHtml(leader.especializacao)}</div>` : ""}
+    ${leader.jeito ? `<div>${escapeHtml(leader.jeito)}</div>` : ""}</details>` : "";
+  return `${npc}<section class="members-scale"><b>Moradores por origem</b>
+    ${residents === null ? "<small>Não foi possível carregar os moradores.</small>" : residents.length
+      ? `<ul>${residents.map(ficha => `<li>${escapeHtml(ficha.nick)} · Nível ${Number(ficha.nivel) || 1}</li>`).join("")}</ul>`
+      : "<small>Nenhum jogador com origem registrada neste local.</small>"}</section>`;
+}
 // Escala calculada para uma lista de membros. Reino (marcado pela ADM) nunca cai sozinho.
 async function computedVillageScale(home, members, memberNicks) {
   if (home.scale === "reino" || home.scaleLocked) return villageScale(home).id;  // scaleLocked: escala fixada pela ADM (ex.: região de teste)
@@ -2867,8 +2889,18 @@ async function renderVillageMembers(home) {
   const owner = isAdmin || isVillageOwner(home);           // promove/rebaixa vice, tira membros
   const canAdd = isVillageOwner(home) || isVillageVice(home); // só dono e vices adicionam pelo nick (pedido do Sr. Queiroz)
   const vices = villageVices(home);
-  const { people, clans } = await villagePeople(home);
+  const showsResidents = home.clanBase || home.errantSettlement;
+  const [{ people, clans }, residents] = await Promise.all([
+    villagePeople(home),
+    showsResidents ? villageResidents(home).catch(error => { console.warn("Moradores indisponíveis", error); return null; }) : []
+  ]);
   if (token !== membersRenderToken) return;
+  const residentsHTML = showsResidents ? villageResidentsHTML(home, residents) : "";
+  if (home.errantSettlement || !isRealVillage(home)) {
+    box.hidden = !showsResidents;
+    box.innerHTML = residentsHTML;
+    return;
+  }
   const computed = home.scale === "reino" || home.scaleLocked ? villageScale(home).id : scaleByMembers([...clans.values()]);
   const current = villageScale({ scale:computed });
   // Visual (v=membros1): liderança em destaque, demais agrupados por clã, ações discretas só para dono/ADM.
@@ -2897,7 +2929,7 @@ async function renderVillageMembers(home) {
   const steps = VILLAGE_SCALES.map((scale, i) => `<span class="scale-step${i < index ? " done" : i === index ? " now" : ""}" title="Fase ${i + 1} · ${escapeHtml(scale.label)}"></span>`).join("");
   const slots = (home.members || []).length;
   box.hidden = false;
-  box.innerHTML = `<div class="members-head"><b>👥 Membros</b><span class="members-pill">${people.length} ${people.length === 1 ? "pessoa" : "pessoas"}</span><span class="members-pill">${clans.size} ${clans.size === 1 ? "clã" : "clãs"}</span><span class="members-pill muted" title="Limite de membros da vila">${slots}/60 vagas</span></div>
+  box.innerHTML = `${residentsHTML}<div class="members-head"><b>👥 Membros cadastrados</b><span class="members-pill">${people.length} ${people.length === 1 ? "pessoa" : "pessoas"}</span><span class="members-pill">${clans.size} ${clans.size === 1 ? "clã" : "clãs"}</span><span class="members-pill muted" title="Limite de membros da vila">${slots}/60 vagas</span></div>
     <div class="members-scale"><div class="scale-now"><span class="scale-badge">Fase ${index + 1} · ${current.label}</span><small>${scaleSource}</small></div><div class="scale-steps">${steps}</div><small class="scale-next">${nextScaleHint(current)}</small></div>
     ${people.length > 10 ? `<input type="search" class="member-search" id="member-search" placeholder="🔎 Buscar membro ou clã" autocomplete="off">` : ""}
     ${leaders.length ? `<div class="member-leaders">${leaders.map(leaderCard).join("")}</div>` : ""}
