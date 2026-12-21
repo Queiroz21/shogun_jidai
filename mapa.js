@@ -1854,12 +1854,12 @@ async function openRegion(location, { exact = false } = {}) {
   refreshVillageStock(home, true);
   document.getElementById("region-title").textContent = location.name;
   document.getElementById("region-description").textContent = location.description || "Região do Mundo Ninja";
-  if (location.clanBase) {
+  if (location.clanBase || location.errantSettlement) {
     const info = document.getElementById("region-description");
     if (location.lider) info.append(document.createTextNode(` · Líder: ${location.lider.nome}`));
     const link = document.createElement("a");
-    link.href = `clas.html#${clanSlug(location.clan)}`;
-    link.textContent = "Ver clã na Wiki";
+    link.href = location.errantSettlement ? `historia.html#${location.id}` : `clas.html#${clanSlug(location.clan)}`;
+    link.textContent = location.errantSettlement ? "Ver assentamento na Wiki" : "Ver clã na Wiki";
     info.append(document.createTextNode(" · "), link);
   }
   document.getElementById("region-occupants").innerHTML = occupantTags(location);
