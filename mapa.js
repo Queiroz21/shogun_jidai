@@ -4,7 +4,7 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runT
 import { bentoWaiver } from "./mapa-provisoes.js";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
-import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=neve1";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=errantes1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -20,6 +20,7 @@ let placing = false;
 let chosenPosition = null;
 let locations = [];
 let clanBases = [];
+let errantSettlements = [];
 let myPending = [];
 let secretLocations = [];
 let activeBijuuState = null;
@@ -462,7 +463,7 @@ function updateLotsInfo() {
   const info = document.getElementById("region-lots");
   const home = homeOf(currentRegion);
   if (!info) return;
-  if (home?.type !== "vila") { info.textContent = ""; return; }
+  if (home?.type !== "vila" || home.errantSettlement) { info.textContent = ""; return; }
   const { lots } = villageScale(home);
   info.textContent = `Lotes abertos: ${openLotCount()} de ${lots}`;
   info.classList.toggle("full", openLotCount() >= lots);
@@ -763,7 +764,10 @@ function saveHere(location) {
 }
 const hereLocation = () => locations.find(item => item.id === hereLocationId);
 const clanSlug = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-const ownClanBase = () => clanBases.find(base => clanSlug(base.clan) === clanSlug(currentFicha?.cla));
+const ownClanBase = () => currentFicha?.origem?.tipo === "errante" ? null : clanBases.find(base => clanSlug(base.clan) === clanSlug(currentFicha?.cla));
+const ownErrantSettlement = () => currentFicha?.origem?.tipo === "errante"
+  ? errantSettlements.find(item => item.area === currentFicha.origem.area) : null;
+const ownStartingPlace = () => ownErrantSettlement() || ownClanBase();
 
 async function loadClanBases() {
   zonasMundo ||= await fetch("data/zonas-mundo.json?v=clas3").then(response => {
@@ -775,6 +779,9 @@ async function loadClanBases() {
     name:base.nome_local || base.cla, description:base.descricao || "Base do clã", scale:base.escala || "povoado",
     x:base.x, y:base.y, area:base.area, categoria:base.categoria, lider:base.lider
   }));
+  const response = await fetch("data/assentamentos-errantes.json?v=1");
+  if (!response.ok) throw new Error("Assentamentos errantes indisponíveis.");
+  errantSettlements = (await response.json()).map(item => ({ ...item, type:"vila", errantSettlement:true, scale:"assentamento", categoria:"errante" }));
 }
 function openClanBase(clan) {
   const base = clanBases.find(item => clanSlug(item.clan) === clanSlug(clan));
@@ -833,8 +840,8 @@ function updateHereChip() {
   const hereLine = here
     ? `<span class="map-here-you">◎ Você está em <strong>${escapeHtml(here.name)}</strong> · ${BIOMES[regionBiome(here)].name}${pointDistanceKm(point, here) > 60 ? ` · a ≈ ${pointDistanceKm(point, here).toLocaleString("pt-BR")} km daqui` : ""}</span>`
     : `<span class="map-here-you">Toque num local para entrar nele.</span>`;
-  const clan = ownClanBase();
-  chip.innerHTML = `<span class="map-here-biome" title="${escapeHtml(biome.tip)}">${biome.icon}</span><span><span class="map-here-view">${viewing}</span>${hereLine}${clan ? `<span class="map-here-view">Seu clã: <strong>${escapeHtml(clan.name)}</strong></span>` : ""}</span>`;
+  const home = ownStartingPlace();
+  chip.innerHTML = `<span class="map-here-biome" title="${escapeHtml(biome.tip)}">${biome.icon}</span><span><span class="map-here-view">${viewing}</span>${hereLine}${home ? `<span class="map-here-view">${home.errantSettlement ? "Seu assentamento" : "Seu clã"}: <strong>${escapeHtml(home.name)}</strong></span>` : ""}</span>`;
 }
 
 function renderLocations(filter = "") {
@@ -846,7 +853,7 @@ function renderLocations(filter = "") {
   const radiusWidth = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.widthKm) * WORLD_MAP.width;
   const radiusHeight = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.heightKm) * WORLD_MAP.height;
   const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth / WORLD_MAP.width * 100}%;height:${radiusHeight / WORLD_MAP.height * 100}%" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
-  const territories = territoryLayer(visible.filter(item => item.type === "vila" && !item.clanBase));
+  const territories = territoryLayer(visible.filter(item => item.type === "vila" && !item.clanBase && !item.errantSettlement));
   markers.innerHTML = territories + activeRadius + visible.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
   document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type, item)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
   document.querySelectorAll("[data-id]").forEach(button => button.addEventListener("click", event => {
@@ -862,7 +869,12 @@ function renderLocations(filter = "") {
     if (item) { closeSheet(); focusLocation(item); saveHere(item); openRegion(item); }
   }));
   document.getElementById("go-here").hidden = !hereLocation();
-  document.getElementById("go-clan").hidden = !ownClanBase();
+  const home = ownStartingPlace();
+  const homeButton = document.getElementById("go-clan");
+  homeButton.hidden = !home;
+  homeButton.textContent = home?.errantSettlement ? "Base" : "Clã";
+  homeButton.title = home?.errantSettlement ? "Ir para o assentamento de origem" : "Ir para a base do meu clã";
+  homeButton.setAttribute("aria-label", homeButton.title);
   window.dispatchEvent(new Event("map-knowledge-changed"));
   scheduleHereUpdate();
 }
@@ -1032,12 +1044,12 @@ function isRevealed(point) {
 }
 
 function startingReveals() {
-  const home = ownClanBase();
+  const home = ownStartingPlace();
   const origin = originPoint();
-  return [home, !home || currentFicha?.origem?.tipo === "errante" ? origin : null].filter(Boolean)
+  return [home || origin].filter(Boolean)
     .map(point => ({ x:point.x, y:point.y, radiusKm:150 }));
 }
-const originPoint = () => zonasMundo?.areas.find(area => area.id === currentFicha?.origem?.area)?.rotulo;
+const originPoint = () => ownErrantSettlement() || zonasMundo?.areas.find(area => area.id === currentFicha?.origem?.area)?.rotulo;
 function canSeeMapPoint(point) {
   return !fogActive() || (point.id && point.id === hereLocationId)
     || String(point.id || "").startsWith("pending-") || isRevealed(point);
@@ -1429,13 +1441,14 @@ const BENTO_LIMITES = { curtaKm:150, excursaoKm:4000 };  // o mapa tem 6.000 km 
 let zonasMundo = null;
 window.addEventListener("origem-ficha", event => {
   if (!currentFicha) return;
+  const previousHome = ownStartingPlace();
   currentFicha.origem = event.detail;
-  if (event.detail.tipo === "errante" && hereLocationId === ownClanBase()?.id) {
-    try { if (!localStorage.getItem(hereKey())) hereLocationId = null; } catch {}
+  if (event.detail.tipo === "errante" && (!hereLocationId || hereLocationId === previousHome?.id)) {
+    try { if (!localStorage.getItem(hereKey())) hereLocationId = ownErrantSettlement()?.id || null; } catch {}
   }
   renderFog();
   renderLocations(document.getElementById("map-search").value);
-  if (!hereLocation() && originPoint()) focusLocation(originPoint());
+  if (hereLocation()) focusLocation(hereLocation()); else if (originPoint()) focusLocation(originPoint());
 });
 const pointInRing = (x, y, ring) => {
   let inside = false;
@@ -1908,7 +1921,7 @@ async function openRegion(location, { exact = false } = {}) {
     const tile = grid.querySelector(`[data-x="${x}"][data-y="${y}"]`);
     if (tile) renderRegionPiece(tile, type);
   });
-  const canEdit = isAdmin || (!lockedForPlayers(home) && !String(home.id).startsWith("pending-") && (home.creatorId === currentUser.uid || isVillageMember(home)));
+  const canEdit = !home.errantSettlement && (isAdmin || (!lockedForPlayers(home) && !String(home.id).startsWith("pending-") && (home.creatorId === currentUser.uid || isVillageMember(home))));
   regionCanEdit = canEdit;
   document.getElementById("region-editor").hidden = !canEdit;
   if (location.lot) {
@@ -2288,6 +2301,7 @@ async function loadLocations() {
   locations = [
     // 20/12: os 8 locais fixos (BASE_LOCATIONS) saíram do mapa a pedido do usuário; ficam só no código para os mapas locais.
     ...clanBases,
+    ...errantSettlements,
     ...snapshot.docs.map(item => ({ id:item.id, ...item.data() })),
     ...(isAdmin ? secretLocations.filter(item => !item.visible || item.type === "bijuu").map(item => ({
       ...item, id:`secret-${item.id}`, name:`${item.name} (secreto)`, privateSecret:true
@@ -2455,9 +2469,9 @@ document.getElementById("go-here").addEventListener("click", () => {
   focusLocation(here);
 });
 document.getElementById("go-clan").addEventListener("click", () => {
-  const base = ownClanBase();
+  const base = ownStartingPlace();
   if (!base) return;
-  window.dispatchEvent(new CustomEvent("map-focus-clan", { detail:base }));
+  if (base.clanBase) window.dispatchEvent(new CustomEvent("map-focus-clan", { detail:base }));
   if (zoom < .8) setZoom(Math.min(1, WORLD_MAP.maxZoom));
   focusLocation(base);
 });
@@ -2629,6 +2643,16 @@ function syncRegionScale(location) {
   box.hidden = !isVillage;
   syncNotVillageNote(location);
   if (!isVillage) { renderVillageMembers(null); return; }
+  if (location.errantSettlement) {
+    document.getElementById("region-scale-label").textContent = "Assentamento errante";
+    document.getElementById("region-territory").textContent = "Sem liderança · expansão indisponível";
+    document.getElementById("region-disputes").textContent = "";
+    document.getElementById("region-lots").textContent = "";
+    reinoButton.hidden = true;
+    document.getElementById("region-colors").hidden = true;
+    renderVillageMembers(null);
+    return;
+  }
   const scale = villageScale(location);
   document.getElementById("region-scale-label").textContent = `${scale.label} — ${scale.rule}`;
   const disputes = territoryConflicts(locations.filter(item => item.type === "vila" && countsForBorders(item))).filter(pair => pair.a.id === location.id || pair.b.id === location.id).map(pair => (pair.a.id === location.id ? pair.b : pair.a).name);
@@ -3175,13 +3199,13 @@ onAuthStateChanged(auth, async user => {
   document.getElementById("open-admin-creation").hidden = !isAdmin;
   readHere();
   await loadClanBases().catch(error => console.warn(error));
-  if (!hereLocationId && currentFicha.origem?.tipo !== "errante") hereLocationId = ownClanBase()?.id || null;
+  if (!hereLocationId) hereLocationId = ownStartingPlace()?.id || null;
   await loadMyPending();
   await loadAdminSecrets();
   await loadFog();
   window.SHOGUN_MAP_VIEW = {
     canSee: canSeeMapPoint,
-    ownClan: clan => clanSlug(clan) === clanSlug(currentFicha?.cla),
+    ownClan: clan => Boolean(ownClanBase() && clanSlug(clan) === clanSlug(currentFicha?.cla)),
     openClan: openClanBase
   };
   await Promise.all([loadLocations(), loadAdminReview(), loadRoutes()]);

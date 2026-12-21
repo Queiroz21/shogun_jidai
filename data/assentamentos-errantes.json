@@ -1,0 +1,26 @@
+[
+  {
+    "id": "base-errante-barracas-do-degelo",
+    "area": "refugio-do-degelo",
+    "name": "Barracas do Degelo",
+    "description": "Pequeno abrigo de cabanas e tendas remendadas, onde viajantes dividem lenha e se protegem do frio.",
+    "x": 45.5,
+    "y": 24.6
+  },
+  {
+    "id": "base-errante-pouso-das-margens",
+    "area": "vale-dos-foragidos",
+    "name": "Pouso das Margens",
+    "description": "Alguns casebres de madeira reaproveitada perto dos rios. Seus moradores vivem de pesca, coleta e trocas entre viajantes.",
+    "x": 24.6,
+    "y": 57.1
+  },
+  {
+    "id": "base-errante-vila-da-poeira",
+    "area": "savana-dos-sem-cla",
+    "name": "Vila da Poeira",
+    "description": "Um punhado de tendas e abrigos de palha próximos a um poço, mantidos por errantes que dividem o pouco que possuem.",
+    "x": 59.1,
+    "y": 56.9
+  }
+]

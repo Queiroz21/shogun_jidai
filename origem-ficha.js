@@ -47,10 +47,13 @@ function addStyle() {
   document.head.append(style);
 }
 
-function showChooser({ ficha, clan, zonas, onSave }) {
+function showChooser({ ficha, clan, zonas, assentamentos, onSave }) {
   addStyle();
   const regiaoCla = norm(clan?.regiao);
-  const errantes = zonas.areas.filter(area => area.categoria === "errante");
+  const errantes = assentamentos.map(settlement => {
+    const area = zonas.areas.find(entry => entry.id === settlement.area);
+    return { id:settlement.area, nome:`${settlement.name} · ${area.nome}`, description:settlement.description };
+  });
   const terras = zonas.areas.filter(area => area.categoria !== "errante" && area.categoria !== "mar");
   const ponto = zonas.clas_pontos?.find(item => item.cla === ficha.cla);
   const isErranteDeNascenca = regiaoCla === "zonas errantes" || regiaoCla === "errante";
@@ -81,8 +84,16 @@ function showChooser({ ficha, clan, zonas, onSave }) {
     extra.replaceChildren();
     erro.textContent = "";
     if (tipo === "errante") {
-      extra.append(el("label", { for: "origem-area", text: "Qual zona errante será a sua?" }),
-        select(errantes, isErranteDeNascenca ? ponto?.area : ""));
+      const options = select(errantes, isErranteDeNascenca ? ponto?.area : "");
+      options.options[0].textContent = "Escolha o assentamento";
+      const description = el("p", { text:"Assentamentos pobres, sem liderança e sem expansão por enquanto." });
+      const updateDescription = () => {
+        const shelter = errantes.find(entry => entry.id === options.value);
+        description.textContent = shelter ? shelter.description + " Sem liderança e sem expansão." : "Assentamentos pobres, sem liderança e sem expansão por enquanto.";
+      };
+      options.addEventListener("change", updateDescription);
+      updateDescription();
+      extra.append(el("label", { for: "origem-area", text: "Em qual assentamento errante você quer começar?" }), options, description);
       if (!isErranteDeNascenca) {
         extra.append(el("label", { for: "origem-historia", text: "Como e por que você renegou o clã?" }),
           el("textarea", { id: "origem-historia", maxlength: "1500", placeholder: "Conte em poucas linhas. A ADM pode pedir mais detalhes." }));
@@ -214,8 +225,11 @@ function showUchihaDraw(ficha, onSave) {
       const isAdminAccount = ficha.admin === true;
       const clan = (await getDoc(doc(db, "clas", ficha.cla))).data();
       if (!ficha.origem && !isAdminAccount) {
-        const zonas = await fetch("data/zonas-mundo.json?v=origem1").then(response => response.json());
-        await new Promise(resolve => showChooser({ ficha, clan, zonas,
+        const [zonas, assentamentos] = await Promise.all([
+          fetch("data/zonas-mundo.json?v=origem1").then(response => response.json()),
+          fetch("data/assentamentos-errantes.json?v=1").then(response => { if (!response.ok) throw new Error("Assentamentos indisponíveis"); return response.json(); })
+        ]);
+        await new Promise(resolve => showChooser({ ficha, clan, zonas, assentamentos,
           onSave: async origem => { await updateDoc(doc(db, "fichas", fichaId), { origem }); resolve(); } }));
       }
       await grantDoujutsu(db, fichaId, ficha, clan).catch(error => console.warn("Dōjutsu do clã não aplicado.", error));

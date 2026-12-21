@@ -124,6 +124,7 @@ const SIDE_NAMES = { N:"norte", S:"sul", E:"leste", W:"oeste" };
 function settlementPlan(type, zone, random, isBase) {
   const house = () => pick(random, zone.houses);
   switch (type) {
+    case "abrigo-errante": return { buildings:["tenda", "tenda", "casa-2"], props:["fogueira", "poco", "lenha", "sacos"] };
     case "vila": return { buildings:[...Array.from({ length:4 + Math.floor(random() * 3) }, house), zone.special.includes("loja") ? "loja" : "armazem"], props:["poco", "lanterna-pedra", "lanterna-pedra", "barril", "placa"], yard:false };
     case "dojo": return { buildings:["dojo", house()], props:["boneco", "alvo", "boneco", "suporte-armas", "lanterna-pedra", "lanterna-pedra"], yard:true };
     case "bandidos": case "covil": return { buildings:["tenda-bandidos", "tenda-bandidos", "tenda-bandidos"], props:["fogueira", "caixa", "barril", "sacos", "suporte-armas", "bandeira"], ring:"palicada" };
@@ -192,7 +193,7 @@ export function generateRegionMap(location, manifest, options = {}) {
   }
 
   // construções em volta do centro
-  const plan = settlementPlan(location.type, zone, random, String(location.id).startsWith("base-"));
+  const plan = settlementPlan(location.errantSettlement ? "abrigo-errante" : location.type, zone, random, String(location.id).startsWith("base-"));
   const free = (x, y, w, h) => {
     for (let yy = y - 1; yy <= y + h; yy++) for (let xx = x - 1; xx <= x + w; xx++) {
       if (!inside(xx, yy) || xx < 2 || yy < 2 || xx > GRID - 3 || yy > GRID - 3) return false;
