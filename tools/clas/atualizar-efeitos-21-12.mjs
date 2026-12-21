@@ -12,7 +12,7 @@ const APLICAR = process.argv.includes("--aplicar");
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const BACKUPS = path.join(os.homedir(), "shogun-backups");
 const PLANILHA = JSON.parse(fs.readFileSync(path.join(AQUI, "planilha-20-12.json"), "utf8"));
-const CLAS = ["Aburame", "Hatake", "Hoshi"];
+const CLAS = process.argv.slice(2).filter(a => !a.startsWith("--")).length ? process.argv.slice(2).filter(a => !a.startsWith("--")) : ["Aburame", "Hatake", "Hoshi"];
 
 // ---------- token do Firebase CLI ----------
 async function token() {

@@ -85,7 +85,7 @@
   "passiva": "Verdade Crua",
   "status": "Disponível",
   "bonus_arvore": "",
-  "efeito": "Torturar um alvo com menos da metade do seu poder mental (PM) obriga-o a dizer a verdade, qualquer que seja a pergunta."
+  "efeito": "Torturar um alvo com menos da metade do seu ESP (Espírito) obriga-o a dizer a verdade, qualquer que seja a pergunta."
  },
  {
   "id": "Juugo",
@@ -93,7 +93,7 @@
   "passiva": "Transformação Natural",
   "status": "Disponível",
   "bonus_arvore": "",
-  "efeito": "3x por batalha pode absorver chakra natural e recuperar 25% do HP e CH totais. Cada uso faz perder 15% do PM total, deixando o personagem cada vez mais irracional."
+  "efeito": "3x por batalha pode absorver chakra natural e recuperar 25% do HP e do Chakra totais. Cada uso tira 15% do INT (Intelecto) até o fim da cena, o que também reduz o Chakra e deixa o personagem cada vez mais irracional."
  },
  {
   "id": "Kaguya",
