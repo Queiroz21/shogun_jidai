@@ -636,7 +636,8 @@ const WIKI_SKILL_SLUGS = {
   "Visão de Chakra Avançada": "visao-chakra-avancada-byakugan",
   "Percepção de Fluxo Intermediária": "percepcao-fluxo-intermediaria-byakugan",
   "Percepção Aprimorada": "percepcao-aprimorada-sharingan",
-  "Leitura de Chakra Básica": "leitura-chakra-basica-sharingan"
+  "Leitura de Chakra Básica": "leitura-chakra-basica-sharingan",
+  "Leitura de Vestígios Naturais": "leitura-vestigios-naturais"
 };
 
 function wikiSkillSlug(skill) {
