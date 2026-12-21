@@ -4,7 +4,7 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=neve1";
+const DATA_URL = "data/oficios.json?v=atkdef1";
 const CRAFT_URL = "data/craft.json?v=neve1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios3`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
@@ -144,7 +144,7 @@ function equipPage(e) {
       ${kind === "armadura" && e.acabamento ? `<h2>Acabamento (planilha)</h2><p>${esc(e.acabamento)}</p>` : ""}
       ${kind === "oficio" ? usoLista(e.id) : ""}
     </div>${facts([["Id", `<code>${esc(e.id)}</code>`], ["Rank", rankTag(e.rank)], ["Região", e.regiao ? esc(regionName(e.regiao)) : ""],
-      ["Peça", e.peca ? esc(e.peca) : ""], ["DEF", e.def], ["ATK", e.atk], ["Alcance", e.alcance ? esc(e.alcance) : ""], ["Elemento", e.elemento ? esc(e.elemento) : ""],
+      ["Peça", e.peca ? esc(e.peca) : ""], ["DEF", e.def === undefined ? "" : `${e.def} por golpe físico${e.slot === "Tórax" ? " (tórax vale o dobro)" : ""}`], ["ATK", e.atk === undefined ? "" : `+${e.atk} de dano por acerto`], ["Classe", e.classe ? esc(e.classe) : ""], ["Peso", e.peso_kg ? `${String(e.peso_kg).replace(".", ",")} kg` : ""], ["Alcance", e.alcance ? esc(e.alcance) : ""], ["Elemento", e.elemento ? esc(e.elemento) : ""],
       ["Usa barra", e.usa_barra === undefined ? "" : e.usa_barra ? "sim" : "não"], ["Categoria", esc(e.categoria)],
       ["Nome na planilha", e.nome_planilha ? esc(e.nome_planilha) : ""], ["Id antigo", e.id_antigo ? `<code>${esc(e.id_antigo)}</code>` : ""],
       ["Família", e.familia ? esc(e.familia) : ""]])}</div>`;
@@ -199,6 +199,35 @@ function howTo(id) {
   };
   const steps = confirmed[id] ?? c?.como_funciona;
   return steps ? `<div class="howto"><h2>Como funciona</h2><ul>${steps.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
+}
+const kg = v => `${String(v).replace(".", ",")} kg`;
+const RANKS_EQ = ["E", "D", "C", "B", "A", "S"];
+function armasTabela() {
+  const classes = ["leve", "média", "pesada"];
+  const val = (r, c) => data.armas.find(a => a.rank === r && a.classe === c)?.atk;
+  const ATK = { E: [5, 5, 10], D: [5, 10, 10], C: [10, 15, 20], B: [15, 20, 25], A: [20, 25, 35], S: [25, 35, 45] };
+  const lista = data.armas.filter(passes);
+  return `<h2>Dano das armas (ATK)</h2>
+    <p>O ATK é somado ao golpe físico: <b>golpe do rank + 2 × modificador de FOR + ATK</b>. Arredonde o total ao múltiplo de 5 mais próximo. <a href="regras.html#equipamentos">Regra completa</a>.</p>
+    <table class="craft"><thead><tr><th>Rank</th>${classes.map(c => `<th>${c[0].toUpperCase() + c.slice(1)}</th>`).join("")}</tr></thead><tbody>
+    ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td>${ATK[r].map((v, i) => `<td>+${val(r, classes[i]) ?? v}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <p><small>Leves: kunai, shuriken, senbon, fukiya, tantō, sai, kama, jitte, kakute, tekko-kagi, makibishi. Médias: katana, wakizashi, tessen, hankyū, yumi, fūma shuriken, kusari-fundo, kusarigama. Pesadas: mori, yari, nodachi, naginata, kanabō, ōtsuchi.</small></p>
+    <h2>Todas as armas</h2>
+    <div class="table-scroll"><table class="craft"><thead><tr><th>Arma</th><th>Tipo</th><th>Rank</th><th>Classe</th><th>ATK</th><th>Peso</th><th>Alcance</th><th>Efeito</th></tr></thead><tbody>
+    ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.tipo)}</td><td>${rankTag(a.rank)}</td><td>${esc(a.classe)}</td><td>+${a.atk}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.alcance)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+function armadurasTabela() {
+  const DEF = { E: 1, D: 1, C: 2, B: 3, A: 4, S: 5 };
+  const lista = data.armaduras.filter(passes);
+  return `<h2>Defesa das armaduras (DEF)</h2>
+    <p>Cada golpe físico recebido perde a soma da DEF das peças vestidas. Armadura e guarda juntas nunca tiram mais da metade do golpe. Não vale contra jutsu, a não ser que o efeito da peça diga. <a href="regras.html#equipamentos">Regra completa</a>.</p>
+    <table class="craft"><thead><tr><th>Rank</th><th>Por peça</th><th>Tórax</th><th>Conjunto de 6 peças</th></tr></thead><tbody>
+    ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td><td>${DEF[r]}</td><td>${DEF[r] * 2}</td><td>${DEF[r] * 7}</td></tr>`).join("")}</tbody></table>
+    <h2>Todas as armaduras</h2>
+    <div class="table-scroll"><table class="craft"><thead><tr><th>Peça</th><th>Lugar</th><th>Rank</th><th>DEF</th><th>Peso</th><th>Efeito</th></tr></thead><tbody>
+    ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.slot)}</td><td>${rankTag(a.rank)}</td><td>${a.def}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
+    </tbody></table></div>`;
 }
 function gallery(rows) {
   return `<div class="item-gallery">${rows.map(r => `<a href="${r.href}" class="item-card">${img(r.pic, r.tile ? "tile mid" : "sprite")}<strong>${esc(r.label)}</strong><small>${esc(r.sub)}</small></a>`).join("") || "<p>Nada encontrado.</p>"}</div>`;
@@ -268,8 +297,8 @@ function overview(tab) {
   if (tab === "pocoes") return head("Poções", `${data.pocoes.length} itens criados do Guia 3 (pomadas, pílulas, antídotos, venenos e elixires).`) + howTo("pocao")
     + `<table class="craft"><thead><tr><th>Item</th><th>Rank</th><th>Tipo</th><th>Efeito</th></tr></thead><tbody>${data.pocoes.filter(passes).map(p => `<tr><td>${link(p.id)}</td><td>${rankTag(p.rank)}</td><td>${esc(p.subtipo)}</td><td>${esc(p.funcao)}</td></tr>`).join("")}</tbody></table>
       <p><small>As páginas das poções ficam em Craft e coleta (receita, cadeia de coleta e ervas).</small></p>`;
-  if (tab === "armas") return head("Armas", `${data.armas.length} armas: cada região com seu estilo de luta, 2 por rank.`) + howTo("armas") + `<h2>Barras de metal</h2><p>${data.barras.map(b => link(b.id)).join(" · ")}</p>` + gallery(rows);
-  if (tab === "armaduras") return head("Armaduras", `${data.armaduras.length} peças da planilha, com nome, história e efeito próprio.`) + howTo("armaduras") + gallery(rows);
+  if (tab === "armas") return head("Armas", `${data.armas.length} armas: cada região com seu estilo de luta, 2 por rank.`) + howTo("armas") + armasTabela() + `<h2>Barras de metal</h2><p>${data.barras.map(b => link(b.id)).join(" · ")}</p>` + gallery(rows);
+  if (tab === "armaduras") return head("Armaduras", `${data.armaduras.length} peças da planilha, com nome, história e efeito próprio.`) + howTo("armaduras") + armadurasTabela() + gallery(rows);
   if (tab === "pergaminhos") return head("Pergaminhos", `${data.pergaminhos.length} pergaminhos em ${new Set(data.pergaminhos.map(p => p.familia)).size} famílias.`) + howTo("pergaminhos")
     + `<h2>Papel, tinta e pincel</h2><p>${data.materiais_oficio.filter(m => ["papel", "tinta", "pincel"].includes(m.tipo)).map(m => link(m.id)).join(" · ")}</p>`
     + `<h2>No mapa local</h2><p>Pergaminhos perdidos aparecem em ruínas e santuários: ${["e", "d", "c", "b", "a", "s"].map(r => img(TILE(`pergaminho-perdido-${r}`), "tile mid")).join("")}</p>` + gallery(rows);
@@ -289,7 +318,7 @@ function entries(tab) {
   if (tab === "pesca") return [...data.peixes.map(e => row(e, `${e.agua === "doce" ? "água doce" : "oceano"} · ${regionName(e.regiao)}${e.neve ? " ❄ neve" : ""} · ${e.rank}`)),
     ...data.animais.filter(a => a.pesca).map(e => row(e, `oceano · bestiário · ${e.rank}`))];
   if (tab === "bentos") return data.bentos.map(e => row(e, `${regionName(e.regiao)} · ${e.rank}`));
-  if (tab === "armas") return data.armas.map(e => row(e, `${e.tipo} · ${regionName(e.regiao)} · ATK ${e.atk}`));
+  if (tab === "armas") return data.armas.map(e => row(e, `${e.tipo} (${e.classe}) · ${regionName(e.regiao)} · ATK +${e.atk}`));
   if (tab === "armaduras") return data.armaduras.map(e => row(e, `${e.slot} · ${regionName(e.regiao)} · DEF ${e.def}`));
   if (tab === "pergaminhos") return data.pergaminhos.map(e => row(e, `rank ${e.rank}`));
   if (tab === "marionetes") return puppetRecipes.map(e => ({ href:`#marionete/${e.id}`, label:e.name, clan:e.clan.id,

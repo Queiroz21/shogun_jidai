@@ -430,3 +430,37 @@ W = [
   "Foice de placa quitinosa do verme colossal numa corrente de escamas da serpente titã. Serpenteia sozinha.",
   "Serpente Titã: 1x por cena, a corrente prende até 2 alvos por 1 turno."),
 ]
+
+# ------------------------------------------------------------------ ATK, DEF e PESO (escala de combate, aprovada 20/12)
+# ATK = dano extra por acerto físico (golpe + 2 x mod FOR + ATK). Varia pelo rank e pela classe de peso da arma.
+CLASSE_ARMA = {  # forma -> (classe, peso base em kg)
+    "kakute": ("leve", 0.1), "senbon": ("leve", 0.2), "shuriken": ("leve", 0.2), "kunai": ("leve", 0.3),
+    "fukiya": ("leve", 0.4), "tanto": ("leve", 0.4), "makibishi": ("leve", 0.5), "jitte": ("leve", 0.5),
+    "tekkokagi": ("leve", 0.5), "sai": ("leve", 0.6), "kama": ("leve", 0.6),
+    "tessen": ("média", 0.8), "wakizashi": ("média", 0.9), "hankyu": ("média", 1.0), "katana": ("média", 1.2),
+    "fuma": ("média", 1.5), "kusarifundo": ("média", 1.5), "yumi": ("média", 2.0), "kusarigama": ("média", 2.0),
+    "mori": ("pesada", 2.2), "yari": ("pesada", 2.5), "nodachi": ("pesada", 2.5), "naginata": ("pesada", 3.0),
+    "kanabo": ("pesada", 6.0), "otsuchi": ("pesada", 7.0),
+}
+ATK_TABELA = {  # rank -> (leve, média, pesada)
+    "E": (5, 5, 10), "D": (5, 10, 10), "C": (10, 15, 20), "B": (15, 20, 25), "A": (20, 25, 35), "S": (25, 35, 45),
+}
+PESO_RANK_ARMA = {"E": 1.0, "D": 1.0, "C": 1.1, "B": 1.2, "A": 1.3, "S": 1.3}
+
+# DEF = HP a menos em cada golpe físico recebido; soma das peças vestidas; o tórax vale o dobro.
+DEF_PECA = {"E": 1, "D": 1, "C": 2, "B": 3, "A": 4, "S": 5}
+PESO_SLOT = {"Tórax": 5.0, "Pernas": 2.5, "Ombros": 2.5, "Cabeça": 1.5, "Pés": 1.2, "Mãos": 0.8}
+PESO_RANK_ARMADURA = {"E": 1.0, "D": 1.2, "C": 1.5, "B": 1.7, "A": 1.8, "S": 1.8}
+
+
+def arma_stats(forma, rank):
+    classe, peso = CLASSE_ARMA[forma]
+    atk = ATK_TABELA[rank][("leve", "média", "pesada").index(classe)]
+    return {"atk": atk, "classe": classe, "peso_kg": round(peso * PESO_RANK_ARMA[rank], 1)}
+
+
+def armadura_stats(slot, rank, acabamento=""):
+    a = (acabamento or "").lower()
+    fator = 0.8 if ("leve" in a or "mobilidade" in a) else 1.25 if "pesad" in a else 1.0
+    return {"def": DEF_PECA[rank] * (2 if slot == "Tórax" else 1),
+            "peso_kg": round(PESO_SLOT[slot] * PESO_RANK_ARMADURA[rank] * fator, 1)}

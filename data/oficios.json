@@ -104,7 +104,8 @@
    "como_funciona": [
     "Cada arma = parte principal de uma criatura (lâmina, ponta, peso) + parte de outra criatura (cabo, corda, borla) + banho alquímico (do rank C para cima) + barra de metal + madeira da região (armas com cabo).",
     "Estilo por região: Fogo = caçadores da mata (foices, arcos, lanças) · Água = pescadores (agulhas, arpões, correntes, leques) · Vento = nômades (estrelas de vento, zarabatanas, leques) · Relâmpago = guerreiros da serra (garras de escalar, espadas longas, arcos) · Pedra = mineiros (porretes, martelos, estrepes).",
-    "ATK base por rank (E 50 · D 100 · C 150 · B 200 · A 250 · S 300) ajustado pelo tipo: armas leves e de arremesso batem menos, porretes e espadas longas batem mais.",
+    "ATK = dano extra em cada acerto físico (golpe + 2 × mod. de FOR + ATK). Depende do rank e da classe: leve / média / pesada = E 5/5/10 · D 5/10/10 · C 10/15/20 · B 15/20/25 · A 20/25/35 · S 25/35/45.",
+    "Peso pelo tipo da arma (leves até 0,6 kg, pesadas 2,2 kg ou mais), +10% no C, +20% no B e +30% no A e S. Regra completa em Regras › Armas e armaduras.",
     "O elemento do minério da barra passa para a arma (zarabatanas não têm metal)."
    ]
   },
@@ -117,7 +118,8 @@
    "como_funciona": [
     "Slots: cabeça, tórax, mãos, pernas, pés e ombros. O nome começa pela peça: Zukin/Kabuto/Menpō (cabeça), Haramaki/Dō/Ō-yoroi (tórax), Tekkō/Kote/Yugake (mãos), Suneate/Haidate/Hakama (pernas), Waraji/Tabi/Jika-tabi (pés), Sode/Jinbaori (ombros).",
     "Receita = partes do animal da planilha + uma parte de outra criatura da mesma região + fio, couro e acabamento da própria região (nada de 'linha comum').",
-    "DEF por rank: E 50 · D 100 · C 150 · B 200 · A 250 · S 300.",
+    "DEF = HP a menos em cada golpe físico recebido, somando as peças vestidas. Por peça: E 1 · D 1 · C 2 · B 3 · A 4 · S 5; o tórax vale o dobro. Armadura e guarda juntas nunca tiram mais da metade do golpe.",
+    "Armadura não reduz dano de jutsu, a não ser que o efeito da peça diga (materiais especiais). Em jutsu físico com elemento (ex.: soco de chamas), ela reduz só a parte física.",
     "Algumas peças pedem Barra de metal (coluna 'usa barra' da planilha)."
    ]
   },
@@ -24101,7 +24103,9 @@
    "sprite": "arma-kunai-dente-de-toca",
    "regiao": "fogo",
    "rank": "E",
-   "atk": 45,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.3,
    "alcance": "arremesso / curto",
    "descricao": "Kunai curta com os dentes do rato-da-rocha cravados no fio. Serrilha como um roedor.",
    "propriedade": "Roer: cada acerto seguido no mesmo alvo dá +1 de dano (até +3).",
@@ -24141,7 +24145,9 @@
    "sprite": "arma-fukiya-sopro-de-brejo",
    "regiao": "fogo",
    "rank": "E",
-   "atk": 40,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.4,
    "alcance": "longo",
    "descricao": "Zarabatana de madeira jovem com dardos emplumados. O muco do sapo-verde arde como urtiga.",
    "propriedade": "Ardência: o alvo atingido tem −1 em concentração por 2 turnos.",
@@ -24181,7 +24187,9 @@
    "sprite": "arma-kama-presa-riscada",
    "regiao": "fogo",
    "rank": "D",
-   "atk": 100,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.6,
    "alcance": "curto",
    "descricao": "Foice curta de lavrador com a presa do javali como lâmina. Corta mato e garganta com o mesmo gesto.",
    "propriedade": "Ceifar: +1 para abrir caminho na mata e +1 de dano contra animais.",
@@ -24226,7 +24234,9 @@
    "sprite": "arma-tanto-anel-de-cobra",
    "regiao": "fogo",
    "rank": "D",
-   "atk": 95,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.4,
    "alcance": "curto",
    "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
    "propriedade": "Picada: 1x por cena, o acerto envenena levemente.",
@@ -24276,7 +24286,9 @@
    "sprite": "arma-hankyu-olho-de-ferro",
    "regiao": "fogo",
    "rank": "C",
-   "atk": 140,
+   "atk": 15,
+   "classe": "média",
+   "peso_kg": 1.1,
    "alcance": "longo",
    "descricao": "Arco curto de caçador noturno. As pontas das flechas são garras da coruja-ferro e a corda é tendão de jaguatirica.",
    "propriedade": "Caça Noturna: sem penalidade para atirar no escuro.",
@@ -24326,7 +24338,9 @@
    "sprite": "arma-katana-comando-do-alfa",
    "regiao": "fogo",
    "rank": "C",
-   "atk": 160,
+   "atk": 15,
+   "classe": "média",
+   "peso_kg": 1.3,
    "alcance": "médio",
    "descricao": "Ferrões de escorpião fundidos no hamon e cabo em pele do lobo-alfa. Quem a empunha é seguido.",
    "propriedade": "Comando: aliados na cena ganham +1 de iniciativa.",
@@ -24376,7 +24390,9 @@
    "sprite": "arma-kusarigama-galhada-ancestral",
    "regiao": "fogo",
    "rank": "B",
-   "atk": 200,
+   "atk": 20,
+   "classe": "média",
+   "peso_kg": 2.4,
    "alcance": "médio (corrente)",
    "descricao": "Foice de chifre largo presa a três metros de corrente. Gira como galho ao vento.",
    "propriedade": "Enlaçar: prende as pernas de um alvo a até 3 m (ele perde o movimento por 1 turno).",
@@ -24421,7 +24437,9 @@
    "sprite": "arma-yari-presa-de-ferro",
    "regiao": "fogo",
    "rank": "B",
-   "atk": 210,
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 3.0,
    "alcance": "médio",
    "descricao": "Lança com a presa curva do javardo-ferro como ponta. Feita para parar investidas.",
    "propriedade": "Contra-investida: quem avança contra você sofre +2 de dano.",
@@ -24471,7 +24489,9 @@
    "sprite": "arma-naginata-garra-da-lua-nova",
    "regiao": "fogo",
    "rank": "A",
-   "atk": 275,
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 3.9,
    "alcance": "médio",
    "descricao": "Alabarda de lâmina curva como a garra da pantera. À noite, o fio parece sumir.",
    "propriedade": "Lâmina Invisível: à noite, o primeiro ataque da cena não pode ser bloqueado.",
@@ -24521,7 +24541,9 @@
    "sprite": "arma-nodachi-espinha-da-montanha",
    "regiao": "fogo",
    "rank": "A",
-   "atk": 290,
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 3.2,
    "alcance": "médio",
    "descricao": "Espada longa com uma espinha de osso denso ao longo do dorso. Pesada, mas parte escudos.",
    "propriedade": "Quebra-Guarda: ignora 1 de defesa da armadura do alvo.",
@@ -24566,7 +24588,9 @@
    "sprite": "arma-yumi-silencio-real",
    "regiao": "fogo",
    "rank": "S",
-   "atk": 300,
+   "atk": 35,
+   "classe": "média",
+   "peso_kg": 2.6,
    "alcance": "longo",
    "descricao": "Arco longo de osso leve e penas reais. A flecha chega antes do som da corda.",
    "propriedade": "Flecha Muda: o alvo não sabe de onde veio; 1x por cena, crítico garantido contra alvo desprevenido.",
@@ -24615,7 +24639,9 @@
    "sprite": "arma-katana-coracao-do-colosso",
    "regiao": "fogo",
    "rank": "S",
-   "atk": 315,
+   "atk": 35,
+   "classe": "média",
+   "peso_kg": 1.6,
    "alcance": "médio",
    "descricao": "Lâmina forjada com osso titânico e um pedaço do coração do colosso no pomo. Bate como um segundo coração.",
    "propriedade": "Batimento: cada inimigo derrotado devolve 2 de vida.",
@@ -24664,7 +24690,9 @@
    "sprite": "arma-senbon-osso-de-gaivota",
    "regiao": "agua",
    "rank": "E",
-   "atk": 40,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.2,
    "alcance": "arremesso",
    "descricao": "Agulhas de osso de gaivota polidas com escama de peixe-prata. Somem no reflexo da água.",
    "propriedade": "Brilho Falso: sob sol forte ou na água, o alvo tem −1 para se esquivar.",
@@ -24704,7 +24732,9 @@
    "sprite": "arma-shuriken-concha-cinza",
    "regiao": "agua",
    "rank": "E",
-   "atk": 40,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.2,
    "alcance": "arremesso",
    "descricao": "Estrela de quatro pontas com borda de concha. Estilhaça dentro do alvo.",
    "propriedade": "Cacos: o acerto deixa estilhaços (1 de dano no turno seguinte).",
@@ -24744,7 +24774,9 @@
    "sprite": "arma-sai-espinha-azul",
    "regiao": "agua",
    "rank": "D",
-   "atk": 95,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.6,
    "alcance": "curto",
    "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
    "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca.",
@@ -24784,7 +24816,9 @@
    "sprite": "arma-kusari-fundo-ventosa",
    "regiao": "agua",
    "rank": "D",
-   "atk": 95,
+   "atk": 10,
+   "classe": "média",
+   "peso_kg": 1.5,
    "alcance": "médio (corrente)",
    "descricao": "Corrente com pesos de ventosa nas pontas. Gruda no braço do inimigo e não larga.",
    "propriedade": "Grudar: o alvo atingido tem −1 em ataques por 1 turno.",
@@ -24829,7 +24863,9 @@
    "sprite": "arma-mori-martelo-raso",
    "regiao": "agua",
    "rank": "C",
-   "atk": 160,
+   "atk": 20,
+   "classe": "pesada",
+   "peso_kg": 2.4,
    "alcance": "médio / arremesso",
    "descricao": "Arpão com farpas de cartilagem que volta à mão por uma corda de couro de raia.",
    "propriedade": "Fisgar: puxa o alvo atingido 2 metros para perto.",
@@ -24874,7 +24910,9 @@
    "sprite": "arma-wakizashi-faisca-da-enguia",
    "regiao": "agua",
    "rank": "C",
-   "atk": 150,
+   "atk": 15,
+   "classe": "média",
+   "peso_kg": 1.0,
    "alcance": "curto",
    "descricao": "Espada curta com guarda de casco de tartaruga e cabo de enguia. O muco condutor faz a lâmina estalar.",
    "propriedade": "Choque: 1x por cena, se o alvo estiver molhado, o acerto o atordoa por 1 turno.",
@@ -24924,7 +24962,9 @@
    "sprite": "arma-tessen-serra-das-mares",
    "regiao": "agua",
    "rank": "B",
-   "atk": 180,
+   "atk": 20,
+   "classe": "média",
+   "peso_kg": 1.0,
    "alcance": "curto",
    "descricao": "Leque de ferro com varetas de lâmina natural. Fechado é bastão, aberto é serra.",
    "propriedade": "Leque: +1 de defesa contra arremessos e flechas.",
@@ -24974,7 +25014,9 @@
    "sprite": "arma-naginata-mandibula-salobra",
    "regiao": "agua",
    "rank": "B",
-   "atk": 220,
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 3.6,
    "alcance": "médio",
    "descricao": "Lâmina longa serrilhada com dentes de tubarão-areia. O cabo de couro de crocodilo nunca escorrega.",
    "propriedade": "Dilacerar: acertos causam sangramento (1 de dano por 2 turnos).",
@@ -25024,7 +25066,9 @@
    "sprite": "arma-kusarigama-abraco-abissal",
    "regiao": "agua",
    "rank": "A",
-   "atk": 250,
+   "atk": 25,
+   "classe": "média",
+   "peso_kg": 2.6,
    "alcance": "médio (corrente)",
    "descricao": "Foice de presa de morsa presa a uma corrente trançada de tentáculo. Enrola-se sozinha no alvo.",
    "propriedade": "Tentáculo: agarra um alvo a até 4 m; ele só se solta vencendo um teste.",
@@ -25074,7 +25118,9 @@
    "sprite": "arma-yumi-cauda-real",
    "regiao": "agua",
    "rank": "A",
-   "atk": 250,
+   "atk": 25,
+   "classe": "média",
+   "peso_kg": 2.6,
    "alcance": "longo",
    "descricao": "Arco longo revestido de couro de raia imperial. Cada flecha leva um ferrão elétrico.",
    "propriedade": "Ferrão Elétrico: flechas causam +1 de dano de Raio.",
@@ -25124,7 +25170,9 @@
    "sprite": "arma-mori-tridente-do-leviata",
    "regiao": "agua",
    "rank": "S",
-   "atk": 315,
+   "atk": 45,
+   "classe": "pesada",
+   "peso_kg": 2.9,
    "alcance": "médio / arremesso",
    "descricao": "Tridente de osso colossal. Dizem que, cravado na areia, chama a maré alta.",
    "propriedade": "Maré Alta: 1x por missão, alaga a área por 3 turnos (inimigos −1 de movimento).",
@@ -25174,7 +25222,9 @@
    "sprite": "arma-tessen-sangue-absoluto",
    "regiao": "agua",
    "rank": "S",
-   "atk": 270,
+   "atk": 35,
+   "classe": "média",
+   "peso_kg": 1.0,
    "alcance": "curto",
    "descricao": "Leque de guerra com varetas de osso ritual e pano de couro de tubarão ancestral. Abre com estalo de onda.",
    "propriedade": "Onda Cortante: 1x por cena, um ataque em leque atinge todos à sua frente.",
@@ -25224,7 +25274,9 @@
    "sprite": "arma-shuriken-ferrao-amarelo",
    "regiao": "ventos",
    "rank": "E",
-   "atk": 40,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.2,
    "alcance": "arremesso",
    "descricao": "Estrela de três pontas, cada uma com um ferrão de escorpião amarelo. Zumbe ao voar.",
    "propriedade": "Zumbido: o alvo atingido tem −1 de defesa no turno seguinte.",
@@ -25269,7 +25321,9 @@
    "sprite": "arma-kunai-dente-de-sal",
    "regiao": "ventos",
    "rank": "E",
-   "atk": 45,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.3,
    "alcance": "arremesso / curto",
    "descricao": "Kunai de lâmina larga com dentes de rato no fio e cabo de escama de lagarto. Ferramenta de quem vive na areia.",
    "propriedade": "Sobrevivente: serve para cavar, cortar corda e escalar; +1 em sobrevivência no deserto.",
@@ -25309,7 +25363,9 @@
    "sprite": "arma-fuma-lua-de-areia",
    "regiao": "ventos",
    "rank": "D",
-   "atk": 100,
+   "atk": 10,
+   "classe": "média",
+   "peso_kg": 1.5,
    "alcance": "arremesso",
    "descricao": "Shuriken dobrável de quatro lâminas com borda de casca de besouro. Volta quando lançada contra o vento.",
    "propriedade": "Bumerangue: em campo aberto, volta à mão depois do arremesso.",
@@ -25349,7 +25405,9 @@
    "sprite": "arma-fukiya-asa-do-crepusculo",
    "regiao": "ventos",
    "rank": "D",
-   "atk": 80,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.4,
    "alcance": "longo",
    "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
    "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar.",
@@ -25394,7 +25452,9 @@
    "sprite": "arma-tessen-asa-do-sol",
    "regiao": "ventos",
    "rank": "C",
-   "atk": 135,
+   "atk": 15,
+   "classe": "média",
+   "peso_kg": 0.9,
    "alcance": "curto",
    "descricao": "Leque de penas longas de abutre e varetas de chifre. Um aceno levanta uma cortina de areia.",
    "propriedade": "Cortina de Areia: 1x por cena, cega os inimigos à sua frente por 1 turno.",
@@ -25439,7 +25499,9 @@
    "sprite": "arma-tanto-cuspe-de-cobra",
    "regiao": "ventos",
    "rank": "C",
-   "atk": 140,
+   "atk": 10,
+   "classe": "leve",
+   "peso_kg": 0.4,
    "alcance": "curto",
    "descricao": "Punhal com um canal oco por onde o veneno muscular escorre até a ponta.",
    "propriedade": "Paralisia: 1x por cena, o acerto trava um membro do alvo por 1 turno.",
@@ -25489,7 +25551,9 @@
    "sprite": "arma-fuma-ferrao-negro",
    "regiao": "ventos",
    "rank": "B",
-   "atk": 200,
+   "atk": 20,
+   "classe": "média",
+   "peso_kg": 1.8,
    "alcance": "arremesso",
    "descricao": "Grande shuriken de vento com quatro ferrões negros nas pontas. Gira como redemoinho.",
    "propriedade": "Redemoinho: atinge até 2 alvos em linha.",
@@ -25534,7 +25598,9 @@
    "sprite": "arma-naginata-crista-de-fogo",
    "regiao": "ventos",
    "rank": "B",
-   "atk": 220,
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 3.6,
    "alcance": "médio",
    "descricao": "Alabarda de lâmina larga com bainha de couro de crista que guarda calor. A lâmina sai fumegando.",
    "propriedade": "Lâmina Quente: +1 de dano de Fogo; queima cordas e tecidos.",
@@ -25584,7 +25650,9 @@
    "sprite": "arma-yumi-juba-dourada",
    "regiao": "ventos",
    "rank": "A",
-   "atk": 250,
+   "atk": 25,
+   "classe": "média",
+   "peso_kg": 2.6,
    "alcance": "longo",
    "descricao": "Arco longo com empunhadura de couro de leão. O arqueiro sente o vento como o leão sente a presa.",
    "propriedade": "Leitura do Vento: ignora penalidade de vento e tempestade de areia ao atirar.",
@@ -25634,7 +25702,9 @@
    "sprite": "arma-katana-rei-carmesim",
    "regiao": "ventos",
    "rank": "A",
-   "atk": 260,
+   "atk": 25,
+   "classe": "média",
+   "peso_kg": 1.6,
    "alcance": "médio",
    "descricao": "Katana de hamon vermelho com o ferrão do escorpião-rei fundido no aço. O fio vive úmido de veneno.",
    "propriedade": "Hamon Carmesim: acertos críticos envenenam (moderado).",
@@ -25684,7 +25754,9 @@
    "sprite": "arma-fuma-olho-da-tempestade",
    "regiao": "ventos",
    "rank": "S",
-   "atk": 300,
+   "atk": 35,
+   "classe": "média",
+   "peso_kg": 2.0,
    "alcance": "arremesso",
    "descricao": "Shuriken colossal de escamas lendárias. Ao girar, arrasta a areia em volta como uma tempestade.",
    "propriedade": "Tempestade: 1x por cena, todos na área têm −1 nos ataques por 2 turnos.",
@@ -25729,7 +25801,9 @@
    "sprite": "arma-nodachi-ferrao-divino",
    "regiao": "ventos",
    "rank": "S",
-   "atk": 345,
+   "atk": 45,
+   "classe": "pesada",
+   "peso_kg": 3.2,
    "alcance": "médio",
    "descricao": "Espada longa curva como a cauda do escorpião-deus. A ponta é o próprio ferrão mítico.",
    "propriedade": "Ferroada Divina: 1x por missão, o golpe envenena gravemente e ignora resistência a veneno.",
@@ -25779,7 +25853,9 @@
    "sprite": "arma-kakute-dente-de-pedra",
    "regiao": "relampago",
    "rank": "E",
-   "atk": 40,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.1,
    "alcance": "curto",
    "descricao": "Anel de couro com três dentes de roedor. Parece enfeite até virar garra.",
    "propriedade": "Escondido: passa em revista; +1 no primeiro soco da cena.",
@@ -25819,7 +25895,9 @@
    "sprite": "arma-kunai-pluma-de-penhasco",
    "regiao": "relampago",
    "rank": "E",
-   "atk": 45,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.3,
    "alcance": "arremesso / curto",
    "descricao": "Kunai leve com cabo de osso oco e penas na argola. Voa reto mesmo no vento da serra.",
    "propriedade": "Voo Reto: arremessos ignoram penalidade de vento.",
@@ -25858,7 +25936,9 @@
    "sprite": "arma-tekko-kagi-garra-de-carcara",
    "regiao": "relampago",
    "rank": "D",
-   "atk": 95,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.5,
    "alcance": "curto",
    "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
    "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima.",
@@ -25898,7 +25978,9 @@
    "sprite": "arma-senbon-agulha-da-nevoa",
    "regiao": "relampago",
    "rank": "D",
-   "atk": 80,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.2,
    "alcance": "arremesso",
    "descricao": "Agulhas finas de osso tingidas com veneno de serpente cinza. Somem na neblina dos picos.",
    "propriedade": "Ponto Vital: o acerto tira 1 de movimento do alvo por 2 turnos.",
@@ -25944,7 +26026,9 @@
    "sprite": "arma-katana-chifre-de-granito",
    "regiao": "relampago",
    "rank": "C",
-   "atk": 160,
+   "atk": 15,
+   "classe": "média",
+   "peso_kg": 1.3,
    "alcance": "médio",
    "descricao": "Aço da serra com guarda de chifre de cabra-alfa e cabo de couro de lobo. Equilibrada para lutar em encosta.",
    "propriedade": "Encosta: sem penalidade em terreno inclinado; +1 atacando de cima.",
@@ -25994,7 +26078,9 @@
    "sprite": "arma-yumi-olho-da-aguia",
    "regiao": "relampago",
    "rank": "C",
-   "atk": 150,
+   "atk": 15,
+   "classe": "média",
+   "peso_kg": 2.2,
    "alcance": "longo",
    "descricao": "Arco longo com flechas de pena de águia. Dizem que o olho no punho ainda pisca.",
    "propriedade": "Mira de Águia: +1 para acertar alvos distantes e alcance maior.",
@@ -26044,7 +26130,9 @@
    "sprite": "arma-kanabo-presa-do-colosso",
    "regiao": "relampago",
    "rank": "B",
-   "atk": 240,
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 7.2,
    "alcance": "médio",
    "descricao": "Porrete cravejado com as presas do javali colosso. O peso é a técnica.",
    "propriedade": "Golpe Pesado: derruba alvos rank C ou menor.",
@@ -26094,7 +26182,9 @@
    "sprite": "arma-kusarigama-asa-do-condor",
    "regiao": "relampago",
    "rank": "B",
-   "atk": 200,
+   "atk": 20,
+   "classe": "média",
+   "peso_kg": 2.4,
    "alcance": "médio (corrente)",
    "descricao": "Foice de corrente longa com penas de condor na argola. Gira acima da cabeça como ave de rapina.",
    "propriedade": "Mergulho: +2 de dano atacando de um ponto mais alto.",
@@ -26144,7 +26234,9 @@
    "sprite": "arma-yari-relampago-rei",
    "regiao": "relampago",
    "rank": "A",
-   "atk": 260,
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 3.2,
    "alcance": "médio",
    "descricao": "Lança de ponta cruzada com borlas de pena da águia-rei. Atrai raios na tempestade.",
    "propriedade": "Para-raios: em tempestade, ataques causam +2 de dano de Raio.",
@@ -26194,7 +26286,9 @@
    "sprite": "arma-nodachi-tempestade-alfa",
    "regiao": "relampago",
    "rank": "A",
-   "atk": 290,
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 3.2,
    "alcance": "médio",
    "descricao": "Nodachi com escamas da serpente imperial no dorso e cabo de couro do lobo alfa. Ruge ao cortar.",
    "propriedade": "Rugido de Trovão: ao derrotar um inimigo, os outros fazem teste ou recuam.",
@@ -26244,7 +26338,9 @@
    "sprite": "arma-katana-grito-do-guardiao",
    "regiao": "relampago",
    "rank": "S",
-   "atk": 315,
+   "atk": 35,
+   "classe": "média",
+   "peso_kg": 1.6,
    "alcance": "médio",
    "descricao": "Lâmina negra com fragmentos de osso do guardião dos picos. Ressoa como trovão a cada corte.",
    "propriedade": "Trovão: 1x por cena, um corte atordoa todos os inimigos ao seu lado.",
@@ -26294,7 +26390,9 @@
    "sprite": "arma-yumi-fim-do-ceu",
    "regiao": "relampago",
    "rank": "S",
-   "atk": 300,
+   "atk": 35,
+   "classe": "média",
+   "peso_kg": 2.6,
    "alcance": "longo",
    "descricao": "Arco gigante de osso titânico com penas colossais. Uma flecha cruza um vale inteiro.",
    "propriedade": "Flecha do Vale: alcance dobrado; 1x por cena, a flecha atravessa e atinge dois alvos.",
@@ -26344,7 +26442,9 @@
    "sprite": "arma-makibishi-casca-pedregosa",
    "regiao": "pedra",
    "rank": "E",
-   "atk": 35,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.5,
    "alcance": "armadilha",
    "descricao": "Estrepes de casca de inseto, jogados no chão para que quem persegue sangre os pés.",
    "propriedade": "Estrepes: quem te persegue perde 1 de movimento e sofre 1 de dano.",
@@ -26384,7 +26484,9 @@
    "sprite": "arma-jitte-dente-de-cascalho",
    "regiao": "pedra",
    "rank": "E",
-   "atk": 45,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.5,
    "alcance": "curto",
    "descricao": "Bastão de ferro com gancho cravejado de dentes. Usado pelos vigias das minas para desarmar ladrões.",
    "propriedade": "Gancho: +1 para desarmar armas curtas.",
@@ -26429,7 +26531,9 @@
    "sprite": "arma-kama-lasca-de-quartzo",
    "regiao": "pedra",
    "rank": "D",
-   "atk": 100,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.6,
    "alcance": "curto",
    "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
    "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra.",
@@ -26479,7 +26583,9 @@
    "sprite": "arma-kunai-pena-de-poeira",
    "regiao": "pedra",
    "rank": "D",
-   "atk": 90,
+   "atk": 5,
+   "classe": "leve",
+   "peso_kg": 0.3,
    "alcance": "arremesso / curto",
    "descricao": "Kunai com cauda de penas de coruja-do-cânion. Voa em silêncio sobre o pedregal.",
    "propriedade": "Voo Silencioso: o arremesso não revela onde você está.",
@@ -26519,7 +26625,9 @@
    "sprite": "arma-tekko-kagi-riso-da-hiena",
    "regiao": "pedra",
    "rank": "C",
-   "atk": 140,
+   "atk": 10,
+   "classe": "leve",
+   "peso_kg": 0.6,
    "alcance": "curto",
    "descricao": "Garras de presas ocas numa luva de couro de hiena. Quem apanha jura ouvir uma risada.",
    "propriedade": "Carniça: +2 de dano contra alvos com menos da metade da vida.",
@@ -26564,7 +26672,9 @@
    "sprite": "arma-otsuchi-chifre-do-planalto",
    "regiao": "pedra",
    "rank": "C",
-   "atk": 180,
+   "atk": 20,
+   "classe": "pesada",
+   "peso_kg": 7.7,
    "alcance": "médio",
    "descricao": "Martelo de guerra com cabeça revestida de escamas grossas e chifres de antílope nas pontas.",
    "propriedade": "Rachar: quebra escudos, portas e carapaças (ignora 1 de defesa).",
@@ -26609,7 +26719,9 @@
    "sprite": "arma-kanabo-espora-ossea",
    "regiao": "pedra",
    "rank": "B",
-   "atk": 240,
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 7.2,
    "alcance": "médio",
    "descricao": "Porrete de oni cravejado de esporas ósseas. Não corta: esmaga.",
    "propriedade": "Esmagar: acertos derrubam alvos rank B ou menor (teste).",
@@ -26659,7 +26771,9 @@
    "sprite": "arma-kusari-fundo-cauda-terrana",
    "regiao": "pedra",
    "rank": "B",
-   "atk": 190,
+   "atk": 20,
+   "classe": "média",
+   "peso_kg": 1.8,
    "alcance": "médio (corrente)",
    "descricao": "Corrente com peso em forma de ferrão. Balança como a cauda do escorpião e pica igual.",
    "propriedade": "Cauda: alcance de 4 m; 1x por cena, o acerto envenena (moderado).",
@@ -26704,7 +26818,9 @@
    "sprite": "arma-otsuchi-colosso-rochoso",
    "regiao": "pedra",
    "rank": "A",
-   "atk": 300,
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 9.1,
    "alcance": "médio",
    "descricao": "Martelo gigantesco com cabeça de couraça de lagarto colosso. O chão treme a cada golpe.",
    "propriedade": "Tremor: 1x por cena, um golpe no chão derruba todos num raio de 3 m (teste).",
@@ -26754,7 +26870,9 @@
    "sprite": "arma-katana-vidro-negro",
    "regiao": "pedra",
    "rank": "A",
-   "atk": 260,
+   "atk": 25,
+   "classe": "média",
+   "peso_kg": 1.6,
    "alcance": "médio",
    "descricao": "Lâmina negra como obsidiana, com o ferrão do escorpião-rei no pomo. Corta como vidro vulcânico.",
    "propriedade": "Fio Vulcânico: +1 de dano; acertos críticos causam sangramento.",
@@ -26804,7 +26922,9 @@
    "sprite": "arma-kanabo-despertar-da-terra",
    "regiao": "pedra",
    "rank": "S",
-   "atk": 360,
+   "atk": 45,
+   "classe": "pesada",
+   "peso_kg": 7.8,
    "alcance": "médio",
    "descricao": "Porrete monolítico feito da couraça do colosso terrano. Pulsa como pedra viva.",
    "propriedade": "Pedra Viva: 1x por missão, ergue um muro que bloqueia um ataque contra todo o grupo.",
@@ -26854,7 +26974,9 @@
    "sprite": "arma-kusarigama-abismo-seco",
    "regiao": "pedra",
    "rank": "S",
-   "atk": 300,
+   "atk": 35,
+   "classe": "média",
+   "peso_kg": 2.6,
    "alcance": "médio (corrente)",
    "descricao": "Foice de placa quitinosa do verme colossal numa corrente de escamas da serpente titã. Serpenteia sozinha.",
    "propriedade": "Serpente Titã: 1x por cena, a corrente prende até 2 alvos por 1 turno.",
@@ -26904,7 +27026,7 @@
    "regiao": "fogo",
    "rank": "E",
    "slot": "Cabeça",
-   "def": 50,
+   "def": 1,
    "categoria": "Comum",
    "ingredientes": [
     {
@@ -26949,7 +27071,8 @@
    "peca": "Zukin",
    "descricao": "Capuz de pele de coelho com penas de coruja na nuca. As orelhas costuradas tremem antes de você ouvir o perigo.",
    "propriedade": "Ouvido de Presa: +1 para perceber emboscadas na mata.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.2
   },
   {
    "id": "luvas-do-esquilo-de-galho",
@@ -26958,7 +27081,7 @@
    "regiao": "fogo",
    "rank": "E",
    "slot": "Mãos",
-   "def": 50,
+   "def": 1,
    "categoria": "Comum",
    "ingredientes": [
     {
@@ -27003,7 +27126,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas finas com a cauda do esquilo enrolada no punho, feitas para quem escala sem balançar um galho.",
    "propriedade": "Agarre de Galho: 1x por cena, não cai ao escalar ou saltar entre árvores.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 0.8
   },
   {
    "id": "botas-do-pato-de-lago",
@@ -27012,7 +27136,7 @@
    "regiao": "fogo",
    "rank": "E",
    "slot": "Pés",
-   "def": 50,
+   "def": 1,
    "categoria": "Comum",
    "ingredientes": [
     {
@@ -27057,7 +27181,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias de palha forradas com pele de pato e untadas com a própria gordura. Atravessam o brejo sem encharcar.",
    "propriedade": "Passo Seco: sem penalidade de terreno alagado em viagens.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.2
   },
   {
    "id": "colete-do-javali-riscado",
@@ -27066,7 +27191,7 @@
    "regiao": "fogo",
    "rank": "D",
    "slot": "Tórax",
-   "def": 100,
+   "def": 2,
    "categoria": "Incomum",
    "ingredientes": [
     {
@@ -27109,7 +27234,8 @@
    "peca": "Haramaki",
    "descricao": "Faixa de couro de javali que envolve o ventre. A gordura curtida fede, mas desvia presas e galhos.",
    "propriedade": "Couro Teimoso: −1 de dano no primeiro golpe de corte da cena.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 6.0
   },
   {
    "id": "manoplas-do-lobo-jovem",
@@ -27118,7 +27244,7 @@
    "regiao": "fogo",
    "rank": "D",
    "slot": "Mãos",
-   "def": 100,
+   "def": 1,
    "categoria": "Incomum",
    "ingredientes": [
     {
@@ -27155,7 +27281,8 @@
    "peca": "Kote",
    "descricao": "Braçais de lobo jovem costurados com tendão. Dizem que dão coragem a quem ainda não caçou sozinho.",
    "propriedade": "Matilha: +1 no ataque quando um aliado luta na mesma cena.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "grevas-da-corca-amarela",
@@ -27164,7 +27291,7 @@
    "regiao": "fogo",
    "rank": "D",
    "slot": "Pernas",
-   "def": 100,
+   "def": 1,
    "categoria": "Incomum",
    "ingredientes": [
     {
@@ -27203,7 +27330,8 @@
    "peca": "Suneate",
    "descricao": "Caneleiras de couro de corça reforçadas por um osso longo de garça. Tão leves que você esquece que estão ali.",
    "propriedade": "Fuga Silenciosa: +1 em fuga e furtividade a pé.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.4
   },
   {
    "id": "bracadeira-do-veado-real",
@@ -27212,7 +27340,7 @@
    "regiao": "fogo",
    "rank": "C",
    "slot": "Mãos",
-   "def": 150,
+   "def": 2,
    "categoria": "Notável",
    "ingredientes": [
     {
@@ -27256,7 +27384,8 @@
    "peca": "Kote",
    "descricao": "Braçadeira de couro nobre gravada com pó de chifre. Os galhos entalhados imitam a coroa do veado-real.",
    "propriedade": "Majestade da Mata: animais E e D da floresta hesitam 1 turno antes de atacar.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.2
   },
   {
    "id": "peitoral-do-urso-menor",
@@ -27265,7 +27394,7 @@
    "regiao": "fogo",
    "rank": "C",
    "slot": "Tórax",
-   "def": 150,
+   "def": 4,
    "categoria": "Notável",
    "ingredientes": [
     {
@@ -27309,7 +27438,8 @@
    "peca": "Dō",
    "descricao": "Couraça de pele de urso endurecida com gordura regenerativa. Ainda guarda o calor de quem hibernou dentro dela.",
    "propriedade": "Hibernação: recupera +1 de vida ao descansar em acampamento.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 7.5
   },
   {
    "id": "botas-da-jaguatirica-baixa",
@@ -27318,7 +27448,7 @@
    "regiao": "fogo",
    "rank": "C",
    "slot": "Pés",
-   "def": 150,
+   "def": 2,
    "categoria": "Notável",
    "ingredientes": [
     {
@@ -27355,7 +27485,8 @@
    "peca": "Jika-tabi",
    "descricao": "Tabi de sola dividida em pele camuflada de jaguatirica, com tendões que amortecem o salto.",
    "propriedade": "Pata Macia: +1 no primeiro ataque surpresa da cena.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.8
   },
   {
    "id": "couraca-do-javardo-ferro",
@@ -27364,7 +27495,7 @@
    "regiao": "fogo",
    "rank": "B",
    "slot": "Tórax",
-   "def": 200,
+   "def": 6,
    "categoria": "Perigoso",
    "ingredientes": [
     {
@@ -27401,7 +27532,8 @@
    "peca": "Dō",
    "descricao": "Placas de couro grosso prensadas com presas curvas viradas para fora. Quem agarra, sangra.",
    "propriedade": "Espinhos de Presa: quem te agarra sofre 1 de dano por turno.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 8.5
   },
   {
    "id": "manoplas-do-lobo-cinzento-anciao",
@@ -27410,7 +27542,7 @@
    "regiao": "fogo",
    "rank": "B",
    "slot": "Mãos",
-   "def": 200,
+   "def": 3,
    "categoria": "Perigoso",
    "ingredientes": [
     {
@@ -27447,7 +27579,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas com os dentes do velho lobo cravados nos nós dos dedos. Cada soco é uma mordida.",
    "propriedade": "Mordida: socos causam sangramento leve (1 de dano por 2 turnos).",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "perneiras-do-cervo-de-chifre-largo",
@@ -27456,7 +27589,7 @@
    "regiao": "fogo",
    "rank": "B",
    "slot": "Pernas",
-   "def": 200,
+   "def": 3,
    "categoria": "Perigoso",
    "ingredientes": [
     {
@@ -27500,7 +27633,8 @@
    "peca": "Haidate",
    "descricao": "Coxais de pele flexível com lascas de chifre largo nas laterais, para saltar de cervo entre raízes.",
    "propriedade": "Salto de Cervo: 1x por cena, dobra o alcance de um salto.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 3.4
   },
   {
    "id": "peitoral-da-pantera-do-sub-bosque",
@@ -27509,7 +27643,7 @@
    "regiao": "fogo",
    "rank": "A",
    "slot": "Tórax",
-   "def": 250,
+   "def": 8,
    "categoria": "Elite",
    "ingredientes": [
     {
@@ -27552,7 +27686,8 @@
    "peca": "Dō",
    "descricao": "Couraça de pele negra de pantera com as garras curvas presas em leque no peito. Some nas sombras do sub-bosque.",
    "propriedade": "Sombra do Sub-Bosque: à noite na mata, inimigos têm −1 para te localizar.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "grevas-do-urso-de-espinha-alta",
@@ -27561,7 +27696,7 @@
    "regiao": "fogo",
    "rank": "A",
    "slot": "Pernas",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite",
    "ingredientes": [
     {
@@ -27598,7 +27733,8 @@
    "peca": "Suneate",
    "descricao": "Grevas pesadas prensadas com os ossos densos do urso gigante. Uma investida derruba troncos.",
    "propriedade": "Passo de Gigante: não é derrubado por empurrões de criaturas até rank A.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 4.5
   },
   {
    "id": "manoplas-da-serpente-couraca",
@@ -27607,7 +27743,7 @@
    "regiao": "fogo",
    "rank": "A",
    "slot": "Mãos",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite",
    "ingredientes": [
     {
@@ -27650,7 +27786,8 @@
    "peca": "Kote",
    "descricao": "Braçais de escamas rígidas com presas ocas embutidas no pulso, prontas para injetar veneno.",
    "propriedade": "Presa Oculta: 1x por cena, um bloqueio bem-sucedido envenena o atacante.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "couraca-do-urso-colosso-ancestral",
@@ -27659,7 +27796,7 @@
    "regiao": "fogo",
    "rank": "S",
    "slot": "Tórax",
-   "def": 300,
+   "def": 10,
    "categoria": "Lendário",
    "ingredientes": [
     {
@@ -27702,7 +27839,8 @@
    "peca": "Ō-yoroi",
    "descricao": "A armadura mais pesada da Floresta do Fogo: ossos titânicos fundidos ao couro de um urso que viveu séculos.",
    "propriedade": "Coração Ancestral: 1x por missão, ao chegar a 0 de vida, fica de pé com 1.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "manto-do-abutre-rei-silencioso",
@@ -27711,7 +27849,7 @@
    "regiao": "fogo",
    "rank": "S",
    "slot": "Ombros",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendário",
    "ingredientes": [
     {
@@ -27748,7 +27886,8 @@
    "peca": "Jinbaori",
    "descricao": "Manto de penas reais que não fazem som algum ao vento. O abutre-rei nunca é ouvido antes de pousar.",
    "propriedade": "Voo Mudo: seus movimentos não fazem ruído; +2 em furtividade.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 4.5
   },
   {
    "id": "botas-do-colosso-antigo",
@@ -27757,7 +27896,7 @@
    "regiao": "fogo",
    "rank": "S",
    "slot": "Pés",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendário",
    "ingredientes": [
     {
@@ -27801,7 +27940,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro ancestral com um osso titânico na sola. Quem as calça sente a floresta inteira sob os pés.",
    "propriedade": "Raízes: não pode ser movido contra a vontade e sente tremores a 1 km.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.2
   },
   {
    "id": "capuz-do-peixe-prata",
@@ -27810,7 +27950,7 @@
    "regiao": "agua",
    "rank": "E",
    "slot": "Cabeça",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns",
    "ingredientes": [
     {
@@ -27848,7 +27988,8 @@
    "peca": "Zukin",
    "descricao": "Capuz de escamas prateadas que cortam o brilho do sol na água e cintilam fraco ao luar.",
    "propriedade": "Reflexo da Maré: +1 para enxergar debaixo d'água e contra ofuscamento.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.5
   },
   {
    "id": "luvas-do-caranguejo-pedra",
@@ -27857,7 +27998,7 @@
    "regiao": "agua",
    "rank": "E",
    "slot": "Mãos",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns",
    "ingredientes": [
     {
@@ -27902,7 +28043,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas com carapaça de caranguejo nos dedos. Perfeitas para catar mariscos entre rochas afiadas.",
    "propriedade": "Garra de Rocha: não se corta em corais e rochas; +1 para coletar mariscos.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 0.8
   },
   {
    "id": "botas-da-gaivota-salina",
@@ -27911,7 +28053,7 @@
    "regiao": "agua",
    "rank": "E",
    "slot": "Pés",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns",
    "ingredientes": [
     {
@@ -27949,7 +28091,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias leves de osso de gaivota e penas secas, feitas para correr na areia molhada.",
    "propriedade": "Areia Firme: sem penalidade de movimento em praia e areia molhada.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "colete-da-lagosta-escura",
@@ -27958,7 +28101,7 @@
    "regiao": "agua",
    "rank": "D",
    "slot": "Tórax",
-   "def": 100,
+   "def": 2,
    "categoria": "Incomuns",
    "ingredientes": [
     {
@@ -28002,7 +28145,8 @@
    "peca": "Haramaki",
    "descricao": "Colete de placas de lagosta-escura prensadas, com um caldo alquímico que as mantém flexíveis.",
    "propriedade": "Carapaça: −1 de dano de ataques perfurantes.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 6.0
   },
   {
    "id": "manoplas-da-garca-marinha",
@@ -28011,7 +28155,7 @@
    "regiao": "agua",
    "rank": "D",
    "slot": "Mãos",
-   "def": 100,
+   "def": 1,
    "categoria": "Incomuns",
    "ingredientes": [
     {
@@ -28048,7 +28192,8 @@
    "peca": "Kote",
    "descricao": "Braçais de plumas e tendões longos. A garça espera horas imóvel pelo golpe certo, e quem os usa também.",
    "propriedade": "Paciência: se não agir num turno, o próximo ataque ganha +2.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "grevas-da-moreia-parda",
@@ -28057,7 +28202,7 @@
    "regiao": "agua",
    "rank": "D",
    "slot": "Pernas",
-   "def": 100,
+   "def": 1,
    "categoria": "Incomuns",
    "ingredientes": [
     {
@@ -28101,7 +28246,8 @@
    "peca": "Suneate",
    "descricao": "Caneleiras de couro de moreia, escorregadias, com dentes moídos incrustados na borda.",
    "propriedade": "Escorregadio: +1 para escapar de agarrões.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 3.0
   },
   {
    "id": "peitoral-da-tartaruga-ilheu",
@@ -28110,7 +28256,7 @@
    "regiao": "agua",
    "rank": "C",
    "slot": "Tórax",
-   "def": 150,
+   "def": 4,
    "categoria": "Notáveis",
    "ingredientes": [
     {
@@ -28154,7 +28300,8 @@
    "peca": "Dō",
    "descricao": "Couraça feita do casco de uma tartaruga-ilhéu. Nas costas ainda crescem algas miúdas.",
    "propriedade": "Recolher: 1x por cena, reduz pela metade um dano recebido.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 7.5
   },
   {
    "id": "bracadeiras-da-enguia-densa",
@@ -28163,7 +28310,7 @@
    "regiao": "agua",
    "rank": "C",
    "slot": "Mãos",
-   "def": 150,
+   "def": 2,
    "categoria": "Notáveis",
    "ingredientes": [
     {
@@ -28200,7 +28347,8 @@
    "peca": "Kote",
    "descricao": "Braçadeiras de couro elástico banhadas em muco condutor. Formigam quando há chakra de Raio por perto.",
    "propriedade": "Condutor: +1 em técnicas de Raio; −1 de dano de Raio recebido.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.2
   },
   {
    "id": "botas-da-foca-ilhoa",
@@ -28209,7 +28357,7 @@
    "regiao": "agua",
    "rank": "C",
    "slot": "Pés",
-   "def": 150,
+   "def": 2,
    "categoria": "Notáveis",
    "ingredientes": [
     {
@@ -28253,7 +28401,8 @@
    "peca": "Tabi",
    "descricao": "Botas de pele grossa de foca isoladas com banha. Quentes até em mergulho de madrugada.",
    "propriedade": "Isolamento: ignora frio e a penalidade de água gelada.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.8
   },
   {
    "id": "couraca-do-crocodilo-salobro",
@@ -28262,7 +28411,7 @@
    "regiao": "agua",
    "rank": "B",
    "slot": "Tórax",
-   "def": 200,
+   "def": 6,
    "categoria": "Perigosos",
    "ingredientes": [
     {
@@ -28299,7 +28448,8 @@
    "peca": "Dō",
    "descricao": "Couro pesado de crocodilo com as glândulas tóxicas secas no forro. Pesa, mas não perdoa.",
    "propriedade": "Couro Tóxico: quem morde ou agarra fica levemente envenenado.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 10.6
   },
   {
    "id": "manoplas-do-peixe-serrote",
@@ -28308,7 +28458,7 @@
    "regiao": "agua",
    "rank": "B",
    "slot": "Mãos",
-   "def": 200,
+   "def": 3,
    "categoria": "Perigosos",
    "ingredientes": [
     {
@@ -28345,7 +28495,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas com as lâminas naturais do peixe-serrote formando uma serra no dorso da mão.",
    "propriedade": "Serra: socos contam como corte (+1 de dano).",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "perneiras-da-lontra-gigante",
@@ -28354,7 +28505,7 @@
    "regiao": "agua",
    "rank": "B",
    "slot": "Pernas",
-   "def": 200,
+   "def": 3,
    "categoria": "Perigosos",
    "ingredientes": [
     {
@@ -28398,7 +28549,8 @@
    "peca": "Hakama",
    "descricao": "Hakama de pele densa de lontra, untada com óleo de foco. Não pesa nem encharcada.",
    "propriedade": "Nadador: nada na mesma velocidade em que anda.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 3.4
   },
   {
    "id": "peitoral-do-tubarao-cinza",
@@ -28407,7 +28559,7 @@
    "regiao": "agua",
    "rank": "A",
    "slot": "Tórax",
-   "def": 250,
+   "def": 8,
    "categoria": "Elite",
    "ingredientes": [
     {
@@ -28451,7 +28603,8 @@
    "peca": "Dō",
    "descricao": "Couro bruto de tubarão que arranha quem o toca. O sangue no curtimento atiça o instinto de caça.",
    "propriedade": "Faro de Sangue: +1 no ataque contra alvos feridos.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "manoplas-da-serpente-marinha-azul",
@@ -28460,7 +28613,7 @@
    "regiao": "agua",
    "rank": "A",
    "slot": "Mãos",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite",
    "ingredientes": [
     {
@@ -28497,7 +28650,8 @@
    "peca": "Kote",
    "descricao": "Braçais de couro azul flexível com veneno nas costuras. Enrolam-se no braço como uma serpente viva.",
    "propriedade": "Bote: o primeiro ataque da cena age antes de todos.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "grevas-da-morsa-de-pedra",
@@ -28506,7 +28660,7 @@
    "regiao": "agua",
    "rank": "A",
    "slot": "Pernas",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite",
    "ingredientes": [
     {
@@ -28549,7 +28703,8 @@
    "peca": "Suneate",
    "descricao": "Grevas prensadas com as presas maciças da morsa. Aguentam pancada de onda e de martelo.",
    "propriedade": "Rocha na Maré: imune a derrubada por ondas e empurrões.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 4.5
   },
   {
    "id": "couraca-do-leviatinho-das-ilhas",
@@ -28558,7 +28713,7 @@
    "regiao": "agua",
    "rank": "S",
    "slot": "Tórax",
-   "def": 300,
+   "def": 10,
    "categoria": "Lendários",
    "ingredientes": [
     {
@@ -28601,7 +28756,8 @@
    "peca": "Ō-yoroi",
    "descricao": "Fundida com os ossos colossais do leviatinho. As placas soam como canto de baleia quando golpeadas.",
    "propriedade": "Canto Abissal: 1x por cena, ao ser atingido, inimigos próximos fazem teste ou ficam atordoados 1 turno.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "manoplas-do-polvo-rei-abissal",
@@ -28610,7 +28766,7 @@
    "regiao": "agua",
    "rank": "S",
    "slot": "Mãos",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendários",
    "ingredientes": [
     {
@@ -28647,7 +28803,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas moldadas com tentáculos reforçados. As ventosas prendem armas e a tinta cega quem chega perto.",
    "propriedade": "Tinta Abissal: 1x por cena, cega o inimigo à sua frente por 1 turno.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "botas-da-baleia-vigia-das-mares",
@@ -28656,7 +28813,7 @@
    "regiao": "agua",
    "rank": "S",
    "slot": "Pés",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendários",
    "ingredientes": [
     {
@@ -28699,7 +28856,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro lendário com essência vital da baleia-vigia. Quem as usa pressente a maré antes de ela virar.",
    "propriedade": "Vigia: nunca é surpreendido na costa ou no mar.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.2
   },
   {
    "id": "capuz-do-lagarto-de-areia",
@@ -28708,7 +28866,7 @@
    "regiao": "ventos",
    "rank": "E",
    "slot": "Cabeça",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns do Deserto",
    "ingredientes": [
     {
@@ -28746,7 +28904,8 @@
    "peca": "Zukin",
    "descricao": "Capuz de pele escamada com véu sobre boca e nariz. Tempestade de areia vira brisa.",
    "propriedade": "Véu: ignora cegueira e sufoco de tempestade de areia leve.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.2
   },
   {
    "id": "luvas-do-rato-do-deserto",
@@ -28755,7 +28914,7 @@
    "regiao": "ventos",
    "rank": "E",
    "slot": "Mãos",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns do Deserto",
    "ingredientes": [
     {
@@ -28800,7 +28959,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas com dentes de rato nas pontas dos dedos, boas para cavar raízes e abrir cascas.",
    "propriedade": "Cavar: +1 para coletar raízes e achar água no deserto.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 0.8
   },
   {
    "id": "botas-do-passaro-da-duna",
@@ -28809,7 +28969,7 @@
    "regiao": "ventos",
    "rank": "E",
    "slot": "Pés",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns do Deserto",
    "ingredientes": [
     {
@@ -28847,7 +29007,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias de osso oco e penas que não deixam a areia quente queimar a sola.",
    "propriedade": "Sola Fria: ignora dano de areia escaldante.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "colete-da-raposa-do-deserto",
@@ -28856,7 +29017,7 @@
    "regiao": "ventos",
    "rank": "D",
    "slot": "Tórax",
-   "def": 100,
+   "def": 2,
    "categoria": "Adaptados ao Calor",
    "ingredientes": [
     {
@@ -28900,7 +29061,8 @@
    "peca": "Haramaki",
    "descricao": "Colete de pele clara de raposa que reflete o sol. Vira sombra fresca ao meio-dia.",
    "propriedade": "Reflexo: dobra o tempo até o cansaço por calor.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 6.0
   },
   {
    "id": "manoplas-da-serpente-de-areia-clara",
@@ -28909,7 +29071,7 @@
    "regiao": "ventos",
    "rank": "D",
    "slot": "Mãos",
-   "def": 100,
+   "def": 1,
    "categoria": "Adaptados ao Calor",
    "ingredientes": [
     {
@@ -28946,7 +29108,8 @@
    "peca": "Kote",
    "descricao": "Braçais flexíveis de couro de serpente da areia, com veneno fraco nas costuras.",
    "propriedade": "Peçonha Leve: 1x por cena, um soco envenena levemente.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "grevas-da-lebre-das-dunas",
@@ -28955,7 +29118,7 @@
    "regiao": "ventos",
    "rank": "D",
    "slot": "Pernas",
-   "def": 100,
+   "def": 1,
    "categoria": "Adaptados ao Calor",
    "ingredientes": [
     {
@@ -28999,7 +29162,8 @@
    "peca": "Suneate",
    "descricao": "Caneleiras leves de pele de lebre, com a glândula estimulante curtida no couro.",
    "propriedade": "Disparada: +1 em fuga e corrida na areia.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.4
   },
   {
    "id": "peitoral-do-lagarto-couracado",
@@ -29008,7 +29172,7 @@
    "regiao": "ventos",
    "rank": "C",
    "slot": "Tórax",
-   "def": 150,
+   "def": 4,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -29052,7 +29216,8 @@
    "peca": "Dō",
    "descricao": "Couraça de escamas grossas que esquentam de dia e devolvem o calor à noite.",
    "propriedade": "Calor Guardado: imune ao frio da noite no deserto.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 7.5
   },
   {
    "id": "bracadeiras-da-serpente-cuspideira",
@@ -29061,7 +29226,7 @@
    "regiao": "ventos",
    "rank": "C",
    "slot": "Mãos",
-   "def": 150,
+   "def": 2,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -29098,7 +29263,8 @@
    "peca": "Kote",
    "descricao": "Braçadeiras com presas ocas que, apertadas, cospem veneno muscular a dois passos.",
    "propriedade": "Cusparada: 1x por cena, ataque a curta distância que trava um membro do alvo por 1 turno.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.2
   },
   {
    "id": "botas-do-antilope-seco",
@@ -29107,7 +29273,7 @@
    "regiao": "ventos",
    "rank": "C",
    "slot": "Pés",
-   "def": 150,
+   "def": 2,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -29151,7 +29317,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro flexível com pó de chifre na sola. A areia dura nem arranha.",
    "propriedade": "Corrida Longa: viagens a pé contam 10% menos distância.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "couraca-do-javali-das-dunas",
@@ -29160,7 +29327,7 @@
    "regiao": "ventos",
    "rank": "B",
    "slot": "Tórax",
-   "def": 200,
+   "def": 6,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -29204,7 +29371,8 @@
    "peca": "Dō",
    "descricao": "Couraça de pele espessa encharcada de banha forte. Areia e lâminas escorregam.",
    "propriedade": "Couro Untado: −1 de dano de corte e de areia.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 8.5
   },
   {
    "id": "manoplas-do-escorpiao-negro-gigante",
@@ -29213,7 +29381,7 @@
    "regiao": "ventos",
    "rank": "B",
    "slot": "Mãos",
-   "def": 200,
+   "def": 3,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -29250,7 +29418,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas com dois ferrões raros nos nós dos dedos. O veneno nervoso escorre pelos sulcos.",
    "propriedade": "Ferroada: 1x por cena, um soco pode paralisar (alvo perde 1 turno se falhar no teste).",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "perneiras-do-lobo-do-deserto",
@@ -29259,7 +29428,7 @@
    "regiao": "ventos",
    "rank": "B",
    "slot": "Pernas",
-   "def": 200,
+   "def": 3,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -29303,7 +29472,8 @@
    "peca": "Haidate",
    "descricao": "Coxais de couro grosso de lobo do deserto. Quem os usa ataca por onde a miragem engana.",
    "propriedade": "Miragem: +1 para flanquear e emboscar em campo aberto.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 3.4
   },
   {
    "id": "peitoral-do-leao-de-areia",
@@ -29312,7 +29482,7 @@
    "regiao": "ventos",
    "rank": "A",
    "slot": "Tórax",
-   "def": 250,
+   "def": 8,
    "categoria": "Elite do Deserto",
    "ingredientes": [
     {
@@ -29356,7 +29526,8 @@
    "peca": "Dō",
    "descricao": "Couraça de couro premium com a juba dourada costurada no colarinho. Impõe respeito antes da luta.",
    "propriedade": "Rugido: 1x por cena, inimigos rank C ou menor hesitam 1 turno.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "manoplas-da-serpente-imperial-das-dunas",
@@ -29365,7 +29536,7 @@
    "regiao": "ventos",
    "rank": "A",
    "slot": "Mãos",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite do Deserto",
    "ingredientes": [
     {
@@ -29402,7 +29573,8 @@
    "peca": "Kote",
    "descricao": "Braçais de escamas raras douradas e veneno alucinógeno. Quem é tocado vê dunas onde não há.",
    "propriedade": "Alucinação: acerto crítico confunde o alvo por 1 turno.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "grevas-do-lagarto-colosso-solar",
@@ -29411,7 +29583,7 @@
    "regiao": "ventos",
    "rank": "A",
    "slot": "Pernas",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite do Deserto",
    "ingredientes": [
     {
@@ -29455,7 +29627,8 @@
    "peca": "Suneate",
    "descricao": "Grevas de couraça pesada, quentes como pedra ao sol. Esmagam escorpiões sem perceber.",
    "propriedade": "Peso Solar: chutes derrubam alvos rank B ou menor (teste).",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 5.6
   },
   {
    "id": "couraca-do-verme-gigante-do-deserto",
@@ -29464,7 +29637,7 @@
    "regiao": "ventos",
    "rank": "S",
    "slot": "Tórax",
-   "def": 300,
+   "def": 10,
    "categoria": "Lendários das Areias",
    "ingredientes": [
     {
@@ -29508,7 +29681,8 @@
    "peca": "Ō-yoroi",
    "descricao": "Placas quitinosas colossais, anel sobre anel, como o verme que engole caravanas inteiras.",
    "propriedade": "Anéis: absorve o primeiro crítico da cena; 1x por cena, pode se enterrar na areia.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "manoplas-do-escorpiao-deus-das-dunas",
@@ -29517,7 +29691,7 @@
    "regiao": "ventos",
    "rank": "S",
    "slot": "Mãos",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendários das Areias",
    "ingredientes": [
     {
@@ -29554,7 +29728,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas moldadas com o ferrão mítico. O veneno absoluto fica preso numa gota âmbar no punho.",
    "propriedade": "Gota Absoluta: 1x por missão, um golpe envenena gravemente, qualquer que seja o rank.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "botas-do-leao-ancestral-do-vento",
@@ -29563,7 +29738,7 @@
    "regiao": "ventos",
    "rank": "S",
    "slot": "Pés",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendários das Areias",
    "ingredientes": [
     {
@@ -29607,7 +29782,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro lendário do leão ancestral. Cada passo levanta um redemoinho.",
    "propriedade": "Vendaval: +2 em deslocamento e fuga; não deixa rastro na areia.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.2
   },
   {
    "id": "capuz-da-cabra-da-encosta",
@@ -29616,7 +29792,7 @@
    "regiao": "relampago",
    "rank": "E",
    "slot": "Cabeça",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns das Montanhas",
    "ingredientes": [
     {
@@ -29661,7 +29837,8 @@
    "peca": "Zukin",
    "descricao": "Capuz rústico de couro de cabra com forro de lã. Corta o vento gelado das encostas.",
    "propriedade": "Abrigo: ignora penalidade de vento forte e frio leve.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.5
   },
   {
    "id": "luvas-do-roedor-de-pedra",
@@ -29670,7 +29847,7 @@
    "regiao": "relampago",
    "rank": "E",
    "slot": "Mãos",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns das Montanhas",
    "ingredientes": [
     {
@@ -29708,7 +29885,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas com dentes de roedor que mordem a rocha. Boas para subir por fendas.",
    "propriedade": "Fenda: +1 para escalar rocha.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 0.8
   },
   {
    "id": "botas-do-passaro-do-penhasco",
@@ -29717,7 +29895,7 @@
    "regiao": "relampago",
    "rank": "E",
    "slot": "Pés",
-   "def": 50,
+   "def": 1,
    "categoria": "Comuns das Montanhas",
    "ingredientes": [
     {
@@ -29762,7 +29940,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias de osso oco amarradas com penas leves. Firmes em trilhas de um palmo.",
    "propriedade": "Equilíbrio: não escorrega em trilhas estreitas.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "colete-da-raposa-montanhosa",
@@ -29771,7 +29950,7 @@
    "regiao": "relampago",
    "rank": "D",
    "slot": "Tórax",
-   "def": 100,
+   "def": 2,
    "categoria": "Adaptados à Altitude",
    "ingredientes": [
     {
@@ -29815,7 +29994,8 @@
    "peca": "Haramaki",
    "descricao": "Colete de pele espessa de raposa da serra. Quente, leve e da cor da névoa ao amanhecer.",
    "propriedade": "Névoa: +1 em furtividade com neblina.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 6.0
   },
   {
    "id": "manoplas-da-serpente-cinza",
@@ -29824,7 +30004,7 @@
    "regiao": "relampago",
    "rank": "D",
    "slot": "Mãos",
-   "def": 100,
+   "def": 1,
    "categoria": "Adaptados à Altitude",
    "ingredientes": [
     {
@@ -29861,7 +30041,8 @@
    "peca": "Kote",
    "descricao": "Braçais de couro de serpente cinza, iguais à rocha. O veneno dorme nas costuras.",
    "propriedade": "Camuflagem de Rocha: parado, seus braços parecem pedra; +1 em emboscada.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "grevas-do-cabrito-pedra",
@@ -29870,7 +30051,7 @@
    "regiao": "relampago",
    "rank": "D",
    "slot": "Pernas",
-   "def": 100,
+   "def": 1,
    "categoria": "Adaptados à Altitude",
    "ingredientes": [
     {
@@ -29914,7 +30095,8 @@
    "peca": "Suneate",
    "descricao": "Caneleiras de couro resistente curtido com leite concentrado. Dão pernas de cabrito.",
    "propriedade": "Escalada: sobe encostas sem teste até rank D.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.4
   },
   {
    "id": "peitoral-do-urso-da-montanha-baixa",
@@ -29923,7 +30105,7 @@
    "regiao": "relampago",
    "rank": "C",
    "slot": "Tórax",
-   "def": 150,
+   "def": 4,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -29967,7 +30149,8 @@
    "peca": "Dō",
    "descricao": "Couraça de pele grossa de urso prensada em camadas. Cheira a pinho e a caverna.",
    "propriedade": "Robusto: −1 de dano de impacto.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 7.5
   },
   {
    "id": "bracadeiras-da-aguia-serrana",
@@ -29976,7 +30159,7 @@
    "regiao": "relampago",
    "rank": "C",
    "slot": "Mãos",
-   "def": 150,
+   "def": 2,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -30013,7 +30196,8 @@
    "peca": "Yugake",
    "descricao": "Luva de arqueiro com penas longas e um olho de águia preservado no punho. A mira fica fria.",
    "propriedade": "Mira: +1 em ataques à distância.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.2
   },
   {
    "id": "botas-da-cabra-alfa-das-rochas",
@@ -30022,7 +30206,7 @@
    "regiao": "relampago",
    "rank": "C",
    "slot": "Pés",
-   "def": 150,
+   "def": 2,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -30066,7 +30250,8 @@
    "peca": "Tabi",
    "descricao": "Botas reforçadas com pó de chifre na biqueira. Um coice racha pedra.",
    "propriedade": "Coice: chutes empurram o alvo 2 metros.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.8
   },
   {
    "id": "couraca-do-urso-da-serra-negra",
@@ -30075,7 +30260,7 @@
    "regiao": "relampago",
    "rank": "B",
    "slot": "Tórax",
-   "def": 200,
+   "def": 6,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -30119,7 +30304,8 @@
    "peca": "Dō",
    "descricao": "Couraça pesada de pele negra de urso, com gordura forte entre as camadas. Aguenta avalanche.",
    "propriedade": "Avalanche: −1 de dano de impacto e de queda.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 10.6
   },
   {
    "id": "manoplas-da-serpente-quebra-osso",
@@ -30128,7 +30314,7 @@
    "regiao": "relampago",
    "rank": "B",
    "slot": "Mãos",
-   "def": 200,
+   "def": 3,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -30165,7 +30351,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas de escamas grossas que apertam como a serpente que lhes dá nome.",
    "propriedade": "Constrição: agarrões causam +1 de dano por turno.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "perneiras-do-leopardo-das-rochas",
@@ -30174,7 +30361,7 @@
    "regiao": "relampago",
    "rank": "B",
    "slot": "Pernas",
-   "def": 200,
+   "def": 3,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -30218,7 +30405,8 @@
    "peca": "Haidate",
    "descricao": "Coxais de couro camuflado das rochas. Só se percebe o leopardo quando ele já saltou.",
    "propriedade": "Salto de Emboscada: +2 no primeiro ataque se começou escondido.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 3.4
   },
   {
    "id": "peitoral-do-leao-das-alturas",
@@ -30227,7 +30415,7 @@
    "regiao": "relampago",
    "rank": "A",
    "slot": "Tórax",
-   "def": 250,
+   "def": 8,
    "categoria": "Elite das Montanhas",
    "ingredientes": [
     {
@@ -30271,7 +30459,8 @@
    "peca": "Dō",
    "descricao": "Couraça de couro premium com glândula adrenal no curtimento. O coração acelera junto com o trovão.",
    "propriedade": "Adrenalina: com menos da metade da vida, +1 em todos os ataques.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "manoplas-da-serpente-imperial-da-serra",
@@ -30280,7 +30469,7 @@
    "regiao": "relampago",
    "rank": "A",
    "slot": "Mãos",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite das Montanhas",
    "ingredientes": [
     {
@@ -30317,7 +30506,8 @@
    "peca": "Kote",
    "descricao": "Braçais de escamas raras que estalam em dia de tempestade. O veneno brilha nas frestas.",
    "propriedade": "Estalo: 1x por cena, uma técnica de Raio custa 1 de chakra a menos.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "grevas-do-lobo-alfa-da-tempestade",
@@ -30326,7 +30516,7 @@
    "regiao": "relampago",
    "rank": "A",
    "slot": "Pernas",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite das Montanhas",
    "ingredientes": [
     {
@@ -30370,7 +30560,8 @@
    "peca": "Suneate",
    "descricao": "Grevas de couro raro do lobo alfa, firmes em chão molhado de chuva e lama.",
    "propriedade": "Firmeza: +1 contra derrubada e atordoamento.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 4.5
   },
   {
    "id": "couraca-do-urso-tita-da-montanha",
@@ -30379,7 +30570,7 @@
    "regiao": "relampago",
    "rank": "S",
    "slot": "Tórax",
-   "def": 300,
+   "def": 10,
    "categoria": "Lendários do Relâmpago",
    "ingredientes": [
     {
@@ -30423,7 +30614,8 @@
    "peca": "Ō-yoroi",
    "descricao": "Ossos titânicos sobre couro, com o coração alquímico pulsando no peito como um tambor.",
    "propriedade": "Tambor de Guerra: 1x por missão, aliados na cena ganham +1 por 3 turnos.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "manoplas-da-serpente-deus-das-rochas",
@@ -30432,7 +30624,7 @@
    "regiao": "relampago",
    "rank": "S",
    "slot": "Mãos",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendários do Relâmpago",
    "ingredientes": [
     {
@@ -30469,7 +30661,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas de escamas míticas que já levaram mil raios e nunca racharam.",
    "propriedade": "Para-raios: 1x por cena, absorve uma técnica de Raio e devolve metade do dano.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "botas-do-leao-ancestral-do-pico",
@@ -30478,7 +30671,7 @@
    "regiao": "relampago",
    "rank": "S",
    "slot": "Pés",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendários do Relâmpago",
    "ingredientes": [
     {
@@ -30522,7 +30715,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro lendário. Cada passo soa como trovão longe nos vales.",
    "propriedade": "Trovoada: 1x por cena, um salto que atordoa os inimigos onde você pousa.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.2
   },
   {
    "id": "capuz-de-lagarto-pedra",
@@ -30531,7 +30725,7 @@
    "regiao": "pedra",
    "rank": "E",
    "slot": "Cabeça",
-   "def": 50,
+   "def": 1,
    "categoria": "Básico da Terra",
    "ingredientes": [
     {
@@ -30564,7 +30758,8 @@
    "peca": "Zukin",
    "descricao": "Capuz de pele escamada clara com osso de ave na viseira. Deitado no chão, você parece pedra.",
    "propriedade": "Seixo: +1 para se esconder em terreno pedregoso.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.5
   },
   {
    "id": "luvas-do-cascalho-vivo",
@@ -30573,7 +30768,7 @@
    "regiao": "pedra",
    "rank": "E",
    "slot": "Mãos",
-   "def": 50,
+   "def": 1,
    "categoria": "Básico da Terra",
    "ingredientes": [
     {
@@ -30612,7 +30807,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas de couro de rato do cascalho com dentes nos nós. Cavam terra seca como pá.",
    "propriedade": "Escavar: +1 para extrair minério E.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 0.8
   },
   {
    "id": "botas-do-lagomorfo-rochoso",
@@ -30621,7 +30817,7 @@
    "regiao": "pedra",
    "rank": "E",
    "slot": "Pés",
-   "def": 50,
+   "def": 1,
    "categoria": "Básico da Terra",
    "ingredientes": [
     {
@@ -30654,7 +30850,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias de pele leve com carapaça de inseto na sola, contra espinhos e cacos quentes.",
    "propriedade": "Sola de Casca: ignora dano de terreno com espinhos e cacos.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "ombreiras-da-raposa-da-pedra",
@@ -30663,7 +30860,7 @@
    "regiao": "pedra",
    "rank": "D",
    "slot": "Ombros",
-   "def": 100,
+   "def": 1,
    "categoria": "Adaptados ao Solo Hostil",
    "ingredientes": [
     {
@@ -30696,7 +30893,8 @@
    "peca": "Sode",
    "descricao": "Ombreiras de couro de raposa presas a ossos de coruja. A poeira escorre sem grudar.",
    "propriedade": "Poeira: +1 em fuga durante tempestade de poeira.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 3.0
   },
   {
    "id": "calcas-do-canguru-rochoso",
@@ -30705,7 +30903,7 @@
    "regiao": "pedra",
    "rank": "D",
    "slot": "Pernas",
-   "def": 100,
+   "def": 1,
    "categoria": "Adaptados ao Solo Hostil",
    "ingredientes": [
     {
@@ -30744,7 +30942,8 @@
    "peca": "Hakama",
    "descricao": "Hakama de couro firme com tendões elásticos ao longo das pernas.",
    "propriedade": "Salto Rochoso: salta o dobro da altura normal.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 3.0
   },
   {
    "id": "manoplas-do-besouro-de-quartzo",
@@ -30753,7 +30952,7 @@
    "regiao": "pedra",
    "rank": "D",
    "slot": "Mãos",
-   "def": 100,
+   "def": 1,
    "categoria": "Adaptados ao Solo Hostil",
    "ingredientes": [
     {
@@ -30785,7 +30984,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas de casca de besouro-de-quartzo que brilham ao sol e racham pedra mole.",
    "propriedade": "Cristal: +1 de dano contra criaturas de pedra e de carapaça.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.0
   },
   {
    "id": "peitoral-da-hiena-da-pedra",
@@ -30794,7 +30994,7 @@
    "regiao": "pedra",
    "rank": "C",
    "slot": "Tórax",
-   "def": 150,
+   "def": 4,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -30833,7 +31033,8 @@
    "peca": "Dō",
    "descricao": "Couraça de couro de hiena da pedra quente. O sangue catalisador no forro esquenta em combate.",
    "propriedade": "Carniceira: +1 no ataque contra alvos caídos ou em fuga.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 7.5
   },
   {
    "id": "botas-do-lagarto-couracado",
@@ -30842,7 +31043,7 @@
    "regiao": "pedra",
    "rank": "C",
    "slot": "Pés",
-   "def": 150,
+   "def": 2,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -30881,7 +31082,8 @@
    "peca": "Tabi",
    "descricao": "Botas com placas de escamas grossas. Esmagam escorpiões pequenos sem sentir.",
    "propriedade": "Placas: imune a ferroadas e mordidas nos pés de rank D ou menor.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.8
   },
   {
    "id": "elmo-do-abutre-do-canion",
@@ -30890,7 +31092,7 @@
    "regiao": "pedra",
    "rank": "C",
    "slot": "Cabeça",
-   "def": 150,
+   "def": 2,
    "categoria": "Predadores Médios",
    "ingredientes": [
     {
@@ -30922,7 +31124,8 @@
    "peca": "Kabuto",
    "descricao": "Elmo leve de ossos de abutre com crista de penas longas. Enxerga de longe quem está morrendo.",
    "propriedade": "Olhar de Carniça: vê a vida restante aproximada dos inimigos.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.8
   },
   {
    "id": "couraca-do-javali-rochoso",
@@ -30931,7 +31134,7 @@
    "regiao": "pedra",
    "rank": "B",
    "slot": "Tórax",
-   "def": 200,
+   "def": 6,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -30970,7 +31173,8 @@
    "peca": "Dō",
    "descricao": "Seis camadas de pele espessa endurecida com banha forte. Parece um pedaço de penhasco andando.",
    "propriedade": "Investida: correr e atacar na mesma ação dá +2 de dano.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 8.5
   },
   {
    "id": "manoplas-do-escorpiao-terrano",
@@ -30979,7 +31183,7 @@
    "regiao": "pedra",
    "rank": "B",
    "slot": "Mãos",
-   "def": 200,
+   "def": 3,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -31011,7 +31215,8 @@
    "peca": "Tekkō",
    "descricao": "Placas quitinosas articuladas com um ferrão raro no punho. Agarram e espetam.",
    "propriedade": "Pinça: agarrões prendem por 1 turno extra.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 1.4
   },
   {
    "id": "grevas-do-emu-gigante",
@@ -31020,7 +31225,7 @@
    "regiao": "pedra",
    "rank": "B",
    "slot": "Pernas",
-   "def": 200,
+   "def": 3,
    "categoria": "Caça Perigosa",
    "ingredientes": [
     {
@@ -31059,7 +31264,8 @@
    "peca": "Suneate",
    "descricao": "Grevas de couro e penas de emu. Aguentam dias de corrida pelo planalto.",
    "propriedade": "Galope: viagens a pé na Pedra contam 15% menos distância.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 4.2
   },
   {
    "id": "peitoral-da-serpente-imperial",
@@ -31068,7 +31274,7 @@
    "regiao": "pedra",
    "rank": "A",
    "slot": "Tórax",
-   "def": 250,
+   "def": 8,
    "categoria": "Elite da Terra",
    "ingredientes": [
     {
@@ -31107,7 +31313,8 @@
    "peca": "Dō",
    "descricao": "Escamas raras tratadas com veneno alucinógeno. Os desenhos parecem se mexer.",
    "propriedade": "Hipnose: quem te encara tem −1 no primeiro ataque.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "elmo-do-escorpiao-rei-de-obsidiana",
@@ -31116,7 +31323,7 @@
    "regiao": "pedra",
    "rank": "A",
    "slot": "Cabeça",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite da Terra",
    "ingredientes": [
     {
@@ -31148,7 +31355,8 @@
    "peca": "Kabuto",
    "descricao": "Elmo negro de carapaça com dois ferrões curvos no lugar dos chifres. Reflete a luz como vidro vulcânico.",
    "propriedade": "Kuwagata: cabeçadas envenenam; +1 de defesa contra golpes na cabeça.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.7
   },
   {
    "id": "botas-do-leao-terrano",
@@ -31157,7 +31365,7 @@
    "regiao": "pedra",
    "rank": "A",
    "slot": "Pés",
-   "def": 250,
+   "def": 4,
    "categoria": "Elite da Terra",
    "ingredientes": [
     {
@@ -31196,7 +31404,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro premium do leão terrano. Quedas altas viram passos.",
    "propriedade": "Queda Felina: metade do dano de queda.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.2
   },
   {
    "id": "couraca-do-verme-colossal",
@@ -31205,7 +31414,7 @@
    "regiao": "pedra",
    "rank": "S",
    "slot": "Tórax",
-   "def": 300,
+   "def": 10,
    "categoria": "Lendários da Terra",
    "ingredientes": [
     {
@@ -31244,7 +31453,8 @@
    "peca": "Ō-yoroi",
    "descricao": "Placas do verme colossal do subsolo. Dizem que ainda se mexem quando o dono dorme.",
    "propriedade": "Subsolo: 1x por cena, atravessa até 10 metros de terra.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 9.0
   },
   {
    "id": "elmo-do-escorpiao-deus",
@@ -31253,7 +31463,7 @@
    "regiao": "pedra",
    "rank": "S",
    "slot": "Cabeça",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendários da Terra",
    "ingredientes": [
     {
@@ -31285,7 +31495,8 @@
    "peca": "Menpō",
    "descricao": "Máscara de carapaça mítica que respira junto com quem a veste. Olhos vazios, veneno absoluto.",
    "propriedade": "Terror: inimigos rank B ou menor fazem teste ou fogem no primeiro turno.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 2.7
   },
   {
    "id": "grevas-do-leao-ancestral",
@@ -31294,7 +31505,7 @@
    "regiao": "pedra",
    "rank": "S",
    "slot": "Pernas",
-   "def": 300,
+   "def": 5,
    "categoria": "Lendários da Terra",
    "ingredientes": [
     {
@@ -31333,7 +31544,8 @@
    "peca": "Haidate",
    "descricao": "Coxais de couro lendário que endurecem como granito quando o dono para de se mover.",
    "propriedade": "Monólito: parado, recebe metade do dano de impacto.",
-   "versao": 2
+   "versao": 2,
+   "peso_kg": 4.5
   }
  ],
  "pergaminhos": [

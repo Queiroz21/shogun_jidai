@@ -446,7 +446,7 @@ for reg, rank, tipo, nome, prim, sec, alq, desc, prop in EQ.W:
         o = materiais.get(iid, {}).get("origem")
         if o and o not in origens: origens.append(o)
     arma = {"id": aid, "nome": nome, "tipo": rot.split(" (")[0], "tipo_desc": rot, "forma": tipo, "sprite": f"arma-{aid}",
-            "regiao": reg, "rank": rank, "atk": int(round(50 * (RI[rank] + 1) * mod / 5) * 5), "alcance": alcance,
+            "regiao": reg, "rank": rank, **EQ.arma_stats(tipo, rank), "alcance": alcance,
             "descricao": desc, "propriedade": prop,
             "elemento": f"herda o elemento do minério da barra" if nbar else "sem metal: não herda elemento",
             "ingredientes": ing, "animais": origens, "oficio": "ferraria", "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
@@ -466,6 +466,7 @@ for arm in armaduras:
     arm["nome_planilha"] = arm["nome"]; arm["nome"] = nome
     arm["peca"] = nome.split(" ")[0]
     arm["descricao"] = desc; arm["propriedade"] = prop
+    arm.update(EQ.armadura_stats(arm["slot"], rank, arm.get("acabamento")))
     novos = []
     for i in arm["ingredientes"]:
         if GEN_LINHA.match(i["nome"]):
@@ -611,12 +612,14 @@ CATEGORIAS = [
  {"id": "armas", "nome": "Armas", "icone": "🗡", "oficio": "ferraria", "resumo": "60 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
   "como_funciona": ["Cada arma = parte principal de uma criatura (lâmina, ponta, peso) + parte de outra criatura (cabo, corda, borla) + banho alquímico (do rank C para cima) + barra de metal + madeira da região (armas com cabo).",
                     "Estilo por região: Fogo = caçadores da mata (foices, arcos, lanças) · Água = pescadores (agulhas, arpões, correntes, leques) · Vento = nômades (estrelas de vento, zarabatanas, leques) · Relâmpago = guerreiros da serra (garras de escalar, espadas longas, arcos) · Pedra = mineiros (porretes, martelos, estrepes).",
-                    "ATK base por rank (E 50 · D 100 · C 150 · B 200 · A 250 · S 300) ajustado pelo tipo: armas leves e de arremesso batem menos, porretes e espadas longas batem mais.",
+                    "ATK = dano extra em cada acerto físico (golpe + 2 × mod. de FOR + ATK). Depende do rank e da classe: leve / média / pesada = E 5/5/10 · D 5/10/10 · C 10/15/20 · B 15/20/25 · A 20/25/35 · S 25/35/45.",
+                    "Peso pelo tipo da arma (leves até 0,6 kg, pesadas 2,2 kg ou mais), +10% no C, +20% no B e +30% no A e S. Regra completa em Regras › Armas e armaduras.",
                     "O elemento do minério da barra passa para a arma (zarabatanas não têm metal)."]},
  {"id": "armaduras", "nome": "Armaduras", "icone": "🛡", "oficio": "curtume", "resumo": "90 peças da planilha, cada uma com nome de peça japonesa, história e efeito próprio.",
   "como_funciona": ["Slots: cabeça, tórax, mãos, pernas, pés e ombros. O nome começa pela peça: Zukin/Kabuto/Menpō (cabeça), Haramaki/Dō/Ō-yoroi (tórax), Tekkō/Kote/Yugake (mãos), Suneate/Haidate/Hakama (pernas), Waraji/Tabi/Jika-tabi (pés), Sode/Jinbaori (ombros).",
                     "Receita = partes do animal da planilha + uma parte de outra criatura da mesma região + fio, couro e acabamento da própria região (nada de 'linha comum').",
-                    "DEF por rank: E 50 · D 100 · C 150 · B 200 · A 250 · S 300.",
+                    "DEF = HP a menos em cada golpe físico recebido, somando as peças vestidas. Por peça: E 1 · D 1 · C 2 · B 3 · A 4 · S 5; o tórax vale o dobro. Armadura e guarda juntas nunca tiram mais da metade do golpe.",
+                    "Armadura não reduz dano de jutsu, a não ser que o efeito da peça diga (materiais especiais). Em jutsu físico com elemento (ex.: soco de chamas), ela reduz só a parte física.",
                     "Algumas peças pedem Barra de metal (coluna 'usa barra' da planilha)."]},
  {"id": "pergaminhos", "nome": "Pergaminhos", "icone": "📜", "oficio": "caligrafia", "resumo": "Papel + tinta + pincel + o ingrediente do selo. Etiquetas, armazenamento, mapas, selos médicos, barreiras, técnicas e contratos.",
   "como_funciona": ["Papel vem da madeira; tinta vem de carvão, lula ou minério; pincel vem de cauda e penas de animais.",

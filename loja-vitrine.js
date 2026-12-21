@@ -6,7 +6,7 @@
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
   try {
     const [cfg, dados] = await Promise.all(
-      ["data/loja-vitrine.json?v=vitrine1", "data/oficios.json?v=vitrine1"].map(u => fetch(u).then(r => r.json()))
+      ["data/loja-vitrine.json?v=vitrine1", "data/oficios.json?v=atkdef1"].map(u => fetch(u).then(r => r.json()))
     );
     const detalhe = (lista, x) => ({
       bentos: () => x.alcance,
