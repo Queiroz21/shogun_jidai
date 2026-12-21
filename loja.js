@@ -51,6 +51,12 @@ const readStaples = fetch("data/craft.json").then(response => {
   .map(item => ({ id:`basico-${item.id}`, nome:item.nome, descricao:item.funcao || "", icone:item.loja?.icone,
     preco:staples[item.id], ranking:"E", type:item.tipo === "consumivel" ? "Consumível" : "Material" })))
   .catch(error => { console.warn(error); return []; });
+// Kunai, shuriken e bomba de fumaça comuns (rank E): sempre na prateleira básica. Lista em data/kit-inicial.json.
+const readKitStaples = fetch("data/kit-inicial.json?v=kit1").then(response => {
+  if (!response.ok) throw new Error("Itens comuns indisponíveis.");
+  return response.json();
+}).then(data => (data.loja_basica || []).map(item => ({ ...item, id:`basico-${item.id}`, ranking:"E" })))
+  .catch(error => { console.warn(error); return []; });
 
 /* =========================================================
    LISTEN DE AUTH - INICIALIZAR
@@ -193,7 +199,7 @@ async function carregarDados() {
 
       itensDoJogo = [];
     }
-    basics = await readStaples;
+    basics = [...await readStaples, ...await readKitStaples];
 
     // Carregar inventário do jogador
     await carregarInventarioJogador();

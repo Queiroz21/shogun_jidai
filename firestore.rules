@@ -196,6 +196,13 @@ service cloud.firestore {
               || (!('elementoCla' in resource.data)
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['elementoCla'])
                 && request.resource.data.elementoCla.elemento in ['Katon', 'Suiton', 'Raiton', 'Fuuton', 'Doton']))
+            // kitInicial: o jogador recebe o kit de começo uma vez só, com os ryous do kit (10.000).
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['kitInicial'])
+              || (!('kitInicial' in resource.data)
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kitInicial', 'ryous'])
+                && request.resource.data.kitInicial.arma is string
+                && request.resource.data.kitInicial.armadura is string
+                && request.resource.data.get('ryous', 0) == resource.data.get('ryous', 0) + 10000))
             // especialidadeHaruno: árvore de especialidade do Haruno, escolhida uma vez só pelo jogador.
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['especialidadeHaruno'])
               || (!('especialidadeHaruno' in resource.data)

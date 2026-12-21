@@ -1497,7 +1497,11 @@ async function routeBentoNeed(points, type, checkHome) {
       } catch (error) { console.warn("Não foi possível verificar a região do clã.", error); }
     }
   }
-  return { rank, why, staysInHomeArea };
+  // Ilha Rochosa do Sul só faz fronteira com o mar: a travessia curta até uma costa vizinha (e volta) aceita o bento C do kit inicial.
+  const landOthers = [...others].filter(id => !id.startsWith("mar-"));
+  const travessiaCurta = rank === "A" && sea && start?.id === "ilha-rochosa-do-sul" && landOthers.length <= 1
+    && distance <= BENTO_LIMITES.excursaoKm;
+  return { rank, why, staysInHomeArea, travessiaCurta };
 }
 async function myBentos() {
   const fichaId = localStorage.getItem("selectedFichaUID") || currentUser.uid;
@@ -1507,7 +1511,9 @@ async function myBentos() {
 }
 async function bentoCheck(need) {
   const bentos = await myBentos();
-  const ok = bentos.filter(item => BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf(need.rank))
+  const rankOk = item => BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf(need.rank)
+    || (need.travessiaCurta && item.travessiaCurta === true && BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf("C"));
+  const ok = bentos.filter(rankOk)
     .sort((a, b) => BENTO_RANKS.indexOf(a.ranking || a.rank || "E") - BENTO_RANKS.indexOf(b.ranking || b.rank || "E"));
   return { ...need, bento:ok[0] || null, total:bentos.length };
 }

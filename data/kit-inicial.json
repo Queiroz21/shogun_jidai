@@ -1,0 +1,1628 @@
+{
+ "versao": 1,
+ "_leia": "Gerado por tools/kit-inicial/gerar-kit.py. O jogador escolhe 1 arma e 1 armadura da área de origem; o resto vem igual. Entregue uma vez por ficha (fichas.kitInicial).",
+ "ryous": 10000,
+ "comum": [
+  {
+   "id": "kunai-comum-d",
+   "qtd": 2,
+   "sprite": "kunai-comum-d",
+   "nome": "Kunai Comum D",
+   "rank": "D",
+   "type": "Armas",
+   "peso_kg": 0.3,
+   "descricao": "Kunai de aço bem temperado. Não lasca contra lâminas e equipamentos de rank D."
+  },
+  {
+   "id": "kunai-comum-e",
+   "qtd": 3,
+   "sprite": "kunai-comum-e",
+   "nome": "Kunai Comum E",
+   "rank": "E",
+   "type": "Armas",
+   "peso_kg": 0.3,
+   "descricao": "Kunai simples de ferro, sem enfeite. Arremesso ou corte curto; também serve de ferramenta."
+  },
+  {
+   "id": "shuriken-comum-e",
+   "qtd": 10,
+   "sprite": "shuriken-comum-e",
+   "nome": "Shuriken Comum E",
+   "rank": "E",
+   "type": "Armas",
+   "peso_kg": 0.2,
+   "descricao": "Estrela de arremesso de quatro pontas, de ferro."
+  },
+  {
+   "id": "shuriken-comum-d",
+   "qtd": 5,
+   "sprite": "shuriken-comum-d",
+   "nome": "Shuriken Comum D",
+   "rank": "D",
+   "type": "Armas",
+   "peso_kg": 0.2,
+   "descricao": "Estrela de arremesso de aço, mais afiada e equilibrada."
+  },
+  {
+   "id": "etiqueta-explosiva-e",
+   "qtd": 1,
+   "nome": "Etiqueta Explosiva E",
+   "rank": "E",
+   "type": "Pergaminhos",
+   "sprite": "perg-explosiva-e",
+   "peso_kg": 0.05,
+   "descricao": "Explode ao comando. Dano: E 60 · D 120 · C 180 · B 260 · A 340 · S 450 (área pequena)."
+  },
+  {
+   "id": "bomba-de-fumaca-simples",
+   "qtd": 2,
+   "sprite": "bomba-de-fumaca-simples",
+   "nome": "Bomba de Fumaça Simples",
+   "rank": "E",
+   "type": "Consumível",
+   "peso_kg": 0.2,
+   "descricao": "Ao estourar, cria uma nuvem de 3 m por 2 turnos: quem está dentro tem −2 para acertar e perceber. Serve para fugir."
+  },
+  {
+   "id": "pomada-simples",
+   "qtd": 2,
+   "nome": "Pomada Simples",
+   "rank": "E",
+   "type": "Consumível",
+   "sprite": "pomada-simples",
+   "peso_kg": 0.1,
+   "descricao": "cura 70 HP instantâneo (≈10% HP médio)"
+  },
+  {
+   "id": "antidoto-leve",
+   "qtd": 1,
+   "nome": "Antídoto Leve",
+   "rank": "E",
+   "type": "Consumível",
+   "sprite": "antidoto-leve",
+   "peso_kg": 0.1,
+   "descricao": "remove veneno Rank E"
+  }
+ ],
+ "areas": {
+  "floresta-do-fogo": {
+   "nome": "Floresta do Fogo",
+   "categoria": "fogo",
+   "armas": [
+    {
+     "id": "kama-presa-riscada",
+     "nome": "Kama Presa-Riscada",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kama-presa-riscada",
+     "peso_kg": 0.6,
+     "resumo": "Kama · ATK 5 · leve · 0.6 kg",
+     "descricao": "Foice curta de lavrador com a presa do javali como lâmina. Corta mato e garganta com o mesmo gesto.",
+     "propriedade": "Ceifar: +1 para abrir caminho na mata e +1 de dano contra animais."
+    },
+    {
+     "id": "tanto-anel-de-cobra",
+     "nome": "Tantō Anel-de-Cobra",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-tanto-anel-de-cobra",
+     "peso_kg": 0.4,
+     "resumo": "Tantō · ATK 5 · leve · 0.4 kg",
+     "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
+     "propriedade": "Picada: 1x por cena, o acerto envenena levemente."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-do-javali-riscado",
+     "nome": "Haramaki Listra-de-Lama",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-do-javali-riscado",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Faixa de couro de javali que envolve o ventre. A gordura curtida fede, mas desvia presas e galhos.",
+     "propriedade": "Couro Teimoso: −1 de dano no primeiro golpe de corte da cena."
+    },
+    {
+     "id": "touca-do-coelho-cinzento",
+     "nome": "Zukin Orelha-de-Cinza",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-touca-do-coelho-cinzento",
+     "peso_kg": 1.2,
+     "resumo": "Cabeça · DEF 1 · 1.2 kg",
+     "descricao": "Capuz de pele de coelho com penas de coruja na nuca. As orelhas costuradas tremem antes de você ouvir o perigo.",
+     "propriedade": "Ouvido de Presa: +1 para perceber emboscadas na mata."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-fogo",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Floresta",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-fogo",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Floresta",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-fogo",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Floresta",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "ilhas-vulcanicas": {
+   "nome": "Ilhas Vulcânicas",
+   "categoria": "fogo",
+   "armas": [
+    {
+     "id": "kama-presa-riscada",
+     "nome": "Kama Presa-Riscada",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kama-presa-riscada",
+     "peso_kg": 0.6,
+     "resumo": "Kama · ATK 5 · leve · 0.6 kg",
+     "descricao": "Foice curta de lavrador com a presa do javali como lâmina. Corta mato e garganta com o mesmo gesto.",
+     "propriedade": "Ceifar: +1 para abrir caminho na mata e +1 de dano contra animais."
+    },
+    {
+     "id": "tanto-anel-de-cobra",
+     "nome": "Tantō Anel-de-Cobra",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-tanto-anel-de-cobra",
+     "peso_kg": 0.4,
+     "resumo": "Tantō · ATK 5 · leve · 0.4 kg",
+     "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
+     "propriedade": "Picada: 1x por cena, o acerto envenena levemente."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-do-javali-riscado",
+     "nome": "Haramaki Listra-de-Lama",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-do-javali-riscado",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Faixa de couro de javali que envolve o ventre. A gordura curtida fede, mas desvia presas e galhos.",
+     "propriedade": "Couro Teimoso: −1 de dano no primeiro golpe de corte da cena."
+    },
+    {
+     "id": "botas-do-pato-de-lago",
+     "nome": "Waraji Pé-de-Lago",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-botas-do-pato-de-lago",
+     "peso_kg": 1.2,
+     "resumo": "Pés · DEF 1 · 1.2 kg",
+     "descricao": "Sandálias de palha forradas com pele de pato e untadas com a própria gordura. Atravessam o brejo sem encharcar.",
+     "propriedade": "Passo Seco: sem penalidade de terreno alagado em viagens."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-fogo",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Floresta",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-fogo",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Floresta",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-fogo",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Floresta",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "ilhas-rubras": {
+   "nome": "Ilhas Rubras",
+   "categoria": "fogo",
+   "armas": [
+    {
+     "id": "kama-presa-riscada",
+     "nome": "Kama Presa-Riscada",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kama-presa-riscada",
+     "peso_kg": 0.6,
+     "resumo": "Kama · ATK 5 · leve · 0.6 kg",
+     "descricao": "Foice curta de lavrador com a presa do javali como lâmina. Corta mato e garganta com o mesmo gesto.",
+     "propriedade": "Ceifar: +1 para abrir caminho na mata e +1 de dano contra animais."
+    },
+    {
+     "id": "tanto-anel-de-cobra",
+     "nome": "Tantō Anel-de-Cobra",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-tanto-anel-de-cobra",
+     "peso_kg": 0.4,
+     "resumo": "Tantō · ATK 5 · leve · 0.4 kg",
+     "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
+     "propriedade": "Picada: 1x por cena, o acerto envenena levemente."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-do-javali-riscado",
+     "nome": "Haramaki Listra-de-Lama",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-do-javali-riscado",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Faixa de couro de javali que envolve o ventre. A gordura curtida fede, mas desvia presas e galhos.",
+     "propriedade": "Couro Teimoso: −1 de dano no primeiro golpe de corte da cena."
+    },
+    {
+     "id": "luvas-do-esquilo-de-galho",
+     "nome": "Tekkō Rabo-Ligeiro",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-luvas-do-esquilo-de-galho",
+     "peso_kg": 0.8,
+     "resumo": "Mãos · DEF 1 · 0.8 kg",
+     "descricao": "Luvas finas com a cauda do esquilo enrolada no punho, feitas para quem escala sem balançar um galho.",
+     "propriedade": "Agarre de Galho: 1x por cena, não cai ao escalar ou saltar entre árvores."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-fogo",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Floresta",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-fogo",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Floresta",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-fogo",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Floresta",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "cascatas-do-oeste": {
+   "nome": "Cascatas do Oeste",
+   "categoria": "agua",
+   "armas": [
+    {
+     "id": "sai-espinha-azul",
+     "nome": "Sai Espinha-Azul",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-sai-espinha-azul",
+     "peso_kg": 0.6,
+     "resumo": "Sai · ATK 5 · leve · 0.6 kg",
+     "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
+     "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."
+    },
+    {
+     "id": "kusari-fundo-ventosa",
+     "nome": "Kusari-fundo Ventosa",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kusari-fundo-ventosa",
+     "peso_kg": 1.5,
+     "resumo": "Kusari-fundo · ATK 10 · média · 1.5 kg",
+     "descricao": "Corrente com pesos de ventosa nas pontas. Gruda no braço do inimigo e não larga.",
+     "propriedade": "Grudar: o alvo atingido tem −1 em ataques por 1 turno."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-lagosta-escura",
+     "nome": "Haramaki Casco-de-Noite",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-lagosta-escura",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de placas de lagosta-escura prensadas, com um caldo alquímico que as mantém flexíveis.",
+     "propriedade": "Carapaça: −1 de dano de ataques perfurantes."
+    },
+    {
+     "id": "luvas-do-caranguejo-pedra",
+     "nome": "Tekkō Pinça-Miúda",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-luvas-do-caranguejo-pedra",
+     "peso_kg": 0.8,
+     "resumo": "Mãos · DEF 1 · 0.8 kg",
+     "descricao": "Luvas com carapaça de caranguejo nos dedos. Perfeitas para catar mariscos entre rochas afiadas.",
+     "propriedade": "Garra de Rocha: não se corta em corais e rochas; +1 para coletar mariscos."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-agua",
+     "qtd": 3,
+     "nome": "Bento de Fronteira das Marés",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-agua",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-agua",
+     "qtd": 2,
+     "nome": "Bento de Trilha das Marés",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-agua",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-agua",
+     "qtd": 2,
+     "nome": "Bento de Patrulha das Marés",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-agua",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "pantanos-das-mares": {
+   "nome": "Pântanos das Marés",
+   "categoria": "agua",
+   "armas": [
+    {
+     "id": "sai-espinha-azul",
+     "nome": "Sai Espinha-Azul",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-sai-espinha-azul",
+     "peso_kg": 0.6,
+     "resumo": "Sai · ATK 5 · leve · 0.6 kg",
+     "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
+     "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."
+    },
+    {
+     "id": "kusari-fundo-ventosa",
+     "nome": "Kusari-fundo Ventosa",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kusari-fundo-ventosa",
+     "peso_kg": 1.5,
+     "resumo": "Kusari-fundo · ATK 10 · média · 1.5 kg",
+     "descricao": "Corrente com pesos de ventosa nas pontas. Gruda no braço do inimigo e não larga.",
+     "propriedade": "Grudar: o alvo atingido tem −1 em ataques por 1 turno."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-lagosta-escura",
+     "nome": "Haramaki Casco-de-Noite",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-lagosta-escura",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de placas de lagosta-escura prensadas, com um caldo alquímico que as mantém flexíveis.",
+     "propriedade": "Carapaça: −1 de dano de ataques perfurantes."
+    },
+    {
+     "id": "capuz-do-peixe-prata",
+     "nome": "Zukin Escama-de-Lua",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-capuz-do-peixe-prata",
+     "peso_kg": 1.5,
+     "resumo": "Cabeça · DEF 1 · 1.5 kg",
+     "descricao": "Capuz de escamas prateadas que cortam o brilho do sol na água e cintilam fraco ao luar.",
+     "propriedade": "Reflexo da Maré: +1 para enxergar debaixo d'água e contra ofuscamento."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-agua",
+     "qtd": 3,
+     "nome": "Bento de Fronteira das Marés",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-agua",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-agua",
+     "qtd": 2,
+     "nome": "Bento de Trilha das Marés",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-agua",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-agua",
+     "qtd": 2,
+     "nome": "Bento de Patrulha das Marés",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-agua",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "manguezal-do-leste": {
+   "nome": "Manguezal do Leste",
+   "categoria": "agua",
+   "armas": [
+    {
+     "id": "sai-espinha-azul",
+     "nome": "Sai Espinha-Azul",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-sai-espinha-azul",
+     "peso_kg": 0.6,
+     "resumo": "Sai · ATK 5 · leve · 0.6 kg",
+     "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
+     "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."
+    },
+    {
+     "id": "kusari-fundo-ventosa",
+     "nome": "Kusari-fundo Ventosa",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kusari-fundo-ventosa",
+     "peso_kg": 1.5,
+     "resumo": "Kusari-fundo · ATK 10 · média · 1.5 kg",
+     "descricao": "Corrente com pesos de ventosa nas pontas. Gruda no braço do inimigo e não larga.",
+     "propriedade": "Grudar: o alvo atingido tem −1 em ataques por 1 turno."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-lagosta-escura",
+     "nome": "Haramaki Casco-de-Noite",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-lagosta-escura",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de placas de lagosta-escura prensadas, com um caldo alquímico que as mantém flexíveis.",
+     "propriedade": "Carapaça: −1 de dano de ataques perfurantes."
+    },
+    {
+     "id": "botas-da-gaivota-salina",
+     "nome": "Waraji Voo-Rasante",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-botas-da-gaivota-salina",
+     "peso_kg": 1.0,
+     "resumo": "Pés · DEF 1 · 1.0 kg",
+     "descricao": "Sandálias leves de osso de gaivota e penas secas, feitas para correr na areia molhada.",
+     "propriedade": "Areia Firme: sem penalidade de movimento em praia e areia molhada."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-agua",
+     "qtd": 3,
+     "nome": "Bento de Fronteira das Marés",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-agua",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-agua",
+     "qtd": 2,
+     "nome": "Bento de Trilha das Marés",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-agua",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-agua",
+     "qtd": 2,
+     "nome": "Bento de Patrulha das Marés",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-agua",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "deserto-dos-ventos": {
+   "nome": "Deserto dos Ventos",
+   "categoria": "ventos",
+   "armas": [
+    {
+     "id": "fuma-lua-de-areia",
+     "nome": "Fūma Lua-de-Areia",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-fuma-lua-de-areia",
+     "peso_kg": 1.5,
+     "resumo": "Fūma shuriken · ATK 10 · média · 1.5 kg",
+     "descricao": "Shuriken dobrável de quatro lâminas com borda de casca de besouro. Volta quando lançada contra o vento.",
+     "propriedade": "Bumerangue: em campo aberto, volta à mão depois do arremesso."
+    },
+    {
+     "id": "fukiya-asa-do-crepusculo",
+     "nome": "Fukiya Asa-do-Crepúsculo",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-fukiya-asa-do-crepusculo",
+     "peso_kg": 0.4,
+     "resumo": "Fukiya · ATK 5 · leve · 0.4 kg",
+     "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
+     "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-raposa-do-deserto",
+     "nome": "Haramaki Raposa-Branca",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-raposa-do-deserto",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de pele clara de raposa que reflete o sol. Vira sombra fresca ao meio-dia.",
+     "propriedade": "Reflexo: dobra o tempo até o cansaço por calor."
+    },
+    {
+     "id": "capuz-do-lagarto-de-areia",
+     "nome": "Zukin Véu-de-Duna",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-capuz-do-lagarto-de-areia",
+     "peso_kg": 1.2,
+     "resumo": "Cabeça · DEF 1 · 1.2 kg",
+     "descricao": "Capuz de pele escamada com véu sobre boca e nariz. Tempestade de areia vira brisa.",
+     "propriedade": "Véu: ignora cegueira e sufoco de tempestade de areia leve."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-ventos",
+     "qtd": 3,
+     "nome": "Bento de Fronteira do Oásis",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-ventos",
+     "qtd": 2,
+     "nome": "Bento de Trilha do Oásis",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-ventos",
+     "qtd": 2,
+     "nome": "Bento de Patrulha do Oásis",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "tundra-dos-ventos-gelados": {
+   "nome": "Tundra dos Ventos Gelados",
+   "categoria": "ventos",
+   "armas": [
+    {
+     "id": "fuma-lua-de-areia",
+     "nome": "Fūma Lua-de-Areia",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-fuma-lua-de-areia",
+     "peso_kg": 1.5,
+     "resumo": "Fūma shuriken · ATK 10 · média · 1.5 kg",
+     "descricao": "Shuriken dobrável de quatro lâminas com borda de casca de besouro. Volta quando lançada contra o vento.",
+     "propriedade": "Bumerangue: em campo aberto, volta à mão depois do arremesso."
+    },
+    {
+     "id": "fukiya-asa-do-crepusculo",
+     "nome": "Fukiya Asa-do-Crepúsculo",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-fukiya-asa-do-crepusculo",
+     "peso_kg": 0.4,
+     "resumo": "Fukiya · ATK 5 · leve · 0.4 kg",
+     "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
+     "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-raposa-do-deserto",
+     "nome": "Haramaki Raposa-Branca",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-raposa-do-deserto",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de pele clara de raposa que reflete o sol. Vira sombra fresca ao meio-dia.",
+     "propriedade": "Reflexo: dobra o tempo até o cansaço por calor."
+    },
+    {
+     "id": "luvas-do-rato-do-deserto",
+     "nome": "Tekkō Roedor-de-Sal",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-luvas-do-rato-do-deserto",
+     "peso_kg": 0.8,
+     "resumo": "Mãos · DEF 1 · 0.8 kg",
+     "descricao": "Luvas com dentes de rato nas pontas dos dedos, boas para cavar raízes e abrir cascas.",
+     "propriedade": "Cavar: +1 para coletar raízes e achar água no deserto."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-ventos",
+     "qtd": 3,
+     "nome": "Bento de Fronteira do Oásis",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-ventos",
+     "qtd": 2,
+     "nome": "Bento de Trilha do Oásis",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-ventos",
+     "qtd": 2,
+     "nome": "Bento de Patrulha do Oásis",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "ilha-das-cerejeiras": {
+   "nome": "Ilha das Cerejeiras",
+   "categoria": "ventos",
+   "armas": [
+    {
+     "id": "fuma-lua-de-areia",
+     "nome": "Fūma Lua-de-Areia",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-fuma-lua-de-areia",
+     "peso_kg": 1.5,
+     "resumo": "Fūma shuriken · ATK 10 · média · 1.5 kg",
+     "descricao": "Shuriken dobrável de quatro lâminas com borda de casca de besouro. Volta quando lançada contra o vento.",
+     "propriedade": "Bumerangue: em campo aberto, volta à mão depois do arremesso."
+    },
+    {
+     "id": "fukiya-asa-do-crepusculo",
+     "nome": "Fukiya Asa-do-Crepúsculo",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-fukiya-asa-do-crepusculo",
+     "peso_kg": 0.4,
+     "resumo": "Fukiya · ATK 5 · leve · 0.4 kg",
+     "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
+     "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-raposa-do-deserto",
+     "nome": "Haramaki Raposa-Branca",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-raposa-do-deserto",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de pele clara de raposa que reflete o sol. Vira sombra fresca ao meio-dia.",
+     "propriedade": "Reflexo: dobra o tempo até o cansaço por calor."
+    },
+    {
+     "id": "botas-do-passaro-da-duna",
+     "nome": "Waraji Pena-de-Brasa",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-botas-do-passaro-da-duna",
+     "peso_kg": 1.0,
+     "resumo": "Pés · DEF 1 · 1.0 kg",
+     "descricao": "Sandálias de osso oco e penas que não deixam a areia quente queimar a sola.",
+     "propriedade": "Sola Fria: ignora dano de areia escaldante."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-ventos",
+     "qtd": 3,
+     "nome": "Bento de Fronteira do Oásis",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-ventos",
+     "qtd": 2,
+     "nome": "Bento de Trilha do Oásis",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-ventos",
+     "qtd": 2,
+     "nome": "Bento de Patrulha do Oásis",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "cordilheira-nevada": {
+   "nome": "Cordilheira Nevada",
+   "categoria": "relampago",
+   "armas": [
+    {
+     "id": "tekko-kagi-garra-de-carcara",
+     "nome": "Tekko-kagi Garra-de-Carcará",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-tekko-kagi-garra-de-carcara",
+     "peso_kg": 0.5,
+     "resumo": "Tekko-kagi · ATK 5 · leve · 0.5 kg",
+     "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
+     "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima."
+    },
+    {
+     "id": "senbon-agulha-da-nevoa",
+     "nome": "Senbon Agulha-da-Névoa",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-senbon-agulha-da-nevoa",
+     "peso_kg": 0.2,
+     "resumo": "Senbon · ATK 5 · leve · 0.2 kg",
+     "descricao": "Agulhas finas de osso tingidas com veneno de serpente cinza. Somem na neblina dos picos.",
+     "propriedade": "Ponto Vital: o acerto tira 1 de movimento do alvo por 2 turnos."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-raposa-montanhosa",
+     "nome": "Haramaki Névoa-Ruiva",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-raposa-montanhosa",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de pele espessa de raposa da serra. Quente, leve e da cor da névoa ao amanhecer.",
+     "propriedade": "Névoa: +1 em furtividade com neblina."
+    },
+    {
+     "id": "capuz-da-cabra-da-encosta",
+     "nome": "Zukin Lã-de-Penhasco",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-capuz-da-cabra-da-encosta",
+     "peso_kg": 1.5,
+     "resumo": "Cabeça · DEF 1 · 1.5 kg",
+     "descricao": "Capuz rústico de couro de cabra com forro de lã. Corta o vento gelado das encostas.",
+     "propriedade": "Abrigo: ignora penalidade de vento forte e frio leve."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-relampago",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Serra",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-relampago",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Serra",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-relampago",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Serra",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "picos-do-oeste": {
+   "nome": "Picos do Oeste",
+   "categoria": "relampago",
+   "armas": [
+    {
+     "id": "tekko-kagi-garra-de-carcara",
+     "nome": "Tekko-kagi Garra-de-Carcará",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-tekko-kagi-garra-de-carcara",
+     "peso_kg": 0.5,
+     "resumo": "Tekko-kagi · ATK 5 · leve · 0.5 kg",
+     "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
+     "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima."
+    },
+    {
+     "id": "senbon-agulha-da-nevoa",
+     "nome": "Senbon Agulha-da-Névoa",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-senbon-agulha-da-nevoa",
+     "peso_kg": 0.2,
+     "resumo": "Senbon · ATK 5 · leve · 0.2 kg",
+     "descricao": "Agulhas finas de osso tingidas com veneno de serpente cinza. Somem na neblina dos picos.",
+     "propriedade": "Ponto Vital: o acerto tira 1 de movimento do alvo por 2 turnos."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-raposa-montanhosa",
+     "nome": "Haramaki Névoa-Ruiva",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-raposa-montanhosa",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de pele espessa de raposa da serra. Quente, leve e da cor da névoa ao amanhecer.",
+     "propriedade": "Névoa: +1 em furtividade com neblina."
+    },
+    {
+     "id": "luvas-do-roedor-de-pedra",
+     "nome": "Tekkō Dente-de-Fenda",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-luvas-do-roedor-de-pedra",
+     "peso_kg": 0.8,
+     "resumo": "Mãos · DEF 1 · 0.8 kg",
+     "descricao": "Luvas com dentes de roedor que mordem a rocha. Boas para subir por fendas.",
+     "propriedade": "Fenda: +1 para escalar rocha."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-relampago",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Serra",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-relampago",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Serra",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-relampago",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Serra",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "penhascos-dos-trovoes": {
+   "nome": "Penhascos dos Trovões",
+   "categoria": "relampago",
+   "armas": [
+    {
+     "id": "tekko-kagi-garra-de-carcara",
+     "nome": "Tekko-kagi Garra-de-Carcará",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-tekko-kagi-garra-de-carcara",
+     "peso_kg": 0.5,
+     "resumo": "Tekko-kagi · ATK 5 · leve · 0.5 kg",
+     "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
+     "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima."
+    },
+    {
+     "id": "senbon-agulha-da-nevoa",
+     "nome": "Senbon Agulha-da-Névoa",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-senbon-agulha-da-nevoa",
+     "peso_kg": 0.2,
+     "resumo": "Senbon · ATK 5 · leve · 0.2 kg",
+     "descricao": "Agulhas finas de osso tingidas com veneno de serpente cinza. Somem na neblina dos picos.",
+     "propriedade": "Ponto Vital: o acerto tira 1 de movimento do alvo por 2 turnos."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-raposa-montanhosa",
+     "nome": "Haramaki Névoa-Ruiva",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-raposa-montanhosa",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de pele espessa de raposa da serra. Quente, leve e da cor da névoa ao amanhecer.",
+     "propriedade": "Névoa: +1 em furtividade com neblina."
+    },
+    {
+     "id": "botas-do-passaro-do-penhasco",
+     "nome": "Waraji Beira-de-Abismo",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-botas-do-passaro-do-penhasco",
+     "peso_kg": 1.0,
+     "resumo": "Pés · DEF 1 · 1.0 kg",
+     "descricao": "Sandálias de osso oco amarradas com penas leves. Firmes em trilhas de um palmo.",
+     "propriedade": "Equilíbrio: não escorrega em trilhas estreitas."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-relampago",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Serra",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-relampago",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Serra",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-relampago",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Serra",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "planalto-central": {
+   "nome": "Planalto Central",
+   "categoria": "pedra",
+   "armas": [
+    {
+     "id": "kama-lasca-de-quartzo",
+     "nome": "Kama Lasca-de-Quartzo",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kama-lasca-de-quartzo",
+     "peso_kg": 0.6,
+     "resumo": "Kama · ATK 5 · leve · 0.6 kg",
+     "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
+     "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra."
+    },
+    {
+     "id": "kunai-pena-de-poeira",
+     "nome": "Kunai Pena-de-Poeira",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kunai-pena-de-poeira",
+     "peso_kg": 0.3,
+     "resumo": "Kunai · ATK 5 · leve · 0.3 kg",
+     "descricao": "Kunai com cauda de penas de coruja-do-cânion. Voa em silêncio sobre o pedregal.",
+     "propriedade": "Voo Silencioso: o arremesso não revela onde você está."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "ombreiras-da-raposa-da-pedra",
+     "nome": "Sode Raposa-de-Poeira",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-ombreiras-da-raposa-da-pedra",
+     "peso_kg": 3.0,
+     "resumo": "Ombros · DEF 1 · 3.0 kg",
+     "descricao": "Ombreiras de couro de raposa presas a ossos de coruja. A poeira escorre sem grudar.",
+     "propriedade": "Poeira: +1 em fuga durante tempestade de poeira."
+    },
+    {
+     "id": "capuz-de-lagarto-pedra",
+     "nome": "Zukin Pele-de-Seixo",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-capuz-de-lagarto-pedra",
+     "peso_kg": 1.5,
+     "resumo": "Cabeça · DEF 1 · 1.5 kg",
+     "descricao": "Capuz de pele escamada clara com osso de ave na viseira. Deitado no chão, você parece pedra.",
+     "propriedade": "Seixo: +1 para se esconder em terreno pedregoso."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-pedra",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Pedra Viva",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-pedra",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Pedra Viva",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-pedra",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Pedra Viva",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "ilha-rochosa-do-sul": {
+   "nome": "Ilha Rochosa do Sul",
+   "categoria": "pedra",
+   "armas": [
+    {
+     "id": "kama-lasca-de-quartzo",
+     "nome": "Kama Lasca-de-Quartzo",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kama-lasca-de-quartzo",
+     "peso_kg": 0.6,
+     "resumo": "Kama · ATK 5 · leve · 0.6 kg",
+     "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
+     "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra."
+    },
+    {
+     "id": "kunai-pena-de-poeira",
+     "nome": "Kunai Pena-de-Poeira",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kunai-pena-de-poeira",
+     "peso_kg": 0.3,
+     "resumo": "Kunai · ATK 5 · leve · 0.3 kg",
+     "descricao": "Kunai com cauda de penas de coruja-do-cânion. Voa em silêncio sobre o pedregal.",
+     "propriedade": "Voo Silencioso: o arremesso não revela onde você está."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "ombreiras-da-raposa-da-pedra",
+     "nome": "Sode Raposa-de-Poeira",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-ombreiras-da-raposa-da-pedra",
+     "peso_kg": 3.0,
+     "resumo": "Ombros · DEF 1 · 3.0 kg",
+     "descricao": "Ombreiras de couro de raposa presas a ossos de coruja. A poeira escorre sem grudar.",
+     "propriedade": "Poeira: +1 em fuga durante tempestade de poeira."
+    },
+    {
+     "id": "botas-do-lagomorfo-rochoso",
+     "nome": "Waraji Salto-de-Pedregal",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-botas-do-lagomorfo-rochoso",
+     "peso_kg": 1.0,
+     "resumo": "Pés · DEF 1 · 1.0 kg",
+     "descricao": "Sandálias de pele leve com carapaça de inseto na sola, contra espinhos e cacos quentes.",
+     "propriedade": "Sola de Casca: ignora dano de terreno com espinhos e cacos."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-pedra",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Pedra Viva",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha).",
+     "travessiaCurta": true
+    },
+    {
+     "id": "bento-de-trilha-pedra",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Pedra Viva",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-pedra",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Pedra Viva",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "campos-dos-rios": {
+   "nome": "Campos dos Rios",
+   "categoria": "pedra",
+   "armas": [
+    {
+     "id": "kama-lasca-de-quartzo",
+     "nome": "Kama Lasca-de-Quartzo",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kama-lasca-de-quartzo",
+     "peso_kg": 0.6,
+     "resumo": "Kama · ATK 5 · leve · 0.6 kg",
+     "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
+     "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra."
+    },
+    {
+     "id": "kunai-pena-de-poeira",
+     "nome": "Kunai Pena-de-Poeira",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kunai-pena-de-poeira",
+     "peso_kg": 0.3,
+     "resumo": "Kunai · ATK 5 · leve · 0.3 kg",
+     "descricao": "Kunai com cauda de penas de coruja-do-cânion. Voa em silêncio sobre o pedregal.",
+     "propriedade": "Voo Silencioso: o arremesso não revela onde você está."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "ombreiras-da-raposa-da-pedra",
+     "nome": "Sode Raposa-de-Poeira",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-ombreiras-da-raposa-da-pedra",
+     "peso_kg": 3.0,
+     "resumo": "Ombros · DEF 1 · 3.0 kg",
+     "descricao": "Ombreiras de couro de raposa presas a ossos de coruja. A poeira escorre sem grudar.",
+     "propriedade": "Poeira: +1 em fuga durante tempestade de poeira."
+    },
+    {
+     "id": "luvas-do-cascalho-vivo",
+     "nome": "Tekkō Garra-de-Cascalho",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-luvas-do-cascalho-vivo",
+     "peso_kg": 0.8,
+     "resumo": "Mãos · DEF 1 · 0.8 kg",
+     "descricao": "Luvas de couro de rato do cascalho com dentes nos nós. Cavam terra seca como pá.",
+     "propriedade": "Escavar: +1 para extrair minério E."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-pedra",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Pedra Viva",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-pedra",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Pedra Viva",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-pedra",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Pedra Viva",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-pedra",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "refugio-do-degelo": {
+   "nome": "Refúgio do Degelo",
+   "categoria": "errante",
+   "armas": [
+    {
+     "id": "tekko-kagi-garra-de-carcara",
+     "nome": "Tekko-kagi Garra-de-Carcará",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-tekko-kagi-garra-de-carcara",
+     "peso_kg": 0.5,
+     "resumo": "Tekko-kagi · ATK 5 · leve · 0.5 kg",
+     "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
+     "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima."
+    },
+    {
+     "id": "fukiya-asa-do-crepusculo",
+     "nome": "Fukiya Asa-do-Crepúsculo",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-fukiya-asa-do-crepusculo",
+     "peso_kg": 0.4,
+     "resumo": "Fukiya · ATK 5 · leve · 0.4 kg",
+     "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
+     "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-raposa-do-deserto",
+     "nome": "Haramaki Raposa-Branca",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-raposa-do-deserto",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de pele clara de raposa que reflete o sol. Vira sombra fresca ao meio-dia.",
+     "propriedade": "Reflexo: dobra o tempo até o cansaço por calor."
+    },
+    {
+     "id": "capuz-da-cabra-da-encosta",
+     "nome": "Zukin Lã-de-Penhasco",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-capuz-da-cabra-da-encosta",
+     "peso_kg": 1.5,
+     "resumo": "Cabeça · DEF 1 · 1.5 kg",
+     "descricao": "Capuz rústico de couro de cabra com forro de lã. Corta o vento gelado das encostas.",
+     "propriedade": "Abrigo: ignora penalidade de vento forte e frio leve."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-relampago",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Serra",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-relampago",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Serra",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-relampago",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Serra",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-relampago",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "vale-dos-foragidos": {
+   "nome": "Vale dos Foragidos",
+   "categoria": "errante",
+   "armas": [
+    {
+     "id": "tanto-anel-de-cobra",
+     "nome": "Tantō Anel-de-Cobra",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-tanto-anel-de-cobra",
+     "peso_kg": 0.4,
+     "resumo": "Tantō · ATK 5 · leve · 0.4 kg",
+     "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
+     "propriedade": "Picada: 1x por cena, o acerto envenena levemente."
+    },
+    {
+     "id": "sai-espinha-azul",
+     "nome": "Sai Espinha-Azul",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-sai-espinha-azul",
+     "peso_kg": 0.6,
+     "resumo": "Sai · ATK 5 · leve · 0.6 kg",
+     "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
+     "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-do-javali-riscado",
+     "nome": "Haramaki Listra-de-Lama",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-do-javali-riscado",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Faixa de couro de javali que envolve o ventre. A gordura curtida fede, mas desvia presas e galhos.",
+     "propriedade": "Couro Teimoso: −1 de dano no primeiro golpe de corte da cena."
+    },
+    {
+     "id": "luvas-do-caranguejo-pedra",
+     "nome": "Tekkō Pinça-Miúda",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-luvas-do-caranguejo-pedra",
+     "peso_kg": 0.8,
+     "resumo": "Mãos · DEF 1 · 0.8 kg",
+     "descricao": "Luvas com carapaça de caranguejo nos dedos. Perfeitas para catar mariscos entre rochas afiadas.",
+     "propriedade": "Garra de Rocha: não se corta em corais e rochas; +1 para coletar mariscos."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-fogo",
+     "qtd": 3,
+     "nome": "Bento de Fronteira da Floresta",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-fogo",
+     "qtd": 2,
+     "nome": "Bento de Trilha da Floresta",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-fogo",
+     "qtd": 2,
+     "nome": "Bento de Patrulha da Floresta",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-fogo",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  },
+  "savana-dos-sem-cla": {
+   "nome": "Savana dos Sem-Clã",
+   "categoria": "errante",
+   "armas": [
+    {
+     "id": "fuma-lua-de-areia",
+     "nome": "Fūma Lua-de-Areia",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-fuma-lua-de-areia",
+     "peso_kg": 1.5,
+     "resumo": "Fūma shuriken · ATK 10 · média · 1.5 kg",
+     "descricao": "Shuriken dobrável de quatro lâminas com borda de casca de besouro. Volta quando lançada contra o vento.",
+     "propriedade": "Bumerangue: em campo aberto, volta à mão depois do arremesso."
+    },
+    {
+     "id": "kama-lasca-de-quartzo",
+     "nome": "Kama Lasca-de-Quartzo",
+     "rank": "D",
+     "type": "Armas",
+     "sprite": "arma-kama-lasca-de-quartzo",
+     "peso_kg": 0.6,
+     "resumo": "Kama · ATK 5 · leve · 0.6 kg",
+     "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
+     "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra."
+    }
+   ],
+   "armaduras": [
+    {
+     "id": "colete-da-lagosta-escura",
+     "nome": "Haramaki Casco-de-Noite",
+     "rank": "D",
+     "type": "Armaduras",
+     "sprite": "armadura-colete-da-lagosta-escura",
+     "peso_kg": 6.0,
+     "resumo": "Tórax · DEF 2 · 6.0 kg",
+     "descricao": "Colete de placas de lagosta-escura prensadas, com um caldo alquímico que as mantém flexíveis.",
+     "propriedade": "Carapaça: −1 de dano de ataques perfurantes."
+    },
+    {
+     "id": "botas-do-lagomorfo-rochoso",
+     "nome": "Waraji Salto-de-Pedregal",
+     "rank": "E",
+     "type": "Armaduras",
+     "sprite": "armadura-botas-do-lagomorfo-rochoso",
+     "peso_kg": 1.0,
+     "resumo": "Pés · DEF 1 · 1.0 kg",
+     "descricao": "Sandálias de pele leve com carapaça de inseto na sola, contra espinhos e cacos quentes.",
+     "propriedade": "Sola de Casca: ignora dano de terreno com espinhos e cacos."
+    }
+   ],
+   "bentos": [
+    {
+     "id": "bento-de-fronteira-ventos",
+     "qtd": 3,
+     "nome": "Bento de Fronteira do Oásis",
+     "rank": "C",
+     "type": "Bento",
+     "sprite": "bento-c-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+    },
+    {
+     "id": "bento-de-trilha-ventos",
+     "qtd": 2,
+     "nome": "Bento de Trilha do Oásis",
+     "rank": "D",
+     "type": "Bento",
+     "sprite": "bento-d-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+    },
+    {
+     "id": "bento-de-patrulha-ventos",
+     "qtd": 2,
+     "nome": "Bento de Patrulha do Oásis",
+     "rank": "E",
+     "type": "Bento",
+     "sprite": "bento-e-ventos",
+     "peso_kg": 0.6,
+     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+    }
+   ]
+  }
+ },
+ "loja_basica": [
+  {
+   "id": "shuriken-comum-e",
+   "nome": "Shuriken Comum E",
+   "descricao": "Estrela de arremesso de quatro pontas, de ferro.",
+   "type": "Armas",
+   "icone": "assets/itens/shuriken-comum-e.png",
+   "preco": 1000
+  },
+  {
+   "id": "kunai-comum-e",
+   "nome": "Kunai Comum E",
+   "descricao": "Kunai simples de ferro, sem enfeite. Arremesso ou corte curto; também serve de ferramenta.",
+   "type": "Armas",
+   "icone": "assets/itens/kunai-comum-e.png",
+   "preco": 1200
+  },
+  {
+   "id": "bomba-de-fumaca-simples",
+   "nome": "Bomba de Fumaça Simples",
+   "descricao": "Ao estourar, cria uma nuvem de 3 m por 2 turnos: quem está dentro tem −2 para acertar e perceber. Serve para fugir.",
+   "type": "Consumível",
+   "icone": "assets/itens/bomba-de-fumaca-simples.png",
+   "preco": 1500
+  }
+ ]
+}

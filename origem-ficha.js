@@ -1,10 +1,11 @@
 // Primeira escolha da ficha: ficar na base do clã ou seguir sem rumo (zona errante).
 // Grava fichas/{id}.origem = { tipo: "cla" | "errante", area, categoria, historia?, em }.
+// Depois entrega o kit inicial (data/kit-inicial.json): o jogador escolhe 1 arma e 1 armadura da área; grava fichas.kitInicial.
 // Também dá o dōjutsu do clã (1 ponto em Sharingan/Byakugan) e o sorteio de elemento do Uchiha (fichas.elementoCla).
 // Usa o app Firebase que a página já iniciou (mesmo módulo do CDN), sem iniciar outro.
 import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, updateDoc, serverTimestamp, collection, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const norm = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 const CATEGORIA = { fogo: "fogo", agua: "agua", vento: "ventos", ventos: "ventos", relampago: "relampago", raio: "relampago", pedra: "pedra", terra: "pedra" };
@@ -208,6 +209,99 @@ function showUchihaDraw(ficha, onSave) {
   });
 }
 
+
+// Kit inicial: escolhe 1 de 2 armas e 1 de 2 armaduras da área de origem; o resto do kit vem igual para todos.
+const KIT_CSS = `.kit-grupo{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.3rem 0 .8rem}
+  .kit-opcao{display:grid;grid-template-columns:48px 1fr;gap:.5rem;align-items:start;text-align:left;padding:.55rem;border:1px solid #444;border-radius:.5rem;background:#1d2029;color:inherit;cursor:pointer;font:inherit}
+  .kit-opcao[aria-pressed="true"]{border-color:#e2bd62;background:#2a2617}
+  .kit-opcao img{width:48px;height:48px;image-rendering:pixelated}
+  .kit-opcao b{display:block}.kit-opcao small{display:block;color:#aaa;line-height:1.3}
+  .kit-lista{margin:.3rem 0 .6rem;padding-left:1.1rem;line-height:1.45}
+  .kit-lista small{color:#aaa}
+  @media (max-width:520px){.kit-grupo{grid-template-columns:1fr}}`;
+
+function kitItemDoc(item, qtd, area) {
+  return { nome:item.nome, descricao:item.descricao || "", icone:`assets/itens/${item.sprite || item.id}.png`, preco:0,
+    ranking:item.rank || "E", regiao:area, type:item.type || "", catalogId:item.id, quantidade:qtd,
+    kitInicial:true, adquiridoEm:serverTimestamp(), ...(item.travessiaCurta ? { travessiaCurta:true } : {}) };
+}
+
+function showKitChooser({ kit, areaId, onSave }) {
+  addStyle();
+  if (!document.getElementById("kit-inicial-style")) document.head.append(el("style", { id:"kit-inicial-style", text:KIT_CSS }));
+  const area = kit.areas[areaId];
+  return new Promise(resolve => {
+    const fundo = el("div", { class:"origem-fundo", role:"dialog", "aria-modal":"true", "aria-labelledby":"kit-titulo" });
+    const caixa = el("div", { class:"origem-caixa" });
+    const erro = el("p", { class:"origem-erro", role:"alert" });
+    const escolha = { arma:null, armadura:null };
+    const botao = el("button", { type:"button", text:"Receber kit" });
+    botao.disabled = true;
+    const grupo = (lista, chave) => {
+      const box = el("div", { class:"kit-grupo", role:"group" });
+      for (const item of lista) {
+        const b = el("button", { type:"button", class:"kit-opcao", "aria-pressed":"false" },
+          el("img", { src:`assets/itens/${item.sprite}.png`, alt:"" }),
+          el("span", {}, el("b", { text:`${item.nome} (${item.rank})` }), el("small", { text:item.resumo }), el("small", { text:item.propriedade || "" })));
+        b.addEventListener("click", () => {
+          escolha[chave] = item;
+          box.querySelectorAll(".kit-opcao").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+          botao.disabled = !(escolha.arma && escolha.armadura);
+        });
+        box.append(b);
+      }
+      return box;
+    };
+    const comuns = el("ul", { class:"kit-lista" });
+    for (const item of [...area.bentos, ...kit.comum]) {
+      comuns.append(el("li", {}, document.createTextNode(`${item.qtd}× ${item.nome} `), el("small", { text:`(${item.rank})` })));
+    }
+    comuns.append(el("li", { text:`${new Intl.NumberFormat("pt-BR").format(kit.ryous)} ryous` }));
+    caixa.append(el("h2", { id:"kit-titulo", text:"Kit inicial" }),
+      el("p", { text:`Todo ninja de ${area.nome} sai de casa com o básico. Escolha uma arma e uma armadura; o resto vem junto.` }),
+      el("label", { text:"Arma" }), grupo(area.armas, "arma"),
+      el("label", { text:"Armadura" }), grupo(area.armaduras, "armadura"),
+      el("label", { text:"Também vem no kit" }), comuns, erro, el("div", { class:"origem-acoes" }, botao));
+    fundo.append(caixa);
+    document.body.append(fundo);
+    let entregue = false;
+    botao.addEventListener("click", async () => {
+      if (entregue) { fundo.remove(); resolve(); return; }
+      botao.disabled = true;
+      erro.textContent = "";
+      try {
+        await onSave(escolha.arma, escolha.armadura);
+        entregue = true;
+        caixa.querySelectorAll(".kit-opcao").forEach(x => { x.disabled = true; });
+        erro.replaceWith(el("p", { "aria-live":"polite", text:"Kit entregue! Os itens já estão na sua bolsa (loja e ficha)." }));
+        botao.textContent = "Fechar";
+        botao.disabled = false;
+      } catch (error) {
+        console.error("Não foi possível entregar o kit", error);
+        erro.textContent = "Não foi possível entregar o kit. Tente de novo.";
+        botao.disabled = false;
+      }
+    });
+  });
+}
+
+async function grantKit(db, fichaId, kit, areaId, arma, armadura) {
+  const fresh = (await getDoc(doc(db, "fichas", fichaId))).data() || {};
+  if (fresh.kitInicial) return;
+  const area = kit.areas[areaId];
+  const batch = writeBatch(db);
+  const inv = collection(db, "player_inventory", fichaId, "items");
+  // Bento: um documento por unidade (o mapa dá baixa em um por viagem).
+  for (const bento of area.bentos) for (let i = 0; i < bento.qtd; i++) batch.set(doc(inv), kitItemDoc(bento, 1, area.nome));
+  for (const item of kit.comum) batch.set(doc(inv), kitItemDoc(item, item.qtd, area.nome));
+  batch.set(doc(inv), kitItemDoc(arma, 1, area.nome));
+  batch.set(doc(inv), kitItemDoc(armadura, 1, area.nome));
+  batch.update(doc(db, "fichas", fichaId), {
+    kitInicial:{ arma:arma.id, armadura:armadura.id, area:areaId, versao:kit.versao, em:serverTimestamp() },
+    ryous:(Number(fresh.ryous) || 0) + kit.ryous });
+  await batch.commit();
+}
+
 (async () => {
   if (location.protocol === "file:") return;
   const app = await waitForApp();
@@ -230,11 +324,18 @@ function showUchihaDraw(ficha, onSave) {
           fetch("data/assentamentos-errantes.json?v=1").then(response => { if (!response.ok) throw new Error("Assentamentos indisponíveis"); return response.json(); })
         ]);
         await new Promise(resolve => showChooser({ ficha, clan, zonas, assentamentos,
-          onSave: async origem => { await updateDoc(doc(db, "fichas", fichaId), { origem }); resolve(); } }));
+          onSave: async origem => { await updateDoc(doc(db, "fichas", fichaId), { origem }); ficha.origem = origem; resolve(); } }));
       }
       await grantDoujutsu(db, fichaId, ficha, clan).catch(error => console.warn("Dōjutsu do clã não aplicado.", error));
       if (ficha.cla === "Uchiha" && !ficha.elementoCla) {
         await showUchihaDraw(ficha, elementoCla => updateDoc(doc(db, "fichas", fichaId), { elementoCla }));
+      }
+      if (!ficha.kitInicial && !isAdminAccount && ficha.origem?.area) {
+        const kit = await fetch("data/kit-inicial.json?v=kit1").then(response => response.json());
+        if (kit.areas?.[ficha.origem.area]) {
+          await showKitChooser({ kit, areaId:ficha.origem.area,
+            onSave:(arma, armadura) => grantKit(db, fichaId, kit, ficha.origem.area, arma, armadura) });
+        }
       }
     } catch (error) {
       console.warn("Escolha de origem indisponível.", error);

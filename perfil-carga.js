@@ -1,6 +1,6 @@
 // "O que vou levar": o jogador marca itens da bolsa (player_inventory), vê o peso total contra a carga normal
 // e o "Copiar ficha em texto" sai com a lista e o peso. Seleção e peso corporal ficam neste navegador (localStorage).
-// Peso oficial: armas e armaduras de data/oficios.json (peso_kg), achadas pelo nome. Bento: 0,6 kg por unidade.
+// Peso oficial: armas e armaduras de data/oficios.json e itens comuns de data/kit-inicial.json (peso_kg), achados pelo nome. Bento: 0,6 kg por unidade.
 // Os outros itens não têm peso oficial ainda: o jogador informa e o texto copiado avisa.
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -13,10 +13,12 @@ function carregar(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []),
-    fetch("data/oficios.json?v=atkdef2").then(r => r.json()).catch(() => ({}))
-  ]).then(([itens, oficios]) => {
+    fetch("data/oficios.json?v=atkdef2").then(r => r.json()).catch(() => ({})),
+    fetch("data/kit-inicial.json?v=kit1").then(r => r.json()).catch(() => ({}))
+  ]).then(([itens, oficios, kit]) => {
     const pesos = new Map();
-    for (const e of [...(oficios.armas || []), ...(oficios.armaduras || [])]) {
+    // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
+    for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(kit.comum || [])]) {
       if (!e.peso_kg) continue;
       pesos.set(fold(e.nome), e.peso_kg);
       pesos.set(fold(e.id), e.peso_kg);
