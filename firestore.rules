@@ -181,6 +181,8 @@ service cloud.firestore {
         && request.resource.data.progressionStatus == 'active';
       allow update: if request.auth != null
         && !isLegacyFrozen(resource.data)
+        // Nenhuma conta cliente, inclusive ADM, compra Skills sem validação no servidor.
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['skills', 'pontosClaGastos'])
         && (
           isAdmin() ||
           (

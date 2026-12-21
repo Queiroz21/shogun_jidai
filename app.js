@@ -394,16 +394,20 @@ function showLevelUpPopup(oldLevel, newLevel, gainedPoints) {
    Usado em: makeCard(), levelUp()
 ========================================================= */
 // Verifica todos os requisitos de uma skill
-// Retorna { unlocked: bool, missing: [] }function checkRequirements(skill) {
-function checkRequirements(skill) {
-  const userDoujutsus = normalizeDoujutsus();
+// Retorna { unlocked: bool, missing: [] }
+function checkRequirements(skill, owned = skillsState, ficha = userData) {
+  const userDoujutsus = Array.isArray(ficha.doujutsus) ? ficha.doujutsus : Array.isArray(ficha.doujutsu) ? ficha.doujutsu : typeof ficha.doujutsu === "string" ? [ficha.doujutsu] : [];
 
   // 🔹 NORMALIZA requires
   // - formato antigo vira [{ all: [...] }]
   // - formato novo permanece igual
-  const groups = skill.requires?.[0]?.all
-    ? skill.requires
-    : [{ all: skill.requires ?? [] }];
+  const raw = skill.requires;
+  const groups = Array.isArray(raw) && raw.length
+    ? raw.every(group => Array.isArray(group.all) && group.all.length)
+      ? raw : raw.every(req => req && typeof req === "object" && !Array.isArray(req) && !("all" in req))
+        ? [{ all: raw }] : []
+    : [];
+  if (!groups.length) return { unlocked: false, missing: [[{ label: "Requisitos não cadastrados", cur: "—", need: "Staff" }]] };
 
   let missing = [];
 
@@ -414,11 +418,16 @@ function checkRequirements(skill) {
 
     // AND dentro do grupo
     for (const req of group.all) {
+      if (!req || typeof req !== "object" || Array.isArray(req)) {
+        groupValid = false;
+        groupMissing.push({ label: "Requisito inválido", cur: "—", need: "Staff" });
+        continue;
+      }
       const type = req.type ?? "skill";
 
       if (type === "skill") {
         const sk = skills.find(s => s.id === req.id);
-        const cur = sk?.level ?? 0;
+        const cur = Number(owned[req.id]?.level ?? owned[req.id]) || 0;
         const need = req.level ?? req.lvl ?? 1;
         if (cur < need) {
           groupValid = false;
@@ -426,11 +435,11 @@ function checkRequirements(skill) {
         }
       }
 
-      if (type === "playerLevel" && userData.nivel < req.level) {
+      if (type === "playerLevel" && ficha.nivel < req.level) {
         groupValid = false;
         groupMissing.push({
           label: "Conta",
-          cur: userData.nivel,
+          cur: ficha.nivel,
           need: req.level
         });
       }
@@ -444,31 +453,39 @@ function checkRequirements(skill) {
         });
       }
 
-      if (type === "clan" && userData.cla !== req.value) {
+      if (type === "clan" && ficha.cla !== req.value) {
         groupValid = false;
         groupMissing.push({
           label: "Clã",
-          cur: userData.cla,
+          cur: ficha.cla,
           need: req.value
         });
       }
 
-      if (type === "element" && !userData.elementos?.includes(req.value)) {
+      if (type === "element" && !ficha.elementos?.includes(req.value)) {
         groupValid = false;
         groupMissing.push({
           label: "Elemento",
-          cur: userData.elementos?.join(", ") ?? "Nenhum",
+          cur: ficha.elementos?.join(", ") ?? "Nenhum",
           need: req.value
         });
       }
 
-      if (type === "jinchuriki" && userData.biju !== req.value) {
+      if (type === "jinchuriki" && ficha.biju !== req.value) {
         groupValid = false;
         groupMissing.push({
           label: "Bijuu",
-          cur: userData.biju ?? "Nenhum",
+          cur: ficha.biju ?? "Nenhum",
           need: req.value
         });
+      }
+      if (type === "region" && ficha.regiao !== req.value) {
+        groupValid = false;
+        groupMissing.push({ label: "Região", cur: ficha.regiao ?? "Nenhuma", need: req.value });
+      }
+      if (!["skill", "playerLevel", "doujutsu", "clan", "element", "jinchuriki", "region"].includes(type)) {
+        groupValid = false;
+        groupMissing.push({ label: `Requisito desconhecido: ${type}`, cur: "—", need: "Staff" });
       }
     }
 
@@ -1118,6 +1135,8 @@ function renderNode(skill) {
    Usado em: closeConfirm() após confirmação do modal
 ========================================================= */
 async function levelUp(id) {
+  alert("A compra de Skills está temporariamente pausada enquanto a validação dos requisitos no servidor é concluída. Seus pontos não foram gastos.");
+  return;
   if (isLegacyFrozen()) {
     alert("Esta é uma ficha legado congelada e não pode comprar ou evoluir Skills.");
     return;
@@ -1136,7 +1155,7 @@ async function levelUp(id) {
     const owned = current.skills ?? {};
     const currentStage = Number(owned[id]?.level ?? owned[id]) || 0;
     const balance = Number(current.pontos) || 0;
-    if (currentStage !== sk.level || currentStage >= sk.max || (!reserva && balance < 1)) return null;
+    if (currentStage !== sk.level || currentStage >= sk.max || (!reserva && balance < 1) || !checkRequirements(sk, owned, current).unlocked) return null;
     const gastos = { ...(current.pontosClaGastos ?? {}) };
     if (reserva) gastos[reserva.chave] = (Number(gastos[reserva.chave]) || 0) + 1;
     const updated = reserva
