@@ -23,7 +23,30 @@ let openNodes = new Set();
 
 // Textos aprovados que precisam aparecer de forma idêntica na árvore e na Wiki.
 // O cadastro remoto continua responsável por posição, custo e requisitos.
+const afinidadeElementalDesc = nome => ({ desc: `Descrição: Autoriza o aprendizado progressivo de ${nome}; o Rank geral de Molde, nível e demais requisitos da ficha continuam obrigatórios.
+lvl 1 → Aprenda ${nome} Rank E em Jutsus compatíveis.
+lvl 2 → Aprenda ${nome} Rank D, cumpridos os requisitos gerais.
+lvl 3 → Aprenda ${nome} Rank C, cumpridos os requisitos gerais.
+lvl 4 → Aprenda ${nome} Rank B, cumpridos os requisitos gerais.
+lvl 5 → Aprenda ${nome} Rank A e obtenha a Chave ${nome} para requisitos de Kekkei Genkai.
+Regras fixas:
+• A afinidade não ensina Jutsus nem concede Kekkei Genkai sozinha.
+• Rank S exige Domínio elemental 5, Mestre do Molde 5 e nível 35.` });
 const skillPresentationOverrides = {
+  moldar_chakra_1: { desc: `Descrição: Aumenta a Complexidade de Molde máxima. Cada Jutsu exige também seu Rank, nível e requisitos próprios.
+lvl 1 → Complexidade 1; autoriza Rank E.
+lvl 2 → Complexidade 2.
+lvl 3 → Complexidade 3; autoriza Rank D a partir do nível 3.
+lvl 4 → Complexidade 4.
+lvl 5 → Complexidade 5.
+Regras fixas:
+• Não ensina Jutsu nem altera custo, dano, alcance ou duração.
+• O aprendizado por filler segue a regra publicada na Wiki.` },
+  katon: afinidadeElementalDesc('Katon'),
+  suiton: afinidadeElementalDesc('Suiton'),
+  raiton: afinidadeElementalDesc('Raiton'),
+  fuuton: afinidadeElementalDesc('Fuuton'),
+  doton: afinidadeElementalDesc('Doton'),
   estocada_distante: {
     desc: `Descrição: Antes de uma estocada com arma de haste longa, avance em linha reta até o limite do estágio, pagando o movimento normalmente.
 lvl 1 → Avance até 1 casa antes da estocada.
@@ -601,6 +624,12 @@ function parseSkillLevels(desc) {
    Usado em: makeCard() quando skill.desc.includes("lvl 1 →")
 ========================================================= */
 const WIKI_SKILL_SLUGS = {
+  "Moldar Chakra Basico": "moldar-chakra-basico",
+  "Katon": "afinidade-katon",
+  "Suiton": "afinidade-suiton",
+  "Raiton": "afinidade-raiton",
+  "Fuuton": "afinidade-fuuton",
+  "Doton": "afinidade-doton",
   "Ativação Inicial": "ativacao-inicial-byakugan",
   "Percepção de Fluxo Básica": "percepcao-fluxo-basica-byakugan",
   "Precisão Visual": "precisao-visual-byakugan",
