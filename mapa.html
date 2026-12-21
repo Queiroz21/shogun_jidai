@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="mapa.css?v=bases-cla1">
+  <link rel="stylesheet" href="mapa.css?v=coordenadas-fogueira1">
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=bases-cla1">
@@ -42,6 +42,16 @@
               <button type="button" data-location-scope="mine">Seus locais</button>
             </div>
             <input id="map-search" type="search" placeholder="Buscar vila, dojo, região…">
+            <form id="map-coordinate-form" class="map-coordinate-form" autocomplete="off">
+              <strong>Apontar coordenada</strong>
+              <div class="map-coordinate-fields">
+                <label>X <input id="map-coordinate-x" type="text" inputmode="decimal" placeholder="47,1" aria-label="Coordenada X"></label>
+                <label>Y <input id="map-coordinate-y" type="text" inputmode="decimal" placeholder="37,6" aria-label="Coordenada Y"></label>
+                <button type="submit">Apontar</button>
+                <button type="button" id="map-coordinate-clear">Limpar</button>
+              </div>
+              <small id="map-coordinate-message" role="status">Só aparece nesta tela; nada é registrado.</small>
+            </form>
             <div id="location-list"><p>Carregando mundo…</p></div>
           </div>
         </details>
@@ -90,6 +100,7 @@
             <svg id="map-fog" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true" hidden></svg>
             <svg id="map-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Rotas do mundo"></svg>
             <div id="map-markers"></div>
+            <div id="map-coordinate-pointer" class="map-coordinate-pointer" hidden></div>
           </div>
         </div>
         <div id="map-here" class="map-here" aria-live="polite"></div>
@@ -146,7 +157,7 @@
     <form id="creation-form" method="dialog">
       <header><h2 id="creation-title">Novo local</h2><button type="button" id="close-creation">×</button></header>
       <label>Nome<input id="creation-name" maxlength="60" required></label>
-      <label>Tipo<select id="creation-type"><option value="vila">Vila</option><option value="dojo">Dojo</option><option value="territorio">Território</option><option value="ponto">Ponto de interesse</option><option value="evento">Evento</option><optgroup label="Só ADM" id="admin-type-group"><option value="bandidos">Território de bandidos</option><option value="covil">Covil</option><option value="esconderijo">Esconderijo</option><option value="ruinas">Ruínas</option><option value="santuario">Santuário</option><option value="adm">Outro local da ADM</option></optgroup></select></label>
+      <label>Tipo<select id="creation-type"><option value="vila">Vila</option><option value="dojo">Dojo</option><option value="fogueira">Fogueira de encontro</option><option value="territorio">Território</option><option value="ponto">Ponto de interesse</option><option value="evento">Evento</option><optgroup label="Só ADM" id="admin-type-group"><option value="bandidos">Território de bandidos</option><option value="covil">Covil</option><option value="esconderijo">Esconderijo</option><option value="ruinas">Ruínas</option><option value="santuario">Santuário</option><option value="adm">Outro local da ADM</option></optgroup></select></label>
       <label id="creation-bijuu-field" class="admin-field" hidden>Bijuu neste local<select id="creation-bijuu"><option value="">Não</option><option value="shukaku">Shukaku — 1 cauda</option><option value="matatabi">Matatabi — 2 caudas</option><option value="isobu">Isobu / Sanbi — 3 caudas</option><option value="son-goku">Son Gokū — 4 caudas</option><option value="kokuo">Kokuō — 5 caudas</option><option value="saiken">Saiken — 6 caudas</option><option value="chomei">Chōmei — 7 caudas</option><option value="gyuki">Gyūki — 8 caudas</option><option value="kurama">Kurama — 9 caudas</option></select></label>
       <label id="creation-color-field">Cor da vila<select id="creation-color"><option value="vermelho">Vermelho</option><option value="laranja">Laranja</option><option value="amarelo">Amarelo</option><option value="verde">Verde</option><option value="azul">Azul</option><option value="roxo">Roxo</option><option value="preto">Preto</option><option value="rosa">Rosa</option></select></label>
       <label>Descrição<textarea id="creation-description" minlength="20" maxlength="500" required></textarea></label>
@@ -226,7 +237,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=mapa-escuro1"></script>
+  <script type="module" src="mapa.js?v=coordenadas-fogueira1"></script>
   <script defer src="mapa-zonas.js?v=bases-cla1"></script>
   <script type="module" src="origem-ficha.js?v=errantes1"></script>
 </body>

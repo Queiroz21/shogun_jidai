@@ -4,7 +4,7 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runT
 import { bentoWaiver } from "./mapa-provisoes.js";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
-import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=fauna-errante1";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=coordenadas-fogueira1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -122,6 +122,7 @@ function pointMatchesBijuu(point, bijuu) {
 const ICON_PATHS = {
   vila:'<path d="M3 18h18M5 18v-7h14v7M3 11l9-7 9 7M9 18v-4h6v4"/>',
   dojo:'<path d="M4 20V9m16 11V9M2 9h20M5 6h14M8 3h8M7 12h10M12 12v8"/>',
+  fogueira:'<path d="M12 3c-2 3-1 4-4 7-2 2-3 5-1 8 1 2 3 3 5 3s4-1 5-3c2-3 1-6-1-8-1 3-2 4-4 5 1-4 0-6 0-12Z"/><path d="M5 22h14"/>',
   territorio:'<path d="M6 21V4m1 1h11l-3 4 3 4H7M3 21h7"/>',
   ponto:'<circle cx="12" cy="12" r="8"/><path d="m15 9-2 4-4 2 2-4 4-2Z"/>',
   evento:'<path d="M12 3 9 9l-4 2 4 3-1 7 4-4 4 4-1-7 4-3-4-2-3-6Z"/>',
@@ -134,7 +135,7 @@ const ICON_PATHS = {
   bijuu:'<path d="M12 3c1.2 3.2 4.8 3.1 6.2 5.7 1.7 3.2-.2 8-6.2 12.3-6-4.3-7.9-9.1-6.2-12.3C7.2 6.1 10.8 6.2 12 3Z"/><circle cx="12" cy="12" r="2.7"/><path d="M12 9.3V5m2.3 5.7 3.6-2.1m-3.6 4.7 3.6 2.1m-5.9-.7V19m-2.3-5.7-3.6 2.1m3.6-4.7L6.1 8.6"/>'
 };
 
-const TYPE_LABELS = { vila:"Vila", dojo:"Dojo", territorio:"Território", ponto:"Ponto de interesse", evento:"Evento", bandidos:"Território de bandidos", covil:"Covil", esconderijo:"Esconderijo", ruinas:"Ruínas", santuario:"Santuário", adm:"Local da ADM", bijuu:"Ponto Bijuu" };
+const TYPE_LABELS = { vila:"Vila", dojo:"Dojo", fogueira:"Fogueira de encontro", territorio:"Território", ponto:"Ponto de interesse", evento:"Evento", bandidos:"Território de bandidos", covil:"Covil", esconderijo:"Esconderijo", ruinas:"Ruínas", santuario:"Santuário", adm:"Local da ADM", bijuu:"Ponto Bijuu" };
 const OCCUPANT_LABELS = { pessoas:"👥 Pessoas", inimigos:"⚔ Inimigos", monstros:"👹 Monstros", recursos:"🌿 Recursos" };
 const occupantList = item => (Array.isArray(item?.occupants) ? item.occupants : []).filter(key => OCCUPANT_LABELS[key]);
 const occupantTags = item => occupantList(item).map(key => `<span class="occupant-tag ${key}">${OCCUPANT_LABELS[key]}</span>`).join("");
@@ -197,7 +198,7 @@ function territoryLayer(villages) {
 }
 // Lugares principais do mundo (os 8 da base): ninguém reivindica. Jogador só cria ponto ou evento perto deles (descanso, pausa).
 const MAIN_PLACE_RADIUS_KM = 30;
-const PLAYER_TYPES_NEAR_MAIN = ["ponto", "evento"];
+const PLAYER_TYPES_NEAR_MAIN = ["ponto", "evento", "fogueira"];
 function mainPlaceNear(point) {
   return null;  // 20/12: sem locais fixos no mapa mundi
 }
@@ -584,6 +585,37 @@ function focusLocation(location, smooth = true) {
     behavior:smooth ? "smooth" : "auto"
   });
 }
+
+// Apontamento temporário: não grava no Firebase, em URL ou no armazenamento local.
+const coordinateForm = document.getElementById("map-coordinate-form");
+const coordinatePointer = document.getElementById("map-coordinate-pointer");
+const coordinateMessage = document.getElementById("map-coordinate-message");
+coordinateForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const rawX = document.getElementById("map-coordinate-x").value.trim();
+  const rawY = document.getElementById("map-coordinate-y").value.trim();
+  const x = Number(rawX.replace(",", "."));
+  const y = Number(rawY.replace(",", "."));
+  if (!rawX || !rawY || !Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) {
+    coordinateMessage.textContent = "Informe X e Y entre 0 e 100. Ex.: 47,1 e 37,6.";
+    return;
+  }
+  coordinatePointer.style.left = `${x}%`;
+  coordinatePointer.style.top = `${y}%`;
+  const label = document.createElement("span");
+  label.textContent = `X ${x.toLocaleString("pt-BR", { maximumFractionDigits:2 })} · Y ${y.toLocaleString("pt-BR", { maximumFractionDigits:2 })}`;
+  coordinatePointer.replaceChildren(label);
+  coordinatePointer.hidden = false;
+  if (zoom < .65) setZoom(.75);
+  focusLocation({ x, y });
+  coordinateMessage.textContent = "Ponto temporário no mapa. Nada foi registrado.";
+});
+document.getElementById("map-coordinate-clear").addEventListener("click", () => {
+  coordinatePointer.hidden = true;
+  coordinatePointer.replaceChildren();
+  coordinateForm.reset();
+  coordinateMessage.textContent = "Só aparece nesta tela; nada é registrado.";
+});
 
 // ---------- "Onde estou": local atual do jogador e leitura do terreno ----------
 const BIOMES = {
@@ -2499,7 +2531,7 @@ function syncCreationForm() {
   visibility.disabled = hasBijuu;
   const secret = admin && visibility.value === "secret";
   document.getElementById("creation-hint").textContent = !admin
-    ? `Vai para aprovação da ADM antes de aparecer para todos. Toda vila começa como Assentamento. A menos de ${MAIN_PLACE_RADIUS_KM} km dos lugares principais do mundo só dá para criar Ponto de interesse ou Evento.`
+    ? `Vai para aprovação da ADM antes de aparecer para todos. Toda vila começa como Assentamento. A menos de ${MAIN_PLACE_RADIUS_KM} km dos lugares principais do mundo só dá para criar Ponto de interesse, Evento ou Fogueira de encontro.`
     : hasBijuu ? "Locais com Bijuu ficam sempre secretos: os jogadores só descobrem chegando perto."
     : secret ? "Fica na lista de locais secretos da ADM até você publicar."
     : "Aparece no mapa para todos assim que você salvar, sem precisar de aprovação.";
@@ -2964,7 +2996,7 @@ document.getElementById("creation-form").addEventListener("submit", async event 
     };
     const playerMode = !(creationMode === "admin" && isAdmin);
     const mainPlace = mainPlaceNear(chosenPosition);
-    if (playerMode && mainPlace && !PLAYER_TYPES_NEAR_MAIN.includes(type)) throw new Error(`Esse ponto fica em ${mainPlace.name}, um lugar principal do mundo: ninguém reivindica ali. Perto dele dá para criar só Ponto de interesse ou Evento (descanso, pausa). Escolha um lugar a mais de ${MAIN_PLACE_RADIUS_KM} km.`);
+    if (playerMode && mainPlace && !PLAYER_TYPES_NEAR_MAIN.includes(type)) throw new Error(`Esse ponto fica em ${mainPlace.name}, um lugar principal do mundo: ninguém reivindica ali. Perto dele dá para criar só Ponto de interesse, Evento ou Fogueira de encontro. Escolha um lugar a mais de ${MAIN_PLACE_RADIUS_KM} km.`);
     const collectSpot = TYPES_BLOCKED_ON_COLLECT.includes(type) ? collectSpotNear(chosenPosition) : null;
     if (collectSpot) throw new Error(`Esse ponto fica em cima de ${collectSpot.nome}, um ponto especial de coleta. Dá para construir perto, mas a pelo menos ${COLLECT_SPOT_RADIUS_KM} km dele.`);
     if (type === "vila") {
@@ -2993,7 +3025,7 @@ document.getElementById("creation-form").addEventListener("submit", async event 
         });
       }
     } else {
-      if (!["vila", "dojo", "territorio", "ponto", "evento"].includes(type)) throw new Error("Escolha um tipo de local válido.");
+      if (!["vila", "dojo", "fogueira", "territorio", "ponto", "evento"].includes(type)) throw new Error("Escolha um tipo de local válido.");
       await addDoc(collection(db, "map_submissions"), {
         ...base, type, createdBy:currentUser.uid, creatorNick:currentFicha.nick || currentUser.uid, status:"pending", createdAt:serverTimestamp()
       });

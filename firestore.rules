@@ -610,7 +610,7 @@ service cloud.firestore {
       allow create: if request.auth != null
         && request.resource.data.createdBy == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.type in ['vila', 'dojo', 'territorio', 'ponto', 'evento']
+        && request.resource.data.type in ['vila', 'dojo', 'fogueira', 'territorio', 'ponto', 'evento']
         && request.resource.data.x is number
         && request.resource.data.y is number
         && request.resource.data.x >= 0 && request.resource.data.x <= 100

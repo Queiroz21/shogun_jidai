@@ -130,6 +130,7 @@ function settlementPlan(type, zone, random, isBase) {
     case "abrigo-errante": return { buildings:["tenda", "tenda", "casa-2", "casa-2"], props:["fogueira", "poco", "lenha", "sacos"] };
     case "vila": return { buildings:[...Array.from({ length:4 + Math.floor(random() * 3) }, house), zone.special.includes("loja") ? "loja" : "armazem"], props:["poco", "lanterna-pedra", "lanterna-pedra", "barril", "placa"], yard:false };
     case "dojo": return { buildings:["dojo", house()], props:["boneco", "alvo", "boneco", "suporte-armas", "lanterna-pedra", "lanterna-pedra"], yard:true };
+    case "fogueira": return { buildings:[], props:["fogueira", "lenha", "toco", "toco"], yard:false };
     case "bandidos": case "covil": return { buildings:["tenda-bandidos", "tenda-bandidos", "tenda-bandidos"], props:["fogueira", "caixa", "barril", "sacos", "suporte-armas", "bandeira"], ring:"palicada" };
     case "esconderijo": return { buildings:[house()], props:["caixa", "suporte-armas", "lenha", "bau"] };
     case "ruinas": return { buildings:[], props:["estatua", "altar", "cristais", "pedra-obj-5", "ossos", "estatua"], ruins:true };
