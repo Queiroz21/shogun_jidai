@@ -79,6 +79,8 @@ export function allowedInZone(zone, name) {
   // Territórios errantes: cada um mostra só a própria fauna (caca-errante-<território>-<bicho>).
   if (name.startsWith("caca-errante-")) return !!zone.errante && name.startsWith(`caca-errante-${zone.errante}-`);
   if (zone.errante && name.startsWith("caca-")) return false;
+  // Local dentro de uma região do mapa-mundi: vale a fauna da região (zone.caca), não a do tipo de terreno.
+  if (zone.caca && name.startsWith("caca-")) return name.startsWith(`caca-${zone.caca}-`);
   if (name.startsWith("caca-neve-")) return zone.id === "neve";  // bichos de frio só nas terras geladas
   if (name.startsWith("caca-")) { const region = COLETA_REGIAO[zone.id]; return zone.id !== "neve" && (!region || name.startsWith(`caca-${region}-`)); }
   if (name.startsWith("pesca-doce-") || name.startsWith("pergaminho-perdido-")) return true;

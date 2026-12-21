@@ -35,13 +35,16 @@ const rankFilter = document.getElementById("rank-filter");
 let data, zones, coleta, item, region, place, recipe, building, area;
 let ZONE_AT = () => null, ZONE_BY_ID = () => null;  // preenchidos quando mapa-tiles.js carrega
 let fauna = null;  // animais de data/oficios.json (carregado à parte): caça de cada território
-// Caça própria de uma área (territórios errantes e neve): tile + link para a wiki de caça.
+// Caça de uma ou mais áreas: tile + link para a wiki de caça. Área com fauna própria (neve e territórios errantes)
+// mostra só a dela; as outras mostram os animais da categoria (os do bestiário, sem `areas`).
 function huntFor(areaIds) {
-  const rows = (fauna || []).filter(a => (a.areas || []).some(id => areaIds.includes(id)));
+  const all = fauna || [], hasOwn = id => all.some(a => a.areas?.includes(id));
+  const categories = areaIds.filter(id => !hasOwn(id)).map(id => area.get(id)?.categoria);
+  const rows = all.filter(a => a.areas?.length ? a.areas.some(id => areaIds.includes(id)) : categories.includes(a.regiao));
   if (!rows.length) return "";
   const order = ["E", "D", "C", "B", "A", "S", "SS"];
   rows.sort((a, b) => order.indexOf(a.rank) - order.indexOf(b.rank));
-  return `<h2>Caça</h2><ul class="chain">${rows.map(a => `<li>${rankTag(a.rank)} <img class="mini" src="assets/oficios/tiles/${esc(a.tile)}.png?v=fauna-errante1" alt="" loading="lazy" width="34" height="34" style="vertical-align:middle;image-rendering:pixelated"> <a href="oficios.html#animal/${encodeURIComponent(a.id)}">${esc(a.nome)}</a>${a.comestivel ? "" : " <small>(não comestível)</small>"}${areaIds.length > 1 ? ` <small>· ${esc(area.get(a.areas[0])?.nome || "")}</small>` : ""}</li>`).join("")}</ul>`;
+  return `<h2>Caça</h2><ul class="chain">${rows.map(a => `<li>${rankTag(a.rank)} <img class="mini" src="assets/oficios/tiles/${esc(a.tile)}.png?v=fauna-errante1" alt="" loading="lazy" width="34" height="34" style="vertical-align:middle;image-rendering:pixelated"> <a href="oficios.html#animal/${encodeURIComponent(a.id)}">${esc(a.nome)}</a>${a.comestivel ? "" : " <small>(não comestível)</small>"}${areaIds.length > 1 && a.areas?.length ? ` <small>· ${esc(area.get(a.areas[0])?.nome || "")}</small>` : ""}</li>`).join("")}</ul>`;
 }
 
 const rankTag = rank => rank ? `<span class="rank">${esc(rank)}</span>` : "";
@@ -204,7 +207,7 @@ function regionPage(entry) {
     ${worldMap({ regions:[entry.id], places:places.map(other => other.id) })}
     <div class="content"><div>
       ${errantRules}
-      ${entry.id === "errante" ? huntFor(areasOf("errante").map(other => other.id)) : ""}
+      ${huntFor(own_areas.map(other => other.id))}
       ${(entry.zonas || []).map(id => biomeTiles(ZONE_BY_ID(id))).join("")}
       ${collectTilesFor(own.map(other => other.id))}
       <h2>Regiões no mapa</h2><ul class="chain">${own_areas.map(other => `<li><strong>${areaLink(other.id)}</strong> — ${esc(other.descricao)}</li>`).join("")}</ul>
