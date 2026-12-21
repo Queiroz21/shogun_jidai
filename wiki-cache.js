@@ -1,5 +1,5 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=artesanato-01")
+  import("./wiki-acervo-loader.js?v=caca-rastreio1")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
       await loadScript("wiki.js?v=prioridade-02");

@@ -60,7 +60,7 @@ As Skills mentais interpretam pistas e sentidos disponíveis; elas não concedem
 
 ### Próxima rodada de testes do lote 3
 
-As cinco skills já têm nós de cinco estágios na árvore. A próxima revisão começa por Caçador Amador e Leitura de Vestígios Naturais, seguindo o [roteiro de publicação](publicacao-de-skills.md).
+As cinco skills já têm nós de cinco estágios na árvore. A revisão de Caçador Amador e Leitura de Vestígios Naturais foi aprovada e aplicada à Wiki e ao Firestore, seguindo o [roteiro de publicação](publicacao-de-skills.md).
 
 | Skill | Caso para testar em mesa |
 | --- | --- |
@@ -69,6 +69,26 @@ As cinco skills já têm nós de cinco estágios na árvore. A próxima revisão
 | Leitura de Vestígios Naturais | Distinguir uma trilha legível de uma interrompida por água. Registrar o que a pista sustenta antes de concluir a direção. |
 | Passos de Caçador | Testar a aproximação em terreno aberto e com cobertura. Conferir o limite de +1 TEC. |
 | Rastreador Ávido | Cruzar pistas coerentes e testar uma pista falsa. Conferir o limite de +1 PER e o que pode ser inferido sobre a presa. |
+
+### Próximo lote em revisão — Leitura Olfativa, Passos de Caçador e Rastreador Ávido
+
+Cada skill custa 1 Perk por estágio. A árvore exige Caçador Amador 3 e Olfato Aguçado 1 para Leitura Olfativa; Caçador Amador 5 para Passos de Caçador; Vestígios Naturais 5 e Leitura Olfativa 3 para Rastreador Ávido. A Wiki menciona sentidos equivalentes, cuja implementação ainda precisa ser definida.
+
+| Estágio | Leitura Olfativa | Passos de Caçador | Rastreador Ávido |
+| --- | --- | --- | --- |
+| 1 | Associa odor conhecido a uma espécie ou pessoa registrada. | Reduz ruído ao caminhar lentamente em terreno conhecido. | Examina área pequena em uma ação de busca. |
+| 2 | Separa até dois rastros conhecidos. | Evita superfícies evidentemente ruidosas. | Diferencia até três rastros sobrepostos. |
+| 3 | Estima se o rastro é recente, intermediário ou antigo. | +1 TEC para ocultar passos em aproximação cautelosa. | Identifica descanso, alimentação, confronto ou ninho. |
+| 4 | Identifica interrupção, mudança brusca ou mascaramento simples. | Mantém o benefício em deslocamento curto por terreno desfavorável. | Estima condição geral da presa. |
+| 5 | Acompanha rastro conhecido em ambiente desfavorável mediante confronto. | Reduz em 1 a penalidade de furtividade do terreno após estudar a rota. | Três pistas coerentes concedem +1 PER para localizar a continuação dessa trilha. |
+
+Propostas para avaliação antes de publicar:
+
+- A leitura olfativa exige odor perceptível e referência conhecida. Quando a água corrente elimina o cheiro, procure outra pista. Quando o odor ainda existe, o estágio 5 permite a disputa contra mascaramento.
+- Passos de Caçador usa TEC contra PER. O bônus de +1 e a redução de penalidade no estágio 5 atuam na mesma resolução, com redução limitada à penalidade existente. Correr ou atacar encerra a aproximação cautelosa.
+- Rastreador Ávido exige três pistas independentes e compatíveis com a mesma trilha. Pistas falsas exigem PER contra INT ou TEC de quem as produziu antes de contar para o bônus. O estágio 4 informa condição geral, sem revelar valores de HP.
+
+Cena de teste proposta: fugitivo ferido cruza uma estrada movimentada, disfarça pegadas e atravessa um riacho. PER 120 (+1) contra TEC 160 (+2) perde a disputa de uma pista ocultada. Depois de confirmar três pistas independentes, Rastreador Ávido 5 eleva PER para +2 e torna o próximo confronto empatado, a resolver pelos fatores da cena. Na aproximação, TEC 160 (+2) com Passos de Caçador 3 chega a +3 contra PER 200 (+3) do sentinela. A percepção fica incerta; a cobertura e o ruído ainda importam.
 
 ## Lote 4 aprovado — criação de armadilhas
 

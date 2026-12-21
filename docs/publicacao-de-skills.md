@@ -32,3 +32,11 @@
 - Lê e estabiliza o fluxo de ar em até 1, 2, 3, 4 ou 5 casas conectadas, visíveis ou alcançadas pelo próprio Fuuton. Usa CTR diante de turbulência hostil.
 - A leitura não substitui PER, sensores ou visão e não controla o ar sem jutsu. No estágio 3, permite identificar a corrente predominante em três casas, sem detectar um inimigo imóvel atrás de uma parede.
 - Validação da compra: Fuuton 1 mantém a skill bloqueada e Fuuton 2 cumpre o requisito. Validar os cinco estágios e a resolução do link da Wiki.
+
+### Revisão de caça e rastreio
+
+- Caçador Amador (`cacador-amador`, nó `cacador_amador`, pai `reconhecimento_terreno`) exige nível 1. Leitura de Vestígios Naturais (`leitura-vestigios-naturais`, nó `leitura_vestigios_naturais`, pai `cacador_amador`, antigo Sensor da Natureza) exige Caçador Amador 5.
+- Cinco estágios por skill, 1 Perk por estágio. Ativação passiva durante observação ou exame de vestígios. PER para interpretar, PER contra TEC quando alguém oculta ou adultera rastros. Pistas expostas e legíveis podem ser interpretadas diretamente.
+- No estágio 5 de Vestígios, a interrupção é curta quando o rastreador consegue examinar uma saída plausível desde o último vestígio. Retoma a trilha somente ao encontrar nova pista física compatível.
+- Caso de mesa aprovado: cervo na mata após chuva, pegadas cruzadas e riacho. A trilha pode ser recuperada com vestígio compatível na margem. Sem vestígios legíveis, resta o último ponto confirmado.
+- Publicação: Wiki e catálogo `game_data/skills_v1`. Foram conferidos os IDs, pais, requisitos e cinco estágios; o Firestore confirmou a atualização apenas das duas descrições.
