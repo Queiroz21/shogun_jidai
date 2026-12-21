@@ -23,6 +23,10 @@
     .request-field textarea { min-height:150px; resize:vertical; }
     #participants-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; max-height:220px; overflow:auto; padding:8px; background:#050a18; border-radius:8px; }
     .participant-option { display:flex; gap:8px; align-items:center; padding:8px; border:1px solid rgba(74,170,255,.18); border-radius:7px; cursor:pointer; }
+    .pending-route-option { display:flex; gap:8px; align-items:flex-start; margin-bottom:6px; padding:8px; border:1px solid rgba(255,179,71,.35); border-radius:7px; }
+    .pending-route-option input { width:auto; flex:none; margin-top:3px; }
+    .pending-route-option span { min-width:0; overflow-wrap:anywhere; }
+    #pending-routes-field[hidden] { display:none; }
     .request-submit { width:100%; padding:11px; border:1px solid #4af; border-radius:8px; background:#087ab8; color:white; font-weight:bold; cursor:pointer; }
     .request-submit:disabled { opacity:.5; }
     .status-item,.notice-item { border-left:3px solid #4af; background:rgba(74,170,255,.07); border-radius:7px; padding:10px; margin-bottom:9px; }
@@ -74,6 +78,11 @@
             <label for="scene-summary">Resumo da participação *</label>
             <textarea id="scene-summary" required minlength="30" maxlength="2000" placeholder="Resuma o que aconteceu e a participação dos jogadores…"></textarea>
           </div>
+          <div id="pending-routes-field" class="request-field" hidden>
+            <strong>Rotas pendentes desta ficha</strong>
+            <p class="request-help">Marque as rotas que fazem parte desta cena. Elas serão vinculadas ao pedido e permanecerão pendentes até a avaliação da ADM.</p>
+            <div id="pending-routes-list"></div>
+          </div>
           <button class="request-submit" type="submit">Enviar para avaliação</button>
           <p id="request-message" class="request-help"></p>
         </form>
@@ -101,6 +110,6 @@
   </main>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="solicitar_xp.js?v=legado-ativo-2"></script>
+  <script type="module" src="solicitar_xp.js?v=rotas-pendentes1"></script>
 </body>
 </html>

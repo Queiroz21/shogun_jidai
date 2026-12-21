@@ -1,7 +1,7 @@
 import { auth, db, loadLinkedFichaIds, requireAuth } from "./oauth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
-  addDoc, collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where
+  collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 requireAuth();
@@ -10,6 +10,8 @@ let currentFicha = null;
 let currentFichaId = null;
 let fichas = [];
 let cachedNotifications = [];
+let pendingRoutes = [];
+const MAX_ROUTES_PER_REQUEST = 5;
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
@@ -60,9 +62,22 @@ async function loadMyRequests() {
     return `<div class="status-item">
       <span class="status-pill ${completed ? "completed" : ""}">${completed ? "Concluída" : "Em avaliação"}</span>
       <strong style="display:block;margin:7px 0">${evaluated}/${(request.participants || []).length} participante(s)</strong>
+      ${request.routeIds?.length ? `<small style="display:block">${request.routeIds.length} rota(s) vinculada(s)</small>` : ""}
       <small>${formatDate(request.createdAt)}</small>
     </div>`;
   }).join("");
+}
+
+async function loadPendingRoutes() {
+  const snapshot = await getDocs(query(collection(db, "map_routes"), where("createdBy", "==", currentUser.uid)));
+  pendingRoutes = snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
+    .filter(route => route.routeFichaId === currentFichaId && route.scenePending === true && route.sceneApproved !== true);
+  const field = document.getElementById("pending-routes-field");
+  field.hidden = pendingRoutes.length === 0;
+  document.getElementById("pending-routes-list").innerHTML = pendingRoutes.map(route =>
+    `<label class="pending-route-option">${route.sceneId ? "" : `<input type="checkbox" data-pending-route value="${escapeHtml(route.id)}">`}
+      <span>${escapeHtml(route.name || "Rota")}<small style="display:block;color:#ffca7a">${route.sceneId ? "Vinculada · aguardando avaliação" : "Aguardando vínculo com uma cena"} · ${Number(route.distanceKm || 0).toLocaleString("pt-BR")} km</small></span></label>`
+  ).join("");
 }
 
 async function loadNotifications() {
@@ -144,6 +159,8 @@ document.getElementById("request-form").addEventListener("submit", async event =
   message.textContent = "Enviando…";
 
   try {
+    const routeIds = [...document.querySelectorAll('[data-pending-route]:checked')].map(input => input.value);
+    if (routeIds.length > MAX_ROUTES_PER_REQUEST) throw new Error(`Vincule até ${MAX_ROUTES_PER_REQUEST} rotas por solicitação.`);
     const selectedIds = [currentFichaId, ...Array.from(
       document.querySelectorAll('#participants-list input:checked:not(:disabled)')
     ).map(input => input.value)];
@@ -160,19 +177,29 @@ document.getElementById("request-form").addEventListener("submit", async event =
       return { id, nick: ficha?.nick || id, status: "pending" };
     });
 
-    await addDoc(collection(db, "xp_requests"), {
+    const requestRef = doc(collection(db, "xp_requests"));
+    const batch = writeBatch(db);
+    const sceneUrl = document.getElementById("scene-url").value.trim();
+    batch.set(requestRef, {
       requesterId: currentUser.uid,
       requesterFichaId: currentFichaId,
       requesterNick: currentFicha.nick || currentUser.uid,
-      sceneUrl: document.getElementById("scene-url").value.trim(),
+      sceneUrl,
       summary: document.getElementById("scene-summary").value.trim(),
       participants,
       status: "pending",
-      createdAt: serverTimestamp()
+      createdAt: serverTimestamp(),
+      ...(routeIds.length ? { routeIds } : {})
     });
+    const travelers = [...new Set([currentUser.uid, currentFichaId, ...participants.map(item => item.id)])].slice(0, 30);
+    for (const routeId of routeIds) {
+      if (!pendingRoutes.some(route => route.id === routeId && !route.sceneId)) throw new Error("Uma rota já foi vinculada. Recarregue a página.");
+      batch.update(doc(db, "map_routes", routeId), { sceneId:requestRef.id, sceneUrl, travelers, sceneApproved:false });
+    }
+    await batch.commit();
 
     form.reset();
-    await loadMyRequests();
+    await Promise.all([loadMyRequests(), loadPendingRoutes()]);
     message.textContent = "Solicitação enviada para avaliação.";
   } catch (error) {
 
@@ -197,5 +224,5 @@ onAuthStateChanged(auth, async user => {
     await Promise.all([showLegacyNotice(linkedIds), loadMyRequests(), loadNotifications()]);
     return;
   }
-  await Promise.all([loadFichas(), loadMyRequests(), loadNotifications()]);
+  await Promise.all([loadFichas(), loadMyRequests(), loadNotifications(), loadPendingRoutes()]);
 });

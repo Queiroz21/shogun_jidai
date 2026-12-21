@@ -3003,6 +3003,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     let invocationXpPerAnimal = 0;
     const requestId = activeXPRequestContext?.playerId === playerId ? activeXPRequestContext.requestId : null;
     const requestRef = requestId ? doc(db, "xp_requests", requestId) : null;
+    const sceneRoutes = requestRef ? await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", requestId))) : null;
     const { playerData, isFromFichas, newXP, progression } = await runTransaction(db, async transaction => {
       const ficha = await transaction.get(doc(db, "fichas", playerId));
       const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));
@@ -3020,8 +3021,17 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         if (!participant || participant.status === "evaluated") throw new Error("Esta avaliação já foi concluída ou o participante não está na solicitação.");
         const evaluated = participants.map(item => item.id === playerId
           ? { ...item, status: "evaluated", xpGranted: amount, evaluatedAt: new Date(), evaluatorId: currentUID } : item);
+        const completed = evaluated.every(item => item.status === "evaluated");
+        if (completed) {
+          const routes = await Promise.all((sceneRoutes?.docs || []).map(route => transaction.get(route.ref)));
+          for (const route of routes) {
+            if (route.exists() && route.data().sceneId === requestId && route.data().sceneApproved !== true) {
+              transaction.update(route.ref, { sceneApproved:true, sceneApprovedAt:serverTimestamp() });
+            }
+          }
+        }
         transaction.update(requestRef, { participants: evaluated,
-          status: evaluated.every(item => item.status === "evaluated") ? "completed" : "in_review",
+          status: completed ? "completed" : "in_review",
           updatedAt: serverTimestamp() });
       }
       transaction.update(player.ref, { xp: newXP, ryous: (Number(playerData.ryous) || 0) + ryous,
@@ -4497,6 +4507,7 @@ async function loadXPRequests() {
           <a href="${escapeHTML(request.sceneUrl)}" target="_blank" rel="noopener noreferrer" style="color:#ffb347">Abrir cena ↗</a>
         </div>
         <p style="white-space:pre-wrap;color:#c7d1e2">${escapeHTML(request.summary || "Sem resumo")}</p>
+        ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
       </article>`;
     }).join("");

@@ -566,6 +566,24 @@ service cloud.firestore {
       );
     }
 
+    // O pedido de XP e os vínculos das rotas pendentes são gravados no mesmo lote.
+    function requestRouteLinked(routeId, requestId, data) {
+      let route = getAfter(/databases/$(database)/documents/map_routes/$(routeId)).data;
+      return routeId is string && route.createdBy == request.auth.uid
+        && route.routeFichaId == data.requesterFichaId
+        && route.scenePending == true && route.sceneApproved == false && route.sceneId == requestId;
+    }
+
+    function validRequestRoutes(requestId, data) {
+      let ids = data.get('routeIds', []);
+      return ids is list && ids.size() <= 5 && ids.toSet().size() == ids.size()
+        && (ids.size() < 1 || requestRouteLinked(ids[0], requestId, data))
+        && (ids.size() < 2 || requestRouteLinked(ids[1], requestId, data))
+        && (ids.size() < 3 || requestRouteLinked(ids[2], requestId, data))
+        && (ids.size() < 4 || requestRouteLinked(ids[3], requestId, data))
+        && (ids.size() < 5 || requestRouteLinked(ids[4], requestId, data));
+    }
+
     match /xp_requests/{requestId} {
       allow create: if request.auth != null
         && request.resource.data.requesterId == request.auth.uid
@@ -574,7 +592,8 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId))
         && get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data.keys().hasAny(['atributosBase'])
         && !isLegacyFrozen(get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data)
-        && request.resource.data.status == 'pending';
+        && request.resource.data.status == 'pending'
+        && validRequestRoutes(requestId, request.resource.data);
       allow read: if request.auth != null
         && (resource.data.requesterId == request.auth.uid || isAdmin());
       allow update: if isAdmin();
@@ -798,6 +817,56 @@ service cloud.firestore {
       );
     }
 
+    // A rota em andamento tem uma ficha responsável e mantém essa condição até a avaliação.
+    function routeHasPendingScene(data) {
+      return (data.get('scenePending', false) == true || data.get('sceneId', '') != '')
+        && data.get('sceneApproved', false) != true;
+    }
+
+    function routeSceneMatches(data) {
+      let scene = get(/databases/$(database)/documents/xp_requests/$(data.sceneId)).data;
+      return data.sceneId is string && scene.requesterId == request.auth.uid
+        && scene.get('requesterFichaId', scene.requesterId) == data.routeFichaId
+        && data.sceneUrl == scene.get('sceneUrl', '')
+        && (data.sceneApproved == (scene.status in ['completed', 'approved']));
+    }
+
+    function validNewRouteScene(data) {
+      return data.routeFichaId is string && ownsFicha(data.routeFichaId)
+        && data.scenePending is bool && data.sceneApproved is bool
+        && data.scenePending != data.sceneApproved
+        && data.travelers is list && data.travelers.size() <= 30
+        && data.travelers.hasAll([request.auth.uid, data.routeFichaId])
+        && (data.get('sceneId', '') == ''
+          ? (data.scenePending == true && !('sceneUrl' in data)
+            && data.travelers.hasOnly([request.auth.uid, data.routeFichaId]))
+          : routeSceneMatches(data));
+    }
+
+    function validPendingRouteLink(routeId, old, next) {
+      let scene = getAfter(/databases/$(database)/documents/xp_requests/$(next.sceneId)).data;
+      return old.get('scenePending', false) == true && old.get('sceneId', '') == ''
+        && next.sceneId is string && next.sceneId != ''
+        && next.sceneApproved == false && scene.status == 'pending'
+        && scene.requesterId == request.auth.uid && scene.requesterFichaId == old.routeFichaId
+        && scene.routeIds is list && scene.routeIds.hasAny([routeId])
+        && next.sceneUrl == scene.sceneUrl && next.travelers is list && next.travelers.size() <= 30
+        && next.travelers.hasAll([request.auth.uid, old.routeFichaId]);
+    }
+
+    function validPlayerRouteUpdate(routeId) {
+      let old = resource.data;
+      let next = request.resource.data;
+      let changed = next.diff(old).affectedKeys();
+      return (changed.hasOnly(['commercialRequest', 'commercialRequestedAt'])
+          && next.commercialRequest == true && next.commercialRequestedAt == request.time)
+        || (changed.hasOnly(['sceneId', 'sceneUrl', 'sceneApproved', 'travelers'])
+          && changed.hasAll(['sceneId', 'sceneUrl']) && validPendingRouteLink(routeId, old, next))
+        || (changed.hasOnly(['sceneApproved', 'sceneApprovedAt'])
+          && old.get('sceneId', '') != '' && old.get('sceneApproved', false) != true
+          && next.sceneApproved == true && next.sceneApprovedAt == request.time && routeSceneOk(next));
+    }
+
     match /map_routes/{routeId} {
       allow read: if request.auth != null && (
         resource.data.type == 'commercial' ||
@@ -823,15 +892,16 @@ service cloud.firestore {
         && request.resource.data.start.y >= 0 && request.resource.data.start.y <= 100
         && request.resource.data.end.x >= 0 && request.resource.data.end.x <= 100
         && request.resource.data.end.y >= 0 && request.resource.data.end.y <= 100
-        && routeSceneOk(request.resource.data);
+        && validNewRouteScene(request.resource.data);
       allow update: if isAdmin() || (
         request.auth != null
         && resource.data.createdBy == request.auth.uid
         && request.resource.data.createdBy == resource.data.createdBy
         && request.resource.data.type == resource.data.type
-        && routeSceneOk(request.resource.data)
+        && validPlayerRouteUpdate(routeId)
       );
-      allow delete: if isAdmin() || (request.auth != null && resource.data.createdBy == request.auth.uid);
+      allow delete: if isAdmin() || (request.auth != null && resource.data.createdBy == request.auth.uid
+        && !routeHasPendingScene(resource.data));
     }
   }
 }

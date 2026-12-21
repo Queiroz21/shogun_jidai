@@ -972,9 +972,11 @@ function routeLabelPoint(points) {
   return { x:(points[middle].x+points[next].x)/2, y:(points[middle].y+points[next].y)/2 };
 }
 
-const routesInCurrentScope = () => routeListScope === "mine"
-  ? [...worldRoutes.filter(route => route.createdBy === currentUser?.uid || (route.type !== "commercial" && traveledBy(route))), ...sharedRoutes()]
-  : worldRoutes.filter(route => route.type === "commercial");
+function routesInCurrentScope() {
+  if (routeListScope === "pending" && isAdmin) return worldRoutes.filter(routeHasPendingScene);
+  if (routeListScope === "mine") return [...worldRoutes.filter(route => route.createdBy === currentUser?.uid || (route.type !== "commercial" && traveledBy(route))), ...sharedRoutes()];
+  return worldRoutes.filter(route => route.type === "commercial");
+}
 
 function renderRoutes() {
   const svg = document.getElementById("map-routes");
@@ -985,7 +987,7 @@ function renderRoutes() {
     const path = route.points?.length >= 2 ? routePath(points) : legacyRouteCurve(route.start, route.end);
     const distance = Number(route.distanceKm || routeDistance(points));
     const label = routeLabelPoint(points);
-    return `<path class="world-route ${escapeHtml(route.type || "trail")}${route.sceneId && route.sceneApproved !== true ? " scene-pending" : ""}${route.shared ? " shared" : ""}" data-route-id="${escapeHtml(route.id)}" d="${path}"></path><text class="route-distance" x="${label.x}" y="${label.y-1}">≈ ${distance.toLocaleString("pt-BR")} km</text>`;
+    return `<path class="world-route ${escapeHtml(route.type || "trail")}${routeHasPendingScene(route) ? " scene-pending" : ""}${route.shared ? " shared" : ""}" data-route-id="${escapeHtml(route.id)}" d="${path}"></path><text class="route-distance" x="${label.x}" y="${label.y-1}">≈ ${distance.toLocaleString("pt-BR")} km</text>`;
   }).join("");
   const tooltip = document.getElementById("route-tooltip");
   const typeNames = { commercial:"Comercial", trail:"Trilha", sea:"Marítima", danger:"Perigosa" };
@@ -1010,10 +1012,10 @@ function renderRoutes() {
   const routeList = document.getElementById("route-list");
   routeList.innerHTML = scopedRoutes.length ? scopedRoutes.map(route => {
     const points = route.points?.length >= 2 ? route.points : [route.start,route.end].filter(Boolean);
-    const canDelete = isAdmin || route.createdBy === currentUser?.uid;
+    const canDelete = isAdmin || (route.createdBy === currentUser?.uid && !routeHasPendingScene(route));
     const visibility = route.type === "commercial" ? "Pública" : route.shared ? "Compartilhada" : route.createdBy === currentUser?.uid ? "Pessoal" : "Você passou por ela";
     return `<article class="route-card"><strong>${escapeHtml(route.name || "Rota")}</strong><small>${typeNames[route.type] || "Trilha"} · ${visibility}</small><small class="route-coordinates">Início: ${formatPoint(points[0])}<br>Destino: ${formatPoint(points.at(-1))}</small><small>Distância total: ≈ ${Number(route.distanceKm || routeDistance(points)).toLocaleString("pt-BR")} km</small>${routeSceneLine(route)}${bijuuDistanceDetails(points.at(-1))}${!route.shared && route.type !== "commercial" && route.createdBy === currentUser?.uid && !route.commercialRequest ? `<button data-commercial-request="${escapeHtml(route.id)}">Pedir para virar comercial</button>` : ""}${isAdmin && !route.shared && route.type !== "commercial" && route.commercialRequest ? `<button data-commercial-approve="${escapeHtml(route.id)}">Aprovar como comercial</button>` : ""}${canDelete && !route.shared ? `<button data-delete-route="${escapeHtml(route.id)}">Apagar rota</button>` : ""}</article>`;
-  }).join("") : `<p>Nenhuma ${routeListScope === "mine" ? "rota sua" : "rota global"}.</p>`;
+  }).join("") : `<p>${routeListScope === "pending" ? "Nenhuma pendência de rota." : `Nenhuma ${routeListScope === "mine" ? "rota sua" : "rota global"}.`}</p>`;
   routeList.querySelectorAll("[data-commercial-request],[data-commercial-approve]").forEach(button => button.addEventListener("click", async () => {
     const id = button.dataset.commercialRequest || button.dataset.commercialApprove;
     const route = worldRoutes.find(item => item.id === id);
@@ -1040,12 +1042,16 @@ function renderRoutes() {
 
 async function loadRoutes() {
   if (isAdmin) {
-    const snapshot = await getDocs(query(collection(db, "map_routes"), limit(150)));
-    worldRoutes = snapshot.docs.map(item => ({ id:item.id, ...item.data() }));
+    const routesRef = collection(db, "map_routes");
+    const [snapshot, pending] = await Promise.all([
+      getDocs(query(routesRef, limit(150))),
+      getDocs(query(routesRef, where("scenePending", "==", true)))
+    ]);
+    worldRoutes = [...new Map([...snapshot.docs, ...pending.docs].map(item => [item.id, { id:item.id, ...item.data() }])).values()];
   } else {
     const [commercialSnapshot, personalSnapshot, traveledSnapshot] = await Promise.all([
       getDocs(query(collection(db, "map_routes"), where("type", "==", "commercial"), limit(150))),
-      getDocs(query(collection(db, "map_routes"), where("createdBy", "==", currentUser.uid), limit(150))),
+      getDocs(query(collection(db, "map_routes"), where("createdBy", "==", currentUser.uid))),
       getDocs(query(collection(db, "map_routes"), where("travelers", "array-contains", currentUser.uid), limit(150))).catch(() => ({ docs:[] }))
     ]);
     const merged = new Map();
@@ -1077,7 +1083,9 @@ const revealsForMe = () => [
 ];
 const traveledBy = route => (route.travelers || []).some(id => myFichaIds().includes(id))
   || (!route.travelers?.length && myFichaIds().includes(route.createdBy));
-const routeRevealsFog = route => route.shared === true || (route.sceneApproved === true && traveledBy(route));
+const routeHasPendingScene = route => (route.scenePending === true || Boolean(route.sceneId)) && route.sceneApproved !== true;
+const routeRevealsFog = route => route.shared === true || (route.sceneApproved === true && traveledBy(route))
+  || (routeHasPendingScene(route) && route.scenePending === true && route.routeFichaId === currentFichaId && route.createdBy === currentUser?.uid);
 // Rotas pessoais que chegaram por compartilhamento (cópia do caminho, só leitura).
 const sharedRoutes = () => {
   const seen = new Set(worldRoutes.map(route => route.id));
@@ -1144,11 +1152,14 @@ function routeSceneLine(route) {
   return routeSceneStatus(route) + bentoLine + commercialLine;
 }
 function routeSceneStatus(route) {
+  if (route.scenePending === true && !route.sceneId) {
+    return `<small class="route-scene wait">⏳ Cena em andamento · vincule esta rota em <a href="solicitar_xp.html">Solicitar XP</a>. Somente a ADM pode apagar a pendência.</small>`;
+  }
   if (!route.sceneId) return `<small class="route-scene none">Sem cena: não tira a nuvem</small>`;
   const link = route.sceneUrl && /^https?:\/\//i.test(route.sceneUrl) ? ` · <a href="${escapeHtml(route.sceneUrl)}" target="_blank" rel="noopener noreferrer">abrir cena ↗</a>` : "";
   return route.sceneApproved === true
     ? `<small class="route-scene ok">✅ Cena aprovada: caminho sem nuvem para quem passou por ela${link}</small>`
-    : `<small class="route-scene wait">⏳ Cena em análise: a nuvem sai quando for aprovada${link}</small>`;
+    : `<small class="route-scene wait">⏳ Cena em análise${route.scenePending === true ? " · caminho liberado para quem traçou a rota" : " · a nuvem sai quando for aprovada"}${link}. Somente a ADM pode apagar a pendência.</small>`;
 }
 
 async function loadFog() {
@@ -1173,8 +1184,9 @@ async function loadFog() {
 
 // Cenas que o jogador pode ligar a uma rota: os pedidos de XP que ele mesmo enviou.
 async function loadMyScenes() {
-  const snapshot = await getDocs(query(collection(db, "xp_requests"), where("requesterId", "==", currentUser.uid), limit(40)));
+  const snapshot = await getDocs(query(collection(db, "xp_requests"), where("requesterId", "==", currentUser.uid)));
   myScenes = snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
+    .filter(scene => (scene.requesterFichaId || scene.requesterId) === currentFichaId)
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }
 function fillSceneSelect() {
@@ -1183,11 +1195,11 @@ function fillSceneSelect() {
     const characters = Array.from(sceneSummary(scene));
     return characters.length > 24 ? `${characters.slice(0, 24).join("")}…` : characters.join("");
   };
-  select.innerHTML = `<option value="">Sem cena (a rota não tira a nuvem)</option>` + myScenes.map(scene => {
+  select.innerHTML = `<option value="">Pendente — cena em andamento</option>` + myScenes.map(scene => {
     const approved = SCENE_APPROVED.includes(scene.status);
     return `<option value="${escapeHtml(scene.id)}">${approved ? "✅ Aprovada" : "⏳ Em análise"} · ${escapeHtml(shortText(scene))}</option>`;
   }).join("");
-  if (myScenes.some(scene => SCENE_APPROVED.includes(scene.status))) select.value = myScenes.find(scene => SCENE_APPROVED.includes(scene.status)).id;
+  select.value = "";
   showRouteScenePreview();
 }
 
@@ -1577,7 +1589,6 @@ async function finishRoute() {
       if (bentoWaiver({ ...routeProvisions, staysInHomeArea:need.staysInHomeArea })) {
         bentoFields = { bentoDispensado:true };
       } else if (routeProvisions.cookInScene) {
-        if (!scene) { help.textContent = "Vincule a cena para registrar o preparo do bento."; return; }
         bentoFields = { bentoExigido:need.rank, bentoEmCena:true };
       } else {
         const check = await bentoCheck(need);
@@ -1595,8 +1606,10 @@ async function finishRoute() {
     }
     help.textContent = "Salvando rota…";
     // Quem estava na cena "passou" pela rota: autor + participantes (ids das fichas).
-    const travelers = scene ? [...new Set([currentUser.uid, ...myFichaIds(), ...(scene.participants || []).map(item => item.id)].filter(Boolean))].slice(0, 30) : [];
-    const sceneFields = scene ? { sceneId:scene.id, sceneUrl:String(scene.sceneUrl || "").slice(0, 300), sceneApproved:SCENE_APPROVED.includes(scene.status), travelers } : {};
+    const approved = Boolean(scene && SCENE_APPROVED.includes(scene.status));
+    const travelers = [...new Set([currentUser.uid, currentFichaId, ...(scene?.participants || []).map(item => item.id)].filter(Boolean))].slice(0, 30);
+    const sceneFields = { routeFichaId:currentFichaId, scenePending:!approved, sceneApproved:approved, travelers,
+      ...(scene ? { sceneId:scene.id, sceneUrl:String(scene.sceneUrl || "") } : {}) };
     const routeData = {
       name:routeDraftName || `Rota de ${currentFicha.nick || "viajante"}`, type:routeDraftType, points,
       start:points[0], end:points.at(-1), distanceKm, ...sceneFields, ...bentoFields,
@@ -1605,6 +1618,10 @@ async function finishRoute() {
     };
     const routeDoc = await addDoc(collection(db, "map_routes"), { ...routeData, createdAt:serverTimestamp() });
     worldRoutes.push({ id:routeDoc.id, ...routeData });
+    if (sceneFields.scenePending) {
+      routeListScope = "mine";
+      document.querySelectorAll("[data-route-scope]").forEach(item => item.classList.toggle("active", item.dataset.routeScope === "mine"));
+    }
     stopRouteMode();
     renderLocations(document.getElementById("map-search").value);
     await tryBijuuEncounter(routeDoc.id, points.at(-1));
@@ -2711,10 +2728,6 @@ document.getElementById("route-form").addEventListener("submit", event => {
     duration, wholeDay:duration === "short" ? false : duration === "whole" ? true : null,
     cookInScene:document.getElementById("route-bento").value === "scene"
   };
-  if (routeProvisions.cookInScene && !routeDraftScene) {
-    alert("Vincule a cena antes de escolher preparar o bento nela.");
-    return;
-  }
   document.getElementById("route-dialog").close();
   routeMode = true; routeDraft = []; placing = false; closeSheet();
   document.getElementById("placement-help").hidden = true;
@@ -3370,6 +3383,7 @@ onAuthStateChanged(auth, async user => {
   currentFicha = ficha.data(); currentFichaId = user.uid; isAdmin = currentFicha.admin === true;
   await setupFichaSwitcher(user.uid);
   document.getElementById("open-admin-creation").hidden = !isAdmin;
+  document.getElementById("admin-pending-routes").hidden = !isAdmin;
   readHere();
   await loadClanBases().catch(error => console.warn(error));
   if (!hereLocationId) hereLocationId = ownStartingPlace()?.id || null;

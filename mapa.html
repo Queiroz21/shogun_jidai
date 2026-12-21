@@ -61,6 +61,7 @@
             <div class="sidebar-tabs" role="tablist" aria-label="Filtro de rotas">
               <button class="active" type="button" data-route-scope="global">Rotas globais</button>
               <button type="button" data-route-scope="mine">Suas rotas</button>
+              <button type="button" data-route-scope="pending" id="admin-pending-routes" hidden>Pendências (ADM)</button>
             </div>
             <div id="route-list"><p>Nenhuma rota.</p></div>
           </div>
@@ -132,9 +133,9 @@
       <label>Rank da atividade<select id="route-rank"><option value="">Não informado</option><option>E</option><option>D</option><option>C</option><option>B</option><option>A</option><option>S</option></select></label>
       <label>Duração<select id="route-duration"><option value="">Não informada</option><option value="short">Menos de um dia de cena</option><option value="whole">Um dia inteiro ou mais</option></select></label>
       <label>Provisões<select id="route-bento"><option value="inventory">Usar bento do inventário, se exigido</option><option value="scene">Preparar bento na cena vinculada</option></select></label>
-      <label>Cena da rota<select id="route-scene"><option value="">Sem cena (a rota não tira a nuvem)</option></select></label>
+      <label>Cena da rota<select id="route-scene"><option value="">Pendente — cena em andamento</option></select></label>
       <p id="route-scene-preview" class="map-hint" hidden></p>
-      <p id="route-scene-help" class="map-hint">A rota só tira a nuvem do caminho quando estiver ligada a uma cena APROVADA (enviada em "Solicitar XP" e avaliada pela ADM). Se a cena ainda estiver em análise, a nuvem sai sozinha quando ela for aprovada.</p>
+      <p id="route-scene-help" class="map-hint">Vincule um pedido de XP existente ou trace a rota com a cena em andamento. O caminho em andamento será liberado para sua ficha e ficará pendente até a avaliação da cena. Somente a ADM poderá apagar a rota pendente.</p>
       <p class="map-hint">Depois, clique nos locais ou em pontos livres para formar o percurso.</p>
       <button class="map-primary" type="submit">Começar a traçar</button>
     </form>
@@ -240,7 +241,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=locais-proprios1"></script>
+  <script type="module" src="mapa.js?v=rotas-pendentes1"></script>
   <script defer src="mapa-zonas.js?v=bases-cla1"></script>
   <script type="module" src="origem-ficha.js?v=errantes1"></script>
 </body>
