@@ -315,6 +315,10 @@ async function drawVillageBuildings(context, pieces, cell, home) {
 // ---------- Lotes da vila: o mapa central + mapas vizinhos abertos pelo dono, que encaixam nas bordas ----------
 let villageHome = null;          // a vila (map_locations) cujos lotes estão carregados
 let villageLots = new Map();     // "dx,dy" → documento de map_village_lots
+let savedRegionPieces = [];
+let buildBalances = null;
+let buildCatalog = null;
+let mokutonEligible = new Set();
 const lotKey = (dx, dy) => `${dx},${dy}`;
 const lotDocId = (home, dx, dy) => `${home.id}_${dx}_${dy}`;
 const homeOf = location => location?.home || location;
@@ -1934,6 +1938,10 @@ async function openRegion(location, { exact = false } = {}) {
   } catch (error) {
 
   }
+  savedRegionPieces = [...regionPieces.entries()].map(([key, type]) => {
+    const [x, y] = key.split(":").map(Number);
+    return { x, y, type };
+  });
   regionPieces.forEach((type, key) => {
     const [x, y] = key.split(":");
     const tile = grid.querySelector(`[data-x="${x}"][data-y="${y}"]`);
@@ -2068,17 +2076,46 @@ document.getElementById("label-share-add").addEventListener("click", async () =>
 document.querySelector('#piece-palette [data-piece="pan"]').classList.add("active");
 
 function renderSelectedConstruction() {
-  const building = villageBuildingOf(selectedPiece);
   const home = homeOf(currentRegion);
-  if (!building || !isRealVillage(home)) return;
   const funding = document.getElementById("region-build-stock");
-  if (funding.hidden) return;
+  if (!isRealVillage(home) || funding.hidden) return;
+  const draft = [...regionPieces.entries()].map(([key, type]) => {
+    const [x, y] = key.split(":").map(Number);
+    return { x, y, type };
+  });
+  const added = newConstructionPieces(savedRegionPieces, draft).map(piece => villageBuildingOf(piece.type)).filter(Boolean);
+  if (added.length) funding.open = true;
+  const requirements = added.flatMap(building => recipeForBuilding(building, home));
   const mokuton = document.getElementById("region-build-mokuton").value;
-  const costs = recipeForBuilding(building, home).map(material => mokuton && material.kind === "wood"
-    ? "Madeira fornecida pelo Mokuton"
-    : `${material.quantity} un. de ${constructionMaterialLabel(material)}`);
-  funding.open = true;
-  document.getElementById("region-build-materials").textContent = `${building.nome} · ${costs.join(" · ")}`;
+  const budget = document.getElementById("region-build-budget");
+  const status = document.getElementById("region-build-status");
+  const save = document.getElementById("save-region");
+  document.getElementById("region-build-materials").textContent = added.length
+    ? `${added.length} obra(s) nova(s) no mapa: ${added.map(building => building.nome).join(", ")}.`
+    : "Nenhuma obra nova no mapa. As peças visuais não geram recursos de coleta.";
+  budget.replaceChildren();
+  const totals = new Map();
+  for (const material of requirements) {
+    const key = material.kind === "supply" ? material.itemId : `${material.kind}:${material.rank}`;
+    const entry = totals.get(key) || { ...material, quantity:0 };
+    entry.quantity += material.quantity;
+    totals.set(key, entry);
+  }
+  for (const material of totals.values()) {
+    const row = document.createElement("li");
+    row.textContent = `${material.quantity} un. de ${constructionMaterialLabel(material)}${mokuton && material.kind === "wood" ? " · suprida por Mokuton" : ""}`;
+    budget.append(row);
+  }
+  if (!added.length) { status.textContent = "Sem materiais novos a gastar."; save.disabled = false; return; }
+  if (!buildBalances || !buildCatalog) { status.textContent = "Conferindo estoque da vila…"; save.disabled = true; return; }
+  try {
+    const debit = planConstruction(requirements, buildBalances, buildCatalog, Boolean(mokuton));
+    status.textContent = `Estoque suficiente. Débito previsto: ${[...debit].map(([id, quantity]) => `${quantity} ${buildCatalog.get(id)?.nome || id}`).join(" · ") || "madeira suprida por Mokuton"}.`;
+    save.disabled = false;
+  } catch (error) {
+    status.textContent = `Sem recurso suficiente: ${error.message}`;
+    save.disabled = true;
+  }
 }
 
 async function refreshVillageStock(home, reset = false) {
@@ -2087,18 +2124,27 @@ async function refreshVillageStock(home, reset = false) {
   const select = document.getElementById("region-build-mokuton");
   const list = document.getElementById("region-stock-list");
   const message = document.getElementById("region-stock-message");
-  const canRead = isRealVillage(home) && (isVillageOwner(home) || isVillageMember(home));
+  const canRead = isRealVillage(home) && (isAdmin || isVillageOwner(home) || isVillageMember(home));
   panel.hidden = !canRead;
-  funding.hidden = !canRead || !(isVillageOwner(home) || isVillageVice(home));
+  funding.hidden = !canRead || !(isAdmin || isVillageOwner(home) || isVillageVice(home));
   list.replaceChildren();
   if (reset) {
     panel.open = false;
     funding.open = false;
-    document.getElementById("region-build-materials").textContent = "Escolha um prédio para ver a receita.";
+    buildBalances = null;
+    buildCatalog = null;
+    mokutonEligible = new Set();
+    document.getElementById("region-build-materials").textContent = "Monte o mapa para ver o orçamento total.";
     select.replaceChildren(new Option("Obra com madeira do estoque", ""));
     if (!funding.hidden) {
       const roster = [[home.creatorId, home.creatorNick], ...(home.members ?? []).map((uid, index) => [uid, home.memberNicks?.[index]])];
-      for (const [uid, name] of new Map(roster)) if (uid) select.add(new Option(name || "Membro da vila", uid));
+      for (const [uid, name] of new Map(roster)) if (uid) {
+        const ficha = await getDoc(doc(db, "fichas", uid)).catch(() => null);
+        if (ficha?.exists() && ficha.data().mokutonObraLiberado === true && ficha.data().progressionStatus !== "legacy_frozen") {
+          select.add(new Option(name || ficha.data().nick || "Membro da vila", uid));
+          mokutonEligible.add(uid);
+        }
+      }
     }
   }
   if (!canRead) return;
@@ -2107,6 +2153,9 @@ async function refreshVillageStock(home, reset = false) {
   try {
     const [balances, catalog] = await Promise.all([villageBalances(home.id), stockEntries().catch(() => new Map())]);
     if (homeOf(currentRegion)?.id !== home.id) return;
+    buildBalances = balances;
+    buildCatalog = catalog;
+    renderSelectedConstruction();
     for (const { id, quantity } of balances.sort((a, b) => a.id.localeCompare(b.id))) {
       const line = document.createElement("li");
       line.textContent = `${catalog.get(id)?.nome ?? id} · ${quantity}`;
@@ -2124,6 +2173,7 @@ function setRegionPiece(x, y, type) {
   const tile = document.querySelector(`#region-grid [data-x="${x}"][data-y="${y}"]`);
   if (type) regionPieces.set(`${x}:${y}`, type); else regionPieces.delete(`${x}:${y}`);
   if (tile) renderRegionPiece(tile, type);
+  queueMicrotask(renderSelectedConstruction);
 }
 function paintRegionTile(tile, erase = false) {
   if (document.getElementById("region-editor").hidden) return;
@@ -2265,6 +2315,7 @@ document.getElementById("save-region").addEventListener("click", async event => 
     if (isRealVillage(home)) {
       const mokuton = document.getElementById("region-build-mokuton");
       const contributor = mokuton.value;
+      if (contributor && !mokutonEligible.has(contributor)) throw new Error("Mokuton não liberado para este membro.");
       const contributorName = mokuton.selectedOptions[0]?.textContent || "";
       debited = await runTransaction(db, async transaction => {
         const previous = await transaction.get(design);
@@ -2274,6 +2325,12 @@ document.getElementById("save-region").addEventListener("click", async event => 
           if (!isVillageOwner(liveHome) && !isVillageVice(liveHome)) throw new Error("Apenas líder e vice podem registrar construções com o estoque da vila.");
           if (contributor && liveHome.creatorId !== contributor && !liveHome.members?.includes(contributor)) {
             throw new Error("A contribuição de Mokuton precisa vir de um membro atual da vila.");
+          }
+          if (contributor) {
+            const contributorFicha = await transaction.get(doc(db, "fichas", contributor));
+            if (!contributorFicha.exists() || contributorFicha.data().mokutonObraLiberado !== true || contributorFicha.data().progressionStatus === "legacy_frozen") {
+              throw new Error("Mokuton não está liberado na ficha do membro escolhido.");
+            }
           }
           const [balances, catalog] = await Promise.all([villageBalances(home.id), stockEntries()]);
           const requirements = added.flatMap(building => recipeForBuilding(building, liveHome));
@@ -2295,6 +2352,8 @@ document.getElementById("save-region").addEventListener("click", async event => 
       const cached = villageLots.get(lotKey(currentRegion.lot.dx, currentRegion.lot.dy));
       if (cached) cached.pieces = pieces;
     }
+    savedRegionPieces = pieces;
+    renderSelectedConstruction();
     let labelNote = "";
     if (regionLabelsDirty && regionLabels && !currentRegion.lot && (isAdmin || currentRegion.creatorId === currentUser.uid)) {
       const ownerId = regionLabels.ownerId || currentRegion.creatorId || currentUser.uid;
@@ -2311,8 +2370,8 @@ document.getElementById("save-region").addEventListener("click", async event => 
       labelNote = ` e ${regionLabels.labels.length} legenda(s)`;
     }
     message.textContent = `Vila salva com ${pieces.length} peça(s)${labelNote}.${debited ? " Materiais debitados do estoque da vila." : ""}${regionPieces.size > 500 ? " Só cabem 500 peças: as últimas não foram salvas." : ""}`;
-  } catch (error) { message.textContent = `Erro: ${error.message}`; }
-  finally { button.disabled = false; }
+  } catch (error) { message.textContent = /Faltam|Saldo inválido/.test(error.message) ? `Sem recurso suficiente: ${error.message}` : `Erro: ${error.message}`; }
+  finally { if (isRealVillage(homeOf(currentRegion))) renderSelectedConstruction(); else button.disabled = false; }
 });
 
 async function loadLocations() {

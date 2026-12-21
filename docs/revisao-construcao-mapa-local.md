@@ -12,6 +12,8 @@
 
 O mapa local continua visível. A edição de peças e a abertura de lotes ficam restritas à administração na interface **e nas regras do banco**. Isso fecha a gravação direta por clientes enquanto as receitas e a validação no servidor são concluídas. Os desenhos já publicados permanecem visíveis.
 
+O editor administrativo agora soma as obras novas do rascunho e mostra o custo total de madeira, minério e insumos ao lado do mapa. Compara esse custo com o estoque da vila, bloqueia o botão de salvar e exibe “Sem recurso suficiente” quando falta algo. O saldo é conferido novamente no salvamento. O desconto de madeira por Mokuton exige que a staff tenha marcado `mokutonObraLiberado: true` na ficha ativa de um membro da vila; ninguém está elegível por ser apenas Senju ou por constar na lista de membros. Essa marcação ainda precisa de um fluxo administrativo próprio antes de ser usada rotineiramente.
+
 ## Modelo para reabrir a construção aos jogadores
 
 1. Separar **decoração** (visual), **prédio funcional** (efeito na vila) e **ponto de recurso natural** (gerado/validado pela staff). Uma peça decorativa de veio, planta ou animal nunca cria coleta.

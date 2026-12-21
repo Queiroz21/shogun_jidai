@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css?v=ficha-nome1">
-  <link rel="stylesheet" href="mapa.css?v=construcao-segura1">
+  <link rel="stylesheet" href="mapa.css?v=orcamento-obra1">
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=bases-cla1">
@@ -218,9 +218,11 @@
         </div>
         <details id="region-build-stock" hidden>
           <summary>Materiais para construir</summary>
-          <p id="region-build-materials">Escolha um prédio para ver a receita.</p>
+          <p id="region-build-materials">Monte o mapa para ver o orçamento total.</p>
+          <ul id="region-build-budget"></ul>
+          <strong id="region-build-status" role="status"></strong>
           <label>Senjutsu com Mokuton liberado<select id="region-build-mokuton"></select></label>
-          <small>Se o membro escolhido participar da obra com a técnica liberada, a madeira fica dispensada. A contribuição será registrada no histórico.</small>
+          <small>O desconto só aparece para membros com liberação de Mokuton registrada pela staff na ficha. A contribuição será registrada no histórico.</small>
           <a href="craft.html#predios">Ver receitas e materiais na Wiki</a>
         </details>
         <button id="save-region" class="map-primary">Salvar vila</button><span id="region-save-message" role="status"></span>
@@ -237,7 +239,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=construcao-segura1"></script>
+  <script type="module" src="mapa.js?v=orcamento-obra1"></script>
   <script defer src="mapa-zonas.js?v=bases-cla1"></script>
   <script type="module" src="origem-ficha.js?v=errantes1"></script>
 </body>

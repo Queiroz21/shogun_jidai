@@ -298,7 +298,7 @@ service cloud.firestore {
           isAdmin() ||
           (
             ownsFicha(userId)
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin'])
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'mokutonObraLiberado'])
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pontos']) || validSkillLevelUp())
             // origem (base do clã ou zona errante): o jogador escolhe uma vez; depois só a ADM muda.
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['origem'])
