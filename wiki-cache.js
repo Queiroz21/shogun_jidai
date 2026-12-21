@@ -1,5 +1,5 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=mental-lote2-01")
+  import("./wiki-acervo-loader.js?v=mental-lote3-01")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
       await loadScript("wiki.js?v=aprendizado-jutsu-01");
