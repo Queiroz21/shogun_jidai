@@ -904,13 +904,14 @@ function renderLocations(filter = "") {
   const visible = locations.filter(item => `${item.name} ${item.type} ${item.description}`.toLowerCase().includes(filter.toLowerCase()))
     .filter(canSeeMapPoint);
   const listed = visible.filter(item => locationListScope === "mine"
-    ? item.creatorId === currentUser?.uid || item.createdBy === currentUser?.uid
+    ? isOwnLocation(item)
     : !item.privateSecret && !String(item.id).startsWith("pending-"));
+  const markerLocations = locationListScope === "mine" ? listed : visible;
   const radiusWidth = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.widthKm) * WORLD_MAP.width;
   const radiusHeight = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.heightKm) * WORLD_MAP.height;
   const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth / WORLD_MAP.width * 100}%;height:${radiusHeight / WORLD_MAP.height * 100}%" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
   const territories = territoryLayer(visible.filter(item => item.type === "vila" && !item.clanBase && !item.errantSettlement));
-  markers.innerHTML = territories + activeRadius + visible.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
+  markers.innerHTML = territories + activeRadius + markerLocations.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
   document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type, item)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
   document.querySelectorAll("[data-id]").forEach(button => button.addEventListener("click", event => {
     if (placing) return;
@@ -1106,9 +1107,14 @@ function startingReveals() {
     .map(point => ({ x:point.x, y:point.y, radiusKm:150 }));
 }
 const originPoint = () => ownErrantSettlement() || zonasMundo?.areas.find(area => area.id === currentFicha?.origem?.area)?.rotulo;
+const locationCreatorIds = () => [...new Set([currentUser?.uid, currentFichaId].filter(Boolean))];
+function isOwnLocation(point) {
+  const ids = locationCreatorIds();
+  return ids.includes(point.creatorId) || ids.includes(point.createdBy);
+}
 function canSeeMapPoint(point) {
   return !fogActive() || (point.id && point.id === hereLocationId)
-    || String(point.id || "").startsWith("pending-") || isRevealed(point);
+    || isOwnLocation(point) || isRevealed(point);
 }
 
 function renderFog() {
@@ -1173,13 +1179,26 @@ async function loadMyScenes() {
 }
 function fillSceneSelect() {
   const select = document.getElementById("route-scene");
-  const shortText = scene => String(scene.summary || scene.sceneUrl || "Cena").replace(/\s+/g, " ").slice(0, 60);
+  const shortText = scene => {
+    const characters = Array.from(sceneSummary(scene));
+    return characters.length > 24 ? `${characters.slice(0, 24).join("")}…` : characters.join("");
+  };
   select.innerHTML = `<option value="">Sem cena (a rota não tira a nuvem)</option>` + myScenes.map(scene => {
     const approved = SCENE_APPROVED.includes(scene.status);
     return `<option value="${escapeHtml(scene.id)}">${approved ? "✅ Aprovada" : "⏳ Em análise"} · ${escapeHtml(shortText(scene))}</option>`;
   }).join("");
   if (myScenes.some(scene => SCENE_APPROVED.includes(scene.status))) select.value = myScenes.find(scene => SCENE_APPROVED.includes(scene.status)).id;
+  showRouteScenePreview();
 }
+
+const sceneSummary = scene => String(scene.summary || scene.sceneUrl || "Cena").replace(/\s+/g, " ").trim();
+function showRouteScenePreview() {
+  const scene = myScenes.find(item => item.id === document.getElementById("route-scene").value);
+  const preview = document.getElementById("route-scene-preview");
+  preview.hidden = !scene;
+  preview.textContent = scene ? sceneSummary(scene) : "";
+}
+document.getElementById("route-scene").addEventListener("change", showRouteScenePreview);
 
 // Quando a cena de uma rota é aprovada depois, marca a rota (a regra do Firestore confere a cena).
 async function syncRouteScenes() {
@@ -2404,8 +2423,13 @@ document.getElementById("save-region").addEventListener("click", async event => 
 });
 
 async function loadLocations() {
-  const snapshot = await getDocs(query(collection(db, "map_locations"), limit(300)));
-  const saved = snapshot.docs.map(item => ({ id:item.id, ...item.data() }));
+  const locationsRef = collection(db, "map_locations");
+  const snapshots = await Promise.all([
+    getDocs(query(locationsRef, limit(300))),
+    ...locationCreatorIds().map(uid => getDocs(query(locationsRef, where("creatorId", "==", uid))))
+  ]);
+  const saved = [...new Map(snapshots.flatMap(snapshot => snapshot.docs)
+    .map(item => [item.id, { id:item.id, ...item.data() }])).values()];
   mergeClanVillages(saved);
   locations = [
     // 20/12: os 8 locais fixos (BASE_LOCATIONS) saíram do mapa a pedido do usuário; ficam só no código para os mapas locais.
@@ -2827,9 +2851,17 @@ function scaleByMembers(clanSizes) {
 }
 // Pessoas e clãs da vila (dono + membros), lidos das fichas.
 async function villagePeople(home, members = home.members || [], memberNicks = home.memberNicks || []) {
-  const ids = [home.creatorId, ...members].filter(Boolean);
-  const fichas = await Promise.all(ids.map(fichaOf));
-  const people = ids.map((uid, index) => ({ uid, nick:fichas[index].nick || (index ? memberNicks[index - 1] : home.creatorNick) || "?", cla:fichas[index].cla || "", owner:index === 0 }));
+  const creatorFicha = home.creatorId ? await fichaOf(home.creatorId) : {};
+  const administrativeCreator = home.creatorNick === "Administração"
+    || (creatorFicha.admin === true && (isClanVillage(home) || home.creatorId === home.publishedBy));
+  const roster = members.map((uid, index) => ({ uid, nick:memberNicks[index], owner:false }));
+  if (home.creatorId && !administrativeCreator) {
+    roster.unshift({ uid:home.creatorId, nick:home.creatorNick, owner:true });
+  }
+  const people = await Promise.all(roster.filter(person => person.uid).map(async person => {
+    const ficha = await fichaOf(person.uid);
+    return { ...person, nick:ficha.nick || person.nick || "?", cla:ficha.cla || "" };
+  }));
   const clans = new Map();
   people.forEach(person => { if (person.cla) clans.set(person.cla, (clans.get(person.cla) || 0) + 1); });
   return { people, clans };

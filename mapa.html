@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css?v=ficha-nome1">
-  <link rel="stylesheet" href="mapa.css?v=orcamento-obra1">
+  <link rel="stylesheet" href="mapa.css?v=rota-cena1">
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=bases-cla1">
@@ -133,6 +133,7 @@
       <label>Duração<select id="route-duration"><option value="">Não informada</option><option value="short">Menos de um dia de cena</option><option value="whole">Um dia inteiro ou mais</option></select></label>
       <label>Provisões<select id="route-bento"><option value="inventory">Usar bento do inventário, se exigido</option><option value="scene">Preparar bento na cena vinculada</option></select></label>
       <label>Cena da rota<select id="route-scene"><option value="">Sem cena (a rota não tira a nuvem)</option></select></label>
+      <p id="route-scene-preview" class="map-hint" hidden></p>
       <p id="route-scene-help" class="map-hint">A rota só tira a nuvem do caminho quando estiver ligada a uma cena APROVADA (enviada em "Solicitar XP" e avaliada pela ADM). Se a cena ainda estiver em análise, a nuvem sai sozinha quando ela for aprovada.</p>
       <p class="map-hint">Depois, clique nos locais ou em pontos livres para formar o percurso.</p>
       <button class="map-primary" type="submit">Começar a traçar</button>
@@ -239,7 +240,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=caca-regioes1"></script>
+  <script type="module" src="mapa.js?v=locais-proprios1"></script>
   <script defer src="mapa-zonas.js?v=bases-cla1"></script>
   <script type="module" src="origem-ficha.js?v=errantes1"></script>
 </body>

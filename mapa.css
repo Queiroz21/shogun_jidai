@@ -94,6 +94,10 @@ body.map-page #top-header { position:sticky; }
 
 #creation-dialog { width:min(480px,calc(100% - 28px)); color:white; background:#1a1226; border:1px solid #b18abb; border-radius:12px; }
 #route-dialog { width:min(420px,calc(100% - 28px)); color:white; background:#1a1226; border:1px solid #b18abb; border-radius:12px; }#route-dialog::backdrop{background:rgba(0,0,0,.72)}#route-dialog header{display:flex;justify-content:space-between;align-items:center}#route-dialog label{display:grid;gap:5px;margin:12px 0;color:#e2caef}#route-dialog input,#route-dialog select{padding:9px;border:1px solid #79678a;border-radius:7px;background:#131426;color:white}#route-dialog button{border:1px solid #b18abb;border-radius:8px;background:#22162f;color:white;padding:8px;cursor:pointer}
+#route-dialog { box-sizing:border-box; }
+#route-dialog label { grid-template-columns:minmax(0,1fr); }
+#route-dialog input,#route-dialog select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; }
+#route-scene-preview { overflow-wrap:anywhere; max-height:6em; overflow:auto; }
 #creation-dialog label[hidden],#creation-dialog .admin-field[hidden] { display:none; }
 #creation-dialog .occupants-field { margin:12px 0; padding:8px 10px; border:1px solid #79678a; border-radius:7px; display:flex; flex-wrap:wrap; gap:6px 14px; color:#e2caef; }
 #creation-dialog .occupants-field legend { padding:0 4px; }
