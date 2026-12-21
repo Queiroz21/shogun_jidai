@@ -76,7 +76,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-fisico-complemento.js?v=fisico-fechado-01");
     }
     if (typeof chakraSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-chakra.js?v=aprendizado-jutsu-01");
+      await loadScript("wiki-skills-chakra.js?v=aprendizado-jutsu-02");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-elemental.js?v=elementos-kkg-02");

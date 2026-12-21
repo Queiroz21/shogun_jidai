@@ -30,8 +30,8 @@ const chakraSkillArticles = [
       ["Estágios", "Cada estágio aumenta em um a Complexidade de Molde máxima: 1, 2, 3, 4 ou 5. Rank E abre no estágio 1. Rank D exige estágio 3 e personagem nível 3."],
       ["Como ler uma ficha", "Um Jutsu informa Rank e Complexidade. Para aprender um Rank D de Complexidade 4, o personagem precisa estar no nível 3, possuir Moldar Chakra Básico 4 e cumprir os demais requisitos."],
       ["Exemplo", "Um personagem nível 4 com esta Skill 3 pode aprender Rank D de Complexidade até 3, mas não uma técnica Rank D de Complexidade 4."],
-      ["Aprendizado por filler", "A base é: Rank E, 1 filler; D, 2; C, 3; B, 4; A ou criação de Jutsu, 5; S, 6. Cada patamar de Molde dominado reduz em um a quantidade correspondente, sempre até o mínimo de um filler. Cada filler ensina somente um Jutsu, mesmo quando haveria redução excedente."],
-      ["Exemplo de aprendizado", "Ao dominar o estágio que libera Rank D, os dois fillers básicos do Rank D são reduzidos para um. Esse filler é dedicado a um único Jutsu; não é possível aprender dois Rank E ou D no mesmo texto."],
+      ["Aprendizado por filler", "A base é: Rank E, 1 filler; D, 2; C, 3; B, 4; A ou criação de Jutsu, 5; S, 6. Cada patamar que libera D, C, B, A ou S reduz em um o treino daquele rank e dos superiores, até o mínimo de um filler. Cada filler ensina somente um Jutsu, mesmo quando haveria redução excedente."],
+      ["Exemplo de aprendizado", "Ao liberar D, o treino de D cai para um filler e o de C para dois. Ao liberar C, o treino de C cai para um. Esse filler é dedicado a um único Jutsu; não é possível aprender dois Rank E ou D no mesmo texto."],
       ["Limites", "Não ensina Jutsu, não reduz custo e não aumenta dano, alcance, duração ou número de alvos."]
     ], related: ["moldar-chakra-intermediario", "selos-de-mao"]
   },
