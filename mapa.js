@@ -4,7 +4,7 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runT
 import { bentoWaiver } from "./mapa-provisoes.js";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
-import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=errantes1";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=errantes2";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -1104,7 +1104,7 @@ function renderFog() {
     <radialGradient id="fog-hole"><stop offset=".7" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
     <pattern id="fog-clouds" patternUnits="userSpaceOnUse" width="40" height="40"><image href="${fogTexture()}" width="40" height="40" preserveAspectRatio="none"/></pattern>
     <mask id="fog-mask" maskUnits="userSpaceOnUse" x="-5" y="-5" width="160" height="110"><rect x="-5" y="-5" width="160" height="110" fill="#fff"/>${holes}${paths}</mask>
-  </defs><rect x="0" y="0" width="150" height="100" fill="url(#fog-clouds)" fill-opacity=".96" mask="url(#fog-mask)"/>`;
+  </defs><rect x="0" y="0" width="150" height="100" fill="url(#fog-clouds)" fill-opacity=".85" mask="url(#fog-mask)"/>`;
 }
 
 function routeSceneLine(route) {

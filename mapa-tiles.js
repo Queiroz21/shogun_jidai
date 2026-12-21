@@ -124,7 +124,7 @@ const SIDE_NAMES = { N:"norte", S:"sul", E:"leste", W:"oeste" };
 function settlementPlan(type, zone, random, isBase) {
   const house = () => pick(random, zone.houses);
   switch (type) {
-    case "abrigo-errante": return { buildings:["tenda", "tenda", "casa-2"], props:["fogueira", "poco", "lenha", "sacos"] };
+    case "abrigo-errante": return { buildings:["tenda", "tenda", "casa-2", "casa-2"], props:["fogueira", "poco", "lenha", "sacos"] };
     case "vila": return { buildings:[...Array.from({ length:4 + Math.floor(random() * 3) }, house), zone.special.includes("loja") ? "loja" : "armazem"], props:["poco", "lanterna-pedra", "lanterna-pedra", "barril", "placa"], yard:false };
     case "dojo": return { buildings:["dojo", house()], props:["boneco", "alvo", "boneco", "suporte-armas", "lanterna-pedra", "lanterna-pedra"], yard:true };
     case "bandidos": case "covil": return { buildings:["tenda-bandidos", "tenda-bandidos", "tenda-bandidos"], props:["fogueira", "caixa", "barril", "sacos", "suporte-armas", "bandeira"], ring:"palicada" };
@@ -135,6 +135,27 @@ function settlementPlan(type, zone, random, isBase) {
     case "evento": return { buildings:["tenda", "tenda"], props:["bandeira", "lampiao", "lampiao", "barril", "fogueira"] };
     case "adm": case "bijuu": return { buildings:[], props:["altar", "estatua", "lanterna-pedra"] };
     default: return { buildings:[house()], props:["placa", "poco", "lanterna-pedra"] };
+  }
+}
+
+function connectSettlementPaths(terrain, hub, spawns) {
+  const key = (x, y) => y * GRID + x;
+  const queue = [hub];
+  const parents = new Map([[key(hub.x, hub.y), null]]);
+  for (let i = 0; i < queue.length; i++) {
+    const cell = queue[i];
+    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+      const x = cell.x + dx, y = cell.y + dy, id = key(x, y);
+      if (!inside(x, y) || parents.has(id) || ["B", "w", "f"].includes(terrain[y][x])) continue;
+      parents.set(id, cell);
+      queue.push({ x, y });
+    }
+  }
+  for (const spawn of spawns) {
+    if (!parents.has(key(spawn.x, spawn.y))) continue;
+    for (let cell = spawn; cell; cell = parents.get(key(cell.x, cell.y))) {
+      if (terrain[cell.y][cell.x] !== "b") terrain[cell.y][cell.x] = "p";
+    }
   }
 }
 
@@ -225,6 +246,7 @@ export function generateRegionMap(location, manifest, options = {}) {
     const label = manifest.buildings[name].nome;
     spawns.push({ x:door.x, y:Math.min(GRID - 1, door.y), name:`Porta: ${label}` });
   }
+  if (location.errantSettlement) connectSettlementPaths(terrain, hub, spawns);
   if (plan.ring) {  // cerca em volta do acampamento, com abertura nos caminhos
     for (let y = hub.y - 9; y <= hub.y + 9; y++) for (let x = hub.x - 11; x <= hub.x + 11; x++) {
       const edge = y === hub.y - 9 || y === hub.y + 9 || x === hub.x - 11 || x === hub.x + 11;
