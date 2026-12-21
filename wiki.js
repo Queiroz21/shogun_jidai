@@ -320,7 +320,7 @@ function renderPage() {
       const firstSteps = [
         ["Conheça o mundo", "Leia o Ramo principal para entender o cenário e abra Brotos para imaginar o lugar do seu personagem nessa história.", [["História", "historia.html"], ["Brotos", "historia.html#e-voce"]]],
         ["Crie seu shinobi", "Confira as regiões e as passivas dos clãs antes de criar a ficha. Se já tiver personagem, abra o perfil.", [["Clãs", "clas.html"], ["Criar ficha", "cadastro.html"], ["Meu perfil", "perfil.html"]]],
-        ["Entenda o básico da ficha", "Veja para que servem os atributos e confira o que cada Skill e Jutsu exige antes de planejar suas compras.", [["Atributos", "regras.html#atributos"], ["Skills", "#skills"], ["Jutsus", "#jutsus"]]],
+        ["Entenda o básico da ficha", "Veja para que servem os atributos, confira requisitos e aprenda que cada filler de treino ensina somente um Jutsu.", [["Atributos", "regras.html#atributos"], ["Aprender Jutsus", "regras.html#aprendizado-jutsu"], ["Skills", "#skills"], ["Jutsus", "#jutsus"]]],
         ["Entre na primeira cena", "Localize sua região no mapa. Uma conversa com um NPC ou uma coleta são formas de começar. Depois da cena, envie o link para avaliação de XP.", [["Mapa", "mapa.html"], ["O que fazer em cena", "exploracao.html#exploration-activities"], ["Solicitar XP", "solicitar_xp.html"]]]
       ];
       for (const [title, description, destinations] of firstSteps) {

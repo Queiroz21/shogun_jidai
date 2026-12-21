@@ -76,13 +76,16 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-fisico-complemento.js?v=fisico-fechado-01");
     }
     if (typeof chakraSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-chakra.js?v=chakra-geral-01");
+      await loadScript("wiki-skills-chakra.js?v=aprendizado-jutsu-01");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-elemental.js?v=elementos-kkg-01");
     }
     if (typeof doujutsuSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-doujutsu.js?v=sharingan-lote2-01");
+    }
+    if (typeof mentalSkillCatalogLoaded === "undefined") {
+      await loadScript("wiki-skills-mental.js?v=mental-lote2-01");
     }
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");

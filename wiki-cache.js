@@ -1,8 +1,8 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=sharingan-lote2-01")
+  import("./wiki-acervo-loader.js?v=mental-lote2-01")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
-      await loadScript("wiki.js?v=primeiros-passos1");
+      await loadScript("wiki.js?v=aprendizado-jutsu-01");
     })
     .catch(error => {
       console.error(error);

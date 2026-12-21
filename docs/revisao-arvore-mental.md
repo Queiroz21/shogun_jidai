@@ -46,6 +46,12 @@ No total, Mental tem 48 Skills compráveis. Destas, 43 ainda não exibem cinco e
 
 Revisar **Forja, Medicina e Química** antes de criar novas compras nas seis áreas vazias. Forja já foi apontada como fraca na revisão Física; Medicina tem cinco Skills com texto provisório; Química é o maior ramo mental e hoje mistura pré-requisitos de efeitos diferentes. Manter as propostas no mapa/rascunho até validar custo em pontos e testes de mesa.
 
+## Lotes 1 e 2 aprovados — Foco, estratégia e reconhecimento
+
+Foram aprovadas: Determinação Feroz, Devoção Inabalável, Aquietar a Mente, Tranquilidade do Sábio, Estrategista Paciente, Estrategista Relâmpago, Investigação de Campo, Analítico, Explorador Ardiloso e Leitura Cartográfica. `Explorador Astuto` passa a usar o nome Leitura Cartográfica.
+
+O padrão aprovado exige efeito verificável, modificador indicado, exemplo e fraquezas. Investigação usa PER para localizar e INT para interpretar; estratégia não prevê o futuro nem concede ações; concentração não reduz dano; exploração não revela automaticamente armadilha, recurso ou local secreto.
+
 ## Situação da árvore Física
 
 O desenho agora permite comparar os cinco ramos principais e explorar a árvore completa por base. Isso melhora a leitura da **estrutura**, mas não conclui o balanceamento: 95 Skills compráveis, 83 sem cinco estágios explícitos no snapshot de origem. O rascunho local reescreve oito Skills físicas; os demais nomes e objetivos no mapa são propostas de revisão, não regras aprovadas ou aplicadas ao Firebase. Também faltam testes de custo de rota, dano, defesa e interação entre especializações.
