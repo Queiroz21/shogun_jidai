@@ -76,5 +76,6 @@ if (search) {
   console.log('\nCANDIDATOS');
   for (const skill of skills.filter(item => terms.some(term => normalize(`${item.id} ${item.name}`).includes(term)))) {
     console.log(`${skill.id}\t${skill.name}\tmax=${skill.max}\tparent=${skill.parent}\trequires=${JSON.stringify(skill.requires ?? [])}`);
+    if (process.argv.includes('--descricoes')) console.log(String(skill.desc ?? '').replace(/\s+/g,' ').slice(0,900));
   }
 }

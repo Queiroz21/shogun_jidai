@@ -451,12 +451,13 @@ function checkRequirements(skill, owned = skillsState, ficha = userData) {
       const type = req.type ?? "skill";
 
       if (type === "skill") {
-        const sk = skills.find(s => s.id === req.id);
-        const cur = Number(owned[req.id]?.level ?? owned[req.id]) || 0;
+        const prerequisiteId = req.skillId ?? req.id;
+        const sk = skills.find(s => s.id === prerequisiteId);
+        const cur = Number(owned[prerequisiteId]?.level ?? owned[prerequisiteId]) || 0;
         const need = req.level ?? req.lvl ?? 1;
         if (cur < need) {
           groupValid = false;
-          groupMissing.push({ label: sk?.name ?? req.id, cur, need });
+          groupMissing.push({ label: sk?.name ?? prerequisiteId, cur, need });
         }
       }
 
@@ -525,6 +526,29 @@ function checkRequirements(skill, owned = skillsState, ficha = userData) {
 
   // ❌ nenhum grupo passou
   return { unlocked: false, missing };
+}
+
+function requirementLabel(req) {
+  if (!req || typeof req !== "object") return "Requisito inválido";
+  const type = req.type ?? "skill";
+  if (type === "skill") {
+    const prerequisiteId = req.skillId ?? req.id;
+    const prerequisite = skills.find(candidate => candidate.id === prerequisiteId);
+    return `${prerequisite?.name ?? prerequisiteId} ${req.level ?? req.lvl ?? 1}`;
+  }
+  if (type === "playerLevel") return `Nível ${req.level ?? 1}`;
+  if (type === "clan") return `Clã ${req.value}`;
+  if (type === "doujutsu") return `Dōjutsu ${req.value}`;
+  if (type === "region") return `Região ${req.value}`;
+  if (type === "element") return `Elemento ${req.value}`;
+  return `${type}: ${req.value ?? req.level ?? "Staff"}`;
+}
+
+function compactRequirements(skill) {
+  const raw = Array.isArray(skill.requires) ? skill.requires : [];
+  if (!raw.length) return "Requisito não cadastrado";
+  const groups = raw.every(group => Array.isArray(group?.all)) ? raw.map(group => group.all) : [raw];
+  return groups.map(group => group.map(requirementLabel).join(" + ")).join(" ou ");
 }
 
 /* =========================================================
@@ -874,6 +898,7 @@ function makeCard(skill) {
   el.innerHTML = `
     <img src="${currentIcon}" alt="">
     <div class="skill-name">${skill.name}</div>
+    ${skill.max > 0 ? `<div class="skill-card-requirement">Requer: ${compactRequirements(skill)}</div>` : ""}
     <div class="skill-status">${status}${skill.max > 0 ? ` · ${level}/${skill.max}` : ""}</div>
     <div class="tooltip">${tooltipHTML}</div>
   `;

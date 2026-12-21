@@ -227,6 +227,13 @@ body.skills-page {
 }
 
 .skills-board .skill img { width: 52px; height: 52px; border: 0; }
+.skills-board .skill-card-requirement {
+  max-width: 150px;
+  color: #b9c4d8;
+  font-size: .68rem;
+  line-height: 1.25;
+}
+.skills-board .skill.blocked .skill-card-requirement { color: #e2b08d; }
 .skills-board .skill.blocked { opacity: 1; background: #181b22 !important; }
 .skills-board .skill.blocked img { filter: grayscale(.65); }
 .skills-board .skill.active { border-color: #527964; }
