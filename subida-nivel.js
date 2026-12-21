@@ -1,0 +1,111 @@
+// Aviso de subida de nível e distribuição dos pontos de atributo ganhos.
+// Nada extra é gravado na ficha: o saldo é o total permitido pelo nível menos o que já foi distribuído.
+// Assim funciona igual para XP aprovado pela staff, por script ou pela própria árvore.
+import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
+
+const ids = Object.keys(atributosBase);
+const somar = atributos => ids.reduce((total, id) => total + (Number(atributos?.[id]) || 0), 0);
+
+export function pontosDeAtributoPendentes(ficha) {
+  if (!ficha?.atributosBase || ficha.progressionStatus === "legacy_frozen") return 0;
+  const distribuidos = somar(ficha.atributosBase);
+  // Quem ainda não fez a distribuição inicial usa primeiro o painel dos 100 pontos.
+  if (distribuidos < pontosIniciais) return 0;
+  const nivel = Math.max(1, Number(ficha.nivel) || 1);
+  return Math.max(0, pontosIniciais + (nivel - 1) * pontosPorAvanco - distribuidos);
+}
+
+// Mostra o pop-up uma vez por nível em cada aparelho. aoDistribuir roda ao clicar em "Distribuir atributos".
+export function avisarSubidaDeNivel(fichaId, ficha, aoDistribuir) {
+  const nivel = Number(ficha?.nivel) || 1;
+  const pendentes = pontosDeAtributoPendentes(ficha);
+  const chave = `nivelAvisado:${fichaId}`;
+  if (!pendentes || nivel <= (Number(localStorage.getItem(chave)) || 1)) return;
+
+  const dialogo = document.createElement("dialog");
+  dialogo.setAttribute("aria-labelledby", "subida-nivel-titulo");
+  dialogo.style.cssText = "max-width:26rem;padding:1.5rem;border:1px solid #e9b4d1;border-radius:12px;background:#21152b;color:#fff;text-align:center";
+  const titulo = Object.assign(document.createElement("h2"), { id: "subida-nivel-titulo", textContent: "Você subiu de nível!" });
+  const texto = Object.assign(document.createElement("p"), { textContent: `Seu personagem está no nível ${nivel}.` });
+  const ganhos = Object.assign(document.createElement("p"), {
+    textContent: `Pontos de atributo para distribuir: ${pendentes}. Pontos de Skill disponíveis: ${Number(ficha.pontos) || 0}.`
+  });
+  const distribuir = Object.assign(document.createElement("button"), { type: "button", textContent: "Distribuir atributos" });
+  const depois = Object.assign(document.createElement("button"), { type: "button", textContent: "Depois" });
+  for (const botao of [distribuir, depois]) botao.style.cssText = "margin:.4rem;padding:.6rem 1rem;cursor:pointer";
+  distribuir.onclick = () => { dialogo.close(); aoDistribuir(); };
+  depois.onclick = () => dialogo.close();
+  dialogo.addEventListener("close", () => {
+    localStorage.setItem(chave, String(nivel));
+    dialogo.remove();
+  });
+  dialogo.append(titulo, texto, ganhos, distribuir, depois);
+  document.body.append(dialogo);
+  dialogo.showModal();
+}
+
+// Painel do perfil. salvar(novosAtributos) grava no banco; aoSalvar atualiza a tela.
+export function montarDistribuicaoDeNivel(painel, ficha, salvar, aoSalvar) {
+  const pendentes = pontosDeAtributoPendentes(ficha);
+  painel.hidden = !pendentes;
+  painel.replaceChildren();
+  if (!pendentes) return;
+
+  const atuais = ficha.atributosBase;
+  const saldo = document.createElement("p");
+  saldo.setAttribute("aria-live", "polite");
+  const grade = Object.assign(document.createElement("div"), { className: "base-grid" });
+  const recursos = document.createElement("p");
+  const botao = Object.assign(document.createElement("button"), {
+    type: "button", className: "btn-save-attr", textContent: "Salvar pontos de atributo"
+  });
+  const retorno = document.createElement("p");
+  retorno.setAttribute("role", "status");
+  const campos = {};
+  for (const id of ids) {
+    const campo = document.createElement("div");
+    const rotulo = Object.assign(document.createElement("label"), {
+      htmlFor: `nivel-${id}`, textContent: `${id.toUpperCase()} — ${atributosBase[id]} (atual ${atuais[id]})`
+    });
+    campos[id] = Object.assign(document.createElement("input"), {
+      id: `nivel-${id}`, type: "number", min: 0, max: pendentes, step: 1, value: 0
+    });
+    campo.append(rotulo, campos[id]);
+    grade.append(campo);
+  }
+  const ler = () => Object.fromEntries(ids.map(id => [id, campos[id].valueAsNumber]));
+  const atualizar = () => {
+    const extras = ler();
+    const validos = ids.every(id => Number.isInteger(extras[id]) && extras[id] >= 0);
+    const usados = validos ? somar(extras) : 0;
+    const novos = Object.fromEntries(ids.map(id => [id, atuais[id] + (validos ? extras[id] : 0)]));
+    saldo.textContent = !validos ? "Use só números inteiros a partir de 0."
+      : usados > pendentes ? `Você passou ${usados - pendentes} pontos do limite.`
+      : `${pendentes - usados} de ${pendentes} pontos disponíveis.`;
+    recursos.textContent = Object.entries(recursosDaFicha(novos)).map(([nome, valor]) => `${nome} ${valor}`).join(" · ");
+    botao.disabled = !validos || usados < 1 || usados > pendentes;
+    return novos;
+  };
+  grade.addEventListener("input", atualizar);
+  botao.onclick = async () => {
+    const novos = atualizar();
+    if (botao.disabled) return;
+    botao.disabled = true;
+    retorno.textContent = "Salvando...";
+    try {
+      await salvar(novos);
+    } catch (erro) {
+      console.error("Falha ao salvar pontos de atributo", erro);
+      retorno.textContent = "Não foi possível salvar. Recarregue a página e tente novamente.";
+      botao.disabled = false;
+      return;
+    }
+    aoSalvar(novos);
+  };
+  painel.append(
+    Object.assign(document.createElement("h2"), { textContent: "Distribuir pontos de nível" }),
+    Object.assign(document.createElement("p"), { textContent: "Informe quanto quer somar em cada atributo. Você pode guardar pontos para depois, mas não pode tirar os que já salvou." }),
+    saldo, grade, recursos, botao, retorno
+  );
+  atualizar();
+}

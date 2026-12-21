@@ -596,6 +596,7 @@ height: auto;
     <button id="save-initial-attributes" class="btn-save-attr" type="button">Salvar distribuição inicial</button>
     <p id="initial-attributes-feedback" role="status"></p>
   </section>
+  <section class="attributes-section" id="level-attributes-setup" style="scroll-margin-top:5rem" hidden></section>
 </section>
 <details class="attributes-section" id="profile-combat" hidden>
   <summary>Chances e cálculos de combate</summary>
@@ -759,6 +760,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
+import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
 import { fichaCaoInuzuka } from "./inuzuka-cao.js?v=1";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
 import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
@@ -917,6 +919,10 @@ renderPerfil();
 if (!legacyFrozen) {
   setupProfileAvatar(fichaACarregar);
   setupDeferredAttributes(fichaACarregar);
+  setupLevelAttributes(fichaACarregar);
+  const irParaDistribuicao = () => document.getElementById("level-attributes-setup").scrollIntoView({ behavior: "smooth" });
+  if (location.hash === "#level-attributes-setup") irParaDistribuicao();
+  else avisarSubidaDeNivel(fichaACarregar, userData, irParaDistribuicao);
 }
 renderSkills();
 applyLegacyReadOnlyMode(legacyFrozen);
@@ -1087,6 +1093,17 @@ document.getElementById("inuzuka-cao-salvar").addEventListener("click", async ()
   } finally { button.disabled = false; }
 });
 
+function setupLevelAttributes(fichaId) {
+  montarDistribuicaoDeNivel(document.getElementById("level-attributes-setup"), userData,
+    novos => updateDoc(doc(db, "fichas", fichaId), { atributosBase: novos }),
+    novos => {
+      userData.atributosBase = novos;
+      renderAttributeSheet();
+      renderInuzukaCao();
+      setupLevelAttributes(fichaId);
+    });
+}
+
 function setupDeferredAttributes(fichaId) {
   const base = userData.atributosBase;
   if (!base || !Object.keys(atributosBase).every(id => base[id] === 0)) return;
@@ -1108,6 +1125,7 @@ function setupDeferredAttributes(fichaId) {
       renderAttributeSheet();
       renderInuzukaCao();
       panel.hidden = true;
+      setupLevelAttributes(fichaId);
     } catch (error) {
       console.error("Falha ao salvar atributos iniciais", error);
       feedback.textContent = "Não foi possível salvar. Recarregue a página e tente novamente.";

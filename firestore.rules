@@ -136,6 +136,31 @@ service cloud.firestore {
           + values.int + values.esp + values.ctr + values.pot == total;
     }
 
+    // Pontos de nível: 8 por nível acima do 1. O jogador só soma; nunca tira nem redistribui.
+    function isValidLevelAttributes(old, next, nivel) {
+      let total = next.for + next.agi + next.per + next.con + next.int + next.esp + next.ctr + next.pot;
+      return nivel is int && nivel > 1
+        && old.for + old.agi + old.per + old.con + old.int + old.esp + old.ctr + old.pot >= 100
+        && total <= 100 + (nivel - 1) * 8
+        && isValidInitialAttributes(next, total)
+        && next.for >= old.for && next.agi >= old.agi && next.per >= old.per && next.con >= old.con
+        && next.int >= old.int && next.esp >= old.esp && next.ctr >= old.ctr && next.pot >= old.pot;
+    }
+
+    // Distribuição inicial (0 -> 100) ou pontos de nível, sempre sozinha na gravação.
+    function validAttributeUpdate(userId) {
+      let old = resource.data;
+      let next = request.resource.data;
+      return request.auth != null
+        && next.diff(old).affectedKeys().hasOnly(['atributosBase'])
+        && next.diff(old).affectedKeys().hasAny(['atributosBase'])
+        && !isLegacyFrozen(old)
+        && ownsFicha(userId)
+        && (isValidLevelAttributes(old.get('atributosBase', {}), next.atributosBase, old.get('nivel', 1))
+          || (isValidInitialAttributes(old.get('atributosBase', {}), 0)
+            && isValidInitialAttributes(next.atributosBase, 100)));
+    }
+
     function isValidStartingAttributes(values) {
       return isValidInitialAttributes(values, 100) || isValidInitialAttributes(values, 0);
     }
@@ -264,6 +289,7 @@ service cloud.firestore {
         && request.resource.data.pontos == 2
         && request.resource.data.inicialBonus2 == true
         && request.resource.data.progressionStatus == 'active';
+      allow update: if validAttributeUpdate(userId);
       allow update: if request.auth != null
         && !isLegacyFrozen(resource.data)
         // Nenhuma conta cliente, inclusive ADM, compra Skills sem validação no servidor.
@@ -296,10 +322,8 @@ service cloud.firestore {
               || (!('especialidadeHaruno' in resource.data)
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['especialidadeHaruno'])
                 && request.resource.data.especialidadeHaruno is string))
-            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['atributosBase'])
-              || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['atributosBase'])
-                && isValidInitialAttributes(resource.data.get('atributosBase', {}), 0)
-                && isValidInitialAttributes(request.resource.data.atributosBase, 100)))
+            // atributosBase tem regra própria (validAttributeUpdate) para não estourar o limite de expressões.
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['atributosBase'])
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['avatar'])
               || ((request.auth.uid == userId || resource.data.get('linkedTo', '') == request.auth.uid)
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['avatar'])

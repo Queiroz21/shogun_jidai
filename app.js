@@ -2,6 +2,7 @@
 
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { pontosPorAvanco } from "./ficha-base.js";
+import { avisarSubidaDeNivel } from "./subida-nivel.js?v=1";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=sem-extras1";
 import {
   doc, getDoc, updateDoc, collection, getDocs, runTransaction
@@ -241,6 +242,7 @@ onAuthStateChanged(auth, async user => {
 
   await checkLevelUp();
   render(skillFromLink());
+  avisarSubidaDeNivel(currentFichaUID, userData, () => { location.href = "perfil.html#level-attributes-setup"; });
 });
 
 function skillFromLink() {
