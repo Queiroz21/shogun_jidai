@@ -21,6 +21,29 @@ function section(title, ...children) {
   return part;
 }
 
+const ATTR_LABELS = {
+  FOR: "Força (FOR)", AGI: "Agilidade (AGI)", PER: "Percepção (PER)",
+  CON: "Constituição (CON)", INT: "Intelecto (INT)", ESP: "Espírito (ESP)",
+  CTR: "Controle de Chakra (CTR)", POT: "Potência (POT)"
+};
+
+function partnerAttributes(entry) {
+  const intro = el("p", `Parceiro: ${entry.parceiro}. Em uma ação do shinobi, use os atributos dele; numa ação independente, consulte a ficha do parceiro. Uma técnica conjunta segue o teste e os custos descritos nela.`);
+  const table = el("table", "", "clan-attribute-table");
+  const head = el("thead");
+  const header = el("tr");
+  header.append(el("th", "Atributo"), el("th", "Influência neste clã"));
+  head.append(header);
+  const body = el("tbody");
+  for (const [key, label] of Object.entries(ATTR_LABELS)) {
+    const row = el("tr");
+    row.append(el("th", label), el("td", entry.atributos[key]));
+    body.append(row);
+  }
+  table.append(head, body);
+  return section("Atributos do shinobi e do parceiro", intro, table, el("p", entry.nota, "clan-attribute-note"));
+}
+
 function card(clan) {
   const box = el("section", "", "clan-card");
   box.id = slug(clan.id);
@@ -75,6 +98,7 @@ function card(clan) {
   }
   if (clan.revisao) regras.push(el("p", "Em revisão: " + clan.revisao, "clan-revisao"));
   if (regras.length) box.append(section("Passiva e regras", ...regras));
+  if (partnerRules[clan.id]) box.append(partnerAttributes(partnerRules[clan.id]));
   const perguntas = lore.faq?.[clan.id];
   if (perguntas?.length) {
     const lista = perguntas.map(([pergunta, resposta]) => {
@@ -87,10 +111,11 @@ function card(clan) {
   return box;
 }
 
-const [data, lore, zonas] = await Promise.all([
+const [data, lore, zonas, partnerRules] = await Promise.all([
   fetch("data/clas.json?v=clas1").then(r => r.json()),
   fetch("data/clas-historia.json?v=historia2").then(r => r.json()).catch(() => ({})),
-  fetch("data/zonas-mundo.json?v=clas3").then(r => r.json()).catch(() => ({}))
+  fetch("data/zonas-mundo.json?v=clas3").then(r => r.json()).catch(() => ({})),
+  fetch("data/clas-parceiros.json?v=1").then(r => r.json())
 ]);
 const bases = new Map((zonas.clas_pontos || []).map(point => [point.cla, point]));
 const areas = new Map((zonas.areas || []).map(area => [area.id, area]));

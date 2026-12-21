@@ -1,0 +1,72 @@
+{
+  "Aburame": {
+    "parceiro": "colônia de Kikaichū",
+    "nota": "Evolução da Colônia já concede +5% de resistência ao elemento enfrentado por cena, até 50%. Cada espécie tem uma imunidade e uma fraqueza elementar próprias; consulte a lista acima. Isso não define o Chakra drenado: a quantidade absorvida depende da técnica usada, sem aumento automático por POT.",
+    "atributos": {
+      "FOR": "Força do shinobi para golpes, agarrões e proteção do corpo. Não aumenta a força nem a quantidade de insetos.",
+      "AGI": "Esquiva e posicionamento do shinobi para abrir uma rota ao enxame ou evitar atingir aliados. Não define a velocidade própria dos Kikaichū.",
+      "PER": "Encontrar alvos, notar rotas de fuga e interpretar sinais trazidos pela colônia. Os insetos só revelam o que sua técnica de detecção permite.",
+      "CON": "Resistência, HP e Vigor do hospedeiro. Não é uma reserva de vida compartilhada com cada inseto.",
+      "INT": "Planejar cercos, comparar assinaturas de Chakra e aproveitar informações de encontros anteriores. Também compõe a reserva de Chakra do shinobi.",
+      "ESP": "Vontade e resistência mental do hospedeiro; compõe Chakra e Vigor. Não concede resistência mental à colônia.",
+      "CTR": "Precisão e manutenção de técnicas que conduzem ou distribuem os insetos por Chakra. A técnica define alcance, alvos e custo.",
+      "POT": "Intensidade em confronto de Jutsus quando um efeito do enxame pedir POT. Não aumenta por si só o Chakra drenado; o limite de absorção deve constar da técnica."
+    }
+  },
+  "Inuzuka": {
+    "parceiro": "cão companheiro",
+    "nota": "O cadastro do clã já prevê atributos do cão como fração dos atributos do dono conforme o Rank. Use a ficha do cão para ações independentes e a regra da técnica para manobras conjuntas; não some os dois conjuntos de atributos sem previsão expressa.",
+    "atributos": {
+      "FOR": "Golpe, carga, agarrão e bloqueio feitos pelo shinobi. A mordida ou investida independente usa a Força da ficha do cão.",
+      "AGI": "Esquiva e movimento do shinobi, inclusive acompanhar o parceiro numa aproximação conjunta. O cão usa a própria Agilidade quando age sozinho.",
+      "PER": "Ler terreno, rastros e avisos do parceiro para localizar ou antecipar um alvo. O faro do cão fornece as pistas que a capacidade dele permitir.",
+      "CON": "Resistência, HP e Vigor do shinobi. Ferimentos ou desgaste do cão são resolvidos na ficha dele.",
+      "INT": "Planejar a perseguição, escolher o momento do cerco e interpretar os sinais do cão. Compõe a reserva de Chakra do shinobi.",
+      "ESP": "Vontade e resistência mental do shinobi; compõe Chakra e Vigor. O cão não herda imunidade mental do dono.",
+      "CTR": "Sincronização e estabilidade quando uma técnica conjunta exige condução de Chakra. Comandos mundanos e treino não recebem bônus de CTR por padrão.",
+      "POT": "Pressão de uma técnica de Chakra do shinobi ou da dupla quando ela pedir POT. Não acrescenta dano à mordida física do cão."
+    }
+  },
+  "Kamizuru": {
+    "parceiro": "Abelhas Kamizuru e invocações contratadas",
+    "nota": "O contrato exclusivo das Abelhas Kamizuru e o desconto de Chakra de invocação já constam da passiva do clã. A ficha da invocação e o Jutsu determinam ações, efeitos e custos; o desconto não altera atributos.",
+    "atributos": {
+      "FOR": "Golpes e contenção física do invocador. Não aumenta ferrões, carga ou impacto próprio das abelhas.",
+      "AGI": "Esquiva e reposicionamento do shinobi enquanto abre espaço para o enxame. O voo das abelhas segue a técnica ou a ficha da invocação.",
+      "PER": "Localizar alvos, acompanhar o movimento do enxame e interpretar o reconhecimento feito pelas abelhas. Não concede visão automática por toda a área.",
+      "CON": "Resistência, HP e Vigor do invocador. Não é a vida das abelhas invocadas.",
+      "INT": "Planejar cercos, distribuir funções entre invocações e identificar a melhor rota. Também compõe o Chakra do shinobi.",
+      "ESP": "Vontade e resistência mental do invocador; compõe Chakra e Vigor. Não substitui a resistência própria de uma invocação.",
+      "CTR": "Precisão e estabilidade de técnicas que orientam ou sustentam o enxame com Chakra. Alcance, alvos e manutenção vêm da técnica.",
+      "POT": "Intensidade de ataques de Chakra das abelhas quando o Jutsu usar POT. Não aumenta automaticamente o número de abelhas, o veneno ou o dano físico dos ferrões."
+    }
+  },
+  "Hatake": {
+    "parceiro": "invocação que participa de um ataque conjunto de espada",
+    "nota": "Presas Brancas permite, a cada 4 turnos, um ataque em dupla no mesmo alvo no qual ele só pode esquivar ou defender um dos dois ataques. Presa Branca também permite, 1 vez por cena, cortar e anular com a espada um Jutsu de Rank igual ou menor que o dela. A passiva não concede uma invocação nem altera os atributos do parceiro.",
+    "atributos": {
+      "FOR": "Força do espadachim em impacto, carga e bloqueio por força. Uma investida física independente da invocação usa a ficha dela.",
+      "AGI": "Esquiva, aproximação e posicionamento do espadachim para abrir a janela do ataque conjunto. O parceiro usa o próprio movimento.",
+      "PER": "Ler a guarda do alvo e os sinais da invocação para escolher o momento de atacar. Não compartilha automaticamente os sentidos do animal.",
+      "CON": "Resistência, HP e Vigor do espadachim. Não é a vida ou resistência da invocação.",
+      "INT": "Planejar a rota e a sequência do ataque em dupla. Também compõe a reserva de Chakra do shinobi.",
+      "ESP": "Vontade e resistência mental do shinobi; compõe Chakra e Vigor. Não transfere resistência mental ao parceiro.",
+      "CTR": "Controle preciso quando um Jutsu de espada ou uma técnica conjunta conduz Chakra. Não modifica um golpe mundano apenas por haver um parceiro.",
+      "POT": "Intensidade e proporção em colisões de Jutsus quando a técnica de espada pedir POT. Não muda a frequência do ataque em dupla, o uso de Presa Branca nem o dano físico da invocação por si só."
+    }
+  },
+  "Kamikaze Roxo": {
+    "parceiro": "enxame que recolhe toxinas",
+    "nota": "A passiva permite aos insetos absorver venenos do ambiente para um uso explosivo posterior, nas condições descritas no cadastro. Isso trata de veneno, não de absorção de Chakra. A técnica determina quantidade, dano e resistência do alvo.",
+    "atributos": {
+      "FOR": "Força corporal do shinobi para golpes e contenção. Não aumenta a carga de veneno transportada pelos insetos.",
+      "AGI": "Esquiva e posicionamento para evitar a área contaminada e preparar a liberação. O voo do enxame não usa automaticamente a AGI do dono.",
+      "PER": "Perceber fontes de toxina, direção do vento, alvos e riscos para aliados. A detecção do enxame depende da técnica.",
+      "CON": "Resistência do shinobi a venenos e desgaste; compõe HP e Vigor. Não torna os insetos mais resistentes.",
+      "INT": "Identificar venenos e planejar quando recolher e liberar a toxina. Também compõe o Chakra do shinobi.",
+      "ESP": "Vontade e resistência mental do shinobi; compõe Chakra e Vigor. Não muda a toxicidade armazenada.",
+      "CTR": "Controle de técnicas que direcionam o enxame ou estabilizam uma liberação de Chakra. Não amplia sozinho a capacidade de armazenamento.",
+      "POT": "Intensidade de um Jutsu explosivo se a técnica pedir confronto por POT. Não aumenta automaticamente a quantidade ou a duração do veneno absorvido."
+    }
+  }
+}

@@ -21,5 +21,11 @@ a.cla-link { text-decoration: underline dotted; }
 .clan-card .clan-secao details { margin: .25rem 0; padding: .3rem .6rem; border: 1px solid var(--line); border-radius: .4rem; }
 .clan-card .clan-secao summary { cursor: pointer; font-weight: 600; }
 .clan-card .clan-secao details p { margin: .35rem 0 .1rem; }
+.clan-attribute-table { width: 100%; border-collapse: collapse; margin: .65rem 0; line-height: 1.5; }
+.clan-attribute-table th, .clan-attribute-table td { padding: .55rem .65rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.clan-attribute-table th:first-child { width: 12rem; }
+.clan-attribute-table thead th { color: var(--accent); }
+.clan-attribute-note { padding: .65rem .75rem; border-left: 3px solid var(--accent); background: rgba(127,127,127,.08); }
+@media (max-width: 640px) { .clan-attribute-table th:first-child { width: 7rem; } .clan-attribute-table th, .clan-attribute-table td { padding: .45rem .35rem; font-size: .9rem; } }
 .clan-card .clan-especies { margin: .3rem 0 0; padding-left: 1.2rem; }
 .clan-card .clan-especies li { margin: .2rem 0; }
