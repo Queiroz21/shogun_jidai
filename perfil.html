@@ -492,7 +492,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=carga-resumo1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=cao-extra">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=avisos1"></script>
@@ -574,6 +574,12 @@ height: auto;
   <section class="attributes-section" id="inuzuka-cao" aria-label="Ficha do cão Inuzuka" hidden>
     <h2>🐾 Meu parceiro canino</h2>
     <p>Mini ficha do filhote. Os atributos são derivados dos seus atributos atuais. Sem Rank registrado, o parceiro aparece como filhote Rank E. A evolução semanal precisa ser validada pela staff.</p>
+    <div class="inuzuka-cao-retrato">
+      <span class="profile-avatar" id="inuzuka-cao-sem-foto" aria-hidden="true">🐾</span>
+      <img class="profile-avatar" id="inuzuka-cao-foto" alt="Foto do cão" hidden>
+      <label for="inuzuka-cao-arquivo">Foto do cão (JPG ou PNG)</label>
+      <input type="file" id="inuzuka-cao-arquivo" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
+    </div>
     <label for="inuzuka-cao-nome">Nome do cão</label>
     <div class="inuzuka-cao-name"><input id="inuzuka-cao-nome" maxlength="60" placeholder="Nome do filhote"><button type="button" id="inuzuka-cao-salvar">Salvar nome</button></div>
     <p id="inuzuka-cao-status" role="status"></p>
@@ -763,7 +769,7 @@ import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvan
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
 import { fichaCaoInuzuka } from "./inuzuka-cao.js?v=1";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
-import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
+import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=cao-extra";
 import { setupCarga } from "./perfil-carga.js?v=carga-rank1";
   import {
     collection,
@@ -1057,6 +1063,7 @@ function renderInuzukaCao() {
   document.getElementById("inuzuka-cao-nome").value = userData.caoInuzuka?.nome ?? "";
   document.getElementById("inuzuka-cao-rank").textContent = ficha.rank;
   document.getElementById("inuzuka-cao-fator").textContent = ({ .25: "¼", .5: "½", .75: "¾" })[ficha.fator];
+  mostrarFotoCao();
   const rows = document.getElementById("inuzuka-cao-atributos");
   rows.replaceChildren();
   for (const [id, label] of Object.entries(atributosBase)) {
@@ -1076,6 +1083,22 @@ function renderInuzukaCao() {
   }
 }
 
+function mostrarFotoCao() {
+  const foto = userData.caoInuzuka?.foto;
+  const image = document.getElementById("inuzuka-cao-foto");
+  const temFoto = typeof foto === "string" && /^data:image\/(jpeg|png);base64,/.test(foto);
+  if (temFoto) image.src = foto;
+  image.hidden = !temFoto;
+  document.getElementById("inuzuka-cao-sem-foto").hidden = temFoto;
+}
+
+// Grava só o campo alterado, para nunca mexer no Rank validado pela staff.
+async function salvarCampoCao(campo, valor) {
+  const fichaId = localStorage.getItem("selectedFichaUID") || currentUID;
+  await updateDoc(doc(db, "fichas", fichaId), { [`caoInuzuka.${campo}`]: valor });
+  userData.caoInuzuka = { ...userData.caoInuzuka, [campo]: valor };
+}
+
 document.getElementById("inuzuka-cao-salvar").addEventListener("click", async () => {
   const name = document.getElementById("inuzuka-cao-nome").value.trim();
   const status = document.getElementById("inuzuka-cao-status");
@@ -1083,15 +1106,46 @@ document.getElementById("inuzuka-cao-salvar").addEventListener("click", async ()
   const button = document.getElementById("inuzuka-cao-salvar");
   button.disabled = true;
   try {
-    const caoInuzuka = { ...userData.caoInuzuka, nome: name, rank: userData.caoInuzuka?.rank ?? "E" };
-    await updateDoc(doc(db, "fichas", selectedFichaUID || currentUID), { caoInuzuka });
-    userData.caoInuzuka = caoInuzuka;
+    await salvarCampoCao("nome", name);
     status.textContent = "Nome salvo na ficha.";
   } catch (error) {
     console.error("Falha ao salvar cão Inuzuka", error);
     status.textContent = "Não foi possível salvar. Tente novamente.";
   } finally { button.disabled = false; }
 });
+
+document.getElementById("inuzuka-cao-arquivo").addEventListener("change", async event => {
+  const input = event.target;
+  const status = document.getElementById("inuzuka-cao-status");
+  const file = input.files[0];
+  if (!file) return;
+  input.disabled = true;
+  status.textContent = "Salvando foto…";
+  try {
+    await salvarCampoCao("foto", await prepareAvatar(file));
+    mostrarFotoCao();
+    status.textContent = "Foto do cão salva.";
+  } catch (error) {
+    console.error("Falha ao salvar foto do cão", error);
+    status.textContent = error.code ? "Não foi possível salvar a foto." : error.message;
+  } finally {
+    input.value = "";
+    input.disabled = false;
+  }
+});
+
+// Extra da ficha exportada (PNG e texto). Nulo para quem não tem cão.
+function extraCaoInuzuka() {
+  if (document.getElementById("inuzuka-cao").hidden) return null;
+  const ficha = fichaCaoInuzuka(userData.atributosBase, userData.caoInuzuka?.rank ?? "E");
+  return {
+    name: userData.caoInuzuka?.nome || "Filhote sem nome",
+    summary: `Rank ${ficha.rank} · ${document.getElementById("inuzuka-cao-fator").textContent} dos atributos do shinobi`,
+    foto: userData.caoInuzuka?.foto,
+    attributes: Object.keys(atributosBase).map(id => [id.toUpperCase(), ficha.atributos[id]]),
+    resources: Object.entries(ficha.recursos)
+  };
+}
 
 function setupLevelAttributes(fichaId) {
   montarDistribuicaoDeNivel(document.getElementById("level-attributes-setup"), userData,
@@ -1196,14 +1250,14 @@ const feedback = document.getElementById("base-sheet-feedback");
 feedback.textContent = "";
 document.getElementById("btnExportBaseImage").onclick = async () => {
   try {
-    await downloadSheetImage({ ...sheet, avatar: userData.avatar }, radar);
+    await downloadSheetImage({ ...sheet, avatar: userData.avatar, cao: extraCaoInuzuka() }, radar);
     feedback.textContent = "Ficha em PNG pronta para baixar.";
   } catch {
     feedback.textContent = "Não foi possível gerar a imagem da ficha.";
   }
 };
 document.getElementById("btnCopyBaseSheet").onclick = async () => {
-  const text = [formatSheetText(sheet), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
+  const text = [formatSheetText({ ...sheet, cao: extraCaoInuzuka() }), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
   try {
     await navigator.clipboard.writeText(text);
     feedback.textContent = "Ficha copiada.";

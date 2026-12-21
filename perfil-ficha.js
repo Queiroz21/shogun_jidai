@@ -35,7 +35,9 @@ export function formatSheetText(sheet) {
     "",
     attributesLabel,
     ...attributes.map(({ code, name, value }) => `${code === name ? code : `${code} — ${name}`}: ${value}`),
-    ...(resources.length ? ["", "Recursos derivados", ...resources.map(([name, value]) => `${name}: ${value}`)] : [])
+    ...(resources.length ? ["", "Recursos derivados", ...resources.map(([name, value]) => `${name}: ${value}`)] : []),
+    ...(sheet.cao ? ["", `EXTRA — Parceiro canino: ${sheet.cao.name}`, sheet.cao.summary,
+      ...[...sheet.cao.attributes, ...sheet.cao.resources].map(([name, value]) => `${name}: ${value}`)] : [])
   ].join("\n");
 }
 
@@ -68,10 +70,63 @@ export async function prepareAvatar(file) {
   }
 }
 
+// Faixa extra abaixo da ficha, só para quem tem parceiro canino.
+async function drawCao(ctx, cao) {
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#668572";
+  ctx.fillRect(52, 1040, 976, 3);
+  ctx.fillStyle = "#536255";
+  ctx.font = "600 22px system-ui";
+  ctx.fillText("Extra · Parceiro canino", 52, 1086);
+  ctx.fillStyle = "#263e34";
+  ctx.font = "bold 42px Georgia";
+  ctx.fillText(cao.name, 52, 1134, 710);
+  ctx.font = "20px system-ui";
+  ctx.fillText(cao.summary, 52, 1166, 710);
+
+  ctx.textAlign = "center";
+  cao.attributes.forEach(([code, value], index) => {
+    const x = 52 + index % 4 * 179;
+    const y = 1186 + Math.floor(index / 4) * 54;
+    ctx.fillStyle = "#e1e5d0";
+    ctx.fillRect(x, y, 168, 46);
+    ctx.fillStyle = "#6f3744";
+    ctx.font = "bold 20px system-ui";
+    ctx.fillText(code, x + 50, y + 30);
+    ctx.fillStyle = "#263e34";
+    ctx.font = "bold 22px system-ui";
+    ctx.fillText(value, x + 120, y + 30);
+  });
+
+  ctx.fillStyle = "#668572";
+  ctx.fillRect(800, 1062, 228, 228);
+  ctx.fillStyle = "#dedfc9";
+  ctx.fillRect(806, 1068, 216, 216);
+  ctx.fillStyle = "#a33c4e";
+  ctx.font = "80px serif";
+  ctx.fillText("犬", 914, 1205);
+  if (/^data:image\/(jpeg|png);base64,/.test(cao.foto ?? "")) {
+    const foto = new Image();
+    foto.src = cao.foto;
+    await foto.decode().then(() => ctx.drawImage(foto, 806, 1068, 216, 216), () => {});
+  }
+
+  cao.resources.forEach(([name, value], index) => {
+    const x = 52 + index * 246;
+    ctx.fillStyle = "#e1e5d0";
+    ctx.fillRect(x, 1312, 230, 76);
+    ctx.fillStyle = "#263e34";
+    ctx.font = "20px system-ui";
+    ctx.fillText(name, x + 115, 1342);
+    ctx.font = "bold 25px system-ui";
+    ctx.fillText(value, x + 115, 1374);
+  });
+}
+
 export async function downloadSheetImage(sheet, radar) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
-  canvas.height = 1080;
+  canvas.height = sheet.cao ? 1420 : 1080;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas indisponível");
 
@@ -86,9 +141,9 @@ export async function downloadSheetImage(sheet, radar) {
     await image.decode();
 
     ctx.fillStyle = "#668572";
-    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.fillRect(0, 0, 1080, canvas.height);
     ctx.fillStyle = "#f2eedc";
-    ctx.fillRect(12, 12, 1056, 1056);
+    ctx.fillRect(12, 12, 1056, canvas.height - 24);
     ctx.fillStyle = "#536255";
     ctx.font = "600 22px system-ui";
     ctx.fillText("Ficha Shinobi", 52, 62);
@@ -161,6 +216,7 @@ export async function downloadSheetImage(sheet, radar) {
     ctx.fillStyle = "#536255";
     ctx.font = "18px system-ui";
     ctx.fillText(sheet.scaleLabel, 777, 835 + offset);
+    if (sheet.cao) await drawCao(ctx, sheet.cao);
   } finally {
     URL.revokeObjectURL(radarUrl);
   }

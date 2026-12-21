@@ -3,6 +3,8 @@
 }
 
 #inuzuka-cao { margin-top: 1rem; }
+#inuzuka-cao .inuzuka-cao-retrato { display: grid; justify-items: start; gap: .4rem; margin: .6rem 0; }
+#inuzuka-cao .inuzuka-cao-retrato input { max-width: 100%; }
 #inuzuka-cao .inuzuka-cao-name { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
 #inuzuka-cao-nome { min-width: 12rem; flex: 1; padding: .55rem; border: 1px solid #a781b9; border-radius: 6px; color: #f8eafa; background: #21182e; }
 #inuzuka-cao-salvar { padding: .55rem .8rem; border: 1px solid #a781b9; border-radius: 6px; color: #f8eafa; background: #493054; cursor: pointer; }
