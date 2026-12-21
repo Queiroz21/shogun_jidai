@@ -2,7 +2,7 @@
   import("./wiki-acervo-loader.js?v=mental-lote3-01")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
-      await loadScript("wiki.js?v=aprendizado-jutsu-01");
+      await loadScript("wiki.js?v=primeiros-passos-errantes1");
     })
     .catch(error => {
       console.error(error);
