@@ -116,15 +116,17 @@
 .carga-box summary { cursor: pointer; font-weight: 700; color: #f6e7fd; }
 .carga-ajuda { color: #aebbd2; margin: .5rem 0; }
 .carga-corpo { display: inline-flex; gap: .5rem; align-items: center; margin: .3rem 0 .6rem; }
-.carga-box input[type="number"] { width: 5.5rem; padding: .3rem .4rem; background: #131426; color: inherit; border: 1px solid rgba(177,138,187,.45); border-radius: 6px; }
-.carga-scroll { overflow-x: auto; }
+.carga-box input[type="text"] { width: 5.5rem; padding: .3rem .4rem; background: #131426; color: inherit; border: 1px solid rgba(177,138,187,.45); border-radius: 6px; }
+.carga-scroll { max-height: min(430px, 55vh); overflow: auto; border: 1px solid rgba(177,138,187,.25); border-radius: 6px; }
 .carga-tabela { width: 100%; border-collapse: collapse; }
 .carga-tabela th, .carga-tabela td { text-align: left; padding: .35rem .45rem; border-bottom: 1px solid rgba(177,138,187,.25); vertical-align: middle; }
-.carga-tabela th { color: #aebbd2; font-weight: 600; }
+.carga-tabela thead th { position: sticky; top: 0; z-index: 1; background: #211a31; color: #aebbd2; font-weight: 600; }
 .carga-tabela small { color: #aebbd2; }
+.carga-item strong { display: block; font-weight: 600; }
+.carga-item small { display: block; margin-top: .15rem; line-height: 1.3; font-size: .78rem; }
 .carga-levar { width: 1.15rem; height: 1.15rem; }
 .carga-total { margin: .7rem 0 0; line-height: 1.5; }
 @media (max-width: 520px) {
-  .carga-box input[type="number"] { width: 3.4rem; }
+  .carga-box input[type="text"] { width: 3.4rem; }
   .carga-tabela th, .carga-tabela td { padding: .3rem .2rem; font-size: .92rem; }
 }

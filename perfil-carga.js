@@ -17,22 +17,30 @@ function carregar(db, fichaId) {
     fetch("data/kit-inicial.json?v=kit1").then(r => r.json()).catch(() => ({}))
   ]).then(([itens, oficios, kit]) => {
     const pesos = new Map();
+    const catalogo = new Map();
     // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
-    for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
-      if (!e.peso_kg) continue;
-      pesos.set(fold(e.nome), e.peso_kg);
-      pesos.set(fold(e.id), e.peso_kg);
-      if (e.nome_planilha) pesos.set(fold(e.nome_planilha), e.peso_kg);
+    for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
+      for (const key of [e.nome, e.id, e.nome_planilha].filter(Boolean)) {
+        catalogo.set(fold(key), e);
+        if (e.peso_kg) pesos.set(fold(key), e.peso_kg);
+      }
     }
     const grupos = new Map();
     for (const item of itens) {
-      if (item.vendido || item.forSale) continue;
+      if (item.vendido || item.forSale || item.consumido) continue;
       const nome = item.nome || item.name || "Item";
-      const g = grupos.get(nome) || { nome, qtd: 0, tipo: item.type || "", rank: item.ranking || item.rank || "", catalogId: item.catalogId || "" };
+      const g = grupos.get(nome) || { nome, qtd: 0, tipo: item.type || "", rank: item.ranking || item.rank || "", catalogId: item.catalogId || "", descricao: item.descricao || item.description || "", propriedade: item.propriedade || "", atk: item.atk, def: item.def };
       g.qtd += Math.max(1, Number(item.quantidade) || 1);
       grupos.set(nome, g);
     }
     for (const g of grupos.values()) {
+      const entrada = catalogo.get(fold(g.catalogId)) ?? catalogo.get(fold(g.nome));
+      g.tipo ||= entrada?.type || (entrada?.atk != null ? "Arma" : entrada?.def != null ? "Armadura" : entrada?.porcoes != null ? "Bento" : "");
+      g.rank ||= entrada?.rank || "";
+      g.descricao ||= entrada?.descricao || "";
+      g.propriedade ||= entrada?.propriedade || "";
+      g.atk ??= entrada?.atk;
+      g.def ??= entrada?.def;
       const oficial = pesos.get(fold(g.nome)) ?? pesos.get(fold(g.catalogId));
       if (oficial) { g.peso = oficial; g.oficial = true; }
       else if (fold(g.tipo) === "bento" || fold(g.nome).startsWith("bento")) { g.peso = PESO_BENTO; g.oficial = true; }
@@ -77,7 +85,7 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
       <thead><tr><th scope="col">Levar</th><th scope="col">Item</th><th scope="col">Qtd.</th><th scope="col">Peso un.</th><th scope="col">Subtotal</th></tr></thead>
       <tbody>${grupos.map((g, i) => `<tr data-i="${i}">
         <td><input type="checkbox" class="carga-levar" aria-label="Levar ${escapar(g.nome)}"></td>
-        <td>${escapar(g.nome)}${g.rank && !g.nome.endsWith(` ${g.rank}`) ? ` <small>${escapar(g.rank)}</small>` : ""}</td>
+        <td class="carga-item"><strong>${escapar(g.nome)}</strong>${detalheItem(g) ? `<small>${escapar(detalheItem(g))}</small>` : ""}</td>
         <td><input type="text" class="carga-qtd" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1" aria-label="Quantidade (de 1 a ${g.qtd})"> <small>de ${g.qtd}</small></td>
         <td>${g.oficial ? kg(g.peso) : `<input type="text" class="carga-peso" inputmode="decimal" maxlength="6" placeholder="kg" aria-label="Peso de uma unidade (kg)">`}</td>
         <td class="carga-sub">—</td></tr>`).join("")}</tbody></table></div>`
@@ -148,4 +156,13 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
 
 function escapar(text) {
   return String(text ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
+}
+
+function detalheItem(item) {
+  const partes = [item.tipo, item.rank && !item.nome.endsWith(` ${item.rank}`) ? `Rank ${item.rank}` : ""];
+  if (Number.isFinite(Number(item.atk)) && item.atk !== undefined) partes.push(`ATK ${item.atk}`);
+  if (Number.isFinite(Number(item.def)) && item.def !== undefined) partes.push(`DEF ${item.def}`);
+  const efeito = item.propriedade || item.descricao;
+  if (efeito) partes.push(efeito.length > 105 ? `${efeito.slice(0, 102).trimEnd()}…` : efeito);
+  return partes.filter(Boolean).join(" · ");
 }
