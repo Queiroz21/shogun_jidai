@@ -153,10 +153,15 @@ function worldMap({ regions = [], places = [], areas = [] } = {}) {
     if ((places.length || regions.length || areas.length) && !on && !regions.includes(entry.regiao)) return "";
     return `<a class="pin${on ? " ativa" : ""}${on && places.length === 1 ? " solo" : ""}" href="#local/${entry.id}" style="left:${pos.x}%;top:${pos.y}%" aria-label="${esc(entry.nome)}">${PIN_ICON[entry.tipo] || "📍"}<span>${esc(entry.nome)}</span></a>`;
   }).join("");
+  // As bases são os mesmos pontos fixos usados pelo mapa jogável, sem posições calculadas aqui.
+  const clanPins = (zones.clas_pontos || [])
+    .filter(base => !focus || regions.includes(base.categoria) || areas.includes(base.area))
+    .map(base => `<a class="pin clan-pin" href="clas.html#${claSlug(base.cla)}" style="left:${base.x}%;top:${base.y}%" aria-label="Base ${esc(base.cla)}: ${esc(base.nome_local || base.cla)} · X ${base.x}, Y ${base.y}">🏯<span>${esc(base.cla)} · ${esc(base.nome_local || base.cla)} · X ${base.x}, Y ${base.y}</span></a>`)
+    .join("");
   const anyProvisional = data.locais.some(entry => !entry.posicao);
   const legend = zones.categorias.map(entry => `<a href="#regiao/${entry.id}" style="--zone:${entry.cor}"${regions.includes(entry.id) ? ' class="ativa"' : ""}>${esc(entry.nome)}</a>`).join("");
   return `<div class="craft-map"><img src="assets/ninja-world-map.png" alt="Mapa mundi dividido em regiões">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="false">${shapes}</svg>${labels}${pins}</div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="false">${shapes}</svg>${labels}${pins}${clanPins}</div>
     <nav class="craft-legend" aria-label="Categorias">${legend}</nav>
     ${anyProvisional ? `<p class="craft-map-note">O mundo todo é dividido em ${zones.areas.length} regiões de ${zones.categorias.length} categorias. Os pinos dos locais estão em posição provisória (o guia não dá X-Y); a posição certa entra no campo <code>posicao</code> do JSON.</p>` : ""}`;
 }
