@@ -1055,38 +1055,6 @@ function canSeeMapPoint(point) {
     || String(point.id || "").startsWith("pending-") || isRevealed(point);
 }
 
-// Textura das nuvens gerada no navegador (ruído suave, emenda sem costura), sem arquivo de imagem.
-let fogTextureUrl = null;
-function fogTexture() {
-  if (fogTextureUrl) return fogTextureUrl;
-  const N = 256, canvas = document.createElement("canvas");
-  canvas.width = canvas.height = N;
-  const context = canvas.getContext("2d"), image = context.createImageData(N, N);
-  let seed = 7;
-  const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const value = new Float32Array(N * N);
-  [[64, .45], [32, .25], [16, .15], [8, .09], [4, .06]].forEach(([scale, weight]) => {
-    const k = N / scale, grid = Array.from({ length:k * k }, random);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const gx = x / scale, gy = y / scale, x0 = Math.floor(gx) % k, y0 = Math.floor(gy) % k, x1 = (x0 + 1) % k, y1 = (y0 + 1) % k;
-      let tx = gx - Math.floor(gx), ty = gy - Math.floor(gy);
-      tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
-      const top = grid[y0 * k + x0] * (1 - tx) + grid[y0 * k + x1] * tx, bottom = grid[y1 * k + x0] * (1 - tx) + grid[y1 * k + x1] * tx;
-      value[y * N + x] += (top * (1 - ty) + bottom * ty) * weight;
-    }
-  });
-  let min = Infinity, max = -Infinity;
-  value.forEach(v => { min = Math.min(min, v); max = Math.max(max, v); });
-  const dark = [128, 138, 154], base = [196, 204, 214], light = [246, 248, 252];
-  value.forEach((v, index) => {
-    const n = (v - min) / (max - min), [from, to, t] = n < .5 ? [dark, base, n / .5] : [base, light, (n - .5) / .5];
-    for (let c = 0; c < 3; c++) image.data[index * 4 + c] = from[c] + (to[c] - from[c]) * t;
-    image.data[index * 4 + 3] = 255;
-  });
-  context.putImageData(image, 0, 0);
-  return fogTextureUrl = canvas.toDataURL("image/png");
-}
-
 function renderFog() {
   const svg = document.getElementById("map-fog");
   if (!svg) return;
@@ -1102,9 +1070,8 @@ function renderFog() {
   }).join("");
   svg.innerHTML = `<defs>
     <radialGradient id="fog-hole"><stop offset=".7" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-    <pattern id="fog-clouds" patternUnits="userSpaceOnUse" width="40" height="40"><image href="${fogTexture()}" width="40" height="40" preserveAspectRatio="none"/></pattern>
     <mask id="fog-mask" maskUnits="userSpaceOnUse" x="-5" y="-5" width="160" height="110"><rect x="-5" y="-5" width="160" height="110" fill="#fff"/>${holes}${paths}</mask>
-  </defs><rect x="0" y="0" width="150" height="100" fill="url(#fog-clouds)" fill-opacity=".85" mask="url(#fog-mask)"/>`;
+  </defs><rect x="0" y="0" width="150" height="100" fill="#07101b" fill-opacity=".62" mask="url(#fog-mask)"/>`;
 }
 
 function routeSceneLine(route) {
