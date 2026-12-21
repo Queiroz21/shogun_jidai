@@ -836,7 +836,7 @@ function makeCard(skill) {
   // TIPO 3: SKILL NÃO-FORMATADA (em desenvolvimento)
   else {
     tooltipHTML += `
-      <br><span class="badge-wip">⚠️ Em Modificação</span>
+      <br><span class="${skill.reviewStatus === "approved" ? "badge-approved" : "badge-wip"}">${skill.reviewStatus === "approved" ? "✓ Aprovada" : "⚠️ Em Modificação"}</span>
       <br><small>Nível: ${skill.level ?? 0} / ${skill.max}</small>
       <br><br><small>${skill.desc || 'Sem descrição'}</small>
     `;
