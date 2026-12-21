@@ -69,7 +69,7 @@
   "passiva": "Fuuton Estelar",
   "status": "Disponível",
   "bonus_arvore": "",
-  "efeito": "Com um pedaço do meteorito, cada jutsu de Fuuton causa dano ao longo do tempo: 10% do dano do jutsu por 2 turnos. Se usado demais (5 jutsus por luta), o ambiente fica RADIOATIVO e causa dano a todos, inclusive ao usuário; a radiação leva 1 dia real para sair da arena."
+  "efeito": "Com um pedaço do meteorito, cada jutsu de Fuuton causa dano ao longo do tempo: 10% do dano do jutsu por 2 turnos. Se usado demais (5 jutsus por luta), o ambiente fica RADIOATIVO e causa dano a todos, inclusive ao usuário; a radiação leva 1 dia real para sair da arena. A radiação causa 5% do HP total por turno a todos na arena."
  },
  {
   "id": "Uzumaki",
@@ -141,7 +141,7 @@
   "passiva": "Presas Brancas",
   "status": "Disponível",
   "bonus_arvore": "+2 pontos só em Bukijutsu (uma vez)",
-  "efeito": "Ataques de espada em conjunto com invocações têm chance de crítico 50% maior."
+  "efeito": "Ataque em dupla: a cada 4 turnos, quando o Hatake e a invocação dele atacam o mesmo alvo no mesmo turno, o alvo só pode esquivar ou defender um dos dois ataques. Presa Branca: 1 vez por cena, a espada corta e anula um jutsu de rank igual ou menor que o dela."
  },
  {
   "id": "Sakon",
@@ -301,7 +301,7 @@
   "passiva": "Evolução da Colônia",
   "status": "Disponível",
   "bonus_arvore": "",
-  "efeito": "Kikaichuu registram a assinatura do chakra/técnicas inimigas e se adaptam em usos seguintes contra o mesmo alvo ou tipo de técnica. Ao fim da cena a ADM rola dados (ex.: 5d100; 95–100 = um inseto volta vivo e gera resistência nas próximas proles). Tabela de resistências ainda em andamento."
+  "efeito": "Os Kikaichuu registram a assinatura do chakra inimigo e se adaptam: a cada cena enfrentando um elemento, a colônia ganha +5% de resistência a ele, até 50%. Cada espécie de inseto é imune a 1 elemento e fraca a outro (lista abaixo). O Aburame começa com a Kikaichuu comum e, nos níveis 10, 20, 30, 40 e 50, pode ganhar mais uma espécie, capturando-a numa cena na região dela."
  },
  {
   "id": "Sarutobi",

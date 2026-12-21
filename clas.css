@@ -21,3 +21,5 @@ a.cla-link { text-decoration: underline dotted; }
 .clan-card .clan-secao details { margin: .25rem 0; padding: .3rem .6rem; border: 1px solid var(--line); border-radius: .4rem; }
 .clan-card .clan-secao summary { cursor: pointer; font-weight: 600; }
 .clan-card .clan-secao details p { margin: .35rem 0 .1rem; }
+.clan-card .clan-especies { margin: .3rem 0 0; padding-left: 1.2rem; }
+.clan-card .clan-especies li { margin: .2rem 0; }

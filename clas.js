@@ -59,6 +59,20 @@ function card(clan) {
     regras.push(tree);
   }
   if (clan.efeito) regras.push(el("p", clan.efeito));
+  if (Array.isArray(clan.especies) && clan.especies.length) {
+    const lista = el("ul", "", "clan-especies");
+    for (const esp of clan.especies) {
+      const item = el("li");
+      item.append(el("b", esp.nome), document.createTextNode(`: imune a ${esp.imune}, fraca a ${esp.fraca}. ${esp.onde[0].toUpperCase()}${esp.onde.slice(1)}.`));
+      if (esp.url && /^https:\/\//.test(esp.url)) {
+        const ref = el("a", esp.ref || "referência");
+        ref.href = esp.url; ref.target = "_blank"; ref.rel = "noopener";
+        item.append(document.createTextNode(" Inspirada em: "), ref, document.createTextNode("."));
+      }
+      lista.append(item);
+    }
+    regras.push(el("p", "Espécies de inseto:", "clan-passiva"), lista);
+  }
   if (clan.revisao) regras.push(el("p", "Em revisão: " + clan.revisao, "clan-revisao"));
   if (regras.length) box.append(section("Passiva e regras", ...regras));
   const perguntas = lore.faq?.[clan.id];
