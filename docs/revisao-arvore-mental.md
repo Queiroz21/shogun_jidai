@@ -64,6 +64,12 @@ Foram aprovadas Preparação de Armadilhas, Fios de Ativação, Fios Translúcid
 
 Toda armadilha declara componente, gatilho, área, efeito, detecção, desarme e preparação. A Skill permite construir e ocultar; dano, contenção, munição, resistência e duração pertencem aos componentes. Detecção usa PER contra TEC, enquanto evitar e escapar usam o confronto adequado ao efeito.
 
+## Lote 5 aprovado — armadilhas intermediárias e contramedidas
+
+Foram aprovadas Armadilhas Terrestres Intermediárias, Mecanismos Avançados, Dispersores de Fumaça, Dispersores Direcionados e Desarme Técnico.
+
+Os textos oficiais registram fluxo completo de detecção, interpretação, ativação, escape e desarme. Sistemas compostos conservam materiais, área e quantidade: conectar ou dividir não duplica componente, fumaça ou dano. Desarme exige detectar primeiro e separa PER, INT e TEC em etapas próprias.
+
 ## Situação da árvore Física
 
 O desenho agora permite comparar os cinco ramos principais e explorar a árvore completa por base. Isso melhora a leitura da **estrutura**, mas não conclui o balanceamento: 95 Skills compráveis, 83 sem cinco estágios explícitos no snapshot de origem. O rascunho local reescreve oito Skills físicas; os demais nomes e objetivos no mapa são propostas de revisão, não regras aprovadas ou aplicadas ao Firebase. Também faltam testes de custo de rota, dano, defesa e interação entre especializações.
