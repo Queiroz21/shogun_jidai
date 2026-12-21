@@ -55,3 +55,11 @@
 - Resistência, dano e duração vêm do componente. A armadilha disparada exige rearme e componentes rompidos exigem reposição. Contenção limita movimentos incompatíveis com o membro preso; captura exige assegurar a presa e transporte.
 - Caso aprovado em mesa: javali não detecta nem evita o laço, mas rompe o componente simples. A resistência hipotética superior pode impedir a fuga por força. Valores de resistência do exemplo continuam em teste.
 - Wiki e catálogo sincronizados. Verificados IDs, pais, cinco estágios, status aprovado e igualdade dos requisitos existentes com as regras de compra. Alteradas somente as três descrições no Firestore.
+
+### Fios Translúcidos, Mecanismos Simples e Armadilhas Terrestres Intermediárias
+
+- Slugs `fios-translucidos`, `mecanismos-simples`, `armadilhas-terrestres-intermediarias`; IDs `fios_translucidos`, `mecanismos_simples`, `armadilhas_terrestres_intermediarias`. Cinco estágios de 1 Perk. Requisitos: Fios de Ativação 5; Preparação 3; Terrestres Básicas 5 e Preparação 5, respectivamente.
+- Penalidade de -1 PER restrita à localização do fio compatível. Declare área e atraso na preparação. Detecção, interpretação e desarme permanecem etapas distintas; TEC contra TEC quando houver desarme disputado. Falha só aciona o sistema se o procedimento disparar o gatilho.
+- A rede afeta a casa declarada, com reação na janela do efeito. Sem deslocamento forçado ou multiplicação de componentes. A resistência, o dano e a duração pertencem ao equipamento.
+- Caso aprovado: fugitivo não detecta fio nem evita rede se estiver na casa afetada; pode escapar com técnica compatível. Especialista detecta, compreende e desarma. Resistência experimental +2 permanece exemplo de teste.
+- Wiki e três descrições do catálogo sincronizadas; IDs, pais, estágios e igualdade dos requisitos com `skill_purchase_rules` verificados.

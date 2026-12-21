@@ -125,11 +125,42 @@ Regras aprovadas: uma armadilha disparada precisa ser rearmada; componente rompi
 
 Cada skill possui cinco estágios de 1 Perk. Próxima cena proposta: um fugitivo atravessa um caminho estreito com fio translúcido e mecanismo de rede em duas casas. Conferir descoberta, interpretação com INT, sabotagem e contenção, com componentes independentes e sem duplicar área ou dano. Revisão pendente antes de publicar alterações.
 
+##### Simulação de fuga — fio, mecanismo e rede (revisão aprovada)
+
+Instalador nível 40 (412 pontos): FOR 40, AGI 100, PER 100, CON 40, INT 70, ESP 22, CTR 20, POT 20. TEC 200 (+3). Possui Preparação 5, Fios de Ativação 5, Terrestres Básicas 5, Fios Translúcidos 3, Mecanismos Simples 4 e Terrestres Intermediárias 3, totalizando 25 Perks.
+
+Fugitivo nível 55 (532 pontos): FOR 120, AGI 120, PER 160, CON 40, INT 60, ESP 12, CTR 10 e POT 10. TEC 280 (+4). Entrada → casa A (fio translúcido e gatilho) → casa B (área de queda da rede) → saída. Componentes hipotéticos: fio, mecanismo com trava, rede de resistência +2 sem dano. A rede só afeta B. O atraso, quando escolhido, precisa ter duração declarada antes do disparo.
+
+| Etapa | Comparação de modificadores | Resultado |
+| --- | --- | --- |
+| Procura do fio | PER +2 - 1 = +1 contra TEC +3 | O fugitivo não detecta. |
+| Interpretar, se encontrar sinal | INT -1 contra TEC +3 | Não compreende a ligação. |
+| Rede cai enquanto o alvo está em B | AGI +1 contra TEC +3 | Não evita a rede. |
+| Romper a rede | FOR +1 contra resistência +2 | Falha. |
+| Fugir com técnica compatível | TEC +4 contra resistência +2 | Vence se a técnica ou ferramenta puder ser usada na contenção. |
+
+Variação: um fugitivo que pare em A antes da queda da rede em B não é atingido. Se detectar o fio, pode contornar a casa, quando houver rota, ou tentar neutralizar um componente acessível. A detecção não presume compreensão. O desarme técnico depende de conhecimento, acesso e instrumento adequado.
+
+Teste de especialista nível 80 (732 pontos): FOR 20, AGI 80, PER 300, CON 30, INT 250, ESP 20, CTR 16, POT 16. TEC 380 (+6). PER +5 - 1 = +4 supera TEC +3, INT +4 supera TEC +3 e TEC +6 supera TEC +3 no desarme com ferramenta e conhecimento compatíveis. A skill Desarme Técnico pode fortalecer a execução nos estágios próprios; não foi aplicada nesta comparação. Os oito confrontos acima foram verificados com a escala oficial de modificadores.
+
+Regras aprovadas: a penalidade -1 PER vale para localizar o fio compatível, e luz lateral, poeira ou outros indícios podem revelar o componente por condições de cena. Definir antes da ativação a casa atingida e o atraso do mecanismo, sem deslocamento forçado; a reação usa a janela do efeito. Detectar e compreender são etapas distintas quando houver dúvida. Desarmar exige uma ação e TEC contra TEC do instalador, quando disputado; falha só dispara o gatilho se o procedimento efetivamente o acionar. A rede mantém a resistência, dano e área de sua própria ficha. O desarme ou disparo não multiplica componentes. Valor de resistência +2 é experimental. As três descrições foram sincronizadas na Wiki e no catálogo com os requisitos originais.
+
 ## Lote 5 aprovado — armadilhas intermediárias e contramedidas
 
 Foram aprovadas Armadilhas Terrestres Intermediárias, Mecanismos Avançados, Dispersores de Fumaça, Dispersores Direcionados e Desarme Técnico.
 
 Os textos oficiais registram fluxo completo de detecção, interpretação, ativação, escape e desarme. Sistemas compostos conservam materiais, área e quantidade: conectar ou dividir não duplica componente, fumaça ou dano. Desarme exige detectar primeiro e separa PER, INT e TEC em etapas próprias.
+
+### Próximo lote em revisão — mecanismos, dispersão e desarme
+
+| Skill | Requisito confirmado na árvore | Caso de teste proposto |
+| --- | --- | --- |
+| Mecanismos Avançados | Mecanismos Simples 5 | Comparar lógica E/OU, sequência e cancelamento por sabotagem do cabo. |
+| Dispersores de Fumaça | Preparação de Armadilhas 3 | Acionar uma carga existente com atraso e avaliar vento e ventilação. |
+| Dispersores Direcionados | Dispersores de Fumaça 5 e Mecanismos Simples 3 | Dividir uma carga de quatro casas entre duas saídas sem aumentar área nem duração. |
+| Desarme Técnico | Preparação de Armadilhas 3 | Detectar, interpretar e neutralizar o sistema; verificar recuperação de componentes e retirada preventiva no estágio 5. |
+
+Cinco estágios de 1 Perk por skill. Teste conjunto planejado: perseguição em corredor com duas placas e uma carga de fumaça, permitindo ao fugitivo examinar, contornar ou interromper a sequência. Verificar se o bônus de desarme se aplica apenas a mecanismo simples conhecido e se a fumaça mantém os efeitos e recursos da própria ficha. Ajustes pendentes de aprovação.
 
 ## Situação da árvore Física
 
