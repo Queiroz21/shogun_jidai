@@ -243,7 +243,7 @@ body.map-page #top-header { position:sticky; }
 .region-base { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; pointer-events:none; z-index:0; }
 #region-grid.tiled .region-tile { border-right-color:rgba(0,0,0,.07); border-bottom-color:rgba(0,0,0,.09); }
 #region-grid.tiled .region-tile::after { display:none; }
-.region-piece.tile-sprite { inset:0; filter:none; image-rendering:pixelated; background:url("assets/map-tiles/atlas.png?v=1") no-repeat; background-size:calc(var(--tile) * 32) calc(var(--tile) * 20); background-position:calc(var(--c) * var(--tile) * -1) calc(var(--r) * var(--tile) * -1); }
+.region-piece.tile-sprite { inset:0; filter:none; image-rendering:pixelated; background:url("assets/map-tiles/atlas.png?v=1") no-repeat; background-size:calc(var(--tile) * 32) calc(var(--tile) * 31); background-position:calc(var(--c) * var(--tile) * -1) calc(var(--r) * var(--tile) * -1); }
 .region-label-tip { position:absolute; z-index:8; pointer-events:none; left:calc(var(--lx) * var(--tile)); top:calc(var(--ly) * var(--tile)); width:calc(var(--lw) * var(--tile)); height:calc(var(--lh) * var(--tile)); box-sizing:border-box; border:2px dashed #ffcf71; border-radius:4px; background:rgba(255,207,113,.12); }
 .region-label-tip[hidden] { display:none; }
 .region-label-tip::after { content:attr(data-name); position:absolute; left:50%; bottom:calc(100% + 4px); transform:translateX(-50%); padding:4px 9px; border:1px solid #ffcf71; border-radius:7px; background:#1b1408; color:#ffe0a3; font:bold 13px Arial, sans-serif; white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.6); }
@@ -251,7 +251,7 @@ body.map-page #top-header { position:sticky; }
 #tile-picker[hidden],#label-panel[hidden] { display:none; }
 .tile-picker-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; color:#e2caef; font-size:12px; }
 #tile-variants { display:grid; grid-template-columns:repeat(auto-fill,44px); gap:6px; margin-top:8px; max-height:220px; overflow-y:auto; }
-.tile-variant { --tile:40px; width:44px; height:44px; padding:0; border:2px solid transparent; border-radius:6px; cursor:pointer; background:#191422 url("assets/map-tiles/atlas.png?v=1") no-repeat; background-size:calc(var(--tile) * 32) calc(var(--tile) * 20); background-position:calc(var(--c) * var(--tile) * -1) calc(var(--r) * var(--tile) * -1); image-rendering:pixelated; }
+.tile-variant { --tile:40px; width:44px; height:44px; padding:0; border:2px solid transparent; border-radius:6px; cursor:pointer; background:#191422 url("assets/map-tiles/atlas.png?v=1") no-repeat; background-size:calc(var(--tile) * 32) calc(var(--tile) * 31); background-position:calc(var(--c) * var(--tile) * -1) calc(var(--r) * var(--tile) * -1); image-rendering:pixelated; }
 .tile-variant.active { border-color:#ffcf65; box-shadow:0 0 7px #ffb347; }
 .tile-variant.building-variant { grid-column:span 2; grid-row:span 2; width:94px; height:94px; position:relative; background-size:contain; background-position:center top; }
 .tile-variant.building-variant span { position:absolute; left:0; right:0; bottom:0; padding:1px 2px; background:rgba(0,0,0,.7); color:#fff; font-size:10px; line-height:1.2; }

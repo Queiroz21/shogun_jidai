@@ -358,6 +358,10 @@ async function lotTerrain(dx, dy) {
   return villageLots.get(lotKey(dx, dy))?.terrain || null;
 }
 async function createLot(dx, dy) {
+  if (!isAdmin) {
+    document.getElementById("village-lots-message").textContent = "Abertura de lotes em revisão de custos e validação pela staff.";
+    return;
+  }
   const home = villageHome;
   const message = document.getElementById("village-lots-message");
   if (!canManageVillage(home) || hasLot(dx, dy)) return;
@@ -397,7 +401,7 @@ function renderLotNav() {
   box.hidden = false;
   const { dx:cx, dy:cy } = lotOf(currentRegion);
   const scale = villageScale(home);
-  const manage = canManageVillage(home);
+  const manage = isAdmin && canManageVillage(home);
   const room = openLotCount() < scale.lots;
   const over = openLotCount() - scale.lots;
   const keys = [[0, 0], ...[...villageLots.values()].map(lot => [lot.dx, lot.dy])];
@@ -1935,7 +1939,8 @@ async function openRegion(location, { exact = false } = {}) {
     const tile = grid.querySelector(`[data-x="${x}"][data-y="${y}"]`);
     if (tile) renderRegionPiece(tile, type);
   });
-  const canEdit = !home.errantSettlement && (isAdmin || (!lockedForPlayers(home) && !String(home.id).startsWith("pending-") && (home.creatorId === currentUser.uid || isVillageMember(home))));
+  // Construção local em revisão: sem receita e débito verificáveis no servidor, só a ADM edita.
+  const canEdit = isAdmin && !home.errantSettlement;
   regionCanEdit = canEdit;
   document.getElementById("region-editor").hidden = !canEdit;
   if (location.lot) {
