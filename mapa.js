@@ -4,7 +4,7 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runT
 import { bentoWaiver } from "./mapa-provisoes.js";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
-import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=errantes2";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=fauna-errante1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -1668,8 +1668,17 @@ function renderRegionPiece(tile, type) {
 
 // ---------- Mapa local em tiles ----------
 function regionZone(location) {
-  if (regionModel && location === currentRegion) return zoneById(regionModel.zone);
-  return zoneFor(location) || zoneById("floresta");
+  const zone = regionModel && location === currentRegion ? zoneById(regionModel.zone) : zoneFor(location) || zoneById("floresta");
+  const errante = errantAreaAt(location);
+  return errante ? { ...zone, errante } : zone;
+}
+// Território errante do local (Refúgio do Degelo, Vale dos Foragidos, Savana dos Sem-Clã): o editor mostra a fauna dele.
+function errantAreaAt(location) {
+  const place = location?.home || location;
+  if (place?.errantSettlement && place.area) return place.area;
+  if (!zonasMundo || place?.x == null || place?.y == null) return null;
+  const area = zonasMundo.areas.find(entry => entry.poligonos.filter(ring => pointInRing(Number(place.x), Number(place.y), ring)).length % 2 === 1);
+  return area?.categoria === "errante" ? area.id : null;
 }
 // Os 3 locais-base com foto usam os caminhos e spawns já aprovados; o resto é gerado pela região (X-Y).
 const BASE_TILE_MAPS = { "base-coroa":{ zone:"neve", routes:"snow" }, "base-deserto":{ zone:"deserto", routes:"desert" } };

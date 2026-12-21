@@ -34,6 +34,15 @@ const rankFilter = document.getElementById("rank-filter");
 
 let data, zones, coleta, item, region, place, recipe, building, area;
 let ZONE_AT = () => null, ZONE_BY_ID = () => null;  // preenchidos quando mapa-tiles.js carrega
+let fauna = null;  // animais de data/oficios.json (carregado à parte): caça de cada território
+// Caça própria de uma área (territórios errantes e neve): tile + link para a wiki de caça.
+function huntFor(areaIds) {
+  const rows = (fauna || []).filter(a => (a.areas || []).some(id => areaIds.includes(id)));
+  if (!rows.length) return "";
+  const order = ["E", "D", "C", "B", "A", "S", "SS"];
+  rows.sort((a, b) => order.indexOf(a.rank) - order.indexOf(b.rank));
+  return `<h2>Caça</h2><ul class="chain">${rows.map(a => `<li>${rankTag(a.rank)} <img class="mini" src="assets/oficios/tiles/${esc(a.tile)}.png?v=fauna-errante1" alt="" loading="lazy" width="34" height="34" style="vertical-align:middle;image-rendering:pixelated"> <a href="oficios.html#animal/${encodeURIComponent(a.id)}">${esc(a.nome)}</a>${a.comestivel ? "" : " <small>(não comestível)</small>"}${areaIds.length > 1 ? ` <small>· ${esc(area.get(a.areas[0])?.nome || "")}</small>` : ""}</li>`).join("")}</ul>`;
+}
 
 const rankTag = rank => rank ? `<span class="rank">${esc(rank)}</span>` : "";
 const pend = text => `<span class="pill pendente">${esc(text)}</span>`;
@@ -190,6 +199,7 @@ function regionPage(entry) {
     ${worldMap({ regions:[entry.id], places:places.map(other => other.id) })}
     <div class="content"><div>
       ${errantRules}
+      ${entry.id === "errante" ? huntFor(areasOf("errante").map(other => other.id)) : ""}
       ${(entry.zonas || []).map(id => biomeTiles(ZONE_BY_ID(id))).join("")}
       ${collectTilesFor(own.map(other => other.id))}
       <h2>Regiões no mapa</h2><ul class="chain">${own_areas.map(other => `<li><strong>${areaLink(other.id)}</strong> — ${esc(other.descricao)}</li>`).join("")}</ul>
@@ -211,6 +221,7 @@ function areaPage(entry) {
     <div class="content"><div>
       ${entry.categoria === "errante" ? `<h2>Território errante</h2><p>Nenhum clã de região manda aqui. É onde vivem os ninjas sem afiliação e os que renegaram o próprio clã. ${link("regiao", "errante", "Regras dos errantes")}.</p>` : ""}
       ${biomeTiles(ZONE_AT(entry.rotulo))}
+      ${huntFor([entry.id])}
       ${collectTilesFor([...byRank.flatMap(([, rows]) => rows.map(it => it.id)), ...places.flatMap(other => other.recursos.map(r => r.item))])}
       <h2>Locais de coleta e minas</h2>${places.length ? `<ul class="chain">${places.map(other => `<li>${PIN_ICON[other.tipo] || "📍"} ${placeLink(other.id)}${other.perigo ? ` — perigo: ${esc(other.perigo)}` : ""}<ul>${other.recursos.map(r => `<li>${rankTag(r.rank)} ${itemLink(r.item)}</li>`).join("")}</ul></li>`).join("")}</ul>` : `<p>${pend("nenhum local definido nesta região ainda")}</p>`}
       <h2>Recursos e madeiras</h2>${byRank.length ? `${entry.categoria === "errante" ? `<p>${esc(coleta.regra_errante)}</p>` : ""}<ul class="chain">${byRank.map(([rank, rows]) => `<li>${rankTag(rank)} ${rows.map(it => itemLink(it.id)).join(", ")}</li>`).join("")}</ul>` : `<p>${pend("sem recursos nesta região")}</p>`}
@@ -428,7 +439,9 @@ Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL)]).then((
   });
   route();
   // Tiles do mapa local: carregados à parte, para a wiki funcionar mesmo se o atlas falhar.
-  import("./mapa-tiles.js?v=neve1").then(async tiles => {
+  getJson("data/oficios.json?v=fauna-errante1").then(json => { fauna = json.animais; route(true); })
+    .catch(error => console.warn("Caça indisponível na wiki:", error));
+  import("./mapa-tiles.js?v=fauna-errante1").then(async tiles => {
     ZONE_AT = pos => pos ? tiles.zoneFor(pos) : null;
     ZONE_BY_ID = id => tiles.ZONES.find(zone => zone.id === id);
     tileset = await tiles.loadTileset();

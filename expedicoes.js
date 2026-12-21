@@ -184,7 +184,7 @@ async function start() {
     }
     if (revision !== sessionRevision) return;
     const anchors = [...gathering.minas, ...gathering.locais_novos].filter(place => place.area === area.id);
-    const targets = chosenObjective === "caca" ? trades.animais.filter(entry => entry.regiao === area.categoria && entry.rank === rank)
+    const targets = chosenObjective === "caca" ? trades.animais.filter(entry => entry.regiao === area.categoria && entry.rank === rank && (!entry.areas?.length || entry.areas.includes(area.id)))
       : chosenObjective === "pesca" ? trades.peixes.filter(entry =>
         entry.rank === rank && (entry.areas?.includes(area.id) ||
           (!area.id.startsWith("mar-") && !entry.areas?.length && entry.agua === "doce" && entry.regiao === area.categoria))) : [];

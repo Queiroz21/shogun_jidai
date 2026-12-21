@@ -4,14 +4,14 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=atkdef2";
+const DATA_URL = "data/oficios.json?v=fauna-errante1";
 const CRAFT_URL = "data/craft.json?v=neve1";
-const TILE = id => `assets/oficios/tiles/${id}.png?v=oficios3`;
+const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
-const REGIOES = { fogo:"Fogo", agua:"Água", ventos:"Vento", relampago:"Relâmpago", pedra:"Pedra" };
+const REGIOES = { fogo:"Fogo", agua:"Água", ventos:"Vento", relampago:"Relâmpago", pedra:"Pedra", errante:"Errante" };
 const STATUS = { planilha:["planilha", "veio da sua planilha"], guia:["Guia 3", "veio do Guia 3"], proposta:["proposta", "sugerido, aguarda ok"] };
 
 const article = document.getElementById("article");
@@ -31,6 +31,7 @@ const pill = (text, cls = "") => `<span class="pill ${cls}">${esc(text)}</span>`
 const statusPill = s => { const st = STATUS[String(s || "").split(" ")[0]]; return st ? `<span class="pill status-${esc(String(s).split(" ")[0])}" title="${esc(st[1])}">${esc(st[0])}</span>` : ""; };
 const img = (src, cls, alt = "") => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.hidden=true">`;
 const regionName = id => REGIOES[id] || id || "—";
+const territoryName = e => e?.errante ? (data.errantes?.nomes || {})[(e.areas || [])[0]] || "" : "";
 function facts(rows) {
   return `<aside class="facts"><dl>${rows.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl></aside>`;
 }
@@ -104,6 +105,7 @@ function animalPage(a) {
       ${(a.armaduras || []).length ? `<h2>Armaduras feitas com ele</h2><p>${a.armaduras.map(link).join(", ")}</p>` : ""}
       ${(a.armas || []).length ? `<h2>Armas feitas com ele</h2><p>${a.armas.map(link).join(", ")}</p>` : ""}
     </div>${facts([["Id", `<code>${esc(a.id)}</code>`], ["Rank", rankTag(a.rank)], ["Região", esc(regionName(a.regiao))],
+      ["Território", a.errante ? `<a href="craft.html#zona/${encodeURIComponent(a.areas[0])}">◇ ${esc(territoryName(a))}</a>` : ""],
       ["Bioma", esc(a.bioma || a.habitat)], ["Tamanho", esc(a.tamanho)], ["Comestível", b.proteina ? "sim" : "não"],
       ["Também pesca?", a.pesca === true ? "sim (aquático do bestiário)" : ""], ["Tile", `<code>${esc(a.tile)}</code>`]])}</div>`;
 }
@@ -246,7 +248,7 @@ function rulesTable() {
 }
 function advanceTable() {
   return `<h2>Avanço dos bentos por região ${statusPill("proposta")}</h2>
-    <p>Cada região cozinha com o que caça, pesca e colhe. A proteína leva o bônus da região de origem. Para cozinhar em zona errante, leve os ingredientes que não encontrará lá.</p>
+    <p>Cada região cozinha com o que caça, pesca e colhe. A proteína leva o bônus da região de origem. Nos territórios errantes dá para caçar (cada um tem a própria fauna, e a carne leva o bônus do território), mas não há bento regional: leve os vegetais e complementos que não encontrará lá.</p>
     <table class="craft"><thead><tr><th>Região</th>${["E", "D", "C", "B", "A", "S"].map(r => `<th>${rankTag(r)}</th>`).join("")}<th>Bônus da região</th></tr></thead><tbody>
     ${data.avanco_bentos.map(l => `<tr><td><b>${esc(l.nome)}</b></td>${l.ranks.map(r => `<td title="carnes · peixes · vegetais"><a href="#bento/${data.bentos.find(b => b.rank === r.rank && b.regiao === l.regiao).id}">🍖${r.carnes} 🐟${r.peixes} 🥬${r.vegetais}</a></td>`).join("")}<td><small>${esc(l.bonus)}</small></td></tr>`).join("")}
     </tbody></table>
@@ -312,9 +314,9 @@ function overview(tab) {
 }
 
 // ---------------- lista lateral ----------------
-const row = (e, sub) => ({ href:`#${e.kind}/${encodeURIComponent(e.id)}`, label:e.nome, sub, rank:e.rank, region:e.regiao || (e.regioes || [])[0], pic:KIND[e.kind].pic(e), tile:KIND[e.kind].tile, text:[e.nome, e.nome_planilha, e.descricao, e.propriedade, e.grupo, e.habitat, e.tipo, e.slot, e.neve ? "neve gelo frio" : ""].join(" ") });
+const row = (e, sub) => ({ href:`#${e.kind}/${encodeURIComponent(e.id)}`, label:e.nome, sub, rank:e.rank, region:e.regiao || (e.regioes || [])[0], pic:KIND[e.kind].pic(e), tile:KIND[e.kind].tile, text:[e.nome, e.nome_planilha, e.descricao, e.propriedade, e.grupo, e.habitat, e.tipo, e.slot, e.neve ? "neve gelo frio" : "", e.errante ? `errante ${territoryName(e)}` : ""].join(" ") });
 function entries(tab) {
-  if (tab === "caca") return data.animais.map(e => row(e, `${regionName(e.regiao)}${e.neve ? " ❄ neve" : ""} · ${e.rank}${e.comestivel ? "" : " · não comestível"}`));
+  if (tab === "caca") return data.animais.map(e => row(e, `${e.errante ? `◇ ${territoryName(e)}` : regionName(e.regiao)}${e.neve ? " ❄ neve" : ""} · ${e.rank}${e.comestivel ? "" : " · não comestível"}`));
   if (tab === "pesca") return [...data.peixes.map(e => row(e, `${e.agua === "doce" ? "água doce" : "oceano"} · ${regionName(e.regiao)}${e.neve ? " ❄ neve" : ""} · ${e.rank}`)),
     ...data.animais.filter(a => a.pesca).map(e => row(e, `oceano · bestiário · ${e.rank}`))];
   if (tab === "bentos") return data.bentos.map(e => row(e, `${regionName(e.regiao)} · ${e.rank}`));

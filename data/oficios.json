@@ -40,7 +40,7 @@
     "Cada região tem seus animais (planilha do bestiário): Fogo 38, Água 30, Vento 30, Relâmpago 30, Pedra 30.",
     "Caçar gasta expedição (mesma regra da coleta: você escolhe o animal e o site sorteia quanto rende). Rank B ou maior gasta 2 expedições.",
     "Rank C ou maior pede grupo (C 2 · A 3 · S 4 pessoas). Animal não comestível só dá partes (alquimia e equipamento).",
-    "Zona errante não tem animais: quem vai para lá leva o bento pronto.",
+    "Territórios errantes (Refúgio do Degelo, Vale dos Foragidos e Savana dos Sem-Clã): 30 animais próprios, 10 em cada, do E ao S. A carne leva o bônus do território.",
     "Neve (Tundra dos Ventos Gelados e Cordilheira Nevada): 23 animais de frio, borda E–C e interior B–S. Carne da neve dá o bônus Sangue Quente."
    ]
   },
@@ -265,7 +265,8 @@
   "agua": "Maresia: não sofre sede nem enjoo em rota marítima.",
   "ventos": "Sombra do Oásis: −50% de desgaste por calor e sede no deserto.",
   "relampago": "Ar das Alturas: ignora a penalidade de altitude e de tempestade.",
-  "pedra": "Pés de Pedra: ignora a penalidade de terreno pedregoso ou rachado."
+  "pedra": "Pés de Pedra: ignora a penalidade de terreno pedregoso ou rachado.",
+  "errante": "Território errante: o bônus depende do território (veja errantes.py)."
  },
  "regras_viagem": {
   "status": "proposta",
@@ -366,6 +367,65 @@
    "orca-rei-do-mar-gelado",
    "narval-da-aurora"
   ],
+  "status": "proposta"
+ },
+ "errantes": {
+  "nome": "Territórios errantes",
+  "icone": "◇",
+  "areas": [
+   "refugio-do-degelo",
+   "vale-dos-foragidos",
+   "savana-dos-sem-cla"
+  ],
+  "nomes": {
+   "refugio-do-degelo": "Refúgio do Degelo",
+   "vale-dos-foragidos": "Vale dos Foragidos",
+   "savana-dos-sem-cla": "Savana dos Sem-Clã"
+  },
+  "bonus": {
+   "refugio-do-degelo": "Pés de Degelo: ignora a penalidade de lama, neve derretida e frio leve na viagem.",
+   "vale-dos-foragidos": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
+   "savana-dos-sem-cla": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto."
+  },
+  "regra": "Cada território errante tem a própria fauna (10 bichos, E a S). Os bichos só aparecem no território deles.",
+  "animais": {
+   "refugio-do-degelo": [
+    "tanuki-do-degelo",
+    "lebre-parda-do-degelo",
+    "marta-do-pinhal",
+    "galo-silvestre-do-degelo",
+    "cervo-sika-do-degelo",
+    "lince-do-degelo",
+    "urso-pardo-saqueador",
+    "javali-de-lama-gelada",
+    "lobo-sombra-do-degelo",
+    "cervo-espirito-do-degelo"
+   ],
+   "vale-dos-foragidos": [
+    "lontra-ladra-do-vale",
+    "sapo-cururu-do-vale",
+    "garca-cinzenta-dos-vaus",
+    "tartaruga-mordedora-do-vau",
+    "mamushi-do-vale",
+    "cao-selvagem-dos-foragidos",
+    "crocodilo-do-vau",
+    "corvo-gigante-ladrao",
+    "urso-da-lua-crescente",
+    "salamandra-gigante-ancestral"
+   ],
+   "savana-dos-sem-cla": [
+    "galinha-d-angola-selvagem",
+    "rato-saltador-da-savana",
+    "gazela-de-poeira",
+    "chacal-da-poeira",
+    "javali-verrugoso",
+    "mamba-cinza-da-savana",
+    "bufalo-negro-dos-nomades",
+    "guepardo-da-poeira",
+    "leao-de-juba-negra-dos-sem-cla",
+    "elefante-anciao-da-savana"
+   ]
+  },
   "status": "proposta"
  },
  "avanco_bentos": [
@@ -9045,6 +9105,1399 @@
    "areas": [
     "tundra-dos-ventos-gelados"
    ]
+  },
+  {
+   "id": "tanuki-do-degelo",
+   "num": 182,
+   "nome": "Tanuki-do-Degelo",
+   "regiao": "errante",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Mata rala do degelo, perto das barracas",
+   "comestivel": true,
+   "descricao": "Bicho redondo de máscara escura que vive de restos dos errantes. Dizem que engana quem o persegue.",
+   "carne": "Carne leve e gordurosa",
+   "comportamento": "Rouba comida dos acampamentos de noite; foge para a toca",
+   "uso_alquimico": "Gordura usada em pomada contra rachadura",
+   "recursos": "Pelo listrado para forro de luva",
+   "arquetipo": "lobo",
+   "tile": "caca-errante-refugio-do-degelo-tanuki-do-degelo",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Pés de Degelo: ignora a penalidade de lama, neve derretida e frio leve na viagem.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-tanuki-do-degelo",
+    "gordura-tanuki-do-degelo",
+    "pelo-listrado-de-tanuki-do-degelo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "lebre-parda-do-degelo",
+   "num": 183,
+   "nome": "Lebre-Parda do Degelo",
+   "regiao": "errante",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Clareiras de neve derretida",
+   "comestivel": true,
+   "descricao": "Lebre que troca o pelo branco pelo pardo quando a neve derrete. No meio do ano fica malhada.",
+   "carne": "Carne leve e magra",
+   "comportamento": "Corre em zigue-zague entre poças e montes de neve",
+   "uso_alquimico": "Sangue usado em pomadas simples",
+   "recursos": "Pele parda para remendos",
+   "arquetipo": "coelho",
+   "tile": "caca-errante-refugio-do-degelo-lebre-parda-do-degelo",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Pés de Degelo: ignora a penalidade de lama, neve derretida e frio leve na viagem.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-lebre-parda-do-degelo",
+    "sangue-lebre-parda-do-degelo",
+    "pele-parda-de-lebre-parda-do-degelo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "marta-do-pinhal",
+   "num": 184,
+   "nome": "Marta-do-Pinhal",
+   "regiao": "errante",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Pinheiros da divisa com a Cordilheira",
+   "comestivel": false,
+   "descricao": "Caçadora pequena de pelo castanho e peito amarelo. A pele vale bem na troca entre errantes.",
+   "carne": "",
+   "comportamento": "Ágil, salta de galho em galho e morde quando acuada",
+   "uso_alquimico": "Glândula de cheiro usada em iscas",
+   "recursos": "Pele macia de marta para golas",
+   "arquetipo": "roedor",
+   "tile": "caca-errante-refugio-do-degelo-marta-do-pinhal",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "glandula-de-cheiro-marta-do-pinhal",
+    "pele-macia-de-marta"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "galo-silvestre-do-degelo",
+   "num": 185,
+   "nome": "Galo-Silvestre do Degelo",
+   "regiao": "errante",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Chão do pinhal e brejos de degelo",
+   "comestivel": true,
+   "descricao": "Ave grande e negra de sobrancelha vermelha. O canto ao amanhecer denuncia onde está.",
+   "carne": "Carne nobre e escura",
+   "comportamento": "Faz dança de exibição no alvorecer; voa baixo quando assustado",
+   "uso_alquimico": "Moela usada em digestivos",
+   "recursos": "Penas em lira de galo-silvestre para flechas",
+   "arquetipo": "ave",
+   "tile": "caca-errante-refugio-do-degelo-galo-silvestre-do-degelo",
+   "caca": {
+    "metodo": "arco ou zarabatana",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Pés de Degelo: ignora a penalidade de lama, neve derretida e frio leve na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-galo-silvestre-do-degelo",
+    "moela-galo-silvestre-do-degelo",
+    "penas-de-galo-silvestre-do-degelo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "cervo-sika-do-degelo",
+   "num": 186,
+   "nome": "Cervo-Sika do Degelo",
+   "regiao": "errante",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Bosques de bétula e mata do degelo",
+   "comestivel": true,
+   "descricao": "Cervo de pintas brancas que desce da Cordilheira quando a neve derrete.",
+   "carne": "Carne energética",
+   "comportamento": "Anda em grupo; assobia alto para avisar do perigo e dispara",
+   "uso_alquimico": "Chifre novo (veludo) usado em fortificantes",
+   "recursos": "Chifres para cabos de arma; Couro malhado para botas",
+   "arquetipo": "cervo",
+   "tile": "caca-errante-refugio-do-degelo-cervo-sika-do-degelo",
+   "caca": {
+    "metodo": "caçada em grupo",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "C",
+    "perfil": "energetica",
+    "bonus_perfil": "Fôlego: recupera 5% de Stamina por dia de viagem.",
+    "bonus_regiao": "Pés de Degelo: ignora a penalidade de lama, neve derretida e frio leve na viagem.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-cervo-sika-do-degelo",
+    "chifre-novo-veludo-cervo-sika-do-degelo",
+    "chifres-de-cervo-sika-do-degelo",
+    "couro-malhado-de-cervo-sika-do-degelo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "lince-do-degelo",
+   "num": 187,
+   "nome": "Lince-do-Degelo",
+   "regiao": "errante",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Rochas e pinhal do Refúgio",
+   "comestivel": false,
+   "descricao": "Gato grande de orelhas em pincel e pés largos que não afundam na neve mole.",
+   "carne": "",
+   "comportamento": "Emboscada furtiva; segue rastros por dias",
+   "uso_alquimico": "Olhos usados em colírio de visão noturna",
+   "recursos": "Pele de lince para mantos de camuflagem; Garras de lince para armas",
+   "arquetipo": "felino",
+   "tile": "caca-errante-refugio-do-degelo-lince-do-degelo",
+   "caca": {
+    "metodo": "rastreio e contra-emboscada",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "olhos-lince-do-degelo",
+    "pele-de-lince",
+    "garras-de-lince"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "urso-pardo-saqueador",
+   "num": 188,
+   "nome": "Urso-Pardo Saqueador",
+   "regiao": "errante",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Rios de degelo e entorno das barracas",
+   "comestivel": true,
+   "descricao": "Urso enorme que aprendeu que acampamento de errante tem comida. Volta toda noite.",
+   "carne": "Carne pesada e gordurosa",
+   "comportamento": "Saqueia depósitos de comida; investida brutal se encurralado",
+   "uso_alquimico": "Bile usada em remédios fortes",
+   "recursos": "Pele parda de urso para mantos; Garras de urso-pardo para armas; Banha de urso para conservar bento",
+   "arquetipo": "urso",
+   "tile": "caca-errante-refugio-do-degelo-urso-pardo-saqueador",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Pés de Degelo: ignora a penalidade de lama, neve derretida e frio leve na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-urso-pardo-saqueador",
+    "bile-urso-pardo-saqueador",
+    "pele-parda-de-urso",
+    "garras-de-urso-pardo",
+    "banha-de-urso"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "javali-de-lama-gelada",
+   "num": 189,
+   "nome": "Javali-de-Lama Gelada",
+   "regiao": "errante",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Brejos de lama e neve derretida",
+   "comestivel": true,
+   "descricao": "Javali coberto de lama congelada, que vira uma couraça. Lâmina comum escorrega.",
+   "carne": "Carne pesada",
+   "comportamento": "Investida frontal; ataca em bando quando ferido",
+   "uso_alquimico": "Sangue usado em estimulantes",
+   "recursos": "Presas para pontas de arma; Couro grosso de javali-de-lama para armaduras",
+   "arquetipo": "javali",
+   "tile": "caca-errante-refugio-do-degelo-javali-de-lama-gelada",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Pés de Degelo: ignora a penalidade de lama, neve derretida e frio leve na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-javali-de-lama-gelada",
+    "sangue-javali-de-lama-gelada",
+    "presas-de-javali-de-lama-gelada",
+    "couro-grosso-de-javali-de-lama"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "lobo-sombra-do-degelo",
+   "num": 190,
+   "nome": "Lobo-Sombra do Degelo",
+   "regiao": "errante",
+   "rank": "A",
+   "grupo": "Elite",
+   "bioma": "Todo o Refúgio, à noite",
+   "comestivel": true,
+   "descricao": "Lobos cinza-escuros que andam na trilha dos foragidos. Quem dorme sem fogueira vira caça.",
+   "carne": "Carne energética",
+   "comportamento": "Matilha que segue os errantes de longe e ataca o mais fraco",
+   "uso_alquimico": "Sangue usado em pílulas de stamina",
+   "recursos": "Pele de lobo-sombra para mantos; Presas de lobo-sombra para armas",
+   "arquetipo": "lobo",
+   "tile": "caca-errante-refugio-do-degelo-lobo-sombra-do-degelo",
+   "caca": {
+    "metodo": "caçada em grupo",
+    "periodo": "diurno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "A",
+    "perfil": "energetica",
+    "bonus_perfil": "Fôlego: recupera 5% de Stamina por dia de viagem.",
+    "bonus_regiao": "Pés de Degelo: ignora a penalidade de lama, neve derretida e frio leve na viagem.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-lobo-sombra-do-degelo",
+    "sangue-lobo-sombra-do-degelo",
+    "pele-de-lobo-sombra",
+    "presas-de-lobo-sombra"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "cervo-espirito-do-degelo",
+   "num": 191,
+   "nome": "Cervo-Espírito do Degelo",
+   "regiao": "errante",
+   "rank": "S",
+   "grupo": "Lendários",
+   "bioma": "Coração do Refúgio, só no primeiro degelo",
+   "comestivel": false,
+   "descricao": "Cervo branco de galhada feita de gelo, que derrete e renasce todo ano. Os errantes deixam oferendas para ele.",
+   "carne": "",
+   "comportamento": "Aparece na névoa e some; quem o fere sem respeito se perde no frio",
+   "uso_alquimico": "Chifre de gelo usado em alquimia S",
+   "recursos": "Galhada de gelo eterno para selos e armas; Couro do espírito para mantos",
+   "arquetipo": "cervo",
+   "tile": "caca-errante-refugio-do-degelo-cervo-espirito-do-degelo",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "letal",
+    "grupo_minimo": 4,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "chifre-de-gelo-cervo-espirito-do-degelo",
+    "galhada-de-gelo-eterno",
+    "couro-do-espirito-de-cervo-espirito-do-degelo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "refugio-do-degelo"
+   ]
+  },
+  {
+   "id": "lontra-ladra-do-vale",
+   "num": 192,
+   "nome": "Lontra-Ladra do Vale",
+   "regiao": "errante",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Margens dos rios do oeste",
+   "comestivel": true,
+   "descricao": "Lontra esperta que vive debaixo das palafitas e rouba peixe dos pescadores foragidos.",
+   "carne": "Carne leve",
+   "comportamento": "Brincalhona; rouba peixe das redes e mergulha",
+   "uso_alquimico": "Gordura usada em óleo de impermeabilizar",
+   "recursos": "Pele impermeável para bolsas",
+   "arquetipo": "foca",
+   "tile": "caca-errante-vale-dos-foragidos-lontra-ladra-do-vale",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-lontra-ladra-do-vale",
+    "gordura-lontra-ladra-do-vale",
+    "pele-impermeavel-de-lontra-ladra-do-vale"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "sapo-cururu-do-vale",
+   "num": 193,
+   "nome": "Sapo-Cururu do Vale",
+   "regiao": "errante",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Brejos e vaus do vale",
+   "comestivel": false,
+   "descricao": "Sapo grande e verrugoso que canta a noite toda. Cachorro que morde passa mal.",
+   "carne": "",
+   "comportamento": "Fica parado; solta veneno pela pele quando apertado",
+   "uso_alquimico": "Veneno de pele usado em venenos leves",
+   "recursos": "Pele verrugosa para cola de flecha",
+   "arquetipo": "sapo",
+   "tile": "caca-errante-vale-dos-foragidos-sapo-cururu-do-vale",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "veneno-de-pele-sapo-cururu-do-vale",
+    "pele-verrugosa-de-sapo-cururu-do-vale"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "garca-cinzenta-dos-vaus",
+   "num": 194,
+   "nome": "Garça-Cinzenta dos Vaus",
+   "regiao": "errante",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Vaus rasos e bancos de areia",
+   "comestivel": true,
+   "descricao": "Garça alta e paciente. Os errantes dizem que quem caça garça aprende a esperar.",
+   "carne": "Carne leve",
+   "comportamento": "Fica imóvel na água e voa longe ao primeiro barulho",
+   "uso_alquimico": "Bico moído usado em pó de cura",
+   "recursos": "Penas cinzentas para flechas",
+   "arquetipo": "ave",
+   "tile": "caca-errante-vale-dos-foragidos-garca-cinzenta-dos-vaus",
+   "caca": {
+    "metodo": "arco ou zarabatana",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-garca-cinzenta-dos-vaus",
+    "bico-garca-cinzenta-dos-vaus",
+    "penas-cinzentas-de-garca-cinzenta-dos-vaus"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "tartaruga-mordedora-do-vau",
+   "num": 195,
+   "nome": "Tartaruga-Mordedora do Vau",
+   "regiao": "errante",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Fundo lamacento dos rios",
+   "comestivel": true,
+   "descricao": "Tartaruga de casco serrilhado e boca de bico. Não solta o que morde.",
+   "carne": "Carne pesada",
+   "comportamento": "Esconde-se na lama e morde com força de quebrar dedo",
+   "uso_alquimico": "Casco moído usado em fortificantes",
+   "recursos": "Casco duro para escudos pequenos",
+   "arquetipo": "tartaruga",
+   "tile": "caca-errante-vale-dos-foragidos-tartaruga-mordedora-do-vau",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-tartaruga-mordedora-do-vau",
+    "casco-tartaruga-mordedora-do-vau",
+    "casco-duro-de-tartaruga-mordedora-do-vau"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "mamushi-do-vale",
+   "num": 196,
+   "nome": "Mamushi do Vale",
+   "regiao": "errante",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Pedras quentes da margem e bambuzal",
+   "comestivel": false,
+   "descricao": "Víbora pequena de manchas em anel. O veneno dela é o preferido dos envenenadores do vale.",
+   "carne": "",
+   "comportamento": "Fica enrolada nas pedras; bote rápido e venenoso",
+   "uso_alquimico": "Veneno usado em venenos de paralisia",
+   "recursos": "Escamas pintadas para cabos",
+   "arquetipo": "serpente",
+   "tile": "caca-errante-vale-dos-foragidos-mamushi-do-vale",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "veneno-mamushi-do-vale",
+    "escamas-pintadas-de-mamushi-do-vale"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "cao-selvagem-dos-foragidos",
+   "num": 197,
+   "nome": "Cão-Selvagem dos Foragidos",
+   "regiao": "errante",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Trilhas e ruínas de acampamento",
+   "comestivel": true,
+   "descricao": "Descendentes dos cães que clãs foragidos largaram para trás. Ainda reconhecem o assobio de ninja.",
+   "carne": "Carne energética",
+   "comportamento": "Matilha de cães largados; cerca a presa em grupo",
+   "uso_alquimico": "Sangue usado em estimulantes",
+   "recursos": "Pele de cão-selvagem para mantos; Dentes para colares e iscas",
+   "arquetipo": "lobo",
+   "tile": "caca-errante-vale-dos-foragidos-cao-selvagem-dos-foragidos",
+   "caca": {
+    "metodo": "caçada em grupo",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "C",
+    "perfil": "energetica",
+    "bonus_perfil": "Fôlego: recupera 5% de Stamina por dia de viagem.",
+    "bonus_regiao": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-cao-selvagem-dos-foragidos",
+    "sangue-cao-selvagem-dos-foragidos",
+    "pele-de-cao-selvagem",
+    "dentes-de-cao-selvagem-dos-foragidos"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "crocodilo-do-vau",
+   "num": 198,
+   "nome": "Crocodilo-do-Vau",
+   "regiao": "errante",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Curvas fundas dos rios",
+   "comestivel": true,
+   "descricao": "Crocodilo de focinho largo que manda nos vaus. Ninguém atravessa o rio sem olhar duas vezes.",
+   "carne": "Carne pesada",
+   "comportamento": "Espera na água turva e arrasta a presa para o fundo",
+   "uso_alquimico": "Glândula usada em reagente de força",
+   "recursos": "Couro de crocodilo-do-vau para armaduras; Dentes de crocodilo-do-vau para armas",
+   "arquetipo": "lagarto",
+   "tile": "caca-errante-vale-dos-foragidos-crocodilo-do-vau",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-crocodilo-do-vau",
+    "glandula-crocodilo-do-vau",
+    "couro-de-crocodilo-do-vau",
+    "dentes-de-crocodilo-do-vau"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "corvo-gigante-ladrao",
+   "num": 199,
+   "nome": "Corvo-Gigante Ladrão",
+   "regiao": "errante",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Copa das árvores do vale",
+   "comestivel": false,
+   "descricao": "Corvo do tamanho de uma águia. Esconde no ninho tudo que rouba dos errantes, até selos.",
+   "carne": "",
+   "comportamento": "Rouba objetos brilhantes, kunai e pergaminhos; ataca em bando",
+   "uso_alquimico": "Olhos usados em colírio de visão distante",
+   "recursos": "Penas negras de corvo para flechas silenciosas",
+   "arquetipo": "rapina",
+   "tile": "caca-errante-vale-dos-foragidos-corvo-gigante-ladrao",
+   "caca": {
+    "metodo": "arco ou zarabatana",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "olhos-corvo-gigante-ladrao",
+    "penas-negras-de-corvo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "urso-da-lua-crescente",
+   "num": 200,
+   "nome": "Urso-da-Lua Crescente",
+   "regiao": "errante",
+   "rank": "A",
+   "grupo": "Elite",
+   "bioma": "Bambuzal fechado das encostas",
+   "comestivel": true,
+   "descricao": "Urso negro com uma lua crescente branca no peito. Os foragidos o chamam de guarda do vale.",
+   "carne": "Carne nobre",
+   "comportamento": "Sobe em árvore e ataca de cima; combate brutal",
+   "uso_alquimico": "Bile usada em remédios fortes de cura",
+   "recursos": "Pele negra de urso-da-lua para mantos; Garras de urso-da-lua para armas",
+   "arquetipo": "urso",
+   "tile": "caca-errante-vale-dos-foragidos-urso-da-lua-crescente",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "A",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-urso-da-lua-crescente",
+    "bile-urso-da-lua-crescente",
+    "pele-negra-de-urso-da-lua",
+    "garras-de-urso-da-lua"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "salamandra-gigante-ancestral",
+   "num": 201,
+   "nome": "Salamandra-Gigante Ancestral",
+   "regiao": "errante",
+   "rank": "S",
+   "grupo": "Lendários",
+   "bioma": "Poço mais fundo do rio, sob a cachoeira",
+   "comestivel": true,
+   "descricao": "Salamandra do tamanho de um barco, com mil anos. Dizem que ela escolheu o vale para os foragidos viverem.",
+   "carne": "Carne mítica",
+   "comportamento": "Dorme no fundo por anos; quando acorda, engole o que estiver no rio",
+   "uso_alquimico": "Muco usado em alquimia S de regeneração",
+   "recursos": "Pele da salamandra para armaduras; Glândulas para pílulas de chakra",
+   "arquetipo": "lagarto",
+   "tile": "caca-errante-vale-dos-foragidos-salamandra-gigante-ancestral",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "letal",
+    "grupo_minimo": 4,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "S",
+    "perfil": "ritual",
+    "bonus_perfil": "Chakra vivo: recupera 5% de Chakra por dia de viagem.",
+    "bonus_regiao": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
+    "porcoes": 4,
+    "conserva_dias": 3,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-salamandra-gigante-ancestral",
+    "muco-salamandra-gigante-ancestral",
+    "pele-da-salamandra-de-salamandra-gigante-ancestral",
+    "glandulas-de-salamandra-gigante-ancestral"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "vale-dos-foragidos"
+   ]
+  },
+  {
+   "id": "galinha-d-angola-selvagem",
+   "num": 202,
+   "nome": "Galinha-d'Angola Selvagem",
+   "regiao": "errante",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Capim baixo da savana",
+   "comestivel": true,
+   "descricao": "Ave cinza de bolinhas brancas. O barulho do bando avisa os nômades de que alguém chegou.",
+   "carne": "Carne leve",
+   "comportamento": "Anda em bando barulhento; corre mais do que voa",
+   "uso_alquimico": "Moela usada em digestivos",
+   "recursos": "Penas pintadas para enfeites e flechas",
+   "arquetipo": "ave",
+   "tile": "caca-errante-savana-dos-sem-cla-galinha-d-angola-selvagem",
+   "caca": {
+    "metodo": "arco ou zarabatana",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-galinha-d-angola-selvagem",
+    "moela-galinha-d-angola-selvagem",
+    "penas-pintadas-de-galinha-d-angola-selvagem"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "rato-saltador-da-savana",
+   "num": 203,
+   "nome": "Rato-Saltador da Savana",
+   "regiao": "errante",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Tocas no chão duro",
+   "comestivel": true,
+   "descricao": "Roedor de patas compridas que pula como canguru. Comida de quem não tem nada.",
+   "carne": "Carne pouca e simples",
+   "comportamento": "Salta longe nas patas de trás; vive em tocas",
+   "uso_alquimico": "Gordura usada em pomada simples",
+   "recursos": "Pele miúda para remendos",
+   "arquetipo": "roedor",
+   "tile": "caca-errante-savana-dos-sem-cla-rato-saltador-da-savana",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "baixo",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "E",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto.",
+    "porcoes": 1,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-rato-saltador-da-savana",
+    "gordura-rato-saltador-da-savana",
+    "pele-miuda-de-rato-saltador-da-savana"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "gazela-de-poeira",
+   "num": 204,
+   "nome": "Gazela-de-Poeira",
+   "regiao": "errante",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Planícies abertas",
+   "comestivel": true,
+   "descricao": "Gazela pequena de listra escura no flanco, quase da cor da poeira.",
+   "carne": "Carne leve e magra",
+   "comportamento": "Corre muito e salta alto para despistar",
+   "uso_alquimico": "Chifres moídos usados em fortificantes leves",
+   "recursos": "Couro fino de gazela para bolsas",
+   "arquetipo": "cabra",
+   "tile": "caca-errante-savana-dos-sem-cla-gazela-de-poeira",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "D",
+    "perfil": "leve",
+    "bonus_perfil": "Leveza: a cena de viagem conta 10% menos distância para o cansaço.",
+    "bonus_regiao": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-gazela-de-poeira",
+    "chifres-gazela-de-poeira",
+    "couro-fino-de-gazela"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "chacal-da-poeira",
+   "num": 205,
+   "nome": "Chacal-da-Poeira",
+   "regiao": "errante",
+   "rank": "D",
+   "grupo": "Incomuns",
+   "bioma": "Bordas da savana, perto da Vila da Poeira",
+   "comestivel": false,
+   "descricao": "Cachorro-do-mato de dorso preto. Uiva junto com as tendas e some quando amanhece.",
+   "carne": "",
+   "comportamento": "Astuto, segue os nômades e rouba sobras",
+   "uso_alquimico": "Bile usada em digestivos",
+   "recursos": "Pele de chacal para capuz",
+   "arquetipo": "lobo",
+   "tile": "caca-errante-savana-dos-sem-cla-chacal-da-poeira",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "moderado",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "bile-chacal-da-poeira",
+    "pele-de-chacal"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "javali-verrugoso",
+   "num": 206,
+   "nome": "Javali-Verrugoso",
+   "regiao": "errante",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Poças e chão de terra solta",
+   "comestivel": true,
+   "descricao": "Javali de cara cheia de verrugas e presas viradas para cima. Ajoelha para comer.",
+   "carne": "Carne pesada",
+   "comportamento": "Foge de rabo erguido; investida frontal se acuado",
+   "uso_alquimico": "Sangue usado em estimulantes",
+   "recursos": "Presas curvas para cabos e pontas; Couro de javali-verrugoso para botas",
+   "arquetipo": "javali",
+   "tile": "caca-errante-savana-dos-sem-cla-javali-verrugoso",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "C",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto.",
+    "porcoes": 2,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-javali-verrugoso",
+    "sangue-javali-verrugoso",
+    "presas-curvas-de-javali-verrugoso",
+    "couro-de-javali-verrugoso"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "mamba-cinza-da-savana",
+   "num": 207,
+   "nome": "Mamba-Cinza da Savana",
+   "regiao": "errante",
+   "rank": "C",
+   "grupo": "Notáveis",
+   "bioma": "Cupinzeiros e árvores secas",
+   "comestivel": false,
+   "descricao": "Serpente longa e rápida, de boca preta por dentro. Mata em pouco tempo.",
+   "carne": "",
+   "comportamento": "Rápida; dá vários botes seguidos",
+   "uso_alquimico": "Veneno usado em venenos fortes",
+   "recursos": "Escamas cinzentas para cabos",
+   "arquetipo": "serpente",
+   "tile": "caca-errante-savana-dos-sem-cla-mamba-cinza-da-savana",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "alto",
+    "grupo_minimo": 2,
+    "expedicoes": 1,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "veneno-mamba-cinza-da-savana",
+    "escamas-cinzentas-de-mamba-cinza-da-savana"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "bufalo-negro-dos-nomades",
+   "num": 208,
+   "nome": "Búfalo-Negro dos Nômades",
+   "regiao": "errante",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Manadas perto da água",
+   "comestivel": true,
+   "descricao": "Búfalo de chifres que se juntam na testa como um capacete. Manada ferida volta para vingar.",
+   "carne": "Carne pesada e abundante",
+   "comportamento": "Manada protege os fracos; investida brutal em grupo",
+   "uso_alquimico": "Medula usada em fortificantes",
+   "recursos": "Chifres largos para escudos; Couro grosso de búfalo para armaduras",
+   "arquetipo": "boi",
+   "tile": "caca-errante-savana-dos-sem-cla-bufalo-negro-dos-nomades",
+   "caca": {
+    "metodo": "caçada em grupo",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "B",
+    "perfil": "pesada",
+    "bonus_perfil": "Sustância: +10% Stamina máxima durante a viagem.",
+    "bonus_regiao": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-bufalo-negro-dos-nomades",
+    "medula-bufalo-negro-dos-nomades",
+    "chifres-largos-de-bufalo-negro-dos-nomades",
+    "couro-grosso-de-bufalo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "guepardo-da-poeira",
+   "num": 209,
+   "nome": "Guepardo-da-Poeira",
+   "regiao": "errante",
+   "rank": "B",
+   "grupo": "Perigosos",
+   "bioma": "Campo aberto",
+   "comestivel": false,
+   "descricao": "Felino magro de lágrimas pretas no rosto. Nenhum ninja sem chakra nas pernas o alcança.",
+   "carne": "",
+   "comportamento": "Corrida curta mais rápida da savana; derruba a presa em segundos",
+   "uso_alquimico": "Tendões usados em reagente de velocidade",
+   "recursos": "Couro pintado para mantos leves; Garras de guepardo para armas",
+   "arquetipo": "felino",
+   "tile": "caca-errante-savana-dos-sem-cla-guepardo-da-poeira",
+   "caca": {
+    "metodo": "rastreio e emboscada",
+    "periodo": "diurno",
+    "perigo": "perigoso",
+    "grupo_minimo": 2,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": false,
+    "motivo": "não comestível: só alquimia e materiais"
+   },
+   "pesca": false,
+   "materiais": [
+    "tendoes-guepardo-da-poeira",
+    "couro-pintado-de-guepardo-da-poeira",
+    "garras-de-guepardo"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "leao-de-juba-negra-dos-sem-cla",
+   "num": 210,
+   "nome": "Leão-de-Juba-Negra dos Sem-Clã",
+   "regiao": "errante",
+   "rank": "A",
+   "grupo": "Elite",
+   "bioma": "Coração da savana",
+   "comestivel": true,
+   "descricao": "Leão de juba escura que domina a savana. Os clãs foragidos usam a juba como bandeira.",
+   "carne": "Carne nobre",
+   "comportamento": "Bando de leoas cerca, o macho termina; combate brutal",
+   "uso_alquimico": "Coração usado em estimulantes fortes",
+   "recursos": "Juba negra para mantos e estandartes; Presas de leão para armas",
+   "arquetipo": "felino",
+   "tile": "caca-errante-savana-dos-sem-cla-leao-de-juba-negra-dos-sem-cla",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "muito perigoso",
+    "grupo_minimo": 3,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "A",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto.",
+    "porcoes": 3,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-leao-de-juba-negra-dos-sem-cla",
+    "coracao-leao-de-juba-negra-dos-sem-cla",
+    "juba-negra-de-leao-de-juba-negra-dos-sem-cla",
+    "presas-de-leao"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
+  },
+  {
+   "id": "elefante-anciao-da-savana",
+   "num": 211,
+   "nome": "Elefante-Ancião da Savana",
+   "regiao": "errante",
+   "rank": "S",
+   "grupo": "Lendários",
+   "bioma": "Cemitério dos elefantes, no meio da savana",
+   "comestivel": true,
+   "descricao": "Elefante enorme de presas que arrastam no chão. Lembra de cada ninja que feriu a manada.",
+   "carne": "Carne de banquete",
+   "comportamento": "Manada de anciões; investida que derruba árvores e tendas",
+   "uso_alquimico": "Medula usada em alquimia S",
+   "recursos": "Marfim ancião para armas e selos; Couro de elefante para armaduras",
+   "arquetipo": "elefante",
+   "tile": "caca-errante-savana-dos-sem-cla-elefante-anciao-da-savana",
+   "caca": {
+    "metodo": "combate direto (equipe)",
+    "periodo": "diurno",
+    "perigo": "letal",
+    "grupo_minimo": 4,
+    "expedicoes": 2,
+    "status": "proposta"
+   },
+   "bento": {
+    "proteina": true,
+    "rank_max": "S",
+    "perfil": "nobre",
+    "bonus_perfil": "Moral alta: +1 no teste de foco/percepção em cena de viagem.",
+    "bonus_regiao": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto.",
+    "porcoes": 4,
+    "conserva_dias": 2,
+    "status": "proposta"
+   },
+   "pesca": false,
+   "materiais": [
+    "carne-elefante-anciao-da-savana",
+    "medula-elefante-anciao-da-savana",
+    "marfim-anciao-de-elefante-anciao-da-savana",
+    "couro-de-elefante"
+   ],
+   "armaduras": [],
+   "armas": [],
+   "status": "proposta",
+   "errante": true,
+   "areas": [
+    "savana-dos-sem-cla"
+   ]
   }
  ],
  "peixes": [
@@ -11957,6 +13410,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-galinha-d-angola-selvagem",
+   "nome": "Carne de Galinha-d'Angola Selvagem",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "galinha-d-angola-selvagem",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
    "id": "carne-inseto-cascudo",
    "nome": "Carne de Inseto-Cascudo",
    "tipo": "proteina",
@@ -12087,6 +13553,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-lebre-parda-do-degelo",
+   "nome": "Carne de Lebre-Parda do Degelo",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lebre-parda-do-degelo",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
    "id": "carne-lemingue-cinzento",
    "nome": "Carne de Lemingue-Cinzento",
    "tipo": "proteina",
@@ -12095,6 +13574,19 @@
     "ventos"
    ],
    "origem": "lemingue-cinzento",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-lontra-ladra-do-vale",
+   "nome": "Carne de Lontra-Ladra do Vale",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lontra-ladra-do-vale",
    "uso": "proteína de bento",
    "perfil": "leve",
    "status": "proposta"
@@ -12243,6 +13735,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-rato-saltador-da-savana",
+   "nome": "Carne de Rato-Saltador da Savana",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "rato-saltador-da-savana",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
    "id": "carne-roedor-de-pedra",
    "nome": "Carne de Roedor-de-Pedra",
    "tipo": "proteina",
@@ -12290,6 +13795,19 @@
     "agua"
    ],
    "origem": "tainha-de-mare",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-tanuki-do-degelo",
+   "nome": "Carne de Tanuki-do-Degelo",
+   "tipo": "proteina",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "tanuki-do-degelo",
    "uso": "proteína de bento",
    "perfil": "pesada",
    "status": "proposta"
@@ -12828,6 +14346,18 @@
    "status": "planilha"
   },
   {
+   "id": "gordura-lontra-ladra-do-vale",
+   "nome": "Gordura de Lontra-Ladra do Vale",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lontra-ladra-do-vale",
+   "uso": "Gordura usada em óleo de impermeabilizar",
+   "status": "planilha"
+  },
+  {
    "id": "gordura-pato-de-lago",
    "nome": "Gordura de Pato-de-Lago",
    "tipo": "alquimico",
@@ -12837,6 +14367,42 @@
    ],
    "origem": "pato-de-lago",
    "uso": "Gordura usada como base de pomada",
+   "status": "planilha"
+  },
+  {
+   "id": "gordura-rato-saltador-da-savana",
+   "nome": "Gordura de Rato-Saltador da Savana",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "rato-saltador-da-savana",
+   "uso": "Gordura usada em pomada simples",
+   "status": "planilha"
+  },
+  {
+   "id": "gordura-tanuki-do-degelo",
+   "nome": "Gordura de Tanuki-do-Degelo",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "tanuki-do-degelo",
+   "uso": "Gordura usada em pomada contra rachadura",
+   "status": "planilha"
+  },
+  {
+   "id": "moela-galinha-d-angola-selvagem",
+   "nome": "Moela de Galinha-d'Angola Selvagem",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "galinha-d-angola-selvagem",
+   "uso": "Moela usada em digestivos",
    "status": "planilha"
   },
   {
@@ -13104,6 +14670,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-impermeavel-de-lontra-ladra-do-vale",
+   "nome": "Pele impermeável de Lontra-Ladra do Vale",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lontra-ladra-do-vale",
+   "uso": "bolsas",
+   "status": "planilha"
+  },
+  {
    "id": "pele-leve-de-lagomorfo-do-deserto-rochoso",
    "nome": "Pele leve de Lagomorfo do Deserto Rochoso",
    "tipo": "material",
@@ -13140,6 +14718,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-miuda-de-rato-saltador-da-savana",
+   "nome": "Pele miúda de Rato-Saltador da Savana",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "rato-saltador-da-savana",
+   "uso": "remendos",
+   "status": "planilha"
+  },
+  {
    "id": "pele-nobre-pequena-de-arminho-de-gelo",
    "nome": "Pele nobre pequena de Arminho-de-Gelo",
    "tipo": "material",
@@ -13149,6 +14739,18 @@
    ],
    "origem": "arminho-de-gelo",
    "uso": "golas",
+   "status": "planilha"
+  },
+  {
+   "id": "pele-parda-de-lebre-parda-do-degelo",
+   "nome": "Pele parda de Lebre-Parda do Degelo",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lebre-parda-do-degelo",
+   "uso": "remendos",
    "status": "planilha"
   },
   {
@@ -13164,6 +14766,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-verrugosa-de-sapo-cururu-do-vale",
+   "nome": "Pele verrugosa de Sapo-Cururu do Vale",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "sapo-cururu-do-vale",
+   "uso": "cola de flecha",
+   "status": "planilha"
+  },
+  {
    "id": "pelo-branco-de-lebre-das-neves",
    "nome": "Pelo branco de Lebre-das-Neves",
    "tipo": "material",
@@ -13173,6 +14787,18 @@
    ],
    "origem": "lebre-das-neves",
    "uso": "forro de capuz e camuflagem na neve",
+   "status": "planilha"
+  },
+  {
+   "id": "pelo-listrado-de-tanuki-do-degelo",
+   "nome": "Pelo listrado de Tanuki-do-Degelo",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "tanuki-do-degelo",
+   "uso": "forro de luva",
    "status": "planilha"
   },
   {
@@ -13209,6 +14835,18 @@
    ],
    "origem": "passaro-do-penhasco",
    "uso": "Penas leves alquímicas",
+   "status": "planilha"
+  },
+  {
+   "id": "penas-pintadas-de-galinha-d-angola-selvagem",
+   "nome": "Penas pintadas de Galinha-d'Angola Selvagem",
+   "tipo": "material",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "galinha-d-angola-selvagem",
+   "uso": "enfeites e flechas",
    "status": "planilha"
   },
   {
@@ -13344,6 +14982,18 @@
    "status": "planilha"
   },
   {
+   "id": "sangue-lebre-parda-do-degelo",
+   "nome": "Sangue de Lebre-Parda do Degelo",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lebre-parda-do-degelo",
+   "uso": "Sangue usado em pomadas simples",
+   "status": "planilha"
+  },
+  {
    "id": "sangue-neutralizante-leve-raposa-pequena",
    "nome": "Sangue neutralizante leve de Raposa Pequena",
    "tipo": "alquimico",
@@ -13353,6 +15003,18 @@
    ],
    "origem": "raposa-pequena",
    "uso": "Sangue neutralizante leve",
+   "status": "planilha"
+  },
+  {
+   "id": "veneno-de-pele-sapo-cururu-do-vale",
+   "nome": "Veneno de pele de Sapo-Cururu do Vale",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "sapo-cururu-do-vale",
+   "uso": "Veneno de pele usado em venenos leves",
    "status": "planilha"
   },
   {
@@ -13402,6 +15064,30 @@
    "origem": "lula-de-recife",
    "uso": "artesanato, armas e armaduras",
    "status": "proposta"
+  },
+  {
+   "id": "bico-garca-cinzenta-dos-vaus",
+   "nome": "Bico de Garça-Cinzenta dos Vaus",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "garca-cinzenta-dos-vaus",
+   "uso": "Bico moído usado em pó de cura",
+   "status": "planilha"
+  },
+  {
+   "id": "bile-chacal-da-poeira",
+   "nome": "Bile de Chacal-da-Poeira",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "chacal-da-poeira",
+   "uso": "Bile usada em digestivos",
+   "status": "planilha"
   },
   {
    "id": "bile-raposa-polar",
@@ -13737,6 +15423,32 @@
    "status": "proposta"
   },
   {
+   "id": "carne-galo-silvestre-do-degelo",
+   "nome": "Carne de Galo-Silvestre do Degelo",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "galo-silvestre-do-degelo",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-garca-cinzenta-dos-vaus",
+   "nome": "Carne de Garça-Cinzenta dos Vaus",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "garca-cinzenta-dos-vaus",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
    "id": "carne-garca-do-brejo",
    "nome": "Carne de Garça do Brejo",
    "tipo": "proteina",
@@ -13758,6 +15470,19 @@
     "agua"
    ],
    "origem": "garca-marinha",
+   "uso": "proteína de bento",
+   "perfil": "leve",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-gazela-de-poeira",
+   "nome": "Carne de Gazela-de-Poeira",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "gazela-de-poeira",
    "uso": "proteína de bento",
    "perfil": "leve",
    "status": "proposta"
@@ -14010,6 +15735,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-tartaruga-mordedora-do-vau",
+   "nome": "Carne de Tartaruga-Mordedora do Vau",
+   "tipo": "proteina",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "tartaruga-mordedora-do-vau",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
    "id": "carne-truta-arco-iris-serrana",
    "nome": "Carne de Truta-Arco-Íris Serrana",
    "tipo": "proteina",
@@ -14084,6 +15822,42 @@
    "status": "planilha"
   },
   {
+   "id": "casco-duro-de-tartaruga-mordedora-do-vau",
+   "nome": "Casco duro de Tartaruga-Mordedora do Vau",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "tartaruga-mordedora-do-vau",
+   "uso": "escudos pequenos",
+   "status": "planilha"
+  },
+  {
+   "id": "casco-tartaruga-mordedora-do-vau",
+   "nome": "Casco de Tartaruga-Mordedora do Vau",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "tartaruga-mordedora-do-vau",
+   "uso": "Casco moído usado em fortificantes",
+   "status": "planilha"
+  },
+  {
+   "id": "chifres-gazela-de-poeira",
+   "nome": "Chifres de Gazela-de-Poeira",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "gazela-de-poeira",
+   "uso": "Chifres moídos usados em fortificantes leves",
+   "status": "planilha"
+  },
+  {
    "id": "couro-espesso-de-rena-baixa",
    "nome": "Couro espesso de Rena Baixa",
    "tipo": "material",
@@ -14093,6 +15867,18 @@
    ],
    "origem": "rena-baixa",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-fino-de-gazela",
+   "nome": "Couro fino de gazela",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "gazela-de-poeira",
+   "uso": "bolsas",
    "status": "planilha"
   },
   {
@@ -14348,6 +16134,18 @@
    "status": "planilha"
   },
   {
+   "id": "glandula-de-cheiro-marta-do-pinhal",
+   "nome": "Glândula de cheiro de Marta-do-Pinhal",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "marta-do-pinhal",
+   "uso": "Glândula de cheiro usada em iscas",
+   "status": "planilha"
+  },
+  {
    "id": "glandula-estimulante-lebre-das-dunas",
    "nome": "Glândula estimulante de Lebre-das-Dunas",
    "tipo": "alquimico",
@@ -14429,6 +16227,18 @@
    ],
    "origem": "cabrito-pedra",
    "uso": "Leite concentrado alquímico",
+   "status": "planilha"
+  },
+  {
+   "id": "moela-galo-silvestre-do-degelo",
+   "nome": "Moela de Galo-Silvestre do Degelo",
+   "tipo": "alquimico",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "galo-silvestre-do-degelo",
+   "uso": "Moela usada em digestivos",
    "status": "planilha"
   },
   {
@@ -14564,6 +16374,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-de-chacal",
+   "nome": "Pele de chacal",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "chacal-da-poeira",
+   "uso": "capuz",
+   "status": "planilha"
+  },
+  {
    "id": "pele-de-javali-riscado",
    "nome": "Pele de Javali Riscado",
    "tipo": "material",
@@ -14636,6 +16458,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-macia-de-marta",
+   "nome": "Pele macia de marta",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "marta-do-pinhal",
+   "uso": "golas",
+   "status": "planilha"
+  },
+  {
    "id": "pele-resistente-a-umidade-de-salamandra-terrestre",
    "nome": "Pele resistente à umidade de Salamandra Terrestre",
    "tipo": "material",
@@ -14681,6 +16515,30 @@
    ],
    "origem": "coruja-nival",
    "uso": "pincéis",
+   "status": "planilha"
+  },
+  {
+   "id": "penas-cinzentas-de-garca-cinzenta-dos-vaus",
+   "nome": "Penas cinzentas de Garça-Cinzenta dos Vaus",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "garca-cinzenta-dos-vaus",
+   "uso": "flechas",
+   "status": "planilha"
+  },
+  {
+   "id": "penas-de-galo-silvestre-do-degelo",
+   "nome": "Penas de Galo-Silvestre do Degelo",
+   "tipo": "material",
+   "rank": "D",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "galo-silvestre-do-degelo",
+   "uso": "lira de galo-silvestre para flechas",
    "status": "planilha"
   },
   {
@@ -15271,6 +17129,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-cao-selvagem-dos-foragidos",
+   "nome": "Carne de Cão-Selvagem dos Foragidos",
+   "tipo": "proteina",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cao-selvagem-dos-foragidos",
+   "uso": "proteína de bento",
+   "perfil": "energetica",
+   "status": "proposta"
+  },
+  {
    "id": "carne-carpa-dourada-de-templo",
    "nome": "Carne de Carpa-Dourada de Templo",
    "tipo": "proteina",
@@ -15281,6 +17152,19 @@
    "origem": "carpa-dourada-de-templo",
    "uso": "proteína de bento",
    "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-cervo-sika-do-degelo",
+   "nome": "Carne de Cervo-Sika do Degelo",
+   "tipo": "proteina",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cervo-sika-do-degelo",
+   "uso": "proteína de bento",
+   "perfil": "energetica",
    "status": "proposta"
   },
   {
@@ -15396,6 +17280,19 @@
     "relampago"
    ],
    "origem": "javali-de-altura",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-javali-verrugoso",
+   "nome": "Carne de Javali-Verrugoso",
+   "tipo": "proteina",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "javali-verrugoso",
    "uso": "proteína de bento",
    "perfil": "pesada",
    "status": "proposta"
@@ -15734,6 +17631,18 @@
    "status": "planilha"
   },
   {
+   "id": "chifre-novo-veludo-cervo-sika-do-degelo",
+   "nome": "Chifre novo (veludo) de Cervo-Sika do Degelo",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cervo-sika-do-degelo",
+   "uso": "Chifre novo (veludo) usado em fortificantes",
+   "status": "planilha"
+  },
+  {
    "id": "chifre-veado-real",
    "nome": "Chifre de Veado-Real",
    "tipo": "alquimico",
@@ -15743,6 +17652,18 @@
    ],
    "origem": "veado-real",
    "uso": "Chifre em pó medicinal",
+   "status": "planilha"
+  },
+  {
+   "id": "chifres-de-cervo-sika-do-degelo",
+   "nome": "Chifres de Cervo-Sika do Degelo",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cervo-sika-do-degelo",
+   "uso": "cabos de arma",
    "status": "planilha"
   },
   {
@@ -15768,6 +17689,18 @@
    "origem": "peixe-miragem",
    "uso": "Corpo transparente (reagente de ilusão)",
    "status": "proposta"
+  },
+  {
+   "id": "couro-de-javali-verrugoso",
+   "nome": "Couro de javali-verrugoso",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "javali-verrugoso",
+   "uso": "botas",
+   "status": "planilha"
   },
   {
    "id": "couro-de-rena",
@@ -15839,6 +17772,18 @@
    ],
    "origem": "raia-azulada",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-malhado-de-cervo-sika-do-degelo",
+   "nome": "Couro malhado de Cervo-Sika do Degelo",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cervo-sika-do-degelo",
+   "uso": "botas",
    "status": "planilha"
   },
   {
@@ -15914,6 +17859,18 @@
    "status": "planilha"
   },
   {
+   "id": "dentes-de-cao-selvagem-dos-foragidos",
+   "nome": "Dentes de Cão-Selvagem dos Foragidos",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cao-selvagem-dos-foragidos",
+   "uso": "colares e iscas",
+   "status": "planilha"
+  },
+  {
    "id": "dentes-lucio-glacial",
    "nome": "Dentes de Lúcio-Glacial",
    "tipo": "alquimico",
@@ -15924,6 +17881,18 @@
    "origem": "lucio-glacial",
    "uso": "Dentes (lâminas finas)",
    "status": "proposta"
+  },
+  {
+   "id": "escamas-cinzentas-de-mamba-cinza-da-savana",
+   "nome": "Escamas cinzentas de Mamba-Cinza da Savana",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "mamba-cinza-da-savana",
+   "uso": "cabos",
+   "status": "planilha"
   },
   {
    "id": "escamas-condutoras-de-salmao-trovao",
@@ -15998,6 +17967,18 @@
    "status": "planilha"
   },
   {
+   "id": "escamas-pintadas-de-mamushi-do-vale",
+   "nome": "Escamas pintadas de Mamushi do Vale",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "mamushi-do-vale",
+   "uso": "cabos",
+   "status": "planilha"
+  },
+  {
    "id": "escamas-translucidas-de-peixe-miragem",
    "nome": "Escamas translúcidas de Peixe-Miragem",
    "tipo": "material",
@@ -16067,6 +18048,18 @@
    ],
    "origem": "glutao-das-geleiras",
    "uso": "garras de escalar",
+   "status": "planilha"
+  },
+  {
+   "id": "garras-de-lince",
+   "nome": "Garras de lince",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lince-do-degelo",
+   "uso": "armas",
    "status": "planilha"
   },
   {
@@ -16298,6 +18291,18 @@
    "status": "planilha"
   },
   {
+   "id": "olhos-lince-do-degelo",
+   "nome": "Olhos de Lince-do-Degelo",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lince-do-degelo",
+   "uso": "Olhos usados em colírio de visão noturna",
+   "status": "planilha"
+  },
+  {
    "id": "ossos-do-abutre-do-canion",
    "nome": "Ossos do Abutre-do-Cânion",
    "tipo": "material",
@@ -16334,6 +18339,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-de-cao-selvagem",
+   "nome": "Pele de cão-selvagem",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cao-selvagem-dos-foragidos",
+   "uso": "mantos",
+   "status": "planilha"
+  },
+  {
    "id": "pele-de-comando",
    "nome": "Pele de comando",
    "tipo": "material",
@@ -16343,6 +18360,18 @@
    ],
    "origem": "lobo-alfa",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "pele-de-lince",
+   "nome": "Pele de lince",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lince-do-degelo",
+   "uso": "mantos de camuflagem",
    "status": "planilha"
   },
   {
@@ -16490,6 +18519,18 @@
    "status": "planilha"
   },
   {
+   "id": "presas-curvas-de-javali-verrugoso",
+   "nome": "Presas curvas de Javali-Verrugoso",
+   "tipo": "material",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "javali-verrugoso",
+   "uso": "cabos e pontas",
+   "status": "planilha"
+  },
+  {
    "id": "presas-de-lobo-da-nevasca",
    "nome": "Presas de Lobo-da-Nevasca",
    "tipo": "material",
@@ -16523,6 +18564,18 @@
    ],
    "origem": "serpente-cuspideira-de-areia-dura",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "sangue-cao-selvagem-dos-foragidos",
+   "nome": "Sangue de Cão-Selvagem dos Foragidos",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cao-selvagem-dos-foragidos",
+   "uso": "Sangue usado em estimulantes",
    "status": "planilha"
   },
   {
@@ -16610,6 +18663,18 @@
    "status": "planilha"
   },
   {
+   "id": "sangue-javali-verrugoso",
+   "nome": "Sangue de Javali-Verrugoso",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "javali-verrugoso",
+   "uso": "Sangue usado em estimulantes",
+   "status": "planilha"
+  },
+  {
    "id": "sangue-lobo-da-nevasca",
    "nome": "Sangue de Lobo-da-Nevasca",
    "tipo": "alquimico",
@@ -16655,6 +18720,30 @@
    ],
    "origem": "sapo-pedra",
    "uso": "Toxina muscular",
+   "status": "planilha"
+  },
+  {
+   "id": "veneno-mamba-cinza-da-savana",
+   "nome": "Veneno de Mamba-Cinza da Savana",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "mamba-cinza-da-savana",
+   "uso": "Veneno usado em venenos fortes",
+   "status": "planilha"
+  },
+  {
+   "id": "veneno-mamushi-do-vale",
+   "nome": "Veneno de Mamushi do Vale",
+   "tipo": "alquimico",
+   "rank": "C",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "mamushi-do-vale",
+   "uso": "Veneno usado em venenos de paralisia",
    "status": "planilha"
   },
   {
@@ -16730,6 +18819,18 @@
    "status": "planilha"
   },
   {
+   "id": "banha-de-urso",
+   "nome": "Banha de urso",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-pardo-saqueador",
+   "uso": "conservar bento",
+   "status": "planilha"
+  },
+  {
    "id": "banha-forte-javali-lama-marinha",
    "nome": "Banha forte de Javali-Lama Marinha",
    "tipo": "alquimico",
@@ -16775,6 +18876,18 @@
    ],
    "origem": "leopardo-das-neves",
    "uso": "Bigodes usados em reagente sensorial",
+   "status": "planilha"
+  },
+  {
+   "id": "bile-urso-pardo-saqueador",
+   "nome": "Bile de Urso-Pardo Saqueador",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-pardo-saqueador",
+   "uso": "Bile usada em remédios fortes",
    "status": "planilha"
   },
   {
@@ -16829,6 +18942,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-bufalo-negro-dos-nomades",
+   "nome": "Carne de Búfalo-Negro dos Nômades",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "bufalo-negro-dos-nomades",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
    "id": "carne-cervo-de-chifre-largo",
    "nome": "Carne de Cervo de Chifre Largo",
    "tipo": "proteina",
@@ -16850,6 +18976,19 @@
     "relampago"
    ],
    "origem": "condor-gigante-jovem",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-crocodilo-do-vau",
+   "nome": "Carne de Crocodilo-do-Vau",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "crocodilo-do-vau",
    "uso": "proteína de bento",
    "perfil": "pesada",
    "status": "proposta"
@@ -16928,6 +19067,19 @@
     "ventos"
    ],
    "origem": "javali-das-dunas",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-javali-de-lama-gelada",
+   "nome": "Carne de Javali-de-Lama Gelada",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "javali-de-lama-gelada",
    "uso": "proteína de bento",
    "perfil": "pesada",
    "status": "proposta"
@@ -17232,6 +19384,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-urso-pardo-saqueador",
+   "nome": "Carne de Urso-Pardo Saqueador",
+   "tipo": "proteina",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-pardo-saqueador",
+   "uso": "proteína de bento",
+   "perfil": "pesada",
+   "status": "proposta"
+  },
+  {
    "id": "cartilagens",
    "nome": "Cartilagens",
    "tipo": "material",
@@ -17265,6 +19430,18 @@
    ],
    "origem": "alce-de-gelo",
    "uso": "escudos e tessen",
+   "status": "planilha"
+  },
+  {
+   "id": "chifres-largos-de-bufalo-negro-dos-nomades",
+   "nome": "Chifres largos de Búfalo-Negro dos Nômades",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "bufalo-negro-dos-nomades",
+   "uso": "escudos",
    "status": "planilha"
   },
   {
@@ -17316,6 +19493,18 @@
    "status": "planilha"
   },
   {
+   "id": "couro-de-crocodilo-do-vau",
+   "nome": "Couro de crocodilo-do-vau",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "crocodilo-do-vau",
+   "uso": "armaduras",
+   "status": "planilha"
+  },
+  {
    "id": "couro-furtivo-de-leopardo-das-neves",
    "nome": "Couro furtivo de Leopardo-das-Neves",
    "tipo": "material",
@@ -17325,6 +19514,30 @@
    ],
    "origem": "leopardo-das-neves",
    "uso": "camuflagem",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-grosso-de-bufalo",
+   "nome": "Couro grosso de búfalo",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "bufalo-negro-dos-nomades",
+   "uso": "armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-grosso-de-javali-de-lama",
+   "nome": "Couro grosso de javali-de-lama",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "javali-de-lama-gelada",
+   "uso": "armaduras",
    "status": "planilha"
   },
   {
@@ -17376,6 +19589,18 @@
    "status": "planilha"
   },
   {
+   "id": "couro-pintado-de-guepardo-da-poeira",
+   "nome": "Couro pintado de Guepardo-da-Poeira",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "guepardo-da-poeira",
+   "uso": "mantos leves",
+   "status": "planilha"
+  },
+  {
    "id": "couro-rigido-de-lagarto-de-crista",
    "nome": "Couro rígido de Lagarto-de-Crista",
    "tipo": "material",
@@ -17397,6 +19622,18 @@
    ],
    "origem": "lobo-cinzento-anciao",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "dentes-de-crocodilo-do-vau",
+   "nome": "Dentes de crocodilo-do-vau",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "crocodilo-do-vau",
+   "uso": "armas",
    "status": "planilha"
   },
   {
@@ -17592,6 +19829,18 @@
    "status": "planilha"
   },
   {
+   "id": "garras-de-guepardo",
+   "nome": "Garras de guepardo",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "guepardo-da-poeira",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
    "id": "garras-de-urso-branco",
    "nome": "Garras de urso-branco",
    "tipo": "material",
@@ -17601,6 +19850,30 @@
    ],
    "origem": "urso-branco-da-banquisa",
    "uso": "armas",
+   "status": "planilha"
+  },
+  {
+   "id": "garras-de-urso-pardo",
+   "nome": "Garras de urso-pardo",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-pardo-saqueador",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
+   "id": "glandula-crocodilo-do-vau",
+   "nome": "Glândula de Crocodilo-do-Vau",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "crocodilo-do-vau",
+   "uso": "Glândula usada em reagente de força",
    "status": "planilha"
   },
   {
@@ -17772,6 +20045,18 @@
    "status": "planilha"
   },
   {
+   "id": "medula-bufalo-negro-dos-nomades",
+   "nome": "Medula de Búfalo-Negro dos Nômades",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "bufalo-negro-dos-nomades",
+   "uso": "Medula usada em fortificantes",
+   "status": "planilha"
+  },
+  {
    "id": "oleo-cortante-peixe-serrote",
    "nome": "Óleo cortante de Peixe-Serrote",
    "tipo": "alquimico",
@@ -17793,6 +20078,18 @@
    ],
    "origem": "lontra-gigante-costeira",
    "uso": "Óleo de foco",
+   "status": "planilha"
+  },
+  {
+   "id": "olhos-corvo-gigante-ladrao",
+   "nome": "Olhos de Corvo-Gigante Ladrão",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "corvo-gigante-ladrao",
+   "uso": "Olhos usados em colírio de visão distante",
    "status": "planilha"
   },
   {
@@ -17940,6 +20237,18 @@
    "status": "proposta"
   },
   {
+   "id": "pele-parda-de-urso",
+   "nome": "Pele parda de urso",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-pardo-saqueador",
+   "uso": "mantos",
+   "status": "planilha"
+  },
+  {
    "id": "penas-e-couro-de-avestruz-das-areias",
    "nome": "Penas e couro de Avestruz-das-Areias",
    "tipo": "material",
@@ -17976,6 +20285,18 @@
    "status": "planilha"
   },
   {
+   "id": "penas-negras-de-corvo",
+   "nome": "Penas negras de corvo",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "corvo-gigante-ladrao",
+   "uso": "flechas silenciosas",
+   "status": "planilha"
+  },
+  {
    "id": "placas-de-esturjao-de-esturjao-musgo",
    "nome": "Placas de esturjão de Esturjão-Musgo",
    "tipo": "material",
@@ -17986,6 +20307,18 @@
    "origem": "esturjao-musgo",
    "uso": "artesanato, armas e armaduras",
    "status": "proposta"
+  },
+  {
+   "id": "presas-de-javali-de-lama-gelada",
+   "nome": "Presas de Javali-de-Lama Gelada",
+   "tipo": "material",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "javali-de-lama-gelada",
+   "uso": "pontas de arma",
+   "status": "planilha"
   },
   {
    "id": "presas-de-javardo-ferro",
@@ -18084,6 +20417,18 @@
    "status": "planilha"
   },
   {
+   "id": "sangue-javali-de-lama-gelada",
+   "nome": "Sangue de Javali-de-Lama Gelada",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "javali-de-lama-gelada",
+   "uso": "Sangue usado em estimulantes",
+   "status": "planilha"
+  },
+  {
    "id": "sangue-lobo-cinzento-anciao",
    "nome": "Sangue de Lobo-Cinzento Ancião",
    "tipo": "alquimico",
@@ -18093,6 +20438,18 @@
    ],
    "origem": "lobo-cinzento-anciao",
    "uso": "Sangue usado em venenos nervosos leves",
+   "status": "planilha"
+  },
+  {
+   "id": "tendoes-guepardo-da-poeira",
+   "nome": "Tendões de Guepardo-da-Poeira",
+   "tipo": "alquimico",
+   "rank": "B",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "guepardo-da-poeira",
+   "uso": "Tendões usados em reagente de velocidade",
    "status": "planilha"
   },
   {
@@ -18190,6 +20547,18 @@
    "origem": "marlim-azul",
    "uso": "Bico de marlim (lâmina A)",
    "status": "proposta"
+  },
+  {
+   "id": "bile-urso-da-lua-crescente",
+   "nome": "Bile de Urso-da-Lua Crescente",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-da-lua-crescente",
+   "uso": "Bile usada em remédios fortes de cura",
+   "status": "planilha"
   },
   {
    "id": "carapaca-do-escorpiao-rei-de-obsidiana",
@@ -18321,6 +20690,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-leao-de-juba-negra-dos-sem-cla",
+   "nome": "Carne de Leão-de-Juba-Negra dos Sem-Clã",
+   "tipo": "proteina",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "leao-de-juba-negra-dos-sem-cla",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
    "id": "carne-leao-terrano-das-planicies",
    "nome": "Carne de Leão-Terrano das Planícies",
    "tipo": "proteina",
@@ -18357,6 +20739,19 @@
    "origem": "lobo-branco-anciao",
    "uso": "proteína de bento",
    "perfil": "ritual",
+   "status": "proposta"
+  },
+  {
+   "id": "carne-lobo-sombra-do-degelo",
+   "nome": "Carne de Lobo-Sombra do Degelo",
+   "tipo": "proteina",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lobo-sombra-do-degelo",
+   "uso": "proteína de bento",
+   "perfil": "energetica",
    "status": "proposta"
   },
   {
@@ -18620,6 +21015,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-urso-da-lua-crescente",
+   "nome": "Carne de Urso-da-Lua Crescente",
+   "tipo": "proteina",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-da-lua-crescente",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
    "id": "carne-urso-de-espinha-alta",
    "nome": "Carne de Urso de Espinha Alta",
    "tipo": "proteina",
@@ -18655,6 +21063,18 @@
    "origem": "salmao-tempestade",
    "uso": "Coração elétrico (catalisador A)",
    "status": "proposta"
+  },
+  {
+   "id": "coracao-leao-de-juba-negra-dos-sem-cla",
+   "nome": "Coração de Leão-de-Juba-Negra dos Sem-Clã",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "leao-de-juba-negra-dos-sem-cla",
+   "uso": "Coração usado em estimulantes fortes",
+   "status": "planilha"
   },
   {
    "id": "coracao-tigre-da-nevasca",
@@ -19029,6 +21449,18 @@
    "status": "planilha"
   },
   {
+   "id": "garras-de-urso-da-lua",
+   "nome": "Garras de urso-da-lua",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-da-lua-crescente",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
    "id": "glandula-adrenal-hiena-alfa-do-canion",
    "nome": "Glândula adrenal de Hiena-Alfa do Cânion",
    "tipo": "alquimico",
@@ -19062,6 +21494,18 @@
    ],
    "origem": "leao-das-alturas",
    "uso": "Glândula adrenal",
+   "status": "planilha"
+  },
+  {
+   "id": "juba-negra-de-leao-de-juba-negra-dos-sem-cla",
+   "nome": "Juba negra de Leão-de-Juba-Negra dos Sem-Clã",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "leao-de-juba-negra-dos-sem-cla",
+   "uso": "mantos e estandartes",
    "status": "planilha"
   },
   {
@@ -19209,6 +21653,18 @@
    "status": "planilha"
   },
   {
+   "id": "pele-de-lobo-sombra",
+   "nome": "Pele de lobo-sombra",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lobo-sombra-do-degelo",
+   "uso": "mantos",
+   "status": "planilha"
+  },
+  {
    "id": "pele-de-pantera-noturna",
    "nome": "Pele de Pantera Noturna",
    "tipo": "material",
@@ -19242,6 +21698,18 @@
    ],
    "origem": "serpente-couraca",
    "uso": "artesanato, armas e armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "pele-negra-de-urso-da-lua",
+   "nome": "Pele negra de urso-da-lua",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "urso-da-lua-crescente",
+   "uso": "mantos",
    "status": "planilha"
   },
   {
@@ -19325,6 +21793,30 @@
     "ventos"
    ],
    "origem": "lobo-branco-anciao",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
+   "id": "presas-de-leao",
+   "nome": "Presas de leão",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "leao-de-juba-negra-dos-sem-cla",
+   "uso": "armas",
+   "status": "planilha"
+  },
+  {
+   "id": "presas-de-lobo-sombra",
+   "nome": "Presas de lobo-sombra",
+   "tipo": "material",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lobo-sombra-do-degelo",
    "uso": "armas",
    "status": "planilha"
   },
@@ -19446,6 +21938,18 @@
    ],
    "origem": "lobo-branco-anciao",
    "uso": "Sangue usado em pílulas de chakra",
+   "status": "planilha"
+  },
+  {
+   "id": "sangue-lobo-sombra-do-degelo",
+   "nome": "Sangue de Lobo-Sombra do Degelo",
+   "tipo": "alquimico",
+   "rank": "A",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "lobo-sombra-do-degelo",
+   "uso": "Sangue usado em pílulas de stamina",
    "status": "planilha"
   },
   {
@@ -19682,6 +22186,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-elefante-anciao-da-savana",
+   "nome": "Carne de Elefante-Ancião da Savana",
+   "tipo": "proteina",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "elefante-anciao-da-savana",
+   "uso": "proteína de bento",
+   "perfil": "nobre",
+   "status": "proposta"
+  },
+  {
    "id": "carne-esturjao-branco-glacial",
    "nome": "Carne de Esturjão-Branco Glacial",
    "tipo": "proteina",
@@ -19838,6 +22355,19 @@
    "status": "proposta"
   },
   {
+   "id": "carne-salamandra-gigante-ancestral",
+   "nome": "Carne de Salamandra-Gigante Ancestral",
+   "tipo": "proteina",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "salamandra-gigante-ancestral",
+   "uso": "proteína de bento",
+   "perfil": "ritual",
+   "status": "proposta"
+  },
+  {
    "id": "carne-salmao-raijin",
    "nome": "Carne de Salmão-Raijin",
    "tipo": "proteina",
@@ -19981,6 +22511,18 @@
    "status": "proposta"
   },
   {
+   "id": "chifre-de-gelo-cervo-espirito-do-degelo",
+   "nome": "Chifre de gelo de Cervo-Espírito do Degelo",
+   "tipo": "alquimico",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cervo-espirito-do-degelo",
+   "uso": "Chifre de gelo usado em alquimia S",
+   "status": "planilha"
+  },
+  {
    "id": "coracao-alquimico-urso-tita-da-montanha",
    "nome": "Coração alquímico de Urso-Titã da Montanha",
    "tipo": "alquimico",
@@ -20026,6 +22568,30 @@
    ],
    "origem": "urso-tita-da-geleira-eterna",
    "uso": "Coração usado em alquimia S",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-de-elefante",
+   "nome": "Couro de elefante",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "elefante-anciao-da-savana",
+   "uso": "armaduras",
+   "status": "planilha"
+  },
+  {
+   "id": "couro-do-espirito-de-cervo-espirito-do-degelo",
+   "nome": "Couro do espírito de Cervo-Espírito do Degelo",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cervo-espirito-do-degelo",
+   "uso": "mantos",
    "status": "planilha"
   },
   {
@@ -20389,6 +22955,18 @@
    "status": "planilha"
   },
   {
+   "id": "galhada-de-gelo-eterno",
+   "nome": "Galhada de gelo eterno",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "cervo-espirito-do-degelo",
+   "uso": "selos e armas",
+   "status": "planilha"
+  },
+  {
    "id": "garras-de-tita",
    "nome": "Garras de titã",
    "tipo": "material",
@@ -20398,6 +22976,18 @@
    ],
    "origem": "urso-tita-da-geleira-eterna",
    "uso": "armas",
+   "status": "planilha"
+  },
+  {
+   "id": "glandulas-de-salamandra-gigante-ancestral",
+   "nome": "Glândulas de Salamandra-Gigante Ancestral",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "salamandra-gigante-ancestral",
+   "uso": "pílulas de chakra",
    "status": "planilha"
   },
   {
@@ -20423,6 +23013,42 @@
    "origem": "pirarucu-rei-dos-mangues",
    "uso": "Língua real (lixa mítica)",
    "status": "proposta"
+  },
+  {
+   "id": "marfim-anciao-de-elefante-anciao-da-savana",
+   "nome": "Marfim ancião de Elefante-Ancião da Savana",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "elefante-anciao-da-savana",
+   "uso": "armas e selos",
+   "status": "planilha"
+  },
+  {
+   "id": "medula-elefante-anciao-da-savana",
+   "nome": "Medula de Elefante-Ancião da Savana",
+   "tipo": "alquimico",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "elefante-anciao-da-savana",
+   "uso": "Medula usada em alquimia S",
+   "status": "planilha"
+  },
+  {
+   "id": "muco-salamandra-gigante-ancestral",
+   "nome": "Muco de Salamandra-Gigante Ancestral",
+   "tipo": "alquimico",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "salamandra-gigante-ancestral",
+   "uso": "Muco usado em alquimia S de regeneração",
+   "status": "planilha"
   },
   {
    "id": "oleo-ancestral-leviatinho-das-ilhas",
@@ -20519,6 +23145,18 @@
    "origem": "esturjao-petreo-milenar",
    "uso": "Ovas de pedra (regeneração S)",
    "status": "proposta"
+  },
+  {
+   "id": "pele-da-salamandra-de-salamandra-gigante-ancestral",
+   "nome": "Pele da salamandra de Salamandra-Gigante Ancestral",
+   "tipo": "material",
+   "rank": "S",
+   "regioes": [
+    "errante"
+   ],
+   "origem": "salamandra-gigante-ancestral",
+   "uso": "armaduras",
+   "status": "planilha"
   },
   {
    "id": "pele-de-tita",
@@ -27071,8 +29709,8 @@
    "peca": "Zukin",
    "descricao": "Capuz de pele de coelho com penas de coruja na nuca. As orelhas costuradas tremem antes de você ouvir o perigo.",
    "propriedade": "Ouvido de Presa: +1 para perceber emboscadas na mata.",
-   "versao": 2,
-   "peso_kg": 1.2
+   "peso_kg": 1.2,
+   "versao": 2
   },
   {
    "id": "luvas-do-esquilo-de-galho",
@@ -27126,8 +29764,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas finas com a cauda do esquilo enrolada no punho, feitas para quem escala sem balançar um galho.",
    "propriedade": "Agarre de Galho: 1x por cena, não cai ao escalar ou saltar entre árvores.",
-   "versao": 2,
-   "peso_kg": 0.8
+   "peso_kg": 0.8,
+   "versao": 2
   },
   {
    "id": "botas-do-pato-de-lago",
@@ -27181,8 +29819,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias de palha forradas com pele de pato e untadas com a própria gordura. Atravessam o brejo sem encharcar.",
    "propriedade": "Passo Seco: sem penalidade de terreno alagado em viagens.",
-   "versao": 2,
-   "peso_kg": 1.2
+   "peso_kg": 1.2,
+   "versao": 2
   },
   {
    "id": "colete-do-javali-riscado",
@@ -27234,8 +29872,8 @@
    "peca": "Haramaki",
    "descricao": "Faixa de couro de javali que envolve o ventre. A gordura curtida fede, mas desvia presas e galhos.",
    "propriedade": "Couro Teimoso: −1 de dano no primeiro golpe de corte da cena.",
-   "versao": 2,
-   "peso_kg": 6.0
+   "peso_kg": 6.0,
+   "versao": 2
   },
   {
    "id": "manoplas-do-lobo-jovem",
@@ -27281,8 +29919,8 @@
    "peca": "Kote",
    "descricao": "Braçais de lobo jovem costurados com tendão. Dizem que dão coragem a quem ainda não caçou sozinho.",
    "propriedade": "Matilha: +1 no ataque quando um aliado luta na mesma cena.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "grevas-da-corca-amarela",
@@ -27330,8 +29968,8 @@
    "peca": "Suneate",
    "descricao": "Caneleiras de couro de corça reforçadas por um osso longo de garça. Tão leves que você esquece que estão ali.",
    "propriedade": "Fuga Silenciosa: +1 em fuga e furtividade a pé.",
-   "versao": 2,
-   "peso_kg": 2.4
+   "peso_kg": 2.4,
+   "versao": 2
   },
   {
    "id": "bracadeira-do-veado-real",
@@ -27384,8 +30022,8 @@
    "peca": "Kote",
    "descricao": "Braçadeira de couro nobre gravada com pó de chifre. Os galhos entalhados imitam a coroa do veado-real.",
    "propriedade": "Majestade da Mata: animais E e D da floresta hesitam 1 turno antes de atacar.",
-   "versao": 2,
-   "peso_kg": 1.2
+   "peso_kg": 1.2,
+   "versao": 2
   },
   {
    "id": "peitoral-do-urso-menor",
@@ -27438,8 +30076,8 @@
    "peca": "Dō",
    "descricao": "Couraça de pele de urso endurecida com gordura regenerativa. Ainda guarda o calor de quem hibernou dentro dela.",
    "propriedade": "Hibernação: recupera +1 de vida ao descansar em acampamento.",
-   "versao": 2,
-   "peso_kg": 7.5
+   "peso_kg": 7.5,
+   "versao": 2
   },
   {
    "id": "botas-da-jaguatirica-baixa",
@@ -27485,8 +30123,8 @@
    "peca": "Jika-tabi",
    "descricao": "Tabi de sola dividida em pele camuflada de jaguatirica, com tendões que amortecem o salto.",
    "propriedade": "Pata Macia: +1 no primeiro ataque surpresa da cena.",
-   "versao": 2,
-   "peso_kg": 1.8
+   "peso_kg": 1.8,
+   "versao": 2
   },
   {
    "id": "couraca-do-javardo-ferro",
@@ -27532,8 +30170,8 @@
    "peca": "Dō",
    "descricao": "Placas de couro grosso prensadas com presas curvas viradas para fora. Quem agarra, sangra.",
    "propriedade": "Espinhos de Presa: quem te agarra sofre 1 de dano por turno.",
-   "versao": 2,
-   "peso_kg": 8.5
+   "peso_kg": 8.5,
+   "versao": 2
   },
   {
    "id": "manoplas-do-lobo-cinzento-anciao",
@@ -27579,8 +30217,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas com os dentes do velho lobo cravados nos nós dos dedos. Cada soco é uma mordida.",
    "propriedade": "Mordida: socos causam sangramento leve (1 de dano por 2 turnos).",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "perneiras-do-cervo-de-chifre-largo",
@@ -27633,8 +30271,8 @@
    "peca": "Haidate",
    "descricao": "Coxais de pele flexível com lascas de chifre largo nas laterais, para saltar de cervo entre raízes.",
    "propriedade": "Salto de Cervo: 1x por cena, dobra o alcance de um salto.",
-   "versao": 2,
-   "peso_kg": 3.4
+   "peso_kg": 3.4,
+   "versao": 2
   },
   {
    "id": "peitoral-da-pantera-do-sub-bosque",
@@ -27686,8 +30324,8 @@
    "peca": "Dō",
    "descricao": "Couraça de pele negra de pantera com as garras curvas presas em leque no peito. Some nas sombras do sub-bosque.",
    "propriedade": "Sombra do Sub-Bosque: à noite na mata, inimigos têm −1 para te localizar.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "grevas-do-urso-de-espinha-alta",
@@ -27733,8 +30371,8 @@
    "peca": "Suneate",
    "descricao": "Grevas pesadas prensadas com os ossos densos do urso gigante. Uma investida derruba troncos.",
    "propriedade": "Passo de Gigante: não é derrubado por empurrões de criaturas até rank A.",
-   "versao": 2,
-   "peso_kg": 4.5
+   "peso_kg": 4.5,
+   "versao": 2
   },
   {
    "id": "manoplas-da-serpente-couraca",
@@ -27786,8 +30424,8 @@
    "peca": "Kote",
    "descricao": "Braçais de escamas rígidas com presas ocas embutidas no pulso, prontas para injetar veneno.",
    "propriedade": "Presa Oculta: 1x por cena, um bloqueio bem-sucedido envenena o atacante.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "couraca-do-urso-colosso-ancestral",
@@ -27839,8 +30477,8 @@
    "peca": "Ō-yoroi",
    "descricao": "A armadura mais pesada da Floresta do Fogo: ossos titânicos fundidos ao couro de um urso que viveu séculos.",
    "propriedade": "Coração Ancestral: 1x por missão, ao chegar a 0 de vida, fica de pé com 1.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "manto-do-abutre-rei-silencioso",
@@ -27886,8 +30524,8 @@
    "peca": "Jinbaori",
    "descricao": "Manto de penas reais que não fazem som algum ao vento. O abutre-rei nunca é ouvido antes de pousar.",
    "propriedade": "Voo Mudo: seus movimentos não fazem ruído; +2 em furtividade.",
-   "versao": 2,
-   "peso_kg": 4.5
+   "peso_kg": 4.5,
+   "versao": 2
   },
   {
    "id": "botas-do-colosso-antigo",
@@ -27940,8 +30578,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro ancestral com um osso titânico na sola. Quem as calça sente a floresta inteira sob os pés.",
    "propriedade": "Raízes: não pode ser movido contra a vontade e sente tremores a 1 km.",
-   "versao": 2,
-   "peso_kg": 2.2
+   "peso_kg": 2.2,
+   "versao": 2
   },
   {
    "id": "capuz-do-peixe-prata",
@@ -27988,8 +30626,8 @@
    "peca": "Zukin",
    "descricao": "Capuz de escamas prateadas que cortam o brilho do sol na água e cintilam fraco ao luar.",
    "propriedade": "Reflexo da Maré: +1 para enxergar debaixo d'água e contra ofuscamento.",
-   "versao": 2,
-   "peso_kg": 1.5
+   "peso_kg": 1.5,
+   "versao": 2
   },
   {
    "id": "luvas-do-caranguejo-pedra",
@@ -28043,8 +30681,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas com carapaça de caranguejo nos dedos. Perfeitas para catar mariscos entre rochas afiadas.",
    "propriedade": "Garra de Rocha: não se corta em corais e rochas; +1 para coletar mariscos.",
-   "versao": 2,
-   "peso_kg": 0.8
+   "peso_kg": 0.8,
+   "versao": 2
   },
   {
    "id": "botas-da-gaivota-salina",
@@ -28091,8 +30729,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias leves de osso de gaivota e penas secas, feitas para correr na areia molhada.",
    "propriedade": "Areia Firme: sem penalidade de movimento em praia e areia molhada.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "colete-da-lagosta-escura",
@@ -28145,8 +30783,8 @@
    "peca": "Haramaki",
    "descricao": "Colete de placas de lagosta-escura prensadas, com um caldo alquímico que as mantém flexíveis.",
    "propriedade": "Carapaça: −1 de dano de ataques perfurantes.",
-   "versao": 2,
-   "peso_kg": 6.0
+   "peso_kg": 6.0,
+   "versao": 2
   },
   {
    "id": "manoplas-da-garca-marinha",
@@ -28192,8 +30830,8 @@
    "peca": "Kote",
    "descricao": "Braçais de plumas e tendões longos. A garça espera horas imóvel pelo golpe certo, e quem os usa também.",
    "propriedade": "Paciência: se não agir num turno, o próximo ataque ganha +2.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "grevas-da-moreia-parda",
@@ -28246,8 +30884,8 @@
    "peca": "Suneate",
    "descricao": "Caneleiras de couro de moreia, escorregadias, com dentes moídos incrustados na borda.",
    "propriedade": "Escorregadio: +1 para escapar de agarrões.",
-   "versao": 2,
-   "peso_kg": 3.0
+   "peso_kg": 3.0,
+   "versao": 2
   },
   {
    "id": "peitoral-da-tartaruga-ilheu",
@@ -28300,8 +30938,8 @@
    "peca": "Dō",
    "descricao": "Couraça feita do casco de uma tartaruga-ilhéu. Nas costas ainda crescem algas miúdas.",
    "propriedade": "Recolher: 1x por cena, reduz pela metade um dano recebido.",
-   "versao": 2,
-   "peso_kg": 7.5
+   "peso_kg": 7.5,
+   "versao": 2
   },
   {
    "id": "bracadeiras-da-enguia-densa",
@@ -28347,8 +30985,8 @@
    "peca": "Kote",
    "descricao": "Braçadeiras de couro elástico banhadas em muco condutor. Formigam quando há chakra de Raio por perto.",
    "propriedade": "Condutor: +1 em técnicas de Raio; −1 de dano de Raio recebido.",
-   "versao": 2,
-   "peso_kg": 1.2
+   "peso_kg": 1.2,
+   "versao": 2
   },
   {
    "id": "botas-da-foca-ilhoa",
@@ -28401,8 +31039,8 @@
    "peca": "Tabi",
    "descricao": "Botas de pele grossa de foca isoladas com banha. Quentes até em mergulho de madrugada.",
    "propriedade": "Isolamento: ignora frio e a penalidade de água gelada.",
-   "versao": 2,
-   "peso_kg": 1.8
+   "peso_kg": 1.8,
+   "versao": 2
   },
   {
    "id": "couraca-do-crocodilo-salobro",
@@ -28448,8 +31086,8 @@
    "peca": "Dō",
    "descricao": "Couro pesado de crocodilo com as glândulas tóxicas secas no forro. Pesa, mas não perdoa.",
    "propriedade": "Couro Tóxico: quem morde ou agarra fica levemente envenenado.",
-   "versao": 2,
-   "peso_kg": 10.6
+   "peso_kg": 10.6,
+   "versao": 2
   },
   {
    "id": "manoplas-do-peixe-serrote",
@@ -28495,8 +31133,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas com as lâminas naturais do peixe-serrote formando uma serra no dorso da mão.",
    "propriedade": "Serra: socos contam como corte (+1 de dano).",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "perneiras-da-lontra-gigante",
@@ -28549,8 +31187,8 @@
    "peca": "Hakama",
    "descricao": "Hakama de pele densa de lontra, untada com óleo de foco. Não pesa nem encharcada.",
    "propriedade": "Nadador: nada na mesma velocidade em que anda.",
-   "versao": 2,
-   "peso_kg": 3.4
+   "peso_kg": 3.4,
+   "versao": 2
   },
   {
    "id": "peitoral-do-tubarao-cinza",
@@ -28603,8 +31241,8 @@
    "peca": "Dō",
    "descricao": "Couro bruto de tubarão que arranha quem o toca. O sangue no curtimento atiça o instinto de caça.",
    "propriedade": "Faro de Sangue: +1 no ataque contra alvos feridos.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "manoplas-da-serpente-marinha-azul",
@@ -28650,8 +31288,8 @@
    "peca": "Kote",
    "descricao": "Braçais de couro azul flexível com veneno nas costuras. Enrolam-se no braço como uma serpente viva.",
    "propriedade": "Bote: o primeiro ataque da cena age antes de todos.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "grevas-da-morsa-de-pedra",
@@ -28703,8 +31341,8 @@
    "peca": "Suneate",
    "descricao": "Grevas prensadas com as presas maciças da morsa. Aguentam pancada de onda e de martelo.",
    "propriedade": "Rocha na Maré: imune a derrubada por ondas e empurrões.",
-   "versao": 2,
-   "peso_kg": 4.5
+   "peso_kg": 4.5,
+   "versao": 2
   },
   {
    "id": "couraca-do-leviatinho-das-ilhas",
@@ -28756,8 +31394,8 @@
    "peca": "Ō-yoroi",
    "descricao": "Fundida com os ossos colossais do leviatinho. As placas soam como canto de baleia quando golpeadas.",
    "propriedade": "Canto Abissal: 1x por cena, ao ser atingido, inimigos próximos fazem teste ou ficam atordoados 1 turno.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "manoplas-do-polvo-rei-abissal",
@@ -28803,8 +31441,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas moldadas com tentáculos reforçados. As ventosas prendem armas e a tinta cega quem chega perto.",
    "propriedade": "Tinta Abissal: 1x por cena, cega o inimigo à sua frente por 1 turno.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "botas-da-baleia-vigia-das-mares",
@@ -28856,8 +31494,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro lendário com essência vital da baleia-vigia. Quem as usa pressente a maré antes de ela virar.",
    "propriedade": "Vigia: nunca é surpreendido na costa ou no mar.",
-   "versao": 2,
-   "peso_kg": 2.2
+   "peso_kg": 2.2,
+   "versao": 2
   },
   {
    "id": "capuz-do-lagarto-de-areia",
@@ -28904,8 +31542,8 @@
    "peca": "Zukin",
    "descricao": "Capuz de pele escamada com véu sobre boca e nariz. Tempestade de areia vira brisa.",
    "propriedade": "Véu: ignora cegueira e sufoco de tempestade de areia leve.",
-   "versao": 2,
-   "peso_kg": 1.2
+   "peso_kg": 1.2,
+   "versao": 2
   },
   {
    "id": "luvas-do-rato-do-deserto",
@@ -28959,8 +31597,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas com dentes de rato nas pontas dos dedos, boas para cavar raízes e abrir cascas.",
    "propriedade": "Cavar: +1 para coletar raízes e achar água no deserto.",
-   "versao": 2,
-   "peso_kg": 0.8
+   "peso_kg": 0.8,
+   "versao": 2
   },
   {
    "id": "botas-do-passaro-da-duna",
@@ -29007,8 +31645,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias de osso oco e penas que não deixam a areia quente queimar a sola.",
    "propriedade": "Sola Fria: ignora dano de areia escaldante.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "colete-da-raposa-do-deserto",
@@ -29061,8 +31699,8 @@
    "peca": "Haramaki",
    "descricao": "Colete de pele clara de raposa que reflete o sol. Vira sombra fresca ao meio-dia.",
    "propriedade": "Reflexo: dobra o tempo até o cansaço por calor.",
-   "versao": 2,
-   "peso_kg": 6.0
+   "peso_kg": 6.0,
+   "versao": 2
   },
   {
    "id": "manoplas-da-serpente-de-areia-clara",
@@ -29108,8 +31746,8 @@
    "peca": "Kote",
    "descricao": "Braçais flexíveis de couro de serpente da areia, com veneno fraco nas costuras.",
    "propriedade": "Peçonha Leve: 1x por cena, um soco envenena levemente.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "grevas-da-lebre-das-dunas",
@@ -29162,8 +31800,8 @@
    "peca": "Suneate",
    "descricao": "Caneleiras leves de pele de lebre, com a glândula estimulante curtida no couro.",
    "propriedade": "Disparada: +1 em fuga e corrida na areia.",
-   "versao": 2,
-   "peso_kg": 2.4
+   "peso_kg": 2.4,
+   "versao": 2
   },
   {
    "id": "peitoral-do-lagarto-couracado",
@@ -29216,8 +31854,8 @@
    "peca": "Dō",
    "descricao": "Couraça de escamas grossas que esquentam de dia e devolvem o calor à noite.",
    "propriedade": "Calor Guardado: imune ao frio da noite no deserto.",
-   "versao": 2,
-   "peso_kg": 7.5
+   "peso_kg": 7.5,
+   "versao": 2
   },
   {
    "id": "bracadeiras-da-serpente-cuspideira",
@@ -29263,8 +31901,8 @@
    "peca": "Kote",
    "descricao": "Braçadeiras com presas ocas que, apertadas, cospem veneno muscular a dois passos.",
    "propriedade": "Cusparada: 1x por cena, ataque a curta distância que trava um membro do alvo por 1 turno.",
-   "versao": 2,
-   "peso_kg": 1.2
+   "peso_kg": 1.2,
+   "versao": 2
   },
   {
    "id": "botas-do-antilope-seco",
@@ -29317,8 +31955,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro flexível com pó de chifre na sola. A areia dura nem arranha.",
    "propriedade": "Corrida Longa: viagens a pé contam 10% menos distância.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "couraca-do-javali-das-dunas",
@@ -29371,8 +32009,8 @@
    "peca": "Dō",
    "descricao": "Couraça de pele espessa encharcada de banha forte. Areia e lâminas escorregam.",
    "propriedade": "Couro Untado: −1 de dano de corte e de areia.",
-   "versao": 2,
-   "peso_kg": 8.5
+   "peso_kg": 8.5,
+   "versao": 2
   },
   {
    "id": "manoplas-do-escorpiao-negro-gigante",
@@ -29418,8 +32056,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas com dois ferrões raros nos nós dos dedos. O veneno nervoso escorre pelos sulcos.",
    "propriedade": "Ferroada: 1x por cena, um soco pode paralisar (alvo perde 1 turno se falhar no teste).",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "perneiras-do-lobo-do-deserto",
@@ -29472,8 +32110,8 @@
    "peca": "Haidate",
    "descricao": "Coxais de couro grosso de lobo do deserto. Quem os usa ataca por onde a miragem engana.",
    "propriedade": "Miragem: +1 para flanquear e emboscar em campo aberto.",
-   "versao": 2,
-   "peso_kg": 3.4
+   "peso_kg": 3.4,
+   "versao": 2
   },
   {
    "id": "peitoral-do-leao-de-areia",
@@ -29526,8 +32164,8 @@
    "peca": "Dō",
    "descricao": "Couraça de couro premium com a juba dourada costurada no colarinho. Impõe respeito antes da luta.",
    "propriedade": "Rugido: 1x por cena, inimigos rank C ou menor hesitam 1 turno.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "manoplas-da-serpente-imperial-das-dunas",
@@ -29573,8 +32211,8 @@
    "peca": "Kote",
    "descricao": "Braçais de escamas raras douradas e veneno alucinógeno. Quem é tocado vê dunas onde não há.",
    "propriedade": "Alucinação: acerto crítico confunde o alvo por 1 turno.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "grevas-do-lagarto-colosso-solar",
@@ -29627,8 +32265,8 @@
    "peca": "Suneate",
    "descricao": "Grevas de couraça pesada, quentes como pedra ao sol. Esmagam escorpiões sem perceber.",
    "propriedade": "Peso Solar: chutes derrubam alvos rank B ou menor (teste).",
-   "versao": 2,
-   "peso_kg": 5.6
+   "peso_kg": 5.6,
+   "versao": 2
   },
   {
    "id": "couraca-do-verme-gigante-do-deserto",
@@ -29681,8 +32319,8 @@
    "peca": "Ō-yoroi",
    "descricao": "Placas quitinosas colossais, anel sobre anel, como o verme que engole caravanas inteiras.",
    "propriedade": "Anéis: absorve o primeiro crítico da cena; 1x por cena, pode se enterrar na areia.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "manoplas-do-escorpiao-deus-das-dunas",
@@ -29728,8 +32366,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas moldadas com o ferrão mítico. O veneno absoluto fica preso numa gota âmbar no punho.",
    "propriedade": "Gota Absoluta: 1x por missão, um golpe envenena gravemente, qualquer que seja o rank.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "botas-do-leao-ancestral-do-vento",
@@ -29782,8 +32420,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro lendário do leão ancestral. Cada passo levanta um redemoinho.",
    "propriedade": "Vendaval: +2 em deslocamento e fuga; não deixa rastro na areia.",
-   "versao": 2,
-   "peso_kg": 2.2
+   "peso_kg": 2.2,
+   "versao": 2
   },
   {
    "id": "capuz-da-cabra-da-encosta",
@@ -29837,8 +32475,8 @@
    "peca": "Zukin",
    "descricao": "Capuz rústico de couro de cabra com forro de lã. Corta o vento gelado das encostas.",
    "propriedade": "Abrigo: ignora penalidade de vento forte e frio leve.",
-   "versao": 2,
-   "peso_kg": 1.5
+   "peso_kg": 1.5,
+   "versao": 2
   },
   {
    "id": "luvas-do-roedor-de-pedra",
@@ -29885,8 +32523,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas com dentes de roedor que mordem a rocha. Boas para subir por fendas.",
    "propriedade": "Fenda: +1 para escalar rocha.",
-   "versao": 2,
-   "peso_kg": 0.8
+   "peso_kg": 0.8,
+   "versao": 2
   },
   {
    "id": "botas-do-passaro-do-penhasco",
@@ -29940,8 +32578,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias de osso oco amarradas com penas leves. Firmes em trilhas de um palmo.",
    "propriedade": "Equilíbrio: não escorrega em trilhas estreitas.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "colete-da-raposa-montanhosa",
@@ -29994,8 +32632,8 @@
    "peca": "Haramaki",
    "descricao": "Colete de pele espessa de raposa da serra. Quente, leve e da cor da névoa ao amanhecer.",
    "propriedade": "Névoa: +1 em furtividade com neblina.",
-   "versao": 2,
-   "peso_kg": 6.0
+   "peso_kg": 6.0,
+   "versao": 2
   },
   {
    "id": "manoplas-da-serpente-cinza",
@@ -30041,8 +32679,8 @@
    "peca": "Kote",
    "descricao": "Braçais de couro de serpente cinza, iguais à rocha. O veneno dorme nas costuras.",
    "propriedade": "Camuflagem de Rocha: parado, seus braços parecem pedra; +1 em emboscada.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "grevas-do-cabrito-pedra",
@@ -30095,8 +32733,8 @@
    "peca": "Suneate",
    "descricao": "Caneleiras de couro resistente curtido com leite concentrado. Dão pernas de cabrito.",
    "propriedade": "Escalada: sobe encostas sem teste até rank D.",
-   "versao": 2,
-   "peso_kg": 2.4
+   "peso_kg": 2.4,
+   "versao": 2
   },
   {
    "id": "peitoral-do-urso-da-montanha-baixa",
@@ -30149,8 +32787,8 @@
    "peca": "Dō",
    "descricao": "Couraça de pele grossa de urso prensada em camadas. Cheira a pinho e a caverna.",
    "propriedade": "Robusto: −1 de dano de impacto.",
-   "versao": 2,
-   "peso_kg": 7.5
+   "peso_kg": 7.5,
+   "versao": 2
   },
   {
    "id": "bracadeiras-da-aguia-serrana",
@@ -30196,8 +32834,8 @@
    "peca": "Yugake",
    "descricao": "Luva de arqueiro com penas longas e um olho de águia preservado no punho. A mira fica fria.",
    "propriedade": "Mira: +1 em ataques à distância.",
-   "versao": 2,
-   "peso_kg": 1.2
+   "peso_kg": 1.2,
+   "versao": 2
   },
   {
    "id": "botas-da-cabra-alfa-das-rochas",
@@ -30250,8 +32888,8 @@
    "peca": "Tabi",
    "descricao": "Botas reforçadas com pó de chifre na biqueira. Um coice racha pedra.",
    "propriedade": "Coice: chutes empurram o alvo 2 metros.",
-   "versao": 2,
-   "peso_kg": 1.8
+   "peso_kg": 1.8,
+   "versao": 2
   },
   {
    "id": "couraca-do-urso-da-serra-negra",
@@ -30304,8 +32942,8 @@
    "peca": "Dō",
    "descricao": "Couraça pesada de pele negra de urso, com gordura forte entre as camadas. Aguenta avalanche.",
    "propriedade": "Avalanche: −1 de dano de impacto e de queda.",
-   "versao": 2,
-   "peso_kg": 10.6
+   "peso_kg": 10.6,
+   "versao": 2
   },
   {
    "id": "manoplas-da-serpente-quebra-osso",
@@ -30351,8 +32989,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas de escamas grossas que apertam como a serpente que lhes dá nome.",
    "propriedade": "Constrição: agarrões causam +1 de dano por turno.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "perneiras-do-leopardo-das-rochas",
@@ -30405,8 +33043,8 @@
    "peca": "Haidate",
    "descricao": "Coxais de couro camuflado das rochas. Só se percebe o leopardo quando ele já saltou.",
    "propriedade": "Salto de Emboscada: +2 no primeiro ataque se começou escondido.",
-   "versao": 2,
-   "peso_kg": 3.4
+   "peso_kg": 3.4,
+   "versao": 2
   },
   {
    "id": "peitoral-do-leao-das-alturas",
@@ -30459,8 +33097,8 @@
    "peca": "Dō",
    "descricao": "Couraça de couro premium com glândula adrenal no curtimento. O coração acelera junto com o trovão.",
    "propriedade": "Adrenalina: com menos da metade da vida, +1 em todos os ataques.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "manoplas-da-serpente-imperial-da-serra",
@@ -30506,8 +33144,8 @@
    "peca": "Kote",
    "descricao": "Braçais de escamas raras que estalam em dia de tempestade. O veneno brilha nas frestas.",
    "propriedade": "Estalo: 1x por cena, uma técnica de Raio custa 1 de chakra a menos.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "grevas-do-lobo-alfa-da-tempestade",
@@ -30560,8 +33198,8 @@
    "peca": "Suneate",
    "descricao": "Grevas de couro raro do lobo alfa, firmes em chão molhado de chuva e lama.",
    "propriedade": "Firmeza: +1 contra derrubada e atordoamento.",
-   "versao": 2,
-   "peso_kg": 4.5
+   "peso_kg": 4.5,
+   "versao": 2
   },
   {
    "id": "couraca-do-urso-tita-da-montanha",
@@ -30614,8 +33252,8 @@
    "peca": "Ō-yoroi",
    "descricao": "Ossos titânicos sobre couro, com o coração alquímico pulsando no peito como um tambor.",
    "propriedade": "Tambor de Guerra: 1x por missão, aliados na cena ganham +1 por 3 turnos.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "manoplas-da-serpente-deus-das-rochas",
@@ -30661,8 +33299,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas de escamas míticas que já levaram mil raios e nunca racharam.",
    "propriedade": "Para-raios: 1x por cena, absorve uma técnica de Raio e devolve metade do dano.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "botas-do-leao-ancestral-do-pico",
@@ -30715,8 +33353,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro lendário. Cada passo soa como trovão longe nos vales.",
    "propriedade": "Trovoada: 1x por cena, um salto que atordoa os inimigos onde você pousa.",
-   "versao": 2,
-   "peso_kg": 2.2
+   "peso_kg": 2.2,
+   "versao": 2
   },
   {
    "id": "capuz-de-lagarto-pedra",
@@ -30758,8 +33396,8 @@
    "peca": "Zukin",
    "descricao": "Capuz de pele escamada clara com osso de ave na viseira. Deitado no chão, você parece pedra.",
    "propriedade": "Seixo: +1 para se esconder em terreno pedregoso.",
-   "versao": 2,
-   "peso_kg": 1.5
+   "peso_kg": 1.5,
+   "versao": 2
   },
   {
    "id": "luvas-do-cascalho-vivo",
@@ -30807,8 +33445,8 @@
    "peca": "Tekkō",
    "descricao": "Luvas de couro de rato do cascalho com dentes nos nós. Cavam terra seca como pá.",
    "propriedade": "Escavar: +1 para extrair minério E.",
-   "versao": 2,
-   "peso_kg": 0.8
+   "peso_kg": 0.8,
+   "versao": 2
   },
   {
    "id": "botas-do-lagomorfo-rochoso",
@@ -30850,8 +33488,8 @@
    "peca": "Waraji",
    "descricao": "Sandálias de pele leve com carapaça de inseto na sola, contra espinhos e cacos quentes.",
    "propriedade": "Sola de Casca: ignora dano de terreno com espinhos e cacos.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "ombreiras-da-raposa-da-pedra",
@@ -30893,8 +33531,8 @@
    "peca": "Sode",
    "descricao": "Ombreiras de couro de raposa presas a ossos de coruja. A poeira escorre sem grudar.",
    "propriedade": "Poeira: +1 em fuga durante tempestade de poeira.",
-   "versao": 2,
-   "peso_kg": 3.0
+   "peso_kg": 3.0,
+   "versao": 2
   },
   {
    "id": "calcas-do-canguru-rochoso",
@@ -30942,8 +33580,8 @@
    "peca": "Hakama",
    "descricao": "Hakama de couro firme com tendões elásticos ao longo das pernas.",
    "propriedade": "Salto Rochoso: salta o dobro da altura normal.",
-   "versao": 2,
-   "peso_kg": 3.0
+   "peso_kg": 3.0,
+   "versao": 2
   },
   {
    "id": "manoplas-do-besouro-de-quartzo",
@@ -30984,8 +33622,8 @@
    "peca": "Tekkō",
    "descricao": "Manoplas de casca de besouro-de-quartzo que brilham ao sol e racham pedra mole.",
    "propriedade": "Cristal: +1 de dano contra criaturas de pedra e de carapaça.",
-   "versao": 2,
-   "peso_kg": 1.0
+   "peso_kg": 1.0,
+   "versao": 2
   },
   {
    "id": "peitoral-da-hiena-da-pedra",
@@ -31033,8 +33671,8 @@
    "peca": "Dō",
    "descricao": "Couraça de couro de hiena da pedra quente. O sangue catalisador no forro esquenta em combate.",
    "propriedade": "Carniceira: +1 no ataque contra alvos caídos ou em fuga.",
-   "versao": 2,
-   "peso_kg": 7.5
+   "peso_kg": 7.5,
+   "versao": 2
   },
   {
    "id": "botas-do-lagarto-couracado",
@@ -31082,8 +33720,8 @@
    "peca": "Tabi",
    "descricao": "Botas com placas de escamas grossas. Esmagam escorpiões pequenos sem sentir.",
    "propriedade": "Placas: imune a ferroadas e mordidas nos pés de rank D ou menor.",
-   "versao": 2,
-   "peso_kg": 1.8
+   "peso_kg": 1.8,
+   "versao": 2
   },
   {
    "id": "elmo-do-abutre-do-canion",
@@ -31124,8 +33762,8 @@
    "peca": "Kabuto",
    "descricao": "Elmo leve de ossos de abutre com crista de penas longas. Enxerga de longe quem está morrendo.",
    "propriedade": "Olhar de Carniça: vê a vida restante aproximada dos inimigos.",
-   "versao": 2,
-   "peso_kg": 1.8
+   "peso_kg": 1.8,
+   "versao": 2
   },
   {
    "id": "couraca-do-javali-rochoso",
@@ -31173,8 +33811,8 @@
    "peca": "Dō",
    "descricao": "Seis camadas de pele espessa endurecida com banha forte. Parece um pedaço de penhasco andando.",
    "propriedade": "Investida: correr e atacar na mesma ação dá +2 de dano.",
-   "versao": 2,
-   "peso_kg": 8.5
+   "peso_kg": 8.5,
+   "versao": 2
   },
   {
    "id": "manoplas-do-escorpiao-terrano",
@@ -31215,8 +33853,8 @@
    "peca": "Tekkō",
    "descricao": "Placas quitinosas articuladas com um ferrão raro no punho. Agarram e espetam.",
    "propriedade": "Pinça: agarrões prendem por 1 turno extra.",
-   "versao": 2,
-   "peso_kg": 1.4
+   "peso_kg": 1.4,
+   "versao": 2
   },
   {
    "id": "grevas-do-emu-gigante",
@@ -31264,8 +33902,8 @@
    "peca": "Suneate",
    "descricao": "Grevas de couro e penas de emu. Aguentam dias de corrida pelo planalto.",
    "propriedade": "Galope: viagens a pé na Pedra contam 15% menos distância.",
-   "versao": 2,
-   "peso_kg": 4.2
+   "peso_kg": 4.2,
+   "versao": 2
   },
   {
    "id": "peitoral-da-serpente-imperial",
@@ -31313,8 +33951,8 @@
    "peca": "Dō",
    "descricao": "Escamas raras tratadas com veneno alucinógeno. Os desenhos parecem se mexer.",
    "propriedade": "Hipnose: quem te encara tem −1 no primeiro ataque.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "elmo-do-escorpiao-rei-de-obsidiana",
@@ -31355,8 +33993,8 @@
    "peca": "Kabuto",
    "descricao": "Elmo negro de carapaça com dois ferrões curvos no lugar dos chifres. Reflete a luz como vidro vulcânico.",
    "propriedade": "Kuwagata: cabeçadas envenenam; +1 de defesa contra golpes na cabeça.",
-   "versao": 2,
-   "peso_kg": 2.7
+   "peso_kg": 2.7,
+   "versao": 2
   },
   {
    "id": "botas-do-leao-terrano",
@@ -31404,8 +34042,8 @@
    "peca": "Tabi",
    "descricao": "Botas de couro premium do leão terrano. Quedas altas viram passos.",
    "propriedade": "Queda Felina: metade do dano de queda.",
-   "versao": 2,
-   "peso_kg": 2.2
+   "peso_kg": 2.2,
+   "versao": 2
   },
   {
    "id": "couraca-do-verme-colossal",
@@ -31453,8 +34091,8 @@
    "peca": "Ō-yoroi",
    "descricao": "Placas do verme colossal do subsolo. Dizem que ainda se mexem quando o dono dorme.",
    "propriedade": "Subsolo: 1x por cena, atravessa até 10 metros de terra.",
-   "versao": 2,
-   "peso_kg": 9.0
+   "peso_kg": 9.0,
+   "versao": 2
   },
   {
    "id": "elmo-do-escorpiao-deus",
@@ -31495,8 +34133,8 @@
    "peca": "Menpō",
    "descricao": "Máscara de carapaça mítica que respira junto com quem a veste. Olhos vazios, veneno absoluto.",
    "propriedade": "Terror: inimigos rank B ou menor fazem teste ou fogem no primeiro turno.",
-   "versao": 2,
-   "peso_kg": 2.7
+   "peso_kg": 2.7,
+   "versao": 2
   },
   {
    "id": "grevas-do-leao-ancestral",
@@ -31544,8 +34182,8 @@
    "peca": "Haidate",
    "descricao": "Coxais de couro lendário que endurecem como granito quando o dono para de se mover.",
    "propriedade": "Monólito: parado, recebe metade do dano de impacto.",
-   "versao": 2,
-   "peso_kg": 4.5
+   "peso_kg": 4.5,
+   "versao": 2
   }
  ],
  "pergaminhos": [

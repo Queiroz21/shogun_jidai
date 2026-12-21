@@ -264,22 +264,89 @@ def monte_de_neve(n=34):
     d.ellipse([3, 25, 31, 33], fill=(150, 176, 206, 255)); d.ellipse([4, 24, 30, 31], fill=(236, 244, 252, 255)); d.ellipse([9, 25, 19, 28], fill=(255, 255, 255, 255))
     return l
 
+# ---- territórios errantes (21/12): elefante, cores por bicho, detalhes e chão de cada território
+def d_elefante(c, col):
+    hx, hy, yb = quad(c, col, L=18, H=11, leg=6, head=7, tail="curta", x0=5)
+    c.ell(hx - 3, hy - 1, hx + 3, hy + 8, mul(col, .85))  # orelha grande
+    c.line([(hx + 6, hy + 5), (hx + 8, hy + 9), (hx + 7, hy + 13)], mul(col, .9), 2)  # tromba
+    c.line([(hx + 5, hy + 7), (hx + 9, hy + 10), (hx + 11, hy + 9)], (244, 238, 220), 1)  # presas
+ERR_COR = {"tanuki-do-degelo": (124, 100, 76), "lebre-parda-do-degelo": (150, 124, 94), "marta-do-pinhal": (112, 74, 44), "galo-silvestre-do-degelo": (44, 42, 52),
+           "cervo-sika-do-degelo": (150, 96, 58), "lince-do-degelo": (176, 150, 118), "urso-pardo-saqueador": (104, 70, 44), "javali-de-lama-gelada": (98, 92, 88),
+           "lobo-sombra-do-degelo": (70, 70, 80), "cervo-espirito-do-degelo": (226, 240, 250),
+           "lontra-ladra-do-vale": (96, 68, 48), "sapo-cururu-do-vale": (140, 122, 70), "garca-cinzenta-dos-vaus": (170, 174, 182), "tartaruga-mordedora-do-vau": (84, 88, 60),
+           "mamushi-do-vale": (140, 110, 80), "cao-selvagem-dos-foragidos": (178, 130, 76), "crocodilo-do-vau": (78, 96, 60), "corvo-gigante-ladrao": (40, 38, 48),
+           "urso-da-lua-crescente": (36, 34, 40), "salamandra-gigante-ancestral": (100, 86, 70),
+           "galinha-d-angola-selvagem": (84, 88, 100), "rato-saltador-da-savana": (196, 160, 110), "gazela-de-poeira": (200, 150, 96), "chacal-da-poeira": (176, 128, 80),
+           "javali-verrugoso": (120, 100, 84), "mamba-cinza-da-savana": (140, 140, 128), "bufalo-negro-dos-nomades": (48, 44, 46), "guepardo-da-poeira": (220, 176, 100),
+           "leao-de-juba-negra-dos-sem-cla": (206, 160, 96), "elefante-anciao-da-savana": (138, 134, 130)}
+def errante_detalhe(c, a, col):
+    i = a["id"]; esc = (30, 26, 30)
+    if i == "tanuki-do-degelo":  # máscara escura e cauda listrada
+        c.rect(19, 12, 24, 14, esc); c.px(23, 13, (240, 230, 200))
+        for x in (3, 5): c.line([(x, 14), (x, 18)], esc)
+    elif i == "lebre-parda-do-degelo":
+        for x, y in ((12, 18), (15, 21)): c.px(x, y, (236, 238, 242)); c.px(x + 1, y, (236, 238, 242))  # resto do pelo branco
+    elif i == "marta-do-pinhal": c.ell(21, 20, 24, 23, (230, 190, 80))  # peito amarelo
+    elif i == "galo-silvestre-do-degelo":
+        c.rect(22, 9, 24, 10, (220, 40, 40))  # sobrancelha vermelha
+        for x in (3, 5, 7): c.line([(9, 18), (x, 12)], mul(col, 1.3))  # cauda em lira
+    elif i == "cervo-sika-do-degelo":
+        for x, y in ((11, 15), (14, 14), (17, 15), (13, 17)): c.px(x, y, (246, 240, 226))
+    elif i == "gazela-de-poeira": c.line([(10, 18), (20, 18)], (70, 50, 40))
+    elif i == "lince-do-degelo": c.px(24, 7, esc); c.px(25, 8, esc)  # pincel da orelha
+    elif i == "javali-de-lama-gelada":
+        for x, y in ((10, 14), (14, 13), (18, 15)): c.px(x, y, (214, 232, 244))  # lama congelada
+    elif i == "lobo-sombra-do-degelo": c.px(24, 13, (240, 60, 60))  # olho vermelho
+    elif i == "cervo-espirito-do-degelo":
+        for x, y in ((23, 3), (26, 2), (21, 4), (28, 5)): c.px(x, y, (160, 220, 255))  # galhada de gelo
+    elif i == "mamushi-do-vale":
+        for x, y in ((8, 22), (13, 26), (18, 22), (22, 24)): c.px(x, y, (70, 50, 40))
+    elif i == "cao-selvagem-dos-foragidos": c.rect(21, 15, 24, 16, (150, 40, 40))  # restos de coleira vermelha
+    elif i == "corvo-gigante-ladrao":  # cabeça preta, bico escuro e uma kunai roubada
+        c.ell(14, 6, 21, 13, col); c.poly([(20, 8), (25, 10), (20, 12)], (70, 70, 80)); c.px(18, 9, (230, 200, 60))
+        c.line([(22, 12), (27, 15)], (200, 206, 216)); c.px(28, 16, (150, 40, 40))
+    elif i == "urso-da-lua-crescente": c.d.arc([21, 15, 27, 20], 20, 160, fill=(240, 236, 220, 255))  # lua no peito
+    elif i == "salamandra-gigante-ancestral":
+        for x, y in ((12, 19), (16, 20), (20, 19)): c.px(x, y, mul(col, 1.4))
+    elif i == "galinha-d-angola-selvagem":
+        for x, y in ((12, 18), (15, 20), (18, 18), (14, 22), (19, 21)): c.px(x, y, (246, 246, 246))
+        c.px(23, 9, (60, 140, 220))
+    elif i == "chacal-da-poeira": c.line([(10, 13), (20, 13)], (40, 36, 40))  # dorso preto
+    elif i == "javali-verrugoso": c.px(25, 15, (150, 120, 100)); c.px(27, 16, (150, 120, 100))
+    elif i == "guepardo-da-poeira":
+        for x, y in ((11, 15), (14, 17), (17, 15), (19, 18)): c.px(x, y, (40, 36, 40))
+        c.line([(25, 14), (25, 17)], (40, 36, 40))  # lágrima preta
+    elif i == "leao-de-juba-negra-dos-sem-cla": c.ell(18, 8, 26, 19, (46, 36, 34)); c.ell(21, 11, 27, 16, col); c.px(25, 12, esc); c.px(4, 12, (46, 36, 34))
+    elif i == "bufalo-negro-dos-nomades": c.rect(20, 9, 26, 10, (200, 190, 170))  # chifres em capacete
+def chao_errante(area, n=34):
+    l = Image.new("RGBA", (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(l)
+    if area == "refugio-do-degelo":  # lama com neve derretendo
+        d.ellipse([4, 25, 30, 32], fill=(96, 80, 62, 255)); d.ellipse([6, 25, 16, 29], fill=(226, 236, 246, 255)); d.ellipse([20, 27, 28, 31], fill=(120, 150, 170, 255))
+    elif area == "vale-dos-foragidos":  # margem de rio com capim
+        d.ellipse([3, 25, 31, 32], fill=(70, 120, 70, 255)); d.ellipse([18, 27, 31, 32], fill=(70, 140, 190, 255))
+        for x in (5, 8, 11): d.line([(x, 27), (x - 1, 23)], fill=(90, 150, 70, 255))
+    else:  # capim seco da savana
+        d.ellipse([3, 25, 31, 32], fill=(186, 150, 90, 255)); d.ellipse([8, 26, 20, 30], fill=(206, 176, 112, 255))
+        for x in (4, 7, 26, 29): d.line([(x, 28), (x + 1, 22)], fill=(200, 170, 80, 255))
+    return l
+
 DES = {"lobo": d_lobo, "felino": d_felino, "urso": d_urso, "javali": d_javali, "cervo": d_cervo, "cabra": d_cabra,
        "coelho": d_coelho, "roedor": d_roedor, "ave": d_ave, "coruja": d_coruja, "rapina": d_rapina, "ave-grande": d_ave_grande,
        "sapo": d_sapo, "tartaruga": d_tartaruga, "serpente": d_serpente, "lagarto": d_lagarto, "escorpiao": d_escorpiao,
        "inseto": d_inseto, "caranguejo": d_caranguejo, "concha": d_concha, "polvo": d_polvo, "peixe": d_peixe,
        "tubarao": d_tubarao, "raia": d_raia, "foca": d_foca, "baleia": d_baleia, "verme": d_verme, "colosso": d_colosso,
-       "mamute": d_mamute, "boi": d_boi}
+       "mamute": d_mamute, "boi": d_boi, "elefante": d_elefante}
 
 def animal_tile(a):
     c = Px(34); rank = a["rank"]; arq = a["arquetipo"]
     if "leao" in a["id"]: fn = d_leao
     else: fn = DES[arq]
-    col = NEVE_COR.get(a["id"], (230, 234, 240)) if a.get("neve") else cor_de(a["nome"], arq, a["regiao"])
+    col = NEVE_COR.get(a["id"], (230, 234, 240)) if a.get("neve") else ERR_COR.get(a["id"]) or cor_de(a["nome"], arq, a["regiao"]) if a.get("errante") else cor_de(a["nome"], arq, a["regiao"])
     fn(c, col)
     if a.get("neve"): neve_detalhe(c, a, col)
+    if a.get("errante"): errante_detalhe(c, a, col)
     c.shade(); c.outline()
-    c.under(monte_de_neve() if a.get("neve") else ground_shadow(34, 17, 29, 12, 3))
+    c.under(monte_de_neve() if a.get("neve") else chao_errante(a["areas"][0]) if a.get("errante") else ground_shadow(34, 17, 29, 12, 3))
     if RI[rank] >= 4: c.under(aura_layer(34, 17, 17, 16, mul(RANKC[rank], 1.1), 60 + 15 * (RI[rank] - 4)))
     if RI[rank] >= 4:
         random.seed(a["id"])

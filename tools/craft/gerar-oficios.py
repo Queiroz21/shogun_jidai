@@ -25,7 +25,7 @@ def slug(text):
 
 RANKS = ["E", "D", "C", "B", "A", "S", "SS"]
 RI = {r: i for i, r in enumerate(RANKS)}
-REG = {"Fogo": "fogo", "Água": "agua", "Vento": "ventos", "Relâmpago": "relampago", "Terra": "pedra", "Pedra": "pedra"}
+REG = {"Fogo": "fogo", "Água": "agua", "Vento": "ventos", "Relâmpago": "relampago", "Terra": "pedra", "Pedra": "pedra", "Errante": "errante"}
 REG_NOME = {"fogo": "Fogo", "agua": "Água", "ventos": "Vento", "relampago": "Relâmpago", "pedra": "Pedra"}
 GRUPO_PADRAO = {"E": "Comuns", "D": "Incomuns", "C": "Notáveis", "B": "Perigosos", "A": "Elite", "S": "Lendários"}
 
@@ -43,6 +43,12 @@ NEVE_NOMES = {}
 for k, (nome, reg_txt, rank, onde, carne, comport, alq, recursos, desc) in enumerate(NEVE.ANIMAIS):
     rows.append((len(rows) + 1, nome, reg_txt, rank, None, carne or "", comport, alq, recursos, "Sim" if carne else "Não", onde, desc))
     NEVE_NOMES[nome] = NEVE.AREA_ANIMAL[reg_txt]
+
+# fauna dos territórios errantes (tools/craft/errantes.py, pedido de 21/12): regiao "errante" + areas do território
+import errantes as ERR
+for area, lista in ERR.ANIMAIS.items():
+    for nome, rank, onde, carne, comport, alq, recursos, desc in lista:
+        rows.append((len(rows) + 1, nome, ERR.REGIAO, rank, None, carne or "", comport, alq, recursos, "Sim" if carne else "Não", onde, desc))
 
 # ------------------------------------------- propriedades derivadas (proposta)
 PERFIS = {
@@ -77,12 +83,16 @@ REGIAO_BONUS = {  # bônus que a proteína leva para o bento (ver "Avanço dos b
     "ventos":    "Sombra do Oásis: −50% de desgaste por calor e sede no deserto.",
     "relampago": "Ar das Alturas: ignora a penalidade de altitude e de tempestade.",
     "pedra":     "Pés de Pedra: ignora a penalidade de terreno pedregoso ou rachado.",
+    "errante":   "Território errante: o bônus depende do território (veja errantes.py).",
 }
 PERIGO = {"E": "baixo", "D": "moderado", "C": "alto", "B": "perigoso", "A": "muito perigoso", "S": "letal", "SS": "apocalíptico"}
 GRUPO_MIN = {"E": 1, "D": 1, "C": 2, "B": 2, "A": 3, "S": 4, "SS": 5}
 PORCOES = {"E": 1, "D": 2, "C": 2, "B": 3, "A": 3, "S": 4, "SS": 5}
 
 ARQUETIPOS = [  # palavra no nome -> desenho do tile
+    ("tanuki", "lobo"), ("marta do", "roedor"), ("galo silvestre", "ave"), ("lince", "felino"), ("mamushi", "serpente"),
+    ("cao selvagem", "lobo"), ("corvo", "rapina"), ("galinha", "ave"), ("gazela", "cabra"), ("chacal", "lobo"),
+    ("mamba", "serpente"), ("bufalo", "boi"), ("guepardo", "felino"), ("elefante", "elefante"),  # errantes (21/12)
     ("mamute", "mamute"), ("boi", "boi"), ("alce", "cervo"), ("perdiz", "ave"), ("lemingue", "roedor"), ("arminho", "roedor"),
     ("glutao", "roedor"), ("tigre", "felino"),  # neve (20/12)
     ("baleia", "baleia"), ("leviat", "baleia"), ("verme", "verme"), ("colosso de areia", "colosso"), ("colosso terrano", "colosso"),
@@ -184,6 +194,10 @@ for r in rows:
     if nome in NEVE_NOMES:
         a["neve"] = True; a["areas"] = NEVE_NOMES[nome]; a["tile"] = f"caca-neve-{aid}"; a["status"] = "proposta"
         if come: a["bento"]["bonus_regiao"] = NEVE.BONUS
+    if nome in ERR.AREA_ANIMAL:
+        area = ERR.AREA_ANIMAL[nome]
+        a["errante"] = True; a["areas"] = [area]; a["tile"] = f"caca-errante-{area}-{aid}"; a["status"] = "proposta"
+        if come: a["bento"]["bonus_regiao"] = ERR.BONUS[area]
     animais.append(a)
     por_nome[slug(nome)] = a
 
@@ -588,7 +602,7 @@ CATEGORIAS = [
   "como_funciona": ["Cada região tem seus animais (planilha do bestiário): Fogo 38, Água 30, Vento 30, Relâmpago 30, Pedra 30.",
                     "Caçar gasta expedição (mesma regra da coleta: você escolhe o animal e o site sorteia quanto rende). Rank B ou maior gasta 2 expedições.",
                     "Rank C ou maior pede grupo (C 2 · A 3 · S 4 pessoas). Animal não comestível só dá partes (alquimia e equipamento).",
-                    "Zona errante não tem animais: quem vai para lá leva o bento pronto.",
+                    f"Territórios errantes (Refúgio do Degelo, Vale dos Foragidos e Savana dos Sem-Clã): {sum(1 for a in animais if a.get('errante'))} animais próprios, 10 em cada, do E ao S. A carne leva o bônus do território.",
                     f"Neve (Tundra dos Ventos Gelados e Cordilheira Nevada): {sum(1 for a in animais if a.get('neve'))} animais de frio, borda E–C e interior B–S. Carne da neve dá o bônus Sangue Quente."]},
  {"id": "pesca", "nome": "Pesca", "icone": "🎣", "oficio": "caca", "resumo": "Peixes de água doce (rios, lagos, oásis, grutas) e de oceano, do rank E ao SS.",
   "como_funciona": ["Água doce existe em todas as regiões; oceano só nos mares e na costa.",
@@ -665,7 +679,11 @@ out = {
     "bonus_regiao": REGIAO_BONUS, "regras_viagem": REGRAS_VIAGEM,
     "neve": {"nome": "Neve", "icone": "❄", "bonus": NEVE.BONUS, "areas": list(NEVE.FAIXAS), "faixas": NEVE.FAIXAS,
              "regra": "Borda (sul da Tundra, sopé da Cordilheira, costa gelada) E–C; interior e picos B–S. Os itens ficam na categoria da área.",
-             "animais": [a["id"] for a in animais if a.get("neve")], "peixes": [p["id"] for p in peixes if p.get("neve")], "status": "proposta"}, "avanco_bentos": avanco,
+             "animais": [a["id"] for a in animais if a.get("neve")], "peixes": [p["id"] for p in peixes if p.get("neve")], "status": "proposta"},
+    "errantes": {"nome": "Territórios errantes", "icone": "◇", "areas": ERR.AREAS, "nomes": ERR.NOMES, "bonus": ERR.BONUS,
+                 "regra": "Cada território errante tem a própria fauna (10 bichos, E a S). Os bichos só aparecem no território deles.",
+                 "animais": {area: [a["id"] for a in animais if a.get("areas") == [area] and a.get("errante")] for area in ERR.AREAS}, "status": "proposta"},
+    "avanco_bentos": avanco,
     "animais": animais, "peixes": peixes, "materiais": sorted(materiais.values(), key=lambda m: (RI.get(m["rank"], 9), m["id"])),
     "materiais_oficio": materiais_oficio, "barras": barras, "bentos": bentos, "pocoes": pocoes, "recursos": recursos,
     "armas": armas, "armaduras": armaduras, "pergaminhos": pergaminhos,
