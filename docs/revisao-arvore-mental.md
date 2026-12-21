@@ -70,9 +70,9 @@ As cinco skills já têm nós de cinco estágios na árvore. A revisão de Caça
 | Passos de Caçador | Testar a aproximação em terreno aberto e com cobertura. Conferir o limite de +1 TEC. |
 | Rastreador Ávido | Cruzar pistas coerentes e testar uma pista falsa. Conferir o limite de +1 PER e o que pode ser inferido sobre a presa. |
 
-### Próximo lote em revisão — Leitura Olfativa, Passos de Caçador e Rastreador Ávido
+### Lote publicado — Leitura Olfativa, Passos de Caçador e Rastreador Ávido
 
-Cada skill custa 1 Perk por estágio. A árvore exige Caçador Amador 3 e Olfato Aguçado 1 para Leitura Olfativa; Caçador Amador 5 para Passos de Caçador; Vestígios Naturais 5 e Leitura Olfativa 3 para Rastreador Ávido. A Wiki menciona sentidos equivalentes, cuja implementação ainda precisa ser definida.
+Cada skill custa 1 Perk por estágio. A árvore exige Caçador Amador 3 mais Olfato Aguçado 1, Faro Animal 1 ou Detecção por Odor 1 para Leitura Olfativa; Caçador Amador 5 para Passos de Caçador; Vestígios Naturais 5 mais Leitura Olfativa 3, Faro Animal 3 ou Detecção por Odor 3 para Rastreador Ávido. Os requisitos alternativos estão registrados no catálogo e nas regras de compra.
 
 | Estágio | Leitura Olfativa | Passos de Caçador | Rastreador Ávido |
 | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Cada skill custa 1 Perk por estágio. A árvore exige Caçador Amador 3 e Olfato
 | 4 | Identifica interrupção, mudança brusca ou mascaramento simples. | Mantém o benefício em deslocamento curto por terreno desfavorável. | Estima condição geral da presa. |
 | 5 | Acompanha rastro conhecido em ambiente desfavorável mediante confronto. | Reduz em 1 a penalidade de furtividade do terreno após estudar a rota. | Três pistas coerentes concedem +1 PER para localizar a continuação dessa trilha. |
 
-Propostas para avaliação antes de publicar:
+Regras aprovadas e publicadas:
 
 - A leitura olfativa exige odor perceptível e referência conhecida. Quando a água corrente elimina o cheiro, procure outra pista. Quando o odor ainda existe, o estágio 5 permite a disputa contra mascaramento.
 - Passos de Caçador usa TEC contra PER. O bônus de +1 e a redução de penalidade no estágio 5 atuam na mesma resolução, com redução limitada à penalidade existente. Correr ou atacar encerra a aproximação cautelosa.
@@ -95,6 +95,8 @@ Cena de teste proposta: fugitivo ferido cruza uma estrada movimentada, disfarça
 Foram aprovadas Preparação de Armadilhas, Fios de Ativação, Fios Translúcidos, Armadilhas Terrestres Básicas e Mecanismos Simples.
 
 Toda armadilha declara componente, gatilho, área, efeito, detecção, desarme e preparação. A Skill permite construir e ocultar; dano, contenção, munição, resistência e duração pertencem aos componentes. Detecção usa PER contra TEC, enquanto evitar e escapar usam o confronto adequado ao efeito.
+
+Próxima revisão de mesa: Preparação de Armadilhas, Fios de Ativação e Armadilhas Terrestres Básicas. Testar um laço de caça instalado com materiais reais, sua detecção (PER contra TEC), a reação após disparo (AGI contra TEC) e a fuga da contenção (FOR ou TEC contra resistência do equipamento). Definir como a preparação e o reaproveitamento funcionam fora de combate e evitar duplicação de componentes. Propostas ainda pendentes de aprovação.
 
 ## Lote 5 aprovado — armadilhas intermediárias e contramedidas
 

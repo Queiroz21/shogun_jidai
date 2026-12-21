@@ -216,6 +216,18 @@ service cloud.firestore {
         && (requirements.size() < 5 || skillRequirementMet(requirements[4], ficha));
     }
 
+    // Cada grupo contém condições cumulativas; basta cumprir um dos grupos.
+    // Os catálogos antigos continuam usando uma lista plana de condições.
+    function skillRequirementGroupsMet(requirements, ficha) {
+      return requirements is list && requirements.size() >= 1 &&
+        (requirements[0].get('all', null) is list
+          ? (requirements.size() <= 3 && (
+              skillRequirementsMet(requirements[0].all, ficha)
+              || (requirements.size() >= 2 && skillRequirementsMet(requirements[1].get('all', []), ficha))
+              || (requirements.size() >= 3 && skillRequirementsMet(requirements[2].get('all', []), ficha))))
+          : skillRequirementsMet(requirements, ficha));
+    }
+
     function validSkillPurchase(userId) {
       let old = resource.data;
       let next = request.resource.data;
@@ -241,7 +253,7 @@ service cloud.firestore {
         && next.skills.get(id, 0) is int
         && next.skills.get(id, 0) == old.get('skills', {}).get(id, 0) + 1
         && next.skills.get(id, 0) <= get(rulePath).data.max
-        && skillRequirementsMet(get(rulePath).data.get('requires', []), old)
+        && skillRequirementGroupsMet(get(rulePath).data.get('requires', []), old)
         && old.pontos is int && old.pontos >= 1
         && next.pontos == old.pontos - 1;
     }

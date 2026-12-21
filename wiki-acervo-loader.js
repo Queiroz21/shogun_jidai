@@ -85,7 +85,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-doujutsu.js?v=sharingan-lote2-01");
     }
     if (typeof mentalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-mental.js?v=caca-rastreio1");
+      await loadScript("wiki-skills-mental.js?v=caca-rastreio2");
     }
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");

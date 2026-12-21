@@ -40,3 +40,10 @@
 - No estágio 5 de Vestígios, a interrupção é curta quando o rastreador consegue examinar uma saída plausível desde o último vestígio. Retoma a trilha somente ao encontrar nova pista física compatível.
 - Caso de mesa aprovado: cervo na mata após chuva, pegadas cruzadas e riacho. A trilha pode ser recuperada com vestígio compatível na margem. Sem vestígios legíveis, resta o último ponto confirmado.
 - Publicação: Wiki e catálogo `game_data/skills_v1`. Foram conferidos os IDs, pais, requisitos e cinco estágios; o Firestore confirmou a atualização apenas das duas descrições.
+
+### Leitura Olfativa, Passos de Caçador e Rastreador Ávido
+
+- Slugs `leitura-olfativa`, `passos-de-cacador`, `rastreador-avido`; IDs `leitura_olfativa`, `passos_de_cacador`, `rastreador_avido`. Os pais originais foram preservados. Cada skill tem cinco estágios de 1 Perk.
+- Leitura Olfativa exige Caçador Amador 3 mais Olfato Aguçado 1, Faro Animal 1 ou Detecção por Odor 1. Rastreador Ávido exige Vestígios Naturais 5 mais Leitura Olfativa 3, Faro Animal 3 ou Detecção por Odor 3. Passos de Caçador exige Caçador Amador 5.
+- O odor precisa ser perceptível e conhecido. Água corrente pode eliminar a pista. Passos usa TEC contra PER, encerra ao correr ou atacar e reduz apenas a penalidade existente. Rastreador exige três pistas independentes e coerentes, sujeitas a confrontos contra pistas falsas.
+- Wiki, catálogo e `skill_purchase_rules` atualizados. As regras de compra aceitam até três grupos alternativos de condições cumulativas. Validação: seis combinações válidas e doze insuficientes na lógica da árvore, compilação e publicação do Firestore, releitura dos documentos de compra e catálogo.
