@@ -71,15 +71,15 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
     <p class="carga-ajuda">Marque o que o personagem leva na cena para ver o peso. O "Copiar ficha em texto" sai com esta lista.
       Armas, armaduras e bentos já têm peso; nos outros itens, informe o peso de cada unidade.</p>
     <label class="carga-corpo">Peso corporal (kg)
-      <input type="number" id="carga-peso-corporal" min="20" max="400" step="1" inputmode="numeric" value="${Number(estado.pesoCorporal) || ""}" placeholder="ex.: 70">
+      <input type="text" id="carga-peso-corporal" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${Number(estado.pesoCorporal) || ""}" placeholder="ex.: 70">
     </label>
     ${grupos.length ? `<div class="carga-scroll"><table class="carga-tabela">
       <thead><tr><th scope="col">Levar</th><th scope="col">Item</th><th scope="col">Qtd.</th><th scope="col">Peso un.</th><th scope="col">Subtotal</th></tr></thead>
       <tbody>${grupos.map((g, i) => `<tr data-i="${i}">
         <td><input type="checkbox" class="carga-levar" aria-label="Levar ${escapar(g.nome)}"></td>
-        <td>${escapar(g.nome)}${g.rank ? ` <small>${escapar(g.rank)}</small>` : ""}</td>
-        <td><input type="number" class="carga-qtd" min="1" max="${g.qtd}" step="1" value="1" aria-label="Quantidade"> <small>de ${g.qtd}</small></td>
-        <td>${g.oficial ? kg(g.peso) : `<input type="number" class="carga-peso" min="0" max="200" step="0.1" placeholder="kg" aria-label="Peso de uma unidade (kg)">`}</td>
+        <td>${escapar(g.nome)}${g.rank && !g.nome.endsWith(` ${g.rank}`) ? ` <small>${escapar(g.rank)}</small>` : ""}</td>
+        <td><input type="text" class="carga-qtd" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1" aria-label="Quantidade (de 1 a ${g.qtd})"> <small>de ${g.qtd}</small></td>
+        <td>${g.oficial ? kg(g.peso) : `<input type="text" class="carga-peso" inputmode="decimal" maxlength="6" placeholder="kg" aria-label="Peso de uma unidade (kg)">`}</td>
         <td class="carga-sub">—</td></tr>`).join("")}</tbody></table></div>`
       : `<p>A bolsa está vazia. Itens comprados na loja ou dados pela ADM aparecem aqui.</p>`}
     <p class="carga-total" role="status"></p>`;
@@ -103,9 +103,9 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
       const marcado = tr.querySelector(".carga-levar").checked;
       const qtd = Math.min(g.qtd, Math.max(1, Math.floor(Number(tr.querySelector(".carga-qtd").value) || 1)));
       const campo = tr.querySelector(".carga-peso");
-      const peso = g.oficial ? g.peso : (campo.value === "" ? null : Math.max(0, Number(campo.value) || 0));
+      const peso = g.oficial ? g.peso : (campo.value === "" ? null : Math.max(0, Number(campo.value.replace(",", ".")) || 0));
       if (campo) { if (campo.value === "") delete estado.pesoInformado[g.nome]; else estado.pesoInformado[g.nome] = peso; }
-      if (marcado) { estado.sel[g.nome] = qtd; levados.push({ nome: g.nome, qtd, peso, oficial: g.oficial }); }
+      if (marcado) { estado.sel[g.nome] = qtd; levados.push({ nome: g.nome, qtd, total: g.qtd, peso, oficial: g.oficial }); }
       else delete estado.sel[g.nome];
       tr.querySelector(".carga-sub").textContent = marcado ? (peso === null ? "sem peso" : kg(peso * qtd)) : "—";
     }
@@ -124,12 +124,25 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
 
     sheet.cargaTexto = () => levados.length ? [
       "Itens levados",
-      ...levados.map(l => `- ${l.nome} ×${l.qtd} — ${l.peso === null ? "sem peso informado" : `${kg(l.peso * l.qtd)}${l.oficial ? "" : " (peso informado pelo jogador)"}`}`),
+      ...levados.map(l => `- ${l.nome} ×${l.qtd} de ${l.total} — ${l.peso === null ? "sem peso informado" : `${kg(l.peso * l.qtd)}${l.oficial ? "" : " (peso informado pelo jogador)"}`}`),
       `Peso total: ${kg(total)}${normal ? ` de ${kg(normal)} de carga normal (${pct}%)${total > normal ? " — acima da carga normal" : ""}` : ""}`
     ].join("\n") : "";
   };
-  box.addEventListener("input", calcular);
-  box.addEventListener("change", calcular);
+  // Só números: quantidade e peso corporal aceitam dígitos; peso do item aceita dígitos e uma vírgula/ponto. Nada negativo.
+  box.addEventListener("input", event => {
+    const campo = event.target;
+    if (campo.matches(".carga-qtd, #carga-peso-corporal")) campo.value = campo.value.replace(/\D/g, "");
+    else if (campo.matches(".carga-peso")) campo.value = campo.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+    calcular();
+  });
+  box.addEventListener("change", event => {
+    const campo = event.target;
+    if (campo.matches(".carga-qtd")) {
+      const g = grupos[campo.closest("tr").dataset.i];
+      campo.value = String(Math.min(g.qtd, Math.max(1, Math.floor(Number(campo.value) || 1))));
+    }
+    calcular();
+  });
   calcular();
 }
 
