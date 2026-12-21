@@ -13,11 +13,13 @@ const markers = document.getElementById("map-markers");
 const dialog = document.getElementById("creation-dialog");
 let currentUser;
 let currentFicha;
+let currentFichaId;
 let isAdmin = false;
 let zoom = 1;
 let placing = false;
 let chosenPosition = null;
 let locations = [];
+let clanBases = [];
 let myPending = [];
 let secretLocations = [];
 let activeBijuuState = null;
@@ -746,7 +748,7 @@ const TERRAINS = {
   snow:{ name:"Neve", tip:"Chão gelado onde pegadas ficam marcadas." },
   lava:{ name:"Lava", tip:"Rocha derretida: perigo mortal." }
 };
-const hereKey = () => `shogun-jidai:mapa:aqui:${currentUser?.uid || "anon"}`;
+const hereKey = () => `shogun-jidai:mapa:aqui:${currentFichaId || currentUser?.uid || "anon"}`;
 let hereLocationId = null;
 function readHere() { try { hereLocationId = localStorage.getItem(hereKey()); } catch { hereLocationId = null; } }
 function saveHere(location) {
@@ -756,9 +758,30 @@ function saveHere(location) {
   document.querySelectorAll(".map-marker.is-here").forEach(item => item.classList.remove("is-here"));
   markers.querySelector(`.map-marker[data-id="${CSS.escape(location.id)}"]`)?.classList.add("is-here");
   document.getElementById("go-here").hidden = false;
+  window.dispatchEvent(new Event("map-knowledge-changed"));
   scheduleHereUpdate();
 }
 const hereLocation = () => locations.find(item => item.id === hereLocationId);
+const clanSlug = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const ownClanBase = () => clanBases.find(base => clanSlug(base.clan) === clanSlug(currentFicha?.cla));
+
+async function loadClanBases() {
+  zonasMundo ||= await fetch("data/zonas-mundo.json?v=clas3").then(response => {
+    if (!response.ok) throw new Error("Catálogo das bases de clã indisponível.");
+    return response.json();
+  });
+  clanBases = (zonasMundo.clas_pontos || []).map(base => ({
+    id:`base-cla-${clanSlug(base.cla)}`, type:"vila", clanBase:true, clan:base.cla,
+    name:base.nome_local || base.cla, description:base.descricao || "Base do clã", scale:base.escala || "povoado",
+    x:base.x, y:base.y, area:base.area, categoria:base.categoria, lider:base.lider
+  }));
+}
+function openClanBase(clan) {
+  const base = clanBases.find(item => clanSlug(item.clan) === clanSlug(clan));
+  if (!base || !canSeeMapPoint(base) || placing || fogPlacing) return;
+  if (routeMode) { addRoutePoint(base); return; }
+  closeSheet(); focusLocation(base); saveHere(base); openRegion(base);
+}
 
 // Amostra pequena da imagem do mapa para saber se um ponto é mar ou terra.
 let mapSample = null;
@@ -799,7 +822,7 @@ function updateHereChip() {
   const { fx, fy } = stageFractionAt(center.x, center.y);
   const point = { x:Math.max(0, Math.min(100, fx * 100)), y:Math.max(0, Math.min(100, fy * 100)) };
   const nearest = locations
-    .filter(item => !item.privateSecret)
+    .filter(item => !item.privateSecret && canSeeMapPoint(item))
     .map(item => ({ item, distance:pointDistanceKm(point, item) }))
     .sort((first, second) => first.distance - second.distance)[0];
   const biome = BIOMES[biomeAt(point)];
@@ -810,20 +833,21 @@ function updateHereChip() {
   const hereLine = here
     ? `<span class="map-here-you">◎ Você está em <strong>${escapeHtml(here.name)}</strong> · ${BIOMES[regionBiome(here)].name}${pointDistanceKm(point, here) > 60 ? ` · a ≈ ${pointDistanceKm(point, here).toLocaleString("pt-BR")} km daqui` : ""}</span>`
     : `<span class="map-here-you">Toque num local para entrar nele.</span>`;
-  chip.innerHTML = `<span class="map-here-biome" title="${escapeHtml(biome.tip)}">${biome.icon}</span><span><span class="map-here-view">${viewing}</span>${hereLine}</span>`;
+  const clan = ownClanBase();
+  chip.innerHTML = `<span class="map-here-biome" title="${escapeHtml(biome.tip)}">${biome.icon}</span><span><span class="map-here-view">${viewing}</span>${hereLine}${clan ? `<span class="map-here-view">Seu clã: <strong>${escapeHtml(clan.name)}</strong></span>` : ""}</span>`;
 }
 
 function renderLocations(filter = "") {
   const visible = locations.filter(item => `${item.name} ${item.type} ${item.description}`.toLowerCase().includes(filter.toLowerCase()))
-    .filter(item => !fogActive() || item.id === hereLocationId || String(item.id).startsWith("pending-") || isRevealed(item));
+    .filter(canSeeMapPoint);
   const listed = visible.filter(item => locationListScope === "mine"
     ? item.creatorId === currentUser?.uid || item.createdBy === currentUser?.uid
     : !item.privateSecret && !String(item.id).startsWith("pending-"));
   const radiusWidth = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.widthKm) * WORLD_MAP.width;
   const radiusHeight = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.heightKm) * WORLD_MAP.height;
   const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth / WORLD_MAP.width * 100}%;height:${radiusHeight / WORLD_MAP.height * 100}%" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
-  const territories = territoryLayer(visible.filter(item => item.type === "vila"));
-  markers.innerHTML = territories + activeRadius + visible.map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
+  const territories = territoryLayer(visible.filter(item => item.type === "vila" && !item.clanBase));
+  markers.innerHTML = territories + activeRadius + visible.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
   document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type, item)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
   document.querySelectorAll("[data-id]").forEach(button => button.addEventListener("click", event => {
     if (placing) return;
@@ -838,6 +862,8 @@ function renderLocations(filter = "") {
     if (item) { closeSheet(); focusLocation(item); saveHere(item); openRegion(item); }
   }));
   document.getElementById("go-here").hidden = !hereLocation();
+  document.getElementById("go-clan").hidden = !ownClanBase();
+  window.dispatchEvent(new Event("map-knowledge-changed"));
   scheduleHereUpdate();
 }
 
@@ -972,14 +998,16 @@ const FOG_ROUTE_KM = 60;          // largura que a rota abre para cada lado do c
 const FOG_KM_PER_UNIT = WORLD_MAP.widthKm / 150; // viewBox 150x100 = 6000x4000 km (escala igual nos dois eixos)
 const SCENE_APPROVED = ["completed", "approved"];
 const fogActive = () => fogEnabled && (!isAdmin || fogPreview);
-const myFichaIds = () => [currentUser?.uid, localStorage.getItem("selectedFichaUID")].filter(Boolean);
+const myFichaIds = () => [currentFichaId || currentUser?.uid].filter(Boolean);
 const toKm = point => ({ x:Number(point.x) / 100 * WORLD_MAP.widthKm, y:Number(point.y) / 100 * WORLD_MAP.heightKm });
 const routePoints = route => route.points?.length >= 2 ? route.points : [route.start, route.end].filter(Boolean);
 const revealsForMe = () => [
+  ...startingReveals(),
   ...fogReveals.filter(item => item.forAll || myFichaIds().includes(item.fichaId)),
   ...receivedShares.flatMap(share => share.reveals || [])
 ];
-const traveledBy = route => route.createdBy === currentUser?.uid || (route.travelers || []).some(id => myFichaIds().includes(id));
+const traveledBy = route => (route.travelers || []).some(id => myFichaIds().includes(id))
+  || (!route.travelers?.length && myFichaIds().includes(route.createdBy));
 const routeRevealsFog = route => route.shared === true || (route.sceneApproved === true && traveledBy(route));
 // Rotas pessoais que chegaram por compartilhamento (cópia do caminho, só leitura).
 const sharedRoutes = () => {
@@ -1001,6 +1029,18 @@ function isRevealed(point) {
     const pts = routePoints(route).map(toKm);
     return pts.slice(1).some((b, index) => segmentDistanceKm(p, pts[index], b) <= FOG_ROUTE_KM);
   });
+}
+
+function startingReveals() {
+  const home = ownClanBase();
+  const origin = originPoint();
+  return [home, !home || currentFicha?.origem?.tipo === "errante" ? origin : null].filter(Boolean)
+    .map(point => ({ x:point.x, y:point.y, radiusKm:150 }));
+}
+const originPoint = () => zonasMundo?.areas.find(area => area.id === currentFicha?.origem?.area)?.rotulo;
+function canSeeMapPoint(point) {
+  return !fogActive() || (point.id && point.id === hereLocationId)
+    || String(point.id || "").startsWith("pending-") || isRevealed(point);
 }
 
 // Textura das nuvens gerada no navegador (ruído suave, emenda sem costura), sem arquivo de imagem.
@@ -1040,6 +1080,7 @@ function renderFog() {
   if (!svg) return;
   // <svg> não tem a propriedade .hidden: mexe direto no atributo.
   svg.toggleAttribute("hidden", !fogActive());
+  window.dispatchEvent(new Event("map-knowledge-changed"));
   if (!fogActive()) { svg.innerHTML = ""; return; }
   const u = km => km / FOG_KM_PER_UNIT;
   const holes = revealsForMe().map(item => `<circle cx="${Number(item.x) * 1.5}" cy="${Number(item.y)}" r="${u(Number(item.radiusKm || 0))}" fill="url(#fog-hole)"/>`).join("");
@@ -1071,13 +1112,13 @@ function routeSceneStatus(route) {
 
 async function loadFog() {
   try {
-    const [config, reveals] = await Promise.all([
-      getDoc(doc(db, "game_data", "mapa_nuvem")),
-      getDocs(query(collection(db, "map_fog_reveals"), limit(300)))
-    ]);
+    const config = await getDoc(doc(db, "game_data", "mapa_nuvem"));
     fogEnabled = config.exists() && config.data().ativa === true;
+  } catch (error) { console.warn("Configuração da nuvem indisponível", error); }
+  try {
+    const reveals = await getDocs(query(collection(db, "map_fog_reveals"), limit(300)));
     fogReveals = reveals.docs.map(item => ({ id:item.id, ...item.data() }));
-  } catch (error) { console.warn("Nuvem do mapa indisponível", error); fogEnabled = false; fogReveals = []; }
+  } catch (error) { console.warn("Pedaços liberados indisponíveis", error); fogReveals = []; }
   try {
     const shares = await getDocs(query(collection(db, "map_shares"), where("toIds", "array-contains", currentUser.uid), limit(100)));
     receivedShares = shares.docs.map(item => ({ id:item.id, ...item.data() }));
@@ -1386,7 +1427,16 @@ function addRoutePoint(point) {
 const BENTO_RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
 const BENTO_LIMITES = { curtaKm:150, excursaoKm:4000 };  // o mapa tem 6.000 km de largura; vizinhas ficam a ~1.000 km
 let zonasMundo = null;
-window.addEventListener("origem-ficha", event => { if (currentFicha) currentFicha.origem = event.detail; });
+window.addEventListener("origem-ficha", event => {
+  if (!currentFicha) return;
+  currentFicha.origem = event.detail;
+  if (event.detail.tipo === "errante" && hereLocationId === ownClanBase()?.id) {
+    try { if (!localStorage.getItem(hereKey())) hereLocationId = null; } catch {}
+  }
+  renderFog();
+  renderLocations(document.getElementById("map-search").value);
+  if (!hereLocation() && originPoint()) focusLocation(originPoint());
+});
 const pointInRing = (x, y, ring) => {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -1791,6 +1841,14 @@ async function openRegion(location, { exact = false } = {}) {
   refreshVillageStock(home, true);
   document.getElementById("region-title").textContent = location.name;
   document.getElementById("region-description").textContent = location.description || "Região do Mundo Ninja";
+  if (location.clanBase) {
+    const info = document.getElementById("region-description");
+    if (location.lider) info.append(document.createTextNode(` · Líder: ${location.lider.nome}`));
+    const link = document.createElement("a");
+    link.href = `clas.html#${clanSlug(location.clan)}`;
+    link.textContent = "Ver clã na Wiki";
+    info.append(document.createTextNode(" · "), link);
+  }
   document.getElementById("region-occupants").innerHTML = occupantTags(location);
   document.getElementById("region-coordinates").textContent = `Posição no mundo: ${formatPoint(location)}`;
   document.getElementById("region-icon").innerHTML = locationIcon(home.type, home);
@@ -2229,6 +2287,7 @@ async function loadLocations() {
   const snapshot = await getDocs(query(collection(db, "map_locations"), limit(300)));
   locations = [
     // 20/12: os 8 locais fixos (BASE_LOCATIONS) saíram do mapa a pedido do usuário; ficam só no código para os mapas locais.
+    ...clanBases,
     ...snapshot.docs.map(item => ({ id:item.id, ...item.data() })),
     ...(isAdmin ? secretLocations.filter(item => !item.visible || item.type === "bijuu").map(item => ({
       ...item, id:`secret-${item.id}`, name:`${item.name} (secreto)`, privateSecret:true
@@ -2394,6 +2453,13 @@ document.getElementById("go-here").addEventListener("click", () => {
   if (!here) return;
   if (zoom < .8) setZoom(Math.min(1, WORLD_MAP.maxZoom));
   focusLocation(here);
+});
+document.getElementById("go-clan").addEventListener("click", () => {
+  const base = ownClanBase();
+  if (!base) return;
+  window.dispatchEvent(new CustomEvent("map-focus-clan", { detail:base }));
+  if (zoom < .8) setZoom(Math.min(1, WORLD_MAP.maxZoom));
+  focusLocation(base);
 });
 
 // Painel de locais/rotas vira uma "gaveta" no celular.
@@ -3082,8 +3148,9 @@ async function setupFichaSwitcher(uid) {
     const saved = localStorage.getItem("selectedFichaUID");
     const chosen = list.find(item => item.id === saved) || list.find(item => item.id === uid) || list[0];
     if (chosen && chosen.id !== uid) currentFicha = { ...chosen.data };
-    // ADM é da conta (fichas/{uid}.admin, como nas regras): trocar para outra ficha não tira a visão total do mapa.
-    isAdmin = isAdmin || currentFicha.admin === true;
+    currentFichaId = chosen?.id || uid;
+    // As permissões do banco continuam na conta; a visão do mapa segue a ficha selecionada.
+    isAdmin = isAdmin && currentFicha.admin === true;
     select.innerHTML = list.map(item => `<option value="${escapeHtml(item.id)}"${item === chosen ? " selected" : ""}>${escapeHtml(item.nick)}${item.cla ? ` - ${escapeHtml(item.cla)}` : ""} (Lv ${Number(item.nivel) || 1})${item.primary ? " ⭐" : ""}</option>`).join("");
     select.disabled = list.length <= 1;
     select.addEventListener("change", () => {
@@ -3103,21 +3170,28 @@ onAuthStateChanged(auth, async user => {
   currentUser = user;
   const ficha = await getDoc(doc(db, "fichas", user.uid));
   if (!ficha.exists()) return;
-  currentFicha = ficha.data(); isAdmin = currentFicha.admin === true;
+  currentFicha = ficha.data(); currentFichaId = user.uid; isAdmin = currentFicha.admin === true;
   await setupFichaSwitcher(user.uid);
   document.getElementById("open-admin-creation").hidden = !isAdmin;
-  document.getElementById("map-app").hidden = false;
   readHere();
-  setZoom(initialZoom());
+  await loadClanBases().catch(error => console.warn(error));
+  if (!hereLocationId && currentFicha.origem?.tipo !== "errante") hereLocationId = ownClanBase()?.id || null;
   await loadMyPending();
   await loadAdminSecrets();
   await loadFog();
+  window.SHOGUN_MAP_VIEW = {
+    canSee: canSeeMapPoint,
+    ownClan: clan => clanSlug(clan) === clanSlug(currentFicha?.cla),
+    openClan: openClanBase
+  };
   await Promise.all([loadLocations(), loadAdminReview(), loadRoutes()]);
+  document.getElementById("map-app").hidden = false;
+  setZoom(initialZoom());
   renderLocations(document.getElementById("map-search").value);
   syncRouteScenes();
   requestAnimationFrame(() => {
     const here = hereLocation();
-    if (here) focusLocation(here, false); else centerMap();
+    if (here) focusLocation(here, false); else if (originPoint()) focusLocation(originPoint(), false); else centerMap();
     scheduleHereUpdate();
   });
 });

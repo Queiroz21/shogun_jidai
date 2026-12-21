@@ -52,3 +52,6 @@
 .map-clan-pin span { display:none; position:absolute; left:50%; top:100%; transform:translateX(-50%); margin-top:4px; padding:2px 6px; border-radius:4px; background:#000d; color:#fff; font-size:12px; white-space:nowrap; }
 .map-clan-pin:hover span, .map-clan-pin:focus-visible span { display:block; }
 .map-clan-pin[hidden] { display:none; }
+.map-zone-label[hidden] { display:none; }
+.map-clan-pin.own-clan { z-index:2; outline:3px solid #ffcf71; border-radius:5px; }
+.map-clan-pin.own-clan span { display:block; color:#ffcf71; }

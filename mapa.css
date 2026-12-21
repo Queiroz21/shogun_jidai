@@ -29,7 +29,8 @@ body.map-page #top-header { position:sticky; }
 #map-stage { margin:auto; }
 #map-viewport.dragging { cursor:grabbing; }
 #map-stage { position:relative; width:3200px; height:2133px; background:url('assets/ninja-world-map.png') center/100% 100% no-repeat; transform-origin:top left; box-shadow:inset 0 0 80px #000; }
-#map-markers { position:absolute; inset:0; z-index:2; }
+#map-markers { position:absolute; inset:0; z-index:2; pointer-events:none; }
+#map-markers .map-marker { pointer-events:auto; }
 #map-routes { position:absolute; inset:0; width:3200px; height:2133px; overflow:visible; transform-origin:top left; z-index:1; pointer-events:none; }
 .world-route { fill:none; stroke:#ffd16a; stroke-width:3.5; stroke-dasharray:10 8; vector-effect:non-scaling-stroke; filter:drop-shadow(0 1px 2px #000); opacity:.9; pointer-events:stroke; cursor:help; }
 .world-route:hover { stroke-width:6; filter:drop-shadow(0 0 4px currentColor); opacity:1; }
@@ -63,6 +64,7 @@ body.map-page #top-header { position:sticky; }
 .map-float-controls button:hover { background:#3a2550; }
 .map-float-controls button[hidden] { display:none; }
 #go-here { color:#ffcf71; border-color:#ffcf71; }
+#go-clan { color:#ffcf71; border-color:#ffcf71; font-size:13px; font-weight:700; }
 #zoom-label { color:#f3e6fb; font-size:11px; }
 .map-here { position:absolute; left:12px; top:12px; z-index:20; display:flex; align-items:center; gap:9px; max-width:min(440px,calc(100% - 90px)); padding:7px 11px 7px 8px; border:1px solid rgba(255,207,113,.55); border-radius:12px; background:rgba(22,14,32,.9); box-shadow:0 6px 18px rgba(0,0,0,.5); color:#f3e6fb; font-size:12px; line-height:1.35; pointer-events:none; }
 .map-here:empty { display:none; }

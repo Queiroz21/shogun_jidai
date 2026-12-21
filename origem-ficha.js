@@ -210,9 +210,8 @@ function showUchihaDraw(ficha, onSave) {
       if (!snap.exists()) return;
       const ficha = snap.data();
       if (ficha.progressionStatus === "legacy_frozen" || !ficha.cla) return;
-      // A conta ADM vê o mapa inteiro sem bloqueio: não pede origem nem quando a ADM está com outra ficha selecionada.
-      const isAdminAccount = ficha.admin === true ||
-        (fichaId !== user.uid && (await getDoc(doc(db, "fichas", user.uid))).data()?.admin === true);
+      // A escolha de origem acompanha a ficha usada no mapa.
+      const isAdminAccount = ficha.admin === true;
       const clan = (await getDoc(doc(db, "clas", ficha.cla))).data();
       if (!ficha.origem && !isAdminAccount) {
         const zonas = await fetch("data/zonas-mundo.json?v=origem1").then(response => response.json());

@@ -86,7 +86,7 @@
   }
   card.addEventListener("click", event => { if (event.target.closest(".map-zone-card-close")) card.hidden = true; event.stopPropagation(); });
   // Fora de modo de rota/posicionamento, tocar no vazio fecha o cartão.
-  const busy = () => !document.getElementById("placement-help")?.hidden || !document.getElementById("route-help")?.hidden;
+  const busy = () => ["placement-help", "route-help", "fog-help"].some(id => document.getElementById(id)?.hidden === false);
   stage.addEventListener("click", event => { if (!event.target.closest("#map-zones button, #map-zone-card")) card.hidden = true; });
 
   Promise.all([ZONES_URL, CRAFT_URL, COLETA_URL].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); })))
@@ -140,10 +140,13 @@
         saveFilters();
       });
       applyFilters = () => {
+        const mapView = window.SHOGUN_MAP_VIEW;
+        const canSee = point => !mapView || mapView.canSee(point);
         layer.classList.toggle("sem-regioes", !filters.regioes);
         layer.querySelectorAll(".map-zone-label").forEach(label => {
           const a = areaById.get(label.dataset.zone);
           label.classList.toggle("apagada", !!filters.categoria && a.categoria !== filters.categoria);
+          label.hidden = !canSee(a.rotulo);
         });
         layer.querySelectorAll(".map-zone").forEach((path, index) => {
           path.classList.toggle("apagada", !!filters.categoria && zones.areas[index].categoria !== filters.categoria);
@@ -151,11 +154,14 @@
         layer.querySelectorAll(".map-collect-pin").forEach(pin => {
           const point = pointById.get(pin.dataset.collect);
           pin.hidden = !filters[point.kind] || (filters.categoria && point.categoria !== filters.categoria)
-            || (filters.rank && !point.recursos.some(r => r.rank === filters.rank));
+            || (filters.rank && !point.recursos.some(r => r.rank === filters.rank)) || !canSee(point.pos);
         });
         layer.querySelectorAll(".map-clan-pin").forEach(pin => {
           const clan = clans[pin.dataset.clan];
-          pin.hidden = !filters.clas || (filters.categoria && clan.categoria !== filters.categoria);
+          pin.hidden = !filters.clas || (filters.categoria && clan.categoria !== filters.categoria) || !canSee(clan);
+          const own = Boolean(mapView?.ownClan(clan.cla));
+          pin.classList.toggle("own-clan", own);
+          pin.querySelector("span").textContent = `${own ? "Seu clã · " : ""}${clan.nome_local || clan.cla} · ${clan.cla}`;
         });
         const active = !filters.regioes || !filters.clas || !filters.ervas || !filters.mina || !filters.novo || filters.categoria || filters.rank;
         filterButton.classList.toggle("ativo", !!active);
@@ -165,6 +171,16 @@
         card.hidden = true;
       };
       applyFilters();
+      window.addEventListener("map-knowledge-changed", applyFilters);
+      window.addEventListener("map-focus-clan", event => {
+        if (filters.categoria && filters.categoria !== event.detail.categoria) {
+          filters.categoria = "";
+          panel.querySelector('[data-f="categoria"]').value = "";
+        }
+        filters.clas = true;
+        panel.querySelector('[data-f="clas"]').checked = true;
+        saveFilters();
+      });
 
       layer.addEventListener("click", event => {
         const button = event.target.closest("button");
@@ -178,6 +194,10 @@
             <a href="craft.html#zona/${encodeURIComponent(area.id)}">Ver na wiki</a>`, area.rotulo.x, area.rotulo.y);
         } else if (button.dataset.clan) {
           const clan = clans[button.dataset.clan], cat = category.get(clan.categoria);
+          if (window.SHOGUN_MAP_VIEW) {
+            window.SHOGUN_MAP_VIEW.openClan(clan.cla);
+            return;
+          }
           const leader = clan.lider;
           showCard(`<p class="map-zone-card-cat">Base do clã ${esc(clan.cla)} · Povoado · ${CAT_ICON[clan.categoria] || ""} ${esc(areaById.get(clan.area)?.nome || cat?.nome || "")}</p><h3>${esc(clan.nome_local || clan.cla)}</h3>
             ${clan.descricao ? `<p>${esc(clan.descricao)}</p>` : ""}
