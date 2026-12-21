@@ -32,6 +32,22 @@
   const panel = document.createElement("div");
   panel.id = "map-filter-panel"; panel.hidden = true;
   tools.append(filterButton, panel);
+  const filterNotice = document.createElement("div");
+  filterNotice.id = "map-filter-notice";
+  filterNotice.hidden = true;
+  const filterNoticeText = document.createElement("span");
+  filterNoticeText.setAttribute("role", "status");
+  const clearCategory = document.createElement("button");
+  clearCategory.type = "button";
+  clearCategory.textContent = "Limpar";
+  clearCategory.setAttribute("aria-label", "Limpar filtro de categoria");
+  filterNotice.append(filterNoticeText, clearCategory);
+  tools.closest(".map-toolbar").after(filterNotice);
+  clearCategory.addEventListener("click", () => {
+    filters.categoria = "";
+    panel.querySelector('[data-f="categoria"]').value = "";
+    saveFilters();
+  });
   filterButton.addEventListener("click", () => { panel.hidden = !panel.hidden; filterButton.setAttribute("aria-expanded", String(!panel.hidden)); });
   let applyFilters = () => {};
   function saveFilters() { localStorage.setItem("mapa-filtros", JSON.stringify(filters)); applyFilters(); }
@@ -76,6 +92,14 @@
   Promise.all([ZONES_URL, CRAFT_URL, COLETA_URL].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); })))
     .then(([zones, craft, coleta]) => {
       const category = new Map(zones.categorias.map(c => [c.id, c]));
+      // Descartar filtros salvos que deixaram de existir no catálogo atual.
+      const validCategory = category.has(filters.categoria) ? filters.categoria : "";
+      const validRank = RANKS.includes(filters.rank) ? filters.rank : "";
+      if (filters.categoria !== validCategory || filters.rank !== validRank) {
+        filters.categoria = validCategory;
+        filters.rank = validRank;
+        saveFilters();
+      }
       const areaById = new Map(zones.areas.map(a => [a.id, a]));
       const items = new Map([...coleta.minerios, ...craft.itens].map(i => [i.id, i]));
       const color = () => "#f1e4c3";
@@ -136,6 +160,8 @@
         const active = !filters.regioes || !filters.clas || !filters.ervas || !filters.mina || !filters.novo || filters.categoria || filters.rank;
         filterButton.classList.toggle("ativo", !!active);
         layer.classList.toggle("com-filtro", !!filters.categoria);
+        filterNotice.hidden = !filters.categoria;
+        filterNoticeText.textContent = filters.categoria ? `Filtro: ${category.get(filters.categoria).nome}` : "";
         card.hidden = true;
       };
       applyFilters();

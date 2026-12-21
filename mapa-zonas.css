@@ -28,6 +28,10 @@
 #map-filter-panel select { margin-left:auto; }
 .map-filter-title { margin:0 0 2px; font-weight:700; }
 .map-layer-toggle.ativo { outline:2px solid #ffc46b; }
+#map-filter-notice { display:flex; flex:0 0 auto; align-items:center; justify-content:center; gap:10px; padding:5px 12px; background:#3a2408; color:#ffe0a3; border-bottom:1px solid #ffc46b; font-size:13px; font-weight:600; }
+#map-filter-notice[hidden] { display:none; }
+#map-filter-notice button { padding:4px 10px; border:1px solid #ffc46b; border-radius:6px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+#map-filter-notice button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
 #map-zone-card { position:absolute; z-index:5; transform:translate(12px,-50%); width:min(280px, 80vw); padding:10px 12px; border-radius:8px; background:#111; color:#eee; border:1px solid #fff3; box-shadow:0 6px 20px #000a; font-size:14px; }
 #map-zone-card.abre-esquerda { transform:translate(calc(-100% - 12px),-50%); }
 #map-zone-card h3 { margin:2px 0 6px; font-size:16px; }
