@@ -572,7 +572,7 @@ function compactRequirements(skill) {
 function parseSkillLevels(desc) {
   if (!desc) return null;
 
-  const lines = desc.split('\n').map(l => l.trim()).filter(l => l);
+  const lines = desc.replace(/\\n/g, '\n').split('\n').map(l => l.trim()).filter(l => l);
   const levels = [];
   const summary = [];
   const rules = [];
@@ -676,6 +676,12 @@ function wikiSkillSlug(skill) {
     .replace(/^-+|-+$/g, "");
 }
 
+function wikiSkillLink(skill) {
+  if (skill.reviewStatus !== "approved") return "";
+  const wikiSlug = wikiSkillSlug(skill);
+  return wikiSlug ? `<a class="skill-wiki-link" href="index.html#${encodeURIComponent(wikiSlug)}" target="_blank" rel="noopener">Ver na Wiki</a>` : "";
+}
+
 function renderCarrossel(skill, parsed) {
   const { levels, summary, rules } = parsed;
   const skillLevel = skill.level ?? 0;
@@ -703,14 +709,7 @@ function renderCarrossel(skill, parsed) {
     ` : ''}
   `;
 
-  const wikiSlug = wikiSkillSlug(skill);
-  if (wikiSlug) {
-    html += `
-      <a class="skill-wiki-link" href="index.html#${encodeURIComponent(wikiSlug)}" target="_blank" rel="noopener">
-        Ver ficha completa na Wiki
-      </a>
-    `;
-  }
+  html += wikiSkillLink(skill);
 
   return html;
 }
@@ -766,7 +765,8 @@ function makeCard(skill) {
     tooltipHTML += `
       <br><span class="${skill.reviewStatus === "approved" ? "badge-approved" : "badge-wip"}">${skill.reviewStatus === "approved" ? "✓ Aprovada" : "⚠️ Em Modificação"}</span>
       <br><small>Nível: ${skill.level ?? 0} / ${skill.max}</small>
-      <br><br><small>${skill.desc || 'Sem descrição'}</small>
+      <br><br><small>${String(skill.desc || 'Sem descrição').replace(/\\n/g, '<br>')}</small>
+      ${wikiSkillLink(skill)}
     `;
   }
 

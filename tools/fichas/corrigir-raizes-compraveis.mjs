@@ -31,7 +31,7 @@ for(const file of fs.readdirSync('.').filter(name=>/^wiki-skills-.*\.js$/.test(n
   const source=fs.readFileSync(file,'utf8');
   for(const match of source.matchAll(/\{\s*id:\s*"([^"]+)"\s*,\s*name:\s*"([^"]+)"[\s\S]*?status:\s*"Aprovada"/g)){approvedIds.add(match[1].replaceAll('-','_'));approvedNames.add(match[2].normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,''));}
 }
-approvedIds.add('manuseio_haste');
+for(const id of ['manuseio_haste','estocada_perfucao','precisao','tiros_multiplos'])approvedIds.add(id);
 const approved=skill=>approvedIds.has(String(skill.id))||approvedNames.has(String(skill.name??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,''));
 const needsCorrection=skill=>!Array.isArray(skill.requires)||!skill.requires.length||skill.requires.some(req=>(req?.type??'skill')==='skill'&&!req.id);
 const affected=skills.filter(skill=>Number(skill.max)>0&&approved(skill)&&needsCorrection(skill));
