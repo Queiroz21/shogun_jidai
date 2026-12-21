@@ -16,7 +16,7 @@ const skills=js(document.fields.Skills??document.fields.skills);const byId=new M
 const normalize=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 const aliases={manuseio_de_haste:'manuseio_haste',movimentos_de_corte:'movimento_corte',atribuicao_de_caracteristica:'atibuicao_caracteristica',ambidestria:'ambidestresia',treinamento_de_mensageiro:'treinamento_de_menssageiro'};
 const context={};vm.createContext(context);vm.runInContext(`${fs.readFileSync('wiki-skills-fisico.js','utf8')}\n${fs.readFileSync('wiki-skills-fisico-complemento.js','utf8')}\nglobalThis.exportedPhysical=physicalSkillArticles;`,context);
-const approvedArticles=context.exportedPhysical.filter(article=>article.status==='Aprovada');const articleBySkill=new Map();
+const approvedArticles=context.exportedPhysical.filter(article=>String(article.status).startsWith('Aprovada'));const articleBySkill=new Map();
 for(const article of approvedArticles){const wikiId=normalize(article.id);const id=aliases[wikiId]??wikiId;const skill=byId.get(id)??skills.find(item=>normalize(item.name)===normalize(article.name)&&Number(item.max)>0);if(skill)articleBySkill.set(skill.id,article);}
 const underPhysical=skill=>{let current=skill;const seen=new Set();while(current&&!seen.has(current.id)){if(current.id==='fisico')return true;seen.add(current.id);current=byId.get(String(current.parent??''));}return false;};
 const physical=skills.filter(skill=>skill.id!=='fisico'&&underPhysical(skill));
