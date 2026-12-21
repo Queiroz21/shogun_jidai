@@ -1135,8 +1135,6 @@ function renderNode(skill) {
    Usado em: closeConfirm() após confirmação do modal
 ========================================================= */
 async function levelUp(id) {
-  alert("A compra de Skills está temporariamente pausada enquanto a validação dos requisitos no servidor é concluída. Seus pontos não foram gastos.");
-  return;
   if (isLegacyFrozen()) {
     alert("Esta é uma ficha legado congelada e não pode comprar ou evoluir Skills.");
     return;
@@ -1160,7 +1158,7 @@ async function levelUp(id) {
     if (reserva) gastos[reserva.chave] = (Number(gastos[reserva.chave]) || 0) + 1;
     const updated = reserva
       ? { skills: { ...owned, [id]: currentStage + 1 }, pontosClaGastos: gastos }
-      : { skills: { ...owned, [id]: currentStage + 1 }, pontos: balance - 1 };
+      : { skills: { ...owned, [id]: currentStage + 1 }, pontos: balance - 1, skillPurchase: { id, nonce: crypto.randomUUID() } };
     transaction.update(fichaRef, updated);
     return updated;
   });

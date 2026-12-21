@@ -281,7 +281,7 @@ if (document.getElementById("btnCriar")) {
         const batch = writeBatch(db);
         batch.set(fichaRef, {
           nick, idade, cla,
-          xp: 0, nivel: 1, pontos: 0, skills: {},
+          xp: 0, nivel: 1, pontos: 2, inicialBonus2: true, skills: {},
           progressionStatus: "active",
           atributosBase: atributos,
           ...avatarFields,
@@ -329,7 +329,8 @@ if (document.getElementById("btnCriar")) {
           cla,
           xp: 0,
           nivel: 1,
-          pontos: 0,
+          pontos: 2,
+          inicialBonus2: true,
           skills: {},
           progressionStatus: "active",
           atributosBase: atributos,
@@ -366,7 +367,8 @@ if (document.getElementById("btnCriar")) {
           cla,
           xp: 0,
           nivel: 1,
-          pontos: 0,
+          pontos: 2,
+          inicialBonus2: true,
           skills: {},
           progressionStatus: "active",
           atributosBase: atributos,

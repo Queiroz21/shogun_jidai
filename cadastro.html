@@ -124,7 +124,7 @@
     localLink.textContent = "Abrir cadastro local";
     errorMessage.append(localLink);
   } else {
-    import("./oauth.js?v=sem-extras1").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
+    import("./oauth.js?v=pontos-iniciais2").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
       console.error("Falha ao iniciar cadastro", error);
       showStartupError("Não foi possível iniciar o cadastro. Confira a conexão e recarregue a página.");
     });

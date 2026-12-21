@@ -160,6 +160,79 @@ service cloud.firestore {
       return data.get('progressionStatus', '') == 'legacy_frozen';
     }
 
+    function skillRequirementMet(req, ficha) {
+      return (req.get('type', 'skill') == 'skill'
+          && req.get('id', '') is string
+          && req.get('id', '') != ''
+          && req.get('lvl', req.get('level', 1)) is int
+          && req.get('lvl', req.get('level', 1)) >= 1
+          && ficha.get('skills', {}).get(req.id, 0) >= req.get('lvl', req.get('level', 1)))
+        || (req.get('type', '') == 'playerLevel'
+          && req.get('level', 0) is int
+          && req.level >= 1
+          && ficha.nivel >= req.level)
+        || (req.get('type', '') == 'region'
+          && req.get('value', '') is string
+          && req.value != ''
+          && ficha.get('regiao', '') == req.value);
+    }
+
+    function skillRequirementsMet(requirements, ficha) {
+      return requirements is list
+        && requirements.size() >= 1 && requirements.size() <= 5
+        && skillRequirementMet(requirements[0], ficha)
+        && (requirements.size() < 2 || skillRequirementMet(requirements[1], ficha))
+        && (requirements.size() < 3 || skillRequirementMet(requirements[2], ficha))
+        && (requirements.size() < 4 || skillRequirementMet(requirements[3], ficha))
+        && (requirements.size() < 5 || skillRequirementMet(requirements[4], ficha));
+    }
+
+    function validSkillPurchase(userId) {
+      let old = resource.data;
+      let next = request.resource.data;
+      let change = next.diff(old).affectedKeys();
+      let skillChange = next.skills.diff(old.get('skills', {})).affectedKeys();
+      let id = next.skillPurchase.id;
+      let rulePath = /databases/$(database)/documents/skill_purchase_rules/$(id);
+      return request.auth != null
+        && ownsFicha(userId)
+        && !isLegacyFrozen(old)
+        && change.hasOnly(['skills', 'pontos', 'skillPurchase'])
+        && change.hasAll(['skills', 'pontos', 'skillPurchase'])
+        && next.skillPurchase is map
+        && next.skillPurchase.keys().hasOnly(['id', 'nonce'])
+        && id is string && id.size() > 0 && id.size() <= 120
+        && next.skillPurchase.nonce is string
+        && next.skills is map && old.get('skills', {}) is map
+        && skillChange.size() == 1
+        && skillChange.hasOnly([id])
+        && exists(rulePath)
+        && get(rulePath).data.get('max', 0) is int
+        && get(rulePath).data.max > 0
+        && next.skills.get(id, 0) is int
+        && next.skills.get(id, 0) == old.get('skills', {}).get(id, 0) + 1
+        && next.skills.get(id, 0) <= get(rulePath).data.max
+        && skillRequirementsMet(get(rulePath).data.get('requires', []), old)
+        && old.pontos is int && old.pontos >= 1
+        && next.pontos == old.pontos - 1;
+    }
+
+    function validSkillLevelUp() {
+      let old = resource.data;
+      let next = request.resource.data;
+      return next.diff(old).affectedKeys().hasOnly(['nivel', 'pontos'])
+        && next.nivel is int && old.nivel is int
+        && next.nivel > old.nivel
+        && (old.nivel > 100 || next.nivel <= 100)
+        && old.xp >= 50 * next.nivel * (next.nivel - 1)
+        && next.pontos == old.pontos + 2 * (next.nivel - old.nivel);
+    }
+
+    match /skill_purchase_rules/{skillId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     match /fichas/{userId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
@@ -167,7 +240,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'nick', 'idade', 'cla', 'xp', 'nivel', 'pontos', 'skills',
           'isPrimary', 'linkedTo', 'createdAt', 'atributosBase', 'avatar',
-          'progressionStatus'
+          'progressionStatus', 'inicialBonus2'
         ])
         && (!request.resource.data.keys().hasAny(['avatar']) || isValidFichaAvatar(request.resource.data))
         && (!request.resource.data.keys().hasAny(['atributosBase'])
@@ -177,17 +250,19 @@ service cloud.firestore {
             && request.resource.data.skills == {}))
         && request.resource.data.xp == 0
         && request.resource.data.nivel == 1
-        && request.resource.data.pontos == 0
+        && request.resource.data.pontos == 2
+        && request.resource.data.inicialBonus2 == true
         && request.resource.data.progressionStatus == 'active';
       allow update: if request.auth != null
         && !isLegacyFrozen(resource.data)
         // Nenhuma conta cliente, inclusive ADM, compra Skills sem validação no servidor.
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['skills', 'pontosClaGastos'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['skills', 'pontosClaGastos', 'skillPurchase'])
         && (
           isAdmin() ||
           (
             ownsFicha(userId)
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin'])
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pontos']) || validSkillLevelUp())
             // origem (base do clã ou zona errante): o jogador escolhe uma vez; depois só a ADM muda.
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['origem'])
               || (!('origem' in resource.data)
@@ -224,6 +299,7 @@ service cloud.firestore {
             )
           )
         );
+      allow update: if validSkillPurchase(userId);
       allow delete: if false;
     }
 
@@ -390,7 +466,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'guild_stock', 'expedition_rolls', 'store_stock']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'guild_stock', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {
