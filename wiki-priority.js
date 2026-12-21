@@ -4,20 +4,17 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/f
 
 export function mountWikiPriorityRequest(article, container) {
   container.replaceChildren();
-  const box = document.createElement("section");
+  const box = document.createElement("div");
   box.className = "wiki-priority";
-  const title = document.createElement("strong");
-  title.textContent = "Quer que a staff revise esta ficha primeiro?";
-  const text = document.createElement("p");
-  text.textContent = "Seu pedido entra uma única vez na fila administrativa e ajuda a ordenar as próximas revisões.";
   const action = document.createElement("button");
   action.type = "button";
-  action.textContent = "Pedir prioridade à staff";
+  action.textContent = "⚡ ▣ Pedir prioridade à staff";
+  action.title = "Enviar esta ficha à fila de prioridades da staff";
   action.disabled = true;
   const feedback = document.createElement("p");
   feedback.className = "wiki-priority-feedback";
   feedback.setAttribute("role", "status");
-  box.append(title, text, action, feedback);
+  box.append(action, feedback);
   container.append(box);
 
   let user = null;
@@ -34,7 +31,7 @@ export function mountWikiPriorityRequest(article, container) {
       const snapshot = await getDoc(voteRef);
       if (snapshot.exists()) {
         const status = snapshot.data().status;
-        action.textContent = status === "completed" ? "Revisão concluída pela staff" : status === "in_progress" ? "Revisão em andamento" : "Prioridade já solicitada";
+        action.textContent = status === "completed" ? "✓ Revisão concluída" : status === "in_progress" ? "⚡ Revisão em andamento" : "✓ Prioridade solicitada";
         action.disabled = true;
         feedback.textContent = "Seu pedido já está registrado.";
       } else {
@@ -67,7 +64,7 @@ export function mountWikiPriorityRequest(article, container) {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
-      action.textContent = "Prioridade já solicitada";
+      action.textContent = "✓ Prioridade solicitada";
       feedback.textContent = "Pedido enviado para o painel da staff.";
     } catch (error) {
       console.warn("Não foi possível pedir prioridade", error);

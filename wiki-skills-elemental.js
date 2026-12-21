@@ -1,6 +1,7 @@
 const elementalSkillCatalogLoaded = true;
 
 Object.assign(skillArticleMetadata, {
+  "youton_dissolucao": { type: "Kekkei Genkai elemental", activation: "Em revisão", cost: "Em revisão", prerequisites: [] },
   "kekkei-genkai-em-manutencao": { type: "Bloco temporariamente bloqueado", activation: "Indisponível durante a manutenção", cost: "Nenhuma compra permitida", cooldown: "Não se aplica", prerequisites: [] },
   "afinidade-suiton": { type: "Passiva elemental", activation: "Ao aprender ou executar Suiton", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 1 }] },
   "criacao-de-agua": { type: "Passiva aplicada", activation: "Durante Jutsu Suiton que permita criar fonte", cost: "Recomendação-base de 10 Chakra por UA", prerequisites: [{ id: "afinidade-suiton", name: "Afinidade Suiton", level: 2 }] },
@@ -291,6 +292,17 @@ elementalSkillArticles.push({
     ["Exemplo", "Um personagem com Chave Suiton e Chave Fuuton pode ser elegível para Hyōton se possuir origem válida. Enquanto Hyōton estiver em manutenção, ele não pode comprar o ramo nem aprender seus Jutsus apenas por possuir as Chaves."],
     ["Segurança da liberação", "Acesso à KKG deve ser validado no servidor ou nas regras do banco. Alterar a interface ou o console do navegador não pode conceder linhagem, pontos ou Rank."]
   ], related: ["afinidade-suiton", "afinidade-fuuton", "afinidade-katon", "afinidade-raiton", "afinidade-doton"]
+});
+
+elementalSkillArticles.push({
+  id: "youton_dissolucao", name: "Youton / Dissolução", category: "Skill · Kekkei Genkai · Dissolução", status: "Em revisão",
+  summary: "Ramo de dissolução elemental com cinco estágios exibidos na Árvore de Habilidades. As regras de compra e os efeitos de combate ainda precisam de revisão da staff.",
+  facts: { "Estágios na árvore": "5", "Compra": "Bloqueada enquanto os requisitos não estiverem cadastrados e validados", "Efeitos e custos": "Em revisão" },
+  sections: [
+    ["O que é", "Youton / Dissolução representa a mudança de natureza ligada a efeitos corrosivos. O ramo precisa definir, em cada estágio, que técnicas pode sustentar e como esses efeitos são resolvidos na mesa."],
+    ["Como usar na mesa", "Consulte a ficha do Jutsu para alcance, custo, dano, duração e reação do alvo. O estágio do carrossel não concede dano, corrosão ou acesso a Jutsus por si só enquanto a revisão estiver pendente."],
+    ["Revisão pendente", "A staff precisa confirmar origem, requisitos, progressão dos cinco estágios e interação com Jutsus antes de liberar a compra. Use o pedido de prioridade ao lado do título para levar este ramo à fila da staff."]
+  ], related: ["kekkei-genkai-em-manutencao"]
 });
 
 elementalSkillArticles.push(

@@ -79,7 +79,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-chakra.js?v=aprendizado-jutsu-01");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-elemental.js?v=elementos-kkg-01");
+      await loadScript("wiki-skills-elemental.js?v=elementos-kkg-02");
     }
     if (typeof doujutsuSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-doujutsu.js?v=sharingan-lote2-01");

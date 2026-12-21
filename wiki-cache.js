@@ -1,8 +1,8 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=mental-lote5-01")
+  import("./wiki-acervo-loader.js?v=prioridade-02")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
-      await loadScript("wiki.js?v=primeiros-passos-errantes1");
+      await loadScript("wiki.js?v=prioridade-02");
     })
     .catch(error => {
       console.error(error);

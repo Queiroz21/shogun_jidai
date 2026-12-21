@@ -52,7 +52,7 @@ const affinityGroups = [
   ]],
   ["Outras naturezas e famílias", [["Yin", "Inton"], ["Yang", "Yōton"], ["Yin-Yang", "In'yōton"], ["Areia", "Suna"]]]
 ];
-const stateOf = article => article.status ?? "Em revisão";
+const stateOf = article => article.status === "Aprovada" ? "Aprovada" : "Em revisão";
 const facetValues = {
   "style-filter": article => article.styles ?? [],
   "rank-filter": article => article.rank ? [article.rank] : rankedJutsus?.has(article.id) ? [] : [unranked],
@@ -344,6 +344,7 @@ function renderPage() {
     for (const entry of matches.slice(offset, offset + pageSize)) {
       const item = element("li");
       item.append(articleLink(entry));
+      if (stateOf(entry) === "Em revisão") item.append(element("span", "Em revisão", "status wiki-review-tag"));
       if (entry.japanese) item.append(element("div", entry.japanese, "japanese-name"));
       item.append(element("p", entry.summary));
       list.append(item);
@@ -356,9 +357,22 @@ function renderPage() {
   document.title = article.name + " | Wiki Shogun Jidai";
   const heading = element("h1", article.name);
   if (article.color) heading.dataset.color = article.color;
+  const titleRow = element("div", "", "wiki-article-title-row");
+  titleRow.append(heading);
+  if (stateOf(article) === "Em revisão") {
+    const priorityMount = element("div", "", "wiki-priority-mount");
+    titleRow.append(priorityMount);
+    if (location.protocol === "file:") {
+      priorityMount.append(element("span", "⚡ Pedir prioridade à staff (disponível no site)", "wiki-priority-offline"));
+    } else {
+      import("./wiki-priority.js?v=prioridade-02")
+        .then(({ mountWikiPriorityRequest }) => mountWikiPriorityRequest(article, priorityMount))
+        .catch(() => priorityMount.append(element("span", "Pedido de prioridade indisponível agora.")));
+    }
+  }
   articlePanel.append(
     element("div", article.category, "category"),
-    heading
+    titleRow
   );
   if (article.japanese) {
     const japaneseName = element("p", article.japanese, "japanese-name");
@@ -369,17 +383,6 @@ function renderPage() {
     element("span", stateOf(article), "status"),
     element("p", article.summary, "intro")
   );
-  if (stateOf(article) === "Em revisão") {
-    const priorityMount = element("div", "", "wiki-priority-mount");
-    articlePanel.append(priorityMount);
-    if (location.protocol === "file:") {
-      priorityMount.append(element("p", "Pedidos de prioridade ficam disponíveis no site."));
-    } else {
-      import("./wiki-priority.js?v=prioridade-01")
-        .then(({ mountWikiPriorityRequest }) => mountWikiPriorityRequest(article, priorityMount))
-        .catch(() => priorityMount.append(element("p", "Pedidos de prioridade indisponíveis agora.")));
-    }
-  }
 
   const content = element("div", "", "content");
   const sidebar = element("div", "", "facts");
