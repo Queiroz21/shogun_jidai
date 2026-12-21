@@ -73,6 +73,11 @@ pocoes = {p["id"]: p for p in of["pocoes"]}
 for pid, q in (("pomada-simples", 2), ("antidoto-leve", 1)):
     p = pocoes[pid]; comum.append({"id": pid, "qtd": q, "nome": p["nome"], "rank": p["rank"], "type": "Consumível", "sprite": pid, "peso_kg": 0.1, "descricao": p["funcao"]})
 
+# Extra: quem nasce na categoria Vento ou é de clã marionetista (receitas-marionetes.js) leva 3 doses de veneno básico.
+v = pocoes["veneno-irritante"]
+extras = [{"motivo": "Vento ou clã marionetista", "categorias": ["ventos"], "clas": ["Chikamatsu", "Ryuudoin", "Shirogane"],
+           "itens": [{"id": v["id"], "qtd": 3, "nome": v["nome"], "rank": v["rank"], "type": "Consumível", "sprite": v["id"], "peso_kg": 0.1, "descricao": v["funcao"]}]}]
+
 areas_ok = {a["id"]: a for a in zm["areas"]}
 saida_areas = {}
 for area, (armas, armaduras, cat) in AREAS.items():
@@ -89,7 +94,7 @@ faltando = [a["id"] for a in zm["areas"] if a["categoria"] != "mar" and a["id"] 
 assert not faltando, faltando
 
 out = {"versao": 1, "_leia": "Gerado por tools/kit-inicial/gerar-kit.py. O jogador escolhe 1 arma e 1 armadura da área de origem; o resto vem igual. Entregue uma vez por ficha (fichas.kitInicial).",
-       "ryous": RYOUS, "comum": comum, "areas": saida_areas}
+       "ryous": RYOUS, "comum": comum, "extras": extras, "areas": saida_areas}
 out["loja_basica"] = [{"id": i, "nome": NOVOS[i]["nome"], "descricao": NOVOS[i]["descricao"], "type": NOVOS[i]["type"],
                        "icone": f"assets/itens/{i}.png", "preco": p} for i, p in LOJA_E.items()]
 json.dump(out, open(sys.argv[3], "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -18,7 +18,7 @@ function carregar(db, fichaId) {
   ]).then(([itens, oficios, kit]) => {
     const pesos = new Map();
     // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
-    for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(kit.comum || [])]) {
+    for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
       if (!e.peso_kg) continue;
       pesos.set(fold(e.nome), e.peso_kg);
       pesos.set(fold(e.id), e.peso_kg);

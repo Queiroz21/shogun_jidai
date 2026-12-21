@@ -226,7 +226,14 @@ function kitItemDoc(item, qtd, area) {
     kitInicial:true, adquiridoEm:serverTimestamp(), ...(item.travessiaCurta ? { travessiaCurta:true } : {}) };
 }
 
-function showKitChooser({ kit, areaId, onSave }) {
+// Extras do kit (ex.: veneno para Vento e clãs marionetistas), por categoria da área ou pelo clã da ficha.
+function kitExtras(kit, areaId, cla) {
+  const area = kit.areas[areaId];
+  return (kit.extras || []).filter(extra => (extra.categorias || []).includes(area.categoria) || (extra.clas || []).includes(cla))
+    .flatMap(extra => extra.itens || []);
+}
+
+function showKitChooser({ kit, areaId, cla, onSave }) {
   addStyle();
   if (!document.getElementById("kit-inicial-style")) document.head.append(el("style", { id:"kit-inicial-style", text:KIT_CSS }));
   const area = kit.areas[areaId];
@@ -253,7 +260,7 @@ function showKitChooser({ kit, areaId, onSave }) {
       return box;
     };
     const comuns = el("ul", { class:"kit-lista" });
-    for (const item of [...area.bentos, ...kit.comum]) {
+    for (const item of [...area.bentos, ...kit.comum, ...kitExtras(kit, areaId, cla)]) {
       comuns.append(el("li", {}, document.createTextNode(`${item.qtd}× ${item.nome} `), el("small", { text:`(${item.rank})` })));
     }
     comuns.append(el("li", { text:`${new Intl.NumberFormat("pt-BR").format(kit.ryous)} ryous` }));
@@ -285,7 +292,7 @@ function showKitChooser({ kit, areaId, onSave }) {
   });
 }
 
-async function grantKit(db, fichaId, kit, areaId, arma, armadura) {
+async function grantKit(db, fichaId, kit, areaId, cla, arma, armadura) {
   const fresh = (await getDoc(doc(db, "fichas", fichaId))).data() || {};
   if (fresh.kitInicial) return;
   const area = kit.areas[areaId];
@@ -293,7 +300,7 @@ async function grantKit(db, fichaId, kit, areaId, arma, armadura) {
   const inv = collection(db, "player_inventory", fichaId, "items");
   // Bento: um documento por unidade (o mapa dá baixa em um por viagem).
   for (const bento of area.bentos) for (let i = 0; i < bento.qtd; i++) batch.set(doc(inv), kitItemDoc(bento, 1, area.nome));
-  for (const item of kit.comum) batch.set(doc(inv), kitItemDoc(item, item.qtd, area.nome));
+  for (const item of [...kit.comum, ...kitExtras(kit, areaId, cla)]) batch.set(doc(inv), kitItemDoc(item, item.qtd, area.nome));
   batch.set(doc(inv), kitItemDoc(arma, 1, area.nome));
   batch.set(doc(inv), kitItemDoc(armadura, 1, area.nome));
   batch.update(doc(db, "fichas", fichaId), {
@@ -333,8 +340,8 @@ async function grantKit(db, fichaId, kit, areaId, arma, armadura) {
       if (!ficha.kitInicial && !isAdminAccount && ficha.origem?.area) {
         const kit = await fetch("data/kit-inicial.json?v=kit1").then(response => response.json());
         if (kit.areas?.[ficha.origem.area]) {
-          await showKitChooser({ kit, areaId:ficha.origem.area,
-            onSave:(arma, armadura) => grantKit(db, fichaId, kit, ficha.origem.area, arma, armadura) });
+          await showKitChooser({ kit, areaId:ficha.origem.area, cla:ficha.cla,
+            onSave:(arma, armadura) => grantKit(db, fichaId, kit, ficha.origem.area, ficha.cla, arma, armadura) });
         }
       }
     } catch (error) {
