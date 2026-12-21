@@ -104,3 +104,20 @@
 .base-sheet-actions button:focus-visible { outline: 2px solid #ffc6bb; outline-offset: 2px; }
 #base-sheet-feedback { width: 100%; margin: 0; text-align: left; }
 #base-sheet-feedback:empty { display: none; }
+
+#profile-equipment { text-align: left; }
+#profile-equipment summary { cursor: pointer; font-weight: 600; }
+.equipment-add { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; margin: .6rem 0; }
+.equipment-add label { display: flex; flex-direction: column; gap: .2rem; font-size: .9rem; }
+.equipment-add input { padding: .45rem .55rem; border: 1px solid #9569a1; border-radius: 6px; background: #131426; color: #f6e7fd; font: inherit; }
+#equipment-search, #equipment-custom-name { min-width: min(300px, 70vw); }
+#equipment-qty, #equipment-custom-weight { width: 6rem; }
+.equipment-add button, .equipment-table button {
+  padding: .45rem .75rem; border: 1px solid #9569a1; border-radius: 6px;
+  background: #261b32; color: #f6e7fd; font: inherit; cursor: pointer;
+}
+.equipment-add button:hover, .equipment-table button:hover { background: #483250; }
+.equipment-table input { width: 4.5rem; padding: .3rem; background: #131426; color: #f6e7fd; border: 1px solid #9569a1; border-radius: 5px; }
+.equipment-table small { color: #aebbd2; }
+#equipment-total { font-weight: 700; color: #ffca7a; }
+#equipment-feedback:empty { display: none; }
