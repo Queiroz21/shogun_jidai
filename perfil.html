@@ -492,7 +492,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=radar-escuro">
+  <link rel="stylesheet" href="perfil-ficha.css?v=carga1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=menu-fixo1"></script>
@@ -750,6 +750,7 @@ import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBas
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
 import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=retrato-quadrado";
+import { setupCarga } from "./perfil-carga.js?v=carga1";
   import {
     collection,
     doc,
@@ -1124,7 +1125,7 @@ document.getElementById("btnExportBaseImage").onclick = async () => {
   }
 };
 document.getElementById("btnCopyBaseSheet").onclick = async () => {
-  const text = formatSheetText(sheet);
+  const text = [formatSheetText(sheet), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
   try {
     await navigator.clipboard.writeText(text);
     feedback.textContent = "Ficha copiada.";
@@ -1133,6 +1134,8 @@ document.getElementById("btnCopyBaseSheet").onclick = async () => {
   }
 };
 document.getElementById("btnCopyBaseSkills").onclick = copySkills;
+setupCarga({ db, fichaId: localStorage.getItem("selectedFichaUID") || currentUID, forca: base ? Number(base.for) : NaN,
+  sheet, anchor: document.querySelector("#new-attributes .base-sheet-actions") }).catch(error => console.error("Falha ao montar a carga", error));
 }
 
 function setupProfileAvatar(fichaId) {
