@@ -429,10 +429,17 @@
 
             <div id="item-add-section" style="display: none; margin-top: 12px; padding: 12px; background: rgba(0, 200, 100, 0.1); border: 1px solid rgba(0, 200, 100, 0.3); border-radius: 6px;">
               <div class="form-group">
+                <label for="xp-item-search">Buscar item por nome ou digitar um novo:</label>
+                <input id="xp-item-search" type="search" maxlength="100" placeholder="Ex.: Madeira, minério, pergaminho…">
                 <label for="xp-item-select">Selecione o Item:</label>
                 <select id="xp-item-select">
                   <option value="">Carregando items...</option>
                 </select>
+                <small id="xp-item-catalog-status" style="color:#9fb4ce" role="status"></small>
+                <div id="xp-item-custom-rank-field" hidden>
+                  <label for="xp-item-custom-rank">Rank do item personalizado</label>
+                  <select id="xp-item-custom-rank"><option>E</option><option>D</option><option>C</option><option>B</option><option>A</option><option>S</option></select>
+                </div>
               </div>
               <div class="form-group">
                 <label for="xp-item-qty">Quantidade:</label>
@@ -1017,6 +1024,6 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=xp-avaliacao2"></script>
+  <script type="module" src="admin.js?v=xp-itens-estoque1"></script>
 </body>
 </html>

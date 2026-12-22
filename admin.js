@@ -6,11 +6,15 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { stockEntries } from "./estoque-vila.js";
 
 let currentUID = null;
 let currentAdmin = false;
 let currentAdminNick = null;
 let players = [];
+let xpItemCatalog = new Map();
+let xpQueuedItems = [];
+const MANUAL_XP_ITEM = "__manual_xp_item__";
 let xpLogs = [];
 let skillsList = [];
 let selectedSkill = null;
@@ -2709,6 +2713,8 @@ function setupXPForm() {
   const gastouItemCheckbox = document.getElementById("xp-gastou-item");
   const itemAddSection = document.getElementById("item-add-section");
   const itemRemoveSection = document.getElementById("item-remove-section");
+  document.getElementById("xp-item-search").addEventListener("input", renderXPItemOptions);
+  document.getElementById("xp-item-select").addEventListener("change", syncXPCustomItem);
 
   if (conseguiuItemCheckbox) {
     conseguiuItemCheckbox.addEventListener("change", async (e) => {
@@ -2800,16 +2806,7 @@ function setupXPForm() {
     }
 
     // Coleta items adicionados
-    let itemsAdicionados = [];
-    const itemsList = document.getElementById("xp-items-list");
-    if (itemsList) {
-      const items = itemsList.querySelectorAll("[data-item-id]");
-      items.forEach(item => {
-        const itemId = item.getAttribute("data-item-id");
-        const qty = parseInt(item.getAttribute("data-qty")) || 1;
-        if (itemId) itemsAdicionados.push({ itemId, quantidade: qty });
-      });
-    }
+    const itemsAdicionados = conseguiuItemCheckbox?.checked ? [...xpQueuedItems] : [];
 
     // Coleta items removidos
     let itemsRemovidos = [];
@@ -3013,6 +3010,9 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     const requestRef = requestId ? doc(db, "xp_requests", requestId) : null;
     const sceneRoutes = requestRef ? await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", requestId))) : null;
     const logRef = doc(collection(db, "xp_logs"));
+    const awardedItems = itemsAdicionados.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
+    const inventoryAwards = itemsAdicionados.map(item => ({ ref:doc(collection(db, "player_inventory", playerId, "items")),
+      data:{ ...item.inventory, quantidade:item.quantidade, adquiridoEm:serverTimestamp() } }));
     const { playerData, progression } = await runTransaction(db, async transaction => {
       const ficha = await transaction.get(doc(db, "fichas", playerId));
       const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));
@@ -3046,13 +3046,14 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       }
       transaction.update(player.ref, { xp: newXP, ryous: (Number(playerData.ryous) || 0) + ryous,
         nivel: progression.level, pontos: progression.points });
+      for (const award of inventoryAwards) transaction.set(award.ref, award.data);
       transaction.set(logRef, {
         playerId, playerNick:playerData.nick || playerData.nome || playerId,
         playerClan:playerData.cla || playerData.clan || "Nenhum", xpAmount:amount, ryous, newXPTotal:newXP,
         adminId:currentUID, adminNick:currentAdminNick || "Admin", xpComment:comment,
         usedInvocation, invocationsUsed, invocationsCount:invocationsUsed.length,
         invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
-        itemsAdded:itemsAdicionados || [], itemsRemoved:itemsRemovidos || [],
+        itemsAdded:awardedItems, itemsRemoved:itemsRemovidos || [],
         dateAdded:serverTimestamp(), date:serverTimestamp(), source:"fichas",
         ...(requestId ? { requestId } : {})
       });
@@ -3120,30 +3121,6 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       }
     }
 
-    // Processar items adicionados (adicionar ao inventário do jogador)
-    try {
-      if (itemsAdicionados && itemsAdicionados.length > 0) {
-        const lojaRef = doc(db, 'game_data', 'loja_v1');
-        const lojaSnap = await getDoc(lojaRef);
-        const lojaItems = (lojaSnap.exists() && lojaSnap.data().itens) ? lojaSnap.data().itens : [];
-        for (const it of itemsAdicionados) {
-          const def = lojaItems.find(i => (i.id === it.itemId) || (i.nome === it.itemId) || (i.name === it.itemId));
-          it.name = def?.nome || def?.name || it.itemId;
-          await addDoc(collection(db, 'player_inventory', playerId, 'items'), {
-            nome: it.name,
-            descricao: def?.descricao || def?.desc || '',
-            icone: def?.icone || '',
-            preco: def?.preco || def?.price || 0,
-            ranking: def?.ranking || def?.rank || 'E',
-            quantidade: it.quantidade || 1,
-            adquiridoEm: serverTimestamp()
-          });
-        }
-      }
-    } catch (err) {
-
-    }
-
     // Processar items removidos (remover ou decrementar quantidade)
     try {
       if (itemsRemovidos && itemsRemovidos.length > 0) {
@@ -3172,7 +3149,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         invocationsUsed,
         invocationXpPerAnimal,
         treeBonus,
-        itemsAdded: itemsAdicionados,
+        itemsAdded: awardedItems,
         itemsRemoved: itemsRemovidos,
         requestId
       });
@@ -3193,6 +3170,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
 
     // Limpa formulário
     document.getElementById("xp-form").reset();
+    clearXPItemQueue();
     document.getElementById("xp-char-count").textContent = "0/15";
     document.getElementById("invocation-selector").style.display = "none";
     document.getElementById("xp-submit").disabled = true;
@@ -3206,6 +3184,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     if (credited) {
       clearXPRequestContext();
       document.getElementById("xp-form").reset();
+      clearXPItemQueue();
       showXPError(`XP registrado, mas houve uma falha após o crédito: ${error.message || error.code || "erro desconhecido"}.`);
     } else {
       showXPError(`Não foi possível registrar o XP: ${error.message || error.code || "erro desconhecido"}.`);
@@ -3216,25 +3195,75 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
 // =========================================================
 // Helpers para items no admin
 // =========================================================
+function clearXPItemQueue() {
+  xpQueuedItems = [];
+  document.getElementById("xp-items-list").replaceChildren();
+  document.getElementById("xp-items-remove-list").replaceChildren();
+  document.getElementById("item-add-section").style.display = "none";
+  document.getElementById("item-remove-section").style.display = "none";
+  renderXPItemOptions();
+}
+
 async function carregarItensLojaAdmin() {
-  try {
-    const sel = document.getElementById('xp-item-select');
-    if (!sel) return;
-    sel.innerHTML = '<option value="">Carregando items...</option>';
-    const lojaRef = doc(db, 'game_data', 'loja_v1');
-    const lojaSnap = await getDoc(lojaRef);
-    const itens = (lojaSnap.exists() && lojaSnap.data().itens) ? lojaSnap.data().itens : [];
-    sel.innerHTML = '<option value="">-- Selecione um item --</option>';
-    itens.forEach(it => {
-      const opt = document.createElement('option');
-      opt.value = it.id || it.nome || it.name;
-      const rank = it.ranking || it.rank || 'E';
-      opt.textContent = `${it.nome || it.name} [${rank}] (${it.preco || 0} Ryous)`;
-      sel.appendChild(opt);
-    });
-  } catch (err) {
-    // Mantém o seletor disponível mesmo se os itens não puderem ser carregados.
+  const status = document.getElementById("xp-item-catalog-status");
+  status.textContent = "Carregando catálogo do estoque e da loja…";
+  const [stock, shop] = await Promise.allSettled([stockEntries(), getDoc(doc(db, "game_data", "loja_v1"))]);
+  const catalog = new Map();
+  if (stock.status === "fulfilled") {
+    for (const [id, item] of stock.value) catalog.set(id, { ...item, id });
   }
+  if (shop.status === "fulfilled" && shop.value.exists()) {
+    for (const item of shop.value.data().itens || []) {
+      const id = item.id || item.nome || item.name;
+      if (id) catalog.set(id, { ...catalog.get(id), ...item, id });
+    }
+  }
+  xpItemCatalog = catalog;
+  status.textContent = `${catalog.size.toLocaleString("pt-BR")} itens disponíveis${stock.status === "rejected" || shop.status === "rejected" ? " · Um catálogo não pôde ser carregado. Você ainda pode digitar um item." : ""}.`;
+  renderXPItemOptions();
+}
+
+const xpItemFold = value => String(value || "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+
+function renderXPItemOptions() {
+  const search = document.getElementById("xp-item-search").value.trim();
+  const filter = xpItemFold(search);
+  const select = document.getElementById("xp-item-select");
+  const previous = select.value;
+  const matches = [...xpItemCatalog.values()]
+    .filter(item => xpItemFold(`${item.nome || item.name} ${item.id} ${Array.isArray(item.aliases) ? item.aliases.join(" ") : item.aliases || ""}`).includes(filter))
+    .sort((a, b) => String(a.nome || a.name).localeCompare(String(b.nome || b.name), "pt-BR"));
+  const options = matches.map(item => new Option(`${item.nome || item.name} [${item.ranking || item.rank || "E"}]`, item.id));
+  if (search && !matches.some(item => xpItemFold(item.nome || item.name) === filter)) {
+    options.push(new Option(`Item personalizado: ${search}`, MANUAL_XP_ITEM));
+  }
+  select.replaceChildren(new Option("— Selecione um item —", ""), ...options);
+  if (options.some(option => option.value === previous) && previous !== MANUAL_XP_ITEM) select.value = previous;
+  else if (options.length === 1) select.value = options[0].value;
+  else if (search) {
+    const exact = matches.find(item => xpItemFold(item.nome || item.name) === filter);
+    if (exact) select.value = exact.id;
+  }
+  syncXPCustomItem();
+}
+
+function syncXPCustomItem() {
+  document.getElementById("xp-item-custom-rank-field").hidden = document.getElementById("xp-item-select").value !== MANUAL_XP_ITEM;
+}
+
+function xpInventoryItem(item, manualRank = "E") {
+  const type = item.type || (item.atk != null ? "Armas" : item.def != null ? "Armaduras" : item.porcoes != null ? "Bento"
+    : item.familia && item.id?.startsWith("pergaminho") ? "Pergaminhos" : item.tipo || "Material");
+  const price = Number(item.preco ?? item.price ?? item.loja?.preco ?? 0);
+  return {
+    nome: item.nome || item.name, descricao: item.descricao || item.desc || item.funcao || item.uso || item.efeito || item.alcance || "",
+    icone: item.icone || item.loja?.icone || (item.sprite ? `assets/itens/${item.sprite}.png` : ""),
+    preco: Number.isFinite(price) && price >= 0 ? price : 0, ranking:item.ranking || item.rank || manualRank, type,
+    ...(item.id ? { catalogId:item.id } : {}),
+    ...(item.regiao ? { regiao:item.regiao } : {}),
+    ...(item.atk != null ? { atk:item.atk } : {}), ...(item.def != null ? { def:item.def } : {}),
+    ...(item.propriedade ? { propriedade:item.propriedade } : {})
+  };
 }
 
 async function carregarInventarioJogadorAdmin(playerId) {
@@ -3268,18 +3297,29 @@ async function carregarInventarioJogadorAdmin(playerId) {
 // Funções chamadas pelos botões + adicionar/remoção do formulário
 window.adicionarItemAoFormXP = function() {
   const sel = document.getElementById('xp-item-select');
-  const qty = parseInt(document.getElementById('xp-item-qty').value) || 1;
+  const qty = Number(document.getElementById('xp-item-qty').value);
   const list = document.getElementById('xp-items-list');
   if (!sel || !list) return;
   if (!sel.value) return alert('Selecione um item para adicionar');
-  const id = sel.value;
-  const text = sel.options[sel.selectedIndex].text;
+  if (!Number.isInteger(qty) || qty < 1 || qty > 999) return alert("Informe uma quantidade inteira de 1 a 999.");
+  const manual = sel.value === MANUAL_XP_ITEM;
+  const item = manual ? { nome:document.getElementById("xp-item-search").value.trim(), type:"Item personalizado" } : xpItemCatalog.get(sel.value);
+  if (!item || !(item.nome || item.name)) return alert("Informe ou selecione o nome do item.");
+  const inventory = xpInventoryItem(item, manual ? document.getElementById("xp-item-custom-rank").value : "E");
+  const award = { itemId:item.id || inventory.nome, name:inventory.nome, quantidade:qty, inventory };
+  xpQueuedItems.push(award);
   const div = document.createElement('div');
-  div.setAttribute('data-item-id', id);
-  div.setAttribute('data-qty', qty);
   div.style.padding = '6px';
   div.style.borderBottom = '1px solid rgba(255,255,255,0.04)';
-  div.textContent = `${text} x${qty}`;
+  div.textContent = `${award.name} [${inventory.ranking}] ×${qty} `;
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "Remover";
+  remove.addEventListener("click", () => {
+    xpQueuedItems = xpQueuedItems.filter(item => item !== award);
+    div.remove();
+  });
+  div.appendChild(remove);
   list.appendChild(div);
 };
 
