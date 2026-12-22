@@ -79,3 +79,11 @@
 - Analítico 5 registra evidência, hipótese e confiança alta, moderada ou baixa. Nova análise exige evidência ou condição distinta. Explorador 5 aplica +1 somente à verificação situacional de rota, passagem ou risco ambiental após observação. Cartografia registra caminhos e perigos observados e trechos ainda não confirmados.
 - Caso aprovado: [caravana desaparecida](testes-caca-rastreio-armadilhas.md#6-caravana-desaparecida--investigação-falsificação-e-escolha-de-rota). Cinco confrontos numéricos conferidos; rotas avaliadas em simulação narrativa.
 - Wiki e catálogo sincronizados, com releitura do Firestore. IDs, pais, cinco estágios, status e igualdade dos requisitos com `skill_purchase_rules` verificados.
+
+### Determinação Feroz, Devoção Inabalável, Aquietar a Mente e Tranquilidade do Sábio
+
+- Slugs `determinacao-feroz`, `devocao-inabalavel`, `aquietar-a-mente`, `tranquilidade-do-sabio`; IDs `determinacao_feroz`, `devocao_inabalavel`, `aquietar_a_mente`, `tranquilidade_do_sabio`. Cinco estágios de 1 Perk. Requisitos respectivos: nível 1; Determinação 5; nível 1; Aquietar 5.
+- Determinação 4 preserva uma ação iniciada contra a primeira interrupção exclusivamente por intimidação. Devoção 3 limita derrota de margem um a uma pista verdadeira. Devoção 5 protege uma informação central declarada, uma vez por cena, sem impedir outras consequências. Os bônus de resistência e ruptura mental são específicos à etapa.
+- Aquietar 4 reduz até dois pontos de uma penalidade ambiental, até zero. Tranquilidade 4 permite disputar ESP contra modificador do impacto uma vez por cena quando a técnica admite a exceção; o dano integral, os custos e os limites de ação permanecem. Tranquilidade 5 não concede ação extra.
+- Caso aprovado: [manutenção, intimidação e invasão mental](testes-caca-rastreio-armadilhas.md#7-foco-e-concentração--manutenção-intimidação-e-invasão-mental). Sete comparações numéricas, redução ambiental e saldos de HP/CH conferidos; o limiar de dano e a técnica hipotética respeitam os parâmetros do teste.
+- Wiki e catálogo sincronizados. Verificados IDs, pais, status, cinco estágios e requisitos existentes contra `skill_purchase_rules`; demais entradas conferidas após gravação.

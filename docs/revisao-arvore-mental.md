@@ -52,6 +52,14 @@ Foram aprovadas: Determinação Feroz, Devoção Inabalável, Aquietar a Mente, 
 
 O padrão aprovado exige efeito verificável, modificador indicado, exemplo e fraquezas. Investigação usa PER para localizar e INT para interpretar; estratégia não prevê o futuro nem concede ações; concentração não reduz dano; exploração não revela automaticamente armadilha, recurso ou local secreto.
 
+### Revisão de Foco e Concentração publicada
+
+Determinação Feroz, Devoção Inabalável, Aquietar a Mente e Tranquilidade do Sábio foram testadas juntas em uma cena com distração ambiental, intimidação, manutenção do Chicote de Água sob impactos e Genjutsu de coerção. O [registro detalhado](testes-caca-rastreio-armadilhas.md#7-foco-e-concentração--manutenção-intimidação-e-invasão-mental) contém fichas, confrontos, saldos de HP e Chakra e decisões aprovadas. A exceção de manutenção sob impacto compatível, a redução ambiental limitada a zero e o limite de proteção de informação foram sincronizados na Wiki e no catálogo.
+
+### Próximo lote em revisão — estratégia em equipe
+
+Estrategista Paciente (nível 1) e Estrategista Relâmpago (Paciente 5) têm cinco estágios de 1 Perk. Requisitos conferidos em produção. Próxima cena: resgatar um aliado ferido sob pressão de uma equipe inimiga, com um padrão de recuo verdadeiro ou uma finta. Comparar observação em uma e duas rodadas, INT contra TEC ou INT, plano comunicado e bônus de +1 apenas na ação atribuída, alteração do plano antes da execução e condições que o invalidam. Nenhuma ação adicional é concedida. Novos ajustes aguardam teste e aprovação.
+
 ## Lote 3 aprovado — caça e rastreamento
 
 Foram aprovadas Caçador Amador, Leitura Olfativa, Leitura de Vestígios Naturais, Passos de Caçador e Rastreador Ávido. Os nomes antigos Olfato Felino, Sensor da Natureza e Caçador Felino ficam como aliases para migração.

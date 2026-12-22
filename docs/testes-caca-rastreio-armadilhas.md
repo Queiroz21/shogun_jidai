@@ -200,6 +200,72 @@ Os cinco confrontos foram testados deterministicamente com a escala oficial: emp
 
 **Referências da cena:** [Investigação de Campo](https://queiroz21.github.io/shogun_jidai/index.html#investigacao-de-campo) · [Analítico](https://queiroz21.github.io/shogun_jidai/index.html#analitico) · [Explorador Ardiloso](https://queiroz21.github.io/shogun_jidai/index.html#explorador-ardiloso) · [Leitura Cartográfica](https://queiroz21.github.io/shogun_jidai/index.html#leitura-cartografica).
 
+## 7. Foco e concentração — manutenção, intimidação e invasão mental
+
+**Estado:** simulação de mesa aprovada. A exceção de Tranquilidade do Sábio depende de compatibilidade da técnica, e os limites de proteção mental foram publicados na Wiki e na árvore.
+
+### Fichas e investimento
+
+| Atributo | Usuário nível 65 | Adversário nível 75 |
+| --- | ---: | ---: |
+| FOR | 40 (-2) | 20 (-3) |
+| AGI | 40 (-2) | 20 (-3) |
+| PER | 40 (-2) | 20 (-3) |
+| CON | 40 (-2) | 20 (-3) |
+| INT | 60 (-1) | 40 (-2) |
+| ESP | 250 (+4) | 22 (-3) |
+| CTR | 120 (+1) | 350 (+6) |
+| POT | 22 (-3) | 200 (+3) |
+| TEC | 80 (0) | 40 (-2) |
+| Total de atributos | 612 | 692 |
+| HP | 240 | 120 |
+| Chakra | 620 | 124 |
+| Vigor | 580 | 84 |
+
+Usuário possui Determinação Feroz 5, Devoção Inabalável 5, Aquietar a Mente 5 e Tranquilidade do Sábio 5 (20 Perks). Determinação e Aquietar exigem nível 1. Devoção exige Determinação 5 e Tranquilidade exige Aquietar 5. A técnica de teste é o Chicote de Água na modalidade laço, assumindo os requisitos de aprendizado já cumpridos. Seus custos de referência são 10 CH para ativar, 4 CH por manutenção e, no [piloto de combate](teste-combate-hibrido-acoes.md#chicote-de-água--regra-de-combate-validada-em-teste-de-mesa), dano direto superior a 15 HP interrompe a manutenção. O adversário laçado conserva ações compatíveis e pode optar por tentar se soltar em vez de atacar; nesta variante escolhe atacar com técnica compatível com o alcance e a contenção.
+
+### Teste 1 — concentração ambiental e intimidação
+
+Um cenário com gritos e movimentação impõe uma única penalidade ambiental hipotética de -2. A dificuldade de manutenção é 0 para este teste. CTR +1 - 2 = -1, insuficiente. Aquietar a Mente 4 reduz a penalidade em 2, de -2 a 0; CTR volta a +1 e supera a dificuldade. Na variante de penalidade inicial -1, a redução deixa 0, sem virar bônus. A distração ambiental não reduz dano ou protege contra perda da fonte do Jutsu.
+
+Em variante separada, uma ameaça mundana extrema durante uma ação já iniciada possui dificuldade hipotética +6. ESP +4 com Determinação 3 chega a +5 e perde por um. Se o efeito interromperia a ação apenas pela intimidação, Determinação 4 permite concluí-la nesta primeira falha da cena. A ação continua usando sua janela, custo e demais requisitos. Na repetição, a exceção já foi usada. Uma incapacitação física, controle mental ou falha de execução da técnica continua seguindo sua regra própria.
+
+### Teste 2 — manutenção do Chicote sob ataque
+
+| Momento | Ação e confronto | HP do usuário | CH do usuário | Resultado |
+| --- | --- | ---: | ---: | --- |
+| Ação inicial | CTR +1 contra AGI -3 do alvo que tenta retirar o membro | 240 | 610 | Laço fecha; ativação custa 10 CH. |
+| Turno seguinte | Manutenção 4 CH; interferência ambiental corrigida por Aquietar | 240 | 606 | Técnica permanece ativa. |
+| Ataque recebido | Dano direto de referência 32 HP, superior ao limiar de 15; Tranquilidade 4 propõe ESP +4 contra POT +3 do impacto | 208 | 606 | Vitória de margem um; a técnica permanece ativa se a exceção for aprovada. O dano integral é aplicado. |
+| Próximo turno | Manutenção 4 CH; Tranquilidade 5 permite agir conforme as oportunidades normais | 208 | 602 | Técnica mantida sem reativação nem ação adicional. |
+| Segundo impacto | Dano direto de referência 20 HP, superior ao limiar; exceção de Tranquilidade 4 já utilizada | 188 | 602 | Laço se desfaz pela regra de interrupção do piloto. |
+
+Os 32 e 20 HP são resultados estipulados na cena para testar a interrupção, não dano derivado de POT. O primeiro impacto usa a única exceção proposta de Tranquilidade 4 na cena. Sem ela, a manutenção já terminaria no primeiro ataque. A técnica também termina se faltar CH, a fonte for destruída, ocorrer inconsciência ou outra incompatibilidade da própria técnica; o confronto especial não resolve essas condições.
+
+### Teste 3 — coerção e invasão de informação
+
+Em uma variante após a interrupção do Chicote, o adversário usa um Genjutsu hipotético de coerção, tentando descobrir a localização do abrigo do grupo. A exposição e o acesso da técnica são pressupostos da simulação. A matriz oficial usa CTR contra ESP para Genjutsu e ESP/CTR contra a resistência da técnica para ruptura. A informação central é declarada antes da disputa: coordenadas do abrigo. Informações secundárias incluem a região geral, marcas de uma trilha e quem foi visto no caminho.
+
+| Etapa | Confronto | Resultado |
+| --- | --- | --- |
+| Resistência normal | CTR +6 do atacante contra ESP +4 | Derrota do usuário por dois. |
+| Proteger informação, Devoção 2 | CTR +6 contra ESP +4 +1 | Derrota por um. |
+| Devoção 3, derrota simples | Margem um a favor do atacante | Revela uma pista verdadeira e pertinente à pergunta, por exemplo a região, sem entregar automaticamente as coordenadas. |
+| Devoção 5, proposta de limite | Primeira derrota elegível da cena | Pode preservar a informação central declarada uma vez; outras consequências da técnica e da derrota permanecem. |
+| Ruptura interna, Devoção 4 | ESP +4 +1 contra resistência hipotética +6 | Falha; a ilusão continua. |
+| Variante com resistência +4 | ESP +5 contra +4 | Vitória no confronto de ruptura compatível. |
+
+O bônus de Devoção 2 protege a informação específica e o de Devoção 4 atua na tentativa própria de romper coerção mental. Cada disputa usa o bônus pertinente uma única vez. Determinação Feroz não se soma contra Genjutsu. Uma nova tentativa de invasão respeita as ações, custos e permissões da técnica; a proteção central consumida não é reiniciada a cada tentativa. Depois dela, Devoção 3 ainda limita derrotas de margem um a uma pista verdadeira por confronto, mas novas pistas coerentes podem aprofundar o conhecimento do invasor. Margem maior, condições especiais ou uma técnica que explicitamente supere uma defesa entram na resolução normal; não há imunidade nem fornecimento de lembranças falsas.
+
+### Resultado e decisões aprovadas
+
+Os sete confrontos de modificadores, a redução ambiental limitada a zero e o saldo de HP/CH foram conferidos por cálculo determinístico. As janelas de intimidação e invasão foram simuladas narrativamente; os parâmetros hipotéticos de interferência e resistência não substituem a ficha do Jutsu.
+
+- Aquietar 4 reduz uma penalidade ambiental em até 2. Corrigir o exemplo de -2 para 0; o benefício não vira bônus e não diminui o dano.
+- Determinação 4 protege a conclusão de uma ação já iniciada contra a primeira interrupção exclusivamente por intimidação na cena. Não recupera ação nem anula consequências físicas ou de Genjutsu.
+- Tranquilidade 4, uma vez por cena, permite confrontar ESP contra o modificador do impacto que interromperia a concentração, quando a natureza da técnica admitir a exceção. Vencer mantém a técnica com dano, custos e ações normais; perder ou consumir a exceção restaura a interrupção prevista na ficha. Tranquilidade 5 não concede ação adicional.
+- Devoção 3 trata margem um como derrota simples. Devoção 5 preserva uma informação central declarada previamente, uma vez por cena, em uma derrota elegível; as outras consequências continuam. Repetições autorizadas podem aprofundar a invasão após a proteção consumida. Resistir à extração e romper o Genjutsu são etapas próprias.
+
 ## Referências
 
 - [Revisão da árvore Mental](revisao-arvore-mental.md)
