@@ -1,5 +1,7 @@
 # Shogun Jidai — Caça e sensoriamento
 
+[Página da Wiki com o mapa dos caminhos, requisitos e cenas de exemplo](https://queiroz21.github.io/shogun_jidai/caca-sensoriamento.html)
+
 Especialize seu personagem em seguir rastros, interpretar sinais, capturar presas ou observar Chakra. Cada estágio custa **1 Perk**.
 
 ```mermaid
