@@ -202,6 +202,10 @@ for r in rows:
     animais.append(a)
     por_nome[slug(nome)] = a
 
+# texto final do comportamento (tools/craft/comportamentos.py); o método e o período já saíram do texto da planilha
+import comportamentos as COMP
+COMP.aplicar(animais)
+
 # ---------------------------------------------------------------- armaduras (planilha)
 def achar_animais(texto):
     achados = []
