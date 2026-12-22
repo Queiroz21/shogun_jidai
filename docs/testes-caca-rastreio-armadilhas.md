@@ -266,6 +266,71 @@ Os sete confrontos de modificadores, a redução ambiental limitada a zero e o s
 - Tranquilidade 4, uma vez por cena, permite confrontar ESP contra o modificador do impacto que interromperia a concentração, quando a natureza da técnica admitir a exceção. Vencer mantém a técnica com dano, custos e ações normais; perder ou consumir a exceção restaura a interrupção prevista na ficha. Tranquilidade 5 não concede ação adicional.
 - Devoção 3 trata margem um como derrota simples. Devoção 5 preserva uma informação central declarada previamente, uma vez por cena, em uma derrota elegível; as outras consequências continuam. Repetições autorizadas podem aprofundar a invasão após a proteção consumida. Resistir à extração e romper o Genjutsu são etapas próprias.
 
+## 8. Estratégia em equipe — combate 3 contra 3 e resgate
+
+**Estado:** simulação de mesa aprovada. As janelas, distribuição de bônus e mudança de plano foram incorporadas à Wiki e ao catálogo.
+
+### Fichas e objetivo
+
+Seis combatentes de nível 40, com 412 pontos de atributo cada. A pessoa ferida é um objetivo não combatente e não possui turno próprio. A equipe de resgate vence ao levá-la à saída protegida; a equipe rival vence se impedir a retirada. A simulação compara o mesmo cenário com Estrategista Paciente 5 (5 Perks) e Estrategista Relâmpago 5 (10 Perks contando o pré-requisito).
+
+| Atributo | Estrategista | Bloqueador | Socorrista | Guarda | Fintador | Arqueiro |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| FOR | 20 | 160 | 120 | 160 | 10 | 40 |
+| AGI | 40 | 80 | 120 | 100 | 120 | 160 |
+| PER | 120 | 40 | 40 | 40 | 40 | 80 |
+| CON | 20 | 80 | 60 | 70 | 10 | 50 |
+| INT | 200 | 12 | 20 | 20 | 200 | 40 |
+| ESP | 6 | 20 | 30 | 12 | 20 | 20 |
+| CTR | 3 | 10 | 12 | 5 | 6 | 12 |
+| POT | 3 | 10 | 10 | 5 | 6 | 10 |
+| TEC | 160 (+2) | 120 (+1) | 160 (+2) | 140 (+1) | 160 (+2) | 240 (+3) |
+
+O estrategista possui PER +1 e INT +3. O bloqueador FOR +2, socorrista AGI +1, guarda FOR +2, fintador AGI +1 e arqueiro AGI +2. Assumem-se armas e técnicas compatíveis para as ações físicas declaradas. A carga é plausível pela fórmula canônica: socorrista de 60 kg com FOR 120 transporta até 90 kg; ferido de 55 kg mais 10 kg de equipamento próprio totaliza 65 kg. A retirada de duas casas fica dentro do movimento autorizado para a cena; levantar o ferido consome a ação do socorrista.
+
+### Mapa, iniciativa e informação disponível
+
+Há uma clareira central com o ferido, uma saída leste exposta ao arqueiro e uma saída oeste por trás de uma parede. O guarda cobre a aproximação central e o fintador simula uma retirada a leste para induzir a equipe a seguir aquela direção. A parede corta a linha de tiro para a saída oeste. Ordem de execução na rodada de retirada: arqueiro, estrategista, guarda, bloqueador, socorrista e fintador. Cada combatente mantém uma ação, uma resposta e um trajeto comum por rodada conforme o piloto de combate.
+
+### Teste 1 — observar e interpretar a finta
+
+Na primeira rodada, a equipe observa a retirada aparente a leste e um aliado comunica que o arqueiro mantém linha de tiro para aquele caminho. O padrão visível pode ser observado; localizar uma movimentação ocultada ainda exigiria PER. O estrategista confronta a finta observada usando INT contra TEC ou INT de quem a preparou, conforme a forma da manobra.
+
+| Variante | Confronto | Resultado |
+| --- | --- | --- |
+| Finta corporal observada | INT +3 contra TEC +2 | Margem +1: reconhece inconsistência entre recuo e cobertura do arqueiro. |
+| Encenação intelectual do mesmo fintador | INT +3 contra INT +3 | Empate; evidência adicional ou fatores da cena resolvem, sem conclusão automática. |
+| Finta intelectual mais sofisticada, variante de adversário com INT 250 | INT +3 contra INT +4 | Falha; a rota leste continua parecendo plausível. |
+
+Sucesso identifica a incoerência da finta, não todas as intenções futuras do inimigo. Uma informação falsa não se converte em certeza pelo nível de skill. Caso a equipe siga a rota leste, a linha de tiro continua perigosa; a habilidade não anula essa condição.
+
+### Teste 2 — execução com e sem bônus
+
+Plano comunicado para três participantes: estrategista pressiona o arqueiro com um projétil compatível, bloqueador agarra o guarda, socorrista levanta o ferido e sai a oeste. A retirada disputa AGI contra AGI do fintador quando ele tenta alcançar o socorrista naquele trajeto. O bônus é aplicado à comparação da ação atribuída; nenhuma ação extra é criada. O teste considera o estrategista participante do próprio plano no Relâmpago 5, conforme a interpretação aprovada.
+
+| Ação atribuída | Sem bônus | Paciente 5, bônus no bloqueador | Relâmpago 5, bônus em cada ação |
+| --- | --- | --- | --- |
+| Projétil contra esquiva do arqueiro | TEC +2 contra AGI +2, empate | Empate | TEC +3 contra AGI +2, margem +1 |
+| Agarrar guarda, que resiste com FOR | FOR +2 contra FOR +2, empate | FOR +3 contra FOR +2, margem +1 | FOR +3 contra FOR +2, margem +1 |
+| Retirada disputada contra fintador | AGI +1 contra AGI +1, empate | Empate | AGI +2 contra AGI +1, margem +1 |
+
+Paciente 5 planeja para três participantes, mas mantém o benefício de +1 em somente uma ação de um aliado (estágio 4). Após duas rodadas completas de observação, executa a retirada na rodada 3. Com Relâmpago 5, uma rodada completa basta e a retirada ocorre na rodada 2. São assumidas posições equivalentes nas duas variantes para comparar a vantagem temporal separadamente, pois uma rodada a mais numa batalha real pode mudar o cenário.
+
+Na execução Relâmpago, o arqueiro já agiu antes do estrategista e pode usar resposta de esquiva se houver casa livre e oportunidade de movimento. O ataque do estrategista vence a comparação, mas não garante interrupção, morte ou desarme do arqueiro; não se inventa dano. O guarda atua antes do agarrão, que vence sua resistência na sequência. O socorrista usa a ação para levantar o ferido e o único trajeto autorizado para sair a oeste. A parede o protege da linha direta do arqueiro; o fintador tenta alcançá-lo no próprio turno, perde o confronto de perseguição curta e a equipe alcança a saída neste caso. O guarda ainda pode exercer ações compatíveis com contenção em oportunidades futuras. Na variante Paciente, o empate na retirada deixa o resgate incerto; é preciso resolver pelos fatores da cena.
+
+### Teste 3 — alteração do plano e contrajogo
+
+Se a saída oeste for obstruída antes do resgate, Relâmpago 4 permite mudar uma vez por cena o gatilho ou a alternativa comunicada antes de executar a parte afetada. A equipe pode usar uma rota realmente disponível, cancelar a retirada ou defender posição. O bônus de ação já utilizada não pode ser transferido para outra ação, e movimento já gasto não é recuperado. Se o aliado não recebe a instrução, perde a oportunidade de usar o bônus naquele plano; fintas não detectadas podem invalidar a premissa do plano. A alternativa não cria passagem segura nem permite adivinhar ameaças desconhecidas.
+
+### Resultado e decisões aprovadas
+
+Os seis orçamentos de atributo, três comparações de finta e as margens de três ações em cada distribuição de bônus foram conferidos por cálculo determinístico. A posição e as ações dos participantes foram simuladas narrativamente, com os limites do piloto de movimento e sem números de dano improvisados.
+
+- Paciente exige duas rodadas completas de observação para conceder o bônus do estágio 4, limitado a uma ação planejada de um aliado. Relâmpago reduz para uma rodada completa e, no estágio 5, permite até três participantes, incluindo o estrategista se ele tiver uma ação atribuída.
+- Registrar objetivo, gatilho, participantes, uma ação atribuída a cada participante e alternativa plausível. Cada bônus +1 vale apenas naquele confronto da ação planejada ou na resolução do trajeto atribuído, sem acumular Paciente e Relâmpago. Não concede ação, reação ou movimento extra.
+- Após executar a ação atribuída, o bônus se encerra. A mudança prevista no estágio 4 só altera uma parte ainda não executada, uma vez por cena, mediante comunicação válida. Sem comunicação ou se a premissa perder validade, o benefício relevante deixa de se aplicar.
+- Usar PER para obter informações e INT contra TEC para finta corporal observada ou INT contra INT para encenação intelectual. Empates mantêm a incerteza até os fatores pertinentes da cena; derrotas permitem conclusões equivocadas, mas não revelam automaticamente intenções.
+
 ## Referências
 
 - [Revisão da árvore Mental](revisao-arvore-mental.md)

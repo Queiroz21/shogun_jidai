@@ -97,3 +97,15 @@
 - Aquietar 4 reduz até dois pontos de uma penalidade ambiental, até zero. Tranquilidade 4 permite disputar ESP contra modificador do impacto uma vez por cena quando a técnica admite a exceção; o dano integral, os custos e os limites de ação permanecem. Tranquilidade 5 não concede ação extra.
 - Caso aprovado: [manutenção, intimidação e invasão mental](testes-caca-rastreio-armadilhas.md#7-foco-e-concentração--manutenção-intimidação-e-invasão-mental). Sete comparações numéricas, redução ambiental e saldos de HP/CH conferidos; o limiar de dano e a técnica hipotética respeitam os parâmetros do teste.
 - Wiki e catálogo sincronizados. Verificados IDs, pais, status, cinco estágios e requisitos existentes contra `skill_purchase_rules`; demais entradas conferidas após gravação.
+
+### Estrategista Paciente e Estrategista Relâmpago
+
+- Slugs `estrategista-paciente`, `estrategista-relampago`; IDs `estrategista_paciente`, `estrategista_relampago`. Cinco estágios de 1 Perk. Requisitos: nível 1 e Paciente 5.
+- Paciente 4 concede +1 a uma ação atribuída de um aliado após duas rodadas completas. Relâmpago reduz para uma rodada e beneficia até três participantes no estágio 5, incluindo o próprio estrategista quando participe. Alteração do plano uma vez por cena antes da ação afetada, com comunicação válida. Bônus restrito ao confronto ou trajeto atribuído, sem ações extras.
+- PER observa; INT contra TEC analisa finta corporal e INT contra INT analisa encenação intelectual. Empate mantém incerteza. Caso aprovado: [resgate 3 contra 3](testes-caca-rastreio-armadilhas.md#8-estratégia-em-equipe--combate-3-contra-3-e-resgate).
+- Descrições sincronizadas no catálogo e Wiki; requisitos, pais, cinco estágios, status e documentos de compra conferidos.
+
+### Correção de acesso às raízes extrasensoriais
+
+- Olfato, Paladar, Audição, Visão e Tato Aguçados, além de Sentir Chakra, tinham requisitos vazios. IDs e cinco estágios preservados; requisito de nível 1 gravado no catálogo e nas seis regras de compra. Validação de desbloqueio para nível 1 e bloqueio para nível 0 em todos os seis nós.
+- Os novos efeitos, fraquezas contra Genjutsu e caminhos de caça estão em [revisão sensorial](revisao-sentidos-extrasensoriais.md), aguardando aprovação.
