@@ -50,3 +50,39 @@
     montar();
   });
 })();
+
+// Carrossel do ciclo: os botões giram a trilha uma "tela" por vez e voltam ao começo no fim.
+(function () {
+  const trilho = document.getElementById("carrosselItens");
+  if (!trilho) return;
+  const caixa = trilho.closest(".carrossel"), pos = caixa.querySelector(".carrossel-pos");
+  const visiveis = () => [...trilho.querySelectorAll(".item-card:not([hidden])")];
+  function porTela() {
+    const c = visiveis()[0];
+    return c ? Math.max(1, Math.round(trilho.clientWidth / c.getBoundingClientRect().width)) : 1;
+  }
+  function atualizar() {
+    const cartas = visiveis(), n = porTela();
+    if (!cartas.length) { pos.textContent = ""; return; }
+    const largura = cartas[0].getBoundingClientRect().width + parseFloat(getComputedStyle(trilho).columnGap || 0);
+    const primeiro = Math.min(cartas.length, Math.round(trilho.scrollLeft / largura) + 1);
+    const ultimo = Math.min(cartas.length, primeiro + n - 1);
+    pos.textContent = `${primeiro}–${ultimo} de ${cartas.length}`;
+    caixa.querySelectorAll(".girar").forEach(b => { b.disabled = cartas.length <= n; });
+  }
+  caixa.querySelectorAll(".girar").forEach(botao => botao.addEventListener("click", () => {
+    const passo = Number(botao.dataset.girar), fim = trilho.scrollWidth - trilho.clientWidth;
+    const suave = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (passo > 0 && trilho.scrollLeft >= fim - 4) trilho.scrollTo({ left: 0, behavior: suave });
+    else if (passo < 0 && trilho.scrollLeft <= 4) trilho.scrollTo({ left: fim, behavior: suave });
+    else trilho.scrollBy({ left: passo * trilho.clientWidth, behavior: suave });
+  }));
+  trilho.addEventListener("keydown", e => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (d) { e.preventDefault(); caixa.querySelector(`[data-girar="${d}"]`).click(); }
+  });
+  trilho.addEventListener("scroll", () => requestAnimationFrame(atualizar), { passive: true });
+  new MutationObserver(atualizar).observe(trilho, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  addEventListener("resize", atualizar);
+  atualizar();
+})();

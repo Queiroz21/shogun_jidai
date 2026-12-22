@@ -524,19 +524,33 @@ service cloud.firestore {
         && request.time >= resource.data.rolledAt + duration.value(10, 'm');
     }
 
+    // Loja: ciclo de 48h que vira às 19h de Brasília (+2h sobre o múltiplo de 48h em UTC).
+    // Estoque e faixas de preço iguais a stockLimits e priceBand em economia-exploracao.js.
+    function storeCycleId() {
+      return string(int((request.time.toMillis() + 7200000) / 172800000));
+    }
+    function storeTotal(rank) {
+      return {'E': 40, 'D': 10, 'C': 5, 'B': 2, 'A': 1}[rank];
+    }
+    function storePriceOk(rank, price) {
+      return price is int && price >= {'E': 1000, 'D': 5800, 'C': 34500, 'B': 92000, 'A': 172500}[rank]
+        && price <= {'E': 2500, 'D': 57500, 'C': 115000, 'B': 230000, 'A': 1150000}[rank];
+    }
+
     match /store_stock/{cycleId}/items/{itemId} {
       function validStoreCount() {
         let data = request.resource.data;
         let buyer = /databases/$(database)/documents/fichas/$(data.fichaId);
         let purchase = /databases/$(database)/documents/player_inventory/$(data.fichaId)/items/$(data.purchaseId);
+        let rank = getAfter(purchase).data.ranking;
         return data.keys().hasOnly(['sold', 'fichaId', 'purchaseId', 'price'])
-          && cycleId == string(int(request.time.toMillis() / 259200000))
-          && data.sold is int && data.sold >= 1 && data.sold <= 40
-          && data.price is int && data.price >= 1000 && data.price <= 2500
+          && cycleId == storeCycleId()
+          && rank in ['E', 'D', 'C', 'B', 'A']
+          && data.sold is int && data.sold >= 1 && data.sold <= storeTotal(rank)
+          && storePriceOk(rank, data.price)
           && ownsFicha(data.fichaId)
           && !exists(purchase)
           && getAfter(purchase).data.catalogId == itemId
-          && getAfter(purchase).data.ranking == 'E'
           && getAfter(purchase).data.preco == data.price
           && getAfter(purchase).data.adquiridoEm == request.time
           && getAfter(buyer).data.ryous >= 0

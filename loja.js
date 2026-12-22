@@ -1,11 +1,11 @@
-// Loja dinâmica com ciclos de 72 horas.
+// Loja dinâmica com ciclos de 48 horas.
 
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { basicPrice, basicStockLimit, stockCycle, stockCycleMs, itemReferencePrice } from "./economia-exploracao.js";
+import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, staplePrices, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=carrossel2";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -17,6 +17,8 @@ let userData = {};
 let itensDisponiveis = [];
 let itensDoJogo = [];
 let basics = [];
+let carouselPool = [];
+let itensCarrossel = [];
 let displayedCycle = null;
 let itemSelecionado = null;
 let itemSelecionadoParaVenda = null;
@@ -42,16 +44,32 @@ function safeImageUrl(value) {
 }
 
 const storefrontRank = item => String(item.ranking || item.rank || "E").toUpperCase();
-const staples = {
-  agua:1000, farinha:1250, argila:1250, "folha-clara":1500, "pomada-simples":2000, "antidoto-leve":2500
-};
-const readStaples = fetch("data/craft.json").then(response => {
-  if (!response.ok) throw new Error("Catálogo básico indisponível.");
+const lerJSON = url => fetch(url).then(response => {
+  if (!response.ok) throw new Error(`Catálogo indisponível: ${url}`);
   return response.json();
-}).then(data => data.itens.filter(item => storefrontRank(item) === "E" && Object.hasOwn(staples, item.id))
-  .map(item => ({ id:`basico-${item.id}`, nome:item.nome, descricao:item.funcao || "", icone:item.loja?.icone,
-    preco:staples[item.id], ranking:"E", type:item.tipo === "consumivel" ? "Consumível" : "Material" })))
-  .catch(error => { console.warn(error); return []; });
+});
+// Básicos E e D (preço fixo em economia-exploracao.js) e itens de ofício que podem cair no carrossel.
+const readCatalogs = Promise.all([lerJSON("data/craft.json"), lerJSON("data/oficios.json?v=armas-guia3")]).then(([craft, oficios]) => {
+  const staples = [];
+  for (const item of craft.itens) {
+    const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E
+    const price = staplePrices[rank]?.[item.id];
+    if (price) staples.push({ id:`basico-${item.id}`, nome:item.nome, descricao:item.funcao || "", icone:item.loja?.icone,
+      preco:price, ranking:rank, type:item.tipo === "consumivel" ? "Consumível" : "Material" });
+  }
+  for (const bento of oficios.bentos || []) {
+    const price = staplePrices[bento.rank]?.bento;
+    if (price) staples.push({ id:`basico-${bento.id}`, nome:bento.nome, descricao:bento.alcance || "",
+      icone:`assets/itens/${bento.sprite || bento.id}.png`, preco:price, ranking:bento.rank, type:"Bento", regiao:bento.regiao });
+  }
+  const tipos = { armas:"Armas", armaduras:"Armaduras", pergaminhos:"Pergaminhos", pocoes:"Poção" };
+  const pool = Object.entries(tipos).flatMap(([lista, type]) => (oficios[lista] || [])
+    .filter(item => Object.hasOwn(carouselMix, item.rank))
+    .map(item => ({ id:`oficio-${item.id}`, nome:item.nome, ranking:item.rank, type, regiao:item.regiao,
+      icone:`assets/itens/${item.sprite || item.id}.png`,
+      descricao:item.efeito || item.funcao || item.descricao || [item.tipo, item.atk && `ATK ${item.atk}`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
+  return { staples, pool };
+}).catch(error => { console.warn(error); return { staples:[], pool:[] }; });
 // Kunai, shuriken e bomba de fumaça comuns (rank E): sempre na prateleira básica. Lista em data/kit-inicial.json.
 const readKitStaples = fetch("data/kit-inicial.json?v=kit1").then(response => {
   if (!response.ok) throw new Error("Itens comuns indisponíveis.");
@@ -226,7 +244,9 @@ async function carregarDados() {
 
       itensDoJogo = [];
     }
-    basics = [...await readStaples, ...await readKitStaples];
+    const catalogs = await readCatalogs;
+    basics = [...catalogs.staples, ...await readKitStaples];
+    carouselPool = catalogs.pool;
 
     // Carregar inventário do jogador
     await carregarInventarioJogador();
@@ -275,17 +295,26 @@ async function atualizarItensDisponiveis() {
   };
   const sold = await getDocs(collection(db, "store_stock", String(cycle), "items"));
   const counts = new Map(sold.docs.map(record => [record.id, record.data().sold]));
-  const basicItems = new Map();
-  for (const item of [...itensDoJogo, ...basics]) {
-    if (storefrontRank(item) !== "E" || !item.id) continue;
-    const key = String(item.nome ?? "").trim().normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-    if (!key) continue;
-    if (!basicItems.has(key)) basicItems.set(key, { ...item, preco:basicPrice(item.preco),
-      remaining:Math.max(0, basicStockLimit - (counts.get(item.id) ?? 0)), cycle });
-  }
-  const rotating = itensDoJogo.filter(item => ["D", "C", "B", "A"].includes(storefrontRank(item)))
-    .sort((a, b) => score(a) - score(b)).slice(0, 20).map(item => ({ ...item, cycle }));
-  itensDisponiveis = [...basicItems.values(), ...rotating];
+  const withStock = item => {
+    const total = stockLimits[storefrontRank(item)];
+    return { ...item, cycle, total, remaining:Math.max(0, total - (counts.get(item.id) ?? 0)) };
+  };
+  const seen = new Set();
+  itensDisponiveis = [...basics, ...itensDoJogo.filter(item => ["E", "D"].includes(storefrontRank(item)))]
+    .filter(item => {
+      const key = String(item.nome ?? "").trim().normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+      if (!item.id || !key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .map(item => {
+      const [min, max] = priceBand(storefrontRank(item));
+      return withStock({ ...item, preco:Math.min(max, Math.max(min, Math.round(Number(item.preco) || min))) });
+    });
+  itensCarrossel = Object.entries(carouselMix).flatMap(([rank, amount]) => [...itensDoJogo, ...carouselPool]
+    .filter(item => item.id && storefrontRank(item) === rank)
+    .sort((a, b) => score(a) - score(b)).slice(0, amount)
+    .map(item => withStock({ ...item, preco:cyclePrice(rank, `${item.id}:${cycle}`) })));
   displayedCycle = cycle;
 }
 
@@ -295,7 +324,7 @@ async function atualizarItensDisponiveis() {
 function iniciarTimer() {
   if (timerHandle) clearTimeout(timerHandle);
   const atualizarTimer = async () => {
-    const now = Date.now(), cycle = stockCycle(now), remaining = (cycle + 1) * stockCycleMs - now;
+    const now = Date.now(), cycle = stockCycle(now), remaining = stockCycleEnd(cycle) - now;
     const dias = Math.floor(remaining / 86400000);
     const horas = Math.floor(remaining / 3600000 % 24);
     const minutos = Math.floor(remaining / 60000 % 60);
@@ -341,11 +370,16 @@ function iconeHTML(src, nome) {
   return src ? `<img src="${safeImageUrl(src)}" alt="${escapeHTML(nome)}" loading="lazy">` : "📦";
 }
 function precoHTML(n) {
-  return `<span class="item-price"><i class="koban" aria-hidden="true"></i>${Number(n || 0)}<small>ryous</small></span>`;
+  return `<span class="item-price"><i class="koban" aria-hidden="true"></i>${Number(n || 0).toLocaleString("pt-BR")}<small>ryous</small></span>`;
 }
 function rankSeloHTML(rank) {
   const r = String(rank || "").trim().toUpperCase();
   return /^(E|D|C|B|A|S|SS)$/.test(r) ? `<span class="item-rank r-${r}" title="Rank ${r}">${r}</span>` : "";
+}
+function limiteHTML(item) {
+  if (item.remaining == null) return "";
+  const pct = Math.round(100 * item.remaining / item.total);
+  return `<span class="estoque-barra" style="--resta:${pct}%" aria-hidden="true"></span>Restam ${item.remaining} de ${item.total}`;
 }
 function cartaoHTML({ tipo, nome, icone, rank, qtd, desc, meta, preco, status, botao }) {
   return `
@@ -420,15 +454,19 @@ function atualizarDisplay() {
 
 
 
-  if (itensDisponiveis.length === 0) {
-    lojaGeralDiv.innerHTML = '<div class="empty-state">O mercador ainda não recebeu estoque neste ciclo.</div>';
-  } else {
-    lojaGeralDiv.innerHTML = itensDisponiveis.map(item => cartaoHTML({
-      tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, preco: item.preco,
-      meta: item.remaining == null ? "" : `Estoque do ciclo: ${item.remaining}`,
-      botao: item.remaining === 0 ? '<button class="item-btn" disabled>Esgotado</button>' : `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>`
-    })).join("");
-  }
+  const cartaoLoja = item => cartaoHTML({
+    tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, preco: item.preco,
+    desc: item.descricao, meta: limiteHTML(item),
+    botao: item.remaining === 0 ? '<button class="item-btn" disabled>Esgotado</button>'
+      : `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>`
+  });
+  lojaGeralDiv.innerHTML = itensDisponiveis.length
+    ? itensDisponiveis.map(cartaoLoja).join("")
+    : '<div class="empty-state">O mercador ainda não recebeu os básicos neste ciclo.</div>';
+  const carrossel = document.getElementById("carrosselItens");
+  if (carrossel) carrossel.innerHTML = itensCarrossel.length
+    ? itensCarrossel.map(cartaoLoja).join("")
+    : '<div class="empty-state">O carrossel deste ciclo ainda está vazio.</div>';
 
   // também renderiza marketplace e meus anúncios
   renderMarketListings();
@@ -496,7 +534,7 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     document.getElementById("qtyCompraLabel").textContent = `Quantidade (até ${qty.max}) · ${itemSelecionado.precoVenda} ryous/un.`;
     atualizarTotalCompra();
   } else {
-    itemSelecionado = itensDisponiveis.find(i => i.id === itemId);
+    itemSelecionado = [...itensDisponiveis, ...itensCarrossel].find(i => i.id === itemId);
     if (!itemSelecionado) return;
     document.getElementById("modalItemImg").src = itemSelecionado.icone || "assets/icons/kuchiyose.png";
     document.getElementById("modalItemName").textContent = itemSelecionado.nome;
@@ -556,18 +594,21 @@ window.confirmarCompra = async function() {
       if (!Number.isInteger(preco) || preco < 0) throw new Error("Preço inválido.");
       const ficha = doc(db, "fichas", fichaACarregar);
       const owned = doc(collection(db, "player_inventory", fichaACarregar, "items"));
-      const balance = storefrontRank(selected) === "E" ? doc(db, "store_stock", String(cycle), "items", selected.id) : null;
+      const rank = storefrontRank(selected);
+      const total = stockLimits[rank];
+      if (!total) throw new Error("Este item não está à venda na loja.");
+      const balance = doc(db, "store_stock", String(cycle), "items", selected.id);
       await runTransaction(db, async transaction => {
         const player = await transaction.get(ficha);
-        const stock = balance ? await transaction.get(balance) : null;
+        const stock = await transaction.get(balance);
         const available = player.data()?.ryous ?? 0;
-        const sold = stock?.data()?.sold ?? 0;
+        const sold = stock.data()?.sold ?? 0;
         if (!player.exists() || available < preco) throw new Error("Você não tem Ryous suficientes.");
-        if (balance && sold >= basicStockLimit) throw new Error("Este item esgotou no ciclo atual.");
+        if (sold >= total) throw new Error("Este item esgotou no ciclo atual.");
         transaction.update(ficha, { ryous:available - preco });
-        if (balance) transaction.set(balance, { sold:sold + 1, fichaId:ficha.id, purchaseId:owned.id, price:preco });
+        transaction.set(balance, { sold:sold + 1, fichaId:ficha.id, purchaseId:owned.id, price:preco });
         transaction.set(owned, { nome:selected.nome, descricao:selected.descricao || "", icone:selected.icone || "",
-          preco, ranking:storefrontRank(selected), regiao:selected.regiao || "Geral", type:selected.type || "",
+          preco, ranking:rank, regiao:selected.regiao || "Geral", type:selected.type || "",
           catalogId:selected.id, adquiridoEm:serverTimestamp() });
       });
     } else {

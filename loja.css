@@ -202,3 +202,37 @@
   .chochin.dir { animation-delay: -2.5s; }
   @keyframes balanco { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 }
+
+/* ---------- carrossel do ciclo (C, B e A) */
+.carrossel { margin: 0 0 2rem; padding: 1rem; border-radius: .35rem; background: linear-gradient(180deg, #2a1d14, #1f160f); box-shadow: inset 0 0 0 1px #00000080, inset 0 .3rem 0 var(--laca); text-align: left; }
+.carrossel-cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .6rem 1rem; margin-bottom: .9rem; }
+.carrossel-cab h2, .secao-cab h2 { margin: 0 0 .2rem; font: 800 1.35rem/1.2 var(--titulo); color: var(--washi); }
+.carrossel-cab p, .secao-cab p { margin: 0; max-width: 38rem; color: var(--texto-suave); font-size: .88rem; line-height: 1.5; }
+.secao-cab { margin: 0 0 1rem; text-align: left; }
+.carrossel-botoes { display: flex; align-items: center; gap: .5rem; }
+.carrossel-pos { min-width: 5.5rem; text-align: center; color: var(--texto-suave); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.girar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin: 0; padding: 0 0 .15rem; border: 0; border-radius: 50%; background: var(--laca); color: var(--washi); font: 700 1.7rem/1 var(--titulo); cursor: pointer; box-shadow: inset 0 -2px 0 #0006; }
+.girar:hover { background: var(--laca-clara); }
+.girar:disabled { opacity: .35; cursor: default; }
+.girar:focus-visible, .carrossel-trilho:focus-visible { outline: 2px solid var(--koban-claro); outline-offset: 2px; }
+.carrossel-trilho {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3rem) / 4); gap: 1rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: .7rem;
+}
+.carrossel-trilho::-webkit-scrollbar { display: none; }
+.carrossel-trilho .item-card { scroll-snap-align: start; }
+.carrossel-trilho .item-card[hidden] { display: none; }
+.carrossel-trilho .empty-state { grid-column: auto; }
+
+/* barra de estoque restante do ciclo */
+.estoque-barra { display: block; height: .3rem; margin: .1rem auto .35rem; width: 80%; border-radius: 1rem; background: linear-gradient(90deg, var(--koban) var(--resta), #ffffff1f var(--resta)); }
+
+.atalho-bolsa { padding: .4rem .85rem; border-radius: 2rem; background: var(--noren); color: var(--washi); font-weight: 700; font-size: .9rem; text-decoration: none; box-shadow: inset 0 0 0 1px #ffffff33; }
+.atalho-bolsa:hover { background: #2e4269; }
+.atalho-bolsa:focus-visible { outline: 2px solid var(--koban-claro); outline-offset: 2px; }
+
+@media (max-width: 900px) { .carrossel-trilho { grid-auto-columns: calc((100% - 1rem) / 2); } }
+@media (max-width: 640px) {
+  .carrossel { padding: .8rem .6rem; margin-inline: -.1rem; }
+  .carrossel-trilho { gap: .6rem; grid-auto-columns: calc((100% - .6rem) / 2); }
+}

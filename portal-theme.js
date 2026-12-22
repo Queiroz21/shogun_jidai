@@ -15,7 +15,7 @@
     ["Wiki", "index.html"], ["Perfil", "perfil.html"], ["Mapa", "mapa.html"],
     ["Habilidades", "arvore_habilidade.html"], ["Invocações", "invocacoes.html"], ["Loja", "loja.html"],
     ["Solicitar XP", "solicitar_xp.html"], ["Craft e coleta", "craft.html"], ["Lugares de coleta", "craft.html#locais"],
-    ["Ofícios e bentos", "oficios.html"], ["Exploração", "exploracao.html"], ["Estoques", "estoques.html"],
+    ["Ofícios e bentos", "oficios.html"], ["Exploração", "exploracao.html"], ["Minha bolsa", "estoques.html"],
     ["Roleta de encontros", "expedicoes.html"]
   ];
   // Segunda linha, só nas páginas da wiki: sempre igual, na mesma ordem.

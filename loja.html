@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="loja.css?v=loja3">
+  <link rel="stylesheet" href="loja.css?v=carrossel2">
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
-  <script src="portal-theme.js?v=avisos1"></script>
+  <script src="portal-theme.js?v=bolsa1"></script>
 </head>
 <body>
 
@@ -45,6 +45,7 @@
     <div class="balcao">
       <div class="ryous" title="Seus ryous"><i class="koban" aria-hidden="true"></i><span id="playerRyous">0</span> ryous</div>
       <p id="sorteioInfo" class="sorteio">Novo estoque em <strong id="nextSorteio" class="relogio">—</strong></p>
+      <a class="atalho-bolsa" href="estoques.html#personal-stock">Minha bolsa</a>
     </div>
   </header>
 
@@ -57,12 +58,25 @@
 
   <section class="prateleira" id="sec-geral" role="tabpanel" aria-labelledby="aba-geral">
     <div class="ferramentas"><label class="busca"><input type="search" placeholder="Buscar item" aria-label="Buscar item"></label><div class="filtros"></div></div>
-    <div id="lojaGeralItens" class="items-grid"><div class="empty-state">Abrindo a banca…</div></div>
-    <div class="vitrine-cab">
-      <h2>Vitrine</h2>
-      <p>Peças de exemplo para você conhecer o que a banca vai vender. Os preços ainda são provisórios.</p>
+    <div class="carrossel" aria-roledescription="carrossel" aria-label="Carrossel do ciclo">
+      <div class="carrossel-cab">
+        <div>
+          <h2>Carrossel do ciclo</h2>
+          <p>Peças raras de rank C, B e A. Gira a cada 48h, às 19h de Brasília.</p>
+        </div>
+        <div class="carrossel-botoes">
+          <button type="button" class="girar" data-girar="-1" aria-label="Itens anteriores">‹</button>
+          <span class="carrossel-pos" aria-live="polite"></span>
+          <button type="button" class="girar" data-girar="1" aria-label="Próximos itens">›</button>
+        </div>
+      </div>
+      <div id="carrosselItens" class="carrossel-trilho" tabindex="0"><div class="empty-state">Montando o carrossel…</div></div>
     </div>
-    <div id="vitrineItens" class="items-grid"><div class="empty-state">Arrumando a vitrine…</div></div>
+    <div class="secao-cab">
+      <h2>Básicos do mercador</h2>
+      <p>Sempre à venda, com preço fixo. O estoque de cada item é dividido entre todos os jogadores e volta a encher a cada ciclo.</p>
+    </div>
+    <div id="lojaGeralItens" class="items-grid"><div class="empty-state">Abrindo a banca…</div></div>
   </section>
   <section class="prateleira" id="sec-mercado" role="tabpanel" aria-labelledby="aba-mercado" hidden>
     <div class="ferramentas"><label class="busca"><input type="search" placeholder="Buscar anúncio" aria-label="Buscar anúncio"></label><div class="filtros"></div></div>
@@ -120,9 +134,8 @@
 </div>
 
 <script src="site-header.js?v=menu-fixo1"></script>
-<script type="module" src="loja.js?v=mercado-unidade1"></script>
-<script src="loja-ui.js?v=loja3"></script>
-<script src="loja-vitrine.js?v=ciclo72h"></script>
+<script type="module" src="loja.js?v=carrossel2"></script>
+<script src="loja-ui.js?v=carrossel2"></script>
 
 </body>
 </html>
