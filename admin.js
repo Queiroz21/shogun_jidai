@@ -3016,6 +3016,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       const progression = progressionAfterXP(playerData.nivel, playerData.pontos, newXP);
       if (requestRef) {
         const request = await transaction.get(requestRef);
+        if (request.data()?.status === "cancelled") throw new Error("Esta solicitação foi cancelada.");
         const participants = request.data()?.participants || [];
         const participant = participants.find(item => item.id === playerId);
         if (!participant || participant.status === "evaluated") throw new Error("Esta avaliação já foi concluída ou o participante não está na solicitação.");
@@ -4483,11 +4484,11 @@ async function loadXPRequests() {
       limit(100)
     ));
     const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    const pendingRequests = requests.filter(request => request.status !== "completed" &&
+    const pendingRequests = requests.filter(request => request.status !== "completed" && request.status !== "cancelled" &&
       (request.participants || []).some(item => item.status !== "evaluated"));
-    const approvedRequests = requests.filter(request => request.status === "completed" ||
-      (request.participants || []).every(item => item.status === "evaluated"));
-    const pendingCount = requests.reduce((total, request) =>
+    const approvedRequests = requests.filter(request => request.status !== "cancelled" && (request.status === "completed" ||
+      (request.participants || []).every(item => item.status === "evaluated")));
+    const pendingCount = pendingRequests.reduce((total, request) =>
       total + (request.participants || []).filter(item => item.status !== "evaluated").length, 0);
     const count = document.getElementById("xp-request-count");
     if (count) count.textContent = `(${pendingCount})`;
@@ -4534,7 +4535,7 @@ async function loadXPRequests() {
 }
 
 function prepareXPRequestEvaluation(request, playerId) {
-  if (!request) return;
+  if (!request || request.status === "cancelled") return;
   const playerSelect = document.getElementById("xp-player");
   if (![...playerSelect.options].some(option => option.value === playerId)) {
     alert("Este participante não foi encontrado na lista de jogadores do Admin.");

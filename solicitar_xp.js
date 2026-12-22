@@ -58,9 +58,10 @@ async function loadMyRequests() {
   }
   container.innerHTML = requests.map(request => {
     const completed = request.status === "completed";
+    const cancelled = request.status === "cancelled";
     const evaluated = (request.participants || []).filter(item => item.status === "evaluated").length;
     return `<div class="status-item">
-      <span class="status-pill ${completed ? "completed" : ""}">${completed ? "Concluída" : "Em avaliação"}</span>
+      <span class="status-pill ${completed ? "completed" : ""}">${cancelled ? "Cancelada" : completed ? "Concluída" : "Em avaliação"}</span>
       <strong style="display:block;margin:7px 0">${evaluated}/${(request.participants || []).length} participante(s)</strong>
       ${request.routeIds?.length ? `<small style="display:block">${request.routeIds.length} rota(s) vinculada(s)</small>` : ""}
       <small>${formatDate(request.createdAt)}</small>
