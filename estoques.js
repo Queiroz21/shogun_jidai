@@ -124,9 +124,13 @@ async function start(user) {
   const requestedVillage = new URLSearchParams(location.search).get("vila");
   if (villages.has(requestedVillage)) village.value = requestedVillage;
   const saved = localStorage.getItem("selectedFichaUID");
-  character.replaceChildren(...sheets.filter(sheet => sheet.exists())
-    .map(sheet => new Option(sheet.data().nick ?? "Ficha", sheet.id)));
-  if ([...character.options].some(option => option.value === saved)) character.value = saved;
+  // Fichas ativas primeiro: a ficha antiga (congelada) não recebe itens e abriria uma bolsa vazia.
+  const isActive = sheet => Boolean(sheet.data().atributosBase) && sheet.data().progressionStatus !== "legacy_frozen";
+  const available = sheets.filter(sheet => sheet.exists()).sort((a, b) => isActive(b) - isActive(a));
+  character.replaceChildren(...available.map(sheet =>
+    new Option(`${sheet.data().nick ?? "Ficha"}${isActive(sheet) ? "" : " (ficha antiga)"}`, sheet.id)));
+  const selected = available.find(sheet => sheet.id === saved);
+  if (selected && (isActive(selected) || !available.some(isActive))) character.value = saved;
   byId("stock-auth").textContent = "";
   byId("personal-stock").hidden = !character.value;
   byId("guild-stock").hidden = false;
