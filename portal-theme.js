@@ -138,7 +138,7 @@
     banner.append(controls);
     setTheme(root.dataset.portalTheme);
     setupPortalNavigation(banner);
-    if (location.protocol !== "file:") import("./portal-notifications.js?v=avisos1").catch(error => console.warn("Avisos do portal indisponíveis", error));
+    if (location.protocol !== "file:") import("./portal-notifications.js?v=avisos2").catch(error => console.warn("Avisos do portal indisponíveis", error));
     if (!document.querySelector(".wiki-guide")) {
       import("./guia-flutuante.js?v=caca-rastreio1").catch(error => console.warn("Guia da Wiki indisponível.", error));
     }

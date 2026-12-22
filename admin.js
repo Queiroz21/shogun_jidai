@@ -2795,19 +2795,34 @@ function setupXPForm() {
       return;
     }
 
-    // Coleta items adicionados
+    // Inclui também a seleção atual para impedir que itens marcados sejam esquecidos no formulário.
+    if (conseguiuItemCheckbox?.checked) {
+      const select = document.getElementById("xp-item-select");
+      const search = document.getElementById("xp-item-search").value.trim();
+      if (select.value && !adicionarItemAoFormXP()) return;
+      if (!xpQueuedItems.length || (search && !select.value && document.getElementById("xp-item-search").value.trim())) {
+        showXPError("Selecione o item recebido ou desmarque ‘Conseguiu Item?’ antes de confirmar o XP.");
+        return;
+      }
+    }
     const itemsAdicionados = conseguiuItemCheckbox?.checked ? [...xpQueuedItems] : [];
 
     // Coleta items removidos
     let itemsRemovidos = [];
     const itemsRemoveList = document.getElementById("xp-items-remove-list");
     if (gastouItemCheckbox?.checked && itemsRemoveList) {
+      const select = document.getElementById("xp-item-remove-select");
+      if (select.value && !removerItemDoFormXP()) return;
       const items = itemsRemoveList.querySelectorAll("[data-item-remove-id]");
       items.forEach(item => {
         const itemId = item.getAttribute("data-item-remove-id");
         const qty = parseInt(item.getAttribute("data-qty")) || 1;
         if (itemId) itemsRemovidos.push({ itemId, quantidade: qty });
       });
+      if (!itemsRemovidos.length || document.getElementById("xp-item-remove-search").value.trim()) {
+        showXPError("Selecione o item gasto ou desmarque ‘Gastou Item?’ antes de confirmar o XP.");
+        return;
+      }
     }
 
     // Processa
@@ -3156,10 +3171,13 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         treeBonus,
         itemsAdded: awardedItems,
         itemsRemoved: spentItems,
+        levelBefore: progression.level - progression.gainedLevels,
+        levelAfter: progression.level,
         requestId
       });
     } catch (notificationError) {
-
+      console.error("Falha ao avisar o jogador", notificationError);
+      alert("O XP foi creditado, mas o aviso ao jogador não pôde ser criado. Avise o jogador por fora.");
     }
     try {
       if (requestId) {
@@ -3171,7 +3189,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     }
 
     // Feedback
-    showXPSuccess(`✅ ${amount} XP para ${playerData.nick || playerData.nome || playerId}. Nível ${progression.level} · ${progression.gainedLevels * 2} Perks concedidos.`);
+    showXPSuccess(`✅ ${amount} XP para ${playerData.nick || playerData.nome || playerId}. Nível ${progression.level} · ${progression.gainedLevels * 2} Perks concedidos. ${awardedItems.length ? `Itens entregues: ${xpItemsText(awardedItems)}.` : "Nenhum item entregue."}`);
 
     // Limpa formulário
     document.getElementById("xp-form").reset();
@@ -3321,16 +3339,16 @@ function renderXPInventoryOptions() {
 }
 
 // Funções chamadas pelos botões + adicionar/remoção do formulário
-window.adicionarItemAoFormXP = function() {
+function adicionarItemAoFormXP() {
   const sel = document.getElementById('xp-item-select');
   const qty = Number(document.getElementById('xp-item-qty').value);
   const list = document.getElementById('xp-items-list');
-  if (!sel || !list) return;
-  if (!sel.value) return alert('Selecione um item para adicionar');
-  if (!Number.isInteger(qty) || qty < 1 || qty > 999) return alert("Informe uma quantidade inteira de 1 a 999.");
+  if (!sel || !list) return false;
+  if (!sel.value) { alert('Selecione um item para adicionar'); return false; }
+  if (!Number.isInteger(qty) || qty < 1 || qty > 999) { alert("Informe uma quantidade inteira de 1 a 999."); return false; }
   const manual = sel.value === MANUAL_XP_ITEM;
   const item = manual ? { nome:document.getElementById("xp-item-search").value.trim(), type:"Item personalizado" } : xpItemCatalog.get(sel.value);
-  if (!item || !(item.nome || item.name)) return alert("Informe ou selecione o nome do item.");
+  if (!item || !(item.nome || item.name)) { alert("Informe ou selecione o nome do item."); return false; }
   const inventory = xpInventoryItem(item, manual ? document.getElementById("xp-item-custom-rank").value : "E");
   const award = { itemId:item.id || inventory.nome, name:inventory.nome, quantidade:qty, inventory };
   xpQueuedItems.push(award);
@@ -3347,19 +3365,27 @@ window.adicionarItemAoFormXP = function() {
   });
   div.appendChild(remove);
   list.appendChild(div);
-};
+  document.getElementById("xp-item-search").value = "";
+  document.getElementById("xp-item-qty").value = "1";
+  sel.value = "";
+  renderXPItemOptions();
+  sel.value = "";
+  syncXPCustomItem();
+  return true;
+}
+window.adicionarItemAoFormXP = adicionarItemAoFormXP;
 
-window.removerItemDoFormXP = function() {
+function removerItemDoFormXP() {
   const sel = document.getElementById('xp-item-remove-select');
   const qty = Number(document.getElementById('xp-item-remove-qty').value);
   const list = document.getElementById('xp-items-remove-list');
-  if (!sel || !list) return;
-  if (!sel.value) return alert('Selecione um item para remover');
+  if (!sel || !list) return false;
+  if (!sel.value) { alert('Selecione um item para remover'); return false; }
   const id = sel.value;
   const item = xpPlayerInventory.find(entry => entry.id === id);
-  if (!item || xpInventoryOwner !== document.getElementById("xp-player").value) return alert("Selecione o item do jogador atual.");
+  if (!item || xpInventoryOwner !== document.getElementById("xp-player").value) { alert("Selecione o item do jogador atual."); return false; }
   const remaining = xpAvailableQuantity(item) - xpQueuedRemovalQuantity(id);
-  if (!Number.isInteger(qty) || qty < 1 || qty > Math.min(999, remaining)) return alert(`Informe uma quantidade de 1 a ${Math.min(999, remaining)}.`);
+  if (!Number.isInteger(qty) || qty < 1 || qty > Math.min(999, remaining)) { alert(`Informe uma quantidade de 1 a ${Math.min(999, remaining)}.`); return false; }
   const div = document.createElement('div');
   div.setAttribute('data-item-remove-id', id);
   div.setAttribute('data-qty', qty);
@@ -3372,8 +3398,14 @@ window.removerItemDoFormXP = function() {
   undo.addEventListener("click", () => { div.remove(); renderXPInventoryOptions(); });
   div.appendChild(undo);
   list.appendChild(div);
+  document.getElementById("xp-item-remove-search").value = "";
+  document.getElementById("xp-item-remove-qty").value = "1";
+  sel.value = "";
   renderXPInventoryOptions();
-};
+  sel.value = "";
+  return true;
+}
+window.removerItemDoFormXP = removerItemDoFormXP;
 
 
 /* =========================================================
@@ -3474,10 +3506,10 @@ function renderXPLogs() {
     let commentText = log.comment || "";
     const parts = [];
     if (log.itemsAdded && log.itemsAdded.length > 0) {
-      parts.push('📦 +' + log.itemsAdded.map(i => `${i.itemId}${i.quantidade ? ' x' + i.quantidade : ''}`).join(', '));
+      parts.push('📦 +' + escapeHTML(xpItemsText(log.itemsAdded)));
     }
     if (log.itemsRemoved && log.itemsRemoved.length > 0) {
-      parts.push('❌ ' + log.itemsRemoved.map(i => `${i.itemId}${i.quantidade ? ' x' + i.quantidade : ''}`).join(', '));
+      parts.push('❌ ' + escapeHTML(xpItemsText(log.itemsRemoved)));
     }
     if (parts.length) {
       commentText += (commentText ? '<br>' : '') + parts.join(' | ');
@@ -3567,11 +3599,11 @@ async function renderLogs() {
         // Formata mudanças de inventário se houver
         let itemsDisplay = '';
         if (log.itemsAdded && log.itemsAdded.length > 0) {
-          itemsDisplay += '📦 +' + log.itemsAdded.map(i => `${i.itemId}${i.quantidade ? ' x' + i.quantidade : ''}`).join(', ');
+          itemsDisplay += '📦 +' + escapeHTML(xpItemsText(log.itemsAdded));
         }
         if (log.itemsRemoved && log.itemsRemoved.length > 0) {
           if (itemsDisplay) itemsDisplay += ' | ';
-          itemsDisplay += '❌ ' + log.itemsRemoved.map(i => `${i.itemId}${i.quantidade ? ' x' + i.quantidade : ''}`).join(', ');
+          itemsDisplay += '❌ ' + escapeHTML(xpItemsText(log.itemsRemoved));
         }
 
         html += `
@@ -4517,6 +4549,8 @@ async function createXPUpdateNotification(playerId, update) {
     details: {
       xpAmount: update.xpAmount || 0,
       ryous: update.ryous || 0,
+      levelBefore: update.levelBefore || 0,
+      levelAfter: update.levelAfter || 0,
       invocations,
       itemsAdded: (update.itemsAdded || []).map(item => ({ itemId: item.itemId, name: item.name || item.itemId, quantidade: item.quantidade || 1 })),
       itemsRemoved: (update.itemsRemoved || []).map(item => ({ itemId: item.itemId, name: item.name || item.itemId, quantidade: item.quantidade || 1 })),
@@ -4534,6 +4568,33 @@ function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
   })[character]);
+}
+
+const xpItemsText = items => items.map(item => `${item.name || item.itemId} ×${Number(item.quantidade) || 1}`).join(", ");
+
+// Itens de cada avaliação, lidos do histórico de XP (vale também para cenas antigas e entregas posteriores).
+async function loadXPRequestItems(requestIds) {
+  const chunks = [];
+  for (let index = 0; index < requestIds.length; index += 30) chunks.push(requestIds.slice(index, index + 30));
+  const snapshots = await Promise.all(chunks.map(ids => getDocs(query(collection(db, "xp_logs"), where("requestId", "in", ids)))));
+  const items = new Map();
+  for (const log of snapshots.flatMap(snapshot => snapshot.docs.map(entry => entry.data()))) {
+    const key = `${log.requestId}/${log.playerId}`;
+    const entry = items.get(key) || { added:[], removed:[] };
+    entry.added.push(...(log.itemsAdded || []));
+    entry.removed.push(...(log.itemsRemoved || []));
+    items.set(key, entry);
+  }
+  return items;
+}
+
+function xpRequestItemsHTML(items, requestId, playerId) {
+  const line = (color, text) => `<small style="display:block;color:${color}">${escapeHTML(text)}</small>`;
+  if (!items) return line("#ffca7a", "Não foi possível carregar os itens desta avaliação.");
+  const entry = items.get(`${requestId}/${playerId}`);
+  if (!entry) return line("#9fb4ce", "Itens: sem registro no histórico");
+  return (entry.added.length ? line("#6fda8a", `Itens entregues: ${xpItemsText(entry.added)}`) : line("#9fb4ce", "Nenhum item entregue"))
+    + (entry.removed.length ? line("#ffb3a7", `Itens gastos: ${xpItemsText(entry.removed)}`) : "");
 }
 
 async function loadXPRequests() {
@@ -4564,11 +4625,17 @@ async function loadXPRequests() {
       return;
     }
 
+    const requestItems = await loadXPRequestItems(requests.filter(request =>
+      (request.participants || []).some(item => item.status === "evaluated")).map(request => request.id)).catch(error => {
+      console.error("Falha ao carregar os itens das avaliações", error);
+      return null;
+    });
+
     const renderRequests = list => list.map(request => {
       const participants = (request.participants || []).map(participant => {
         const evaluated = participant.status === "evaluated";
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid rgba(74,170,255,.18);border-radius:7px">
-          <span><strong>${escapeHTML(participant.nick || participant.id)}</strong>${evaluated ? `<small style="display:block;color:#6fda8a">Avaliado: ${Number(participant.xpGranted || 0)} XP</small>` : '<small style="display:block;color:#ffca7a">Pendente</small>'}</span>
+          <span><strong>${escapeHTML(participant.nick || participant.id)}</strong>${evaluated ? `<small style="display:block;color:#6fda8a">Avaliado: ${Number(participant.xpGranted || 0)} XP</small>${xpRequestItemsHTML(requestItems, request.id, participant.id)}` : '<small style="display:block;color:#ffca7a">Pendente</small>'}</span>
           <button class="btn-evaluate-xp" data-request-id="${escapeHTML(request.id)}" data-player-id="${escapeHTML(participant.id)}" ${evaluated ? "disabled" : ""} style="padding:7px 10px">${evaluated ? "Concluído" : "Avaliar"}</button>
         </div>`;
       }).join("");

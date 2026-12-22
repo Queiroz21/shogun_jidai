@@ -108,6 +108,7 @@ function renderNotifications() {
     const itemsAdded = (details.itemsAdded || []).map(item => `${escapeHtml(item.name || item.itemId)} ×${Number(item.quantidade || 1)}`).join(", ");
     const itemsRemoved = (details.itemsRemoved || []).map(item => `${escapeHtml(item.name || item.itemId)} ×${Number(item.quantidade || 1)}`).join(", ");
     const detailLines = [
+      details.levelAfter > details.levelBefore ? `<span class="notice-positive">Subiu de nível: ${Number(details.levelBefore)} para ${Number(details.levelAfter)}</span>` : "",
       details.xpAmount ? `<span class="notice-positive">XP recebido: +${Number(details.xpAmount)}</span>` : "",
       details.ryous ? `<span class="notice-positive">Ryous recebidos: +${Number(details.ryous)}</span>` : "",
       invocations ? `<span>Invocações: ${invocations}</span>` : "",
