@@ -3055,7 +3055,9 @@ document.getElementById("region-members").addEventListener("click", async rawEve
       const snapshot = await getDocs(query(collection(db, "fichas"), where("nick", "==", nick), limit(1)));
       if (!snapshot.docs.length) { message.textContent = `Não achei ninguém com o nick “${nick}”.`; return; }
       const uid = snapshot.docs[0].id;
-      if (uid === home.creatorId || members.includes(uid)) { message.textContent = `${nick} já é da vila.`; return; }
+      // Quem publicou a vila como ADM só faz parte dela se entrar na lista de membros.
+      const staffVillage = home.creatorId === home.publishedBy || home.creatorNick === "Administração";
+      if ((uid === home.creatorId && !staffVillage) || members.includes(uid)) { message.textContent = `${nick} já é da vila.`; return; }
       if (members.length >= 60) { message.textContent = "A vila já tem 60 membros (limite)."; return; }
       memberFichas.set(uid, snapshot.docs[0].data());
       members.push(uid); memberNicks.push(snapshot.docs[0].data().nick || nick);
