@@ -5,7 +5,7 @@ import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
 const DATA_URL = "data/oficios.json?v=animais2";
-const CRAFT_URL = "data/craft.json?v=neve1";
+const CRAFT_URL = "data/craft.json?v=origem1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);

@@ -2,9 +2,9 @@
 import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
 import { gatherLimit, itemReferencePrice, ryous } from "./economia-exploracao.js?v=coleta1";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
-const DATA_URL = "data/craft.json?v=neve1";
+const DATA_URL = "data/craft.json?v=origem1";
 const ZONES_URL = "data/zonas-mundo.json?v=clas3";  // 3 regiões por categoria em terra + o Grande Mar
-const COLETA_URL = "data/coleta-mundo.json?v=neve1";  // faixas de rank por área, minas, minérios e locais novos
+const COLETA_URL = "data/coleta-mundo.json?v=origem1";  // faixas de rank por área, minas, minérios e locais novos
 const claSlug = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[‑-]/g, " ").toLowerCase();
@@ -189,12 +189,31 @@ function eligibleFor(ingredient) {
   return data.itens.filter(entry => types.includes(entry.tipo) && entry.rank === ingredient.rank);
 }
 
+// Insumo fabricado: ingrediente genérico ("2× Raiz rank E") aceita qualquer item que passe no filtro.
+const passesFilter = (entry, f) => (!f.tipo || entry.tipo === f.tipo) && (!f.subtipos || f.subtipos.includes(entry.subtipo))
+  && (!f.rank || entry.rank === f.rank) && (!f.prefixo || entry.id.startsWith(f.prefixo));
+const suppliesFor = entry => data.itens.filter(other => other.ingredientes?.some(i => i.item === entry.id || i.filtro && passesFilter(entry, i.filtro)));
+const stationLinks = entry => [entry.fogo && esc(entry.fogo), link("predio", entry.predio, building.get(entry.predio)?.nome || entry.predio)].filter(Boolean).join(" ou ");
+function supplyBody(entry) {
+  const { qtd, unidade } = entry.produz;
+  return `<p>${entry.ingredientes.map(i => `${i.qtd}× ${i.item ? itemLink(i.item) : `${esc(i.nome)}${i.rank ? ` rank ${esc(i.rank)}` : ""}`}`).join(" + ")} → <strong>${qtd} ${esc(unidade)}</strong></p>
+    <p><strong>Onde se faz:</strong> ${stationLinks(entry)}</p>
+    <h3>Cadeia de criação</h3><ul class="chain">${entry.ingredientes.map(ingredientChain).join("")}</ul>`;
+}
+
 function ingredientChain(ingredient) {
+  if (ingredient.filtro) {
+    const options = data.itens.filter(entry => passesFilter(entry, ingredient.filtro));
+    return `<li><strong>${ingredient.qtd}× ${esc(ingredient.nome)}${ingredient.rank ? ` rank ${esc(ingredient.rank)}` : ""}</strong> — qualquer um destes:
+      <ul>${options.map(entry => `<li>${sprite(entry, "mini")} ${itemLink(entry.id)} ${rankTag(entry.rank)}${entry.regioes.length ? ` — ${entry.regioes.map(regionLink).join(", ")}` : ""}</li>`).join("")}</ul></li>`;
+  }
   if (ingredient.item) {
     const entry = item.get(ingredient.item);
     const where = entry.locais.length ? `coleta em ${entry.locais.map(placeLink).join(", ")}` :
-      entry.regioes.length ? `região ${entry.regioes.map(regionLink).join(", ")}` :
-      entry.receita ? `criado pela receita ${recipeLink(entry.receita)}` : pend("origem pendente");
+      entry.regioes.length ? `${entry.regioes.map(regionLink).join(", ")}` :
+      entry.receita ? `criado pela receita ${recipeLink(entry.receita)}` :
+      entry.ingredientes ? `fabricado em: ${stationLinks(entry)}` :
+      entry.origem && entry.origem !== "pendente" ? esc(entry.origem) : pend("origem pendente");
     return `<li>${sprite(entry, "mini")} <strong>${ingredient.qtd}× ${itemLink(ingredient.item)}</strong> ${rankTag(entry.rank)} — ${where}</li>`;
   }
   const options = eligibleFor(ingredient);
@@ -266,6 +285,7 @@ function itemPage(entry) {
   const cures = data.itens.filter(other => other.antidoto === entry.id);
   const produced = entry.receita ? recipe.get(entry.receita) : null;
   const where = [...entry.locais.map(placeLink)];
+  const supplies = suppliesFor(entry);
   const areas = ["recurso", "madeira"].includes(entry.tipo) ? itemAreas(entry) : [...new Set(entry.locais.map(id => place.get(id)?.area).filter(Boolean))];
   return `<p class="category">${esc(TYPE_LABEL[entry.tipo] || entry.tipo)}${entry.subtipo ? ` · ${esc(entry.subtipo)}` : ""}</p>
     <div class="item-art">${sprite(entry, "sprite")}${collectTileFor(entry) ? `<span class="item-tile">${tileImg(collectTileFor(entry), 72)}<small>no mapa</small></span>` : ""}</div>
@@ -274,12 +294,13 @@ function itemPage(entry) {
     ${entry.descricao ? `<p>${entry.bioma === "neve" ? "❄ " : ""}${esc(entry.descricao)}</p>` : ""}
     ${areas.length ? worldMap({ areas, places:entry.locais }) : entry.locais.length || entry.regioes.length ? worldMap({ regions:entry.regioes, places:entry.locais }) : ""}
     <div class="content"><div>
-      ${produced ? `<h2>Como criar</h2>${recipeBody(produced)}` : ""}
+      ${produced ? `<h2>Como criar</h2>${recipeBody(produced)}` : entry.ingredientes ? `<h2>Como criar</h2>${supplyBody(entry)}` : ""}
       ${where.length ? `<h2>Onde coletar</h2><p>${where.join(", ")}</p>` : areas.length && ["recurso", "madeira"].includes(entry.tipo) ? `<h2>Onde coletar</h2><p>${areas.map(areaLink).join(", ")}</p>` : entry.regioes.length ? `<h2>Onde coletar</h2><p>Em qualquer ponto da ${entry.regioes.map(regionLink).join(", ")} (o guia não dá um local específico).</p>` : ""}
-      ${entry.origem ? `<h2>Origem</h2><p>${entry.origem === "pendente" ? pend("o guia não diz de onde vem") : esc(entry.origem)}</p>` : ""}
+      ${entry.origem ? `<h2>Origem</h2><p>${entry.origem === "pendente" ? pend("o guia não diz de onde vem") : esc(entry.origem[0].toUpperCase() + entry.origem.slice(1))}${entry.coletado_de ? `: ${entry.coletado_de.map(itemLink).join(", ")}` : ""}</p>` : ""}
       ${entry.tipo === "erva-venenosa" ? `<h2>Antídoto</h2><p>${entry.antidoto ? itemLink(entry.antidoto) : entry.antidoto_regra ? esc(entry.antidoto_regra) : pend("o guia não define")}</p>` : ""}
       ${cures.length ? `<h2>Neutraliza</h2><p class="veneno">${cures.map(other => itemLink(other.id)).join(", ")}</p>` : ""}
       ${usedIn.length ? `<h2>Usado em</h2><p>${usedIn.map(recipeLink).join(", ")}</p>` : ""}
+      ${supplies.length ? `<h2>Serve para fabricar</h2><p>${supplies.map(other => itemLink(other.id)).join(", ")}</p>` : ""}
       ${["erva-medicinal", "erva-venenosa"].includes(entry.tipo) ? `<h2>Serve como ingrediente genérico</h2><p>${data.receitas.filter(r => r.ingredientes.some(i => i.categoria && i.rank === entry.rank && eligibleFor(i).includes(entry))).map(r => recipeLink(r.id)).join(", ") || "—"}</p>` : ""}
     </div>${facts([
       ["Id", `<code>${esc(entry.id)}</code>`], ["Rank", rankTag(entry.rank) || "—"],

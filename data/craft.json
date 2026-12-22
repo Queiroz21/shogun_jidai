@@ -194,6 +194,16 @@
      "item": "pulso-de-ferro",
      "rank": "A",
      "chance": null
+    },
+    {
+     "item": "agua-forte",
+     "rank": null,
+     "chance": null
+    },
+    {
+     "item": "argila",
+     "rank": null,
+     "chance": null
     }
    ],
    "posicao": null,
@@ -302,6 +312,11 @@
      "item": "pomada-perola",
      "rank": "A",
      "chance": "5%"
+    },
+    {
+     "item": "argila",
+     "rank": null,
+     "chance": null
     }
    ],
    "posicao": null,
@@ -482,6 +497,11 @@
      "item": "raiz-astral",
      "rank": "S",
      "chance": null
+    },
+    {
+     "item": "agua-mineral",
+     "rank": null,
+     "chance": null
     }
    ],
    "posicao": null,
@@ -517,6 +537,11 @@
     {
      "item": "folha-eterna",
      "rank": "S",
+     "chance": null
+    },
+    {
+     "item": "agua-mineral",
+     "rank": null,
      "chance": null
     }
    ],
@@ -2373,18 +2398,24 @@
    "id": "argila",
    "nome": "Argila",
    "aliases": [],
-   "regioes": [],
-   "locais": [],
+   "regioes": [
+    "agua",
+    "fogo"
+   ],
+   "locais": [
+    "pantano-nebuloso",
+    "lago-igneo"
+   ],
    "usado_em": [
     "receita-pomada-avancada"
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/argila.png"
-   }
+   },
+   "origem": "margens de rio, além dos locais de coleta indicados"
   },
   {
    "id": "argila-refinada",
@@ -2397,10 +2428,26 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/argila-refinada.png"
+   },
+   "ingredientes": [
+    {
+     "item": "argila",
+     "qtd": 2
+    },
+    {
+     "item": "agua-pura",
+     "qtd": 1
+    }
+   ],
+   "predio": "hospital-ninja",
+   "estacao": "Hospital Ninja",
+   "produz": {
+    "item": "argila-refinada",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2414,10 +2461,31 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/base.png"
+   },
+   "ingredientes": [
+    {
+     "nome": "Líquen-Luminar",
+     "qtd": 1,
+     "rank": "A",
+     "filtro": {
+      "prefixo": "liquen-luminar",
+      "rank": "A"
+     },
+     "exemplos": [
+      "liquen-luminar",
+      "liquen-luminar-marinho"
+     ]
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "base",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2430,12 +2498,12 @@
     "receita-antidoto-perfeito"
    ],
    "tipo": "insumo",
-   "rank": null,
-   "origem": "pendente",
+   "rank": "SS",
    "loja": {
     "preco": null,
     "icone": "assets/itens/clara-da-aurora.png"
-   }
+   },
+   "origem": "coleta raríssima na Geleira da Aurora, só ao amanhecer"
   },
   {
    "id": "farelo",
@@ -2448,10 +2516,32 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/farelo.png"
+   },
+   "ingredientes": [
+    {
+     "nome": "Fruto ou Baga (secos)",
+     "qtd": 2,
+     "filtro": {
+      "subtipos": [
+       "fruto",
+       "baga"
+      ]
+     },
+     "exemplos": [
+      "fruto-miudo",
+      "fruto-aquoso"
+     ]
+    }
+   ],
+   "predio": "restaurante-e-casa-de-cha",
+   "estacao": "Restaurante e Casa de Chá",
+   "produz": {
+    "item": "farelo",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2465,10 +2555,33 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/farinha.png"
+   },
+   "ingredientes": [
+    {
+     "nome": "Raiz",
+     "qtd": 2,
+     "rank": "E",
+     "filtro": {
+      "subtipos": [
+       "raiz"
+      ],
+      "rank": "E"
+     },
+     "exemplos": [
+      "raiz-fibrosa",
+      "raiz-umida"
+     ]
+    }
+   ],
+   "predio": "restaurante-e-casa-de-cha",
+   "estacao": "Restaurante e Casa de Chá",
+   "produz": {
+    "item": "farinha",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2482,10 +2595,37 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/farinha-verde.png"
+   },
+   "ingredientes": [
+    {
+     "item": "farinha",
+     "qtd": 1
+    },
+    {
+     "nome": "Musgo",
+     "qtd": 1,
+     "rank": "E",
+     "filtro": {
+      "subtipos": [
+       "musgo"
+      ],
+      "rank": "E"
+     },
+     "exemplos": [
+      "musgo-umido",
+      "musgo-marinho"
+     ]
+    }
+   ],
+   "predio": "hospital-ninja",
+   "estacao": "Hospital Ninja",
+   "produz": {
+    "item": "farinha-verde",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2499,10 +2639,35 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/fluido.png"
+   },
+   "ingredientes": [
+    {
+     "nome": "Raiz-Primordial",
+     "qtd": 1,
+     "rank": "S",
+     "filtro": {
+      "prefixo": "raiz-primordial",
+      "rank": "S"
+     },
+     "exemplos": [
+      "raiz-primordial",
+      "raiz-primordial-das-mares"
+     ]
+    },
+    {
+     "item": "agua-ritual",
+     "qtd": 1
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "fluido",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2516,10 +2681,31 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/po-estabilizante.png"
+   },
+   "ingredientes": [
+    {
+     "nome": "Musgo-Fixador",
+     "qtd": 2,
+     "rank": "B",
+     "filtro": {
+      "prefixo": "musgo-fixador",
+      "rank": "B"
+     },
+     "exemplos": [
+      "musgo-fixador-mineral",
+      "musgo-fixador-salino"
+     ]
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "po-estabilizante",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2533,11 +2719,18 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/resina.png"
-   }
+   },
+   "origem": "sangria de Madeira Resinosa (rank B), em qualquer região",
+   "coletado_de": [
+    "madeira-resinosa",
+    "madeira-resinosa-das-ilhas",
+    "madeira-resinosa-solar",
+    "madeira-resinosa-condutora",
+    "madeira-resinosa-mineralizada"
+   ]
   },
   {
    "id": "resina-pura",
@@ -2550,10 +2743,37 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/resina-pura.png"
+   },
+   "ingredientes": [
+    {
+     "item": "resina",
+     "qtd": 2
+    },
+    {
+     "nome": "Líquen",
+     "qtd": 1,
+     "rank": "C",
+     "filtro": {
+      "subtipos": [
+       "liquen"
+      ],
+      "rank": "C"
+     },
+     "exemplos": [
+      "liquen-opaco",
+      "liquen-prateado"
+     ]
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "resina-pura",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2567,12 +2787,12 @@
     "receita-veneno-da-ruptura"
    ],
    "tipo": "insumo",
-   "rank": null,
-   "origem": "pendente",
+   "rank": "SS",
    "loja": {
     "preco": null,
     "icone": "assets/itens/semente-fantasma.png"
-   }
+   },
+   "origem": "coleta raríssima na Cratera Fumegante"
   },
   {
    "id": "solvente",
@@ -2586,10 +2806,37 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/solvente.png"
+   },
+   "ingredientes": [
+    {
+     "item": "alcool",
+     "qtd": 1
+    },
+    {
+     "nome": "Líquen",
+     "qtd": 1,
+     "rank": "C",
+     "filtro": {
+      "subtipos": [
+       "liquen"
+      ],
+      "rank": "C"
+     },
+     "exemplos": [
+      "liquen-opaco",
+      "liquen-prateado"
+     ]
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "solvente",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2604,24 +2851,27 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/agua.png"
-   }
+   },
+   "origem": "qualquer rio, lago ou poço"
   },
   {
    "id": "agua-forte",
    "nome": "Água forte",
    "aliases": [],
-   "regioes": [],
-   "locais": [],
+   "regioes": [
+    "fogo"
+   ],
+   "locais": [
+    "lago-igneo"
+   ],
    "usado_em": [
     "receita-antidoto-borbulhante"
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/agua-forte.png"
@@ -2631,14 +2881,18 @@
    "id": "agua-mineral",
    "nome": "Água mineral",
    "aliases": [],
-   "regioes": [],
-   "locais": [],
+   "regioes": [
+    "pedra"
+   ],
+   "locais": [
+    "vale-das-pedras-frias",
+    "tunel-da-rocha-umida"
+   ],
    "usado_em": [
     "receita-antidoto-estrutural"
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/agua-mineral.png"
@@ -2655,10 +2909,26 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/agua-pura.png"
+   },
+   "ingredientes": [
+    {
+     "item": "agua",
+     "qtd": 2
+    },
+    {
+     "item": "carvao",
+     "qtd": 1
+    }
+   ],
+   "predio": "hospital-ninja",
+   "estacao": "Hospital Ninja",
+   "produz": {
+    "item": "agua-pura",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2672,10 +2942,26 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/agua-ritual.png"
+   },
+   "ingredientes": [
+    {
+     "item": "agua-pura",
+     "qtd": 1
+    },
+    {
+     "item": "cristal-de-chakra",
+     "qtd": 1
+    }
+   ],
+   "predio": "santuario-espiritual",
+   "estacao": "Santuário Espiritual",
+   "produz": {
+    "item": "agua-ritual",
+    "qtd": 3,
+    "unidade": "unidades"
    }
   },
   {
@@ -2689,10 +2975,37 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/alcool.png"
+   },
+   "ingredientes": [
+    {
+     "nome": "Fruto",
+     "qtd": 3,
+     "rank": "E",
+     "filtro": {
+      "subtipos": [
+       "fruto"
+      ],
+      "rank": "E"
+     },
+     "exemplos": [
+      "fruto-miudo",
+      "fruto-aquoso"
+     ]
+    },
+    {
+     "item": "agua",
+     "qtd": 1
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "alcool",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2707,10 +3020,31 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/oleo.png"
+   },
+   "ingredientes": [
+    {
+     "nome": "Semente-Oleosa",
+     "qtd": 2,
+     "rank": "D",
+     "filtro": {
+      "prefixo": "semente-oleosa",
+      "rank": "D"
+     },
+     "exemplos": [
+      "semente-oleosa",
+      "semente-oleosa-marinha"
+     ]
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "oleo",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2724,10 +3058,26 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/oleo-frio.png"
+   },
+   "ingredientes": [
+    {
+     "item": "semente-oleosa-serrana",
+     "qtd": 2
+    },
+    {
+     "item": "agua-mineral",
+     "qtd": 1
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "oleo-frio",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -2741,10 +3091,35 @@
    ],
    "tipo": "insumo",
    "rank": null,
-   "origem": "pendente",
    "loja": {
     "preco": null,
     "icone": "assets/itens/oleo-raro.png"
+   },
+   "ingredientes": [
+    {
+     "item": "oleo",
+     "qtd": 2
+    },
+    {
+     "nome": "Líquen-Luminar",
+     "qtd": 1,
+     "rank": "A",
+     "filtro": {
+      "prefixo": "liquen-luminar",
+      "rank": "A"
+     },
+     "exemplos": [
+      "liquen-luminar",
+      "liquen-luminar-marinho"
+     ]
+    }
+   ],
+   "predio": "laboratorio-cientifico-ninja",
+   "estacao": "Laboratório Científico Ninja",
+   "produz": {
+    "item": "oleo-raro",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   },
   {
@@ -6715,6 +7090,44 @@
    "loja": {
     "preco": null,
     "icone": "assets/itens/gelo-glacial.png"
+   }
+  },
+  {
+   "id": "carvao",
+   "nome": "Carvão",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "insumo",
+   "rank": "E",
+   "funcao": "madeira queimada; ferve e filtra a água",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/carvao.png"
+   },
+   "ingredientes": [
+    {
+     "nome": "Madeira",
+     "qtd": 2,
+     "rank": "E",
+     "filtro": {
+      "tipo": "madeira",
+      "rank": "E"
+     },
+     "exemplos": [
+      "madeira-clara",
+      "madeira-clara-costeira"
+     ]
+    }
+   ],
+   "predio": "oficina-de-ferreiro",
+   "fogo": "qualquer fogo (fogueira ou jutsu Katon)",
+   "estacao": "qualquer fogo (fogueira ou jutsu Katon) ou Oficina de Ferreiro",
+   "produz": {
+    "item": "carvao",
+    "qtd": 1,
+    "unidade": "unidade"
    }
   }
  ],

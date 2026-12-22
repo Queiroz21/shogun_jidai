@@ -1078,6 +1078,11 @@
     {
      "item": "madeira-de-pinheiro-eterno-da-aurora",
      "rank": "S"
+    },
+    {
+     "item": "clara-da-aurora",
+     "rank": "SS",
+     "chance": "raríssima, só ao amanhecer"
     }
    ],
    "proposta": true,
@@ -1106,6 +1111,15 @@
     {
      "item": "grito-nada",
      "rank": "SS"
+    },
+    {
+     "item": "agua-forte",
+     "rank": null
+    },
+    {
+     "item": "semente-fantasma",
+     "rank": "SS",
+     "chance": "raríssima"
     }
    ],
    "proposta": true
