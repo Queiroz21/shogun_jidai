@@ -87,6 +87,7 @@ export function loadWikiCatalog() {
     if (typeof mentalSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-mental.js?v=estrategia1");
     }
+    if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     return { articles, styleGuides };

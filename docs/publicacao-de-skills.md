@@ -109,3 +109,9 @@
 
 - Olfato, Paladar, Audição, Visão e Tato Aguçados, além de Sentir Chakra, tinham requisitos vazios. IDs e cinco estágios preservados; requisito de nível 1 gravado no catálogo e nas seis regras de compra. Validação de desbloqueio para nível 1 e bloqueio para nível 0 em todos os seis nós.
 - Os novos efeitos, fraquezas contra Genjutsu e caminhos de caça estão em [revisão sensorial](revisao-sentidos-extrasensoriais.md), aguardando aprovação.
+
+### Redesenho de caça e sensoriamento
+
+- [Catálogo da Wiki](../wiki-skills-caca-sensorial.js) e [resumo dos jogadores](novidades-caca-sensoriamento.md). São 27 nós novos, Olhos de Águia convertido em skill comprável no ramo visual com seu ID anterior e oito fundamentos/skills de sensor revisados. Vestígios Naturais, Passos de Caçador e Rastreador Ávido tiveram os requisitos redefinidos.
+- Cinco estágios de 1 Perk. Sentir Chakra usa provisoriamente 5 CH por busca ou rodada de vigilância, salvo custo próprio do Jutsu usado. As fraquezas por canal afetam somente a resistência inicial ao Genjutsu correspondente.
+- [Sete simulações aprovadas](testes-sentidos-caca.md). A publicação preserva as compras das fichas e a Percepção Absoluta no Rinnegan. Foram verificados os 39 registros de compra contra o catálogo, a hierarquia, combinações válidas e insuficientes e os cinco estágios do pacote.

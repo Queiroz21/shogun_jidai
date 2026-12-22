@@ -103,7 +103,7 @@ function appendSkillLinks(facts, label, entries, emptyText) {
       if (target) item.append(articleLink(target));
       else item.append(element("span", entry.name));
       if (entry.level) item.append(document.createTextNode(` · nível ${entry.level}`));
-      if (!target) item.append(element("small", " · artigo em revisão", "pending-link"));
+      if (!target && !entry.plain) item.append(element("small", " · artigo em revisão", "pending-link"));
       list.append(item);
     }
     description.append(list);
