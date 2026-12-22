@@ -4478,6 +4478,18 @@ window.approveTransaction = async function(txId) {
         approvedBy: currentUID, adminId: currentUID, adminNick: admin.nick || admin.nome || "Admin"
       });
       transaction.update(txRef, { status: "approved", approvedAt: serverTimestamp(), approvedBy: currentUID });
+      // Avisos na mesma gravação: só existem se a venda foi mesmo concluída. O pop-up sai em portal-notifications.js.
+      const item = `${tx.itemName || "Item"} ×${count}`;
+      const price = `${tx.price.toLocaleString("pt-BR")} ryous`;
+      const notify = (receiverId, type, title, message, details) => transaction.set(doc(collection(db, "notifications")), {
+        receiverId, type, title, message, details, transactionId: txId, read: false, createdAt: serverTimestamp()
+      });
+      notify(tx.buyerId, "market_purchase", "Compra concluída",
+        `Você comprou ${item} de ${tx.sellerNick || "outro jogador"} por ${price}. O item já está na sua bolsa.`,
+        { itemsAdded: [{ name: tx.itemName || "Item", quantidade: count }] });
+      notify(tx.sellerId, "market_sale", "Venda concluída",
+        `${tx.buyerNick || "Outro jogador"} comprou ${item} por ${price}. O valor já está na sua ficha.`,
+        { ryous: tx.price });
     });
 
     alert('✅ Transação aprovada com sucesso!');
