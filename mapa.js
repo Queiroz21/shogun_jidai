@@ -4,8 +4,8 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runT
 import { bentoWaiver } from "./mapa-provisoes.js";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
-import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=caca-regioes1";
-import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=caca-regioes1";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=corte-regioes1";
+import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=corte-regioes1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -1728,15 +1728,29 @@ function renderRegionPiece(tile, type) {
 // ---------- Mapa local em tiles ----------
 function regionZone(location) {
   const zone = regionModel && location === currentRegion ? zoneById(regionModel.zone) : zoneFor(location) || zoneById("floresta");
-  const errante = errantAreaAt(location);
-  if (errante) return { ...zone, errante };
+  const errante = errantAreaAt(location), madeira = woodRegionsAt(location);
+  const local = madeira ? { ...zone, madeira } : zone;
+  if (errante) return { ...local, errante };
   const caca = huntFaunaAt(location);
-  return caca ? { ...zone, caca } : zone;
+  return caca ? { ...local, caca } : local;
+}
+// Categorias das árvores de corte do local: a da região dele ou, em território errante, as das regiões vizinhas.
+function woodRegionsAt(location) {
+  const area = editorAreaAt(location);
+  if (!area || area.categoria === "mar") return null;
+  if (area.categoria !== "errante") return [area.categoria];
+  const near = zonasMundo.areas.filter(entry => area.vizinhas.includes(entry.id)).map(entry => entry.categoria);
+  return [...new Set(near)].filter(category => category !== "mar" && category !== "errante");
+}
+// Região do mapa-mundi de um local: a já gravada nele (povoado de clã, assentamento errante) ou a do ponto X-Y.
+function editorAreaAt(location) {
+  const place = location?.home || location;
+  const saved = isClanVillage(place) || place?.errantSettlement;
+  return (saved && zonasMundo?.areas.find(entry => entry.id === place.area)) || worldAreaAt(place);
 }
 // Fauna de caça do local pela região do mapa-mundi: a da categoria dela, ou "neve" nas duas regiões geladas.
 function huntFaunaAt(location) {
-  const place = location?.home || location;
-  const area = (isClanVillage(place) && zonasMundo?.areas.find(entry => entry.id === place.area)) || worldAreaAt(place);
+  const area = editorAreaAt(location);
   if (!area || area.categoria === "mar") return null;
   return AREA_ZONE[area.id] === "neve" ? "neve" : area.categoria;
 }

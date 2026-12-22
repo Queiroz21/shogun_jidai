@@ -73,6 +73,8 @@ const UNIVERSAL = ["terra", "pedra-", "piso-madeira", "tatame", "arbusto-1", "pe
 // Coleta: veios, ervas e recursos valem em qualquer região; árvore de corte só na região certa.
 const COLETA_REGIAO = { floresta:"fogo", deserto:"ventos", montanha:"relampago", pantano:"agua", costa:"agua", planalto:"pedra" };
 export function allowedInZone(zone, name) {
+  // Árvore de corte: num local do mapa-mundi valem as categorias da região (zone.madeira), não o tipo de terreno.
+  if (name.startsWith("corte-") && zone.madeira) return zone.madeira.some(region => name.startsWith(`corte-${region}-`));
   if (name.startsWith("corte-")) { const region = COLETA_REGIAO[zone.id]; return !region || name.startsWith(`corte-${region}-`); }
   if (name.startsWith("veio-") || name.startsWith("erva-") || name.startsWith("coleta-")) return true;
   // Caça: animal só na região dele (zona sem par mostra todos). Pesca: água doce em todo lugar, mar só na costa e nas ilhas.
