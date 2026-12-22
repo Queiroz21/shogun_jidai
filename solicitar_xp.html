@@ -18,6 +18,7 @@
     #legacy-request-notice p { margin:10px 0; }
     #active-ficha-switch { display:grid; gap:9px; margin-top:16px; }
     #active-ficha-switch[hidden], #no-active-ficha[hidden], #legacy-request-notice[hidden] { display:none; }
+    #request-app[hidden], #request-form[hidden] { display:none; }
     #active-ficha-select { width:100%; padding:10px; border:1px solid rgba(74,170,255,.5); border-radius:7px; background:#070d1e; color:white; }
     #no-active-ficha a { color:#ffb347; }
     .request-field textarea { min-height:150px; resize:vertical; }
@@ -56,7 +57,7 @@
         <h2 id="request-card-title">Nova solicitação</h2>
         <div id="legacy-request-notice" class="status-item" role="status" hidden>
           <strong>Novas solicitações indisponíveis para esta ficha</strong>
-          <p>Esta ficha legado continua disponível para consulta. Você pode acompanhar seus pedidos anteriores ao lado, mas não enviar uma nova solicitação de XP com ela.</p>
+          <p id="legacy-request-description">Esta ficha legado continua disponível para consulta. Você pode acompanhar seus pedidos anteriores ao lado, mas não enviar uma nova solicitação de XP com ela.</p>
           <div id="active-ficha-switch" hidden>
             <label for="active-ficha-select">Usar uma ficha ativa desta conta</label>
             <select id="active-ficha-select" aria-label="Ficha ativa para solicitar XP"></select>
@@ -64,7 +65,7 @@
           </div>
           <p id="no-active-ficha" class="request-help" hidden>Não há outra ficha ativa nesta conta. Consulte sua ficha no <a href="perfil.html">Perfil</a>.</p>
         </div>
-        <form id="request-form">
+        <form id="request-form" hidden>
           <div class="request-field">
             <label for="scene-url">Link da cena *</label>
             <input id="scene-url" type="url" required placeholder="https://…">
@@ -83,7 +84,7 @@
             <p class="request-help">Marque as rotas que fazem parte desta cena. Elas serão vinculadas ao pedido e permanecerão pendentes até a avaliação da ADM.</p>
             <div id="pending-routes-list"></div>
           </div>
-          <button class="request-submit" type="submit">Enviar para avaliação</button>
+          <button class="request-submit" type="submit" disabled>Enviar para avaliação</button>
           <p id="request-message" class="request-help"></p>
         </form>
       </section>
@@ -110,6 +111,6 @@
   </main>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="solicitar_xp.js?v=rotas-pendentes1"></script>
+  <script type="module" src="solicitar_xp.js?v=bloqueio-legado1"></script>
 </body>
 </html>

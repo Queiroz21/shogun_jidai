@@ -132,8 +132,9 @@ document.getElementById("switch-active-ficha").addEventListener("click", () => {
   window.location.reload();
 });
 
-async function showLegacyNotice(linkedIds) {
-  document.getElementById("request-card-title").textContent = "Ficha legado";
+async function showLegacyNotice(linkedIds, unavailable = false) {
+  document.getElementById("request-card-title").textContent = unavailable ? "Ficha indisponível" : "Ficha legado";
+  if (unavailable) document.getElementById("legacy-request-description").textContent = "A ficha selecionada não está disponível nesta conta. Escolha uma ficha ativa para criar uma solicitação de XP.";
   document.getElementById("request-form").hidden = true;
   document.getElementById("legacy-request-notice").hidden = false;
   const linkedFichas = await Promise.all(linkedIds.filter(id => id !== currentFichaId)
@@ -155,6 +156,7 @@ document.getElementById("request-form").addEventListener("submit", async event =
   const form = event.currentTarget;
   const button = form.querySelector("button[type=submit]");
   const message = document.getElementById("request-message");
+  if (!currentUser || !currentFichaId || !isActiveFicha(currentFicha) || form.hidden) return;
   button.disabled = true;
   message.textContent = "Enviando…";
 
@@ -211,18 +213,34 @@ document.getElementById("request-form").addEventListener("submit", async event =
 
 
 onAuthStateChanged(auth, async user => {
+  const form = document.getElementById("request-form");
+  const submit = form.querySelector("button[type=submit]");
+  form.hidden = true;
+  submit.disabled = true;
+  currentFicha = null;
   if (!user) return;
   currentUser = user;
   const linkedIds = await loadLinkedFichaIds(user.uid);
   const selectedId = localStorage.getItem("selectedFichaUID");
-  currentFichaId = selectedId && linkedIds.includes(selectedId) ? selectedId : user.uid;
-  const fichaSnapshot = await getDoc(doc(db, "fichas", currentFichaId));
-  if (!fichaSnapshot.exists()) return;
-  currentFicha = fichaSnapshot.data();
+  currentFichaId = selectedId || user.uid;
   document.getElementById("request-app").hidden = false;
+  if (!linkedIds.includes(currentFichaId)) {
+    await Promise.all([showLegacyNotice(linkedIds, true), loadMyRequests()]);
+    return;
+  }
+  const fichaSnapshot = await getDoc(doc(db, "fichas", currentFichaId));
+  if (!fichaSnapshot.exists()) {
+    await Promise.all([showLegacyNotice(linkedIds, true), loadMyRequests()]);
+    return;
+  }
+  currentFicha = fichaSnapshot.data();
   if (!isActiveFicha(currentFicha)) {
     await Promise.all([showLegacyNotice(linkedIds), loadMyRequests(), loadNotifications()]);
     return;
   }
-  await Promise.all([loadFichas(), loadMyRequests(), loadNotifications(), loadPendingRoutes()]);
+  void Promise.allSettled([loadMyRequests(), loadNotifications()]);
+  await Promise.all([loadFichas(), loadPendingRoutes()]);
+  document.getElementById("request-card-title").textContent = `Nova solicitação · ${currentFicha.nick || "Ficha ativa"}`;
+  form.hidden = false;
+  submit.disabled = false;
 });

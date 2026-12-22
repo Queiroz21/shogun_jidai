@@ -563,7 +563,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'guild_stock', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'guild_stock', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {
@@ -604,7 +604,7 @@ service cloud.firestore {
         && request.resource.data.requesterFichaId is string
         && ownsFicha(request.resource.data.requesterFichaId)
         && exists(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId))
-        && get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data.keys().hasAny(['atributosBase'])
+        && get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data.get('atributosBase', null) is map
         && !isLegacyFrozen(get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data)
         && request.resource.data.status == 'pending'
         && validRequestRoutes(requestId, request.resource.data);
