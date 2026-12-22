@@ -4473,6 +4473,7 @@ function escapeHTML(value) {
 
 async function loadXPRequests() {
   const container = document.getElementById("xp-requests-list");
+  const approvedContainer = document.getElementById("xp-approved-list");
   if (!container) return;
 
   try {
@@ -4482,17 +4483,23 @@ async function loadXPRequests() {
       limit(100)
     ));
     const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    const pendingRequests = requests.filter(request => request.status !== "completed" &&
+      (request.participants || []).some(item => item.status !== "evaluated"));
+    const approvedRequests = requests.filter(request => request.status === "completed" ||
+      (request.participants || []).every(item => item.status === "evaluated"));
     const pendingCount = requests.reduce((total, request) =>
       total + (request.participants || []).filter(item => item.status !== "evaluated").length, 0);
     const count = document.getElementById("xp-request-count");
     if (count) count.textContent = `(${pendingCount})`;
+    const approvedCount = document.getElementById("xp-approved-count");
+    if (approvedCount) approvedCount.textContent = `(${approvedRequests.length})`;
 
     if (!requests.length) {
       container.innerHTML = '<p style="color:#888">Nenhuma solicitação recebida.</p>';
       return;
     }
 
-    container.innerHTML = requests.map(request => {
+    const renderRequests = list => list.map(request => {
       const participants = (request.participants || []).map(participant => {
         const evaluated = participant.status === "evaluated";
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid rgba(74,170,255,.18);border-radius:7px">
@@ -4511,6 +4518,8 @@ async function loadXPRequests() {
         <div style="display:grid;gap:7px">${participants}</div>
       </article>`;
     }).join("");
+    container.innerHTML = pendingRequests.length ? renderRequests(pendingRequests) : '<p style="color:#888">Nenhuma solicitação pendente.</p>';
+    if (approvedContainer) approvedContainer.innerHTML = approvedRequests.length ? renderRequests(approvedRequests) : '<p style="color:#888">Nenhuma solicitação aprovada.</p>';
 
     container.querySelectorAll(".btn-evaluate-xp:not(:disabled)").forEach(button => {
       button.addEventListener("click", () => prepareXPRequestEvaluation(

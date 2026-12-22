@@ -318,6 +318,11 @@
         <h2 style="margin-top:0; color:#ffb347;">Solicitações de XP</h2>
         <p style="color:#9fb4ce;">Avalie cada participante separadamente. O formulário de XP será preenchido com a cena e o resumo.</p>
         <div id="xp-requests-list"><p style="color:#888;">Carregando solicitações…</p></div>
+        <details id="xp-approved-section" style="margin-top:16px;border-top:1px solid rgba(74,170,255,.25);padding-top:12px">
+          <summary style="cursor:pointer;color:#6fda8a;font-weight:700">Aprovados <span id="xp-approved-count">(0)</span></summary>
+          <p style="color:#9fb4ce;font-size:.9rem">As avaliações continuam registradas no Histórico.</p>
+          <div id="xp-approved-list"></div>
+        </details>
       </div>
     </div>
 
@@ -1007,6 +1012,6 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=rotas-pendentes1"></script>
+  <script type="module" src="admin.js?v=xp-aprovados1"></script>
 </body>
 </html>
