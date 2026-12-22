@@ -11,9 +11,9 @@ const skillArticleDefaults = {
 const skillArticleMetadata = {
   "selos-de-mao": { type: "Passiva", activation: "Integrada à execução", prerequisites: [] },
   "canalizacao-micro": { type: "Passiva", activation: "Integrada à técnica", prerequisites: [] },
-  "chakra-nos-pes": { type: "Ativa sustentada", activation: "Ação compatível com o movimento", cost: "Conforme regra de Chakra nos Pés", duration: "Enquanto sustentada", maintenance: "Conforme cenário", concentration: "Quando exigida pelo confronto", prerequisites: [] },
+  "chakra-nos-pes": { type: "Ativa sustentada", activation: "Ação compatível com o movimento", cost: "5 Chakra", duration: "Enquanto sustentada", maintenance: "2 Chakra por turno em combate", concentration: "Quando exigida pelo confronto", prerequisites: [] },
   "fluxo-de-chakra": { type: "Passiva de sustentação", activation: "Integrada à aplicação", prerequisites: [{ id: "canalizacao-micro", name: "Canalização Micro", level: 3 }] },
-  "canalizacao-fluida": { type: "Passiva de sustentação", activation: "Integrada à manutenção", prerequisites: [{ id: "canalizacao-micro", name: "Canalização Micro", level: 2 }] },
+  "canalizacao-fluida": { type: "Passiva de sustentação", activation: "Integrada à manutenção", prerequisites: [{ id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 2 }, { id: "canalizacao-micro", name: "Canalização Micro", level: 3 }] },
 
   "reforco-muscular": { type: "Passiva", activation: "Automática em movimento elegível", prerequisites: [] },
   "salto-aprimorado": { type: "Passiva aplicada ao movimento", activation: "Ao declarar o salto", cost: "Vigor da distância real", prerequisites: [{ id: "reforco-muscular", name: "Reforço Muscular", level: 2 }] },

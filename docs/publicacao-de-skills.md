@@ -80,6 +80,16 @@
 - Caso aprovado: [caravana desaparecida](testes-caca-rastreio-armadilhas.md#6-caravana-desaparecida--investigação-falsificação-e-escolha-de-rota). Cinco confrontos numéricos conferidos; rotas avaliadas em simulação narrativa.
 - Wiki e catálogo sincronizados, com releitura do Firestore. IDs, pais, cinco estágios, status e igualdade dos requisitos com `skill_purchase_rules` verificados.
 
+### Fundamentos de Chakra — sincronização integral
+
+- Referência aprovada: [Fundamentos de Chakra — caminho aprovado](fundamentos-chakra-caminho-aprovado.md). IDs preservados: `moldar_chakra_1`, `moldar_chakra_2`, `moldar_chakra_3`, `moldar_chakra_4`, `distribuicao_selo_mao`, `chakra_pes`, `canalizacao_micro`, `fluxo_chakra`, `canalizacao_fluida`, `jutsu_continuo` e `manipulacao_refinada`.
+- Todos possuem cinco estágios de 1 Perk, descrição no padrão de carrossel e `reviewStatus: "approved"`. A Wiki registra ativação, custos, progressão, limites, exemplos e links relacionados.
+- Progressão de Molde: Básico exige nível 1; Intermediário exige Básico 5; Avançado exige Intermediário 5; Mestre exige Avançado 5. Ranks gerais: E, D no nível 3, C no 8, B no 15, A no 25 e S no 35, sempre com Complexidade e requisitos próprios.
+- Distribuição de Selos e Chakra nos Pés exigem nível 1. Canalização Micro exige nível 1 e alcança 2/4/6/8/10 casas em linha reta; na diagonal alcança metade, pois cada casa diagonal consome dois pontos de alcance.
+- Fluxo exige Canalização Micro 3. Canalização Fluida exige simultaneamente Fluxo 2 e Canalização Micro 3. Jutsu Contínuo exige Fluida 3. Manipulação Refinada exige Fluida 3 e Moldar Chakra Intermediário 1.
+- Catálogo `game_data/skills_v1` e os onze documentos de `skill_purchase_rules` foram gravados em um único commit do Firestore e relidos. O backup anterior à sincronização está em `backups/skill-publications/`.
+- Casos obrigatórios: Micro 2 não libera Fluxo; Micro 3 libera. Micro 3 sem Fluxo 2 não libera Fluida; ambos liberam. Fluida 2 não libera Jutsu Contínuo; Fluida 3 libera. Manipulação Refinada exige simultaneamente Fluida 3 e Intermediário 1.
+
 ### Determinação Feroz, Devoção Inabalável, Aquietar a Mente e Tranquilidade do Sábio
 
 - Slugs `determinacao-feroz`, `devocao-inabalavel`, `aquietar-a-mente`, `tranquilidade-do-sabio`; IDs `determinacao_feroz`, `devocao_inabalavel`, `aquietar_a_mente`, `tranquilidade_do_sabio`. Cinco estágios de 1 Perk. Requisitos respectivos: nível 1; Determinação 5; nível 1; Aquietar 5.

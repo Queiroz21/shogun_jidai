@@ -95,11 +95,14 @@ const articles = [
     name: "Canalização Micro",
     category: "Skill · Fundamentos de Chakra",
     summary: "Define a distância de aplicação direta de Chakra em técnicas compatíveis.",
-    facts: { "Estágios": "5", "Escala de teste": "1 quadrado = 2 m", "Alcance": "1 a 5 quadrados" },
+    facts: { "Estágios": "5", "Escala": "1 quadrado = 2 m", "Linha reta": "2 / 4 / 6 / 8 / 10 quadrados", "Diagonal": "1 / 2 / 3 / 4 / 5 quadrados" },
     sections: [
-      ["Alcance por estágio", "Estágio 1: 2 m. Estágio 2: 4 m. Estágio 3: 6 m. Estágio 4: 8 m. Estágio 5: 10 m."],
-      ["Aplicação", "Use a distância da Skill quando a técnica exigir aplicação direta de Chakra fora do corpo. Técnicas de contato exigem contato. Projéteis usam o alcance registrado na própria ficha."],
-      ["Exemplo de mesa", "Para um alvo a três quadrados em linha reta, uma técnica de aplicação direta fica fora de alcance no estágio 2 e entra no alcance no estágio 3. A medição diagonal ainda está em revisão."]
+      ["Alcance em linha reta", "Os estágios alcançam 2, 4, 6, 8 ou 10 quadrados, equivalentes a 4, 8, 12, 16 ou 20 metros."],
+      ["Diagonal e percurso misto", "A diagonal sempre consome o dobro do alcance e, portanto, alcança metade dos quadrados, arredondando para baixo. Em um percurso misto, cada casa reta consome 1 ponto e cada casa diagonal consome 2."],
+      ["Aplicação", "Use a distância da Skill quando uma técnica exigir aplicação direta de Chakra fora do corpo. O alcance efetivo é o menor entre Canalização Micro, a técnica, o equipamento ou mecanismo e as condições da cena. Técnicas de contato continuam exigindo contato; projéteis usam o alcance da própria ficha."],
+      ["Usos compatíveis", "Pode atender fios de Chakra de marionete, manipulação de fios, transferência médica, armadilhas, selos preparados, revestimento remoto e redes sensoriais quando a técnica ou o mecanismo permitir."],
+      ["Exemplo de mesa", "No estágio 3, o limite é 6 casas retas ou 3 diagonais. Também seria válido percorrer 2 casas retas e 2 diagonais, consumindo 2 + 4 = 6 pontos de alcance."],
+      ["Limites", "Não atravessa paredes, não concede percepção remota e não aumenta dano, força, área, duração ou alvos. Também não substitui Fluxo de Chakra nem Canalização Fluida."]
     ],
     related: ["fluxo-de-chakra", "canalizacao-fluida"]
   },
@@ -112,7 +115,9 @@ const articles = [
     sections: [
       ["Estágios 1 e 2", "O primeiro estágio permite escalar com aderência. O segundo permite caminhar sobre água calma."],
       ["Estágios 3 a 5", "No terceiro, aplique aderência com as mãos ou outras partes do corpo. No quarto, atravesse superfícies instáveis. No quinto, corra à velocidade normal em superfícies compatíveis."],
-      ["Exemplo de mesa", "Uma onda ameaça a sustentação e pode exigir CTR. Uma vez firme, a tentativa de escapar de um golpe segue o confronto de evasão aplicável."]
+      ["Ativação e manutenção", "A referência aprovada é 5 Chakra para ativar e 2 Chakra por turno durante combate. Fora de combate, a narração pode agrupar a manutenção quando não houver pressão ou disputa."],
+      ["Exemplo de mesa", "Uma onda ameaça a sustentação e pode exigir CTR. Uma vez firme, a tentativa de escapar de um golpe segue o confronto de evasão aplicável."],
+      ["Limites", "Não concede voo, ação adicional nem bônus de deslocamento. Lava, ácido, espinhos e outras superfícies destrutivas continuam causando suas consequências."]
     ],
     related: ["fluxo-de-chakra"]
   },
@@ -123,9 +128,10 @@ const articles = [
     summary: "Define onde o usuário consegue sustentar uma aplicação de Chakra.",
     facts: { "Estágios": "5", "Pré-requisito atual": "Canalização Micro 3" },
     sections: [
-      ["Estágios 1 a 3", "Sustente Chakra em ferramenta compatível, depois no próprio corpo e, por fim, em uma técnica contínua pelo tempo previsto na ficha."],
-      ["Estágios 4 e 5", "No quarto estágio, sustente Chakra em outro ser vivo quando a técnica permitir. No quinto, a proposta é mudar o ponto de aplicação no mesmo alvo ou meio quando a ficha prever esse ajuste."],
-      ["Exemplo de mesa", "Sustentar Chakra em uma arma habilita revestimentos compatíveis. Bônus de corte, dano ou efeito elemental vêm da técnica aplicada à arma."]
+      ["Estágios 1 a 3", "Direcione Chakra para uma ferramenta ou objeto compatível, depois pelo próprio corpo e, no terceiro estágio, por uma forma externa ou construção compatível."],
+      ["Estágios 4 e 5", "No quarto estágio, direcione Chakra para outro ser vivo quando a técnica permitir. No quinto, mude o ponto de aplicação dentro do mesmo alvo, objeto ou meio quando a ficha autorizar."],
+      ["Exemplo de mesa", "Sustentar Chakra em uma arma habilita revestimentos compatíveis. Bônus de corte, dano ou efeito elemental vêm da técnica aplicada à arma."],
+      ["Limites", "Não amplia duração, dano ou número de alvos e não permite sustentar duas técnicas incompatíveis."]
     ],
     related: ["canalizacao-micro", "canalizacao-fluida"]
   },
@@ -134,9 +140,9 @@ const articles = [
     name: "Canalização Fluida",
     category: "Skill · Fundamentos de Chakra",
     summary: "Amplia as opções de movimento e duração durante a manutenção externa.",
-    facts: { "Estágios": "5", "Pré-requisito atual": "Canalização Micro 2" },
+    facts: { "Estágios": "5", "Pré-requisitos": "Fluxo de Chakra 2 e Canalização Micro 3" },
     sections: [
-      ["Estágios 1 e 2", "Redirecione uma técnica externa sustentada. No segundo estágio, faça um reposicionamento curto durante a manutenção."],
+      ["Estágios 1 e 2", "Redirecione a orientação de uma técnica externa sustentada. No segundo estágio, reposicione a aplicação em uma casa válida sem trocar de alvo."],
       ["Estágios 3 a 5", "No terceiro estágio, libere a primeira extensão de duração prevista pela técnica. No quarto, mantenha a técnica enquanto se desloca normalmente, dentro dos limites dela. No quinto, use as extensões adicionais que a ficha permitir."],
       ["Exemplo de mesa", "Um chicote sustentado permite uma extensão de duração e deslocamento do usuário. Canalização Fluida 3 libera a extensão; no estágio 4, o usuário também pode caminhar normalmente enquanto paga a manutenção. Isso não concede outro ataque com o chicote."],
       ["Manutenção e dano", "A ficha de cada Jutsu registra o custo, o limite de duração e o efeito por turno. Quando uma técnica exige uma ação para atacar, manter a técnica apenas a deixa disponível para esse ataque."]

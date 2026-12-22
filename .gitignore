@@ -17,6 +17,7 @@ __pycache__/
 *.py[cod]
 dist/
 build/
+backups/
 
 # Arquivos do sistema/editor
 .DS_Store

@@ -43,6 +43,99 @@ lvl 5 → Complexidade 5.
 Regras fixas:
 • Não ensina Jutsu nem altera custo, dano, alcance ou duração.
 • O aprendizado por filler segue a regra publicada na Wiki.` },
+  moldar_chakra_2: { desc: `Descrição: Amplia o Molde para estruturas intermediárias; Rank, nível e requisitos próprios continuam obrigatórios.
+lvl 1 → Complexidade 6; autoriza Rank C a partir do nível 8.
+lvl 2 → Complexidade 7.
+lvl 3 → Complexidade 8.
+lvl 4 → Complexidade 9.
+lvl 5 → Complexidade 10.
+Regras fixas:
+• Não ensina Jutsu nem altera custo, dano, alcance ou duração.
+• Exige Moldar Chakra Básico 5.` },
+  moldar_chakra_3: { desc: `Descrição: Amplia o Molde para estruturas avançadas; Rank, nível e requisitos próprios continuam obrigatórios.
+lvl 1 → Complexidade 11; autoriza Rank B a partir do nível 15.
+lvl 2 → Complexidade 12.
+lvl 3 → Complexidade 13.
+lvl 4 → Complexidade 14.
+lvl 5 → Complexidade 15.
+Regras fixas:
+• Não ensina Jutsu nem altera custo, dano, alcance ou duração.
+• Exige Moldar Chakra Intermediário 5.` },
+  moldar_chakra_4: { desc: `Descrição: Conclui a formação geral de Molde; especializações e requisitos da técnica continuam obrigatórios.
+lvl 1 → Complexidade 16; autoriza Rank A a partir do nível 25.
+lvl 2 → Complexidade 17.
+lvl 3 → Complexidade 18.
+lvl 4 → Complexidade 19.
+lvl 5 → Complexidade 20; autoriza Rank S a partir do nível 35.
+Regras fixas:
+• Não concede elemento, Jutsu ou desconto global.
+• Exige Moldar Chakra Avançado 5.` },
+  distribuicao_selo_mao: { desc: `Descrição: Reduz a preparação por selos sem remover as demais condições da técnica.
+lvl 1 → Reduza 1 selo, até o mínimo de 1.
+lvl 2 → Reduza 2 selos, até o mínimo de 1.
+lvl 3 → Reduza 3 selos, até o mínimo de 1.
+lvl 4 → Reduza 4 selos; use palma ou contato quando a ficha permitir.
+lvl 5 → Reduza 5 selos; use uma mão quando a ficha permitir e ainda restar um selo.
+Regras fixas:
+• Não elimina materiais, preparação, concentração ou outras condições.
+• Uma técnica que exige selos conserva o mínimo de um selo.` },
+  chakra_pes: { desc: `Descrição: Sustenta o corpo sobre superfícies compatíveis mediante controle de Chakra.
+lvl 1 → Escale superfícies sólidas inclinadas ou verticais.
+lvl 2 → Caminhe sobre água calma.
+lvl 3 → Aplique aderência por mãos ou outra parte corporal compatível.
+lvl 4 → Atravesse superfícies instáveis ou móveis; pode haver confronto de CTR.
+lvl 5 → Corra em velocidade normal sobre superfícies compatíveis.
+Regras fixas:
+• Ativação de referência: 5 Chakra; manutenção em combate: 2 Chakra por turno.
+• Não concede voo, ação adicional ou bônus de deslocamento.
+• Superfícies destrutivas continuam causando suas consequências.` },
+  canalizacao_micro: { desc: `Descrição: Aplica Chakra diretamente a distância em técnicas e mecanismos compatíveis.
+lvl 1 → 2 casas retas (4 m) ou 1 diagonal (2 m).
+lvl 2 → 4 casas retas (8 m) ou 2 diagonais (4 m).
+lvl 3 → 6 casas retas (12 m) ou 3 diagonais (6 m).
+lvl 4 → 8 casas retas (16 m) ou 4 diagonais (8 m).
+lvl 5 → 10 casas retas (20 m) ou 5 diagonais (10 m).
+Regras fixas:
+• Cada casa diagonal consome 2 pontos do alcance; frações arredondam para baixo.
+• O alcance efetivo é o menor entre Skill, técnica, equipamento e condições da cena.
+• Funciona com fios de Chakra, marionetes, armadilhas, selos e transferências compatíveis.
+• Não atravessa paredes nem aumenta dano, área, duração ou alvos.` },
+  fluxo_chakra: { desc: `Descrição: Define por onde o usuário consegue direcionar e sustentar uma aplicação de Chakra.
+lvl 1 → Direcione Chakra para ferramenta ou objeto compatível.
+lvl 2 → Direcione Chakra pelo próprio corpo.
+lvl 3 → Direcione Chakra por forma externa ou construção compatível.
+lvl 4 → Direcione Chakra para outro ser vivo quando a técnica permitir.
+lvl 5 → Mude o ponto de aplicação no mesmo alvo, objeto ou meio quando permitido.
+Regras fixas:
+• Não amplia duração, dano ou número de alvos.
+• Não permite sustentar duas técnicas incompatíveis.` },
+  canalizacao_fluida: { desc: `Descrição: Amplia as opções de orientação, movimento e duração durante uma manutenção externa.
+lvl 1 → Redirecione a orientação de uma técnica sustentada.
+lvl 2 → Reposicione a aplicação em uma casa válida sem trocar de alvo.
+lvl 3 → Libere a primeira extensão de duração prevista pela técnica.
+lvl 4 → Mova-se normalmente durante a manutenção quando a técnica permitir.
+lvl 5 → Use extensões adicionais de duração ou reposicionamento previstas na ficha.
+Regras fixas:
+• Não concede ataque extra, dano adicional ou troca gratuita de alvo.
+• Custos, concentração e ações da técnica continuam valendo.` },
+  jutsu_continuo: { desc: `Descrição: Permite sustentar uma técnica explicitamente marcada como contínua, pagando sua manutenção.
+lvl 1 → Sustente Jutsu contínuo até Rank E.
+lvl 2 → Sustente Jutsu contínuo até Rank D.
+lvl 3 → Sustente Jutsu contínuo até Rank C.
+lvl 4 → Sustente Jutsu contínuo até Rank B.
+lvl 5 → Sustente Jutsu contínuo até Rank A; Rank S conserva regra própria.
+Regras fixas:
+• Custos, duração, concentração e ações da ficha continuam obrigatórios.
+• Manter o efeito não repete dano nem concede outro ataque gratuitamente.` },
+  manipulacao_refinada: { desc: `Descrição: Em cada estágio, domine permanentemente uma nova categoria de ajuste autorizada pelo Jutsu.
+lvl 1 → Escolha 1 categoria: direção, origem, forma, distribuição ou trajetória.
+lvl 2 → Domine 2 categorias diferentes no total.
+lvl 3 → Domine 3 categorias diferentes no total.
+lvl 4 → Domine 4 categorias diferentes no total.
+lvl 5 → Domine as 5 categorias.
+Regras fixas:
+• Registre as escolhas na ficha; cada Jutsu precisa autorizar o ajuste usado.
+• Não aumenta dano, área, alcance, duração ou número total de alvos.` },
   katon: afinidadeElementalDesc('Katon'),
   suiton: afinidadeElementalDesc('Suiton'),
   raiton: afinidadeElementalDesc('Raiton'),
