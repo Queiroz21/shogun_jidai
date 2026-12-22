@@ -6535,12 +6535,13 @@
   "nota_nomes": "nome = versão brasileira (principal, fácil de chamar no jogo); nome_jp = versão japonesa.",
   "regras_contrato": {
     "lideres_por_invocacao": 3,
+    "alunos_por_lider": 4,
     "contratos_por_pessoa": 2,
     "clas_com_3_contratos": [
       "Hattori",
       "Kamizuru",
       "Aburame"
     ],
-    "nota": "Usuário 20/12: toda invocação tem até 3 líderes naturais (o clã de nascença conta como 1); cada pessoa só pode ter 2 invocações, exceto Hattori, Kamizuru e Aburame (3). Salamandra nasce com os Hattori mas não é exclusiva; abelhas são exclusivas dos Kamizuru."
+    "nota": "Usuário 20/12: toda invocação tem até 3 líderes naturais (o clã de nascença conta como 1); cada pessoa só pode ter 2 invocações, exceto Hattori, Kamizuru e Aburame (3). Salamandra nasce com os Hattori mas não é exclusiva; abelhas são exclusivas dos Kamizuru. Usuário 22/12: cada líder ensina até 4 pessoas (15 por família); a invocação não evolui, a afinidade libera invocações melhores da família."
   }
 }

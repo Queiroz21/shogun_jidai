@@ -118,7 +118,7 @@ function resumoFamilia(catalogo, regiao, animal) {
     ["Tema", animal.tema || "Linhagem errante, sem elemento fixo"],
     ["Região", regiao.nome],
     ["Porte inicial", info ? `${info.descricao} (${info.tamanho_texto})` : "Desconhecido"],
-    ["Evolução", `Ranks E a S, com ramos que se dividem pelo caminho`]
+    ["Invocações da família", "Ranks E a S, liberadas conforme a afinidade cresce"]
   ];
   const dl = el("dl", "inv-resumo");
   itens.forEach(([k, v]) => { const d = el("div"); d.append(el("dt", null, k), el("dd", null, v)); dl.append(d); });
@@ -201,7 +201,7 @@ export function desenharFamilias(container, catalogo, regiao, contratos, aberta,
 
     if (estado.tipo === "exclusiva") card.append(el("p", "inv-card-linha", `Só para o clã ${animal.cla_exclusivo}`));
     const chip = {
-      contrato: estado.nato ? "Contrato de nascença" : "Contrato firmado", "sem-contrato": "Sem contrato",
+      contrato: estado.nato ? "Contrato de nascença" : estado.contrato?.papel === "aluno" ? `Aluno de ${estado.contrato.mestreNick || "um líder"}` : "Contrato firmado", "sem-contrato": "Sem contrato",
       selado: "Selado", bloqueada: "Bloqueada", "em-breve": "Em breve", exclusiva: `Clã ${animal.cla_exclusivo}`
     }[estado.tipo];
     card.append(el("span", `inv-chip chip-${estado.tipo}`, chip));
@@ -297,13 +297,13 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
   }
   if (estado.tipo === "sem-contrato") {
     container.append(resumoFamilia(catalogo, regiao, animal));
-    if (animal.cla_nato) container.append(el("p", "inv-aviso inv-aviso-contrato", `O clã ${animal.cla_nato} já nasce com esta família. Os outros podem tentar o contrato pelo caminho normal, se houver vaga de líder.`));
-    container.append(el("p", "inv-aviso inv-aviso-contrato", "As formas desta família ficam ocultas até você firmar um contrato. A ADM libera o contrato na sua ficha; depois disso, cada forma aparece quando sua afinidade chegar ao nível dela."));
+    if (animal.cla_nato) container.append(el("p", "inv-aviso inv-aviso-contrato", `O clã ${animal.cla_nato} já nasce com esta família. Os outros podem conquistar uma vaga de líder ou aprender com um líder.`));
+    container.append(el("p", "inv-aviso inv-aviso-contrato", "As invocações desta família ficam ocultas até você firmar um contrato. A ADM libera o contrato na sua ficha; depois disso, sua afinidade libera invocações melhores."));
     return;
   }
 
   if (!evolucoes.length) {
-    container.append(el("p", "inv-aviso", "Contrato firmado. As formas desta linhagem ainda estão sendo escritas pela ADM."));
+    container.append(el("p", "inv-aviso", "Contrato firmado. As invocações desta família ainda estão sendo escritas pela ADM."));
     return;
   }
   const p = estado.prog;
@@ -314,9 +314,9 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
   status.append(linha, barraXp(`Afinidade total com ${animal.nome}`, p.afinidade, XP_LINHAGEM, "grande total"), barraAfinidade(p, true), trilhaAfinidade(p));
   if (p.proximoNivel != null) {
     const falta = Math.max(0, p.xpProximo - p.afinidade);
-    status.append(el("p", "inv-status-prox", `Próxima forma desperta no nível ${p.proximoNivel} (${p.xpProximo} XP de afinidade, faltam ${falta}).`));
+    status.append(el("p", "inv-status-prox", `Próxima invocação liberada no nível ${p.proximoNivel} (${p.xpProximo} XP de afinidade, faltam ${falta}).`));
   } else {
-    status.append(el("p", "inv-status-prox", "Linhagem completa."));
+    status.append(el("p", "inv-status-prox", "Todas as invocações da família foram liberadas."));
   }
   container.append(status);
 
@@ -330,7 +330,7 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
     if (i <= p.rankIdx) {
       ev.formas.forEach(f => formas.append(noForma(catalogo, f, i === p.rankIdx ? "atual" : "revelada", i, p)));
     } else if (i === p.rankIdx + 1) {
-      formas.append(noOculto(`Desperta no nível ${(i) * NIVEIS_POR_RANK} de afinidade.`));
+      formas.append(noOculto(`Liberada no nível ${(i) * NIVEIS_POR_RANK} de afinidade.`));
     } else {
       formas.append(noOculto("Ainda desconhecida."));
     }

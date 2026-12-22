@@ -6,6 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
 import { stockEntries } from "./estoque-vila.js";
 
 let currentUID = null;
@@ -31,7 +32,7 @@ const invocacoesParaFichas = () => [
 ];
 async function carregarInvocacoesArvore() {
   try {
-    const resp = await fetch("data/invocacoes.json?v=arvore2");
+    const resp = await fetch("data/invocacoes.json?v=lideres1");
     if (!resp.ok) return;
     const catalogo = await resp.json();
     invocacoesArvore = (catalogo.regioes || []).flatMap(regiao => (regiao.invocacoes || [])
@@ -49,13 +50,9 @@ async function carregarInvocacoesArvore() {
   } catch (err) { invocacoesArvore = []; }
 }
 
-/* Regras de contrato: cada ficha tem 2 contratos (3 para alguns clãs) e cada invocação tem até 3 líderes naturais. */
-let regrasContrato = { lideres_por_invocacao: 3, contratos_por_pessoa: 2, clas_com_3_contratos: ["Hattori", "Kamizuru", "Aburame"] };
-const normCla = t => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-const mesmoAnimal = (registro, definicao) => {
-  const chave = String(registro?.id || registro?.name || registro || "");
-  return chave === definicao.id || chave === definicao.name;
-};
+/* Regras de contrato: cada ficha tem 2 contratos (3 para alguns clãs), cada invocação tem até 3 líderes naturais
+   e cada líder ensina até 4 alunos. O contrato de aluno também conta no limite da ficha. */
+let regrasContrato = { lideres_por_invocacao: 3, alunos_por_lider: 4, contratos_por_pessoa: 2, clas_com_3_contratos: ["Hattori", "Kamizuru", "Aburame"] };
 function contratosDaFicha(data) {
   const chaves = new Set();
   Object.values(data?.Familia_Invocação || {}).forEach(lista => {
@@ -72,7 +69,7 @@ function limiteContratos(data) {
   return regrasContrato.clas_com_3_contratos.some(c => normCla(c) === normCla(data?.cla)) ? 3 : regrasContrato.contratos_por_pessoa;
 }
 // Devolve null se pode firmar o contrato novo, ou o motivo do bloqueio.
-async function motivoBloqueioContrato(fichaId, data, definicao) {
+async function motivoBloqueioContrato(fichaId, data, definicao, mestreId = null) {
   if (definicao.claNato && normCla(definicao.claNato) === normCla(data?.cla)) return null;
   if (definicao.claExclusivo && normCla(definicao.claExclusivo) !== normCla(data?.cla)) {
     return `${definicao.name} é exclusiva do clã ${definicao.claExclusivo}.`;
@@ -81,17 +78,8 @@ async function motivoBloqueioContrato(fichaId, data, definicao) {
   if (atuais.has(normCla(definicao.id))) return null;
   const limite = limiteContratos(data);
   if (atuais.size >= limite) return `${data?.nick || "A ficha"} já tem ${atuais.size} de ${limite} contratos de invocação.`;
-  const vagas = regrasContrato.lideres_por_invocacao - (definicao.claNato ? 1 : 0);
-  const fichas = await getDocs(collection(db, "fichas"));
-  let lideres = 0;
-  fichas.forEach(f => {
-    if (f.id === fichaId) return;
-    const outra = f.data() || {};
-    if (definicao.claNato && normCla(outra.cla) === normCla(definicao.claNato)) return;
-    if (Object.values(outra.Familia_Invocação || {}).some(l => Array.isArray(l) && l.some(r => mesmoAnimal(r, definicao)))) lideres++;
-  });
-  if (lideres >= vagas) return `${definicao.name} já tem ${lideres} de ${vagas} líderes naturais${definicao.claNato ? ` (mais o clã ${definicao.claNato})` : ""}.`;
-  return null;
+  const fichas = (await getDocs(collection(db, "fichas"))).docs.map(f => ({ ...f.data(), id: f.id }));
+  return motivoSemVaga({ definicao, fichas, fichaId, mestreId, regras: regrasContrato });
 }
 let selectedInv = null;
 let classificationsList = [];
@@ -2889,7 +2877,24 @@ function setupAddInvocacaoPlayerForm() {
   const form = document.getElementById('add-inv-player-form');
   const playerSel = document.getElementById('inv-player-select');
   const invSel = document.getElementById('inv-select-to-add');
-  if (!form || !playerSel || !invSel) return;
+  const mestreSel = document.getElementById('inv-mestre-select');
+  if (!form || !playerSel || !invSel || !mestreSel) return;
+
+  // Quem pode ensinar a família escolhida, com as vagas de aluno que restam.
+  function refreshMestres() {
+    const definicao = invocacoesParaFichas().find(i => i.id === invSel.value || i.name === invSel.value);
+    mestreSel.replaceChildren(new Option("Líder: conquistou o contrato em cena", ""));
+    if (!definicao) return;
+    const limite = regrasContrato.alunos_por_lider ?? 4;
+    lideresDaFamilia(definicao, players).filter(p => p.id !== playerSel.value).forEach(p => {
+      const alunos = alunosDoLider(definicao, players, p);
+      const opcao = new Option(`Aluno de ${p.nick || p.id} (${alunos} de ${limite} alunos)`, p.id);
+      opcao.disabled = alunos >= limite;
+      mestreSel.add(opcao);
+    });
+  }
+  playerSel.addEventListener('change', refreshMestres);
+  invSel.addEventListener('change', refreshMestres);
 
   // populate options
   function refresh() {
@@ -2929,20 +2934,24 @@ function setupAddInvocacaoPlayerForm() {
       // Verificar se já existe
       const exists = familiaInvocacao[familia].find(a => a.id === invId || a.name === invocation.name);
       if (exists) return alert('Jogador já possui essa invocação');
-      const bloqueio = await motivoBloqueioContrato(playerId, data, invocation);
+      const mestreId = mestreSel.value;
+      const mestre = players.find(p => p.id === mestreId);
+      const bloqueio = await motivoBloqueioContrato(playerId, data, invocation, mestreId);
       if (bloqueio) return alert(`Contrato não firmado: ${bloqueio}`);
 
       // Adicionar novo animal à família com afinidade inicial 1
       familiaInvocacao[familia].push({
         id: invId,
         name: invocation.name,
-        afinidade: 1
+        afinidade: 1,
+        ...(mestreId ? { papel: "aluno", mestreId, mestreNick: mestre?.nick || mestreId } : { papel: "lider" })
       });
 
       await updateDoc(fichRef, { Familia_Invocação: familiaInvocacao });
       document.getElementById('add-inv-player-message').textContent = `✅ ${invocation.name} adicionado à família ${familia}.`;
       setTimeout(() => document.getElementById('add-inv-player-message').textContent = '', 3000);
       await loadPlayers();
+      refreshMestres();
     } catch (err) {
 
       const code = err.code || err.message || '';
@@ -3809,6 +3818,7 @@ async function renderInvocacoesJogador(playerId) {
           html += `<div style="background: rgba(255, 150, 0, 0.1); border: 1px solid #f80; border-radius: 4px; padding: 6px 12px; font-size: 0.9rem;">
             <span style="color: #ff8; font-weight: bold;">${animal.name}</span>
             <span style="color: #faa;">Afinidade: ${afinidade}</span>
+            <span style="color: #aac;">${animal.papel === "aluno" ? `Aluno de ${escapeHTML(animal.mestreNick || "?")}` : "Líder"}</span>
           </div>`;
         });
         html += `</div>`;
