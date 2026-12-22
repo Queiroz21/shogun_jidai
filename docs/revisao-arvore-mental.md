@@ -151,7 +151,7 @@ Foram aprovadas Armadilhas Terrestres Intermediárias, Mecanismos Avançados, Di
 
 Os textos oficiais registram fluxo completo de detecção, interpretação, ativação, escape e desarme. Sistemas compostos conservam materiais, área e quantidade: conectar ou dividir não duplica componente, fumaça ou dano. Desarme exige detectar primeiro e separa PER, INT e TEC em etapas próprias.
 
-### Próximo lote em revisão — mecanismos, dispersão e desarme
+### Lote publicado — mecanismos, dispersão e desarme
 
 | Skill | Requisito confirmado na árvore | Caso de teste proposto |
 | --- | --- | --- |
@@ -160,7 +160,42 @@ Os textos oficiais registram fluxo completo de detecção, interpretação, ativ
 | Dispersores Direcionados | Dispersores de Fumaça 5 e Mecanismos Simples 3 | Dividir uma carga de quatro casas entre duas saídas sem aumentar área nem duração. |
 | Desarme Técnico | Preparação de Armadilhas 3 | Detectar, interpretar e neutralizar o sistema; verificar recuperação de componentes e retirada preventiva no estágio 5. |
 
-Cinco estágios de 1 Perk por skill. Teste conjunto planejado: perseguição em corredor com duas placas e uma carga de fumaça, permitindo ao fugitivo examinar, contornar ou interromper a sequência. Verificar se o bônus de desarme se aplica apenas a mecanismo simples conhecido e se a fumaça mantém os efeitos e recursos da própria ficha. Ajustes pendentes de aprovação.
+Cinco estágios de 1 Perk por skill. Teste conjunto concluído e aprovado. A Wiki e o catálogo receberam as alterações, com requisitos originais conferidos.
+
+#### Simulação de perseguição — mecanismos avançados, fumaça e desarme
+
+Instalador nível 40 (412 atributos): FOR 40, AGI 100, PER 100, CON 40, INT 70, ESP 22, CTR 20 e POT 20. TEC 200 (+3). Preparação 3, Mecanismos Simples 5, Mecanismos Avançados 5, Dispersores de Fumaça 5 e Direcionados 4 custam 22 Perks.
+
+Fugitivo nível 55 (532 atributos): FOR 120, AGI 120, PER 160, CON 40, INT 60, ESP 12, CTR 10 e POT 10. TEC 280 (+4). Especialista alternativo nível 80 (732 atributos): FOR 40, AGI 100, PER 250, CON 40, INT 250, ESP 20, CTR 16 e POT 16. TEC 350 (+6). Para testar Desarme Técnico 5, o especialista investe mais 8 Perks no caminho (Preparação 3 + Desarme 5).
+
+Corredor: Entrada → placa A → placa B/dispositivo → casas C, D e E → saída; um ramal lateral F parte de C. Duas placas, uma ligação mecânica, uma carga consumível e duas saídas compatíveis. A carga de teste tem cobertura hipotética de quatro casas, dois turnos e penalidade de -2 em percepção e acerto, sem dano. Os dois últimos efeitos vêm do exemplo da bomba comum do kit (3 m); quatro casas são o exemplo de cobertura da Wiki para testar divisão, não a conversão nem uma alteração da bomba comum real.
+
+| Situação | Resultado |
+| --- | --- |
+| Lógica E com ambas as placas pressionadas juntas | Ativa uma vez; passagem sucessiva por A e B não basta sem uma retenção física declarada. |
+| Lógica OU, apenas A ou B pressionada | Aciona a mesma carga uma vez; a segunda placa depois do primeiro disparo não cria outra carga. |
+| Sequência, ligação interrompida antes da liberação | O sistema não conclui o disparo. Recuperação depende da integridade dos componentes. |
+| Direcionados 4 | Três casas à frente (C, D, E) e uma lateral (F): 3 + 1 = 4; entrada e retaguarda ficam fora da cobertura inicial. |
+| Fugitivo comum antes da fumaça | PER +2 contra TEC +3 falha; se encontra um sinal visível posteriormente, INT -1 contra +3 não resolve a ligação. |
+| Especialista antes do disparo | PER +4 contra +3 detecta, INT +4 contra +3 interpreta, TEC +6 contra +3 neutraliza o conjunto (margem 3). |
+| Desarme de mecanismo simples conhecido | TEC +6 com bônus de Desarme 3 chega a +7 contra +3. O bônus não se aplica automaticamente ao conjunto avançado. |
+| Especialista na nuvem | PER +4 - 2 = +2 contra TEC +3 falha numa nova busca ocultada, com a penalidade de teste. |
+| Retirada preventiva | Variante com instalador TEC +5 e executor TEC +4, gatilho já detectado e mecanismo compreendido: Desarme 5 permite abortar antes de acionar, uma vez por cena, consumindo a ação. |
+
+Regras aprovadas: declarar se a lógica E requer simultaneidade ou um mecanismo físico de retenção antes da cena, além da ordem, atraso e cancelamento; a carga é consumida uma única vez. Dividir distribui a cobertura e conserva duração e efeitos originais; vento e ventilação podem deslocar ou dissipar a nuvem, sem reposição gratuita. A fumaça comum interfere na percepção e no acerto conforme sua ficha, mas a saída usa o movimento disponível, sem deslocamento extra. O fugitivo pode recuar pela retaguarda livre antes de usar o movimento, contornar por uma saída realmente aberta ou esperar a nuvem dissipar. Desarme técnico exige acesso; preserva um componente com margem de dois no estágio 4 e aborta antes da ativação no estágio 5, sem recuperar ação ou carga já consumida. As comparações de atributos e os quatro estados E/OU foram testados com a escala oficial; os parâmetros da carga permanecem experimentais.
+
+Os cinco testes de caça, rastreio e armadilhas estão reunidos no [registro de simulações para consulta](testes-caca-rastreio-armadilhas.md).
+
+## Próximo lote em revisão — investigação e exploração
+
+| Skill | Requisito confirmado | Caso de teste proposto |
+| --- | --- | --- |
+| Investigação de Campo | Nível 1 | Encontrar vestígios após uma emboscada e separar observação de interpretação. |
+| Analítico | Investigação de Campo 5 | Confrontar uma cena forjada e reconstruir o acontecimento com confiança adequada. |
+| Explorador Ardiloso | Nível 1 | Reconhecer caminho instável, emboscada e evidências de armadilha; aplicar bônus situacional. |
+| Leitura Cartográfica | Explorador Ardiloso 5 | Comparar mapa antigo e terreno alterado, escolher rota e registrar os perigos observados. |
+
+Cada skill mantém cinco estágios de 1 Perk. A cena proposta envolve uma caravana desaparecida, uma ponte destruída, vestígios adulterados e duas rotas de investigação. A revisão desses casos aguarda análise antes de novos ajustes.
 
 ## Situação da árvore Física
 

@@ -63,3 +63,11 @@
 - A rede afeta a casa declarada, com reação na janela do efeito. Sem deslocamento forçado ou multiplicação de componentes. A resistência, o dano e a duração pertencem ao equipamento.
 - Caso aprovado: fugitivo não detecta fio nem evita rede se estiver na casa afetada; pode escapar com técnica compatível. Especialista detecta, compreende e desarma. Resistência experimental +2 permanece exemplo de teste.
 - Wiki e três descrições do catálogo sincronizadas; IDs, pais, estágios e igualdade dos requisitos com `skill_purchase_rules` verificados.
+
+### Mecanismos Avançados, Dispersores de Fumaça, Dispersores Direcionados e Desarme Técnico
+
+- Slugs `mecanismos-avancados`, `dispersores-fumaca`, `dispersores-direcionados`, `desarme-tecnico`; IDs `mecanismos_avancados`, `dispersores_fumaca`, `dispersores_direcionados`, `desarme_tecnico`. Cinco estágios, 1 Perk por estágio. Requisitos: Mecanismos Simples 5; Preparação 3; Dispersores de Fumaça 5 + Mecanismos Simples 3; Preparação 3.
+- Declare lógica, ordem, área, atraso e cancelamento; lógica E simultânea ou retenção física declarada. Cada carga é consumida uma única vez. Distribuir fumaça conserva cobertura total, duração e efeitos; o ambiente pode dissipá-la e sair utiliza o movimento disponível.
+- Desarme exige acesso, instrumento, conhecimento e uma ação. O bônus +1 TEC vale para componente simples conhecido; margem mínima dois preserva um componente no estágio 4. Estágio 5 permite abortar antes da ativação uma vez por cena, consumindo a ação.
+- Caso de perseguição aprovado: [registro detalhado de testes](testes-caca-rastreio-armadilhas.md#5-perseguição--mecanismos-avançados-dispersão-e-desarme). Os quatro estados das placas e confrontos numéricos foram conferidos; a cobertura de quatro casas permanece parâmetro experimental.
+- As quatro descrições foram sincronizadas na Wiki e no catálogo. IDs, pais, status, cinco estágios e requisitos comparados com `skill_purchase_rules`; as demais entradas foram conferidas após a gravação.
