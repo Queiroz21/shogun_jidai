@@ -445,10 +445,10 @@ def nome_item(iid):
 armas = []
 pos = {}
 for reg, rank, tipo, nome, prim, sec, alq, desc, prop in EQ.W:
-    rot, alcance, mod, madeira, nbar = EQ.TIPO[tipo]
+    rot, alcance, mod, madeira, _ = EQ.TIPO[tipo]; nbar = EQ.BARRAS[tipo][0]
     ing = [{"item": prim[0], "qtd": prim[1], "papel": "lâmina/peça principal"}, {"item": sec[0], "qtd": sec[1], "papel": "empunhadura/amarração"}]
     if alq: ing.append({"item": alq[0], "qtd": alq[1], "papel": "banho alquímico"})
-    if nbar: ing.append({"item": f"barra-{rank.lower()}", "qtd": nbar + (1 if RI[rank] >= 4 else 0), "papel": "metal"})
+    if nbar: ing.append({"item": f"barra-{rank.lower()}", "qtd": nbar, "papel": "metal"})
     if madeira:
         mad = MADEIRA_RANK.get((reg, rank)) or MADEIRA_RANK.get((reg, "A"))
         ing.append({"item": mad, "qtd": 1, "papel": "cabo/corpo"})
@@ -465,6 +465,8 @@ for reg, rank, tipo, nome, prim, sec, alq, desc, prop in EQ.W:
             "elemento": f"herda o elemento do minério da barra" if nbar else "sem metal: não herda elemento",
             "ingredientes": ing, "animais": origens, "oficio": "ferraria", "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
             "status": "proposta"}
+    if tipo in EQ.RENDE: arma["rende"] = EQ.RENDE[tipo]
+    if tipo in EQ.REQUISITO: arma["requisito"] = EQ.REQUISITO[tipo]
     antigos = ANTIGAS.get((reg, rank), [])
     if k < len(antigos): arma["id_antigo"] = antigos[k]
     armas.append(arma)

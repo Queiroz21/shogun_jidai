@@ -4,7 +4,7 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=fauna-errante1";
+const DATA_URL = "data/oficios.json?v=armas-guia3";
 const CRAFT_URL = "data/craft.json?v=neve1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
@@ -146,7 +146,7 @@ function equipPage(e) {
       ${kind === "armadura" && e.acabamento ? `<h2>Acabamento (planilha)</h2><p>${esc(e.acabamento)}</p>` : ""}
       ${kind === "oficio" ? usoLista(e.id) : ""}
     </div>${facts([["Id", `<code>${esc(e.id)}</code>`], ["Rank", rankTag(e.rank)], ["Região", e.regiao ? esc(regionName(e.regiao)) : ""],
-      ["Peça", e.peca ? esc(e.peca) : ""], ["DEF", e.def === undefined ? "" : `${e.def} por golpe físico${e.slot === "Tórax" ? " (tórax vale o dobro)" : ""}`], ["ATK", e.atk === undefined ? "" : `+${e.atk} de dano por acerto`], ["Classe", e.classe ? esc(e.classe) : ""], ["Peso", e.peso_kg ? `${String(e.peso_kg).replace(".", ",")} kg` : ""], ["Alcance", e.alcance ? esc(e.alcance) : ""], ["Elemento", e.elemento ? esc(e.elemento) : ""],
+      ["Peça", e.peca ? esc(e.peca) : ""], ["DEF", e.def === undefined ? "" : `${e.def} por golpe físico${e.slot === "Tórax" ? " (tórax vale o dobro)" : ""}`], ["ATK", e.atk === undefined ? "" : `+${e.atk} de dano por acerto`], ["Classe", e.classe ? esc(e.classe) : ""], ["Peso", e.peso_kg ? `${String(e.peso_kg).replace(".", ",")} kg` : ""], ["Alcance", e.alcance ? esc(e.alcance) : ""], ["Rende", e.rende ? `${e.rende} unidades por fabricação` : ""], ["Elemento", e.elemento ? esc(e.elemento) : ""],
       ["Usa barra", e.usa_barra === undefined ? "" : e.usa_barra ? "sim" : "não"], ["Categoria", esc(e.categoria)],
       ["Nome na planilha", e.nome_planilha ? esc(e.nome_planilha) : ""], ["Id antigo", e.id_antigo ? `<code>${esc(e.id_antigo)}</code>` : ""],
       ["Família", e.familia ? esc(e.familia) : ""]])}</div>`;
@@ -204,6 +204,7 @@ function howTo(id) {
 }
 const kg = v => `${String(v).replace(".", ",")} kg`;
 const RANKS_EQ = ["E", "D", "C", "B", "A", "S"];
+const barrasDe = a => a.ingredientes.find(i => i.papel === "metal")?.qtd ?? 0;
 function armasTabela() {
   const classes = ["leve", "média", "pesada"];
   const val = (r, c) => data.armas.find(a => a.rank === r && a.classe === c)?.atk;
@@ -213,10 +214,10 @@ function armasTabela() {
     <p>O ATK é somado ao golpe físico: <b>golpe do rank + ATK</b>, sem modificador de atributo. <a href="regras.html#equipamentos">Regra completa</a>.</p>
     <table class="craft"><thead><tr><th>Rank</th>${classes.map(c => `<th>${c[0].toUpperCase() + c.slice(1)}</th>`).join("")}</tr></thead><tbody>
     ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td>${ATK[r].map((v, i) => `<td>+${val(r, classes[i]) ?? v}</td>`).join("")}</tr>`).join("")}</tbody></table>
-    <p><small>Leves: kunai, shuriken, senbon, fukiya, tantō, sai, kama, jitte, kakute, tekko-kagi, makibishi. Médias: katana, wakizashi, tessen, hankyū, yumi, fūma shuriken, kusari-fundo, kusarigama. Pesadas: mori, yari, nodachi, naginata, kanabō, ōtsuchi.</small></p>
+    <p><small>Leves: kunai, shuriken, senbon, fukiya, tantō, sai, kama, jitte, kakute, tekko-kagi, makibishi. Médias: katana, wakizashi, tessen, hankyū, yumi, fūma shuriken, kusari-fundo, kusarigama, machado de mão, espada longa, nabarashi. Pesadas: mori, yari, nodachi, naginata, kanabō, ōtsuchi, maça com espinhos, besta, foice de lâmina dupla, espada pesada, machado gigante, espada colossal, canhão naval.</small></p>
     <h2>Todas as armas</h2>
-    <div class="table-scroll"><table class="craft"><thead><tr><th>Arma</th><th>Tipo</th><th>Rank</th><th>Classe</th><th>ATK</th><th>Peso</th><th>Alcance</th><th>Efeito</th></tr></thead><tbody>
-    ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.tipo)}</td><td>${rankTag(a.rank)}</td><td>${esc(a.classe)}</td><td>+${a.atk}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.alcance)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
+    <div class="table-scroll"><table class="craft"><thead><tr><th>Arma</th><th>Tipo</th><th>Rank</th><th>Classe</th><th>ATK</th><th>Barras</th><th>Peso</th><th>Alcance</th><th>Efeito</th></tr></thead><tbody>
+    ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.tipo)}</td><td>${rankTag(a.rank)}</td><td>${esc(a.classe)}</td><td>+${a.atk}</td><td>${barrasDe(a)}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.alcance)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
     </tbody></table></div>`;
 }
 function armadurasTabela() {
@@ -299,7 +300,7 @@ function overview(tab) {
   if (tab === "pocoes") return head("Poções", `${data.pocoes.length} itens criados do Guia 3 (pomadas, pílulas, antídotos, venenos e elixires).`) + howTo("pocao")
     + `<table class="craft"><thead><tr><th>Item</th><th>Rank</th><th>Tipo</th><th>Efeito</th></tr></thead><tbody>${data.pocoes.filter(passes).map(p => `<tr><td>${link(p.id)}</td><td>${rankTag(p.rank)}</td><td>${esc(p.subtipo)}</td><td>${esc(p.funcao)}</td></tr>`).join("")}</tbody></table>
       <p><small>As páginas das poções ficam em Craft e coleta (receita, cadeia de coleta e ervas).</small></p>`;
-  if (tab === "armas") return head("Armas", `${data.armas.length} armas: cada região com seu estilo de luta, 2 por rank.`) + howTo("armas") + armasTabela() + `<h2>Barras de metal</h2><p>${data.barras.map(b => link(b.id)).join(" · ")}</p>` + gallery(rows);
+  if (tab === "armas") return head("Armas", `${data.armas.length} armas: cada região com seu estilo de luta.`) + howTo("armas") + armasTabela() + `<h2>Barras de metal</h2><p>${data.barras.map(b => link(b.id)).join(" · ")}</p>` + gallery(rows);
   if (tab === "armaduras") return head("Armaduras", `${data.armaduras.length} peças da planilha, com nome, história e efeito próprio.`) + howTo("armaduras") + armadurasTabela() + gallery(rows);
   if (tab === "pergaminhos") return head("Pergaminhos", `${data.pergaminhos.length} pergaminhos em ${new Set(data.pergaminhos.map(p => p.familia)).size} famílias.`) + howTo("pergaminhos")
     + `<h2>Papel, tinta e pincel</h2><p>${data.materiais_oficio.filter(m => ["papel", "tinta", "pincel"].includes(m.tipo)).map(m => link(m.id)).join(" · ")}</p>`

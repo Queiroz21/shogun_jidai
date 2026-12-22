@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Sprites de ARMAS e ARMADURAS (v2): um desenho próprio por peça (40 px exportados em 80 px).
 
-Cada sprite usa: a forma do tipo (25 armas, 17 peças de armadura), a cor e a textura da parte principal da criatura
+Cada sprite usa: a forma do tipo (35 armas, 17 peças de armadura), a cor e a textura da parte principal da criatura
 (dentes, penas, escamas, ferrão, casco, tentáculo...), a cor da segunda criatura (cabo, forro, amarração),
 a cor de amarração (odoshi) da região e o metal do rank. A e S ganham aura e brilho, S ganha detalhe dourado.
 
@@ -256,6 +256,63 @@ def a_jitte(c, p):
     lam(c, (12, 26), (32, 6), 1.5, 1.0, p["M"]); c.line([(17, 21), (22, 22), (25, 18)], p["M"], 2)
     deco(c, (20, 21), (25, 18), "presa", p["P"], 1, 2)
     lam(c, (5, 33), (12, 26), 1.7, 1.7, p["S"]); enrolar(c, (5, 33), (12, 26), mul(p["S"], .55), 3); c.d.ellipse([2, 32, 7, 37], outline=p["R"] + (255,), width=2)
+# tipos do Guia 3 (21/12)
+def a_machado(c, p):
+    lam(c, (8, 35), (25, 9), 1.5, 1.4, p["madeira"]); enrolar(c, (8, 35), (13, 27), p["S"], 3)
+    c.poly([(21, 8), (27, 5), (36, 7), (37, 14), (33, 20), (26, 15)], p["M"]); c.line([(36, 8), (37, 14), (33, 19)], mul(p["M"], 1.35))
+    deco(c, (17, 13), (21, 7), p["kp"] if p["kp"] != "casca" else "presa", p["P"], -1, 2); c.rect(20, 9, 26, 13, p["P"]); borla(c, 20, 18, p["R"], 5)
+def a_machadogigante(c, p):
+    lam(c, (4, 37), (27, 6), 1.5, 1.5, p["madeira"]); enrolar(c, (4, 37), (11, 28), p["S"], 4)
+    c.poly([(21, 11), (13, 2), (6, 6), (5, 14), (10, 20), (18, 17)], p["M"]); c.line([(12, 2), (6, 6), (5, 14), (10, 20)], mul(p["M"], 1.35))
+    c.poly([(26, 14), (31, 20), (37, 18), (38, 10), (34, 3), (27, 7)], p["M"]); c.line([(31, 20), (37, 18), (38, 10), (34, 3)], mul(p["M"], 1.35))
+    c.poly([(20, 9), (27, 5), (30, 12), (22, 17)], p["P"]); c.poly([(25, 5), (29, 7), (30, 0)], p["P"]); borla(c, 18, 21, p["R"], 6)
+def a_maca(c, p):
+    lam(c, (6, 35), (21, 18), 1.6, 1.6, p["madeira"]); enrolar(c, (6, 35), (12, 28), p["S"], 3); c.rect(4, 34, 8, 37, p["R"])
+    for k in range(9):
+        a = k * 2 * math.pi / 9; q = (26 + 7 * math.cos(a), 13 + 7 * math.sin(a)); t = (26 + 12 * math.cos(a), 13 + 12 * math.sin(a))
+        c.poly([(q[0] - 2 * math.sin(a), q[1] + 2 * math.cos(a)), t, (q[0] + 2 * math.sin(a), q[1] - 2 * math.cos(a))], p["P"])
+    c.ell(18, 5, 34, 21, p["M"]); c.ell(21, 7, 26, 12, mul(p["M"], 1.25)); c.poly([(25, 14), (28, 14), (26.5, 10)], p["P"])
+def a_nabarashi(c, p):
+    for dx, dy in ((0, 0), (9, 5)):
+        lam(c, (4 + dx, 28 + dy), (24 + dx, 4 + dy), 2.0, 2.0, p["madeira"]); lam(c, (4 + dx, 28 + dy), (7 + dx, 24 + dy), 2.4, 2.4, p["M"])
+        lam(c, (21 + dx, 8 + dy), (24 + dx, 4 + dy), 2.4, 2.4, p["M"]); deco(c, (12 + dx, 18 + dy), (21 + dx, 7 + dy), "presa" if p["kp"] != "pena" else "pena", p["P"], -1, 3)
+        lam(c, (10 + dx, 21 + dy), (16 + dx, 26 + dy), 1.5, 1.5, p["S"]); c.ell(14 + dx, 24 + dy, 18 + dx, 28 + dy, p["R"])
+def reta(c, p, base, tip, larg, cabo):
+    """espada reta de guarda em cruz (longa, pesada e colossal)."""
+    ux, uy, L = vec(base, tip); nx, ny = -uy, ux; ombro = ponto(base, tip, .86)
+    lam(c, base, ombro, larg, larg, p["M"]); lam(c, ombro, tip, larg, .2, p["M"])
+    c.line([base, ombro], mul(p["M"], .72)); c.line([(base[0] - nx * larg * .7, base[1] - ny * larg * .7), (ombro[0] - nx * larg * .7, ombro[1] - ny * larg * .7)], mul(p["M"], 1.35))
+    fim = (base[0] - ux * cabo, base[1] - uy * cabo); lam(c, fim, base, 1.6, 1.6, p["S"]); enrolar(c, fim, base, mul(p["S"], .5), 4)
+    g = larg + 3; lam(c, (base[0] - nx * g, base[1] - ny * g), (base[0] + nx * g, base[1] + ny * g), 1.4, 1.4, p["P"])
+    c.ell(fim[0] - 2, fim[1] - 2, fim[0] + 2, fim[1] + 2, p["P"] if p["rank"] != "S" else OURO)
+    if p["alq"]: gota(c, tip[0] - 5, tip[1] + 9, p["alq"])
+def a_espadalonga(c, p): reta(c, p, (13, 27), (35, 4), 2.0, 11)
+def a_espadapesada(c, p):
+    reta(c, p, (14, 26), (35, 4), 3.6, 12); deco(c, (18, 27), (33, 11), "presa", p["P"], 1, 4)
+def a_espadacolossal(c, p):
+    lam(c, (4, 37), (12, 28), 1.6, 1.6, p["S"]); enrolar(c, (4, 37), (12, 28), mul(p["S"], .5), 4)
+    c.poly([(9, 22), (28, 1), (37, 3), (38, 11), (18, 31)], p["M"]); c.line([(10, 22), (28, 2), (36, 3)], mul(p["M"], 1.35))
+    c.ell(26, 7, 31, 12, (24, 20, 26))  # furo da lâmina
+    lam(c, (9, 23), (17, 31), 2.0, 2.0, p["P"]); deco(c, (20, 30), (37, 12), "tentaculo" if p["kp"] == "tentaculo" else "presa", p["P"], 1, 5)
+    for t in (.15, .35): q = ponto((13, 27), (33, 5), t); c.line([(q[0] - 4, q[1] - 3), (q[0] + 4, q[1] + 4)], p["P"], 2)
+    borla(c, 8, 31, p["R"], 5)
+def a_foicedupla(c, p):
+    lam(c, (9, 32), (31, 8), 1.4, 1.4, p["madeira"]); enrolar(c, (16, 24), (24, 16), p["S"], 4)
+    c.poly([(30, 11), (33, 6), (25, 2), (12, 4), (6, 10), (15, 7), (24, 7)], p["M"]); c.line([(25, 2), (12, 4), (6, 10)], mul(p["M"], 1.35))
+    c.poly([(10, 29), (7, 34), (15, 38), (28, 36), (33, 29), (25, 33), (16, 33)], p["M"]); c.line([(16, 33), (25, 33), (33, 29)], mul(p["M"], 1.35))
+    c.rect(29, 7, 33, 11, p["P"]); c.rect(7, 29, 11, 33, p["P"]); borla(c, 20, 21, p["R"], 5)
+def a_besta(c, p):
+    lam(c, (6, 34), (29, 11), 2.2, 1.8, p["madeira"]); c.poly([(3, 33), (8, 38), (12, 32), (8, 28)], p["S"])
+    c.line([(14, 7), (22, 8), (30, 11), (33, 19), (34, 27)], p["M"], 3); c.line([(14, 7), (18, 22), (34, 27)], (236, 232, 220))
+    lam(c, (17, 23), (33, 7), .9, .9, mul(p["madeira"], 1.35)); c.poly([(31, 5), (37, 3), (35, 9)], p["P"] if p["kp"] != "pena" else p["M"])
+    if p["kp"] == "pena": c.poly([(17, 23), (14, 21), (20, 17)], p["P"]); c.poly([(17, 23), (19, 26), (23, 20)], p["P"])
+    c.line([(12, 29), (16, 33)], p["M"], 2); borla(c, 9, 33, p["R"], 4)
+def a_canhaonaval(c, p):
+    c.poly([(5, 28), (28, 28), (33, 34), (3, 34)], p["madeira"]); c.rect(5, 29, 28, 30, mul(p["madeira"], 1.25))
+    lam(c, (8, 24), (34, 11), 6.0, 4.4, p["M"]); lam(c, (31, 12.5), (35, 10.5), 5.6, 5.6, mul(p["M"], .85)); c.ell(33, 7, 38, 14, (24, 20, 26))
+    for t in (.12, .42, .7): q = ponto((8, 24), (34, 11), t); lam(c, (q[0] - 1, q[1] + .5), (q[0] + 1, q[1] - .5), 6.2 - t * 1.6, 6.2 - t * 1.6, p["P"])
+    c.ell(2, 22, 7, 28, p["P"]); c.line([(12, 17), (11, 12)], p["R"]); c.px(11, 11, (255, 210, 90))
+    for x in (6, 22): c.ell(x, 29, x + 8, 37, mul(p["madeira"], .6)); c.ell(x + 3, 32, x + 5, 34, p["M"])
 ARMAS = {k[2:]: v for k, v in globals().items() if k.startswith("a_")}
 
 def arma_sprite(w):

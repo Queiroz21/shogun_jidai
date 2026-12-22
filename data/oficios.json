@@ -100,9 +100,10 @@
    "nome": "Armas",
    "icone": "🗡",
    "oficio": "ferraria",
-   "resumo": "60 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
+   "resumo": "80 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
    "como_funciona": [
     "Cada arma = parte principal de uma criatura (lâmina, ponta, peso) + parte de outra criatura (cabo, corda, borla) + banho alquímico (do rank C para cima) + barra de metal + madeira da região (armas com cabo).",
+    "Metal por tipo, igual em todo rank: kunai e shuriken 1 barra (rende 3), senbon 1 (rende 40), arco 2, machado de mão e fūma 3, espada longa e besta 4, katana e maça 5, espada pesada 6, foice dupla 7, machado gigante 8, espada colossal 10, canhão naval 30. Cada barra leva 2 minérios do rank dela.",
     "Estilo por região: Fogo = caçadores da mata (foices, arcos, lanças) · Água = pescadores (agulhas, arpões, correntes, leques) · Vento = nômades (estrelas de vento, zarabatanas, leques) · Relâmpago = guerreiros da serra (garras de escalar, espadas longas, arcos) · Pedra = mineiros (porretes, martelos, estrepes).",
     "ATK = dano extra em cada acerto físico (golpe do rank + ATK, sem modificador de atributo). Depende do rank e da classe: leve / média / pesada = E 5/5/10 · D 5/10/10 · C 10/15/20 · B 15/20/25 · A 20/25/35 · S 25/35/45.",
     "Peso pelo tipo da arma (leves até 0,6 kg, pesadas 2,2 kg ou mais), +10% no C, +20% no B e +30% no A e S. Regra completa em Regras › Armas e armaduras.",
@@ -1147,7 +1148,9 @@
     "couro-espesso-de-rena-baixa"
    ],
    "armaduras": [],
-   "armas": [],
+   "armas": [
+    "machado-mordida-de-brejo"
+   ],
    "status": "planilha"
   },
   {
@@ -1559,7 +1562,9 @@
     "casca-rigida-de-caranguejo-de-rio"
    ],
    "armaduras": [],
-   "armas": [],
+   "armas": [
+    "machado-mordida-de-brejo"
+   ],
    "status": "planilha"
   },
   {
@@ -1785,7 +1790,9 @@
     "dentes-alquimicos-de-rato-das-eredas"
    ],
    "armaduras": [],
-   "armas": [],
+   "armas": [
+    "besta-salto-da-doninha"
+   ],
    "status": "planilha"
   },
   {
@@ -1877,7 +1884,9 @@
     "pele-fina-de-doninha-rapida"
    ],
    "armaduras": [],
-   "armas": [],
+   "armas": [
+    "besta-salto-da-doninha"
+   ],
    "status": "planilha"
   },
   {
@@ -2058,7 +2067,8 @@
     "couraca-do-javardo-ferro"
    ],
    "armas": [
-    "yari-presa-de-ferro"
+    "yari-presa-de-ferro",
+    "espada-pesada-uivo-anciao"
    ],
    "status": "planilha"
   },
@@ -2107,7 +2117,8 @@
     "manoplas-do-lobo-cinzento-anciao"
    ],
    "armas": [
-    "kusarigama-galhada-ancestral"
+    "kusarigama-galhada-ancestral",
+    "espada-pesada-uivo-anciao"
    ],
    "status": "planilha"
   },
@@ -2355,7 +2366,8 @@
     "botas-do-colosso-antigo"
    ],
    "armas": [
-    "katana-coracao-do-colosso"
+    "katana-coracao-do-colosso",
+    "foice-dupla-ceifa-silenciosa"
    ],
    "status": "planilha"
   },
@@ -2405,7 +2417,8 @@
     "botas-do-colosso-antigo"
    ],
    "armas": [
-    "yumi-silencio-real"
+    "yumi-silencio-real",
+    "foice-dupla-ceifa-silenciosa"
    ],
    "status": "planilha"
   },
@@ -2927,7 +2940,8 @@
     "peitoral-da-tartaruga-ilheu"
    ],
    "armas": [
-    "wakizashi-faisca-da-enguia"
+    "wakizashi-faisca-da-enguia",
+    "canhao-naval-casco-de-ilha"
    ],
    "status": "planilha"
   },
@@ -3070,7 +3084,9 @@
    "armaduras": [
     "botas-da-foca-ilhoa"
    ],
-   "armas": [],
+   "armas": [
+    "canhao-naval-casco-de-ilha"
+   ],
    "status": "planilha"
   },
   {
@@ -3209,7 +3225,8 @@
     "couraca-do-crocodilo-salobro"
    ],
    "armas": [
-    "naginata-mandibula-salobra"
+    "naginata-mandibula-salobra",
+    "nabarashi-presa-de-areia"
    ],
    "status": "planilha"
   },
@@ -3353,7 +3370,8 @@
     "perneiras-da-lontra-gigante"
    ],
    "armas": [
-    "naginata-mandibula-salobra"
+    "naginata-mandibula-salobra",
+    "nabarashi-presa-de-areia"
    ],
    "status": "planilha"
   },
@@ -3400,7 +3418,9 @@
    "armaduras": [
     "peitoral-do-tubarao-cinza"
    ],
-   "armas": [],
+   "armas": [
+    "canhao-naval-rugido-da-morsa"
+   ],
    "status": "planilha"
   },
   {
@@ -3541,7 +3561,8 @@
     "grevas-da-morsa-de-pedra"
    ],
    "armas": [
-    "kusarigama-abraco-abissal"
+    "kusarigama-abraco-abissal",
+    "canhao-naval-rugido-da-morsa"
    ],
    "status": "planilha"
   },
@@ -3684,7 +3705,9 @@
    "armaduras": [
     "manoplas-do-polvo-rei-abissal"
    ],
-   "armas": [],
+   "armas": [
+    "espada-colossal-fome-do-abismo"
+   ],
    "status": "planilha"
   },
   {
@@ -3775,7 +3798,8 @@
    ],
    "armaduras": [],
    "armas": [
-    "tessen-sangue-absoluto"
+    "tessen-sangue-absoluto",
+    "espada-colossal-fome-do-abismo"
    ],
    "status": "planilha"
   },
@@ -4196,7 +4220,8 @@
     "grevas-da-lebre-das-dunas"
    ],
    "armas": [
-    "fuma-lua-de-areia"
+    "fuma-lua-de-areia",
+    "nabarashi-passo-da-duna"
    ],
    "status": "planilha"
   },
@@ -4291,7 +4316,9 @@
    "armaduras": [
     "grevas-da-lebre-das-dunas"
    ],
-   "armas": [],
+   "armas": [
+    "nabarashi-passo-da-duna"
+   ],
    "status": "planilha"
   },
   {
@@ -4336,7 +4363,8 @@
    ],
    "armaduras": [],
    "armas": [
-    "tanto-cuspe-de-cobra"
+    "tanto-cuspe-de-cobra",
+    "espada-longa-escama-de-oasis"
    ],
    "status": "planilha"
   },
@@ -4383,7 +4411,9 @@
    "armaduras": [
     "peitoral-do-lagarto-couracado"
    ],
-   "armas": [],
+   "armas": [
+    "espada-longa-escama-de-oasis"
+   ],
    "status": "planilha"
   },
   {
@@ -4479,7 +4509,8 @@
     "peitoral-do-lagarto-couracado"
    ],
    "armas": [
-    "tessen-asa-do-sol"
+    "tessen-asa-do-sol",
+    "espada-longa-escama-de-oasis"
    ],
    "status": "planilha"
   },
@@ -4574,7 +4605,9 @@
    "armaduras": [
     "couraca-do-javali-das-dunas"
    ],
-   "armas": [],
+   "armas": [
+    "maca-ferrao-rolante"
+   ],
    "status": "planilha"
   },
   {
@@ -4614,7 +4647,8 @@
     "manoplas-do-escorpiao-negro-gigante"
    ],
    "armas": [
-    "fuma-ferrao-negro"
+    "fuma-ferrao-negro",
+    "maca-ferrao-rolante"
    ],
    "status": "planilha"
   },
@@ -4943,7 +4977,8 @@
     "peitoral-do-leao-de-areia"
    ],
    "armas": [
-    "yumi-juba-dourada"
+    "yumi-juba-dourada",
+    "foice-dupla-sol-partido"
    ],
    "status": "planilha"
   },
@@ -4990,7 +5025,9 @@
    "armaduras": [
     "grevas-do-lagarto-colosso-solar"
    ],
-   "armas": [],
+   "armas": [
+    "foice-dupla-sol-partido"
+   ],
    "status": "planilha"
   },
   {
@@ -5544,7 +5581,9 @@
    "armaduras": [
     "colete-da-raposa-montanhosa"
    ],
-   "armas": [],
+   "armas": [
+    "machado-bico-de-carcara"
+   ],
    "status": "planilha"
   },
   {
@@ -5687,7 +5726,8 @@
     "grevas-do-cabrito-pedra"
    ],
    "armas": [
-    "tekko-kagi-garra-de-carcara"
+    "tekko-kagi-garra-de-carcara",
+    "machado-bico-de-carcara"
    ],
    "status": "planilha"
   },
@@ -6019,7 +6059,9 @@
    "armaduras": [
     "perneiras-do-leopardo-das-rochas"
    ],
-   "armas": [],
+   "armas": [
+    "besta-pena-do-condor"
+   ],
    "status": "planilha"
   },
   {
@@ -6114,7 +6156,8 @@
     "perneiras-do-leopardo-das-rochas"
    ],
    "armas": [
-    "kusarigama-asa-do-condor"
+    "kusarigama-asa-do-condor",
+    "besta-pena-do-condor"
    ],
    "status": "planilha"
   },
@@ -6209,7 +6252,9 @@
    "armaduras": [
     "grevas-do-lobo-alfa-da-tempestade"
    ],
-   "armas": [],
+   "armas": [
+    "machado-gigante-racha-cume"
+   ],
    "status": "planilha"
   },
   {
@@ -6304,7 +6349,8 @@
     "manoplas-da-serpente-imperial-da-serra"
    ],
    "armas": [
-    "nodachi-tempestade-alfa"
+    "nodachi-tempestade-alfa",
+    "machado-gigante-racha-cume"
    ],
    "status": "planilha"
   },
@@ -6591,7 +6637,9 @@
    "armaduras": [
     "botas-do-leao-ancestral-do-pico"
    ],
-   "armas": [],
+   "armas": [
+    "espada-longa-juramento-do-pico"
+   ],
    "status": "planilha"
   },
   {
@@ -6631,7 +6679,8 @@
     "couraca-do-urso-tita-da-montanha"
    ],
    "armas": [
-    "katana-grito-do-guardiao"
+    "katana-grito-do-guardiao",
+    "espada-longa-juramento-do-pico"
    ],
    "status": "planilha"
   },
@@ -7300,7 +7349,8 @@
     "botas-do-lagarto-couracado"
    ],
    "armas": [
-    "otsuchi-chifre-do-planalto"
+    "otsuchi-chifre-do-planalto",
+    "maca-bico-de-abutre"
    ],
    "status": "planilha"
   },
@@ -7347,7 +7397,9 @@
    "armaduras": [
     "elmo-do-abutre-do-canion"
    ],
-   "armas": [],
+   "armas": [
+    "maca-bico-de-abutre"
+   ],
    "status": "planilha"
   },
   {
@@ -7435,7 +7487,8 @@
     "manoplas-do-escorpiao-terrano"
    ],
    "armas": [
-    "kusari-fundo-cauda-terrana"
+    "kusari-fundo-cauda-terrana",
+    "espada-colossal-laje-viva"
    ],
    "status": "planilha"
   },
@@ -7482,7 +7535,9 @@
    "armaduras": [
     "grevas-do-emu-gigante"
    ],
-   "armas": [],
+   "armas": [
+    "espada-colossal-laje-viva"
+   ],
    "status": "planilha"
   },
   {
@@ -7714,7 +7769,8 @@
     "elmo-do-escorpiao-rei-de-obsidiana"
    ],
    "armas": [
-    "katana-vidro-negro"
+    "katana-vidro-negro",
+    "espada-pesada-carrasco-de-obsidiana"
    ],
    "status": "planilha"
   },
@@ -7761,7 +7817,9 @@
    "armaduras": [
     "peitoral-da-serpente-imperial"
    ],
-   "armas": [],
+   "armas": [
+    "espada-pesada-carrasco-de-obsidiana"
+   ],
    "status": "planilha"
   },
   {
@@ -7896,7 +7954,9 @@
    "armaduras": [
     "elmo-do-escorpiao-deus"
    ],
-   "armas": [],
+   "armas": [
+    "machado-gigante-fim-da-montanha"
+   ],
    "status": "planilha"
   },
   {
@@ -7991,7 +8051,8 @@
     "grevas-do-leao-ancestral"
    ],
    "armas": [
-    "kanabo-despertar-da-terra"
+    "kanabo-despertar-da-terra",
+    "machado-gigante-fim-da-montanha"
    ],
    "status": "planilha"
   },
@@ -26772,7 +26833,8 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
-   "id_antigo": "kunai-de-rato-da-rocha"
+   "id_antigo": "kunai-de-rato-da-rocha",
+   "rende": 3
   },
   {
    "id": "fukiya-sopro-de-brejo",
@@ -26845,7 +26907,7 @@
     },
     {
      "item": "barra-d",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     },
     {
@@ -26897,7 +26959,7 @@
     },
     {
      "item": "barra-d",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     },
     {
@@ -26949,7 +27011,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     },
     {
@@ -27001,7 +27063,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -27048,7 +27110,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 1,
+     "qtd": 4,
      "papel": "metal"
     },
     {
@@ -27100,7 +27162,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     },
     {
@@ -27152,7 +27214,7 @@
     },
     {
      "item": "barra-a",
-     "qtd": 2,
+     "qtd": 4,
      "papel": "metal"
     },
     {
@@ -27199,7 +27261,7 @@
     },
     {
      "item": "barra-a",
-     "qtd": 3,
+     "qtd": 6,
      "papel": "metal"
     },
     {
@@ -27302,7 +27364,7 @@
     },
     {
      "item": "barra-s",
-     "qtd": 2,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -27359,7 +27421,8 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
-   "id_antigo": "kunai-de-caranguejo-pedra"
+   "id_antigo": "kunai-de-caranguejo-pedra",
+   "rende": 40
   },
   {
    "id": "shuriken-concha-cinza",
@@ -27401,7 +27464,8 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
-   "id_antigo": "shuriken-de-gaivota-salina"
+   "id_antigo": "shuriken-de-gaivota-salina",
+   "rende": 3
   },
   {
    "id": "sai-espinha-azul",
@@ -27432,7 +27496,7 @@
     },
     {
      "item": "barra-d",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     }
    ],
@@ -27479,7 +27543,7 @@
     },
     {
      "item": "barra-d",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     }
    ],
@@ -27521,7 +27585,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     },
     {
@@ -27573,7 +27637,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     },
     {
@@ -27625,7 +27689,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     },
     {
@@ -27677,7 +27741,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 1,
+     "qtd": 4,
      "papel": "metal"
     },
     {
@@ -27729,7 +27793,7 @@
     },
     {
      "item": "barra-a",
-     "qtd": 2,
+     "qtd": 4,
      "papel": "metal"
     },
     {
@@ -27833,7 +27897,7 @@
     },
     {
      "item": "barra-s",
-     "qtd": 2,
+     "qtd": 3,
      "papel": "metal"
     },
     {
@@ -27885,7 +27949,7 @@
     },
     {
      "item": "barra-s",
-     "qtd": 2,
+     "qtd": 3,
      "papel": "metal"
     },
     {
@@ -27948,7 +28012,8 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
-   "id_antigo": "kunai-de-rato-do-deserto"
+   "id_antigo": "kunai-de-rato-do-deserto",
+   "rende": 3
   },
   {
    "id": "kunai-dente-de-sal",
@@ -27990,7 +28055,8 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
-   "id_antigo": "shuriken-de-escorpiao-amarelo"
+   "id_antigo": "shuriken-de-escorpiao-amarelo",
+   "rende": 3
   },
   {
    "id": "fuma-lua-de-areia",
@@ -28021,7 +28087,7 @@
     },
     {
      "item": "barra-d",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     }
    ],
@@ -28110,7 +28176,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     },
     {
@@ -28162,7 +28228,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     },
     {
@@ -28214,7 +28280,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     }
    ],
@@ -28261,7 +28327,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 1,
+     "qtd": 4,
      "papel": "metal"
     },
     {
@@ -28365,7 +28431,7 @@
     },
     {
      "item": "barra-a",
-     "qtd": 2,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -28417,7 +28483,7 @@
     },
     {
      "item": "barra-s",
-     "qtd": 2,
+     "qtd": 3,
      "papel": "metal"
     }
    ],
@@ -28464,7 +28530,7 @@
     },
     {
      "item": "barra-s",
-     "qtd": 3,
+     "qtd": 6,
      "papel": "metal"
     },
     {
@@ -28563,7 +28629,8 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
-   "id_antigo": "shuriken-de-passaro-do-penhasco"
+   "id_antigo": "shuriken-de-passaro-do-penhasco",
+   "rende": 3
   },
   {
    "id": "tekko-kagi-garra-de-carcara",
@@ -28594,7 +28661,7 @@
     },
     {
      "item": "barra-d",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     }
    ],
@@ -28653,7 +28720,8 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
-   "id_antigo": "senbon-de-carcara-das-alturas"
+   "id_antigo": "senbon-de-carcara-das-alturas",
+   "rende": 40
   },
   {
    "id": "katana-chifre-de-granito",
@@ -28689,7 +28757,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -28741,7 +28809,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     },
     {
@@ -28793,7 +28861,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 2,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -28845,7 +28913,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 1,
+     "qtd": 4,
      "papel": "metal"
     },
     {
@@ -28897,7 +28965,7 @@
     },
     {
      "item": "barra-a",
-     "qtd": 2,
+     "qtd": 3,
      "papel": "metal"
     },
     {
@@ -28949,7 +29017,7 @@
     },
     {
      "item": "barra-a",
-     "qtd": 3,
+     "qtd": 6,
      "papel": "metal"
     },
     {
@@ -29001,7 +29069,7 @@
     },
     {
      "item": "barra-s",
-     "qtd": 2,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -29142,7 +29210,7 @@
     },
     {
      "item": "barra-e",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     },
     {
@@ -29194,7 +29262,7 @@
     },
     {
      "item": "barra-d",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     },
     {
@@ -29252,7 +29320,8 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
-   "id_antigo": "senbon-de-raposa-da-pedra-seca"
+   "id_antigo": "senbon-de-raposa-da-pedra-seca",
+   "rende": 3
   },
   {
    "id": "tekko-kagi-riso-da-hiena",
@@ -29288,7 +29357,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 1,
+     "qtd": 2,
      "papel": "metal"
     }
    ],
@@ -29330,7 +29399,7 @@
     },
     {
      "item": "barra-c",
-     "qtd": 2,
+     "qtd": 8,
      "papel": "metal"
     },
     {
@@ -29382,7 +29451,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 2,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -29434,7 +29503,7 @@
     },
     {
      "item": "barra-b",
-     "qtd": 1,
+     "qtd": 3,
      "papel": "metal"
     }
    ],
@@ -29481,7 +29550,7 @@
     },
     {
      "item": "barra-a",
-     "qtd": 3,
+     "qtd": 8,
      "papel": "metal"
     },
     {
@@ -29533,7 +29602,7 @@
     },
     {
      "item": "barra-a",
-     "qtd": 2,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -29585,7 +29654,7 @@
     },
     {
      "item": "barra-s",
-     "qtd": 3,
+     "qtd": 5,
      "papel": "metal"
     },
     {
@@ -29637,7 +29706,7 @@
     },
     {
      "item": "barra-s",
-     "qtd": 2,
+     "qtd": 4,
      "papel": "metal"
     },
     {
@@ -29654,6 +29723,1016 @@
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta",
    "id_antigo": "arco-lendario-de-escorpiao-deus-da-rocha-negra"
+  },
+  {
+   "id": "machado-mordida-de-brejo",
+   "nome": "Machado Mordida-de-Brejo",
+   "tipo": "Machado de mão",
+   "tipo_desc": "Machado de mão",
+   "forma": "machado",
+   "sprite": "arma-machado-mordida-de-brejo",
+   "regiao": "fogo",
+   "rank": "D",
+   "atk": 10,
+   "classe": "média",
+   "peso_kg": 1.2,
+   "alcance": "curto / arremesso",
+   "descricao": "Machado de lenhador com o dorso revestido de casca de caranguejo. Racha tronco de manhã e escudo à tarde.",
+   "propriedade": "Lenhador: quebra portas e barreiras de madeira até rank D sem teste.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "casca-rigida-de-caranguejo-de-rio",
+     "qtd": 2,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-espesso-de-rena-baixa",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "barra-d",
+     "qtd": 3,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-densa",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "caranguejo-de-rio",
+    "rena-baixa"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "besta-salto-da-doninha",
+   "nome": "Besta Salto-da-Doninha",
+   "tipo": "Besta",
+   "tipo_desc": "Besta",
+   "forma": "besta",
+   "sprite": "arma-besta-salto-da-doninha",
+   "regiao": "fogo",
+   "rank": "C",
+   "atk": 20,
+   "classe": "pesada",
+   "peso_kg": 3.3,
+   "alcance": "longo",
+   "descricao": "Besta de caçador com gatilho de dentes entalhados. Dispara antes que a presa vire a cabeça.",
+   "propriedade": "Virote Pesado: ignora 1 de defesa; depois do disparo, recarregar gasta a ação seguinte.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "dentes-alquimicos-de-rato-das-eredas",
+     "qtd": 2,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-fina-de-doninha-rapida",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "glandula-adrenal-doninha-rapida",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-c",
+     "qtd": 4,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-escura",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "rato-das-eredas",
+    "doninha-rapida"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "espada-pesada-uivo-anciao",
+   "nome": "Espada Pesada Uivo-Ancião",
+   "tipo": "Espada pesada",
+   "tipo_desc": "Espada pesada (duas mãos)",
+   "forma": "espadapesada",
+   "sprite": "arma-espada-pesada-uivo-anciao",
+   "regiao": "fogo",
+   "rank": "B",
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 4.2,
+   "alcance": "médio",
+   "descricao": "Lâmina larga de duas mãos com os dentes do lobo ancião encravados no dorso. Uiva baixo quando corta o ar.",
+   "propriedade": "Peso da Alcateia: 1x por cena, um golpe que acerta empurra o alvo 3 m.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "dentes-afiados-de-lobo-cinzento-anciao",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-grossa-de-javardo",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-lobo-cinzento-anciao",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-b",
+     "qtd": 6,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-antiga",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "lobo-cinzento-anciao",
+    "javardo-ferro"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "foice-dupla-ceifa-silenciosa",
+   "nome": "Foice Dupla Ceifa-Silenciosa",
+   "tipo": "Foice de lâmina dupla",
+   "tipo_desc": "Foice de lâmina dupla",
+   "forma": "foicedupla",
+   "sprite": "arma-foice-dupla-ceifa-silenciosa",
+   "regiao": "fogo",
+   "rank": "S",
+   "atk": 45,
+   "classe": "pesada",
+   "peso_kg": 4.2,
+   "alcance": "médio",
+   "descricao": "Duas lâminas de osso real, uma em cada ponta do cabo. Quem ouve o segundo corte já levou o primeiro.",
+   "propriedade": "Ceifa: 1x por cena, o mesmo giro atinge dois alvos ao alcance.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "ossos-leves-reforcados-de-abutre-rei-silencioso",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-de-urso-colosso",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "coracao-urso-colosso-ancestral",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-s",
+     "qtd": 7,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-primeva",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "abutre-rei-silencioso",
+    "urso-colosso-ancestral"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "canhao-naval-casco-de-ilha",
+   "nome": "Canhão Naval Casco-de-Ilha",
+   "tipo": "Canhão naval",
+   "tipo_desc": "Canhão naval",
+   "forma": "canhaonaval",
+   "sprite": "arma-canhao-naval-casco-de-ilha",
+   "regiao": "agua",
+   "rank": "C",
+   "atk": 20,
+   "classe": "pesada",
+   "peso_kg": 330.0,
+   "alcance": "muito longo (navio)",
+   "descricao": "Canhão curto com reparo de casco de tartaruga e juntas vedadas com pele de foca. Defende barcos mercantes.",
+   "propriedade": "Artilharia: dois tripulantes e 2 turnos para recarregar; fura cascos e muros até rank C.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "casco-reforcado-de-tartaruga-ilheu",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-grossa-de-foca-ilhoa",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "banha-alquimica-foca-ilhoa",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-c",
+     "qtd": 30,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-escura-alagada",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "tartaruga-ilheu",
+    "foca-ilhoa"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta",
+   "requisito": "Fabricação em grupo recomendada. Fica preso ao navio ou à muralha: ninguém carrega na bolsa."
+  },
+  {
+   "id": "nabarashi-presa-de-areia",
+   "nome": "Nabarashi Presa-de-Areia",
+   "tipo": "Nabarashi",
+   "tipo_desc": "Nabarashi (bastão de guerra)",
+   "forma": "nabarashi",
+   "sprite": "arma-nabarashi-presa-de-areia",
+   "regiao": "agua",
+   "rank": "B",
+   "atk": 20,
+   "classe": "média",
+   "peso_kg": 1.8,
+   "alcance": "curto",
+   "descricao": "Par de bastões alongados com dentes de tubarão no lado de fora. Bloqueia com o braço e devolve com serra.",
+   "propriedade": "Aparar e Rasgar: 1x por cena, ao bloquear um golpe físico, causa 2 de dano no atacante.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "dentes-e-couro-de-tubarao-areia",
+     "qtd": 2,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-pesado-de-crocodilo-salobro",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-catalisador-tubarao-areia",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-b",
+     "qtd": 3,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-antiga-submersa",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "tubarao-areia",
+    "crocodilo-salobro"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "canhao-naval-rugido-da-morsa",
+   "nome": "Canhão Naval Rugido-da-Morsa",
+   "tipo": "Canhão naval",
+   "tipo_desc": "Canhão naval",
+   "forma": "canhaonaval",
+   "sprite": "arma-canhao-naval-rugido-da-morsa",
+   "regiao": "agua",
+   "rank": "A",
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 390.0,
+   "alcance": "muito longo (navio)",
+   "descricao": "Canhão de guerra com presas de morsa apoiando o cano. O estrondo se ouve de uma ilha à outra.",
+   "propriedade": "Artilharia Pesada: três tripulantes e 2 turnos para recarregar; fura cascos e muros até rank A.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "presas-e-couro-de-morsa-de-pedra",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-bruto-de-tubarao-cinza-costeiro",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "oleo-denso-morsa-de-pedra",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-a",
+     "qtd": 30,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-ancestral-das-mares",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "morsa-de-pedra",
+    "tubarao-cinza-costeiro"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta",
+   "requisito": "Fabricação em grupo recomendada. Fica preso ao navio ou à muralha: ninguém carrega na bolsa."
+  },
+  {
+   "id": "espada-colossal-fome-do-abismo",
+   "nome": "Espada Colossal Fome-do-Abismo",
+   "tipo": "Espada colossal",
+   "tipo_desc": "Espada colossal",
+   "forma": "espadacolossal",
+   "sprite": "arma-espada-colossal-fome-do-abismo",
+   "regiao": "agua",
+   "rank": "S",
+   "atk": 45,
+   "classe": "pesada",
+   "peso_kg": 11.7,
+   "alcance": "médio",
+   "descricao": "Uma parede de aço com fio, envolta em tentáculos do polvo-rei. Mais alta que o dono e sempre com sede.",
+   "propriedade": "Sede: 1x por cena, um golpe que tira HP devolve 10 de HP ao portador.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "tentaculos-reforcados-de-polvo-rei-abissal",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-lendario-de-tubarao-ancestral",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-absoluto-tubarao-ancestral",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-s",
+     "qtd": 10,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-primeva-do-arquipelago",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "polvo-rei-abissal",
+    "tubarao-ancestral"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta",
+   "requisito": "Só um ferreiro experiente forja, do rank B para cima."
+  },
+  {
+   "id": "nabarashi-passo-da-duna",
+   "nome": "Nabarashi Passo-da-Duna",
+   "tipo": "Nabarashi",
+   "tipo_desc": "Nabarashi (bastão de guerra)",
+   "forma": "nabarashi",
+   "sprite": "arma-nabarashi-passo-da-duna",
+   "regiao": "ventos",
+   "rank": "D",
+   "atk": 10,
+   "classe": "média",
+   "peso_kg": 1.5,
+   "alcance": "curto",
+   "descricao": "Bastões curtos de nômade, com ponteira de casca de besouro. Giram no pulso como hélice.",
+   "propriedade": "Guarda Giratória: 1x por cena, +1 para desviar projéteis.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "casca-dura-de-besouro-pedra",
+     "qtd": 2,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-leve-de-lebre-das-dunas",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "barra-d",
+     "qtd": 3,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-densa-arida",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "besouro-pedra",
+    "lebre-das-dunas"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "espada-longa-escama-de-oasis",
+   "nome": "Espada Longa Escama-de-Oásis",
+   "tipo": "Espada longa",
+   "tipo_desc": "Espada longa (uma mão)",
+   "forma": "espadalonga",
+   "sprite": "arma-espada-longa-escama-de-oasis",
+   "regiao": "ventos",
+   "rank": "C",
+   "atk": 15,
+   "classe": "média",
+   "peso_kg": 1.5,
+   "alcance": "médio",
+   "descricao": "Espada reta de uma mão, com guarda de escamas grossas. A outra mão fica livre para selos ou escudo.",
+   "propriedade": "Mão Livre: usar jutsu de uma mão não obriga a guardar a espada.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "escamas-grossas-de-lagarto-couracado",
+     "qtd": 2,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-flexivel-de-antilope-seco",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-catalisador-hiena-das-areias",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-c",
+     "qtd": 4,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-escura-do-deserto",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "lagarto-couracado",
+    "antilope-seco",
+    "hiena-das-areias"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "maca-ferrao-rolante",
+   "nome": "Maça Ferrão-Rolante",
+   "tipo": "Maça com espinhos",
+   "tipo_desc": "Maça com espinhos",
+   "forma": "maca",
+   "sprite": "arma-maca-ferrao-rolante",
+   "regiao": "ventos",
+   "rank": "B",
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 3.0,
+   "alcance": "curto",
+   "descricao": "Cabeça de ferro crivada de ferrões negros. Cada giro deixa um risco no ar quente.",
+   "propriedade": "Espinhos: o acerto causa 2 de dano no início do próximo turno do alvo.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "ferroes-raros-de-escorpiao-negro-gigante",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-espessa-de-javali-das-dunas",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "banha-alquimica-forte-javali-das-dunas",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-b",
+     "qtd": 5,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-antiga-do-oasis",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "escorpiao-negro-gigante",
+    "javali-das-dunas"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "foice-dupla-sol-partido",
+   "nome": "Foice Dupla Sol-Partido",
+   "tipo": "Foice de lâmina dupla",
+   "tipo_desc": "Foice de lâmina dupla",
+   "forma": "foicedupla",
+   "sprite": "arma-foice-dupla-sol-partido",
+   "regiao": "ventos",
+   "rank": "A",
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 4.2,
+   "alcance": "médio",
+   "descricao": "Duas lâminas de couraça solar num cabo só. Ao meio-dia, o reflexo cega antes do corte.",
+   "propriedade": "Reflexo: 1x por cena, sob sol forte, o alvo tem −1 na defesa contra o golpe.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "couraca-pesada-de-lagarto-colosso-solar",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-rara-de-hiena-alfa-do-vento",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-catalisador-a-lagarto-colosso-solar",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-a",
+     "qtd": 7,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-ancestral-do-canion",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "lagarto-colosso-solar",
+    "hiena-alfa-do-vento"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "machado-bico-de-carcara",
+   "nome": "Machado Bico-de-Carcará",
+   "tipo": "Machado de mão",
+   "tipo_desc": "Machado de mão",
+   "forma": "machado",
+   "sprite": "arma-machado-bico-de-carcara",
+   "regiao": "relampago",
+   "rank": "D",
+   "atk": 10,
+   "classe": "média",
+   "peso_kg": 1.2,
+   "alcance": "curto / arremesso",
+   "descricao": "Machadinha de alpinista com garras no contrapeso. Morde gelo, pedra e capacete.",
+   "propriedade": "Gancho de Escalada: +1 em testes de escalada; pode ser arremessado.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "garras-leves-de-carcara-das-alturas",
+     "qtd": 2,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-espessa-de-raposa-montanhosa",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "barra-d",
+     "qtd": 3,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-densa-de-altitude",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "carcara-das-alturas",
+    "raposa-montanhosa"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "besta-pena-do-condor",
+   "nome": "Besta Pena-do-Condor",
+   "tipo": "Besta",
+   "tipo_desc": "Besta",
+   "forma": "besta",
+   "sprite": "arma-besta-pena-do-condor",
+   "regiao": "relampago",
+   "rank": "B",
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 3.6,
+   "alcance": "longo",
+   "descricao": "Besta de sentinela, com virotes de pena de condor. Do alto do desfiladeiro, um disparo basta.",
+   "propriedade": "Sentinela: +1 para acertar de posição elevada; depois do disparo, recarregar gasta a ação seguinte.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "penas-grandes-de-condor-gigante-jovem",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-camuflado-de-leopardo-das-rochas",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-alquimico-condor-gigante-jovem",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-b",
+     "qtd": 4,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-antiga-dos-penhascos",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "condor-gigante-jovem",
+    "leopardo-das-rochas"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "machado-gigante-racha-cume",
+   "nome": "Machado Gigante Racha-Cume",
+   "tipo": "Machado gigante",
+   "tipo_desc": "Machado gigante",
+   "forma": "machadogigante",
+   "sprite": "arma-machado-gigante-racha-cume",
+   "regiao": "relampago",
+   "rank": "A",
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 8.5,
+   "alcance": "médio",
+   "descricao": "Machado de duas mãos com gume de escamas imperiais. Dizem que abriu a primeira trilha da serra.",
+   "propriedade": "Fender: ignora 2 de defesa.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "escamas-raras-de-serpente-imperial-da-serra",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-rara-de-urso-anciao-da-serra",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-regenerativo-urso-anciao-da-serra",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-a",
+     "qtd": 8,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-ancestral-da-tempestade",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "serpente-imperial-da-serra",
+    "urso-anciao-da-serra"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "espada-longa-juramento-do-pico",
+   "nome": "Espada Longa Juramento-do-Pico",
+   "tipo": "Espada longa",
+   "tipo_desc": "Espada longa (uma mão)",
+   "forma": "espadalonga",
+   "sprite": "arma-espada-longa-juramento-do-pico",
+   "regiao": "relampago",
+   "rank": "S",
+   "atk": 35,
+   "classe": "média",
+   "peso_kg": 1.8,
+   "alcance": "médio",
+   "descricao": "Espada reta forjada com osso do guardião. O couro do leão ancestral esquenta quando o dono mente.",
+   "propriedade": "Juramento: 1x por cena, enquanto protege um aliado, bloqueia um golpe físico destinado a ele.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "fragmentos-osseos-raros-de-guardiao-dos-picos-estrondosos",
+     "qtd": 2,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-lendario-de-leao-ancestral-do-pico",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-ancestral-leao-ancestral-do-pico",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-s",
+     "qtd": 4,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-primeva-dos-picos-estrondosos",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "guardiao-dos-picos-estrondosos",
+    "leao-ancestral-do-pico"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "maca-bico-de-abutre",
+   "nome": "Maça Bico-de-Abutre",
+   "tipo": "Maça com espinhos",
+   "tipo_desc": "Maça com espinhos",
+   "forma": "maca",
+   "sprite": "arma-maca-bico-de-abutre",
+   "regiao": "pedra",
+   "rank": "C",
+   "atk": 20,
+   "classe": "pesada",
+   "peso_kg": 2.8,
+   "alcance": "curto",
+   "descricao": "Maça de mineiro com lascas de osso entre os espinhos. Feita para furar carapaça, serve para armadura.",
+   "propriedade": "Perfurar: ignora 1 de defesa.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "ossos-do-abutre-do-canion",
+     "qtd": 2,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-flexivel-de-antilope-do-planalto-seco",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-conservante-abutre-do-canion",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-c",
+     "qtd": 5,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-escura-abissal",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "abutre-do-canion",
+    "antilope-do-planalto-seco"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "espada-colossal-laje-viva",
+   "nome": "Espada Colossal Laje-Viva",
+   "tipo": "Espada colossal",
+   "tipo_desc": "Espada colossal",
+   "forma": "espadacolossal",
+   "sprite": "arma-espada-colossal-laje-viva",
+   "regiao": "pedra",
+   "rank": "B",
+   "atk": 25,
+   "classe": "pesada",
+   "peso_kg": 10.8,
+   "alcance": "médio",
+   "descricao": "Bloco de metal com fio, coberto por placas de carapaça. Fincada no chão, vira abrigo.",
+   "propriedade": "Laje: 1x por cena, fincada no chão, reduz à metade um golpe físico contra o portador.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "carapaca-do-escorpiao-gigante-terrano",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-grosso-de-lobo-do-planalto",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "sangue-estimulante-lobo-do-planalto",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-b",
+     "qtd": 10,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-antiga-monolitica",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "escorpiao-gigante-terrano",
+    "lobo-do-planalto"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta",
+   "requisito": "Só um ferreiro experiente forja, do rank B para cima."
+  },
+  {
+   "id": "espada-pesada-carrasco-de-obsidiana",
+   "nome": "Espada Pesada Carrasco-de-Obsidiana",
+   "tipo": "Espada pesada",
+   "tipo_desc": "Espada pesada (duas mãos)",
+   "forma": "espadapesada",
+   "sprite": "arma-espada-pesada-carrasco-de-obsidiana",
+   "regiao": "pedra",
+   "rank": "A",
+   "atk": 35,
+   "classe": "pesada",
+   "peso_kg": 4.5,
+   "alcance": "médio",
+   "descricao": "Lâmina de duas mãos sem ponta, larga e negra. Não precisa de ponta.",
+   "propriedade": "Sentença: +5 de dano contra alvo caído ou preso.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "carapaca-do-escorpiao-rei-de-obsidiana",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "pele-rara-de-hiena-alfa-do-canion",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "glandula-adrenal-hiena-alfa-do-canion",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-a",
+     "qtd": 6,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-ancestral-da-terra-profunda",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "escorpiao-rei-de-obsidiana",
+    "hiena-alfa-do-canion"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
+  },
+  {
+   "id": "machado-gigante-fim-da-montanha",
+   "nome": "Machado Gigante Fim-da-Montanha",
+   "tipo": "Machado gigante",
+   "tipo_desc": "Machado gigante",
+   "forma": "machadogigante",
+   "sprite": "arma-machado-gigante-fim-da-montanha",
+   "regiao": "pedra",
+   "rank": "S",
+   "atk": 45,
+   "classe": "pesada",
+   "peso_kg": 8.5,
+   "alcance": "médio",
+   "descricao": "Dois gumes negros com o ferrão do escorpião-deus no topo. Onde ele cai, a trilha muda de lugar.",
+   "propriedade": "Fenda: 1x por cena, o golpe no chão abre uma fenda de 5 m que separa os grupos em luta.",
+   "elemento": "herda o elemento do minério da barra",
+   "ingredientes": [
+    {
+     "item": "ferrao-mitico-de-escorpiao-deus-da-rocha-negra",
+     "qtd": 3,
+     "papel": "lâmina/peça principal"
+    },
+    {
+     "item": "couro-lendario-de-leao-ancestral-da-pedra-viva",
+     "qtd": 1,
+     "papel": "empunhadura/amarração"
+    },
+    {
+     "item": "veneno-absoluto-escorpiao-deus-da-rocha-negra",
+     "qtd": 1,
+     "papel": "banho alquímico"
+    },
+    {
+     "item": "barra-s",
+     "qtd": 8,
+     "papel": "metal"
+    },
+    {
+     "item": "madeira-primeva-do-nucleo-da-terra",
+     "qtd": 1,
+     "papel": "cabo/corpo"
+    }
+   ],
+   "animais": [
+    "escorpiao-deus-da-rocha-negra",
+    "leao-ancestral-da-pedra-viva"
+   ],
+   "oficio": "ferraria",
+   "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
+   "status": "proposta"
   }
  ],
  "armaduras": [

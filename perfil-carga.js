@@ -13,7 +13,7 @@ function carregar(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []),
-    fetch("data/oficios.json?v=atkdef2").then(r => r.json()).catch(() => ({})),
+    fetch("data/oficios.json?v=armas-guia3").then(r => r.json()).catch(() => ({})),
     fetch("data/kit-inicial.json?v=kit1").then(r => r.json()).catch(() => ({}))
   ]).then(([itens, oficios, kit]) => {
     const pesos = new Map();

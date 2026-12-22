@@ -240,7 +240,29 @@ TIPO = {
  "tekkokagi": ("Tekko-kagi (garras)", "curto", 0.95, False, 1), "makibishi": ("Makibishi (estrepes)", "armadilha", 0.7, False, 1),
  "kanabo": ("Kanabō (porrete)", "médio", 1.2, True, 2), "otsuchi": ("Ōtsuchi (martelo)", "médio", 1.2, True, 2),
  "jitte": ("Jitte", "curto", 0.9, True, 1),
+ # tipos do Guia 3 (comentários do post "Armaduras & Armas"), incluídos em 21/12
+ "besta": ("Besta", "longo", 1.05, True, 4), "canhaonaval": ("Canhão naval", "muito longo (navio)", 1.3, True, 30),
+ "machado": ("Machado de mão", "curto / arremesso", 1.0, True, 3), "machadogigante": ("Machado gigante", "médio", 1.2, True, 8),
+ "maca": ("Maça com espinhos", "curto", 1.1, True, 5), "nabarashi": ("Nabarashi (bastão de guerra)", "curto", 1.0, True, 3),
+ "espadalonga": ("Espada longa (uma mão)", "médio", 1.05, True, 4), "espadapesada": ("Espada pesada (duas mãos)", "médio", 1.15, True, 6),
+ "espadacolossal": ("Espada colossal", "médio", 1.2, True, 10), "foicedupla": ("Foice de lâmina dupla", "médio", 1.1, True, 7),
 }
+
+# Barras de metal por tipo (iguais em todo rank: o que encarece é o rank da barra).
+# "guia" = número escrito no Guia 3; "parecido" = tipo que o guia não cita, com o custo da arma mais próxima.
+BARRAS = {
+ "kunai": (1, "guia"), "shuriken": (1, "guia"), "senbon": (1, "guia"), "fuma": (3, "guia"), "katana": (5, "guia"),
+ "yumi": (2, "guia"), "hankyu": (2, "guia"), "kama": (2, "guia"), "besta": (4, "guia"), "canhaonaval": (30, "guia"),
+ "machado": (3, "guia"), "machadogigante": (8, "guia"), "maca": (5, "guia"), "nabarashi": (3, "guia"),
+ "espadalonga": (4, "guia"), "espadapesada": (6, "guia"), "espadacolossal": (10, "guia"), "foicedupla": (7, "guia"),
+ "fukiya": (0, "parecido"), "kakute": (1, "parecido"), "makibishi": (1, "parecido"), "tanto": (2, "parecido"), "sai": (2, "parecido"),
+ "jitte": (2, "parecido"), "tekkokagi": (2, "parecido"), "wakizashi": (3, "parecido"), "tessen": (3, "parecido"),
+ "kusarifundo": (3, "parecido"), "mori": (3, "parecido"), "yari": (3, "parecido"), "kusarigama": (4, "parecido"),
+ "naginata": (4, "parecido"), "kanabo": (5, "parecido"), "nodachi": (6, "parecido"), "otsuchi": (8, "parecido"),
+}
+RENDE = {"kunai": 3, "shuriken": 3, "senbon": 40}  # unidades por fabricação (Guia 3)
+REQUISITO = {"espadacolossal": "Só um ferreiro experiente forja, do rank B para cima.",
+             "canhaonaval": "Fabricação em grupo recomendada. Fica preso ao navio ou à muralha: ninguém carrega na bolsa."}
 
 # (região, rank, tipo, nome, parte principal (id, qtd), parte secundária (id, qtd), alquímico ou None, descrição, propriedade)
 W = [
@@ -429,10 +451,71 @@ W = [
  ("pedra","S","kusarigama","Kusarigama Abismo-Seco",("escamas-miticas-de-serpente-tita-do-abismo-seco",2),("placas-quitinosas-de-verme-colossal-do-subsolo",1),("veneno-puro-serpente-tita-do-abismo-seco",1),
   "Foice de placa quitinosa do verme colossal numa corrente de escamas da serpente titã. Serpenteia sozinha.",
   "Serpente Titã: 1x por cena, a corrente prende até 2 alvos por 1 turno."),
+ # ---- Tipos do Guia 3 (21/12): 10 tipos, 2 armas de cada, 4 por região
+ ("fogo","D","machado","Machado Mordida-de-Brejo",("casca-rigida-de-caranguejo-de-rio",2),("couro-espesso-de-rena-baixa",1),None,
+  "Machado de lenhador com o dorso revestido de casca de caranguejo. Racha tronco de manhã e escudo à tarde.",
+  "Lenhador: quebra portas e barreiras de madeira até rank D sem teste."),
+ ("fogo","C","besta","Besta Salto-da-Doninha",("dentes-alquimicos-de-rato-das-eredas",2),("pele-fina-de-doninha-rapida",1),("glandula-adrenal-doninha-rapida",1),
+  "Besta de caçador com gatilho de dentes entalhados. Dispara antes que a presa vire a cabeça.",
+  "Virote Pesado: ignora 1 de defesa; depois do disparo, recarregar gasta a ação seguinte."),
+ ("fogo","B","espadapesada","Espada Pesada Uivo-Ancião",("dentes-afiados-de-lobo-cinzento-anciao",3),("pele-grossa-de-javardo",1),("sangue-lobo-cinzento-anciao",1),
+  "Lâmina larga de duas mãos com os dentes do lobo ancião encravados no dorso. Uiva baixo quando corta o ar.",
+  "Peso da Alcateia: 1x por cena, um golpe que acerta empurra o alvo 3 m."),
+ ("fogo","S","foicedupla","Foice Dupla Ceifa-Silenciosa",("ossos-leves-reforcados-de-abutre-rei-silencioso",3),("pele-de-urso-colosso",1),("coracao-urso-colosso-ancestral",1),
+  "Duas lâminas de osso real, uma em cada ponta do cabo. Quem ouve o segundo corte já levou o primeiro.",
+  "Ceifa: 1x por cena, o mesmo giro atinge dois alvos ao alcance."),
+ ("agua","C","canhaonaval","Canhão Naval Casco-de-Ilha",("casco-reforcado-de-tartaruga-ilheu",3),("pele-grossa-de-foca-ilhoa",1),("banha-alquimica-foca-ilhoa",1),
+  "Canhão curto com reparo de casco de tartaruga e juntas vedadas com pele de foca. Defende barcos mercantes.",
+  "Artilharia: dois tripulantes e 2 turnos para recarregar; fura cascos e muros até rank C."),
+ ("agua","B","nabarashi","Nabarashi Presa-de-Areia",("dentes-e-couro-de-tubarao-areia",2),("couro-pesado-de-crocodilo-salobro",1),("sangue-catalisador-tubarao-areia",1),
+  "Par de bastões alongados com dentes de tubarão no lado de fora. Bloqueia com o braço e devolve com serra.",
+  "Aparar e Rasgar: 1x por cena, ao bloquear um golpe físico, causa 2 de dano no atacante."),
+ ("agua","A","canhaonaval","Canhão Naval Rugido-da-Morsa",("presas-e-couro-de-morsa-de-pedra",3),("couro-bruto-de-tubarao-cinza-costeiro",1),("oleo-denso-morsa-de-pedra",1),
+  "Canhão de guerra com presas de morsa apoiando o cano. O estrondo se ouve de uma ilha à outra.",
+  "Artilharia Pesada: três tripulantes e 2 turnos para recarregar; fura cascos e muros até rank A."),
+ ("agua","S","espadacolossal","Espada Colossal Fome-do-Abismo",("tentaculos-reforcados-de-polvo-rei-abissal",3),("couro-lendario-de-tubarao-ancestral",1),("sangue-absoluto-tubarao-ancestral",1),
+  "Uma parede de aço com fio, envolta em tentáculos do polvo-rei. Mais alta que o dono e sempre com sede.",
+  "Sede: 1x por cena, um golpe que tira HP devolve 10 de HP ao portador."),
+ ("ventos","D","nabarashi","Nabarashi Passo-da-Duna",("casca-dura-de-besouro-pedra",2),("pele-leve-de-lebre-das-dunas",1),None,
+  "Bastões curtos de nômade, com ponteira de casca de besouro. Giram no pulso como hélice.",
+  "Guarda Giratória: 1x por cena, +1 para desviar projéteis."),
+ ("ventos","C","espadalonga","Espada Longa Escama-de-Oásis",("escamas-grossas-de-lagarto-couracado",2),("couro-flexivel-de-antilope-seco",1),("sangue-catalisador-hiena-das-areias",1),
+  "Espada reta de uma mão, com guarda de escamas grossas. A outra mão fica livre para selos ou escudo.",
+  "Mão Livre: usar jutsu de uma mão não obriga a guardar a espada."),
+ ("ventos","B","maca","Maça Ferrão-Rolante",("ferroes-raros-de-escorpiao-negro-gigante",3),("pele-espessa-de-javali-das-dunas",1),("banha-alquimica-forte-javali-das-dunas",1),
+  "Cabeça de ferro crivada de ferrões negros. Cada giro deixa um risco no ar quente.",
+  "Espinhos: o acerto causa 2 de dano no início do próximo turno do alvo."),
+ ("ventos","A","foicedupla","Foice Dupla Sol-Partido",("couraca-pesada-de-lagarto-colosso-solar",3),("pele-rara-de-hiena-alfa-do-vento",1),("sangue-catalisador-a-lagarto-colosso-solar",1),
+  "Duas lâminas de couraça solar num cabo só. Ao meio-dia, o reflexo cega antes do corte.",
+  "Reflexo: 1x por cena, sob sol forte, o alvo tem −1 na defesa contra o golpe."),
+ ("relampago","D","machado","Machado Bico-de-Carcará",("garras-leves-de-carcara-das-alturas",2),("pele-espessa-de-raposa-montanhosa",1),None,
+  "Machadinha de alpinista com garras no contrapeso. Morde gelo, pedra e capacete.",
+  "Gancho de Escalada: +1 em testes de escalada; pode ser arremessado."),
+ ("relampago","B","besta","Besta Pena-do-Condor",("penas-grandes-de-condor-gigante-jovem",3),("couro-camuflado-de-leopardo-das-rochas",1),("sangue-alquimico-condor-gigante-jovem",1),
+  "Besta de sentinela, com virotes de pena de condor. Do alto do desfiladeiro, um disparo basta.",
+  "Sentinela: +1 para acertar de posição elevada; depois do disparo, recarregar gasta a ação seguinte."),
+ ("relampago","A","machadogigante","Machado Gigante Racha-Cume",("escamas-raras-de-serpente-imperial-da-serra",3),("pele-rara-de-urso-anciao-da-serra",1),("sangue-regenerativo-urso-anciao-da-serra",1),
+  "Machado de duas mãos com gume de escamas imperiais. Dizem que abriu a primeira trilha da serra.",
+  "Fender: ignora 2 de defesa."),
+ ("relampago","S","espadalonga","Espada Longa Juramento-do-Pico",("fragmentos-osseos-raros-de-guardiao-dos-picos-estrondosos",2),("couro-lendario-de-leao-ancestral-do-pico",1),("sangue-ancestral-leao-ancestral-do-pico",1),
+  "Espada reta forjada com osso do guardião. O couro do leão ancestral esquenta quando o dono mente.",
+  "Juramento: 1x por cena, enquanto protege um aliado, bloqueia um golpe físico destinado a ele."),
+ ("pedra","C","maca","Maça Bico-de-Abutre",("ossos-do-abutre-do-canion",2),("couro-flexivel-de-antilope-do-planalto-seco",1),("sangue-conservante-abutre-do-canion",1),
+  "Maça de mineiro com lascas de osso entre os espinhos. Feita para furar carapaça, serve para armadura.",
+  "Perfurar: ignora 1 de defesa."),
+ ("pedra","B","espadacolossal","Espada Colossal Laje-Viva",("carapaca-do-escorpiao-gigante-terrano",3),("couro-grosso-de-lobo-do-planalto",1),("sangue-estimulante-lobo-do-planalto",1),
+  "Bloco de metal com fio, coberto por placas de carapaça. Fincada no chão, vira abrigo.",
+  "Laje: 1x por cena, fincada no chão, reduz à metade um golpe físico contra o portador."),
+ ("pedra","A","espadapesada","Espada Pesada Carrasco-de-Obsidiana",("carapaca-do-escorpiao-rei-de-obsidiana",3),("pele-rara-de-hiena-alfa-do-canion",1),("glandula-adrenal-hiena-alfa-do-canion",1),
+  "Lâmina de duas mãos sem ponta, larga e negra. Não precisa de ponta.",
+  "Sentença: +5 de dano contra alvo caído ou preso."),
+ ("pedra","S","machadogigante","Machado Gigante Fim-da-Montanha",("ferrao-mitico-de-escorpiao-deus-da-rocha-negra",3),("couro-lendario-de-leao-ancestral-da-pedra-viva",1),("veneno-absoluto-escorpiao-deus-da-rocha-negra",1),
+  "Dois gumes negros com o ferrão do escorpião-deus no topo. Onde ele cai, a trilha muda de lugar.",
+  "Fenda: 1x por cena, o golpe no chão abre uma fenda de 5 m que separa os grupos em luta."),
 ]
 
 # ------------------------------------------------------------------ ATK, DEF e PESO (escala de combate, aprovada 20/12)
-# ATK = dano extra por acerto físico (golpe + 2 x mod FOR + ATK). Varia pelo rank e pela classe de peso da arma.
+# ATK = dano extra por acerto físico (golpe do rank + ATK, sem modificador de atributo). Varia pelo rank e pela classe de peso da arma.
 CLASSE_ARMA = {  # forma -> (classe, peso base em kg)
     "kakute": ("leve", 0.1), "senbon": ("leve", 0.2), "shuriken": ("leve", 0.2), "kunai": ("leve", 0.3),
     "fukiya": ("leve", 0.4), "tanto": ("leve", 0.4), "makibishi": ("leve", 0.5), "jitte": ("leve", 0.5),
@@ -441,6 +524,9 @@ CLASSE_ARMA = {  # forma -> (classe, peso base em kg)
     "fuma": ("média", 1.5), "kusarifundo": ("média", 1.5), "yumi": ("média", 2.0), "kusarigama": ("média", 2.0),
     "mori": ("pesada", 2.2), "yari": ("pesada", 2.5), "nodachi": ("pesada", 2.5), "naginata": ("pesada", 3.0),
     "kanabo": ("pesada", 6.0), "otsuchi": ("pesada", 7.0),
+    "machado": ("média", 1.2), "espadalonga": ("média", 1.4), "nabarashi": ("média", 1.5),
+    "maca": ("pesada", 2.5), "besta": ("pesada", 3.0), "foicedupla": ("pesada", 3.2), "espadapesada": ("pesada", 3.5),
+    "machadogigante": ("pesada", 6.5), "espadacolossal": ("pesada", 9.0), "canhaonaval": ("pesada", 300.0),
 }
 ATK_TABELA = {  # rank -> (leve, média, pesada)
     "E": (5, 5, 10), "D": (5, 10, 10), "C": (10, 15, 20), "B": (15, 20, 25), "A": (20, 25, 35), "S": (25, 35, 45),
