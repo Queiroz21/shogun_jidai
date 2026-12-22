@@ -138,6 +138,68 @@ Direcionados 4 reparte a cobertura em três casas à frente (C, D e E) e uma lat
 
 Declarar lógica, ordem, atraso, área e cancelamento antes da ativação. Conservar carga, cobertura, duração e efeitos. Desarme exige acesso, instrumento e conhecimento, e seu bônus +1 é restrito a mecanismo simples conhecido. Abortar a tentativa não recupera a ação nem carga já consumida. A comparação de atributos e os quatro estados E/OU foram verificados por cálculo determinístico; as condições ambientais e a movimentação foram examinadas em simulação narrativa de mesa.
 
+## 6. Caravana desaparecida — investigação, falsificação e escolha de rota
+
+**Estado:** simulação de mesa aprovada. Os ajustes foram incorporados à Wiki e ao catálogo da árvore.
+
+### Fichas e investimento
+
+| Atributo | Investigador nível 55 | Falsificador nível 60 |
+| --- | ---: | ---: |
+| FOR | 20 (-3) | 30 (-3) |
+| AGI | 60 (-1) | 80 (0) |
+| PER | 160 (+2) | 80 (0) |
+| CON | 30 (-3) | 40 (-2) |
+| INT | 200 (+3) | 250 (+4) |
+| ESP | 22 (-3) | 32 (-3) |
+| CTR | 20 (-3) | 30 (-3) |
+| POT | 20 (-3) | 30 (-3) |
+| TEC | 220 (+3) | 160 (+2) |
+| Total de atributos | 532 | 572 |
+
+O investigador domina Investigação de Campo 5, Analítico 5, Explorador Ardiloso 5 e Leitura Cartográfica 5 (20 Perks). Os requisitos são nível 1 para Investigação e Explorador, Investigação 5 para Analítico e Explorador 5 para Cartografia. O falsificador possui conhecimento de adulteração e preparação de terreno como premissa narrativa do teste; nenhuma skill nova é atribuída a ele.
+
+### Cenário e informação disponível
+
+A caravana desapareceu na travessia de um rio. O grupo encontra uma ponte destruída, rastros de rodas que desaparecem perto da margem sul, manchas de sangue e vegetação reorganizada. O mapa antigo indica uma estrada sul de 4 km e uma trilha norte de 6 km. Essas distâncias são parâmetros da cena. A rota sul tem um deslizamento parcialmente oculto e sinais preparados para atrair os investigadores. A rota norte possui uma subida e marcas reais de rodas junto a um desvio já conhecido no mapa. A chuva recente revelou algumas marcas e apagou outras.
+
+O árbitro conhece a verdade: os saqueadores deslocaram a caravana pela trilha norte e plantaram evidências no sul. O investigador precisa descobrir isso a partir dos vestígios. A localização final, identidade dos responsáveis, número exato de pessoas e condição dos desaparecidos não são fornecidos automaticamente.
+
+### Etapa 1 — Investigação de Campo
+
+Marcas expostas de rodas, sangue e impactos podem ser examinadas diretamente. A procura das marcas ocultadas sob vegetação disputa PER +2 contra TEC +2 e termina empatada. O empate não revela toda a trilha. Uma pausa para examinar a margem permite notar, como nova evidência da cena, uma marca de roda revelada pela chuva e um galho quebrado. Investigação 5 reconstrói uma sequência provável de parada, alteração das pistas e retirada da caravana. A ausência de corpos impede concluir que alguém morreu.
+
+### Etapa 2 — Analítico contra a falsificação
+
+| Evidência | Confronto | Resultado |
+| --- | --- | --- |
+| Pegadas e sangue deliberadamente posicionados | INT +3 contra TEC +2 do executor | Margem +1. O investigador identifica inconsistências materiais: sangue concentrado em pontos sem continuidade, marcas sem ranhuras correspondentes de passagem e vegetação recolocada. A trilha sul perde credibilidade. |
+| Versão coerente preparada pelo falsificador, em uma variante | INT +3 contra INT +4 do autor | Margem -1. A história falsa continua plausível; não pode ser descartada somente pelo atributo. Busca de nova evidência ou registro independente pode permitir outra análise. |
+
+Analítico 5 usa o que as evidências sustentam. Há confiança alta de adulteração material na primeira variante e confiança apenas moderada de que a caravana seguiu ao norte. O paradeiro exato continua desconhecido. A vitória contra TEC não vence automaticamente a falsificação intelectual, e a derrota contra INT não obriga o narrador a declarar a versão falsa como verdade.
+
+### Etapa 3 — Explorador Ardiloso e Leitura Cartográfica
+
+Explorador 5 observa a margem e os sinais de deslizamento. Numa verificação situacional de rota segura, PER +2 recebe +1 e enfrenta TEC +2 do responsável pela ocultação do perigo. Margem +1 identifica sinais suficientes de risco na rota sul. Sem o bônus, o confronto empata. O bônus aplica-se nessa verificação; localizar o gatilho exato de uma armadilha, interpretá-la e desarmá-la continuam sendo resoluções próprias.
+
+| Opção | Informação observada | Decisão |
+| --- | --- | --- |
+| Sul, 4 km | Ponte inutilizável, deslizamento suspeito e trilha adulterada | Evitar até investigar e confirmar passagem segura. |
+| Norte, 6 km | Subida, desvio conhecido no mapa e marcas compatíveis de rodas | Seguir a rota como hipótese melhor sustentada; verificar novos trechos à medida que avança. |
+
+Leitura Cartográfica 3 compara a ponte marcada com o terreno atual, 4 reconhece o desvio, e 5 permite registrar no mapa a ponte destruída, o risco observado e o caminho percorrido. A rota norte é recomendada pelas evidências, não por garantia de segurança. Segmentos não examinados permanecem desconhecidos.
+
+### Resultado e decisões aprovadas
+
+Os cinco confrontos foram testados deterministicamente com a escala oficial: empate de busca (0), vitória contra adulteração física (+1), derrota contra encenação intelectual (-1), vitória de escolha de rota com bônus (+1) e empate sem bônus (0). A sequência, o efeito da chuva e as rotas foram simulados narrativamente.
+
+- Separar observação de interpretação. Pistas legíveis podem ser registradas diretamente; o ocultamento deliberado usa PER contra TEC. Quando houver dúvida interpretativa disputada, usar INT contra INT ou TEC conforme o tipo de adulteração.
+- No estágio 5 de Analítico, registrar evidência, hipótese e confiança (alta, moderada ou baixa), sem porcentagens automáticas. Empate ou falha mantém hipóteses abertas; uma nova análise exige evidência ou condição distinta.
+- Restringir o +1 de Explorador Ardiloso 5 à verificação situacional de rota, passagem ou risco ambiental após observação, sem acumular com sensor equivalente na mesma busca.
+- Leitura Cartográfica registra trechos observados, obstáculos, rotas conhecidas e trechos ainda não confirmados. Uma estimativa de distância não garante condições de trânsito nem chegada segura.
+
+**Referências da cena:** [Investigação de Campo](https://queiroz21.github.io/shogun_jidai/index.html#investigacao-de-campo) · [Analítico](https://queiroz21.github.io/shogun_jidai/index.html#analitico) · [Explorador Ardiloso](https://queiroz21.github.io/shogun_jidai/index.html#explorador-ardiloso) · [Leitura Cartográfica](https://queiroz21.github.io/shogun_jidai/index.html#leitura-cartografica).
+
 ## Referências
 
 - [Revisão da árvore Mental](revisao-arvore-mental.md)

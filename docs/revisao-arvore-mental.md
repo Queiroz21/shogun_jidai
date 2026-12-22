@@ -186,7 +186,7 @@ Regras aprovadas: declarar se a lógica E requer simultaneidade ou um mecanismo 
 
 Os cinco testes de caça, rastreio e armadilhas estão reunidos no [registro de simulações para consulta](testes-caca-rastreio-armadilhas.md).
 
-## Próximo lote em revisão — investigação e exploração
+## Lote publicado — investigação e exploração
 
 | Skill | Requisito confirmado | Caso de teste proposto |
 | --- | --- | --- |
@@ -195,7 +195,7 @@ Os cinco testes de caça, rastreio e armadilhas estão reunidos no [registro de 
 | Explorador Ardiloso | Nível 1 | Reconhecer caminho instável, emboscada e evidências de armadilha; aplicar bônus situacional. |
 | Leitura Cartográfica | Explorador Ardiloso 5 | Comparar mapa antigo e terreno alterado, escolher rota e registrar os perigos observados. |
 
-Cada skill mantém cinco estágios de 1 Perk. A cena proposta envolve uma caravana desaparecida, uma ponte destruída, vestígios adulterados e duas rotas de investigação. A revisão desses casos aguarda análise antes de novos ajustes.
+Cada skill mantém cinco estágios de 1 Perk. A cena da caravana desaparecida, ponte destruída, vestígios adulterados e duas rotas foi testada. Os cinco confrontos numéricos e a reconstrução narrativa constam no [registro detalhado de simulações](testes-caca-rastreio-armadilhas.md#6-caravana-desaparecida--investigação-falsificação-e-escolha-de-rota). Os ajustes de interpretação, grau de confiança, bônus de rota e mapa foram aprovados e sincronizados na Wiki e no catálogo.
 
 ## Situação da árvore Física
 

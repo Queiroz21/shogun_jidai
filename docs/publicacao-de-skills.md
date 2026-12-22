@@ -71,3 +71,11 @@
 - Desarme exige acesso, instrumento, conhecimento e uma ação. O bônus +1 TEC vale para componente simples conhecido; margem mínima dois preserva um componente no estágio 4. Estágio 5 permite abortar antes da ativação uma vez por cena, consumindo a ação.
 - Caso de perseguição aprovado: [registro detalhado de testes](testes-caca-rastreio-armadilhas.md#5-perseguição--mecanismos-avançados-dispersão-e-desarme). Os quatro estados das placas e confrontos numéricos foram conferidos; a cobertura de quatro casas permanece parâmetro experimental.
 - As quatro descrições foram sincronizadas na Wiki e no catálogo. IDs, pais, status, cinco estágios e requisitos comparados com `skill_purchase_rules`; as demais entradas foram conferidas após a gravação.
+
+### Investigação de Campo, Analítico, Explorador Ardiloso e Leitura Cartográfica
+
+- Slugs `investigacao-de-campo`, `analitico`, `explorador-ardiloso`, `leitura-cartografica`; IDs `investigacao_de_campo`, `analitico`, `explorador_ardiloso`, `leitura_cartografica`. Cinco estágios a 1 Perk por estágio. Requisitos respectivos: nível 1; Investigação de Campo 5; nível 1; Explorador Ardiloso 5.
+- Pistas legíveis são registradas diretamente. A busca de vestígio ocultado usa PER contra TEC. A interpretação disputada usa INT contra TEC para adulteração material ou INT contra INT para encenação intelectual.
+- Analítico 5 registra evidência, hipótese e confiança alta, moderada ou baixa. Nova análise exige evidência ou condição distinta. Explorador 5 aplica +1 somente à verificação situacional de rota, passagem ou risco ambiental após observação. Cartografia registra caminhos e perigos observados e trechos ainda não confirmados.
+- Caso aprovado: [caravana desaparecida](testes-caca-rastreio-armadilhas.md#6-caravana-desaparecida--investigação-falsificação-e-escolha-de-rota). Cinco confrontos numéricos conferidos; rotas avaliadas em simulação narrativa.
+- Wiki e catálogo sincronizados, com releitura do Firestore. IDs, pais, cinco estágios, status e igualdade dos requisitos com `skill_purchase_rules` verificados.
