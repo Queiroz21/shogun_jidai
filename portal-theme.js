@@ -22,7 +22,7 @@
   const wikiLinks = [
     ["Jutsus", "index.html#jutsus", "catalog-jutsus"], ["Skills", "index.html#skills", "catalog-skills"],
     ["Regras", "regras.html"], ["História", "historia.html"], ["Clãs", "clas.html"], ["Marionetes", "oficios.html#marionetes"],
-    ["Guia da Wiki", "guia.html"]
+    ["Caça e sensoriamento", "caca-sensoriamento.html"], ["Guia da Wiki", "guia.html"]
   ];
 
   function currentLink(list) {
