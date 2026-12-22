@@ -51,6 +51,7 @@
 
 .base-resources dt { font-size: .875rem; }
 .base-resources dd { margin: .2rem 0 0; font-weight: 750; }
+.base-resources .resource-formula { color: #c9b3d6; font-size: .75rem; font-weight: 400; }
 
 .base-attributes-table {
   width: 100%;

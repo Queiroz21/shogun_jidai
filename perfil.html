@@ -496,7 +496,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=cao-extra">
+  <link rel="stylesheet" href="perfil-ficha.css?v=formulas1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=bolsa1"></script>
@@ -1191,6 +1191,10 @@ function setupDeferredAttributes(fichaId) {
 }
 
 function renderAttributeSheet() {
+// Mesmas fórmulas de recursosDaFicha (ficha-base.js), para exibição nos cartões.
+const formulasDosRecursos = {
+  HP: "3 × (FOR + CON)", Chakra: "2 × (ESP + INT)", Vigor: "2 × (ESP + CON)", TEC: "PER + AGI"
+};
 const base = userData.atributosBase;
 renderCombatProfile(base);
 const legacyLabels = { hp: "HP", sta: "STA", ag: "AG", ch: "CH", vl: "VL", pm: "PM", fo: "FO" };
@@ -1236,7 +1240,10 @@ for (const [name, value] of resources) {
   const number = document.createElement("dd");
   term.textContent = name;
   number.textContent = value;
-  group.append(term, number);
+  const formula = document.createElement("dd");
+  formula.className = "resource-formula";
+  formula.textContent = formulasDosRecursos[name];
+  group.append(term, number, formula);
   resourceList.append(group);
 }
 const axes = attributes.map(({ code, value }, index) => ({
