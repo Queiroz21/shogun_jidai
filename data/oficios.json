@@ -40,7 +40,7 @@
     "Cada região tem seus animais (planilha do bestiário): Fogo 38, Água 30, Vento 30, Relâmpago 30, Pedra 30.",
     "Caçar gasta expedição (mesma regra da coleta: você escolhe o animal e o site sorteia quanto rende). Rank B ou maior gasta 2 expedições.",
     "Rank C ou maior pede grupo (C 2 · A 3 · S 4 pessoas). Animal não comestível só dá partes (alquimia e equipamento).",
-    "Territórios errantes (Refúgio do Degelo, Vale dos Foragidos e Savana dos Sem-Clã): 30 animais próprios, 10 em cada, do E ao S. A carne leva o bônus do território.",
+    "Territórios errantes (Refúgio do Degelo, Vale dos Foragidos e Savana dos Sem-Clã): 30 animais próprios, 10 em cada, do E ao S. A carne leva o bônus do território. Os animais dos territórios errantes são extremamente hostis: atacam quem entra no território, mesmo sem provocação, e isso vale do rank E ao S.",
     "Neve (Tundra dos Ventos Gelados e Cordilheira Nevada): 23 animais de frio, borda E–C e interior B–S. Carne da neve dá o bônus Sangue Quente."
    ]
   },
@@ -388,7 +388,7 @@
    "vale-dos-foragidos": "Passo de Vau: atravessa rio e brejo sem perder tempo e sem molhar a carga.",
    "savana-dos-sem-cla": "Couro de Poeira: −50% de desgaste por sol, sede e poeira em campo aberto."
   },
-  "regra": "Cada território errante tem a própria fauna (10 bichos, E a S). Os bichos só aparecem no território deles.",
+  "regra": "Cada território errante tem a própria fauna (10 bichos, E a S). Os bichos só aparecem no território deles. Os animais dos territórios errantes são extremamente hostis: atacam quem entra no território, mesmo sem provocação, e isso vale do rank E ao S.",
   "animais": {
    "refugio-do-degelo": [
     "tanuki-do-degelo",
@@ -4905,7 +4905,7 @@
    "carne": "Não comestível",
    "comportamento": "Mortal",
    "uso_alquimico": "Veneno A",
-   "recursos": "Ferrão lendável",
+   "recursos": "Ferrão lendário",
    "arquetipo": "escorpiao",
    "tile": "caca-ventos-escorpiao-rei-carmesim",
    "caca": {
@@ -6367,7 +6367,7 @@
    "carne": "Carne rara",
    "comportamento": "Domínio aéreo total",
    "uso_alquimico": "Olhos alquímicos A",
-   "recursos": "Penas lendáveis",
+   "recursos": "Penas lendárias",
    "arquetipo": "rapina",
    "tile": "caca-relampago-aguia-rei-dos-picos",
    "caca": {
@@ -7745,7 +7745,7 @@
    "carne": "Não comestível",
    "comportamento": "Mortal absoluto",
    "uso_alquimico": "Veneno A",
-   "recursos": "Ferrão lendável",
+   "recursos": "Ferrão lendário",
    "arquetipo": "escorpiao",
    "tile": "caca-pedra-escorpiao-rei-de-obsidiana",
    "caca": {
@@ -9178,15 +9178,15 @@
    "comestivel": true,
    "descricao": "Bicho redondo de máscara escura que vive de restos dos errantes. Dizem que engana quem o persegue.",
    "carne": "Carne leve e gordurosa",
-   "comportamento": "Rouba comida dos acampamentos de noite; foge para a toca",
+   "comportamento": "Noturno; invade o acampamento em bando e morde quem chega perto da comida",
    "uso_alquimico": "Gordura usada em pomada contra rachadura",
    "recursos": "Pelo listrado para forro de luva",
    "arquetipo": "lobo",
    "tile": "caca-errante-refugio-do-degelo-tanuki-do-degelo",
    "caca": {
     "metodo": "rastreio e emboscada",
-    "periodo": "diurno",
-    "perigo": "baixo",
+    "periodo": "noturno",
+    "perigo": "extremamente hostil (ameaça de rank E)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -9226,7 +9226,7 @@
    "comestivel": true,
    "descricao": "Lebre que troca o pelo branco pelo pardo quando a neve derrete. No meio do ano fica malhada.",
    "carne": "Carne leve e magra",
-   "comportamento": "Corre em zigue-zague entre poças e montes de neve",
+   "comportamento": "Ataca com coices e mordidas quem pisa na clareira dela; corre em zigue-zague e volta pelas costas",
    "uso_alquimico": "Sangue usado em pomadas simples",
    "recursos": "Pele parda para remendos",
    "arquetipo": "coelho",
@@ -9234,7 +9234,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "baixo",
+    "perigo": "extremamente hostil (ameaça de rank E)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -9274,7 +9274,7 @@
    "comestivel": false,
    "descricao": "Caçadora pequena de pelo castanho e peito amarelo. A pele vale bem na troca entre errantes.",
    "carne": "",
-   "comportamento": "Ágil, salta de galho em galho e morde quando acuada",
+   "comportamento": "Salta dos galhos no rosto do invasor; morde e não larga",
    "uso_alquimico": "Glândula de cheiro usada em iscas",
    "recursos": "Pele macia de marta para golas",
    "arquetipo": "roedor",
@@ -9282,7 +9282,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "moderado",
+    "perigo": "extremamente hostil (ameaça de rank D)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -9315,7 +9315,7 @@
    "comestivel": true,
    "descricao": "Ave grande e negra de sobrancelha vermelha. O canto ao amanhecer denuncia onde está.",
    "carne": "Carne nobre e escura",
-   "comportamento": "Faz dança de exibição no alvorecer; voa baixo quando assustado",
+   "comportamento": "Territorial; avança com esporas e bico em quem ouve seu canto de perto",
    "uso_alquimico": "Moela usada em digestivos",
    "recursos": "Penas em lira de galo-silvestre para flechas",
    "arquetipo": "ave",
@@ -9323,7 +9323,7 @@
    "caca": {
     "metodo": "arco ou zarabatana",
     "periodo": "diurno",
-    "perigo": "moderado",
+    "perigo": "extremamente hostil (ameaça de rank D)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -9363,7 +9363,7 @@
    "comestivel": true,
    "descricao": "Cervo de pintas brancas que desce da Cordilheira quando a neve derrete.",
    "carne": "Carne energética",
-   "comportamento": "Anda em grupo; assobia alto para avisar do perigo e dispara",
+   "comportamento": "Assobia para chamar o grupo; todos investem juntos com os chifres",
    "uso_alquimico": "Chifre novo (veludo) usado em fortificantes",
    "recursos": "Chifres para cabos de arma; Couro malhado para botas",
    "arquetipo": "cervo",
@@ -9371,7 +9371,7 @@
    "caca": {
     "metodo": "caçada em grupo",
     "periodo": "diurno",
-    "perigo": "alto",
+    "perigo": "extremamente hostil (ameaça de rank C)",
     "grupo_minimo": 2,
     "expedicoes": 1,
     "status": "proposta"
@@ -9412,7 +9412,7 @@
    "comestivel": false,
    "descricao": "Gato grande de orelhas em pincel e pés largos que não afundam na neve mole.",
    "carne": "",
-   "comportamento": "Emboscada furtiva; segue rastros por dias",
+   "comportamento": "Segue o rastro do ninja por dias; emboscada furtiva, direto no pescoço",
    "uso_alquimico": "Olhos usados em colírio de visão noturna",
    "recursos": "Pele de lince para mantos de camuflagem; Garras de lince para armas",
    "arquetipo": "felino",
@@ -9420,7 +9420,7 @@
    "caca": {
     "metodo": "rastreio e contra-emboscada",
     "periodo": "diurno",
-    "perigo": "alto",
+    "perigo": "extremamente hostil (ameaça de rank C)",
     "grupo_minimo": 2,
     "expedicoes": 1,
     "status": "proposta"
@@ -9454,15 +9454,15 @@
    "comestivel": true,
    "descricao": "Urso enorme que aprendeu que acampamento de errante tem comida. Volta toda noite.",
    "carne": "Carne pesada e gordurosa",
-   "comportamento": "Saqueia depósitos de comida; investida brutal se encurralado",
+   "comportamento": "Noturno; destrói barracas atrás de comida e persegue quem foge; investida brutal",
    "uso_alquimico": "Bile usada em remédios fortes",
    "recursos": "Pele parda de urso para mantos; Garras de urso-pardo para armas; Banha de urso para conservar bento",
    "arquetipo": "urso",
    "tile": "caca-errante-refugio-do-degelo-urso-pardo-saqueador",
    "caca": {
     "metodo": "combate direto (equipe)",
-    "periodo": "diurno",
-    "perigo": "perigoso",
+    "periodo": "noturno",
+    "perigo": "extremamente hostil (ameaça de rank B)",
     "grupo_minimo": 2,
     "expedicoes": 2,
     "status": "proposta"
@@ -9504,7 +9504,7 @@
    "comestivel": true,
    "descricao": "Javali coberto de lama congelada, que vira uma couraça. Lâmina comum escorrega.",
    "carne": "Carne pesada",
-   "comportamento": "Investida frontal; ataca em bando quando ferido",
+   "comportamento": "Investida frontal ao primeiro cheiro de gente; ferido, chama o bando",
    "uso_alquimico": "Sangue usado em estimulantes",
    "recursos": "Presas para pontas de arma; Couro grosso de javali-de-lama para armaduras",
    "arquetipo": "javali",
@@ -9512,7 +9512,7 @@
    "caca": {
     "metodo": "combate direto (equipe)",
     "periodo": "diurno",
-    "perigo": "perigoso",
+    "perigo": "extremamente hostil (ameaça de rank B)",
     "grupo_minimo": 2,
     "expedicoes": 2,
     "status": "proposta"
@@ -9553,15 +9553,15 @@
    "comestivel": true,
    "descricao": "Lobos cinza-escuros que andam na trilha dos foragidos. Quem dorme sem fogueira vira caça.",
    "carne": "Carne energética",
-   "comportamento": "Matilha que segue os errantes de longe e ataca o mais fraco",
+   "comportamento": "Noturno; matilha que cerca os errantes e ataca primeiro o mais fraco",
    "uso_alquimico": "Sangue usado em pílulas de stamina",
    "recursos": "Pele de lobo-sombra para mantos; Presas de lobo-sombra para armas",
    "arquetipo": "lobo",
    "tile": "caca-errante-refugio-do-degelo-lobo-sombra-do-degelo",
    "caca": {
     "metodo": "caçada em grupo",
-    "periodo": "diurno",
-    "perigo": "muito perigoso",
+    "periodo": "noturno",
+    "perigo": "extremamente hostil (ameaça de rank A)",
     "grupo_minimo": 3,
     "expedicoes": 2,
     "status": "proposta"
@@ -9602,7 +9602,7 @@
    "comestivel": false,
    "descricao": "Cervo branco de galhada feita de gelo, que derrete e renasce todo ano. Os errantes deixam oferendas para ele.",
    "carne": "",
-   "comportamento": "Aparece na névoa e some; quem o fere sem respeito se perde no frio",
+   "comportamento": "Surge da névoa e ataca quem entra no coração do Refúgio; o frio dele prende os pés do invasor",
    "uso_alquimico": "Chifre de gelo usado em alquimia S",
    "recursos": "Galhada de gelo eterno para selos e armas; Couro do espírito para mantos",
    "arquetipo": "cervo",
@@ -9610,7 +9610,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "letal",
+    "perigo": "extremamente hostil (ameaça de rank S)",
     "grupo_minimo": 4,
     "expedicoes": 2,
     "status": "proposta"
@@ -9644,7 +9644,7 @@
    "comestivel": true,
    "descricao": "Lontra esperta que vive debaixo das palafitas e rouba peixe dos pescadores foragidos.",
    "carne": "Carne leve",
-   "comportamento": "Brincalhona; rouba peixe das redes e mergulha",
+   "comportamento": "Vira redes e barcos; morde mãos e pés de quem entra na água",
    "uso_alquimico": "Gordura usada em óleo de impermeabilizar",
    "recursos": "Pele impermeável para bolsas",
    "arquetipo": "foca",
@@ -9652,7 +9652,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "baixo",
+    "perigo": "extremamente hostil (ameaça de rank E)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -9692,15 +9692,15 @@
    "comestivel": false,
    "descricao": "Sapo grande e verrugoso que canta a noite toda. Cachorro que morde passa mal.",
    "carne": "",
-   "comportamento": "Fica parado; solta veneno pela pele quando apertado",
+   "comportamento": "Noturno; salta em quem se aproxima e espirra veneno pela pele",
    "uso_alquimico": "Veneno de pele usado em venenos leves",
    "recursos": "Pele verrugosa para cola de flecha",
    "arquetipo": "sapo",
    "tile": "caca-errante-vale-dos-foragidos-sapo-cururu-do-vale",
    "caca": {
     "metodo": "rastreio e emboscada",
-    "periodo": "diurno",
-    "perigo": "baixo",
+    "periodo": "noturno",
+    "perigo": "extremamente hostil (ameaça de rank E)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -9733,7 +9733,7 @@
    "comestivel": true,
    "descricao": "Garça alta e paciente. Os errantes dizem que quem caça garça aprende a esperar.",
    "carne": "Carne leve",
-   "comportamento": "Fica imóvel na água e voa longe ao primeiro barulho",
+   "comportamento": "Fica imóvel na água e ataca com o bico, mirando os olhos",
    "uso_alquimico": "Bico moído usado em pó de cura",
    "recursos": "Penas cinzentas para flechas",
    "arquetipo": "ave",
@@ -9741,7 +9741,7 @@
    "caca": {
     "metodo": "arco ou zarabatana",
     "periodo": "diurno",
-    "perigo": "moderado",
+    "perigo": "extremamente hostil (ameaça de rank D)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -9781,7 +9781,7 @@
    "comestivel": true,
    "descricao": "Tartaruga de casco serrilhado e boca de bico. Não solta o que morde.",
    "carne": "Carne pesada",
-   "comportamento": "Esconde-se na lama e morde com força de quebrar dedo",
+   "comportamento": "Espera na lama e morde quem atravessa, com força de quebrar dedo; não solta",
    "uso_alquimico": "Casco moído usado em fortificantes",
    "recursos": "Casco duro para escudos pequenos",
    "arquetipo": "tartaruga",
@@ -9789,7 +9789,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "moderado",
+    "perigo": "extremamente hostil (ameaça de rank D)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -9829,7 +9829,7 @@
    "comestivel": false,
    "descricao": "Víbora pequena de manchas em anel. O veneno dela é o preferido dos envenenadores do vale.",
    "carne": "",
-   "comportamento": "Fica enrolada nas pedras; bote rápido e venenoso",
+   "comportamento": "Não foge nem avisa; bote rápido e venenoso em quem passa pelas pedras",
    "uso_alquimico": "Veneno usado em venenos de paralisia",
    "recursos": "Escamas pintadas para cabos",
    "arquetipo": "serpente",
@@ -9837,7 +9837,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "alto",
+    "perigo": "extremamente hostil (ameaça de rank C)",
     "grupo_minimo": 2,
     "expedicoes": 1,
     "status": "proposta"
@@ -9870,7 +9870,7 @@
    "comestivel": true,
    "descricao": "Descendentes dos cães que clãs foragidos largaram para trás. Ainda reconhecem o assobio de ninja.",
    "carne": "Carne energética",
-   "comportamento": "Matilha de cães largados; cerca a presa em grupo",
+   "comportamento": "Matilha que caça gente; cerca o grupo e ataca de todos os lados",
    "uso_alquimico": "Sangue usado em estimulantes",
    "recursos": "Pele de cão-selvagem para mantos; Dentes para colares e iscas",
    "arquetipo": "lobo",
@@ -9878,7 +9878,7 @@
    "caca": {
     "metodo": "caçada em grupo",
     "periodo": "diurno",
-    "perigo": "alto",
+    "perigo": "extremamente hostil (ameaça de rank C)",
     "grupo_minimo": 2,
     "expedicoes": 1,
     "status": "proposta"
@@ -9919,7 +9919,7 @@
    "comestivel": true,
    "descricao": "Crocodilo de focinho largo que manda nos vaus. Ninguém atravessa o rio sem olhar duas vezes.",
    "carne": "Carne pesada",
-   "comportamento": "Espera na água turva e arrasta a presa para o fundo",
+   "comportamento": "Ataca tudo que entra na água e arrasta para o fundo; persegue até a margem",
    "uso_alquimico": "Glândula usada em reagente de força",
    "recursos": "Couro de crocodilo-do-vau para armaduras; Dentes de crocodilo-do-vau para armas",
    "arquetipo": "lagarto",
@@ -9927,7 +9927,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "perigoso",
+    "perigo": "extremamente hostil (ameaça de rank B)",
     "grupo_minimo": 2,
     "expedicoes": 2,
     "status": "proposta"
@@ -9968,7 +9968,7 @@
    "comestivel": false,
    "descricao": "Corvo do tamanho de uma águia. Esconde no ninho tudo que rouba dos errantes, até selos.",
    "carne": "",
-   "comportamento": "Rouba objetos brilhantes, kunai e pergaminhos; ataca em bando",
+   "comportamento": "Bando que mergulha sobre os viajantes; arranca kunai e pergaminhos e bica os olhos",
    "uso_alquimico": "Olhos usados em colírio de visão distante",
    "recursos": "Penas negras de corvo para flechas silenciosas",
    "arquetipo": "rapina",
@@ -9976,7 +9976,7 @@
    "caca": {
     "metodo": "arco ou zarabatana",
     "periodo": "diurno",
-    "perigo": "perigoso",
+    "perigo": "extremamente hostil (ameaça de rank B)",
     "grupo_minimo": 2,
     "expedicoes": 2,
     "status": "proposta"
@@ -10009,7 +10009,7 @@
    "comestivel": true,
    "descricao": "Urso negro com uma lua crescente branca no peito. Os foragidos o chamam de guarda do vale.",
    "carne": "Carne nobre",
-   "comportamento": "Sobe em árvore e ataca de cima; combate brutal",
+   "comportamento": "Ataca de cima das árvores quem entra no bambuzal; combate brutal, não recua",
    "uso_alquimico": "Bile usada em remédios fortes de cura",
    "recursos": "Pele negra de urso-da-lua para mantos; Garras de urso-da-lua para armas",
    "arquetipo": "urso",
@@ -10017,7 +10017,7 @@
    "caca": {
     "metodo": "combate direto (equipe)",
     "periodo": "diurno",
-    "perigo": "muito perigoso",
+    "perigo": "extremamente hostil (ameaça de rank A)",
     "grupo_minimo": 3,
     "expedicoes": 2,
     "status": "proposta"
@@ -10058,7 +10058,7 @@
    "comestivel": true,
    "descricao": "Salamandra do tamanho de um barco, com mil anos. Dizem que ela escolheu o vale para os foragidos viverem.",
    "carne": "Carne mítica",
-   "comportamento": "Dorme no fundo por anos; quando acorda, engole o que estiver no rio",
+   "comportamento": "Desperta com qualquer passo no poço; engole o que alcança e persegue rio abaixo",
    "uso_alquimico": "Muco usado em alquimia S de regeneração",
    "recursos": "Pele da salamandra para armaduras; Glândulas para pílulas de chakra",
    "arquetipo": "lagarto",
@@ -10066,7 +10066,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "letal",
+    "perigo": "extremamente hostil (ameaça de rank S)",
     "grupo_minimo": 4,
     "expedicoes": 2,
     "status": "proposta"
@@ -10107,7 +10107,7 @@
    "comestivel": true,
    "descricao": "Ave cinza de bolinhas brancas. O barulho do bando avisa os nômades de que alguém chegou.",
    "carne": "Carne leve",
-   "comportamento": "Anda em bando barulhento; corre mais do que voa",
+   "comportamento": "Bando barulhento que parte para cima com bicadas e esporas",
    "uso_alquimico": "Moela usada em digestivos",
    "recursos": "Penas pintadas para enfeites e flechas",
    "arquetipo": "ave",
@@ -10115,7 +10115,7 @@
    "caca": {
     "metodo": "arco ou zarabatana",
     "periodo": "diurno",
-    "perigo": "baixo",
+    "perigo": "extremamente hostil (ameaça de rank E)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -10155,7 +10155,7 @@
    "comestivel": true,
    "descricao": "Roedor de patas compridas que pula como canguru. Comida de quem não tem nada.",
    "carne": "Carne pouca e simples",
-   "comportamento": "Salta longe nas patas de trás; vive em tocas",
+   "comportamento": "Salta das tocas em bando e morde as pernas de quem pisa no ninho",
    "uso_alquimico": "Gordura usada em pomada simples",
    "recursos": "Pele miúda para remendos",
    "arquetipo": "roedor",
@@ -10163,7 +10163,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "baixo",
+    "perigo": "extremamente hostil (ameaça de rank E)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -10203,7 +10203,7 @@
    "comestivel": true,
    "descricao": "Gazela pequena de listra escura no flanco, quase da cor da poeira.",
    "carne": "Carne leve e magra",
-   "comportamento": "Corre muito e salta alto para despistar",
+   "comportamento": "Não foge; ganha velocidade e investe com os chifres",
    "uso_alquimico": "Chifres moídos usados em fortificantes leves",
    "recursos": "Couro fino de gazela para bolsas",
    "arquetipo": "cabra",
@@ -10211,7 +10211,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "moderado",
+    "perigo": "extremamente hostil (ameaça de rank D)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -10251,15 +10251,15 @@
    "comestivel": false,
    "descricao": "Cachorro-do-mato de dorso preto. Uiva junto com as tendas e some quando amanhece.",
    "carne": "",
-   "comportamento": "Astuto, segue os nômades e rouba sobras",
+   "comportamento": "Noturno; segue os nômades em dupla e ataca quem dorme ou fica para trás",
    "uso_alquimico": "Bile usada em digestivos",
    "recursos": "Pele de chacal para capuz",
    "arquetipo": "lobo",
    "tile": "caca-errante-savana-dos-sem-cla-chacal-da-poeira",
    "caca": {
     "metodo": "rastreio e emboscada",
-    "periodo": "diurno",
-    "perigo": "moderado",
+    "periodo": "noturno",
+    "perigo": "extremamente hostil (ameaça de rank D)",
     "grupo_minimo": 1,
     "expedicoes": 1,
     "status": "proposta"
@@ -10292,7 +10292,7 @@
    "comestivel": true,
    "descricao": "Javali de cara cheia de verrugas e presas viradas para cima. Ajoelha para comer.",
    "carne": "Carne pesada",
-   "comportamento": "Foge de rabo erguido; investida frontal se acuado",
+   "comportamento": "Investida frontal em quem chega às poças; derruba e volta a atacar",
    "uso_alquimico": "Sangue usado em estimulantes",
    "recursos": "Presas curvas para cabos e pontas; Couro de javali-verrugoso para botas",
    "arquetipo": "javali",
@@ -10300,7 +10300,7 @@
    "caca": {
     "metodo": "combate direto (equipe)",
     "periodo": "diurno",
-    "perigo": "alto",
+    "perigo": "extremamente hostil (ameaça de rank C)",
     "grupo_minimo": 2,
     "expedicoes": 1,
     "status": "proposta"
@@ -10341,7 +10341,7 @@
    "comestivel": false,
    "descricao": "Serpente longa e rápida, de boca preta por dentro. Mata em pouco tempo.",
    "carne": "",
-   "comportamento": "Rápida; dá vários botes seguidos",
+   "comportamento": "Persegue o invasor com a cabeça erguida; dá vários botes seguidos",
    "uso_alquimico": "Veneno usado em venenos fortes",
    "recursos": "Escamas cinzentas para cabos",
    "arquetipo": "serpente",
@@ -10349,7 +10349,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "alto",
+    "perigo": "extremamente hostil (ameaça de rank C)",
     "grupo_minimo": 2,
     "expedicoes": 1,
     "status": "proposta"
@@ -10382,15 +10382,15 @@
    "comestivel": true,
    "descricao": "Búfalo de chifres que se juntam na testa como um capacete. Manada ferida volta para vingar.",
    "carne": "Carne pesada e abundante",
-   "comportamento": "Manada protege os fracos; investida brutal em grupo",
+   "comportamento": "Manada investe junta ao ver gente; investida brutal que só para quando nada se mexe",
    "uso_alquimico": "Medula usada em fortificantes",
    "recursos": "Chifres largos para escudos; Couro grosso de búfalo para armaduras",
    "arquetipo": "boi",
    "tile": "caca-errante-savana-dos-sem-cla-bufalo-negro-dos-nomades",
    "caca": {
-    "metodo": "caçada em grupo",
+    "metodo": "combate direto (equipe)",
     "periodo": "diurno",
-    "perigo": "perigoso",
+    "perigo": "extremamente hostil (ameaça de rank B)",
     "grupo_minimo": 2,
     "expedicoes": 2,
     "status": "proposta"
@@ -10431,7 +10431,7 @@
    "comestivel": false,
    "descricao": "Felino magro de lágrimas pretas no rosto. Nenhum ninja sem chakra nas pernas o alcança.",
    "carne": "",
-   "comportamento": "Corrida curta mais rápida da savana; derruba a presa em segundos",
+   "comportamento": "Escolhe um alvo, dispara e o derruba em segundos",
    "uso_alquimico": "Tendões usados em reagente de velocidade",
    "recursos": "Couro pintado para mantos leves; Garras de guepardo para armas",
    "arquetipo": "felino",
@@ -10439,7 +10439,7 @@
    "caca": {
     "metodo": "rastreio e emboscada",
     "periodo": "diurno",
-    "perigo": "perigoso",
+    "perigo": "extremamente hostil (ameaça de rank B)",
     "grupo_minimo": 2,
     "expedicoes": 2,
     "status": "proposta"
@@ -10473,7 +10473,7 @@
    "comestivel": true,
    "descricao": "Leão de juba escura que domina a savana. Os clãs foragidos usam a juba como bandeira.",
    "carne": "Carne nobre",
-   "comportamento": "Bando de leoas cerca, o macho termina; combate brutal",
+   "comportamento": "Bando que caça ninjas; as leoas cercam, o macho termina; combate brutal",
    "uso_alquimico": "Coração usado em estimulantes fortes",
    "recursos": "Juba negra para mantos e estandartes; Presas de leão para armas",
    "arquetipo": "felino",
@@ -10481,7 +10481,7 @@
    "caca": {
     "metodo": "combate direto (equipe)",
     "periodo": "diurno",
-    "perigo": "muito perigoso",
+    "perigo": "extremamente hostil (ameaça de rank A)",
     "grupo_minimo": 3,
     "expedicoes": 2,
     "status": "proposta"
@@ -10522,7 +10522,7 @@
    "comestivel": true,
    "descricao": "Elefante enorme de presas que arrastam no chão. Lembra de cada ninja que feriu a manada.",
    "carne": "Carne de banquete",
-   "comportamento": "Manada de anciões; investida que derruba árvores e tendas",
+   "comportamento": "Manada ataca quem entra no cemitério; investida que derruba árvores e tendas",
    "uso_alquimico": "Medula usada em alquimia S",
    "recursos": "Marfim ancião para armas e selos; Couro de elefante para armaduras",
    "arquetipo": "elefante",
@@ -10530,7 +10530,7 @@
    "caca": {
     "metodo": "combate direto (equipe)",
     "periodo": "diurno",
-    "perigo": "letal",
+    "perigo": "extremamente hostil (ameaça de rank S)",
     "grupo_minimo": 4,
     "expedicoes": 2,
     "status": "proposta"
@@ -21451,7 +21451,7 @@
   },
   {
    "id": "ferrao-lendavel-de-escorpiao-rei-carmesim",
-   "nome": "Ferrão lendável de Escorpião-Rei Carmesim",
+   "nome": "Ferrão lendário de Escorpião-Rei Carmesim",
    "tipo": "material",
    "rank": "A",
    "regioes": [
@@ -21463,7 +21463,7 @@
   },
   {
    "id": "ferrao-lendavel-de-escorpiao-rei-de-obsidiana",
-   "nome": "Ferrão lendável de Escorpião-Rei de Obsidiana",
+   "nome": "Ferrão lendário de Escorpião-Rei de Obsidiana",
    "tipo": "material",
    "rank": "A",
    "regioes": [
@@ -21475,7 +21475,7 @@
   },
   {
    "id": "ferroes-lendaveis",
-   "nome": "Ferrões lendáveis",
+   "nome": "Ferrões lendários",
    "tipo": "material",
    "rank": "A",
    "regioes": [
@@ -21823,7 +21823,7 @@
   },
   {
    "id": "penas-lendaveis-de-aguia-rei-dos-picos",
-   "nome": "Penas lendáveis de Águia-Rei dos Picos",
+   "nome": "Penas lendárias de Águia-Rei dos Picos",
    "tipo": "material",
    "rank": "A",
    "regioes": [
@@ -33316,7 +33316,7 @@
     {
      "item": "ferrao-lendavel-de-escorpiao-rei-carmesim",
      "qtd": 1,
-     "nome": "Ferrão lendável de Escorpião-Rei Carmesim",
+     "nome": "Ferrão lendário de Escorpião-Rei Carmesim",
      "papel": "parte de outra criatura"
     },
     {
@@ -34148,7 +34148,7 @@
     {
      "item": "penas-lendaveis-de-aguia-rei-dos-picos",
      "qtd": 1,
-     "nome": "Penas lendáveis de Águia-Rei dos Picos",
+     "nome": "Penas lendárias de Águia-Rei dos Picos",
      "papel": "parte de outra criatura"
     },
     {
@@ -35051,7 +35051,7 @@
     {
      "item": "ferroes-lendaveis",
      "qtd": 2,
-     "nome": "Ferrões lendáveis"
+     "nome": "Ferrões lendários"
     },
     {
      "item": "liquen-luminar-runico",

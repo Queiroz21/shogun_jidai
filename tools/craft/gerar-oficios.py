@@ -197,6 +197,7 @@ for r in rows:
     if nome in ERR.AREA_ANIMAL:
         area = ERR.AREA_ANIMAL[nome]
         a["errante"] = True; a["areas"] = [area]; a["tile"] = f"caca-errante-{area}-{aid}"; a["status"] = "proposta"
+        a["caca"]["perigo"] = f"extremamente hostil (ameaça de rank {rank})"
         if come: a["bento"]["bonus_regiao"] = ERR.BONUS[area]
     animais.append(a)
     por_nome[slug(nome)] = a
@@ -604,7 +605,7 @@ CATEGORIAS = [
   "como_funciona": ["Cada região tem seus animais (planilha do bestiário): Fogo 38, Água 30, Vento 30, Relâmpago 30, Pedra 30.",
                     "Caçar gasta expedição (mesma regra da coleta: você escolhe o animal e o site sorteia quanto rende). Rank B ou maior gasta 2 expedições.",
                     "Rank C ou maior pede grupo (C 2 · A 3 · S 4 pessoas). Animal não comestível só dá partes (alquimia e equipamento).",
-                    f"Territórios errantes (Refúgio do Degelo, Vale dos Foragidos e Savana dos Sem-Clã): {sum(1 for a in animais if a.get('errante'))} animais próprios, 10 em cada, do E ao S. A carne leva o bônus do território.",
+                    f"Territórios errantes (Refúgio do Degelo, Vale dos Foragidos e Savana dos Sem-Clã): {sum(1 for a in animais if a.get('errante'))} animais próprios, 10 em cada, do E ao S. A carne leva o bônus do território. {ERR.HOSTIL}",
                     f"Neve (Tundra dos Ventos Gelados e Cordilheira Nevada): {sum(1 for a in animais if a.get('neve'))} animais de frio, borda E–C e interior B–S. Carne da neve dá o bônus Sangue Quente."]},
  {"id": "pesca", "nome": "Pesca", "icone": "🎣", "oficio": "caca", "resumo": "Peixes de água doce (rios, lagos, oásis, grutas) e de oceano, do rank E ao SS.",
   "como_funciona": ["Água doce existe em todas as regiões; oceano só nos mares e na costa.",
@@ -683,14 +684,18 @@ out = {
              "regra": "Borda (sul da Tundra, sopé da Cordilheira, costa gelada) E–C; interior e picos B–S. Os itens ficam na categoria da área.",
              "animais": [a["id"] for a in animais if a.get("neve")], "peixes": [p["id"] for p in peixes if p.get("neve")], "status": "proposta"},
     "errantes": {"nome": "Territórios errantes", "icone": "◇", "areas": ERR.AREAS, "nomes": ERR.NOMES, "bonus": ERR.BONUS,
-                 "regra": "Cada território errante tem a própria fauna (10 bichos, E a S). Os bichos só aparecem no território deles.",
+                 "regra": "Cada território errante tem a própria fauna (10 bichos, E a S). Os bichos só aparecem no território deles. " + ERR.HOSTIL,
                  "animais": {area: [a["id"] for a in animais if a.get("areas") == [area] and a.get("errante")] for area in ERR.AREAS}, "status": "proposta"},
     "avanco_bentos": avanco,
     "animais": animais, "peixes": peixes, "materiais": sorted(materiais.values(), key=lambda m: (RI.get(m["rank"], 9), m["id"])),
     "materiais_oficio": materiais_oficio, "barras": barras, "bentos": bentos, "pocoes": pocoes, "recursos": recursos,
     "armas": armas, "armaduras": armaduras, "pergaminhos": pergaminhos,
 }
-json.dump(out, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+texto = json.dumps(out, ensure_ascii=False, indent=1)
+# A planilha escreve "lendável"; corrige só o texto exibido (os ids ficam como estão).
+for errado, certo in (("errões lendáveis", "errões lendários"), ("enas lendáveis", "enas lendárias"), ("errão lendável", "errão lendário")):
+    texto = texto.replace(errado, certo)
+open(out_path, "w", encoding="utf-8").write(texto)
 print({k: len(v) for k, v in out.items() if isinstance(v, list)})
 semlink = [(a["id"], i["nome"]) for a in armaduras for i in a["ingredientes"] if not i["item"]]
 print("ingredientes de armadura sem material ligado:", len(semlink), semlink[:12])

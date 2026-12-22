@@ -44,7 +44,8 @@ function huntFor(areaIds) {
   if (!rows.length) return "";
   const order = ["E", "D", "C", "B", "A", "S", "SS"];
   rows.sort((a, b) => order.indexOf(a.rank) - order.indexOf(b.rank));
-  return `<h2>Caça</h2><ul class="chain">${rows.map(a => `<li>${rankTag(a.rank)} <img class="mini" src="assets/oficios/tiles/${esc(a.tile)}.png?v=fauna-errante1" alt="" loading="lazy" width="34" height="34" style="vertical-align:middle;image-rendering:pixelated"> <a href="oficios.html#animal/${encodeURIComponent(a.id)}">${esc(a.nome)}</a>${a.comestivel ? "" : " <small>(não comestível)</small>"}${areaIds.length > 1 && a.areas?.length ? ` <small>· ${esc(area.get(a.areas[0])?.nome || "")}</small>` : ""}</li>`).join("")}</ul>`;
+  const hostile = rows.some(a => a.errante) ? "<p>Todo animal errante é extremamente hostil: ataca quem entra no território, mesmo sem provocação.</p>" : "";
+  return `<h2>Caça</h2>${hostile}<ul class="chain">${rows.map(a => `<li>${rankTag(a.rank)} <img class="mini" src="assets/oficios/tiles/${esc(a.tile)}.png?v=fauna-errante1" alt="" loading="lazy" width="34" height="34" style="vertical-align:middle;image-rendering:pixelated"> <a href="oficios.html#animal/${encodeURIComponent(a.id)}">${esc(a.nome)}</a>${a.comestivel ? "" : " <small>(não comestível)</small>"}${areaIds.length > 1 && a.areas?.length ? ` <small>· ${esc(area.get(a.areas[0])?.nome || "")}</small>` : ""}</li>`).join("")}</ul>`;
 }
 
 // Limite da coleta direta; o rank do minério depende do veio.
@@ -456,7 +457,7 @@ Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL)]).then((
   });
   route();
   // Tiles do mapa local: carregados à parte, para a wiki funcionar mesmo se o atlas falhar.
-  getJson("data/oficios.json?v=armas-guia3").then(json => { fauna = json.animais; route(true); })
+  getJson("data/oficios.json?v=animais1").then(json => { fauna = json.animais; route(true); })
     .catch(error => console.warn("Caça indisponível na wiki:", error));
   import("./mapa-tiles.js?v=fauna-errante1").then(async tiles => {
     ZONE_AT = pos => pos ? tiles.zoneFor(pos) : null;

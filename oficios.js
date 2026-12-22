@@ -4,7 +4,7 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=armas-guia3";
+const DATA_URL = "data/oficios.json?v=animais1";
 const CRAFT_URL = "data/craft.json?v=neve1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
@@ -181,7 +181,8 @@ function howTo(id) {
     caca: [
       "Escolha uma presa da região, respeite seu grupo mínimo e combine o rendimento na cena.",
       "Uma caçada simples na região onde o grupo vive, até rank C, só exige bento se durar um dia inteiro ou mais.",
-      "Animais não comestíveis fornecem partes para alquimia e equipamento."
+      "Animais não comestíveis fornecem partes para alquimia e equipamento.",
+      "Nos territórios errantes todo animal é extremamente hostil: ataca quem entra, mesmo sem provocação, do rank E ao S."
     ],
     pesca: [
       "Pesque em um habitat compatível com o peixe: rios, lagos, oásis ou grutas para água doce, mares e costa para oceano.",
@@ -232,6 +233,22 @@ function armadurasTabela() {
     <div class="table-scroll"><table class="craft"><thead><tr><th>Peça</th><th>Lugar</th><th>Rank</th><th>DEF</th><th>Peso</th><th>Efeito</th></tr></thead><tbody>
     ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.slot)}</td><td>${rankTag(a.rank)}</td><td>${a.def}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
     </tbody></table></div>`;
+}
+// As quatro características de cada animal, lado a lado, por região (fechadas até alguém filtrar ou abrir).
+function caracteristicas(rows) {
+  const animals = rows.map(r => byId.get(decodeURIComponent(r.href.split("/")[1]))).filter(Boolean);
+  if (!animals.length) return "";
+  const order = ["E", "D", "C", "B", "A", "S", "SS"];
+  const group = a => a.errante ? `◇ ${territoryName(a)}` : a.neve ? "❄ Neve" : regionName(a.regiao);
+  const groups = new Map();
+  for (const a of animals) groups.set(group(a), [...(groups.get(group(a)) || []), a]);
+  const open = animals.length < data.animais.length;
+  return `<h2>Características dos animais</h2><p>Carne, jeito de caçar, uso alquímico e o que sobra para fabricar. Abra uma região ou use a busca e os filtros.</p>
+    ${[...groups].map(([name, list]) => `<details class="howto"${open ? " open" : ""}><summary>${esc(name)} (${list.length})</summary>
+      ${list[0].errante ? "<p><b>Extremamente hostis:</b> atacam quem entra no território, mesmo sem provocação.</p>" : ""}
+      <div class="table-scroll"><table class="craft"><thead><tr><th>Animal</th><th>Rank</th><th>Carne</th><th>Jeito de caçar</th><th>Uso alquímico</th><th>Partes</th></tr></thead><tbody>
+      ${list.sort((a, b) => order.indexOf(a.rank) - order.indexOf(b.rank)).map(a => `<tr><td>${link(a.id)}</td><td>${rankTag(a.rank)}</td><td>${a.comestivel ? esc(a.carne) : "Não comestível"}</td><td>${esc(a.comportamento)}</td><td>${esc(a.uso_alquimico)}</td><td>${esc(a.recursos)}</td></tr>`).join("")}
+      </tbody></table></div></details>`).join("")}`;
 }
 function gallery(rows) {
   return `<div class="item-gallery">${rows.map(r => `<a href="${r.href}" class="item-card">${img(r.pic, r.tile ? "tile mid" : "sprite")}<strong>${esc(r.label)}</strong><small>${esc(r.sub)}</small></a>`).join("") || "<p>Nada encontrado.</p>"}</div>`;
@@ -295,7 +312,7 @@ function overview(tab) {
       <h2>Ofícios</h2><p>Cada item é feito por um ofício. Novas listas de criação, artesanato e confecção entram aqui sem mudar a página.</p>
       <table class="craft"><thead><tr><th>Ofício</th><th>Faz</th><th>Prédios</th><th>Status</th></tr></thead><tbody>
       ${data.oficios.map(o => `<tr><td><b>${esc(o.nome)}</b></td><td>${o.faz.map(esc).join(", ") || "—"}</td><td>${o.predios.map(esc).join(", ") || "—"}</td><td>${esc(o.status)}</td></tr>`).join("")}</tbody></table>`;
-  if (tab === "caca") return head("Caça", `${data.animais.length} animais da planilha do bestiário.`) + howTo("caca") + gallery(rows);
+  if (tab === "caca") return head("Caça", `${data.animais.length} animais da planilha do bestiário.`) + howTo("caca") + caracteristicas(rows) + "<h2>Todos os animais</h2>" + gallery(rows);
   if (tab === "pesca") return head("Pesca", `${data.peixes.length} peixes (água doce e oceano, E–SS) + ${data.animais.filter(a => a.pesca).length} aquáticos do bestiário.`) + howTo("pesca") + gallery(rows);
   if (tab === "bentos") return head("Bentos", "Provisões que podem ser preparadas na própria cena da viagem.") + howTo("bento") + rulesTable() + advanceTable() + "<h2>Todos os bentos</h2>" + gallery(rows);
   if (tab === "pocoes") return head("Poções", `${data.pocoes.length} itens criados do Guia 3 (pomadas, pílulas, antídotos, venenos e elixires).`) + howTo("pocao")

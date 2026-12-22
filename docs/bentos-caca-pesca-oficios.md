@@ -60,7 +60,7 @@ Cada região cozinha com o que caça, pesca e colhe, e a proteína leva o bônus
 Fogo "Calor da Floresta" (frio leve e noite na mata) · Água "Maresia" (sede e enjoo no mar) · Vento "Sombra do Oásis" (−50% calor e sede)
 · Relâmpago "Ar das Alturas" (altitude e tempestade) · Pedra "Pés de Pedra" (terreno pedregoso).
 Subir de rank pede o prédio da vila (tabela acima), então o bento acompanha o crescimento da vila.
-Zona errante não tem animais (planilha): quem vai para lá leva o bento pronto.
+Territórios errantes têm caça própria (30 animais), mas não têm bento regional. Os animais dos territórios errantes são extremamente hostis: atacam quem entra no território, mesmo sem provocação, e isso vale do rank E ao S.
 A wiki mostra quantas carnes, peixes e vegetais cada região tem por rank.
 
 ### Regras da rota
