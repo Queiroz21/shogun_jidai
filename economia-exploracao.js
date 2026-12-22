@@ -15,6 +15,9 @@ export const missionPay = Object.freeze({
   S: null
 });
 
+// Coleta direta, a partir da base do Guia 3 (rank maior rende menos). Máximo por ninja, por item, em cada cena.
+export const gatherLimit = Object.freeze({ E:6, D:5, C:4, B:3, A:2, S:1, SS:1 });
+
 const format = new Intl.NumberFormat("pt-BR");
 export const ryous = value => value == null ? "?" : `${format.format(value)} ryous`;
 export const missionAverage = rank => {

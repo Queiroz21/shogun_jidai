@@ -33,7 +33,7 @@
       <h2 id="exploration-activities">Na cena</h2>
       <dl>
         <dt><strong>Coleta e negociação</strong></dt>
-        <dd>Escolha o item e a quantidade que procura. Procure um NPC da região e peça, compre ou negocie a entrega. Pode ser uma troca de favores, uma ajuda ou uma missão. A quantidade e o que o NPC pede em troca são combinados na cena. A coleta também pode ocorrer diretamente quando houver um local e condições adequados.</dd>
+        <dd>Escolha o item e a quantidade que procura. Procure um NPC da região e peça, compre ou negocie a entrega. Pode ser uma troca de favores, uma ajuda ou uma missão. A quantidade e o que o NPC pede em troca são combinados na cena. A coleta também pode ocorrer diretamente quando houver um local e condições adequados, dentro do <a href="#limite-de-coleta">limite por cena</a>.</dd>
         <dt><strong>Caça e pesca</strong></dt>
         <dd>Use o habitat e a espécie para guiar a cena. Para pescar, presuma acesso a utensílios mundanos ou declare um Jutsu compatível. Varas e iscas ainda não são itens obrigatórios do inventário. <a href="oficios.html#pesca">Ver pesca</a> · <a href="oficios.html#caca">Ver caça</a></dd>
         <dt><strong>Reconhecimento</strong></dt>
@@ -41,6 +41,18 @@
         <dt><strong>Bentos</strong></dt>
         <dd>Podem ser fabricados na própria cena em que serão usados, com os ingredientes e condições da receita. Uma caçada ou expedição simples na região onde os personagens vivem, até rank C, dispensa bento se durar menos de um dia inteiro. De um dia inteiro em diante, exige bento. <a href="oficios.html#bentos">Ver receitas e regra de uso</a></dd>
       </dl>
+    </section>
+    <section id="limite-de-coleta" class="expedition-panel" aria-labelledby="gather-limit-title">
+      <h2 id="gather-limit-title">Limite da coleta direta</h2>
+      <p>Vale para madeira, erva, minério e outros recursos que o próprio ninja colhe na cena. Quanto maior o rank do item, menos se encontra.</p>
+      <div class="expedition-table">
+        <table>
+          <thead><tr><th>Rank do item</th><th>Máximo por ninja, por item, em cada cena</th></tr></thead>
+          <tbody id="gather-limits"></tbody>
+        </table>
+      </div>
+      <p>Até o rank D, a coleta é garantida para dois itens diferentes por cena. Os demais dependem da sorte e podem não aparecer. No minério, conta o rank do veio.</p>
+      <p>O lote comprado ou negociado com um NPC não entra nesse limite: a quantidade e o preço são combinados na cena. Caça e pesca seguem o rendimento do animal.</p>
     </section>
     <section class="expedition-panel" aria-labelledby="exploration-pay">
       <h2 id="exploration-pay">Pagamento e preço de referência</h2>
@@ -98,9 +110,18 @@
     </section>
   </main>
   <script type="module">
-    import { missionPay, missionAverage, itemReferencePrice, ryous } from "./economia-exploracao.js";
+    import { missionPay, missionAverage, itemReferencePrice, ryous, gatherLimit } from "./economia-exploracao.js?v=coleta1";
     const section = document.getElementById(location.hash.slice(1));
     if (section instanceof HTMLDetailsElement) section.open = true;
+    const limits = document.getElementById("gather-limits");
+    for (const [rank, limit] of Object.entries(gatherLimit)) {
+      const row = limits.insertRow();
+      const label = document.createElement("th");
+      label.scope = "row";
+      label.textContent = rank;
+      row.append(label);
+      row.insertCell().textContent = limit === 1 ? "1 unidade" : `até ${limit} unidades`;
+    }
     const rows = document.getElementById("exploration-prices");
     for (const [rank, band] of Object.entries(missionPay)) {
       const row = rows.insertRow();

@@ -1,6 +1,6 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
 import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
-import { itemReferencePrice, ryous } from "./economia-exploracao.js";
+import { gatherLimit, itemReferencePrice, ryous } from "./economia-exploracao.js?v=coleta1";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=neve1";
 const ZONES_URL = "data/zonas-mundo.json?v=clas3";  // 3 regiões por categoria em terra + o Grande Mar
@@ -47,6 +47,14 @@ function huntFor(areaIds) {
   return `<h2>Caça</h2><ul class="chain">${rows.map(a => `<li>${rankTag(a.rank)} <img class="mini" src="assets/oficios/tiles/${esc(a.tile)}.png?v=fauna-errante1" alt="" loading="lazy" width="34" height="34" style="vertical-align:middle;image-rendering:pixelated"> <a href="oficios.html#animal/${encodeURIComponent(a.id)}">${esc(a.nome)}</a>${a.comestivel ? "" : " <small>(não comestível)</small>"}${areaIds.length > 1 && a.areas?.length ? ` <small>· ${esc(area.get(a.areas[0])?.nome || "")}</small>` : ""}</li>`).join("")}</ul>`;
 }
 
+// Limite da coleta direta; o rank do minério depende do veio.
+const GATHERED = ["recurso", "madeira", "minerio", "erva-medicinal", "erva-venenosa", "erva"];
+const gatherText = entry => {
+  if (!GATHERED.includes(entry.tipo)) return "";
+  const limit = gatherLimit[entry.rank];
+  const text = limit ? `${limit === 1 ? "" : "até "}${limit} por ninja, por cena` : "de 1 a 6 por ninja, por cena, conforme o rank do veio";
+  return `<a href="exploracao.html#limite-de-coleta">${text}</a>`;
+};
 const rankTag = rank => rank ? `<span class="rank">${esc(rank)}</span>` : "";
 const pend = text => `<span class="pill pendente">${esc(text)}</span>`;
 const link = (kind, id, label) => `<a href="#${kind}/${encodeURIComponent(id)}">${esc(label)}</a>`;
@@ -277,6 +285,7 @@ function itemPage(entry) {
       ["Regiões", entry.regioes.map(regionLink).join(", ") || "—"],
       ["Também escrito", entry.aliases.map(esc).join(", ")],
       ["Visual", esc(entry.visual)],
+      ["Coleta direta", gatherText(entry)],
       ["Preço de referência", ryous(itemReferencePrice(entry.rank))],
       ["Fonte", entry.so_no_local ? `${pend("só aparece na lista de locais")}` : ""]
     ])}</div>`;
@@ -312,7 +321,7 @@ function buildingPage(entry) {
     <div class="content"><div><h2>Materiais de construção</h2>
       ${entry.fase ? "" : `<label>Escala atual da vila <select id="building-scale">${villageConstructionScale.map(({ name }, index) => `<option value="${index + 1}">${name}</option>`).join("")}</select></label>`}
       <ul class="chain" id="building-materials">${constructionList(entry, entry.fase || 1)}</ul>
-      <p>Qualquer madeira ou minério que alcance o rank indicado serve. Procure na sua região ou negocie o lote com um NPC. Registre as entradas no estoque da vila antes de construir.</p>
+      <p>Qualquer madeira ou minério que alcance o rank indicado serve. Procure na sua região ou negocie o lote com um NPC, que não segue o <a href="exploracao.html#limite-de-coleta">limite da coleta direta</a>. Registre as entradas no estoque da vila antes de construir.</p>
       <p>Se um membro com Senjutsu e Mokuton liberado participar, líder ou vice pode registrar a contribuição no mapa e dispensar a madeira. Os outros materiais continuam exigidos.</p>
     </div>${facts([["Id", `<code>${esc(entry.id)}</code>`], ["Fase", entry.fase ? String(entry.fase) : "livre"], ["Grupo", esc(entry.grupo)], ["Nível", entry.nivel ? String(entry.nivel) : ""]])}</div>`;
 }
@@ -320,7 +329,7 @@ function buildingPage(entry) {
 function overview(tab) {
   const intro = {
     regioes:["Regiões do mundo", "A terra é dividida em 6 categorias (Fogo, Água, Vento, Relâmpago, Pedra e Errante), com 3 regiões cada; em volta de tudo fica o Grande Mar, sem região dominante. Toque numa região no mapa."],
-    locais:["Lugares de coleta", "Escolha o que procura e negocie a quantidade com um NPC em troca de ajuda, missão ou outros bens. A coleta direta depende do local e da cena."],
+    locais:["Lugares de coleta", "Escolha o que procura e negocie a quantidade com um NPC em troca de ajuda, missão ou outros bens. Na coleta direta, cada ninja traz de 1 a 6 unidades por item em cada cena, conforme o rank."],
     itens:[currentItemGroup ? ITEM_GROUPS[currentItemGroup].label : "Itens", "Escolha uma categoria ou busque um item pelo nome."],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
     predios:["Prédios", `${data.predios.length} prédios da vila. Do Povoado em diante, as obras pedem lotes maiores de madeira, minérios e insumos. Divida a coleta em cenas e negocie materiais de outras regiões quando necessário.`]
