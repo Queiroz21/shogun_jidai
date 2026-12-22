@@ -421,7 +421,8 @@ height: auto;
       border-radius: 12px;
       padding: 12px;
       color: white;
-      width: 200px;
+      width: 210px;
+      box-sizing: border-box;
       font-family: Arial, sans-serif;
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
@@ -467,6 +468,9 @@ height: auto;
       font-size: 0.78rem;
       color: rgba(255, 255, 255, 0.7);
     }
+    .leaderboard-meta span:last-child { color:#f2d995; font-weight:600; white-space:nowrap; }
+    .leaderboard-meta span:first-child { min-width:0; overflow-wrap:anywhere; }
+    #leaderboard li > span:first-child { overflow-wrap:anywhere; }
 
     #leaderboard li:nth-child(1) { color: gold; }
     #leaderboard li:nth-child(2) { color: silver; }
@@ -517,9 +521,8 @@ height: auto;
 </header>
 
 <div class="profile-container">
-  <!-- Ranking de XP desativado; estrutura preservada para reativação futura. -->
   <aside id="ranking-container" aria-labelledby="ranking-title" hidden>
-    <h3 id="ranking-title">Leaderboard</h3>
+    <h3 id="ranking-title">Top 5 · Ryous</h3>
     <ol id="leaderboard"></ol>
     <p id="leaderboard-empty" class="leaderboard-empty" hidden>
       Nenhum dado para exibir.
@@ -776,9 +779,6 @@ import { setupCarga } from "./perfil-carga.js?v=armas-guia3";
     doc,
     getDoc,
     getDocs,
-    limit,
-    orderBy,
-    query,
     setDoc,
     updateDoc
   } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -831,41 +831,43 @@ max: s.max ?? 0
       return;
     }
 
-    leaderboard.innerHTML = "";
-    emptyState.hidden = true;
+    document.getElementById("ranking-container").hidden = false;
+    leaderboard.replaceChildren();
+    emptyState.textContent = "Carregando ranking…";
+    emptyState.hidden = false;
 
     try {
       const playersRef = collection(db, "fichas");
-      const playersQuery = query(playersRef, orderBy("xp", "desc"), limit(10));
-      const querySnapshot = await getDocs(playersQuery);
-
-      let rank = 1;
-      querySnapshot.forEach((docSnap) => {
-        const player = docSnap.data() ?? {};
+      const querySnapshot = await getDocs(playersRef);
+      const players = querySnapshot.docs.map(docSnap => ({ ...docSnap.data(), id:docSnap.id }))
+        .filter(player => player.atributosBase && typeof player.atributosBase === "object" && !Array.isArray(player.atributosBase)
+          && player.progressionStatus !== "legacy_frozen" && !player.admin && player.nick)
+        .map(player => ({ ...player, ryous:Number(player.ryous) || 0 }))
+        .filter(player => Number.isFinite(player.ryous) && player.ryous >= 0)
+        .sort((a, b) => b.ryous - a.ryous || a.nick.localeCompare(b.nick, "pt-BR") || a.id.localeCompare(b.id))
+        .slice(0, 5);
+      players.forEach((player, index) => {
         const listItem = document.createElement("li");
-
-        const nick = player.nick ?? "Desconhecido";
-        const clan = player.cla ?? "Sem clã";
-        const xp = player.xp ?? 0;
-
-        listItem.innerHTML = `
-          <span><span class="leaderboard-rank">${rank}º</span>${nick}</span>
-          <span class="leaderboard-meta">
-            <span>${clan}</span>
-            <span>${xp} XP</span>
-          </span>
-        `;
-
+        const title = document.createElement("span");
+        const rank = document.createElement("span");
+        rank.className = "leaderboard-rank";
+        rank.textContent = `${index + 1}º`;
+        title.append(rank, document.createTextNode(player.nick));
+        const meta = document.createElement("span");
+        meta.className = "leaderboard-meta";
+        const clan = document.createElement("span");
+        clan.textContent = player.cla || "Sem clã";
+        const balance = document.createElement("span");
+        balance.textContent = `${player.ryous.toLocaleString("pt-BR")} ryous`;
+        meta.append(clan, balance);
+        listItem.append(title, meta);
         leaderboard.appendChild(listItem);
-        rank += 1;
       });
-
-      if (rank === 1) {
-        emptyState.hidden = false;
-      }
+      emptyState.textContent = "Nenhum jogador ativo encontrado.";
+      emptyState.hidden = players.length > 0;
     } catch (error) {
       emptyState.hidden = false;
-      emptyState.textContent = "Erro ao carregar o leaderboard.";
+      emptyState.textContent = "Não foi possível carregar o ranking de ryous.";
     }
   }
 
@@ -932,8 +934,7 @@ if (!legacyFrozen) {
 }
 renderSkills();
 applyLegacyReadOnlyMode(legacyFrozen);
-// Ranking de XP desativado no perfil.
-// loadLeaderboard();
+void loadLeaderboard();
 
 // Mostra botão admin se usuário for admin (só da conta principal)
 const principalSnap = await getDoc(doc(db, "fichas", currentUID));

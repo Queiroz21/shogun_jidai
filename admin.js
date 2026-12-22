@@ -14,6 +14,9 @@ let currentAdminNick = null;
 let players = [];
 let xpItemCatalog = new Map();
 let xpQueuedItems = [];
+let xpPlayerInventory = [];
+let xpInventoryOwner = null;
+let xpInventoryLoad = 0;
 const MANUAL_XP_ITEM = "__manual_xp_item__";
 let xpLogs = [];
 let skillsList = [];
@@ -2715,6 +2718,7 @@ function setupXPForm() {
   const itemRemoveSection = document.getElementById("item-remove-section");
   document.getElementById("xp-item-search").addEventListener("input", renderXPItemOptions);
   document.getElementById("xp-item-select").addEventListener("change", syncXPCustomItem);
+  document.getElementById("xp-item-remove-search").addEventListener("input", renderXPInventoryOptions);
 
   if (conseguiuItemCheckbox) {
     conseguiuItemCheckbox.addEventListener("change", async (e) => {
@@ -2732,9 +2736,7 @@ function setupXPForm() {
       const playerId = document.getElementById("xp-player").value;
       if (e.target.checked) {
         itemRemoveSection.style.display = "block";
-        if (playerId) {
-          await carregarInventarioJogadorAdmin(playerId);
-        }
+        await carregarInventarioJogadorAdmin(playerId);
       } else {
         itemRemoveSection.style.display = "none";
       }
@@ -2811,7 +2813,7 @@ function setupXPForm() {
     // Coleta items removidos
     let itemsRemovidos = [];
     const itemsRemoveList = document.getElementById("xp-items-remove-list");
-    if (itemsRemoveList) {
+    if (gastouItemCheckbox?.checked && itemsRemoveList) {
       const items = itemsRemoveList.querySelectorAll("[data-item-remove-id]");
       items.forEach(item => {
         const itemId = item.getAttribute("data-item-remove-id");
@@ -3013,7 +3015,12 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     const awardedItems = itemsAdicionados.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
     const inventoryAwards = itemsAdicionados.map(item => ({ ref:doc(collection(db, "player_inventory", playerId, "items")),
       data:{ ...item.inventory, quantidade:item.quantidade, adquiridoEm:serverTimestamp() } }));
-    const { playerData, progression } = await runTransaction(db, async transaction => {
+    const removalQuantities = new Map();
+    for (const item of itemsRemovidos) {
+      if (!Number.isSafeInteger(item.quantidade) || item.quantidade < 1) throw new Error("Quantidade de gasto inválida.");
+      removalQuantities.set(item.itemId, (removalQuantities.get(item.itemId) || 0) + item.quantidade);
+    }
+    const { playerData, progression, spentItems } = await runTransaction(db, async transaction => {
       const ficha = await transaction.get(doc(db, "fichas", playerId));
       const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));
       if (!player.exists()) throw new Error("Jogador não encontrado.");
@@ -3023,6 +3030,13 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       }
       const newXP = (Number(playerData.xp) || 0) + amount;
       const progression = progressionAfterXP(playerData.nivel, playerData.pontos, newXP);
+      const inventorySpends = await Promise.all([...removalQuantities].map(async ([itemId, quantidade]) => {
+        const ref = doc(db, "player_inventory", playerId, "items", itemId);
+        const snapshot = await transaction.get(ref);
+        const data = snapshot.data();
+        if (!snapshot.exists() || xpAvailableQuantity(data) < quantidade) throw new Error(`Saldo insuficiente de ${data?.nome || itemId} no inventário. Recarregue os itens.`);
+        return { ref, itemId, name:data.nome || data.name || itemId, quantidade, remaining:xpAvailableQuantity(data) - quantidade };
+      }));
       if (requestRef) {
         const request = await transaction.get(requestRef);
         if (!request.exists() || !["pending", "in_review"].includes(request.data().status)) throw new Error("Esta solicitação não está mais pendente.");
@@ -3047,17 +3061,20 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       transaction.update(player.ref, { xp: newXP, ryous: (Number(playerData.ryous) || 0) + ryous,
         nivel: progression.level, pontos: progression.points });
       for (const award of inventoryAwards) transaction.set(award.ref, award.data);
+      for (const spend of inventorySpends) transaction.update(spend.ref, spend.remaining > 0
+        ? { quantidade:spend.remaining } : { vendido:true, vendidoEm:serverTimestamp() });
+      const spentItems = inventorySpends.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
       transaction.set(logRef, {
         playerId, playerNick:playerData.nick || playerData.nome || playerId,
         playerClan:playerData.cla || playerData.clan || "Nenhum", xpAmount:amount, ryous, newXPTotal:newXP,
         adminId:currentUID, adminNick:currentAdminNick || "Admin", xpComment:comment,
         usedInvocation, invocationsUsed, invocationsCount:invocationsUsed.length,
         invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
-        itemsAdded:awardedItems, itemsRemoved:itemsRemovidos || [],
+        itemsAdded:awardedItems, itemsRemoved:spentItems,
         dateAdded:serverTimestamp(), date:serverTimestamp(), source:"fichas",
         ...(requestId ? { requestId } : {})
       });
-      return { playerData, progression };
+      return { playerData, progression, spentItems };
     });
     credited = true;
 
@@ -3121,27 +3138,6 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       }
     }
 
-    // Processar items removidos (remover ou decrementar quantidade)
-    try {
-      if (itemsRemovidos && itemsRemovidos.length > 0) {
-        for (const rem of itemsRemovidos) {
-          const itemRef = doc(db, 'player_inventory', playerId, 'items', rem.itemId);
-          const snap = await getDoc(itemRef);
-          if (!snap.exists()) continue;
-          const data = snap.data() || {};
-          rem.name = data.nome || data.name || rem.itemId;
-          const currentQty = data.quantidade || 1;
-          const removeQty = rem.quantidade || 1;
-          if (currentQty > removeQty) {
-            await updateDoc(itemRef, { quantidade: currentQty - removeQty });
-          } else {
-            await updateDoc(itemRef, { vendido: true, vendidoEm: serverTimestamp() });
-          }
-        }
-      }
-    } catch (err) {
-
-    }
     try {
       await createXPUpdateNotification(playerId, {
         xpAmount: amount,
@@ -3150,7 +3146,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         invocationXpPerAnimal,
         treeBonus,
         itemsAdded: awardedItems,
-        itemsRemoved: itemsRemovidos,
+        itemsRemoved: spentItems,
         requestId
       });
     } catch (notificationError) {
@@ -3197,11 +3193,15 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
 // =========================================================
 function clearXPItemQueue() {
   xpQueuedItems = [];
+  xpPlayerInventory = [];
+  xpInventoryOwner = null;
+  xpInventoryLoad++;
   document.getElementById("xp-items-list").replaceChildren();
   document.getElementById("xp-items-remove-list").replaceChildren();
   document.getElementById("item-add-section").style.display = "none";
   document.getElementById("item-remove-section").style.display = "none";
   renderXPItemOptions();
+  renderXPInventoryOptions();
 }
 
 async function carregarItensLojaAdmin() {
@@ -3267,31 +3267,48 @@ function xpInventoryItem(item, manualRank = "E") {
 }
 
 async function carregarInventarioJogadorAdmin(playerId) {
+  const load = ++xpInventoryLoad;
+  const sel = document.getElementById("xp-item-remove-select");
+  const container = document.getElementById("xp-items-remove-list");
+  xpPlayerInventory = [];
+  xpInventoryOwner = playerId || null;
+  container.replaceChildren();
+  document.getElementById("xp-item-remove-search").value = "";
+  sel.replaceChildren(new Option(playerId ? "Carregando inventário…" : "Selecione um jogador primeiro", ""));
+  if (!playerId) return;
   try {
-    const sel = document.getElementById('xp-item-remove-select');
-    const container = document.getElementById('xp-items-remove-list');
-    if (!sel || !container) return;
-    sel.innerHTML = '<option value="">Carregando inventário...</option>';
-    container.innerHTML = '';
     const invRef = collection(db, 'player_inventory', playerId, 'items');
     const invSnap = await getDocs(invRef);
-    const items = [];
-    invSnap.forEach(d => items.push({ id: d.id, ...d.data() }));
-    if (items.length === 0) {
-      sel.innerHTML = '<option value="">Nenhum item no inventário</option>';
-      return;
-    }
-    sel.innerHTML = '<option value="">-- Selecione um item --</option>';
-    items.forEach(it => {
-      const opt = document.createElement('option');
-      opt.value = it.id;
-      const rank = it.ranking || it.rank || 'E';
-      opt.textContent = `${it.nome || it.name} [${rank}] (x${it.quantidade || 1})`;
-      sel.appendChild(opt);
-    });
+    if (load !== xpInventoryLoad) return;
+    xpPlayerInventory = invSnap.docs.map(item => ({ ...item.data(), id:item.id })).filter(item => xpAvailableQuantity(item) > 0);
+    renderXPInventoryOptions();
   } catch (err) {
-
+    if (load === xpInventoryLoad) sel.replaceChildren(new Option("Não foi possível carregar o inventário", ""));
   }
+}
+
+function xpAvailableQuantity(item) {
+  const quantity = item.quantidade ?? 1;
+  return !item.vendido && !item.forSale && !item.consumido && Number.isSafeInteger(quantity) && quantity > 0 ? quantity : 0;
+}
+
+function xpQueuedRemovalQuantity(id) {
+  return [...document.querySelectorAll("#xp-items-remove-list [data-item-remove-id]")]
+    .filter(row => row.dataset.itemRemoveId === id).reduce((total, row) => total + Number(row.dataset.qty), 0);
+}
+
+function renderXPInventoryOptions() {
+  const search = xpItemFold(document.getElementById("xp-item-remove-search").value);
+  const select = document.getElementById("xp-item-remove-select");
+  const previous = select.value;
+  const matches = xpPlayerInventory.filter(item => xpItemFold(item.nome || item.name).includes(search))
+    .map(item => ({ item, available:xpAvailableQuantity(item) - xpQueuedRemovalQuantity(item.id) }))
+    .filter(row => row.available > 0)
+    .sort((a, b) => String(a.item.nome || a.item.name).localeCompare(String(b.item.nome || b.item.name), "pt-BR"));
+  select.replaceChildren(new Option(matches.length ? "— Selecione um item —" : "Nenhum item disponível encontrado", ""),
+    ...matches.map(({item, available}) => new Option(`${item.nome || item.name} [${item.ranking || item.rank || "E"}] (×${available})`, item.id)));
+  if (matches.some(row => row.item.id === previous)) select.value = previous;
+  else if (matches.length === 1) select.value = matches[0].item.id;
 }
 
 // Funções chamadas pelos botões + adicionar/remoção do formulário
@@ -3325,19 +3342,28 @@ window.adicionarItemAoFormXP = function() {
 
 window.removerItemDoFormXP = function() {
   const sel = document.getElementById('xp-item-remove-select');
-  const qty = parseInt(document.getElementById('xp-item-remove-qty').value) || 1;
+  const qty = Number(document.getElementById('xp-item-remove-qty').value);
   const list = document.getElementById('xp-items-remove-list');
   if (!sel || !list) return;
   if (!sel.value) return alert('Selecione um item para remover');
   const id = sel.value;
-  const text = sel.options[sel.selectedIndex].text;
+  const item = xpPlayerInventory.find(entry => entry.id === id);
+  if (!item || xpInventoryOwner !== document.getElementById("xp-player").value) return alert("Selecione o item do jogador atual.");
+  const remaining = xpAvailableQuantity(item) - xpQueuedRemovalQuantity(id);
+  if (!Number.isInteger(qty) || qty < 1 || qty > Math.min(999, remaining)) return alert(`Informe uma quantidade de 1 a ${Math.min(999, remaining)}.`);
   const div = document.createElement('div');
   div.setAttribute('data-item-remove-id', id);
   div.setAttribute('data-qty', qty);
   div.style.padding = '6px';
   div.style.borderBottom = '1px solid rgba(255,255,255,0.04)';
-  div.textContent = `${text} x${qty}`;
+  div.textContent = `${item.nome || item.name} ×${qty} `;
+  const undo = document.createElement("button");
+  undo.type = "button";
+  undo.textContent = "Desfazer";
+  undo.addEventListener("click", () => { div.remove(); renderXPInventoryOptions(); });
+  div.appendChild(undo);
   list.appendChild(div);
+  renderXPInventoryOptions();
 };
 
 
