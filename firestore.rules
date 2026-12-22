@@ -842,6 +842,7 @@ service cloud.firestore {
       return data.sceneId is string && scene.requesterId == request.auth.uid
         && scene.get('requesterFichaId', scene.requesterId) == data.routeFichaId
         && data.sceneUrl == scene.get('sceneUrl', '')
+        && scene.status in ['pending', 'in_review', 'completed', 'approved']
         && (data.sceneApproved == (scene.status in ['completed', 'approved']));
     }
 

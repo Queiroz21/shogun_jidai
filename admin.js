@@ -2,7 +2,7 @@
 
 import { auth, db, loadLinkedFichaIds } from "./oauth.js";
 import {
-  doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction
+  doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -2276,15 +2276,11 @@ async function loadPlayers() {
     // A ficha, e não o registro auxiliar em players, determina se pode receber XP.
     const fichasSnap = await getDocs(collection(db, "fichas"));
     const fichasById = new Map(fichasSnap.docs.map(item => [item.id, item.data()]));
-    if (players.length === 0) {
-      players = fichasSnap.docs.map(item => ({ id: item.id, ...item.data() }));
-    } else {
-      players = players.map(player => {
-        const ficha = fichasById.get(player.id);
-        return { ...player, progressionStatus: ficha?.progressionStatus || "",
-          atributosBase: ficha?.atributosBase || null };
-      });
-    }
+    const playersById = new Map(players.map(player => [player.id, player]));
+    players = [...players.map(player => {
+      const ficha = fichasById.get(player.id);
+      return ficha ? { ...player, ...ficha, id:player.id } : { ...player, atributosBase:null };
+    }), ...fichasSnap.docs.filter(item => !playersById.has(item.id)).map(item => ({ ...item.data(), id:item.id }))];
 
     // Ordena por nome A->Z (nick ou id)
     players.sort((a, b) => ('' + (a.nick || a.id || '')).localeCompare('' + (b.nick || b.id || ''), 'pt-BR', { sensitivity: 'base' }));
@@ -2391,7 +2387,8 @@ function setupXPForm() {
   const commentField = document.getElementById("xp-comment");
   const xpAmountField = document.getElementById("xp-amount");
   const charCount = document.getElementById("xp-char-count");
-  const submitBtn = form.querySelector(".btn-submit");
+  const submitBtn = document.getElementById("xp-submit");
+  let submitting = false;
 
   // Valida campo XP: apenas números, máximo 50000
   xpAmountField.addEventListener("input", () => {
@@ -2431,7 +2428,7 @@ function setupXPForm() {
     const commentLength = commentField.value.length;
 
     const isValid = playerId && xpAmount && commentLength >= 15;
-    submitBtn.disabled = !isValid;
+    submitBtn.disabled = submitting || !isValid;
   }
 
   // Atualiza validação quando muda o select de jogador
@@ -2441,6 +2438,7 @@ function setupXPForm() {
     const playerId = e.target.value;
     if (playerId) loadPlayerInvocations(playerId);
   });
+  document.getElementById("xp-request-context-clear").addEventListener("click", () => clearXPRequestContext());
 
   // Handler do checkbox de invocação
   const xpUsedCheckbox = document.getElementById("xp-used-invocation");
@@ -2747,6 +2745,7 @@ function setupXPForm() {
   // Submissão do formulário
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (submitting) return;
 
     const playerId = document.getElementById("xp-player").value;
     const xpAmount = parseInt(document.getElementById("xp-amount").value);
@@ -2825,7 +2824,14 @@ function setupXPForm() {
     }
 
     // Processa
-    await addXPToPlayer(playerId, xpAmount, ryous, comment, usedInvocation, invocationsUsed, invocationRegion, invocationFamily, treeBonus, itemsAdicionados, itemsRemovidos);
+    submitting = true;
+    updateFormValidity();
+    try {
+      await addXPToPlayer(playerId, xpAmount, ryous, comment, usedInvocation, invocationsUsed, invocationRegion, invocationFamily, treeBonus, itemsAdicionados, itemsRemovidos);
+    } finally {
+      submitting = false;
+      updateFormValidity();
+    }
   });
 }
 
@@ -2999,12 +3005,15 @@ function setupAddDoujutsuForm() {
    ADICIONA XP AO JOGADOR
 ========================================================= */
 async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = []) {
+  let credited = false;
   try {
     let invocationXpPerAnimal = 0;
-    const requestId = activeXPRequestContext?.playerId === playerId ? activeXPRequestContext.requestId : null;
+    if (activeXPRequestContext && activeXPRequestContext.playerId !== playerId) throw new Error("O jogador selecionado não corresponde à solicitação vinculada.");
+    const requestId = activeXPRequestContext?.requestId || null;
     const requestRef = requestId ? doc(db, "xp_requests", requestId) : null;
     const sceneRoutes = requestRef ? await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", requestId))) : null;
-    const { playerData, isFromFichas, newXP, progression } = await runTransaction(db, async transaction => {
+    const logRef = doc(collection(db, "xp_logs"));
+    const { playerData, progression } = await runTransaction(db, async transaction => {
       const ficha = await transaction.get(doc(db, "fichas", playerId));
       const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));
       if (!player.exists()) throw new Error("Jogador não encontrado.");
@@ -3016,10 +3025,10 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       const progression = progressionAfterXP(playerData.nivel, playerData.pontos, newXP);
       if (requestRef) {
         const request = await transaction.get(requestRef);
-        if (request.data()?.status === "cancelled") throw new Error("Esta solicitação foi cancelada.");
+        if (!request.exists() || !["pending", "in_review"].includes(request.data().status)) throw new Error("Esta solicitação não está mais pendente.");
         const participants = request.data()?.participants || [];
         const participant = participants.find(item => item.id === playerId);
-        if (!participant || participant.status === "evaluated") throw new Error("Esta avaliação já foi concluída ou o participante não está na solicitação.");
+        if (!participant || participant.status === "evaluated" || participant.status === "cancelled") throw new Error("Esta avaliação já foi concluída ou o participante não está na solicitação.");
         const evaluated = participants.map(item => item.id === playerId
           ? { ...item, status: "evaluated", xpGranted: amount, evaluatedAt: new Date(), evaluatorId: currentUID } : item);
         const completed = evaluated.every(item => item.status === "evaluated");
@@ -3037,42 +3046,19 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       }
       transaction.update(player.ref, { xp: newXP, ryous: (Number(playerData.ryous) || 0) + ryous,
         nivel: progression.level, pontos: progression.points });
-      return { playerData, isFromFichas: ficha.exists(), newXP, progression };
+      transaction.set(logRef, {
+        playerId, playerNick:playerData.nick || playerData.nome || playerId,
+        playerClan:playerData.cla || playerData.clan || "Nenhum", xpAmount:amount, ryous, newXPTotal:newXP,
+        adminId:currentUID, adminNick:currentAdminNick || "Admin", xpComment:comment,
+        usedInvocation, invocationsUsed, invocationsCount:invocationsUsed.length,
+        invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
+        itemsAdded:itemsAdicionados || [], itemsRemoved:itemsRemovidos || [],
+        dateAdded:serverTimestamp(), date:serverTimestamp(), source:"fichas",
+        ...(requestId ? { requestId } : {})
+      });
+      return { playerData, progression };
     });
-
-    // Carregar dados do admin para obter o nick
-    let adminNick = "Admin";
-    try {
-      const adminSnap = await getDoc(doc(db, "fichas", currentUID));
-      if (adminSnap.exists()) {
-        adminNick = adminSnap.data().nick || adminSnap.data().nome || "Admin";
-      }
-    } catch (err) {
-
-    }
-
-    // Registra no histórico (inclui items adicionados/removidos quando aplicável)
-    await addDoc(collection(db, "xp_logs"), {
-      playerId: playerId,
-      playerNick: playerData.nick || playerData.nome || playerId,
-      playerClan: playerData.cla || playerData.clan || "Nenhum",
-      xpAmount: amount,
-      ryous: ryous,
-      newXPTotal: newXP,
-      adminId: currentUID,
-      adminNick: adminNick,
-      xpComment: comment,
-      usedInvocation: usedInvocation,
-      invocationsUsed: invocationsUsed,
-      invocationsCount: invocationsUsed.length,
-      invocationRegion: invocationRegion || null,
-      treeBonus: treeBonus || null,
-      itemsAdded: itemsAdicionados || [],
-      itemsRemoved: itemsRemovidos || [],
-      dateAdded: new Date(),
-      date: new Date(),
-      source: isFromFichas ? "fichas" : "players"
-    });
+    credited = true;
 
     // Atualiza invocações com 50% do XP (dividido entre elas, arredondado pra cima)
     if (usedInvocation && invocationsUsed.length > 0) {
@@ -3195,7 +3181,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     }
     try {
       if (requestId) {
-        activeXPRequestContext = null;
+        clearXPRequestContext();
         await loadXPRequests();
       }
     } catch (requestError) {
@@ -3209,15 +3195,21 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     document.getElementById("xp-form").reset();
     document.getElementById("xp-char-count").textContent = "0/15";
     document.getElementById("invocation-selector").style.display = "none";
-    document.getElementById("xp-form").querySelector(".btn-submit").disabled = true;
+    document.getElementById("xp-submit").disabled = true;
 
     // Atualiza lista
     await loadPlayers();
     await loadXPLogs();
 
   } catch (error) {
-
-    showXPError("Erro ao adicionar XP. Tente novamente.");
+    console.error("Falha ao registrar XP", error);
+    if (credited) {
+      clearXPRequestContext();
+      document.getElementById("xp-form").reset();
+      showXPError(`XP registrado, mas houve uma falha após o crédito: ${error.message || error.code || "erro desconhecido"}.`);
+    } else {
+      showXPError(`Não foi possível registrar o XP: ${error.message || error.code || "erro desconhecido"}.`);
+    }
   }
 }
 
@@ -3335,10 +3327,6 @@ function showXPError(message) {
   messageEl.classList.remove("show");
   errorEl.textContent = message;
   errorEl.classList.add("show");
-
-  setTimeout(() => {
-    errorEl.classList.remove("show");
-  }, 4000);
 }
 
 /* =========================================================
@@ -4517,6 +4505,7 @@ async function loadXPRequests() {
         <p style="white-space:pre-wrap;color:#c7d1e2">${escapeHTML(request.summary || "Sem resumo")}</p>
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
+        ${pendingRequests.includes(request) ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}
       </article>`;
     }).join("");
     container.innerHTML = pendingRequests.length ? renderRequests(pendingRequests) : '<p style="color:#888">Nenhuma solicitação pendente.</p>';
@@ -4528,17 +4517,68 @@ async function loadXPRequests() {
         button.dataset.playerId
       ));
     });
+    container.querySelectorAll(".btn-cancel-xp").forEach(button => {
+      button.addEventListener("click", async () => {
+        const request = requests.find(item => item.id === button.dataset.requestId);
+        if (!request || !confirm(`Cancelar a solicitação de ${request.requesterNick || "XP"}? O XP já concedido será mantido e as rotas ainda pendentes voltarão para a ficha.`)) return;
+        button.disabled = true;
+        try {
+          await cancelXPRequest(request.id);
+          if (activeXPRequestContext?.requestId === request.id) clearXPRequestContext();
+          await loadXPRequests();
+        } catch (error) {
+          button.disabled = false;
+          alert(`Não foi possível cancelar a solicitação: ${error.message}`);
+        }
+      });
+    });
   } catch (error) {
 
     container.innerHTML = `<p style="color:#f88">Erro: ${escapeHTML(error.message)}</p>`;
   }
 }
 
+async function cancelXPRequest(requestId) {
+  const requestRef = doc(db, "xp_requests", requestId);
+  const sceneRoutes = await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", requestId)));
+  await runTransaction(db, async transaction => {
+    const snapshot = await transaction.get(requestRef);
+    const request = snapshot.data();
+    if (!snapshot.exists() || !["pending", "in_review"].includes(request.status)) throw new Error("A solicitação não está mais pendente.");
+    const routeRefs = new Map(sceneRoutes.docs.map(route => [route.id, route.ref]));
+    for (const id of request.routeIds || []) routeRefs.set(id, doc(db, "map_routes", id));
+    const routes = await Promise.all([...routeRefs.values()].map(ref => transaction.get(ref)));
+    for (const route of routes) {
+      const data = route.data();
+      if (!route.exists() || data.sceneId !== requestId || data.sceneApproved === true || data.createdBy !== request.requesterId) continue;
+      const routeFichaId = data.routeFichaId || request.requesterFichaId || request.requesterId;
+      transaction.update(route.ref, { routeFichaId, scenePending:true, sceneApproved:false,
+        sceneId:deleteField(), sceneUrl:deleteField(), sceneApprovedAt:deleteField(),
+        travelers:[...new Set([data.createdBy, routeFichaId])], lastCancelledSceneId:requestId });
+    }
+    transaction.update(requestRef, { status:"cancelled", cancelledAt:serverTimestamp(), cancelledBy:currentUID,
+      cancelReason:"Cancelada pela administração.", participants:(request.participants || []).map(participant =>
+        participant.status === "evaluated" ? participant : { ...participant, status:"cancelled" }) });
+  });
+}
+
+function clearXPRequestContext() {
+  activeXPRequestContext = null;
+  document.getElementById("xp-request-context").hidden = true;
+  document.getElementById("xp-player").disabled = false;
+  document.getElementById("xp-submit").textContent = "Adicionar XP";
+}
+
 function prepareXPRequestEvaluation(request, playerId) {
   if (!request || request.status === "cancelled") return;
   const playerSelect = document.getElementById("xp-player");
-  if (![...playerSelect.options].some(option => option.value === playerId)) {
+  const option = [...playerSelect.options].find(item => item.value === playerId);
+  if (!option) {
     alert("Este participante não foi encontrado na lista de jogadores do Admin.");
+    return;
+  }
+  if (option.disabled) {
+    alert("Esta ficha é legada ou está indisponível para receber XP.");
     return;
   }
 
@@ -4546,6 +4586,12 @@ function prepareXPRequestEvaluation(request, playerId) {
   document.querySelector('[data-tab="xp"]')?.click();
   playerSelect.value = playerId;
   playerSelect.dispatchEvent(new Event("change", { bubbles: true }));
+  playerSelect.disabled = true;
+  document.getElementById("xp-request-context").hidden = false;
+  document.getElementById("xp-request-context-title").textContent = `Solicitação vinculada · ${option.textContent}`;
+  const sceneLink = document.getElementById("xp-request-context-link");
+  sceneLink.href = request.sceneUrl || "#";
+  document.getElementById("xp-submit").textContent = "Confirmar XP da solicitação";
   document.getElementById("xp-comment").value = `Cena: ${request.sceneUrl}\n\n${request.summary}`.slice(0, 500);
   document.getElementById("xp-comment").dispatchEvent(new Event("input", { bubbles: true }));
   document.getElementById("xp-amount").focus();
