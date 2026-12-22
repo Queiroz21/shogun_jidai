@@ -3698,11 +3698,16 @@ async function renderLogs() {
 
           if (log.type === 'market') {
             // venda entre jogadores
-            const seller = log.sellerNick || log.sellerId || 'Vendedor?';
-            const buyer = log.buyerNick || log.buyerId || 'Comprador?';
+            // O registro só guarda o nome; o clã vem da ficha, e assim vale também para as vendas antigas.
+            const nomeComCla = (id, nick) => {
+              const ficha = players.find(player => player.id === id);
+              return `<strong>${escapeHTML(ficha?.nick || nick || id || 'Jogador?')}</strong> (${escapeHTML(ficha?.cla || 'Sem clã')})`;
+            };
+            const seller = nomeComCla(log.sellerId, log.sellerNick);
+            const buyer = nomeComCla(log.buyerId, log.buyerNick);
             const price = log.price || 0;
             const marketPrice = log.marketPrice || 0;
-            details = `🛒 <strong>${log.itemName}</strong> vendido por ${price}Ry (mercado ${marketPrice}Ry) de ${seller} ➜ ${buyer}`;
+            details = `🛒 <strong>${escapeHTML(log.itemName || 'Item?')}</strong> vendido por ${price}Ry (mercado ${marketPrice}Ry) de ${seller} ➜ ${buyer}`;
             title = 'Venda P2P';
           } else {
             // Loja item create/edit
