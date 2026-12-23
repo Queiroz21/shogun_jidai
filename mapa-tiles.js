@@ -8,12 +8,12 @@ let tilesetPromise = null;
 export function loadTileset() {
   tilesetPromise ||= (async () => {
     const [manifest, image] = await Promise.all([
-      fetch("assets/map-tiles/manifest.json?v=8").then(response => response.json()),
+      fetch("assets/map-tiles/manifest.json?v=9").then(response => response.json()),
       new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = () => resolve(image);
         image.onerror = () => reject(new Error("Não foi possível carregar os tiles do mapa."));
-        image.src = "assets/map-tiles/atlas.png?v=8";
+        image.src = "assets/map-tiles/atlas.png?v=9";
       })
     ]);
     return { manifest, image };

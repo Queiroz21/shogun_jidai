@@ -1,9 +1,14 @@
-// Vegetais, recursos naturais e madeiras por região: usado pelo mapa mundi (mapa-zonas.js), pelos mapas locais (mapa.js) e pela wiki (craft.js).
+// Vegetais, recursos naturais, madeiras e ervas por região: usado pelo mapa mundi (mapa-zonas.js), pelos mapas locais (mapa.js) e pela wiki (craft.js).
 // O que cada região tem sai das faixas de rank de data/coleta-mundo.json e das regiões de cada item em data/craft.json.
 export const RANK_ORDER = ["E", "D", "C", "B", "A", "S", "SS"];
 export const COLLECT_KINDS = {
   vegetais:{ icon:"🍄", label:"Vegetais e recursos naturais", short:"Vegetais", tipo:"recurso", cor:"#7ddc5a" },
   madeira:{ icon:"🪵", label:"Madeiras", short:"Madeiras", tipo:"madeira", cor:"#ffb35c" }
+};
+// Nos mapas locais entram também as ervas. No mapa mundi e na wiki elas já têm os locais próprios do guia.
+export const LOCAL_KINDS = { ...COLLECT_KINDS,
+  medicinais:{ icon:"🌿", label:"Ervas medicinais", short:"Ervas medicinais", tipo:"erva-medicinal", cor:"#5fe0c0" },
+  venenosas:{ icon:"☠", label:"Ervas venenosas", short:"Ervas venenosas", tipo:"erva-venenosa", cor:"#c77dff" }
 };
 const REGION_LABEL = { fogo:"Fogo", agua:"Água", ventos:"Vento", relampago:"Relâmpago", pedra:"Pedra" };
 const SUBTYPE_LABEL = { cogumelo:"Cogumelos", raiz:"Raízes", musgo:"Musgos", liquen:"Líquens", fruto:"Frutos", baga:"Bagas", semente:"Sementes" };
@@ -16,8 +21,15 @@ const bandRanks = (band, entry) => band.bioma && entry.bioma !== band.bioma ? ba
 export const itemAreas = (entry, bands) => entry.areas?.length ? entry.areas
   : [...new Set(bands.filter(band => entry.regioes.includes(band.categoria) && bandRanks(band, entry).includes(entry.rank)).map(band => band.area))];
 export function regionItems(areaId, kind, items, bands) {
-  return items.filter(entry => entry.tipo === COLLECT_KINDS[kind].tipo && itemAreas(entry, bands).includes(areaId))
+  return items.filter(entry => entry.tipo === LOCAL_KINDS[kind].tipo && itemAreas(entry, bands).includes(areaId))
     .sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank) || a.nome.localeCompare(b.nome, "pt"));
+}
+// Onde cada erva pode nascer: as regiões e o rank dela, como nos vegetais, mais as áreas dos locais de coleta que já a têm.
+// A que só existe num local especial (so_no_local) fica fora do sorteio.
+export function herbsWithAreas(items, coleta) {
+  return items.filter(entry => entry.tipo.startsWith("erva-") && !entry.so_no_local).map(entry => ({ ...entry, areas:[...new Set([
+    ...itemAreas(entry, coleta.faixas), ...entry.locais.map(id => coleta.locais_guia[id]?.area).filter(Boolean),
+    ...coleta.locais_novos.filter(place => place.recursos.some(resource => resource.item === entry.id)).map(place => place.area)])] }));
 }
 export const isBentoVegetable = entry => entry.tipo === "recurso" && BENTO_SUBTYPES.includes(entry.subtipo);
 
@@ -78,7 +90,7 @@ export const RANK_WEIGHT = { E:6, D:5, C:4, B:3, A:2, S:1, SS:1 };
 export const RANK_PRESENCE = { E:1, D:.9, C:.75, B:.5, A:.25, S:.1, SS:.05 };
 // `random` tem semente (o id do local): o resultado de um mapa é sempre o mesmo.
 export function drawLocalItems(areaId, items, bands, random) {
-  const pool = Object.keys(COLLECT_KINDS).flatMap(kind => regionItems(areaId, kind, items, bands));
+  const pool = Object.keys(LOCAL_KINDS).flatMap(kind => regionItems(areaId, kind, items, bands));
   let roll = random();
   const luck = LOCAL_LUCK.find(entry => (roll -= entry.chance) < 0) || LOCAL_LUCK.at(-1);
   const count = luck.min + Math.floor(random() * (luck.max - luck.min + 1)), drawn = [];
@@ -92,12 +104,13 @@ export function drawLocalItems(areaId, items, bands, random) {
 // Itens da região agrupados pelo tile que os representa.
 export function localCollectGroups(areaId, items, bands, tiles) {
   const groups = new Map();
-  Object.keys(COLLECT_KINDS).forEach(kind => regionItems(areaId, kind, items, bands).forEach(entry => {
+  Object.keys(LOCAL_KINDS).forEach(kind => regionItems(areaId, kind, items, bands).forEach(entry => {
     // Nas terras geladas toda árvore de corte é o pinheiro (o tile dos Ventos é árvore de savana).
     const cold = kind === "madeira" && bands.some(band => band.area === areaId && band.bioma === "neve");
     const tile = collectTileFor(cold ? { ...entry, regioes:["relampago"] } : entry, tiles);
     if (!tile) return;
-    if (!groups.has(tile)) groups.set(tile, { tile, kind, items:[], nome:kind === "madeira" ? `Árvore de corte ${{ jovem:"jovem", madura:"madura", ancestral:"ancestral" }[tile.split("-").at(-1)]}` : `${SUBTYPE_LABEL[entry.subtipo]}${tile.endsWith("-raro") ? ` ${RARE_LABEL[entry.subtipo]}` : ""}` });
+    if (!groups.has(tile)) groups.set(tile, { tile, kind, items:[], nome:kind === "madeira" ? `Árvore de corte ${{ jovem:"jovem", madura:"madura", ancestral:"ancestral" }[tile.split("-").at(-1)]}`
+      : kind === "medicinais" ? "Erva medicinal" : kind === "venenosas" ? "Erva venenosa" : `${SUBTYPE_LABEL[entry.subtipo]}${tile.endsWith("-raro") ? ` ${RARE_LABEL[entry.subtipo]}` : ""}` });
     groups.get(tile).items.push(entry);
   }));
   // Território errante junta árvores de várias regiões: o nome diz de qual é cada uma.

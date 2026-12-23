@@ -98,7 +98,7 @@
   const busy = () => ["placement-help", "route-help", "fog-help"].some(id => document.getElementById(id)?.hidden === false);
   stage.addEventListener("click", event => { if (!event.target.closest("#map-zones button, #map-zone-card")) card.hidden = true; });
 
-  Promise.all([import("./coleta-regioes.js?v=3"), ...[ZONES_URL, CRAFT_URL, COLETA_URL].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); }))])
+  Promise.all([import("./coleta-regioes.js?v=4"), ...[ZONES_URL, CRAFT_URL, COLETA_URL].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); }))])
     .then(([regional, zones, craft, coleta]) => {
       const category = new Map(zones.categorias.map(c => [c.id, c]));
       // Descartar filtros salvos que deixaram de existir no catálogo atual.
