@@ -475,8 +475,24 @@ service cloud.firestore {
           && (get(linksPath).data.get('fichas', []).hasAny(members)
             || get(linksPath).data.get('primaryUID', '') in members);
       }
-      // Quem faz parte: membros e o dono. Vila criada pela própria ADM (bases de clã, Hinode)
-      // não torna a ADM parte dela; para depositar, a ADM precisa estar na lista de membros.
+      // Ficha ativa do mesmo clã do povoado, que não escolheu começar como errante.
+      function isClanFicha(fichaId, cla) {
+        let ficha = get(/databases/$(database)/documents/fichas/$(fichaId)).data;
+        return ficha.get('cla', '') == cla
+          && !isLegacyFrozen(ficha)
+          && ficha.get('origem', {}).get('tipo', '') != 'errante';
+      }
+      // Olha a ficha da conta e as 3 últimas vinculadas (o Firestore limita as leituras por pedido).
+      function isClanMember(cla) {
+        let uid = request.auth.uid;
+        let links = get(/databases/$(database)/documents/user_account_links/$(uid)).data.get('fichas', []);
+        return cla != '' && (isClanFicha(uid, cla)
+          || (links.size() > 0 && isClanFicha(links[links.size() - 1], cla))
+          || (links.size() > 1 && isClanFicha(links[links.size() - 2], cla))
+          || (links.size() > 2 && isClanFicha(links[links.size() - 3], cla)));
+      }
+      // Quem faz parte: membros, o dono e, no povoado de um clã, os ninjas desse clã. Vila criada pela própria ADM (bases de clã, Hinode)
+      // não torna a ADM parte dela; para depositar, a ADM precisa ser membro ou do clã.
       function isStockMember() {
         let village = stockVillage();
         let members = village.get('members', []);
@@ -486,6 +502,7 @@ service cloud.firestore {
             && village.get('creatorNick', '') != 'Administração')
           || request.auth.uid in members
           || isLinkedMember(members)
+          || isClanMember(village.get('cla', ''))
         );
       }
       // Consulta: também quem criou a vila, para a ADM acompanhar as obras no mapa.

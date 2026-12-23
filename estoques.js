@@ -71,8 +71,8 @@ async function loadGuild() {
   items.replaceChildren();
   if (!current) {
     status.textContent = villages.size
-      ? "Você não faz parte desta vila. Só membros depositam no estoque; escolha uma das suas vilas acima."
-      : "Você ainda não faz parte de uma vila. Só membros consultam e depositam no estoque.";
+      ? "Você não faz parte desta vila. Só quem é da vila ou do clã deposita no estoque; escolha uma das suas vilas acima."
+      : "Você ainda não faz parte de uma vila. Só quem é da vila ou do clã consulta e deposita no estoque.";
     return;
   }
   status.textContent = "Carregando estoque…";
@@ -117,13 +117,19 @@ async function start(user) {
   if (!user) return;
   const locations = collection(db, "map_locations");
   const ids = await loadLinkedFichaIds(user.uid);
-  const [owned, joined] = await Promise.all([
-    getDocs(query(locations, where("creatorId", "==", user.uid))),
-    getDocs(query(locations, where("members", "array-contains-any", ids.slice(0, 30))))
-  ]);
   const sheets = await Promise.all(ids.map(id => getDoc(doc(db, "fichas", id))));
+  // Ninja do clã deposita no povoado do próprio clã, menos quem começou como errante. Igual a isClanMember nas regras.
+  const clans = [...new Set([user.uid, ...ids.filter(id => id !== user.uid).slice(-3)]
+    .map(id => sheets[ids.indexOf(id)]?.data())
+    .filter(sheet => sheet?.cla && sheet.progressionStatus !== "legacy_frozen" && sheet.origem?.tipo !== "errante")
+    .map(sheet => sheet.cla))];
+  const [owned, joined, clan] = await Promise.all([
+    getDocs(query(locations, where("creatorId", "==", user.uid))),
+    getDocs(query(locations, where("members", "array-contains-any", ids.slice(0, 30)))),
+    clans.length ? getDocs(query(locations, where("cla", "in", clans))) : { docs:[] }
+  ]);
   if (currentRevision !== revision) return;
-  villages = new Map([...owned.docs.filter(location => !createdByStaff(location.data())), ...joined.docs].filter(location => location.data().type === "vila")
+  villages = new Map([...owned.docs.filter(location => !createdByStaff(location.data())), ...clan.docs, ...joined.docs].filter(location => location.data().type === "vila")
     .map(location => [location.id, location.data()]));
   village.replaceChildren(...[...villages].map(([id, value]) => new Option(value.name ?? id, id)));
   const requestedVillage = new URLSearchParams(location.search).get("vila");
