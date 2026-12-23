@@ -1,6 +1,6 @@
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=shogunito";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
-import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=marionetes1";
+import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao1";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
 import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=caca-sensorial1";
 
@@ -160,10 +160,11 @@ export function mountGuide(root, { embedded = false } = {}) {
       <button type="button">Como funciona a guarda?</button>
       <button type="button">Como construir no Povoado?</button>
       <button type="button">Receita de Pomada Simples</button>
+      <button type="button">Baga-Mirtilo das Neves serve para fazer bento?</button>
       <button type="button">Como montar a Guardiã Ancestral?</button>
     </div>
     <div id="guide-log" class="guide-log" role="log" aria-label="Conversa" tabindex="0">
-      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso achar e comparar jutsus, explicar receitas e apontar onde conseguir os ingredientes. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
+      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso achar e comparar jutsus, explicar receitas, validar ingredientes e apontar onde consegui-los. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
     </div>
     <form id="guide-form" class="guide-form">
       <label for="guide-question">Sua pergunta</label>
@@ -273,7 +274,14 @@ export function mountGuide(root, { embedded = false } = {}) {
       return;
     }
     pendingRecipe = null;
-    if (request.kind === "recipe") {
+    if (request.kind === "ingredient-validation") {
+      if (!recipeBookComplete) {
+        response.textContent = "O catálogo de receitas ainda não carregou por completo. Tente novamente em instantes.";
+        return;
+      }
+      if (request.recipe) focusedRecipe = { recipe:request.recipe, phase:request.phase, clan:request.recipe.clan };
+      renderAnalysis(response, request.analysis);
+    } else if (request.kind === "recipe") {
       focusedRecipe = { recipe:request.recipe, phase:request.phase, clan:request.recipe.clan };
       renderAnalysis(response, describeRecipe(request.recipe, recipeBook, request.phase));
     } else if (request.kind === "puppet-overview") {
