@@ -15,11 +15,22 @@
 
     /* Abas */
     .tabs-container {
-      display: flex;
-      gap: 8px;
+      display: grid;
+      gap: 10px;
       margin-bottom: 24px;
       border-bottom: 2px solid rgba(74, 170, 255, 0.2);
-      flex-wrap: wrap;
+    }
+
+    .admin-groups, .admin-subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .admin-subtabs[hidden] { display: none; }
+    .admin-groups { padding-bottom: 8px; border-bottom: 1px solid rgba(74, 170, 255, 0.2); }
+    .admin-group-btn { background: rgba(20, 40, 90, 0.4); color: #b9d0ef; border: 1px solid rgba(74, 170, 255, 0.3); padding: 10px 14px; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+    .admin-group-btn.active { color: #4af; border-color: #4af; background: rgba(74, 170, 255, 0.15); }
+    .admin-group-count { font-size: .8em; opacity: .85; }
+    .admin-subtabs .tab-btn { padding: 8px 12px; font-size: .9rem; }
+    @media (max-width: 640px) {
+      .admin-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .admin-group-btn { font-size: .85rem; padding: 9px 6px; }
     }
 
     .tab-btn {
@@ -272,8 +283,8 @@
       transform: translateY(0);
     }
   </style>
-  <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
-  <script src="portal-theme.js?v=validacao2"></script>
+  <link rel="stylesheet" href="portal-theme.css?v=menu-central1">
+  <script src="portal-theme.js?v=menu-central1"></script>
   <link rel="stylesheet" href="jutsu-form.css?v=2">
 </head>
 <body>
@@ -297,23 +308,40 @@
 
     <!-- Abas -->
     <div class="tabs-container">
-      <button class="tab-btn active" data-tab="xp">Adicionar XP</button>
-      <button class="tab-btn" data-tab="xp-requests">Solicitações XP <span id="xp-request-count" style="opacity:.75">(0)</span></button>
-      <button class="tab-btn" data-tab="wiki-priority">Prioridades da Wiki <span id="wiki-priority-count" style="opacity:.75">(0)</span></button>
-      <button class="tab-btn" data-tab="players">Gerenciar Jogadores</button>
-      <button class="tab-btn" data-tab="skills">Editar Skills</button>
-      <button class="tab-btn" data-tab="create-skill">Criar Habilidade</button>
-      <button class="tab-btn" data-tab="create-invocation">Criar Invocação</button>
-      <button class="tab-btn" data-tab="edit-invocation">Editar Invocações</button>
-      <button class="tab-btn" data-tab="regions">Regiões</button>
-      <button class="tab-btn" data-tab="invocacoes-jogador">Invocações do Jogador</button>
-      <button class="tab-btn" data-tab="skills-jogador">Skills do Jogador</button>
-      <button class="tab-btn" data-tab="add-inv-player">Adicionar Invocação ao Jogador</button>
-      <button class="tab-btn" data-tab="add-doujutsu">Adicionar Doujutsu</button>
-      <button class="tab-btn" data-tab="create-item-loja">Criar Item Loja</button>
-      <button class="tab-btn" data-tab="edit-item-loja">Editar Items Loja</button>
-      <button class="tab-btn" data-tab="transactions">Transações P2P <span id="tab-transaction-count" style="opacity: 0.7;">(0)</span></button>
-      <button class="tab-btn" data-tab="logs">Histórico</button>
+      <div class="admin-groups" role="group" aria-label="Áreas administrativas">
+        <button type="button" class="admin-group-btn active" data-admin-group="cenas" aria-expanded="true" aria-controls="admin-group-cenas">Cenas e recompensas <span id="xp-request-count" class="admin-group-count">(0)</span></button>
+        <button type="button" class="admin-group-btn" data-admin-group="jogadores" aria-expanded="false" aria-controls="admin-group-jogadores">Jogadores</button>
+        <button type="button" class="admin-group-btn" data-admin-group="habilidades" aria-expanded="false" aria-controls="admin-group-habilidades">Habilidades e invocações <span id="wiki-priority-count" class="admin-group-count">(0)</span></button>
+        <button type="button" class="admin-group-btn" data-admin-group="economia" aria-expanded="false" aria-controls="admin-group-economia">Economia e itens <span id="tab-transaction-count" class="admin-group-count">(0)</span></button>
+        <button type="button" class="admin-group-btn" data-admin-group="mundo" aria-expanded="false" aria-controls="admin-group-mundo">Mundo e histórico</button>
+      </div>
+      <div class="admin-subtabs" id="admin-group-cenas" data-admin-panel="cenas">
+        <button type="button" class="tab-btn active" data-tab="xp">Adicionar XP</button>
+        <button type="button" class="tab-btn" data-tab="xp-requests">Solicitações XP</button>
+      </div>
+      <div class="admin-subtabs" id="admin-group-jogadores" data-admin-panel="jogadores" hidden>
+        <button type="button" class="tab-btn" data-tab="players">Gerenciar Jogadores</button>
+        <button type="button" class="tab-btn" data-tab="skills-jogador">Skills do Jogador</button>
+        <button type="button" class="tab-btn" data-tab="invocacoes-jogador">Invocações do Jogador</button>
+        <button type="button" class="tab-btn" data-tab="add-inv-player">Adicionar Invocação ao Jogador</button>
+        <button type="button" class="tab-btn" data-tab="add-doujutsu">Adicionar Doujutsu</button>
+      </div>
+      <div class="admin-subtabs" id="admin-group-habilidades" data-admin-panel="habilidades" hidden>
+        <button type="button" class="tab-btn" data-tab="skills">Editar Skills</button>
+        <button type="button" class="tab-btn" data-tab="create-skill">Criar Habilidade</button>
+        <button type="button" class="tab-btn" data-tab="create-invocation">Criar Invocação</button>
+        <button type="button" class="tab-btn" data-tab="edit-invocation">Editar Invocações</button>
+        <button type="button" class="tab-btn" data-tab="wiki-priority">Prioridades da Wiki</button>
+      </div>
+      <div class="admin-subtabs" id="admin-group-economia" data-admin-panel="economia" hidden>
+        <button type="button" class="tab-btn" data-tab="create-item-loja">Criar Item Loja</button>
+        <button type="button" class="tab-btn" data-tab="edit-item-loja">Editar Items Loja</button>
+        <button type="button" class="tab-btn" data-tab="transactions">Transações P2P</button>
+      </div>
+      <div class="admin-subtabs" id="admin-group-mundo" data-admin-panel="mundo" hidden>
+        <button type="button" class="tab-btn" data-tab="regions">Regiões</button>
+        <button type="button" class="tab-btn" data-tab="logs">Histórico</button>
+      </div>
     </div>
 
     <div id="xp-requests-tab" class="tab-content">
@@ -1040,6 +1068,6 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=jutsus2"></script>
+  <script type="module" src="admin.js?v=menu-central1"></script>
 </body>
 </html>

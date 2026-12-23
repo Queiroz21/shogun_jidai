@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de ofícios | Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=topicos1">
+  <link rel="stylesheet" href="portal-theme.css?v=menu-central1">
+  <script src="portal-theme.js?v=menu-central1"></script>
+  <style>
+    .catalog-main { max-width: 76rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+    .catalog-filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; padding: 15px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+    .catalog-filters label { min-width: 0; color: var(--muted); }
+    .catalog-filters :is(input, select) { width: 100%; min-height: 42px; margin: 5px 0 0; padding: 8px 10px; font: inherit; color: var(--text); background: var(--background); border: 1px solid var(--line); border-radius: 5px; }
+    .catalog-recipe-only { display: flex; align-items: center; gap: 8px; margin-top: 4px; grid-column: 1 / -1; }
+    .catalog-recipe-only input { width: 17px; height: 17px; min-height: 0; margin: 0; }
+    .catalog-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .catalog-entry { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
+    .catalog-entry strong, .catalog-entry small { display: block; overflow-wrap: anywhere; }
+    .catalog-entry small { color: var(--muted); margin-top: 2px; }
+    .catalog-entry a { text-decoration: none; }
+    .catalog-entry a:hover { text-decoration: underline; }
+    .catalog-entry .recipe-link { flex-shrink: 0; font-size: .85rem; }
+    #catalog-status { color: var(--muted); }
+    #catalog-more { display: block; margin: 18px auto; padding: 10px 20px; border: 1px solid var(--accent); border-radius: 6px; background: var(--surface); color: var(--accent); font: inherit; cursor: pointer; }
+    #catalog-more[hidden] { display: none; }
+    @media (max-width: 700px) { .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .catalog-filters label:first-child { grid-column: 1 / -1; } .catalog-results { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="masthead"><div class="masthead-inner"><a class="brand" href="index.html" aria-label="Shogun Jidai, início"><img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="Shogun Jidai"></a></div></header>
+  <nav class="catalog-bar" aria-label="Ofícios"><a href="craft.html">Craft e coleta</a><a href="oficios.html">Caça, pesca e ofícios</a></nav>
+  <main class="catalog-main">
+    <h1>Catálogo de ofícios</h1>
+    <form id="catalog-form" class="catalog-filters" role="search">
+      <label>Buscar no catálogo<input type="search" id="catalog-search" placeholder="Nome do item ou receita" autocomplete="off"></label>
+      <label>Categoria<select id="catalog-category"><option value="">Todas</option></select></label>
+      <label>Rank<select id="catalog-rank"><option value="">Todos</option><option>E</option><option>D</option><option>C</option><option>B</option><option>A</option><option>S</option><option>SS</option></select></label>
+      <label>Região<select id="catalog-region"><option value="">Todas</option></select></label>
+      <label class="catalog-recipe-only"><input id="catalog-recipes" type="checkbox"> Somente itens com receita</label>
+    </form>
+    <p id="catalog-status" role="status">Carregando catálogo…</p>
+    <div class="catalog-results" id="catalog-results"></div>
+    <button type="button" id="catalog-more" hidden>Mostrar mais</button>
+  </main>
+  <script type="module" src="catalogo.js?v=1"></script>
+</body>
+</html>

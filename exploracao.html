@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Exploração | Wiki Shogun Jidai</title>
   <link rel="stylesheet" href="wiki.css?v=topicos1">
-  <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
+  <link rel="stylesheet" href="portal-theme.css?v=menu-central1">
   <link rel="stylesheet" href="expedicoes.css">
-  <script src="portal-theme.js?v=validacao2"></script>
+  <script src="portal-theme.js?v=menu-central1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -29,6 +29,17 @@
   <main class="expedition-page" data-wiki-topics>
     <h1>Exploração</h1>
     <p data-topic-intro>O clã pode organizar uma missão de exploração para localizar um recurso, ajudar alguém da região ou investigar um local. Definam o objetivo, os participantes e o rank adequado ao lugar antes de começar a cena.</p>
+    <section class="expedition-panel" aria-labelledby="exploration-pay">
+      <h2 id="exploration-pay">Valores das missões e preço de referência</h2>
+      <p>O piso é o limite inferior da faixa da missão para o grupo. De D a A, o valor unitário de referência fica 15% acima da média da faixa do rank. Na <a href="loja.html">Loja</a>, os básicos E custam de 1.000 a 2.500 ryous (40 unidades por item) e os básicos D têm preço fixo a partir de 5.800 (10 unidades por item). Peças C, B e A aparecem no carrossel. O estoque é dividido entre todos os jogadores e se renova a cada 48 horas, às 19h de Brasília. O preço negociado e os bônus de venda por feitos dependem da cena e do NPC.</p>
+      <p>A faixa E é provisória. O rank S fica em aberto.</p>
+      <div class="expedition-table">
+        <table>
+          <thead><tr><th>Rank</th><th>Faixa da missão</th><th>Média</th><th>Item de referência</th></tr></thead>
+          <tbody id="exploration-prices"></tbody>
+        </table>
+      </div>
+    </section>
     <section class="expedition-panel" aria-labelledby="exploration-activities">
       <h2 id="exploration-activities">Na cena</h2>
       <dl>
@@ -53,17 +64,6 @@
       </div>
       <p>Até o rank D, a coleta é garantida para dois itens diferentes por cena. Os demais dependem da sorte e podem não aparecer. No minério, conta o rank do veio.</p>
       <p>O lote comprado ou negociado com um NPC não entra nesse limite: a quantidade e o preço são combinados na cena. Caça e pesca seguem o rendimento do animal.</p>
-    </section>
-    <section class="expedition-panel" aria-labelledby="exploration-pay">
-      <h2 id="exploration-pay">Pagamento e preço de referência</h2>
-      <p>O piso é o limite inferior da faixa da missão para o grupo. De D a A, o valor unitário de referência fica 15% acima da média da faixa do rank. Na <a href="loja.html">Loja</a>, os básicos E custam de 1.000 a 2.500 ryous (40 unidades por item) e os básicos D têm preço fixo a partir de 5.800 (10 unidades por item). Peças C, B e A aparecem no carrossel. O estoque é dividido entre todos os jogadores e se renova a cada 48 horas, às 19h de Brasília. O preço negociado e os bônus de venda por feitos dependem da cena e do NPC.</p>
-      <p>A faixa E é provisória. O rank S fica em aberto.</p>
-      <div class="expedition-table">
-        <table>
-          <thead><tr><th>Rank</th><th>Faixa da missão</th><th>Média</th><th>Item de referência</th></tr></thead>
-          <tbody id="exploration-prices"></tbody>
-        </table>
-      </div>
     </section>
     <section id="duvidas-comuns" class="expedition-panel" aria-labelledby="common-questions-title">
       <h2 id="common-questions-title">Dúvidas comuns</h2>

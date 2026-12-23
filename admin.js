@@ -2209,34 +2209,45 @@ function showSkillsError(message) {
    GERENCIAMENTO DE ABAS
 ========================================================= */
 function setupTabs() {
-  // eliminar botões duplicados (mesmo data-tab) caso tenham sido inseridos duas vezes
   const container = document.querySelector('.tabs-container');
-  if (container) {
-    const seen = new Set();
-    Array.from(container.children).forEach(child => {
-      if (child.matches('.tab-btn')) {
-        const key = child.dataset.tab || child.textContent.trim();
-        if (seen.has(key)) {
-          container.removeChild(child);
-        } else {
-          seen.add(key);
-        }
-      }
-    });
+  if (!container) return;
+  const groups = [...container.querySelectorAll("[data-admin-group]")];
+  const panels = [...container.querySelectorAll("[data-admin-panel]")];
+  const tabBtns = [...container.querySelectorAll(".tab-btn")];
+  const lastTab = new Map();
+
+  function selectGroup(group) {
+    for (const button of groups) {
+      const active = button.dataset.adminGroup === group;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-expanded", String(active));
+    }
+    for (const panel of panels) panel.hidden = panel.dataset.adminPanel !== group;
   }
 
-  const tabBtns = document.querySelectorAll(".tab-btn");
+  for (const button of groups) {
+    button.addEventListener("click", () => {
+      const group = button.dataset.adminGroup;
+      const panel = panels.find(panel => panel.dataset.adminPanel === group);
+      (lastTab.get(group) || panel?.querySelector(".tab-btn"))?.click();
+    });
+  }
 
   tabBtns.forEach(btn => {
     btn.addEventListener("click", () => {
       const tabName = btn.dataset.tab;
+      const group = btn.closest("[data-admin-panel]")?.dataset.adminPanel;
+      if (group) {
+        selectGroup(group);
+        lastTab.set(group, btn);
+      }
 
-      // Remove active de todos
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      tabBtns.forEach(button => {
+        button.classList.toggle("active", button === btn);
+        button.setAttribute("aria-pressed", String(button === btn));
+      });
       document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
 
-      // Adiciona active ao clicado
-      btn.classList.add("active");
       // Compatibilidade: alguns conteúdos usam id="nome-tab" e outros id="nome"
       const tabEl = document.getElementById(`${tabName}-tab`) || document.getElementById(tabName);
       if (tabEl) tabEl.classList.add("active");
