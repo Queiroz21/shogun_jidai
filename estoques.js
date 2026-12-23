@@ -70,7 +70,9 @@ async function loadGuild() {
   history.replaceChildren();
   items.replaceChildren();
   if (!current) {
-    status.textContent = "Entre em uma vila ou assentamento para consultar o estoque do grupo.";
+    status.textContent = villages.size
+      ? "Você não faz parte desta vila. Só membros depositam no estoque; escolha uma das suas vilas acima."
+      : "Você ainda não faz parte de uma vila. Só membros consultam e depositam no estoque.";
     return;
   }
   status.textContent = "Carregando estoque…";
@@ -101,6 +103,9 @@ async function loadGuild() {
   }
 }
 
+// Vila criada pela própria ADM (bases de clã, Hinode) não torna a ADM parte dela. Igual a isStockMember nas regras.
+const createdByStaff = place => place.creatorId === place.publishedBy || place.creatorNick === "Administração";
+
 async function start(user) {
   const currentRevision = ++revision;
   ++personalRead;
@@ -111,18 +116,19 @@ async function start(user) {
   byId("stock-auth").textContent = user ? "Carregando fichas e vilas…" : "";
   if (!user) return;
   const locations = collection(db, "map_locations");
-  const [ids, owned, joined] = await Promise.all([
-    loadLinkedFichaIds(user.uid),
+  const ids = await loadLinkedFichaIds(user.uid);
+  const [owned, joined] = await Promise.all([
     getDocs(query(locations, where("creatorId", "==", user.uid))),
-    getDocs(query(locations, where("members", "array-contains", user.uid)))
+    getDocs(query(locations, where("members", "array-contains-any", ids.slice(0, 30))))
   ]);
   const sheets = await Promise.all(ids.map(id => getDoc(doc(db, "fichas", id))));
   if (currentRevision !== revision) return;
-  villages = new Map([...owned.docs, ...joined.docs].filter(location => location.data().type === "vila")
+  villages = new Map([...owned.docs.filter(location => !createdByStaff(location.data())), ...joined.docs].filter(location => location.data().type === "vila")
     .map(location => [location.id, location.data()]));
   village.replaceChildren(...[...villages].map(([id, value]) => new Option(value.name ?? id, id)));
   const requestedVillage = new URLSearchParams(location.search).get("vila");
   if (villages.has(requestedVillage)) village.value = requestedVillage;
+  else if (requestedVillage) village.selectedIndex = -1;
   const saved = localStorage.getItem("selectedFichaUID");
   // Fichas ativas primeiro: a ficha antiga (congelada) não recebe itens e abriria uma bolsa vazia.
   const isActive = sheet => Boolean(sheet.data().atributosBase) && sheet.data().progressionStatus !== "legacy_frozen";

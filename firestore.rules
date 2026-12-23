@@ -462,13 +462,43 @@ service cloud.firestore {
     }
 
     match /guild_stock/{villageId} {
-      function isStockMember(write) {
-        let village = get(/databases/$(database)/documents/map_locations/$(villageId)).data;
+      function stockVillage() {
+        return get(/databases/$(database)/documents/map_locations/$(villageId)).data;
+      }
+      function isStockCreator(village) {
+        return village.get('creatorId', '') == request.auth.uid;
+      }
+      // A lista de membros guarda o id da ficha, que pode ser uma ficha vinculada à conta.
+      function isLinkedMember(members) {
+        let linksPath = /databases/$(database)/documents/user_account_links/$(request.auth.uid);
+        return exists(linksPath)
+          && (get(linksPath).data.get('fichas', []).hasAny(members)
+            || get(linksPath).data.get('primaryUID', '') in members);
+      }
+      // Quem faz parte: membros e o dono. Vila criada pela própria ADM (bases de clã, Hinode)
+      // não torna a ADM parte dela; para depositar, a ADM precisa estar na lista de membros.
+      function isStockMember() {
+        let village = stockVillage();
+        let members = village.get('members', []);
         return village.type == 'vila' && (
-          village.get('creatorId', '') == request.auth.uid
-          || (request.auth.uid in village.get('members', [])
-            && (!write || request.auth.uid in village.get('vices', [])))
+          (isStockCreator(village)
+            && village.get('publishedBy', '') != request.auth.uid
+            && village.get('creatorNick', '') != 'Administração')
+          || request.auth.uid in members
+          || isLinkedMember(members)
         );
+      }
+      // Consulta: também quem criou a vila, para a ADM acompanhar as obras no mapa.
+      function canReadStock() {
+        let village = stockVillage();
+        return (village.type == 'vila' && isStockCreator(village)) || isStockMember();
+      }
+      // Gastos: quem criou a vila e os vice-líderes, como antes.
+      function canSpendStock() {
+        let village = stockVillage();
+        return village.type == 'vila' && (isStockCreator(village)
+          || (request.auth.uid in village.get('members', [])
+            && request.auth.uid in village.get('vices', [])));
       }
 
       function validStockChange(itemId, before) {
@@ -480,7 +510,7 @@ service cloud.firestore {
           && itemId.matches('^[a-z0-9_-]{1,100}$')
           && data.quantity is int && data.quantity >= 0 && data.quantity <= 100000
           && data.quantity != before
-          && (data.quantity > before || isStockMember(true))
+          && (data.quantity > before ? isStockMember() : canSpendStock())
           && data.movementId is string && data.movementId.matches('^[A-Za-z0-9]{20}$')
           && !exists(logPath)
           && log.itemId == itemId && log.before == before && log.after == data.quantity;
@@ -494,7 +524,7 @@ service cloud.firestore {
           && log.keys().hasOnly(['itemId', 'before', 'after', 'reason', 'actor', 'createdAt'])
           && log.itemId is string && log.itemId.matches('^[a-z0-9_-]{1,100}$')
           && log.before is int && log.after is int && log.before != log.after
-          && (log.after > log.before || isStockMember(true))
+          && (log.after > log.before ? isStockMember() : canSpendStock())
           && log.before == (exists(itemPath) ? get(itemPath).data.quantity : 0)
           && log.reason is string && log.reason.size() >= 3 && log.reason.size() <= 160
           && log.actor == request.auth.uid && log.createdAt == request.time
@@ -502,14 +532,14 @@ service cloud.firestore {
       }
 
       match /items/{itemId} {
-        allow read: if request.auth != null && isStockMember(false);
-        allow create: if request.auth != null && isStockMember(false) && validStockChange(itemId, 0);
-        allow update: if request.auth != null && isStockMember(false) && validStockChange(itemId, resource.data.quantity);
+        allow read: if request.auth != null && canReadStock();
+        allow create: if request.auth != null && validStockChange(itemId, 0);
+        allow update: if request.auth != null && validStockChange(itemId, resource.data.quantity);
       }
 
       match /history/{movementId} {
-        allow read: if request.auth != null && isStockMember(false);
-        allow create: if request.auth != null && isStockMember(false) && validStockLog(movementId);
+        allow read: if request.auth != null && canReadStock();
+        allow create: if request.auth != null && validStockLog(movementId);
       }
     }
 
