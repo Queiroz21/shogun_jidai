@@ -2404,7 +2404,7 @@ function setupXPForm() {
   // Atualiza contador de caracteres
   commentField.addEventListener("input", () => {
     const count = commentField.value.length;
-    charCount.textContent = `${count}/15`;
+    charCount.textContent = `${count} caracteres · mínimo 15`;
 
     // Muda cor se menos de 15 caracteres
     if (count < 15) {
@@ -3194,7 +3194,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     // Limpa formulário
     document.getElementById("xp-form").reset();
     clearXPItemQueue();
-    document.getElementById("xp-char-count").textContent = "0/15";
+    document.getElementById("xp-char-count").textContent = "0 caracteres · mínimo 15";
     document.getElementById("invocation-selector").style.display = "none";
     document.getElementById("xp-submit").disabled = true;
 
@@ -3503,7 +3503,7 @@ function renderXPLogs() {
     const adminNick = log.adminNick || "Admin";
 
     // build comment + itens summary
-    let commentText = log.comment || "";
+    let commentText = escapeHTML(log.xpComment || log.comment || "");
     const parts = [];
     if (log.itemsAdded && log.itemsAdded.length > 0) {
       parts.push('📦 +' + escapeHTML(xpItemsText(log.itemsAdded)));
@@ -3519,7 +3519,7 @@ function renderXPLogs() {
       <tr style="border-bottom: 1px solid rgba(74, 170, 255, 0.1);">
         <td style="padding: 12px;">${log.playerNick} - ${log.playerClan}</td>
         <td style="padding: 12px; text-align: center; color: #0f8;">+${log.xpAmount || log.xpAdded || 0}</td>
-        <td style="padding: 12px; font-size: 0.9rem; color: #aaa;">${commentText}</td>
+        <td style="padding: 12px; font-size: 0.9rem; color: #aaa; white-space: pre-wrap; overflow-wrap: anywhere;">${commentText}</td>
         <td style="padding: 12px; font-size: 0.9rem; color: #4af;">${adminNick}</td>
         <td style="padding: 12px; font-size: 0.9rem; color: #888;">${dateStr}</td>
       </tr>
@@ -3584,7 +3584,7 @@ async function renderLogs() {
         // XP Log - com detalhes de Ryous e invocação
         const xpAmount = log.xpAmount || 0;
         const playerName = log.playerNick || log.playerId || "Jogador?";
-        const comment = log.xpComment || "(sem comentário)";
+        const comment = escapeHTML(log.xpComment || log.comment || "(sem comentário)");
         const ryous = log.ryous || 0;
 
         // Formata invocações usadas
@@ -3615,7 +3615,7 @@ async function renderLogs() {
                   💰 Ryous: ${ryous > 0 ? '+' + ryous : '0'} | 🐉 Invocação: ${invocationsDisplay}
                 </div>
                 ${itemsDisplay ? `<div style="color: #ccc; font-size: 0.85rem; margin-top: 4px;">${itemsDisplay}</div>` : ''}
-                <div style="color: #aaa; font-size: 0.85rem; margin-top: 6px; line-height: 1.4;">
+                <div style="color: #aaa; font-size: 0.85rem; margin-top: 6px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere;">
                   💬 <em>"${comment}"</em>
                 </div>
               </div>
@@ -4752,7 +4752,7 @@ function prepareXPRequestEvaluation(request, playerId) {
   const sceneLink = document.getElementById("xp-request-context-link");
   sceneLink.href = request.sceneUrl || "#";
   document.getElementById("xp-submit").textContent = "Confirmar XP da solicitação";
-  document.getElementById("xp-comment").value = `Cena: ${request.sceneUrl}\n\n${request.summary}`.slice(0, 500);
+  document.getElementById("xp-comment").value = `Cena: ${request.sceneUrl}\n\n${request.summary}`;
   document.getElementById("xp-comment").dispatchEvent(new Event("input", { bubbles: true }));
   document.getElementById("xp-amount").focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
