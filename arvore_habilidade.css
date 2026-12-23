@@ -101,6 +101,48 @@ body.skills-page {
   border-radius: 16px;
 }
 
+.skill-search {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.skill-search > label { font-weight: 600; }
+.skill-search-controls { display: flex; gap: 8px; }
+.skill-search-controls input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #181b22;
+  color: var(--text);
+  font: inherit;
+}
+.skill-search-controls button, .skill-search-results button {
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #292630;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.skill-search-controls button:disabled { opacity: .5; cursor: default; }
+.skill-search-results { display: grid; gap: 5px; max-height: 230px; overflow-y: auto; }
+.skill-search-results[hidden] { display: none; }
+.skill-search-results button { display: grid; gap: 3px; text-align: left; }
+.skill-search-results button:hover, .skill-search-controls button:not(:disabled):hover { border-color: var(--accent); background: #422d25; transform: none; }
+.skill-search-results small, #skill-search-status { color: var(--muted); font-size: .85rem; }
+#skill-search-status { margin: 0; }
+#skill-search-status:empty { display: none; }
+
 .skills-board-header {
   display: flex;
   flex-wrap: wrap;
@@ -236,6 +278,7 @@ body.skills-page {
 .skills-board .skill.blocked .skill-card-requirement { color: #e2b08d; }
 .skills-board .skill.blocked { opacity: 1; background: #181b22 !important; }
 .skills-board .skill.blocked img { filter: grayscale(.65); }
+.skills-board .skill.skill-search-highlight { outline: 3px solid var(--accent); outline-offset: 3px; }
 .skills-board .badge-approved { display: inline-block; padding: 3px 7px; border-radius: 4px; background: #214d36; color: #9ff0bd; font-weight: 700; }
 .skills-board .skill.active { border-color: #527964; }
 .skills-board .skill.is-mastered { border-color: #ac8052; }

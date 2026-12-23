@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Árvore de Habilidades Naruto</title>
 <link rel="stylesheet" href="style.css?v=ficha-nome1">
-<link rel="stylesheet" href="arvore_habilidade.css?v=requisitos-card1">
+<link rel="stylesheet" href="arvore_habilidade.css?v=busca1">
 <link rel="stylesheet" href="ceu-estrelado.css">
 <script src="ceu-estrelado.js" defer></script>
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
-  <script src="portal-theme.js?v=validacao1"></script>
+  <script src="portal-theme.js?v=validacao2"></script>
 </head>
 
 <body class="skills-page ceu-estrelado">
@@ -50,6 +50,15 @@
         </div>
       </div>
       <section class="skills-board" aria-label="Árvore por categoria">
+        <form id="skill-search" class="skill-search" role="search">
+          <label for="skill-search-input">Buscar habilidade</label>
+          <div class="skill-search-controls">
+            <input id="skill-search-input" type="search" placeholder="Ex.: Moldar Chakra" autocomplete="off" disabled>
+            <button type="submit" id="skill-search-submit" disabled>Buscar</button>
+          </div>
+          <p id="skill-search-status" role="status" aria-live="polite"></p>
+          <div id="skill-search-results" class="skill-search-results" hidden></div>
+        </form>
         <div class="skills-board-header">
           <div id="categoryBar" class="category-bar" role="group" aria-label="Categorias">
             <button type="button" class="cat active" data-cat="fisico" aria-pressed="true">Físico</button>
@@ -80,7 +89,7 @@
 	</div>
 	<!--<div id="tooltip-layer" class="tooltip-layer hidden"></div>-->
 	<script src="site-header.js?v=menu-fixo1"></script>
-	<script type="module" src="app.js?v=perks-wiki-01"></script>
+	<script type="module" src="app.js?v=busca1"></script>
 	<script type="module" src="origem-ficha.js?v=travessias1"></script>
 
 </body>

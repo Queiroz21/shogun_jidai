@@ -21,6 +21,7 @@ let skills = [];
 let currentCategory = "fisico";
 let lastScroll = { left: 0, top: 0 };
 let openNodes = new Set();
+let highlightedSkillId = null;
 
 // Textos aprovados que precisam aparecer de forma idêntica na árvore e na Wiki.
 // O cadastro remoto continua responsável por posição, custo e requisitos.
@@ -335,33 +336,117 @@ onAuthStateChanged(auth, async user => {
 
   await checkLevelUp();
   render(skillFromLink());
+  document.getElementById("skill-search-input").disabled = false;
+  document.getElementById("skill-search-submit").disabled = false;
   avisarSubidaDeNivel(currentFichaUID, userData, () => { location.href = "perfil.html#level-attributes-setup"; });
 });
 
 function skillFromLink() {
   const target = new URLSearchParams(location.search).get("skill");
-  const byId = new Map(skills.map(skill => [skill.id, skill]));
-  const tabs = [...document.querySelectorAll("#categoryBar [data-cat]")];
+  return openSkillPath(target);
+}
+
+function skillPath(target, byId, tabs, allowedDoujutsus) {
   let current = byId.get(target);
-  const ancestors = new Set();
-  while (current && !ancestors.has(current.id)) {
+  const path = [];
+  const visited = new Set();
+  while (current && !visited.has(current.id)) {
+    visited.add(current.id);
+    path.unshift(current);
     const tab = tabs.find(button => button.dataset.cat === current.parent);
     if (tab) {
-      currentCategory = tab.dataset.cat;
-      for (const button of tabs) {
-        button.classList.toggle("active", button === tab);
-        button.setAttribute("aria-pressed", String(button === tab));
-      }
-      ancestors.delete(target);
-      for (const id of ancestors) openNodes.add(id);
-      if (current.id !== target) openNodes.add(current.id);
-      return target;
+      if (tab.dataset.cat === "doujutsu" && !allowedDoujutsus.includes(current.id)) return null;
+      return { tab, path };
     }
-    ancestors.add(current.id);
     current = byId.get(current.parent);
   }
   return null;
 }
+
+function openSkillPath(target) {
+  const byId = new Map(skills.map(skill => [skill.id, skill]));
+  const tabs = [...document.querySelectorAll("#categoryBar [data-cat]")];
+  const result = skillPath(target, byId, tabs, normalizeDoujutsus());
+  if (!result) return null;
+  currentCategory = result.tab.dataset.cat;
+  for (const button of tabs) {
+    button.classList.toggle("active", button === result.tab);
+    button.setAttribute("aria-pressed", String(button === result.tab));
+  }
+  for (const ancestor of result.path.slice(0, -1)) {
+    for (const sibling of skills) if (sibling.parent === ancestor.parent && sibling.id !== ancestor.id) openNodes.delete(sibling.id);
+    openNodes.add(ancestor.id);
+  }
+  highlightedSkillId = target;
+  return target;
+}
+
+const searchSkillName = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+function findSkills(query) {
+  const normalized = searchSkillName(query);
+  if (!normalized) return [];
+  const terms = normalized.split(" ");
+  const byId = new Map(skills.map(skill => [skill.id, skill]));
+  const tabs = [...document.querySelectorAll("#categoryBar [data-cat]")];
+  const allowedDoujutsus = normalizeDoujutsus();
+  return skills.flatMap(skill => {
+    const name = searchSkillName(skill.name);
+    const id = searchSkillName(skill.id);
+    if (!terms.every(term => name.includes(term) || id.includes(term))) return [];
+    const result = skillPath(skill.id, byId, tabs, allowedDoujutsus);
+    return result ? [{ skill, ...result, exact:name === normalized || id === normalized }] : [];
+  }).sort((a, b) => Number(b.exact) - Number(a.exact) || String(a.skill.name ?? a.skill.id).localeCompare(String(b.skill.name ?? b.skill.id), "pt-BR"));
+}
+
+const skillSearchForm = document.getElementById("skill-search");
+const skillSearchInput = document.getElementById("skill-search-input");
+const skillSearchResults = document.getElementById("skill-search-results");
+const skillSearchStatus = document.getElementById("skill-search-status");
+
+function chooseSkill(result) {
+  const id = openSkillPath(result.skill.id);
+  if (!id) return;
+  skillSearchInput.value = result.skill.name;
+  skillSearchResults.replaceChildren();
+  skillSearchResults.hidden = true;
+  skillSearchStatus.textContent = `Localizada: ${result.skill.name} · ${result.tab.textContent.trim()}`;
+  renderTreeByCategory(id);
+  const viewport = document.getElementById("tree-viewport");
+  viewport.focus({ preventScroll:true });
+  viewport.scrollIntoView({ block:"nearest", behavior:"smooth" });
+}
+
+function showSkillMatches(confirm = false) {
+  const matches = findSkills(skillSearchInput.value);
+  const exact = matches.filter(result => result.exact);
+  if (confirm && (matches.length === 1 || exact.length === 1)) {
+    chooseSkill(exact[0] ?? matches[0]);
+    return;
+  }
+  skillSearchResults.replaceChildren();
+  skillSearchResults.hidden = !matches.length;
+  skillSearchStatus.textContent = !skillSearchInput.value.trim() ? "" : matches.length
+    ? `${matches.length} ${matches.length === 1 ? "habilidade encontrada. Selecione para abrir." : "habilidades encontradas. Selecione para abrir."}`
+    : "Nenhuma habilidade encontrada. Tente outra parte do nome.";
+  for (const result of matches) {
+    const button = document.createElement("button");
+    button.type = "button";
+    const name = document.createElement("strong");
+    name.textContent = result.skill.name;
+    const path = document.createElement("small");
+    path.textContent = [result.tab.textContent.trim(), ...result.path.slice(0, -1).map(ancestor => ancestor.name)].join(" › ");
+    button.append(name, path);
+    button.addEventListener("click", () => chooseSkill(result));
+    skillSearchResults.append(button);
+  }
+}
+
+skillSearchInput.addEventListener("input", () => showSkillMatches());
+skillSearchForm.addEventListener("submit", event => {
+  event.preventDefault();
+  showSkillMatches(true);
+});
 
 /* =========================================================
    MÚLTIPLAS FICHAS - CARREGAR E TROCAR
@@ -1129,6 +1214,7 @@ function renderNode(skill) {
   header.className = "node-header";
 
   const card = makeCard(skill); // Usa makeCard() do oficial
+  if (skill.id === highlightedSkillId) card.classList.add("skill-search-highlight");
   header.appendChild(card);
 
   let childrenBox = null;
@@ -1479,5 +1565,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 document.getElementById("btnCollapseTree")?.addEventListener("click", () => {
   openNodes.clear();
+  highlightedSkillId = null;
+  skillSearchStatus.textContent = "";
   renderTreeByCategory();
 });

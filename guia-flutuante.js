@@ -61,7 +61,7 @@ function loadGuide() {
   if (question || loadingJob) return;
   retry.hidden = true;
   status.textContent = "Carregando o Shogunito…";
-  const moduleUrl = new URL("guia.js?v=validacao1", import.meta.url);
+  const moduleUrl = new URL("guia.js?v=validacao2", import.meta.url);
   attempts++;
   if (attempts > 1) moduleUrl.searchParams.set("tentativa", String(attempts));
   const timeout = setTimeout(() => { status.textContent = "O chat está demorando para abrir."; }, 5000);

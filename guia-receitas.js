@@ -112,6 +112,8 @@ function ingredientQuestion(question) {
   if (subject) return { ingredient:subject[1].replace(/^e\s+/, ""), target:subject[2] || "" };
   const reverse = query.match(/^(.+?)\s+(?:usa|aceita|leva|precisa de)\s+(.+)$/);
   if (reverse) return { ingredient:reverse[2], target:reverse[1], reverse:true };
+  const abbreviated = query.match(/^(.+?)\s+(?:faz|fabrica|prepara|produz)\s+(.+)$/);
+  if (abbreviated) return { ingredient:abbreviated[1], target:abbreviated[2], reverse:true };
   return null;
 }
 
