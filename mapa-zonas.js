@@ -3,13 +3,16 @@
 // Arquivo separado do mapa.js: só desenha por cima do #map-stage e liga dois botões na barra do mapa.
 (() => {
   const ZONES_URL = "data/zonas-mundo.json?v=clas3";
-  const CRAFT_URL = "data/craft.json?v=origem1";
+  const CRAFT_URL = "data/craft.json?v=consumiveis3";
   const COLETA_URL = "data/coleta-mundo.json?v=origem1";
   const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
   // No mapa mundi as regiões ficam neutras (cor de pergaminho) para não confundir com as 8 cores dos territórios das vilas;
   // a categoria aparece pelo símbolo no nome.
   const CAT_ICON = { fogo:"🔥", agua:"💧", ventos:"🌪", relampago:"⚡", pedra:"🪨", terra:"🌱", errante:"◇", mar:"🌊" };
-  const KIND = { ervas:{ icon:"🌿", label:"Ervas" }, mina:{ icon:"⛏", label:"Minas" }, novo:{ icon:"◆", label:"Locais novos" } };
+  const KIND = { ervas:{ icon:"🌿", label:"Ervas" }, mina:{ icon:"⛏", label:"Minas" }, novo:{ icon:"◆", label:"Locais novos" },
+    vegetais:{ icon:"🍄", label:"Vegetais e recursos" }, madeira:{ icon:"🪵", label:"Madeiras" } };
+  const LAYERS = ["regioes", "clas", ...Object.keys(KIND)];
+  const allLayers = () => Object.fromEntries(LAYERS.map(key => [key, true]));
   const claSlug = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
   const stage = document.getElementById("map-stage");
@@ -24,7 +27,7 @@
   stage.append(card);
 
   // Filtros (lembrados neste navegador): camadas, categoria e rank.
-  const filters = Object.assign({ regioes:true, clas:true, ervas:true, mina:true, novo:true, categoria:"", rank:"" },
+  const filters = Object.assign({ ...allLayers(), categoria:"", rank:"" },
     JSON.parse(localStorage.getItem("mapa-filtros") || "{}"));
   const filterButton = document.createElement("button");
   filterButton.type = "button"; filterButton.className = "map-layer-toggle"; filterButton.textContent = "🔎 Filtros";
@@ -43,6 +46,11 @@
   clearCategory.setAttribute("aria-label", "Limpar filtro de categoria");
   filterNotice.append(filterNoticeText, clearCategory);
   tools.closest(".map-toolbar").after(filterNotice);
+  // Legenda sempre à vista: cada símbolo do mapa, e tocar nele mostra ou esconde a camada.
+  const legend = document.createElement("div");
+  legend.id = "map-legend";
+  legend.setAttribute("role", "group"); legend.setAttribute("aria-label", "Legenda do mapa");
+  filterNotice.after(legend);
   clearCategory.addEventListener("click", () => {
     filters.categoria = "";
     panel.querySelector('[data-f="categoria"]').value = "";
@@ -82,6 +90,7 @@
     card.innerHTML = `<button type="button" class="map-zone-card-close" aria-label="Fechar">×</button>${html}`;
     card.style.left = `${x}%`; card.style.top = `${y}%`;
     card.classList.toggle("abre-esquerda", x > 70);
+    card.classList.toggle("abre-baixo", y < 20); card.classList.toggle("abre-cima", y > 80);
     card.hidden = false;
   }
   card.addEventListener("click", event => { if (event.target.closest(".map-zone-card-close")) card.hidden = true; event.stopPropagation(); });
@@ -89,8 +98,8 @@
   const busy = () => ["placement-help", "route-help", "fog-help"].some(id => document.getElementById(id)?.hidden === false);
   stage.addEventListener("click", event => { if (!event.target.closest("#map-zones button, #map-zone-card")) card.hidden = true; });
 
-  Promise.all([ZONES_URL, CRAFT_URL, COLETA_URL].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); })))
-    .then(([zones, craft, coleta]) => {
+  Promise.all([import("./coleta-regioes.js?v=1"), ...[ZONES_URL, CRAFT_URL, COLETA_URL].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); }))])
+    .then(([regional, zones, craft, coleta]) => {
       const category = new Map(zones.categorias.map(c => [c.id, c]));
       // Descartar filtros salvos que deixaram de existir no catálogo atual.
       const validCategory = category.has(filters.categoria) ? filters.categoria : "";
@@ -111,12 +120,14 @@
       const points = [
         ...craft.locais.map(place => ({ ...place, kind:"ervas", categoria:place.regiao, ...(coleta.locais_guia[place.id] || {}) })),
         ...coleta.minas.map(m => ({ ...m, kind:"mina" })),
-        ...coleta.locais_novos.map(n => ({ ...n, kind:"novo" }))
+        ...coleta.locais_novos.map(n => ({ ...n, kind:"novo" })),
+        ...regional.regionPoints(zones.areas, craft.itens, coleta.faixas)
       ].map(point => ({ ...point, pos:point.posicao ? { ...point.posicao, provisoria:false } : placePosition(point, craft.locais, zones.areas) })).filter(point => point.pos);
       const pointById = new Map(points.map(point => [point.id, point]));
       // Para o mapa.js barrar construção em cima de ponto de coleta (regra dos 10 km).
-      window.SHOGUN_COLETA_PONTOS = points.map(point => ({ id:point.id, nome:point.nome, x:point.pos.x, y:point.pos.y, kind:point.kind }));
-      const pins = points.map(point => `<button type="button" class="map-collect-pin kind-${point.kind}" data-collect="${esc(point.id)}" style="left:${point.pos.x}%;top:${point.pos.y}%" title="${esc(point.nome)}">${KIND[point.kind].icon}<span>${esc(point.nome)}</span></button>`).join("");
+      // Vegetais e madeira existem na região toda: o pino é só a legenda dela e não barra construção.
+      window.SHOGUN_COLETA_PONTOS = points.filter(point => !regional.COLLECT_KINDS[point.kind]).map(point => ({ id:point.id, nome:point.nome, x:point.pos.x, y:point.pos.y, kind:point.kind }));
+      const pins = points.map(point => `<button type="button" class="map-collect-pin kind-${point.kind}" data-collect="${esc(point.id)}" style="left:${point.pos.x}%;top:${point.pos.y}%" title="${esc(point.nome)}">${regional.COLLECT_KINDS[point.kind] ? `<i>${KIND[point.kind].icon}</i>` : KIND[point.kind].icon}<span>${esc(point.nome)}</span></button>`).join("");
       // Um ponto por clã regional (data/zonas-mundo.json → clas_pontos); clãs globais não têm ponto.
       const clans = zones.clas_pontos || [];
       // Cada ponto é a base do clã, na escala Povoado (ícone de escala), com nome próprio.
@@ -135,11 +146,23 @@
         input.addEventListener("change", () => { filters[input.dataset.f] = input.type === "checkbox" ? input.checked : input.value; saveFilters(); });
       });
       panel.querySelector("[data-f-reset]").addEventListener("click", () => {
-        Object.assign(filters, { regioes:true, clas:true, ervas:true, mina:true, novo:true, categoria:"", rank:"" });
+        Object.assign(filters, { ...allLayers(), categoria:"", rank:"" });
         panel.querySelectorAll("[data-f]").forEach(input => { if (input.type === "checkbox") input.checked = true; else input.value = ""; });
         saveFilters();
       });
+      const legendCount = kind => points.filter(point => point.kind === kind).length;
+      legend.innerHTML = `<strong>Legenda</strong>${[["regioes", "🗺", "Regiões"], ["clas", "🏯", "Clãs"], ...Object.entries(KIND).map(([key, k]) => [key, k.icon, `${k.label} (${legendCount(key)})`])]
+        .map(([key, icon, label]) => `<button type="button" data-layer="${key}" title="Mostrar ou esconder no mapa"><i class="map-legend-icon kind-${key}">${icon}</i>${label}</button>`).join("")}`;
+      legend.addEventListener("click", event => {
+        const button = event.target.closest("[data-layer]");
+        if (!button) return;
+        const key = button.dataset.layer;
+        filters[key] = !filters[key];
+        panel.querySelector(`[data-f="${key}"]`).checked = filters[key];
+        saveFilters();
+      });
       applyFilters = () => {
+        legend.querySelectorAll("[data-layer]").forEach(button => button.setAttribute("aria-pressed", String(filters[button.dataset.layer])));
         const mapView = window.SHOGUN_MAP_VIEW;
         const canSee = point => !mapView || mapView.canSee(point);
         layer.classList.toggle("sem-regioes", !filters.regioes);
@@ -163,7 +186,7 @@
           pin.classList.toggle("own-clan", own);
           pin.querySelector("span").textContent = `${own ? "Seu clã · " : ""}${clan.nome_local || clan.cla} · ${clan.cla}`;
         });
-        const active = !filters.regioes || !filters.clas || !filters.ervas || !filters.mina || !filters.novo || filters.categoria || filters.rank;
+        const active = LAYERS.some(key => !filters[key]) || filters.categoria || filters.rank;
         filterButton.classList.toggle("ativo", !!active);
         layer.classList.toggle("com-filtro", !!filters.categoria);
         filterNotice.hidden = !filters.categoria;
@@ -206,6 +229,16 @@
             <a href="clas.html#${claSlug(clan.cla)}">Ver o clã na wiki</a>`, clan.x, clan.y);
         } else if (button.dataset.collect) {
           const place = pointById.get(button.dataset.collect), cat = category.get(place.categoria), pos = place.pos;
+          const kindInfo = regional.COLLECT_KINDS[place.kind];
+          if (kindInfo) {
+            const found = place.recursos.map(r => items.get(r.item));
+            const ranks = regional.RANK_ORDER.map(rank => [rank, found.filter(entry => entry.rank === rank)]).filter(([, rows]) => rows.length);
+            showCard(`<p class="map-zone-card-cat">${KIND[place.kind].icon} ${esc(kindInfo.label)} · ${CAT_ICON[place.categoria] || ""} ${esc(cat?.nome || "")}</p><h3>${esc(areaById.get(place.area).nome)}</h3>
+              <p class="map-zone-card-small">${found.length} tipos, em qualquer ponto da região.${place.kind === "vegetais" ? " 🍱 = serve de vegetal no bento." : ""}</p>
+              <div class="map-zone-card-list">${ranks.map(([rank, rows]) => `<p><b>Rank ${rank}</b></p><ul>${rows.map(entry => `<li><img src="${esc(entry.loja?.icone || `assets/itens/${entry.id}.png`)}" alt="" loading="lazy"><a href="craft.html#item/${encodeURIComponent(entry.id)}">${esc(entry.nome)}</a>${regional.isBentoVegetable(entry) ? " 🍱" : ""}</li>`).join("")}</ul>`).join("")}</div>
+              <a href="craft.html#zona/${encodeURIComponent(place.area)}">Ver a região na wiki</a>`, pos.x, pos.y);
+            return;
+          }
           const resources = place.recursos.map(r => `<li><b>${esc(r.rank || "")}</b> ${esc(items.get(r.item)?.nome || r.item)}${r.chance ? ` <small>(${esc(r.chance)})</small>` : ""}</li>`).join("");
           showCard(`<p class="map-zone-card-cat">${place.kind === "mina" ? "Mina" : "Local de coleta"} · ${esc(cat?.nome || place.categoria)}${place.area ? ` · ${esc(areaById.get(place.area)?.nome || "")}` : ""}</p><h3>${KIND[place.kind].icon} ${esc(place.nome)}</h3>
             ${place.kind !== "ervas" && place.descricao ? `<p>${esc(place.descricao)}</p>` : ""}

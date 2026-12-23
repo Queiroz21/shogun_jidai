@@ -55,3 +55,31 @@
 .map-zone-label[hidden] { display:none; }
 .map-clan-pin.own-clan { z-index:2; outline:3px solid #ffcf71; border-radius:5px; }
 .map-clan-pin.own-clan span { display:block; color:#ffcf71; }
+
+/* Vegetais e madeiras: selo colorido, para não se perder no meio da mata, e nome à vista com o mapa ampliado. */
+.map-collect-pin.kind-vegetais, .map-collect-pin.kind-madeira { --selo:#7ddc5a; z-index:2; }
+.map-collect-pin.kind-madeira { --selo:#ffb35c; }
+.map-collect-pin i, .map-legend-icon.kind-vegetais, .map-legend-icon.kind-madeira { display:grid; place-items:center; box-sizing:border-box; border:2px solid var(--selo); border-radius:50%; background:#14180fe6; font-style:normal; }
+.map-collect-pin i { width:32px; height:32px; font-size:18px; box-shadow:0 0 0 2px #000a, 0 0 10px var(--selo); }
+.map-collect-pin.kind-vegetais::after, .map-collect-pin.kind-madeira::after { background:var(--selo); }
+.map-collect-pin.kind-vegetais span, .map-collect-pin.kind-madeira span { display:block; border:1px solid var(--selo); color:#fff; }
+.map-collect-pin.kind-vegetais:hover, .map-collect-pin.kind-madeira:hover { z-index:4; }
+#map-stage.zoom-far .map-collect-pin i { width:22px; height:22px; font-size:12px; }
+#map-stage.zoom-far .map-collect-pin:not(:hover, :focus-visible) span { display:none; }
+#map-legend { display:flex; flex:0 0 auto; align-items:center; gap:6px; padding:5px 12px; overflow-x:auto; scrollbar-width:thin; background:#0d0f16; color:#f1e4c3; border-bottom:1px solid #f1e4c333; font-size:13px; }
+#map-legend:empty { display:none; }
+#map-legend button { display:flex; flex:0 0 auto; align-items:center; gap:6px; padding:3px 10px 3px 6px; border:1px solid #f1e4c355; border-radius:999px; background:#1d1810; color:inherit; font:inherit; white-space:nowrap; cursor:pointer; }
+#map-legend button[aria-pressed="false"] { opacity:.45; text-decoration:line-through; }
+#map-legend button:focus-visible { outline:2px solid #fff; outline-offset:1px; }
+.map-legend-icon { font-style:normal; }
+.map-legend-icon.kind-vegetais, .map-legend-icon.kind-madeira { --selo:#7ddc5a; width:24px; height:24px; font-size:13px; }
+.map-legend-icon.kind-madeira { --selo:#ffb35c; }
+.map-legend-icon.kind-novo { color:#ff5aaa; }
+#map-zone-card.abre-baixo { transform:translate(12px,0); }
+#map-zone-card.abre-cima { transform:translate(12px,-100%); }
+#map-zone-card.abre-esquerda.abre-baixo { transform:translate(calc(-100% - 12px),0); }
+#map-zone-card.abre-esquerda.abre-cima { transform:translate(calc(-100% - 12px),-100%); }
+.map-zone-card-list { max-height:240px; overflow-y:auto; overscroll-behavior:contain; margin:6px 0; }
+#map-zone-card .map-zone-card-list ul { padding:0; list-style:none; }
+.map-zone-card-list li { display:flex; align-items:center; gap:6px; padding:2px 0; }
+.map-zone-card-list img { width:24px; height:24px; object-fit:contain; image-rendering:pixelated; }
