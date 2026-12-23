@@ -1,5 +1,5 @@
 // Ficha ativa: uma só para o portal inteiro. Toda página pergunta aqui com qual personagem a conta está jogando,
-// e a barra abaixo do menu (montarBarraDaFicha) mostra essa mesma ficha em todas as abas.
+// e a escolha no topo (montarBarraDaFicha) mostra essa mesma ficha em todas as abas.
 import { auth, db, loadLinkedFichaIds } from "./oauth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -65,10 +65,34 @@ function elemento(tag, props = {}, ...filhos) {
   return node;
 }
 
+// A escolha da ficha não ocupa uma faixa própria: fica à esquerda da linha do título ou,
+// nas páginas sem essa linha (wiki, ofícios...) e no celular, dentro da linha do menu.
+function posicionar(barra, menu) {
+  const topo = document.getElementById("top-header");
+  const esquerda = document.getElementById("header-left");
+  if (!topo || !esquerda) {
+    menu.querySelector(".portal-groups").prepend(barra);
+    return;
+  }
+  topo.classList.add("com-ficha");
+  // No celular a linha do título some e a ficha divide a linha do "Sair".
+  const celular = matchMedia("(max-width: 640px)");
+  const encaixar = () => {
+    const adm = esquerda.querySelector(".header-admin-actions");
+    if (celular.matches) menu.querySelector(".portal-groups").prepend(barra);
+    else if (adm) adm.after(barra);
+    else esquerda.prepend(barra);
+  };
+  // Texto só decorativo ("Mundo Ninja") dá lugar à ficha; XP e pontos continuam.
+  esquerda.querySelectorAll("p").forEach(texto => { if (!texto.querySelector("[id]")) texto.remove(); });
+  encaixar();
+  celular.addEventListener("change", encaixar);
+}
+
 export function montarBarraDaFicha(menu) {
   const barra = elemento("div", { className:"portal-ficha" });
   barra.setAttribute("role", "status");
-  menu.after(barra);
+  posicionar(barra, menu);
   const mostrar = (estado, ...filhos) => { barra.dataset.estado = estado; barra.replaceChildren(...filhos); };
   mostrar("carregando", elemento("span", { textContent:"Verificando a ficha…" }));
 
