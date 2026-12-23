@@ -496,7 +496,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=menu-centro2">
-  <link rel="stylesheet" href="perfil-ficha.css?v=bolsa-perfil1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=abas1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=catalogo-unico1"></script>
@@ -547,20 +547,23 @@ height: auto;
 <div class="ficha-row"><span class="ficha-label">Jinchuuriki:</span><strong id="perfil-jinchuriki">Não</strong></div>
 <div class="ficha-row"><span class="ficha-label">Pontos totais de Atributo:</span><strong id="perfil-atributos-totais">—</strong></div>
 </div>
-<p style="margin:12px 0 0"><a href="#profile-carga">Minha bolsa e inventário</a></p>
 </div>
 
-<section style="margin:18px 0 28px;padding:16px;background:rgba(177,138,187,.08);border:1px solid rgba(177,138,187,.35);border-radius:10px;text-align:left">
-  <h2 style="margin:0 0 8px;color: #f6e7fd;font-size:18px">Contas e fichas vinculadas</h2>
-  <p style="color:#aebbd2;margin:0 0 10px">Crie outra ficha com esta conta. Use o ID de vínculo para cadastrar uma ficha com login próprio.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <code id="profile-link-id" style="flex:1;min-width:220px;padding:10px;background:#131426;border-radius:7px;color:#ffca7a;overflow-wrap:anywhere">Carregando…</code>
-    <button id="btnCopyLinkId" class="btn-save-attr" type="button">Copiar ID</button>
-    <a href="cadastro.html?mode=additional" class="btn-save-attr">Criar outra ficha</a>
+<section class="profile-tabs" aria-label="Seções da ficha">
+  <div class="profile-tablist" role="tablist" aria-label="Ficha do personagem">
+    <button type="button" role="tab" id="profile-tab-ficha" data-profile-tab="ficha" aria-controls="profile-panel-ficha" aria-selected="true" tabindex="0">Ficha e atributos</button>
+    <button type="button" role="tab" id="profile-tab-perks" data-profile-tab="perks" aria-controls="profile-panel-perks" aria-selected="false" tabindex="-1">Perks</button>
+    <button type="button" role="tab" id="profile-tab-jutsus" data-profile-tab="jutsus" aria-controls="profile-panel-jutsus" aria-selected="false" tabindex="-1">Jutsus</button>
+    <button type="button" role="tab" id="profile-tab-invocacoes" data-profile-tab="invocacoes" aria-controls="profile-panel-invocacoes" aria-selected="false" tabindex="-1">Invocações</button>
+    <button type="button" role="tab" id="profile-tab-bolsa" data-profile-tab="bolsa" aria-controls="profile-panel-bolsa" aria-selected="false" tabindex="-1">Bolsa</button>
   </div>
-</section>
-
+  <section class="profile-tabpanel" id="profile-panel-ficha" role="tabpanel" data-profile-panel="ficha" aria-labelledby="profile-tab-ficha">
 <section id="new-attributes" aria-label="Atributos e exportação da ficha" hidden>
+  <div class="base-sheet-actions">
+    <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
+    <button type="button" id="btnCopyBaseSheet">Copiar ficha em texto</button>
+    <p id="base-sheet-feedback" role="status"></p>
+  </div>
   <div class="attributes-section" id="profile-base-values" hidden>
     <dl id="new-attributes-resources" class="base-resources" aria-label="Recursos derivados"></dl>
     <div class="profile-attribute-layout">
@@ -574,34 +577,6 @@ height: auto;
         <figcaption id="profile-radar-scale"></figcaption>
       </figure>
     </div>
-  </div>
-  <section class="attributes-section" id="inuzuka-cao" aria-label="Ficha do cão Inuzuka" hidden>
-    <h2>🐾 Meu parceiro canino</h2>
-    <p>Mini ficha do filhote. Os atributos são derivados dos seus atributos atuais. Sem Rank registrado, o parceiro aparece como filhote Rank E. A evolução semanal precisa ser validada pela staff.</p>
-    <div class="inuzuka-cao-retrato">
-      <span class="profile-avatar" id="inuzuka-cao-sem-foto" aria-hidden="true">🐾</span>
-      <img class="profile-avatar" id="inuzuka-cao-foto" alt="Foto do cão" hidden>
-      <label for="inuzuka-cao-arquivo">Foto do cão (JPG ou PNG)</label>
-      <input type="file" id="inuzuka-cao-arquivo" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
-    </div>
-    <label for="inuzuka-cao-nome">Nome do cão</label>
-    <div class="inuzuka-cao-name"><input id="inuzuka-cao-nome" maxlength="60" placeholder="Nome do filhote"><button type="button" id="inuzuka-cao-salvar">Salvar nome</button></div>
-    <p id="inuzuka-cao-status" role="status"></p>
-    <p><strong>Rank:</strong> <span id="inuzuka-cao-rank">E</span> · <span id="inuzuka-cao-fator">¼</span> dos atributos do shinobi</p>
-    <table class="base-attributes-table"><caption>Atributos do cão</caption><thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead><tbody id="inuzuka-cao-atributos"></tbody></table>
-    <dl id="inuzuka-cao-recursos" class="base-resources" aria-label="Recursos derivados do cão"></dl>
-    <p>O cão age com estes valores quando atua sozinho. Técnicas conjuntas seguem a regra do Jutsu. <a href="clas.html#inuzuka">Ver o clã Inuzuka na Wiki</a>.</p>
-  </section>
-  <section class="attributes-section" id="perfil-jutsus" aria-label="Jutsus aprendidos" hidden></section>
-  <details id="profile-carga" class="attributes-section carga-box" open>
-    <summary>Minha bolsa e carga</summary>
-    <p class="carga-ajuda" role="status">Carregando a bolsa…</p>
-  </details>
-  <div class="base-sheet-actions">
-    <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
-    <button type="button" id="btnCopyBaseSheet">Copiar ficha em texto</button>
-    <button type="button" id="btnCopyBaseSkills">Copiar Skills</button>
-    <p id="base-sheet-feedback" role="status"></p>
   </div>
   <section class="attributes-section" id="initial-attributes-setup" hidden>
     <h2>Definir atributos iniciais</h2>
@@ -730,18 +705,20 @@ height: auto;
 <div class="attributes-actions">
 <button id="btnSaveAttributes" class="btn-save-attr">Salvar Atributos</button>
 <button id="btnCopyBuild" class="btn-save-attr" style="background: #ff9500; margin-left: 12px;">📋 Copiar Build</button>
-<button id="btnCopySkills" class="btn-save-attr" style="background: #00aa66; margin-left: 12px;">🎯 Copiar Skills</button>
+
 </div>
 <div class="attributes-chart-container">
 <svg id="radarChart" viewBox="-50 -50 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
 </div>
 </div>
-
+  </section>
+  <section class="profile-tabpanel" id="profile-panel-perks" role="tabpanel" data-profile-panel="perks" aria-labelledby="profile-tab-perks" hidden>
 <div class="skills-section">
-<h2>Habilidades</h2>
+<div class="profile-tab-heading"><h2>Perks e habilidades</h2><button type="button" id="btnCopyBaseSkills" class="profile-action">Copiar Skills</button><a href="arvore_habilidade.html" class="profile-action">Abrir árvore de habilidades</a></div>
 
 <div id="categoryBar" class="category-bar">
-<button class="cat active" data-cat="fisico">Físico</button>
+<button class="cat active" data-cat="all">Todas as categorias</button>
+<button class="cat" data-cat="fisico">Físico</button>
 <button class="cat" data-cat="chakra">Chakra</button>
 <button class="cat" data-cat="mental">Mental</button>
 <button class="cat" data-cat="KKG">Kekkei Genkai</button>
@@ -750,13 +727,54 @@ height: auto;
 </div>
 
 <div class="filters-bar">
-<button class="filter-btn active" data-filter="all">Todas</button>
-<button class="filter-btn" data-filter="unlocked">Já desbloqueadas</button>
+<button class="filter-btn active" data-filter="unlocked">Compradas</button>
+<button class="filter-btn" data-filter="all">Todas</button>
 <button class="filter-btn" data-filter="locked">Não desbloqueadas</button>
 </div>
 
-<div id="skills-grid" class="skills-grid"></div>
+<div id="skills-grid" class="skills-grid"><p class="no-skills" role="status">Carregando habilidades…</p></div>
 </div>
+  </section>
+  <section class="profile-tabpanel" id="profile-panel-jutsus" role="tabpanel" data-profile-panel="jutsus" aria-labelledby="profile-tab-jutsus" hidden>
+<section class="attributes-section" id="perfil-jutsus" aria-label="Jutsus aprendidos"><p role="status">Carregando jutsus aprendidos…</p></section>
+  </section>
+  <section class="profile-tabpanel" id="profile-panel-invocacoes" role="tabpanel" data-profile-panel="invocacoes" aria-labelledby="profile-tab-invocacoes" hidden>
+<section class="attributes-section" id="perfil-invocacoes" aria-label="Contratos de invocação"><div class="profile-tab-heading"><h2>Minhas invocações</h2><a href="invocacoes.html" class="profile-action">Abrir árvore de invocações</a></div><div id="perfil-invocacoes-list" role="status">Carregando contratos…</div></section>
+<section class="attributes-section" id="inuzuka-cao" aria-label="Ficha do cão Inuzuka" hidden>
+    <h2>🐾 Meu parceiro canino</h2>
+    <p>Mini ficha do filhote. Os atributos são derivados dos seus atributos atuais. Sem Rank registrado, o parceiro aparece como filhote Rank E. A evolução semanal precisa ser validada pela staff.</p>
+    <div class="inuzuka-cao-retrato">
+      <span class="profile-avatar" id="inuzuka-cao-sem-foto" aria-hidden="true">🐾</span>
+      <img class="profile-avatar" id="inuzuka-cao-foto" alt="Foto do cão" hidden>
+      <label for="inuzuka-cao-arquivo">Foto do cão (JPG ou PNG)</label>
+      <input type="file" id="inuzuka-cao-arquivo" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
+    </div>
+    <label for="inuzuka-cao-nome">Nome do cão</label>
+    <div class="inuzuka-cao-name"><input id="inuzuka-cao-nome" maxlength="60" placeholder="Nome do filhote"><button type="button" id="inuzuka-cao-salvar">Salvar nome</button></div>
+    <p id="inuzuka-cao-status" role="status"></p>
+    <p><strong>Rank:</strong> <span id="inuzuka-cao-rank">E</span> · <span id="inuzuka-cao-fator">¼</span> dos atributos do shinobi</p>
+    <table class="base-attributes-table"><caption>Atributos do cão</caption><thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead><tbody id="inuzuka-cao-atributos"></tbody></table>
+    <dl id="inuzuka-cao-recursos" class="base-resources" aria-label="Recursos derivados do cão"></dl>
+    <p>O cão age com estes valores quando atua sozinho. Técnicas conjuntas seguem a regra do Jutsu. <a href="clas.html#inuzuka">Ver o clã Inuzuka na Wiki</a>.</p>
+  </section>
+  </section>
+  <section class="profile-tabpanel" id="profile-panel-bolsa" role="tabpanel" data-profile-panel="bolsa" aria-labelledby="profile-tab-bolsa" hidden>
+<details id="profile-carga" class="attributes-section carga-box" open>
+    <summary>Minha bolsa e carga</summary>
+    <p class="carga-ajuda" role="status">Carregando a bolsa…</p>
+  </details>
+  </section>
+</section>
+
+<section style="margin:18px 0 28px;padding:16px;background:rgba(177,138,187,.08);border:1px solid rgba(177,138,187,.35);border-radius:10px;text-align:left">
+  <h2 style="margin:0 0 8px;color: #f6e7fd;font-size:18px">Contas e fichas vinculadas</h2>
+  <p style="color:#aebbd2;margin:0 0 10px">Crie outra ficha com esta conta. Use o ID de vínculo para cadastrar uma ficha com login próprio.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <code id="profile-link-id" style="flex:1;min-width:220px;padding:10px;background:#131426;border-radius:7px;color:#ffca7a;overflow-wrap:anywhere">Carregando…</code>
+    <button id="btnCopyLinkId" class="btn-save-attr" type="button">Copiar ID</button>
+    <a href="cadastro.html?mode=additional" class="btn-save-attr">Criar outra ficha</a>
+  </div>
+</section>
 </div>
 
 <!-- MODAL -->
@@ -781,6 +799,8 @@ import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
 import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=essencial1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
+import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
+import { progresso } from "./invocacoes-arvore.js?v=lideres1";
 import { setupCarga } from "./perfil-carga.js?v=bolsa-perfil1";
   import {
     collection,
@@ -794,14 +814,15 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/f
 
 // ======== PROTEÇÃO: Verificar se usuário está logado ========
 requireAuth();
+setupProfileTabs();
 
 let currentUID = null;
 let userData = {};
 let allSkills = [];
 // Origem escolhida nesta mesma visita (origem-ficha.js).
 window.addEventListener("origem-ficha", ({ detail }) => { userData.origem = detail; });
-let currentCategory = "fisico";
-let currentFilter = "all";
+let currentCategory = "all";
+let currentFilter = "unlocked";
 let savedAttributeValues = {}; // Rastrear valores salvos para impedir redução
 
 const modal = document.getElementById("skillModal");
@@ -938,7 +959,10 @@ if (!legacyFrozen) {
   setupProfileAvatar(fichaACarregar);
   setupDeferredAttributes(fichaACarregar);
   setupLevelAttributes(fichaACarregar);
-  const irParaDistribuicao = () => document.getElementById("level-attributes-setup").scrollIntoView({ behavior: "smooth" });
+  const irParaDistribuicao = () => {
+    selectProfileTab("ficha", { updateHash:location.hash !== "#level-attributes-setup" });
+    document.getElementById("level-attributes-setup").scrollIntoView({ behavior: "smooth" });
+  };
   if (location.hash === "#level-attributes-setup") irParaDistribuicao();
   else avisarSubidaDeNivel(fichaACarregar, userData, irParaDistribuicao);
 }
@@ -1200,6 +1224,47 @@ function setupDeferredAttributes(fichaId) {
   };
 }
 
+function mostrarInvocacoesDoPerfil(catalogo) {
+  const painel = document.getElementById("perfil-invocacoes-list");
+  const familias = familiasDeInvocacao(userData, catalogo);
+  painel.replaceChildren();
+  if (!familias.length) {
+    painel.textContent = catalogo ? "Nenhum contrato de invocação registrado nesta ficha." : "Não foi possível carregar o catálogo de invocações.";
+    return;
+  }
+  const scroll = document.createElement("div");
+  scroll.className = "profile-table-scroll";
+  const tabela = document.createElement("table");
+  tabela.className = "jutsus-tabela";
+  const cabecalho = tabela.createTHead().insertRow();
+  for (const rotulo of ["Família e formas disponíveis", "Rank e subrank", "Nível de afinidade", "XP de afinidade"]) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = rotulo;
+    cabecalho.append(th);
+  }
+  const corpo = tabela.createTBody();
+  const animais = new Map((catalogo?.regioes ?? []).flatMap(regiao => regiao.invocacoes.map(animal => [animal.nome, animal])));
+  for (const familia of familias) {
+    const afinidade = progresso(familia.afinidade);
+    const linha = corpo.insertRow();
+    const nome = linha.insertCell();
+    const familiaNome = document.createElement("strong");
+    familiaNome.textContent = familia.nome;
+    nome.append(familiaNome);
+    const formas = (animais.get(familia.nome)?.evolucoes ?? []).slice(0, afinidade.rankIdx + 1)
+      .flatMap(evolucao => evolucao.formas.map(forma => `${forma.nome} (${evolucao.rank})`));
+    if (formas.length) {
+      const detalhe = document.createElement("small");
+      detalhe.textContent = formas.join(" · ");
+      nome.append(detalhe);
+    }
+    for (const valor of [`${afinidade.rank} · ${afinidade.subrank}`, afinidade.nivel, afinidade.afinidade.toLocaleString("pt-BR")]) linha.insertCell().textContent = valor;
+  }
+  scroll.append(tabela);
+  painel.append(scroll);
+}
+
 function renderAttributeSheet() {
 // Mesmas fórmulas de recursosDaFicha (ficha-base.js), para exibição nos cartões.
 const formulasDosRecursos = {
@@ -1273,6 +1338,7 @@ const fichaCompleta = async () => {
   return { ...sheet, familias, specialty: getSheetSpecialty(allSkills, base, familias), doujutsus: doujutsusDaFicha(userData, allSkills),
     affiliation: filiacaoDaFicha(userData, zonas, assentamentos), cao: extraCaoInuzuka() };
 };
+catalogos.then(([invocacoes]) => mostrarInvocacoesDoPerfil(invocacoes));
 document.getElementById("btnExportBaseImage").onclick = async () => {
   try {
     await downloadSheetImage({ ...await fichaCompleta(), avatar: userData.avatar }, radar);
@@ -1295,7 +1361,10 @@ document.getElementById("btnCopyBaseSheet").onclick = async () => {
 document.getElementById("btnCopyBaseSkills").onclick = copySkills;
 skillsDaWiki();
 const jutsusDaFicha = carregarJutsusDaFicha(db, userData);
-mostrarJutsus(document.getElementById("perfil-jutsus"), jutsusDaFicha);
+mostrarJutsus(document.getElementById("perfil-jutsus"), jutsusDaFicha).catch(error => {
+  document.getElementById("perfil-jutsus").textContent = "Não foi possível carregar os jutsus desta ficha.";
+  console.error(error);
+});
 setupCarga({ db, fichaId: localStorage.getItem("selectedFichaUID") || currentUID, forca: base ? Number(base.for) : NaN,
   sheet, anchor: document.querySelector("#new-attributes .base-sheet-actions") }).catch(error => console.error("Falha ao montar a carga", error));
 }
@@ -1392,7 +1461,6 @@ document.getElementById("btnSaveAttributes").addEventListener("click", saveAttri
 document.getElementById("btnCopyBuild").addEventListener("click", copyBuild);
 
 // Botão de copiar skills
-document.getElementById("btnCopySkills").addEventListener("click", copySkills);
 
 document.getElementById("btnCopyLinkId")?.addEventListener("click", async () => {
   const value = document.getElementById("profile-link-id").textContent.trim();
@@ -1843,10 +1911,10 @@ function renderSkills() {
 const container = document.getElementById("skills-grid");
 container.innerHTML = "";
 
-const descendants = getAllDescendants(currentCategory);
+const descendants = currentCategory === "all" ? null : getAllDescendants(currentCategory);
 
 const filteredSkills = allSkills
-.filter(s => descendants.has(s.id))
+.filter(s => !descendants || descendants.has(s.id))
 .filter(s => {
 if (currentFilter === "all")      return true;
 if (currentFilter === "unlocked") return (s.level ?? 0) >= 1;

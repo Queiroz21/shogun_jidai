@@ -2,6 +2,29 @@
   margin: 1.5rem 0;
 }
 
+.profile-tabs { margin: 0 0 20px; min-width: 0; }
+.profile-tablist { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border: 1px solid #9569a1; border-radius: 10px; background: #21172e; }
+.profile-tablist button { flex: 1 1 auto; min-height: 42px; padding: 8px 14px; background: transparent; color: #d5b8e6; border: 1px solid transparent; border-radius: 6px; font: 600 .95rem/1.3 system-ui,sans-serif; cursor: pointer; }
+.profile-tablist button[aria-selected="true"] { color: #fff0df; background: #56365a; border-color: #c997b5; box-shadow: inset 0 -2px #ffc07d; }
+.profile-tablist button:hover { background: #483250; }
+.profile-tablist button:focus-visible, .profile-action:focus-visible { outline: 2px solid #ffc6bb; outline-offset: 2px; }
+.profile-tabpanel { min-width: 0; margin-top: 12px; scroll-margin-top: 5rem; }
+.profile-tabpanel[hidden] { display: none !important; }
+.profile-tabpanel #new-attributes, .profile-tabpanel .skills-section { margin: 0; }
+.profile-tabpanel > :first-child { margin-top: 0; }
+.profile-tab-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; margin-bottom: 12px; }
+.profile-tab-heading h2 { margin: 0 auto 0 0; }
+.profile-action { display: inline-flex; align-items: center; padding: 8px 12px; color: #f6e7fd; background: #33223e; border: 1px solid #9569a1; border-radius: 6px; text-decoration: none; font: inherit; cursor: pointer; }
+.profile-action:hover { color: #fff; background: #483250; }
+.profile-table-scroll { overflow-x: auto; }
+.profile-tabpanel .base-sheet-actions { margin: 0 0 12px; padding: 8px 0; }
+@media (max-width: 600px) {
+  .profile-tablist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-tablist button { padding: 8px 5px; font-size: .88rem; }
+  .profile-tablist button:first-child { grid-column: 1 / -1; }
+  .profile-tab-heading h2 { flex-basis: 100%; }
+}
+
 #inuzuka-cao { margin-top: 1rem; }
 #inuzuka-cao .inuzuka-cao-retrato { display: grid; justify-items: start; gap: .4rem; margin: .6rem 0; }
 #inuzuka-cao .inuzuka-cao-retrato input { max-width: 100%; }
