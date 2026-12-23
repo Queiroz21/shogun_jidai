@@ -239,6 +239,14 @@ def arco_artesanal(c):
     c.line([(12, 4), (12, 36)], (222, 211, 180), 1)
     c.line([(27, 17), (28, 23)], (121, 106, 79), 4)
     for y in (18, 20, 22): c.line([(26, y), (29, y)], (190, 173, 135))
+def flecha_artesanal(c):
+    """flecha de madeira: ponta escurecida na brasa e reforço de palha."""
+    madeira, luz, brasa, palha = (160, 110, 62), (211, 163, 104), (66, 46, 38), (222, 196, 124)
+    for x0, y0, x1, y1 in ((6, 34, 31, 9),):
+        c.line([(x0, y0), (x1, y1)], madeira, 3)
+        c.line([(x0 + 1, y0 - 2), (x1 - 4, y1 + 3)], luz, 1)
+        c.poly([(x1 - 5, y1 - 1), (x1 + 5, y1 - 5), (x1 + 1, y1 + 5)], brasa)
+        for k in (5, 7, 9): c.line([(x1 - k - 2, y1 + k - 2), (x1 - k + 2, y1 + k + 2)], palha)
 def a_fukiya(c, p):
     lam(c, (4, 34), (34, 8), 1.8, 1.4, p["madeira"])
     for t in (.2, .5, .8): q = ponto((4, 34), (34, 8), t); c.line([(q[0] - 1, q[1] - 2), (q[0] + 2, q[1] + 1)], mul(p["madeira"], .6))
@@ -324,6 +332,12 @@ def a_canhaonaval(c, p):
 ARMAS = {k[2:]: v for k, v in globals().items() if k.startswith("a_")}
 
 def arma_sprite(w):
+    if w["forma"] == "flecha":
+        c = Px(40)
+        flecha_artesanal(c)
+        c.shade(); c.outline(); c.under(ground_shadow(40, 20, 36, 14, 3, 60))
+        c.badge(w["rank"])
+        return c
     if w.get("oficio") == "artesanato" and w["forma"] == "yumi":
         c = Px(40)
         arco_artesanal(c)

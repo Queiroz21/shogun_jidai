@@ -574,6 +574,36 @@ def armas_artesanais():
         "requisito": "Fundamentos de Oficina 1, Talhar Objetos 2. Requer flechas compatíveis para uso.",
         "rende": 1,
         "status": "cena aprovada"
+    }, {
+        "id": "flecha-artesanal-sayuri",
+        "nome": "Flecha Artesanal de Sayuri",
+        "aliases": ["Flecha Artesanal de Madeira", "Flechas Artesanais de Madeira", "Flecha de Sayuri"],
+        "tipo": "Flecha",
+        "tipo_desc": "Flecha (munição artesanal para arco)",
+        "forma": "flecha",
+        "sprite": "arma-flecha-artesanal-sayuri",
+        "regiao": "pedra",
+        "rank": "E",
+        "atk": 0,  # munição: o dano é o do arco
+        "classe": "leve",
+        "peso_kg": 0.1,
+        "alcance": "conforme o arco",
+        "descricao": "Flecha de caça com haste raspada à mão, reforço de palha e resina e ponta de madeira endurecida na brasa. Sayuri Uzumaki criou as primeiras na Fazenda da Dona Josefina, nos Campos dos Rios, com orientação de Josivaldo. No teste final, o disparo atravessou a parede do casebre.",
+        "criador": "Sayuri Uzumaki",
+        "local_criacao": "Fazenda da Dona Josefina — Campos dos Rios",
+        "propriedade": "Munição de arco: cada disparo gasta 1 flecha, e a ponta serve para um único uso. O ATK é o do arco.",
+        "elemento": "sem metal: não herda elemento",
+        "ingredientes": [
+            {"item": "madeira-jovem-de-ravina", "qtd": 1, "papel": "hastes e pontas"},
+            {"item": "resina", "qtd": 1, "papel": "reforço da haste, com palha"},
+            {"item": "agua", "qtd": 1, "papel": "resfriamento da ponta"}
+        ],
+        "animais": [],
+        "oficio": "artesanato",
+        "onde": "Bancada de artesanato ou oficina de carpintaria, com brasa para endurecer a ponta",
+        "requisito": "Fundamentos de Oficina 1, Talhar Objetos 2. Requer um arco para uso.",
+        "rende": "2 a 8",
+        "status": "cena aprovada"
     }]
 
 

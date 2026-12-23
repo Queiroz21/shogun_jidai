@@ -100,7 +100,7 @@
    "nome": "Armas",
    "icone": "🗡",
    "oficio": "ferraria",
-   "resumo": "81 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
+   "resumo": "82 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
    "como_funciona": [
     "Cada arma = parte principal de uma criatura (lâmina, ponta, peso) + parte de outra criatura (cabo, corda, borla) + banho alquímico (do rank C para cima) + barra de metal + madeira da região (armas com cabo).",
     "Metal por tipo, igual em todo rank: kunai e shuriken 1 barra (rende 3), senbon 1 (rende 40), arco 2, machado de mão e fūma 3, espada longa e besta 4, katana e maça 5, espada pesada 6, foice dupla 7, machado gigante 8, espada colossal 10, canhão naval 30. Cada barra leva 2 minérios do rank dela.",
@@ -30775,6 +30775,53 @@
    "onde": "Bancada de artesanato ou oficina de carpintaria",
    "requisito": "Fundamentos de Oficina 1, Talhar Objetos 2. Requer flechas compatíveis para uso.",
    "rende": 1,
+   "status": "cena aprovada"
+  },
+  {
+   "id": "flecha-artesanal-sayuri",
+   "nome": "Flecha Artesanal de Sayuri",
+   "aliases": [
+    "Flecha Artesanal de Madeira",
+    "Flechas Artesanais de Madeira",
+    "Flecha de Sayuri"
+   ],
+   "tipo": "Flecha",
+   "tipo_desc": "Flecha (munição artesanal para arco)",
+   "forma": "flecha",
+   "sprite": "arma-flecha-artesanal-sayuri",
+   "regiao": "pedra",
+   "rank": "E",
+   "atk": 0,
+   "classe": "leve",
+   "peso_kg": 0.1,
+   "alcance": "conforme o arco",
+   "descricao": "Flecha de caça com haste raspada à mão, reforço de palha e resina e ponta de madeira endurecida na brasa. Sayuri Uzumaki criou as primeiras na Fazenda da Dona Josefina, nos Campos dos Rios, com orientação de Josivaldo. No teste final, o disparo atravessou a parede do casebre.",
+   "criador": "Sayuri Uzumaki",
+   "local_criacao": "Fazenda da Dona Josefina — Campos dos Rios",
+   "propriedade": "Munição de arco: cada disparo gasta 1 flecha, e a ponta serve para um único uso. O ATK é o do arco.",
+   "elemento": "sem metal: não herda elemento",
+   "ingredientes": [
+    {
+     "item": "madeira-jovem-de-ravina",
+     "qtd": 1,
+     "papel": "hastes e pontas"
+    },
+    {
+     "item": "resina",
+     "qtd": 1,
+     "papel": "reforço da haste, com palha"
+    },
+    {
+     "item": "agua",
+     "qtd": 1,
+     "papel": "resfriamento da ponta"
+    }
+   ],
+   "animais": [],
+   "oficio": "artesanato",
+   "onde": "Bancada de artesanato ou oficina de carpintaria, com brasa para endurecer a ponta",
+   "requisito": "Fundamentos de Oficina 1, Talhar Objetos 2. Requer um arco para uso.",
+   "rende": "2 a 8",
    "status": "cena aprovada"
   }
  ],
