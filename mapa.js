@@ -1625,9 +1625,31 @@ async function finishRoute() {
   finally { finish.disabled = false; }
 }
 
+// Para jogadores, o próprio banco recusa o encontro fora do raio. Contas ADM podem gravar em tudo,
+// então precisam conferir o sorteio ativo antes: sem isto, toda rota de ADM virava um encontro com Shukaku.
+// Devolve undefined para jogadores (sem leitura do estado) e null quando não há Bijuu ativa ao alcance.
+async function reachableBijuuForAdmin(end) {
+  let snapshot;
+  try { snapshot = await getDoc(doc(db, "map_bijuu_state", "current")); }
+  catch (error) {
+    if (error.code === "permission-denied") return undefined;
+    throw error;
+  }
+  const state = snapshot.exists() ? snapshot.data() : null;
+  if (state?.active !== true) return null;
+  const distance = Math.hypot(
+    (Number(end.x) - state.x) / 100 * WORLD_MAP.widthKm,
+    (Number(end.y) - state.y) / 100 * WORLD_MAP.heightKm
+  );
+  return distance <= BIJUU_ACTIVATION_RADIUS_KM ? state : null;
+}
+
 async function tryBijuuEncounter(routeId, end) {
   let encounterDetected = false;
   try {
+    const reachable = await reachableBijuuForAdmin(end);
+    if (reachable === null) return;
+    const candidates = reachable ? BIJUU_CATALOG.filter(item => item.id === reachable.bijuuId) : BIJUU_CATALOG;
     const encounterRef = doc(db, "map_bijuu_encounters", routeId);
     await setDoc(encounterRef, {
       routeId, createdBy:currentUser.uid, endX:Number(end.x), endY:Number(end.y),
@@ -1638,7 +1660,7 @@ async function tryBijuuEncounter(routeId, end) {
     document.getElementById("bijuu-surprise-message").textContent = `O destino entrou no raio secreto de ${BIJUU_ACTIVATION_RADIUS_KM} km. Revelando a Bijuu…`;
     document.getElementById("bijuu-surprise-dialog").showModal();
     let awardedBijuu = null;
-    for (const bijuu of BIJUU_CATALOG) {
+    for (const bijuu of candidates) {
       try {
         await updateDoc(encounterRef, {
           bijuuId:bijuu.id, bijuuName:bijuu.name, tails:bijuu.tails, revealedAt:serverTimestamp()
@@ -1650,6 +1672,7 @@ async function tryBijuuEncounter(routeId, end) {
       }
     }
     if (!awardedBijuu) throw new Error("O encontro foi encontrado, mas a Bijuu não pôde ser revelada.");
+    if (currentFicha.progressionStatus === "legacy_frozen") throw new Error("esta ficha é antiga e está congelada. Jogue com uma ficha ativa.");
     await updateDoc(doc(db, "fichas", currentFichaId), {
       biju:awardedBijuu.name, bijuuEncounterId:routeId
     });
