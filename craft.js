@@ -1,7 +1,7 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
 import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
 import { gatherLimit, itemReferencePrice, ryous } from "./economia-exploracao.js?v=coleta1";
-import { COLLECT_KINDS, collectTileFor as regionalTile, itemAreas as regionalAreas, RANK_ORDER, regionItems, regionPoints } from "./coleta-regioes.js?v=1";
+import { COLLECT_KINDS, collectTileFor as regionalTile, itemAreas as regionalAreas, RANK_ORDER, regionItems, regionPoints } from "./coleta-regioes.js?v=3";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=consumiveis3";
 const ZONES_URL = "data/zonas-mundo.json?v=clas3";  // 3 regiões por categoria em terra + o Grande Mar
@@ -473,7 +473,7 @@ Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL)]).then((
   // Tiles do mapa local: carregados à parte, para a wiki funcionar mesmo se o atlas falhar.
   getJson("data/oficios.json?v=animais2").then(json => { fauna = json.animais; route(true); })
     .catch(error => console.warn("Caça indisponível na wiki:", error));
-  import("./mapa-tiles.js?v=fauna-errante1").then(async tiles => {
+  import("./mapa-tiles.js?v=perigos1").then(async tiles => {
     ZONE_AT = pos => pos ? tiles.zoneFor(pos) : null;
     ZONE_BY_ID = id => tiles.ZONES.find(zone => zone.id === id);
     tileset = await tiles.loadTileset();

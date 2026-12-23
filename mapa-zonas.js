@@ -98,7 +98,7 @@
   const busy = () => ["placement-help", "route-help", "fog-help"].some(id => document.getElementById(id)?.hidden === false);
   stage.addEventListener("click", event => { if (!event.target.closest("#map-zones button, #map-zone-card")) card.hidden = true; });
 
-  Promise.all([import("./coleta-regioes.js?v=1"), ...[ZONES_URL, CRAFT_URL, COLETA_URL].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); }))])
+  Promise.all([import("./coleta-regioes.js?v=3"), ...[ZONES_URL, CRAFT_URL, COLETA_URL].map(url => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.json(); }))])
     .then(([regional, zones, craft, coleta]) => {
       const category = new Map(zones.categorias.map(c => [c.id, c]));
       // Descartar filtros salvos que deixaram de existir no catálogo atual.
@@ -234,7 +234,7 @@
             const found = place.recursos.map(r => items.get(r.item));
             const ranks = regional.RANK_ORDER.map(rank => [rank, found.filter(entry => entry.rank === rank)]).filter(([, rows]) => rows.length);
             showCard(`<p class="map-zone-card-cat">${KIND[place.kind].icon} ${esc(kindInfo.label)} · ${CAT_ICON[place.categoria] || ""} ${esc(cat?.nome || "")}</p><h3>${esc(areaById.get(place.area).nome)}</h3>
-              <p class="map-zone-card-small">${found.length} tipos, em qualquer ponto da região.${place.kind === "vegetais" ? " 🍱 = serve de vegetal no bento." : ""}</p>
+              <p class="map-zone-card-small">${found.length} tipos na região; cada mapa dela sorteia alguns (ou nenhum).${place.kind === "vegetais" ? " 🍱 = serve de vegetal no bento." : ""}</p>
               <div class="map-zone-card-list">${ranks.map(([rank, rows]) => `<p><b>Rank ${rank}</b></p><ul>${rows.map(entry => `<li><img src="${esc(entry.loja?.icone || `assets/itens/${entry.id}.png`)}" alt="" loading="lazy"><a href="craft.html#item/${encodeURIComponent(entry.id)}">${esc(entry.nome)}</a>${regional.isBentoVegetable(entry) ? " 🍱" : ""}</li>`).join("")}</ul>`).join("")}</div>
               <a href="craft.html#zona/${encodeURIComponent(place.area)}">Ver a região na wiki</a>`, pos.x, pos.y);
             return;

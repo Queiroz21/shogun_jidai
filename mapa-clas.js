@@ -1,5 +1,5 @@
 // Povoado fortificado de clã: uma forma de defesa por região; dentro da região variam lado, detalhes, bioma e prédios.
-import { GRID, zoneById, seededRandom } from "./mapa-tiles.js?v=corte-regioes1";
+import { GRID, zoneById, seededRandom } from "./mapa-tiles.js?v=perigos1";
 export const AREA_ZONE = { "floresta-do-fogo":"floresta","ilhas-vulcanicas":"vulcanico","ilhas-rubras":"outono","cascatas-do-oeste":"costa","manguezal-do-leste":"pantano","pantanos-das-mares":"pantano","deserto-dos-ventos":"deserto","tundra-dos-ventos-gelados":"neve","ilha-das-cerejeiras":"cerejeira","cordilheira-nevada":"neve","penhascos-dos-trovoes":"costa","picos-do-oeste":"montanha","campos-dos-rios":"floresta","planalto-central":"planalto","ilha-rochosa-do-sul":"costa","savana-dos-sem-cla":"deserto","refugio-do-degelo":"neve","vale-dos-foragidos":"floresta" };
 // ordem = posição do clã na região (define espelho e rodízio dos prédios). Mudar aqui desloca o chão dos povoados já gravados.
 export const CLAS = {

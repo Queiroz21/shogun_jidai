@@ -64,7 +64,32 @@ export function collectTileFor(entry, tiles) {
   }
   return null;
 }
-// O que um mapa local mostra: os itens da região agrupados pelo tile que os representa.
+// ---------- Sorteio de cada mapa local ----------
+// Um mapa não tem tudo o que a região tem: sorteia quantos itens aparecem (às vezes nenhum) e quais são.
+export const LOCAL_LUCK = [
+  { id:"nada", chance:.2, min:0, max:0 },
+  { id:"pouco", chance:.35, min:1, max:2 },
+  { id:"normal", chance:.33, min:3, max:5 },
+  { id:"rico", chance:.12, min:6, max:8 }
+];
+// Quanto maior o rank, menor a chance: peso na escolha e, depois, chance de o item estar mesmo lá.
+// Assim, numa região só de A e S, a maior parte dos mapas fica vazia.
+export const RANK_WEIGHT = { E:6, D:5, C:4, B:3, A:2, S:1, SS:1 };
+export const RANK_PRESENCE = { E:1, D:.9, C:.75, B:.5, A:.25, S:.1, SS:.05 };
+// `random` tem semente (o id do local): o resultado de um mapa é sempre o mesmo.
+export function drawLocalItems(areaId, items, bands, random) {
+  const pool = Object.keys(COLLECT_KINDS).flatMap(kind => regionItems(areaId, kind, items, bands));
+  let roll = random();
+  const luck = LOCAL_LUCK.find(entry => (roll -= entry.chance) < 0) || LOCAL_LUCK.at(-1);
+  const count = luck.min + Math.floor(random() * (luck.max - luck.min + 1)), drawn = [];
+  while (drawn.length < count && pool.length) {
+    let pickAt = random() * pool.reduce((sum, entry) => sum + RANK_WEIGHT[entry.rank], 0);
+    const index = Math.max(0, pool.findIndex(entry => (pickAt -= RANK_WEIGHT[entry.rank]) < 0));
+    drawn.push(...pool.splice(index, 1));
+  }
+  return drawn.filter(entry => random() < RANK_PRESENCE[entry.rank]);
+}
+// Itens da região agrupados pelo tile que os representa.
 export function localCollectGroups(areaId, items, bands, tiles) {
   const groups = new Map();
   Object.keys(COLLECT_KINDS).forEach(kind => regionItems(areaId, kind, items, bands).forEach(entry => {
