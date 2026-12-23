@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Wiki de craft e coleta do Shogun Jidai: recursos, madeiras, ervas, venenos, locais de coleta, receitas e prédios.">
   <title>Craft e coleta | Wiki Shogun Jidai</title>
+  <script>
+    if (["#itens", "#receitas", "#locais", "#predios"].includes(location.hash)) {
+      const view = { "#itens":"itens", "#receitas":"receitas", "#locais":"coleta", "#predios":"construcoes" }[location.hash];
+      location.replace(`catalogo.html#${view}`);
+    }
+  </script>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=menu-central1">
   <link rel="stylesheet" href="craft.css?v=imagens-catalogo">
-  <script src="portal-theme.js?v=menu-central1"></script>
+  <script src="portal-theme.js?v=catalogo-unico1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -28,11 +34,11 @@
   <div class="layout">
     <aside>
       <nav class="craft-tabs" aria-label="Seções de craft">
-        <a href="#regioes" data-tab="regioes">Regiões</a>
-        <a href="#locais" data-tab="locais">Lugares de coleta</a>
-        <a href="#itens" data-tab="itens">Itens</a>
-        <a href="#receitas" data-tab="receitas">Receitas</a>
-        <a href="#predios" data-tab="predios">Prédios</a>
+        <a href="catalogo.html#itens">Itens e materiais</a>
+        <a href="catalogo.html#receitas">Receitas</a>
+        <a href="catalogo.html#coleta">Coleta e regiões</a>
+        <a href="catalogo.html#construcoes">Construções</a>
+        <a href="#regioes" data-tab="regioes">Mapa de coleta</a>
       </nav>
       <form id="craft-search" role="search">
         <label for="search">Buscar nesta seção</label>

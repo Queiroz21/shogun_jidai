@@ -5,13 +5,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const byId = id => document.getElementById(id);
-const character = byId("stock-character");
 const village = byId("stock-village");
 const form = byId("stock-form");
 const status = byId("stock-status");
 const save = byId("stock-save");
 let catalog = new Map();
-let session, villages = new Map(), revision = 0, personalRead = 0, villageRead = 0;
+let session, villages = new Map(), revision = 0, villageRead = 0;
 
 function showTable(element, labels, rows, empty) {
   element.replaceChildren();
@@ -39,25 +38,6 @@ async function loadCatalog() {
   catalog = await stockCatalog();
   byId("stock-catalog").replaceChildren(...[...catalog].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
     .map(([id, name]) => new Option(name, id)));
-}
-
-async function loadPersonal() {
-  const read = ++personalRead;
-  const owner = character.value;
-  const table = byId("personal-items");
-  table.textContent = "Carregando inventário…";
-  try {
-    const snap = await getDocs(collection(db, "player_inventory", owner, "items"));
-    if (read !== personalRead) return;
-    const rows = snap.docs.map(item => item.data())
-      .filter(item => !item.consumido && !item.vendido)
-      .map(item => [item.nome ?? "Item", item.ranking ?? item.rank ?? "—", item.quantidade ?? item.quantity ?? 1,
-        item.forSale ? "À venda" : "Disponível"]);
-    showTable(table, ["Item", "Rank", "Quantidade", "Estado"], rows, "Inventário sem itens ativos.");
-  } catch (error) {
-    if (read === personalRead) table.textContent = "Não foi possível ler o inventário desta ficha.";
-    console.error(error);
-  }
 }
 
 async function loadGuild() {
@@ -108,10 +88,9 @@ const createdByStaff = place => place.creatorId === place.publishedBy || place.c
 
 async function start(user) {
   const currentRevision = ++revision;
-  ++personalRead;
   ++villageRead;
   session = user;
-  for (const id of ["personal-stock", "guild-stock", "stock-form"]) byId(id).hidden = true;
+  for (const id of ["guild-stock", "stock-form"]) byId(id).hidden = true;
   byId("stock-login").hidden = Boolean(user);
   byId("stock-auth").textContent = user ? "Carregando fichas e vilas…" : "";
   if (!user) return;
@@ -135,22 +114,11 @@ async function start(user) {
   const requestedVillage = new URLSearchParams(location.search).get("vila");
   if (villages.has(requestedVillage)) village.value = requestedVillage;
   else if (requestedVillage) village.selectedIndex = -1;
-  const saved = localStorage.getItem("selectedFichaUID");
-  // Fichas ativas primeiro: a ficha antiga (congelada) não recebe itens e abriria uma bolsa vazia.
-  const isActive = sheet => Boolean(sheet.data().atributosBase) && sheet.data().progressionStatus !== "legacy_frozen";
-  const available = sheets.filter(sheet => sheet.exists()).sort((a, b) => isActive(b) - isActive(a));
-  character.replaceChildren(...available.map(sheet =>
-    new Option(`${sheet.data().nick ?? "Ficha"}${isActive(sheet) ? "" : " (ficha antiga)"}`, sheet.id)));
-  const selected = available.find(sheet => sheet.id === saved);
-  if (selected && (isActive(selected) || !available.some(isActive))) character.value = saved;
   byId("stock-auth").textContent = "";
-  byId("personal-stock").hidden = !character.value;
   byId("guild-stock").hidden = false;
-  if (character.value) await loadPersonal();
   if (currentRevision === revision) await loadGuild();
 }
 
-character.addEventListener("change", loadPersonal);
 village.addEventListener("change", loadGuild);
 byId("stock-operation").addEventListener("change", event => {
   byId("stock-quantity").min = event.target.value === "set" ? 0 : 1;

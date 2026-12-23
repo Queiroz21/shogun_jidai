@@ -118,6 +118,11 @@
 .carga-box { margin-top: 1rem; text-align: left; }
 .carga-box summary { cursor: pointer; font-weight: 700; color: #f6e7fd; }
 .carga-ajuda { color: #aebbd2; margin: .5rem 0; }
+.carga-busca { display: grid; gap: 4px; margin: .75rem 0; max-width: 30rem; }
+.carga-busca input { width: 100%; box-sizing: border-box; padding: .6rem; background: #131426; color: inherit; border: 1px solid rgba(177,138,187,.45); border-radius: 6px; }
+.carga-anuncios { margin: 1rem 0; }
+.carga-anuncios h3 { margin: .3rem 0; }
+.carga-tabela tr[hidden] { display: none; }
 .carga-corpo { display: inline-flex; gap: .5rem; align-items: center; margin: .3rem 0 .6rem; }
 .carga-box input[type="text"] { width: 5.5rem; padding: .3rem .4rem; background: #131426; color: inherit; border: 1px solid rgba(177,138,187,.45); border-radius: 6px; }
 .carga-scroll { max-height: min(430px, 55vh); overflow: auto; border: 1px solid rgba(177,138,187,.25); border-radius: 6px; }

@@ -12,21 +12,18 @@
   const sections = [
     { id:"personagem", label:"Personagem", links:[
       ["Ficha do personagem", "perfil.html"], ["Habilidades", "arvore_habilidade.html"],
-      ["Invocações", "invocacoes.html"], ["Minha bolsa", "estoques.html"]
+      ["Invocações", "invocacoes.html"]
     ] },
     { id:"mundo", label:"Mundo", links:[
       ["Mapa, vilas e rotas", "mapa.html"], ["Valores das missões", "exploracao.html#exploration-pay"],
-      ["Exploração", "exploracao.html"], ["Roleta de encontros", "expedicoes.html"]
+      ["Exploração", "exploracao.html"], ["Roleta de encontros", "expedicoes.html"], ["Estoque da vila", "estoques.html#guild-stock"]
     ] },
     { id:"cenas", label:"Cenas", links:[
       ["Solicitar XP e Jutsus", "solicitar_xp.html"], ["Minhas solicitações", "solicitar_xp.html#my-requests"],
       ["Notificações", "solicitar_xp.html#notifications-list"]
     ] },
     { id:"mercado", label:"Mercado", links:[["Loja e comércio", "loja.html"]] },
-    { id:"oficios", label:"Ofícios", links:[
-      ["Catálogo de itens e receitas", "catalogo.html"], ["Lugares de coleta", "craft.html#locais"],
-      ["Craft e construção", "craft.html"], ["Caça, pesca e culinária", "oficios.html"]
-    ] },
+    { id:"oficios", label:"Ofícios", pages:["craft.html", "oficios.html"], links:[["Catálogo de ofícios", "catalogo.html"]] },
     { id:"wiki", label:"Wiki", links:[
       ["Jutsus", "index.html#jutsus", "catalog-jutsus"], ["Skills", "index.html#skills", "catalog-skills"],
       ["Regras", "regras.html"], ["História", "historia.html"], ["Clãs", "clas.html"],
@@ -40,7 +37,7 @@
     if (exact) return exact[1];
     const prefix = list.find(([, path]) => path.includes("#") && location.hash && (page + location.hash).startsWith(path + "/"));
     if (prefix) return prefix[1];
-    return list.find(([, path]) => path === page)?.[1] ?? null;
+    return list.find(([, path]) => path === page)?.[1] ?? list.find(([, path]) => path.split("#")[0] === page)?.[1] ?? null;
   }
 
   function buildLinks(nav, list) {
@@ -78,7 +75,7 @@
       openSection = id;
       for (const [key, { button, panel }] of panels) {
         const open = key === id;
-        button.setAttribute("aria-expanded", String(open));
+        if (button.tagName === "BUTTON") button.setAttribute("aria-expanded", String(open));
         panel.hidden = !open;
       }
       submenus.hidden = !id;
@@ -86,36 +83,38 @@
 
     function updateCurrent() {
       const page = location.pathname.split("/").pop() || "index.html";
-      const current = sections.find(section => section.links.some(([, path]) => path.split("#")[0] === page));
+      const current = sections.find(section => section.pages?.includes(page) || section.links.some(([, path]) => path.split("#")[0] === page));
       for (const section of sections) {
         const { button, panel } = panels.get(section.id);
         button.classList.toggle("portal-group-current", section === current);
         const path = currentLink(section.links);
+        if (button.tagName === "A") {
+          if (path) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        }
         for (const link of panel.querySelectorAll("a[data-path]:not([data-page-owned])")) {
           if (link.dataset.path === path) link.setAttribute("aria-current", "page");
           else link.removeAttribute("aria-current");
         }
       }
-      showSection(current?.id ?? null);
+      showSection(current && current.links.length > 1 ? current.id : null);
     }
 
     for (const section of sections) {
-      const button = document.createElement("button");
-      button.type = "button";
+      const direct = section.links.length === 1;
+      const button = document.createElement(direct ? "a" : "button");
+      if (direct) button.href = section.links[0][1];
+      else button.type = "button";
       button.className = "portal-group";
       button.textContent = section.label;
-      button.setAttribute("aria-controls", `portal-section-${section.id}`);
+      if (!direct) button.setAttribute("aria-controls", `portal-section-${section.id}`);
       const panel = document.createElement("div");
       panel.id = `portal-section-${section.id}`;
       panel.className = "portal-submenu";
       panel.setAttribute("aria-label", section.label);
-      buildLinks(panel, section.links);
+      if (!direct) buildLinks(panel, section.links);
       panels.set(section.id, { button, panel });
-      button.addEventListener("click", () => {
-        if (section.links.length === 1 && section.links[0][1] !== (location.pathname.split("/").pop() || "index.html")) {
-          location.href = section.links[0][1];
-        } else showSection(openSection === section.id ? null : section.id);
-      });
+      if (!direct) button.addEventListener("click", () => showSection(openSection === section.id ? null : section.id));
       groups.append(button);
       submenus.append(panel);
     }
@@ -184,7 +183,7 @@
     setupPortalNavigation(banner);
     if (location.protocol !== "file:") import("./portal-notifications.js?v=avisos2").catch(error => console.warn("Avisos do portal indisponíveis", error));
     if (!document.querySelector(".wiki-guide")) {
-      import("./guia-flutuante.js?v=validacao2").catch(error => console.warn("Guia da Wiki indisponível.", error));
+      import("./guia-flutuante.js?v=bolsa-perfil1").catch(error => console.warn("Guia da Wiki indisponível.", error));
     }
   });
 

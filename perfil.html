@@ -496,10 +496,10 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=menu-central1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=jutsus1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=bolsa-perfil1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
-  <script src="portal-theme.js?v=menu-central1"></script>
+  <script src="portal-theme.js?v=catalogo-unico1"></script>
 </head>
 <body class="ficha-look ficha-art">
 <div class="ficha-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -547,7 +547,7 @@ height: auto;
 <div class="ficha-row"><span class="ficha-label">Jinchuuriki:</span><strong id="perfil-jinchuriki">Não</strong></div>
 <div class="ficha-row"><span class="ficha-label">Pontos totais de Atributo:</span><strong id="perfil-atributos-totais">—</strong></div>
 </div>
-<p style="margin:12px 0 0"><a href="estoques.html#personal-stock">Abrir minha bolsa e inventário</a></p>
+<p style="margin:12px 0 0"><a href="#profile-carga">Minha bolsa e inventário</a></p>
 </div>
 
 <section style="margin:18px 0 28px;padding:16px;background:rgba(177,138,187,.08);border:1px solid rgba(177,138,187,.35);border-radius:10px;text-align:left">
@@ -593,6 +593,10 @@ height: auto;
     <p>O cão age com estes valores quando atua sozinho. Técnicas conjuntas seguem a regra do Jutsu. <a href="clas.html#inuzuka">Ver o clã Inuzuka na Wiki</a>.</p>
   </section>
   <section class="attributes-section" id="perfil-jutsus" aria-label="Jutsus aprendidos" hidden></section>
+  <details id="profile-carga" class="attributes-section carga-box" open>
+    <summary>Minha bolsa e carga</summary>
+    <p class="carga-ajuda" role="status">Carregando a bolsa…</p>
+  </details>
   <div class="base-sheet-actions">
     <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
     <button type="button" id="btnCopyBaseSheet">Copiar ficha em texto</button>
@@ -777,7 +781,7 @@ import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
 import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=essencial1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
-import { setupCarga } from "./perfil-carga.js?v=travessias1";
+import { setupCarga } from "./perfil-carga.js?v=bolsa-perfil1";
   import {
     collection,
     doc,

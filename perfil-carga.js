@@ -12,10 +12,10 @@ let cache = null;
 function carregar(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
-    getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []),
-    fetch("data/oficios.json?v=travessias1").then(r => r.json()).catch(() => ({})),
-    fetch("data/kit-inicial.json?v=travessias1").then(r => r.json()).catch(() => ({})),
-    fetch("data/craft.json?v=consumiveis3").then(r => r.json()).catch(() => ({}))
+    getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+    fetch("data/oficios.json?v=bolsa-perfil1").then(r => r.json()).catch(() => ({})),
+    fetch("data/kit-inicial.json?v=bolsa-perfil1").then(r => r.json()).catch(() => ({})),
+    fetch("data/craft.json?v=bolsa-perfil1").then(r => r.json()).catch(() => ({}))
   ]).then(([itens, oficios, kit, craft]) => {
     const pesos = new Map();
     const catalogo = new Map();
@@ -29,15 +29,25 @@ function carregar(db, fichaId) {
       }
     }
     const grupos = new Map();
+    const anunciados = new Map();
     for (const item of itens) {
-      if (item.vendido || item.forSale || item.consumido) continue;
+      if (item.vendido || item.consumido) continue;
       const nome = item.nome || item.name || "Item";
+      if (item.forSale) {
+        const rank = item.ranking || item.rank || "";
+        const key = `${nome}\n${rank}`;
+        const anunciado = anunciados.get(key) || { nome, rank, qtd:0 };
+        anunciado.qtd += Math.max(1, Number(item.quantidade ?? item.quantity) || 1);
+        anunciados.set(key, anunciado);
+        continue;
+      }
       const g = grupos.get(nome) || { nome, qtd: 0, tipo: item.type || "", rank: item.ranking || item.rank || "", catalogId: item.catalogId || "", descricao: item.descricao || item.description || "", propriedade: item.propriedade || "", atk: item.atk, def: item.def };
-      g.qtd += Math.max(1, Number(item.quantidade) || 1);
+      g.qtd += Math.max(1, Number(item.quantidade ?? item.quantity) || 1);
       grupos.set(nome, g);
     }
     for (const g of grupos.values()) {
-      const entrada = catalogo.get(fold(g.catalogId)) ?? catalogo.get(fold(g.nome));
+      const catalogId = fold(g.catalogId).replace(/^(basico-|oficio-)/, "");
+      const entrada = catalogo.get(catalogId) ?? catalogo.get(fold(g.nome));
       const consumivel = consumiveis.get(fold(g.catalogId).replace(/^(basico-|oficio-)/, "")) ?? consumiveis.get(fold(g.nome));
       g.tipo ||= entrada?.type || (entrada?.atk != null ? "Arma" : entrada?.def != null ? "Armadura" : entrada?.porcoes != null ? "Bento" : "");
       g.rank ||= entrada?.rank || "";
@@ -47,14 +57,16 @@ function carregar(db, fichaId) {
       g.propriedade ||= entrada?.propriedade || "";
       g.atk ??= entrada?.atk;
       g.def ??= entrada?.def;
-      const oficial = pesos.get(fold(g.nome)) ?? pesos.get(fold(g.catalogId));
+      const oficial = pesos.get(fold(g.nome)) ?? pesos.get(catalogId);
       if (oficial) { g.peso = oficial; g.oficial = true; }
       else if (fold(g.tipo) === "bento" || fold(g.nome).startsWith("bento")) { g.peso = PESO_BENTO; g.oficial = true; }
       else { g.peso = null; g.oficial = false; }
     }
-    return [...grupos.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    return { grupos:[...grupos.values()].sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR")),
+      anunciados:[...anunciados.values()].sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR")) };
   });
   cache = { fichaId, promise };
+  promise.catch(() => { if (cache?.promise === promise) cache = null; });
   return promise;
 }
 
@@ -74,16 +86,28 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
     box.open = true;
     anchor.before(box);
   }
-  box.innerHTML = `<summary>O que vou levar</summary><p class="carga-ajuda">Carregando a bolsa…</p>`;
-  const grupos = await carregar(db, fichaId);
+  box.innerHTML = `<summary>Minha bolsa e carga</summary><p class="carga-ajuda" role="status">Carregando a bolsa…</p>`;
+  box.oninput = null;
+  box.onchange = null;
+  const loadToken = Symbol();
+  box.cargaLoad = loadToken;
+  let grupos, anunciados;
+  try {
+    ({ grupos, anunciados } = await carregar(db, fichaId));
+  } catch (error) {
+    if (box.cargaLoad === loadToken) box.querySelector(".carga-ajuda").textContent = "Não foi possível carregar o inventário. Atualize a página para tentar novamente.";
+    throw error;
+  }
+  if (box.cargaLoad !== loadToken) return;
   const estado = lerEstado(fichaId);
   estado.sel ??= {};
   estado.pesoInformado ??= {};
 
   const temFor = Number.isFinite(forca) && forca > 0;
-  box.innerHTML = `<summary>O que vou levar</summary>
-    <p class="carga-ajuda">Marque o que o personagem leva na cena para ver o peso. O "Copiar ficha em texto" sai com esta lista.
+  box.innerHTML = `<summary>Minha bolsa e carga</summary>
+    <p class="carga-ajuda">Consulte os itens disponíveis desta ficha. Marque o que o personagem leva na cena para ver o peso. O "Copiar ficha em texto" inclui essa seleção.
       Armas, armaduras e bentos já têm peso; nos outros itens, informe o peso de cada unidade.</p>
+    <div class="carga-busca"><label for="carga-busca">Buscar item na bolsa</label><input type="search" id="carga-busca" placeholder="Nome, tipo ou Rank" autocomplete="off"></div>
     <label class="carga-corpo">Peso corporal (kg)
       <input type="text" id="carga-peso-corporal" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${Number(estado.pesoCorporal) || ""}" placeholder="ex.: 70">
     </label>
@@ -95,10 +119,12 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
         <td><input type="text" class="carga-qtd" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1" aria-label="Quantidade (de 1 a ${g.qtd})"> <small>de ${g.qtd}</small></td>
         <td>${g.oficial ? kg(g.peso) : `<input type="text" class="carga-peso" inputmode="decimal" maxlength="6" placeholder="kg" aria-label="Peso de uma unidade (kg)">`}</td>
         <td class="carga-sub">—</td></tr>`).join("")}</tbody></table></div>`
-      : `<p>A bolsa está vazia. Itens comprados na loja ou dados pela ADM aparecem aqui.</p>`}
-    <p class="carga-total" role="status"></p>`;
+      : `<p>Nenhum item disponível para levar.</p>`}
+    <p class="carga-total" role="status"></p>
+    ${anunciados.length ? `<div class="carga-anuncios"><h3>Itens à venda</h3><div class="carga-scroll"><table class="carga-tabela"><thead><tr><th>Item</th><th>Rank</th><th>Quantidade</th></tr></thead><tbody>${anunciados.map((item,i) => `<tr data-sale="${i}"><td>${escapar(item.nome)}</td><td>${escapar(item.rank || "—")}</td><td>${item.qtd}</td></tr>`).join("")}</tbody></table></div><a href="loja.html">Gerenciar anúncios no mercado</a></div>` : ""}
+    <p class="carga-ajuda"><a href="loja.html">Abrir mercado</a> · <a href="estoques.html#guild-stock">Estoque da vila</a></p>`;
 
-  const rows = [...box.querySelectorAll("tbody tr")];
+  const rows = [...box.querySelectorAll("tr[data-i]")];
   rows.forEach(tr => {
     const g = grupos[tr.dataset.i];
     const s = estado.sel[g.nome];
@@ -143,21 +169,39 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
     ].join("\n") : "";
   };
   // Só números: quantidade e peso corporal aceitam dígitos; peso do item aceita dígitos e uma vírgula/ponto. Nada negativo.
-  box.addEventListener("input", event => {
+  box.oninput = event => {
     const campo = event.target;
+    if (campo.id === "carga-busca") {
+      const termo = fold(campo.value);
+      for (const tr of rows) {
+        const item = grupos[tr.dataset.i];
+        tr.hidden = !fold(`${item.nome} ${detalheItem(item)}`).includes(termo);
+      }
+      for (const tr of box.querySelectorAll("tr[data-sale]")) {
+        const item = anunciados[tr.dataset.sale];
+        tr.hidden = !fold(`${item.nome} Rank ${item.rank}`).includes(termo);
+      }
+      return;
+    }
     if (campo.matches(".carga-qtd, #carga-peso-corporal")) campo.value = campo.value.replace(/\D/g, "");
     else if (campo.matches(".carga-peso")) campo.value = campo.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
     calcular();
-  });
-  box.addEventListener("change", event => {
+  };
+  box.onchange = event => {
     const campo = event.target;
     if (campo.matches(".carga-qtd")) {
       const g = grupos[campo.closest("tr").dataset.i];
       campo.value = String(Math.min(g.qtd, Math.max(1, Math.floor(Number(campo.value) || 1))));
     }
     calcular();
-  });
+  };
   calcular();
+  const shortcut = document.querySelector('a[href="#profile-carga"]');
+  if (shortcut) shortcut.onclick = () => { box.open = true; };
+  if (location.hash === "#profile-carga") {
+    box.open = true;
+    requestAnimationFrame(() => box.scrollIntoView({ block:"start" }));
+  }
 }
 
 function escapar(text) {
@@ -168,8 +212,7 @@ function detalheItem(item) {
   const partes = [item.tipo, item.rank && !item.nome.endsWith(` ${item.rank}`) ? `Rank ${item.rank}` : ""];
   if (Number.isFinite(Number(item.atk)) && item.atk !== undefined) partes.push(`ATK ${item.atk}`);
   if (Number.isFinite(Number(item.def)) && item.def !== undefined) partes.push(`DEF ${item.def}`);
-  const efeito = efeitoDoRank(item.propriedade || item.descricao, item);
-  if (efeito) partes.push(efeito.length > 105 ? `${efeito.slice(0, 102).trimEnd()}…` : efeito);
+  for (const texto of new Set([item.descricao,item.propriedade].filter(Boolean))) partes.push(efeitoDoRank(texto,item));
   return partes.filter(Boolean).join(" · ");
 }
 
