@@ -61,10 +61,16 @@ service cloud.firestore {
     }
 
     // As recomendações são publicadas por uma conta de manutenção via IAM.
-    // Depois que a staff define o Rank, o detalhamento 360° da técnica fica público.
     match /wiki_jutsu_peic/{articleId} {
-      allow get: if isAdmin()
-        || get(/databases/$(database)/documents/wiki_jutsu_ranks/$(articleId)).data.rank in ['E', 'D', 'C', 'B', 'A', 'S'];
+      allow get: if isAdmin();
+    }
+
+    // Ficha 360° pública: só os blocos descritivos, copiados quando a staff define o Rank.
+    match /wiki_jutsu_360/{articleId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['rank', 'revisar', 'identity', 'activation', 'combat', 'resolution', 'stages'])
+        && request.resource.data.rank in ['E', 'D', 'C', 'B', 'A', 'S'];
     }
 
     // Gasto, natureza e descrição dos jutsus aprovados pela ADM em uma cena.
@@ -629,7 +635,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'guild_stock', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {
@@ -675,6 +681,15 @@ service cloud.firestore {
         && data.jutsu.aprendizes is list && data.jutsu.aprendizes.size() > 0 && data.jutsu.aprendizes.size() <= 60);
     }
 
+    // Pedido retroativo: só o jutsu, sem XP nem rotas, apontando a cena ou uma solicitação própria já aprovada.
+    function validJutsuOnlyRequest(data) {
+      return data.get('tipo', '') == 'jutsu' && data.status == 'jutsu_pending'
+        && 'jutsu' in data && !('routeIds' in data)
+        && (!('sourceRequestId' in data)
+          || (get(/databases/$(database)/documents/xp_requests/$(data.sourceRequestId)).data.requesterId == request.auth.uid
+            && get(/databases/$(database)/documents/xp_requests/$(data.sourceRequestId)).data.status == 'completed'));
+    }
+
     match /xp_requests/{requestId} {
       allow create: if request.auth != null
         && request.resource.data.requesterId == request.auth.uid
@@ -683,7 +698,8 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId))
         && get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data.get('atributosBase', null) is map
         && !isLegacyFrozen(get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data)
-        && request.resource.data.status == 'pending'
+        && (request.resource.data.status == 'pending' && !('tipo' in request.resource.data)
+          || validJutsuOnlyRequest(request.resource.data))
         && validLearnedJutsu(request.resource.data)
         && validRequestRoutes(requestId, request.resource.data);
       allow read: if request.auth != null

@@ -1,7 +1,9 @@
 import { auth, db } from "./oauth.js";
 import {
-  collection, doc, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp, where
+  FieldPath, collection, doc, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+import { montarFicha360 } from "./jutsu-360.js?v=1";
 
 const ranks = ["E", "D", "C", "B", "A", "S"];
 const cacheTtl = 60 * 60 * 1000;
@@ -46,6 +48,51 @@ function appendBlocks(container, blocks, headingTag) {
   }
 }
 
+// Players que têm o jutsu na ficha. A leitura das fichas exige login.
+export async function showJutsuUsers(id, container) {
+  const title = document.createElement("h2");
+  title.textContent = "Quem já usa";
+  const message = document.createElement("p");
+  container.replaceChildren(title, message);
+  await auth.authStateReady();
+  if (!auth.currentUser) {
+    const login = document.createElement("a");
+    login.href = "login.html";
+    login.textContent = "Entre na sua conta";
+    message.append(login, " para ver os players que já têm este jutsu.");
+    return;
+  }
+  message.textContent = "Consultando fichas…";
+  try {
+    const snapshot = await getDocsFromServer(query(collection(db, "fichas"), where(new FieldPath("jutsus", id, "rank"), "in", ranks)));
+    const players = snapshot.docs.map(entry => entry.data()).filter(ficha => ficha.progressionStatus !== "legacy_frozen")
+      .sort((a, b) => (Number(b.nivel) || 1) - (Number(a.nivel) || 1) || String(a.nick).localeCompare(String(b.nick), "pt-BR"));
+    if (!players.length) {
+      message.textContent = "Nenhum player aprendeu este jutsu ainda.";
+      return;
+    }
+    const table = document.createElement("table");
+    const header = table.createTHead().insertRow();
+    for (const name of ["Player", "Clã", "Nível", "Na ficha desde"]) {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.textContent = name;
+      header.append(cell);
+    }
+    const body = table.createTBody();
+    for (const ficha of players) {
+      const learned = ficha.jutsus[id].aprendidoEm?.toDate?.();
+      const row = body.insertRow();
+      for (const value of [ficha.nick || "Sem nome", ficha.cla || "Sem clã", Number(ficha.nivel) || 1,
+        learned ? learned.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "—"]) row.insertCell().textContent = value;
+    }
+    message.replaceWith(table);
+  } catch (error) {
+    console.warn("Não foi possível consultar quem usa o jutsu", error);
+    message.textContent = "Lista indisponível agora.";
+  }
+}
+
 // Detalhamento público: aparece para todos quando a staff define o Rank da técnica.
 export async function showPublicSheet(id, rank, container) {
   container.replaceChildren();
@@ -53,34 +100,34 @@ export async function showPublicSheet(id, rank, container) {
   const read = name => getDocFromServer(doc(db, name, id)).then(snapshot => snapshot.data()).catch(error => {
     console.warn(`Não foi possível consultar ${name}`, error);
   });
-  const [sheet, peic, { gastoDoJutsu }] = await Promise.all([
-    read("wiki_jutsu_fichas"), read("wiki_jutsu_peic"), import("./jutsu-custo.js?v=1")
+  const [sheet, detail, { gastoDoJutsu }] = await Promise.all([
+    read("wiki_jutsu_fichas"), read("wiki_jutsu_360"), import("./jutsu-custo.js?v=1")
   ]);
   if (container.dataset.rank !== rank) return;
   const ch = line => Number(String(line ?? "").match(/·\s*(\d+)\s*CH/)?.[1]);
-  const sourceCost = ch(peic?.activation?.[0]);
+  const sourceCost = ch(detail?.activation?.[0]);
   const cost = gastoDoJutsu({}, { rank, ...(sheet
     ? { custo: sheet.custo, custoRank: sheet.custoRank, manutencao: sheet.manutencao }
-    : Number.isFinite(sourceCost) ? { custo: sourceCost, custoRank: peic.rank, manutencao: ch(peic.activation[1]) || 0 } : {}) });
+    : Number.isFinite(sourceCost) ? { custo: sourceCost, custoRank: detail.rank, manutencao: ch(detail.activation[1]) || 0 } : {}) });
   const isCost = line => /^(Chakra de conjuração|Manutenção) ·/.test(line);
   const natures = sheet?.naturezas?.length ? [`Natureza · ${sheet.naturezas.join(", ")}`] : [];
   const blocks = [
-    ["1. Identificação e elemento", peic?.identity ?? (sheet ? [`Nome · ${sheet.nome}`, ...natures] : [])],
+    ["1. Identificação e elemento", detail?.identity ?? (sheet ? [`Nome · ${sheet.nome}`, ...natures] : [])],
     ["2. Métricas de nível", [`Rank no Shogun Jidai · ${rank}`]],
     ["3. Custos e ativação", [`Chakra de conjuração · ${cost.custo} CH`,
       ...(cost.manutencao ? [`Manutenção · ${cost.manutencao} CH/turno`] : []),
-      ...(peic?.activation ?? []).filter(line => !isCost(line))]],
-    ["4. Combate e efeitos", peic?.combat ?? (sheet?.descricao ? [sheet.descricao] : [])],
-    ["5. Defesa e resolução", peic?.resolution ?? []],
-    ["Transformação · parâmetros por estágio", peic?.stages ?? []]
+      ...(detail?.activation ?? []).filter(line => !isCost(line))]],
+    ["4. Combate e efeitos", detail?.combat ?? (sheet?.descricao ? [sheet.descricao] : [])],
+    ["5. Defesa e resolução", detail?.resolution ?? []],
+    ["Transformação · parâmetros por estágio", detail?.stages ?? []]
   ];
   const title = document.createElement("h2");
   title.textContent = "Ficha 360°";
   container.append(title);
-  if (peic?.rank && peic.rank !== rank) {
+  if (detail?.revisar) {
     const note = document.createElement("p");
     note.className = "sheet-note";
-    note.textContent = `A staff aprovou como Rank ${rank}. Combate, defesa e requisitos abaixo foram calculados para Rank ${peic.rank} e podem mudar.`;
+    note.textContent = "A staff definiu o Rank. Combate, defesa e requisitos ainda podem ser ajustados.";
     container.append(note);
   }
   appendBlocks(container, blocks, "h3");
@@ -304,6 +351,8 @@ export async function mountJutsuRank(id, container, historyPanel, peicPanel, onR
         const snapshot = await transaction.get(ref);
         const before = snapshot.data()?.rank ?? "";
         if (before === rank) return false;
+        const detail = rank && montarFicha360((await transaction.get(doc(db, "wiki_jutsu_peic", id))).data(), rank);
+        if (detail) transaction.set(doc(db, "wiki_jutsu_360", id), detail);
         transaction.set(ref, { rank, historyId: change.id });
         transaction.set(change, { before, after: rank, changedAt: serverTimestamp(), reason, adminUid: uid, adminName });
         return true;

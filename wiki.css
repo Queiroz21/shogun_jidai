@@ -174,3 +174,6 @@ h1 + .japanese-name { margin: -.45rem 0 .75rem; }
 .jutsu-sheet ul { margin: 0; padding-left: 1.2rem; }
 .jutsu-sheet li { overflow-wrap: anywhere; }
 .sheet-note { color: var(--accent); }
+.jutsu-users table { width: 100%; border-collapse: collapse; }
+.jutsu-users :is(th, td) { padding: .5rem .45rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+.jutsu-users th { color: var(--muted); font-size: .875rem; }

@@ -392,8 +392,10 @@ function renderPage() {
   let rankHistory;
   let peicPanel;
   let publicSheet;
+  let jutsuUsers;
   if (section === "jutsus") {
     publicSheet = element("section", "", "jutsu-sheet");
+    jutsuUsers = element("section", "", "jutsu-users");
     const applyRank = (rank, showPublicSheet) => {
       const approved = Boolean(rank) || article.status === "Aprovada";
       statusTag.textContent = approved ? "Aprovada" : "Em revisão";
@@ -415,13 +417,18 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=jutsus1").then(({ mountJutsuRank, showPublicSheet }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
+      import("./wiki-ranks.js?v=jutsus1").then(({ mountJutsuRank, showPublicSheet, showJutsuUsers }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
         if (rankListState === "loading") rankChangesDuringLoad.set(article.id, saved);
         if (saved) rankedJutsus?.set(article.id, saved);
         else rankedJutsus?.delete(article.id);
         applyRank(saved, showPublicSheet);
+        if (saved) showJutsuUsers(article.id, jutsuUsers);
+        else jutsuUsers.replaceChildren();
         refreshRankResults();
-      }, saved => applyRank(saved, showPublicSheet)))
+      }, saved => {
+        applyRank(saved, showPublicSheet);
+        if (saved) showJutsuUsers(article.id, jutsuUsers);
+      }))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";
@@ -457,7 +464,7 @@ function renderPage() {
     facts.append(element("dt", label), description);
   }
   const details = element("div");
-  if (publicSheet) details.append(publicSheet);
+  if (publicSheet) details.append(publicSheet, jutsuUsers);
   for (const [title, description] of article.sections) {
     details.append(element("h2", title), element("p", description));
   }

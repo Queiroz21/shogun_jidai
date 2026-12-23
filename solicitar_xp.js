@@ -43,6 +43,44 @@ async function loadFichas() {
   }).join("");
 }
 
+let myRequests = [];
+const isJutsuOnly = () => document.querySelector('[name="request-kind"]:checked').value === "jutsu";
+
+// Alterna entre o pedido de XP e o pedido retroativo, que leva só o jutsu e a cena.
+function applyRequestKind() {
+  const only = isJutsuOnly();
+  const summary = document.getElementById("scene-summary");
+  document.getElementById("source-field").hidden = !only;
+  document.getElementById("jutsu-marcar").hidden = only;
+  document.getElementById("pending-routes-field").hidden = only || pendingRoutes.length === 0;
+  document.getElementById("scene-summary-label").textContent = only ? "Observação (opcional)" : "Resumo da participação *";
+  summary.placeholder = only ? "Algo que ajude a ADM a conferir…" : "Resuma o que aconteceu e a participação dos jogadores…";
+  summary.required = !only;
+  if (only) summary.removeAttribute("minlength");
+  else summary.minLength = 30;
+  if (only) {
+    document.getElementById("source-request").innerHTML = '<option value="">Vou colar o link da cena</option>' + myRequests
+      .filter(item => item.status === "completed" && item.requesterFichaId === currentFichaId)
+      .map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(formatDate(item.createdAt))} · ${escapeHtml(String(item.summary || "Sem resumo").slice(0, 60))}</option>`).join("");
+    jutsuMarcado.checked = true;
+  } else {
+    jutsuMarcado.checked = false;
+  }
+  applySourceRequest();
+  renderJutsuLearners();
+}
+
+function applySourceRequest() {
+  const source = isJutsuOnly() && myRequests.find(item => item.id === document.getElementById("source-request").value);
+  const url = document.getElementById("scene-url");
+  url.readOnly = Boolean(source);
+  if (!source) return;
+  url.value = source.sceneUrl || "";
+  const present = new Set((source.participants || []).map(item => item.id));
+  document.querySelectorAll("#participants-list input:not(:disabled)").forEach(input => { input.checked = present.has(input.value); });
+  renderJutsuLearners();
+}
+
 const jutsuMarcado = document.getElementById("jutsu-aprendido");
 const jutsuBusca = montarBusca(document.getElementById("jutsu-busca"), { onChange:escolhido => {
   document.getElementById("jutsu-descricao-campo").hidden = !escolhido || Boolean(escolhido.articleId);
@@ -59,6 +97,8 @@ function renderJutsuLearners() {
   }).join("");
 }
 jutsuMarcado.addEventListener("change", renderJutsuLearners);
+document.querySelectorAll('[name="request-kind"]').forEach(input => input.addEventListener("change", applyRequestKind));
+document.getElementById("source-request").addEventListener("change", applySourceRequest);
 document.getElementById("participants-list").addEventListener("change", renderJutsuLearners);
 document.getElementById("jutsu-quem").addEventListener("change", event => {
   if (event.target.checked) jutsuDesmarcados.delete(event.target.value);
@@ -92,18 +132,21 @@ async function loadMyRequests() {
   ));
   const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  myRequests = requests;
+  if (isJutsuOnly()) applyRequestKind();
   const container = document.getElementById("my-requests");
   if (!requests.length) {
     container.innerHTML = '<p class="request-help">Nenhuma solicitação.</p>';
     return;
   }
   container.innerHTML = requests.map(request => {
-    const completed = request.status === "completed";
+    const jutsuOnly = request.tipo === "jutsu";
+    const completed = ["completed", "jutsu_done"].includes(request.status);
     const cancelled = request.status === "cancelled";
     const evaluated = (request.participants || []).filter(item => item.status === "evaluated").length;
     return `<div class="status-item">
       <span class="status-pill ${completed ? "completed" : ""}">${cancelled ? "Cancelada" : completed ? "Concluída" : "Em avaliação"}</span>
-      <strong style="display:block;margin:7px 0">${evaluated}/${(request.participants || []).length} participante(s)</strong>
+      <strong style="display:block;margin:7px 0">${jutsuOnly ? "Pedido só de jutsu" : `${evaluated}/${(request.participants || []).length} participante(s)`}</strong>
       ${request.routeIds?.length ? `<small style="display:block">${request.routeIds.length} rota(s) vinculada(s)</small>` : ""}
       ${cancelled ? "" : jutsuStatusLine(request.jutsu)}
       <small>${formatDate(request.createdAt)}</small>
@@ -116,7 +159,7 @@ async function loadPendingRoutes() {
   pendingRoutes = snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
     .filter(route => route.routeFichaId === currentFichaId && route.scenePending === true && route.sceneApproved !== true);
   const field = document.getElementById("pending-routes-field");
-  field.hidden = pendingRoutes.length === 0;
+  field.hidden = pendingRoutes.length === 0 || isJutsuOnly();
   document.getElementById("pending-routes-list").innerHTML = pendingRoutes.map(route =>
     `<label class="pending-route-option">${route.sceneId ? "" : `<input type="checkbox" data-pending-route value="${escapeHtml(route.id)}">`}
       <span>${escapeHtml(route.name || "Rota")}<small style="display:block;color:#ffca7a">${route.sceneId ? "Vinculada · aguardando avaliação" : "Aguardando vínculo com uma cena"} · ${Number(route.distanceKm || 0).toLocaleString("pt-BR")} km</small></span></label>`
@@ -206,7 +249,9 @@ document.getElementById("request-form").addEventListener("submit", async event =
 
   try {
     const jutsu = readLearnedJutsu();
-    const routeIds = [...document.querySelectorAll('[data-pending-route]:checked')].map(input => input.value);
+    const jutsuOnly = isJutsuOnly();
+    const sourceRequestId = jutsuOnly ? document.getElementById("source-request").value : "";
+    const routeIds = jutsuOnly ? [] : [...document.querySelectorAll('[data-pending-route]:checked')].map(input => input.value);
     if (routeIds.length > MAX_ROUTES_PER_REQUEST) throw new Error(`Vincule até ${MAX_ROUTES_PER_REQUEST} rotas por solicitação.`);
     const selectedIds = [currentFichaId, ...Array.from(
       document.querySelectorAll('#participants-list input:checked:not(:disabled)')
@@ -234,7 +279,9 @@ document.getElementById("request-form").addEventListener("submit", async event =
       sceneUrl,
       summary: document.getElementById("scene-summary").value.trim(),
       participants,
-      status: "pending",
+      status: jutsuOnly ? "jutsu_pending" : "pending",
+      ...(jutsuOnly ? { tipo: "jutsu" } : {}),
+      ...(sourceRequestId ? { sourceRequestId } : {}),
       createdAt: serverTimestamp(),
       ...(routeIds.length ? { routeIds } : {}),
       ...(jutsu ? { jutsu } : {})
@@ -249,7 +296,7 @@ document.getElementById("request-form").addEventListener("submit", async event =
     form.reset();
     jutsuDesmarcados = new Set();
     jutsuBusca.limpar();
-    renderJutsuLearners();
+    applyRequestKind();
     await Promise.all([loadMyRequests(), loadPendingRoutes()]);
     message.textContent = "Solicitação enviada para avaliação.";
   } catch (error) {

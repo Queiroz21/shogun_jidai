@@ -1186,7 +1186,7 @@ async function loadFog() {
 async function loadMyScenes() {
   const snapshot = await getDocs(query(collection(db, "xp_requests"), where("requesterId", "==", currentUser.uid)));
   myScenes = snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
-    .filter(scene => scene.status !== "cancelled")
+    .filter(scene => scene.status !== "cancelled" && scene.tipo !== "jutsu")
     .filter(scene => (scene.requesterFichaId || scene.requesterId) === currentFichaId)
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 }

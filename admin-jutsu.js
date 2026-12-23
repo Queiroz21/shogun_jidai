@@ -1,10 +1,13 @@
 // Avaliação do jutsu aprendido em uma cena (aba Solicitações XP). Uma avaliação por solicitação, separada do XP:
 // o ADM confirma a técnica, o Rank, o gasto e quais participantes aprenderam. Tudo é gravado em uma transação.
 import { auth, db } from "./oauth.js";
-import { collection, doc, getDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, setDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS } from "./jutsu-custo.js?v=1";
+import { montarFicha360 } from "./jutsu-360.js?v=1";
 import { carregarJutsus, escapar, idDoNovo, montarBusca } from "./jutsu-catalogo.js?v=1";
 
+// Pedido só de jutsu (retroativo): não tem XP a avaliar e usa estados próprios, que não contam como cena aprovada no mapa.
+export const soJutsu = request => request.tipo === "jutsu";
 export const jutsuPendente = request => request.jutsu?.status === "pending" && request.status !== "cancelled";
 
 export function resumoJutsu(request) {
@@ -168,6 +171,25 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
   await carregarTecnica();
 }
 
+// Jutsus que a staff já tinha aprovado antes da Ficha 360° pública: copia só os blocos descritivos deles.
+export async function publicarFichas360(aoAvancar) {
+  const [oficiais, publicas] = await Promise.all([
+    getDocs(query(collection(db, "wiki_jutsu_ranks"), where("rank", "in", RANKS_JUTSU))), getDocs(collection(db, "wiki_jutsu_360"))]);
+  const prontas = new Map(publicas.docs.map(d => [d.id, d.data().rank]));
+  const faltam = oficiais.docs.filter(d => prontas.get(d.id) !== d.data().rank);
+  let publicadas = 0;
+  for (let i = 0; i < faltam.length; i += 20) {
+    aoAvancar(`Publicando ${i} de ${faltam.length}…`);
+    const lote = await Promise.all(faltam.slice(i, i + 20).map(async d => {
+      const ficha = montarFicha360((await getDoc(doc(db, "wiki_jutsu_peic", d.id))).data(), d.data().rank);
+      if (ficha) await setDoc(doc(db, "wiki_jutsu_360", d.id), ficha);
+      return Boolean(ficha);
+    }));
+    publicadas += lote.filter(Boolean).length;
+  }
+  return { publicadas, semAvaliacao:faltam.length - publicadas };
+}
+
 function lerCH(linha) {
   const valor = String(linha ?? "").match(/·\s*(\d+)\s*CH/);
   return valor ? Number(valor[1]) : undefined;
@@ -188,6 +210,7 @@ async function gravar(requestId, d) {
     const wikiRef = aprovado && doc(db, "wiki_jutsu_fichas", d.id);
     const rankAntes = aprovado ? (await t.get(rankRef)).data()?.rank ?? "" : "";
     const wikiAntes = aprovado ? (await t.get(wikiRef)).data() : undefined;
+    const ficha360 = aprovado && montarFicha360((await t.get(doc(db, "wiki_jutsu_peic", d.id))).data(), d.rank);
 
     if (d.criando && wikiAntes) throw new Error(`Já existe na Wiki um jutsu com o nome ${wikiAntes.nome}. Recarregue a página e escolha-o na busca.`);
 
@@ -207,6 +230,7 @@ async function gravar(requestId, d) {
       if (Object.keys(antes).length || Object.keys(depois).length) t.update(snap.ref, { jutsus:depois });
     }
     if (aprovado) {
+      if (ficha360) t.set(doc(db, "wiki_jutsu_360", d.id), ficha360);
       if (rankAntes !== d.rank) {
         const dados = admin.data() || {};
         const historico = doc(collection(rankRef, "history"));
@@ -219,7 +243,7 @@ async function gravar(requestId, d) {
     }
     t.update(requestRef, { jutsu:{ articleId:d.id || "", nome:d.nome, descricao:d.descricao || pedido.jutsu?.descricao || "",
       aprendizes:d.aprendizes, status:d.status, motivo:d.motivo, avaliadoPor:uid, avaliadoEm:new Date(),
-      ...(aprovado ? { rank:d.rank, custo:d.custo } : {}) }, updatedAt:serverTimestamp() });
+      ...(aprovado ? { rank:d.rank, custo:d.custo } : {}) }, ...(soJutsu(pedido) ? { status:"jutsu_done" } : {}), updatedAt:serverTimestamp() });
     const avisar = (receiverId, title, message) => t.set(doc(collection(db, "notifications")), {
       receiverId, requestId, type:"jutsu", title, message, details:{}, createdAt:serverTimestamp(), read:false });
     for (const id of receberam) avisar(id, "Jutsu aprendido", `${d.nome} (Rank ${d.rank}) entrou na sua ficha.`);

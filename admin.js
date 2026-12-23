@@ -8,7 +8,7 @@ import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
-import { abrirAvaliacao, jutsuPendente, resumoJutsu } from "./admin-jutsu.js?v=1";
+import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=1";
 
 let currentUID = null;
 let currentAdmin = false;
@@ -4628,12 +4628,12 @@ async function loadXPRequests() {
     ));
     const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
     // Um jutsu sem avaliação mantém a solicitação na fila, mesmo com todo o XP já entregue.
-    const pendingRequests = requests.filter(request => jutsuPendente(request) || (request.status !== "completed" && request.status !== "cancelled" &&
+    const pendingRequests = requests.filter(request => jutsuPendente(request) || (!soJutsu(request) && request.status !== "completed" && request.status !== "cancelled" &&
       (request.participants || []).some(item => item.status !== "evaluated")));
     const approvedRequests = requests.filter(request => request.status !== "cancelled" && !pendingRequests.includes(request) &&
-      (request.status === "completed" || (request.participants || []).every(item => item.status === "evaluated")));
+      (["completed", "jutsu_done"].includes(request.status) || (request.participants || []).every(item => item.status === "evaluated")));
     const pendingCount = pendingRequests.reduce((total, request) =>
-      total + (request.participants || []).filter(item => item.status !== "evaluated").length + (jutsuPendente(request) ? 1 : 0), 0);
+      total + (soJutsu(request) ? 0 : (request.participants || []).filter(item => item.status !== "evaluated").length) + (jutsuPendente(request) ? 1 : 0), 0);
     const count = document.getElementById("xp-request-count");
     if (count) count.textContent = `(${pendingCount})`;
     const approvedCount = document.getElementById("xp-approved-count");
@@ -4650,8 +4650,22 @@ async function loadXPRequests() {
       return null;
     });
 
+    // Cena já aprovada que o jogador apontou em um pedido retroativo de jutsu.
+    const sourceScenes = new Map(await Promise.all(requests.filter(request => soJutsu(request) && request.sourceRequestId).map(async request => {
+      const source = requests.find(item => item.id === request.sourceRequestId)
+        || (await getDoc(doc(db, "xp_requests", request.sourceRequestId)).catch(() => null))?.data();
+      return [request.id, source];
+    })));
+    const sourceLine = request => {
+      const source = sourceScenes.get(request.id);
+      if (!source) return "";
+      const granted = (source.participants || []).filter(item => item.status === "evaluated").map(item => `${item.nick || item.id} ${Number(item.xpGranted || 0)} XP`).join(", ");
+      return `<p style="color:#6fda8a">✓ Cena já aprovada${source.createdAt?.toDate ? `, enviada em ${source.createdAt.toDate().toLocaleDateString("pt-BR")}` : ""}. ${escapeHTML(granted)}</p>
+        <p style="white-space:pre-wrap;color:#9fb4ce">Resumo da cena: ${escapeHTML(source.summary || "Sem resumo")}</p>`;
+    };
+
     const renderRequests = list => list.map(request => {
-      const participants = (request.participants || []).map(participant => {
+      const participants = soJutsu(request) ? "" : (request.participants || []).map(participant => {
         const evaluated = participant.status === "evaluated";
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid rgba(74,170,255,.18);border-radius:7px">
           <span><strong>${escapeHTML(participant.nick || participant.id)}</strong>${evaluated ? `<small style="display:block;color:#6fda8a">Avaliado: ${Number(participant.xpGranted || 0)} XP</small>${xpRequestItemsHTML(requestItems, request.id, participant.id)}` : '<small style="display:block;color:#ffca7a">Pendente</small>'}</span>
@@ -4661,14 +4675,15 @@ async function loadXPRequests() {
 
       return `<article style="background:rgba(5,10,25,.72);border:1px solid rgba(74,170,255,.3);border-radius:10px;padding:14px;margin-bottom:12px" data-xp-request="${escapeHTML(request.id)}">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
-          <strong style="color:#4af">${escapeHTML(request.requesterNick || request.requesterId)}</strong>
+          <strong style="color:#4af">${escapeHTML(request.requesterNick || request.requesterId)}${soJutsu(request) ? ' <small style="color:#ffca7a">· só jutsu, sem XP</small>' : ""}</strong>
           <a href="${escapeHTML(request.sceneUrl)}" target="_blank" rel="noopener noreferrer" style="color:#ffb347">Abrir cena ↗</a>
         </div>
-        <p style="white-space:pre-wrap;color:#c7d1e2">${escapeHTML(request.summary || "Sem resumo")}</p>
+        <p style="white-space:pre-wrap;color:#c7d1e2">${escapeHTML(request.summary || (soJutsu(request) ? "" : "Sem resumo"))}</p>
+        ${sourceLine(request)}
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
         <div class="jutsu-bloco" style="margin:12px 0 0">${resumoJutsu(request)}<div data-jutsu-form></div></div>
-        ${pendingRequests.includes(request) && request.status !== "completed" ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}
+        ${pendingRequests.includes(request) && !["completed", "jutsu_done"].includes(request.status) ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}
       </article>`;
     }).join("");
     container.innerHTML = pendingRequests.length ? renderRequests(pendingRequests) : '<p style="color:#888">Nenhuma solicitação pendente.</p>';
@@ -4708,13 +4723,25 @@ async function loadXPRequests() {
   }
 }
 
+document.getElementById("publicar-360")?.addEventListener("click", async event => {
+  const status = document.getElementById("publicar-360-status");
+  event.target.disabled = true;
+  try {
+    const { publicadas, semAvaliacao } = await publicarFichas360(text => { status.textContent = text; });
+    status.textContent = `${publicadas} ficha(s) publicada(s).${semAvaliacao ? ` ${semAvaliacao} jutsu(s) aprovado(s) não têm avaliação para copiar.` : ""}`;
+  } catch (error) {
+    console.error("Falha ao publicar as Fichas 360°", error);
+    status.textContent = `Não foi possível publicar: ${error.message}`;
+  } finally { event.target.disabled = false; }
+});
+
 async function cancelXPRequest(requestId) {
   const requestRef = doc(db, "xp_requests", requestId);
   const sceneRoutes = await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", requestId)));
   await runTransaction(db, async transaction => {
     const snapshot = await transaction.get(requestRef);
     const request = snapshot.data();
-    if (!snapshot.exists() || !["pending", "in_review"].includes(request.status)) throw new Error("A solicitação não está mais pendente.");
+    if (!snapshot.exists() || !["pending", "in_review", "jutsu_pending"].includes(request.status)) throw new Error("A solicitação não está mais pendente.");
     const routeRefs = new Map(sceneRoutes.docs.map(route => [route.id, route.ref]));
     for (const id of request.routeIds || []) routeRefs.set(id, doc(db, "map_routes", id));
     const routes = await Promise.all([...routeRefs.values()].map(ref => transaction.get(ref)));

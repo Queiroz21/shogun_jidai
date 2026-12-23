@@ -14,6 +14,14 @@
     .request-card h2 { color:#4af; margin-top:0; font-size:18px; }
     .request-field { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
     .request-field input,.request-field textarea { background:#070d1e; color:white; border:1px solid rgba(74,170,255,.5); border-radius:7px; padding:10px; box-sizing:border-box; width:100%; }
+    .request-kind { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px; margin:0 0 14px; padding:0; border:0; }
+    .request-kind legend { margin-bottom:6px; }
+    .request-kind label { display:flex; gap:9px; align-items:center; padding:10px; border:1px solid rgba(74,170,255,.25); border-radius:7px; cursor:pointer; }
+    .request-kind label:has(:checked) { border-color:#4af; background:rgba(74,170,255,.12); }
+    .request-kind input { flex:none; width:auto; margin:0; }
+    .request-kind small { display:block; color:#8290a8; }
+    #source-field[hidden] { display:none; }
+    #source-request { width:100%; padding:10px; color:white; background:#070d1e; border:1px solid rgba(74,170,255,.5); border-radius:7px; }
     #legacy-request-notice { border-left-color:#ffb347; color:#e8efff; line-height:1.5; }
     #legacy-request-notice p { margin:10px 0; }
     #active-ficha-switch { display:grid; gap:9px; margin-top:16px; }
@@ -67,6 +75,16 @@
           <p id="no-active-ficha" class="request-help" hidden>Não há outra ficha ativa nesta conta. Consulte sua ficha no <a href="perfil.html">Perfil</a>.</p>
         </div>
         <form id="request-form" hidden>
+          <fieldset class="request-kind">
+            <legend>O que você quer pedir?</legend>
+            <label><input type="radio" name="request-kind" value="xp" checked> <span>XP de uma cena<small>Pode incluir um jutsu aprendido nela</small></span></label>
+            <label><input type="radio" name="request-kind" value="jutsu"> <span>Só um jutsu que já aprendi<small>Pedido retroativo, sem XP</small></span></label>
+          </fieldset>
+          <div id="source-field" class="request-field" hidden>
+            <label for="source-request">Cena em que aprendeu</label>
+            <select id="source-request"></select>
+            <p class="request-help">Escolha uma solicitação sua já aprovada ou cole o link da cena abaixo.</p>
+          </div>
           <div class="request-field">
             <label for="scene-url">Link da cena *</label>
             <input id="scene-url" type="url" required placeholder="https://…">
@@ -77,11 +95,11 @@
             <p class="request-help">Você é incluído automaticamente. Marque todos que participaram da mesma cena.</p>
           </div>
           <div class="request-field">
-            <label for="scene-summary">Resumo da participação *</label>
+            <label for="scene-summary" id="scene-summary-label">Resumo da participação *</label>
             <textarea id="scene-summary" required minlength="30" maxlength="2000" placeholder="Resuma o que aconteceu e a participação dos jogadores…"></textarea>
           </div>
           <div class="jutsu-bloco">
-            <label class="jutsu-marcar"><input type="checkbox" id="jutsu-aprendido"> <span>📜 Um jutsu foi aprendido nesta cena</span></label>
+            <label class="jutsu-marcar" id="jutsu-marcar"><input type="checkbox" id="jutsu-aprendido"> <span>📜 Um jutsu foi aprendido nesta cena</span></label>
             <div id="jutsu-campos" class="jutsu-corpo" hidden>
               <div><span class="jutsu-titulo">Qual jutsu? *</span><div id="jutsu-busca"></div></div>
               <div id="jutsu-descricao-campo" hidden><label for="jutsu-descricao">O que o jutsu faz? *</label>
