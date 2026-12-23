@@ -1,4 +1,4 @@
-import { ranks, encounterRanks, locais, areaRanks, hpRange, buildEnemy, rollEncounter, reward, saleValue } from "./expedicoes-modelo.js";
+import { ranks, encounterRanks, locais, areaRanks, hpRange, buildEnemy, rollEncounter, reward, saleValue } from "./expedicoes-modelo.js?v=sorteio1";
 import { observeSession, db } from "./oauth.js";
 import { doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { missionPay, ryous } from "./economia-exploracao.js";
@@ -61,8 +61,11 @@ function enemyCard(foe, index, track = false) {
 
 const catalogRank = document.getElementById("encounter-catalog-rank");
 const catalog = document.getElementById("encounter-catalog");
+const catalogNote = document.getElementById("encounter-catalog-note");
 catalogRank.append(...encounterRanks.map(rank => new Option(`Rank ${rank}`, rank)));
 function renderEnemyCatalog() {
+  const { nivel, niveis } = ranks[catalogRank.value];
+  catalogNote.textContent = `Fichas de exemplo no nível ${nivel}. Na roleta, cada adversário sai com nível sorteado de ${niveis.join(" a ")}, e os atributos, o HP e o dano mudam junto.`;
   catalog.innerHTML = Array.from({ length:4 }, (_, index) => enemyCard(buildEnemy(catalogRank.value, index), index)).join("");
 }
 catalogRank.addEventListener("change", renderEnemyCatalog);
@@ -216,7 +219,7 @@ async function start() {
 
   document.getElementById("expedition-scale").innerHTML = `<table>
     <thead><tr><th>Rank</th><th>Nível típico</th><th>HP baixo / médio / alto</th><th>Piso do grupo</th></tr></thead>
-    <tbody>${Object.entries(ranks).map(([rank, rule]) => `<tr><th scope="row">${rank}</th><td>${rule.nivel} (${rule.faixa})</td><td>${hpRange(rule.nivel).join(" / ")}</td><td>${ryous(missionPay[rank]?.[0])}</td></tr>`).join("")}</tbody>
+    <tbody>${Object.entries(ranks).map(([rank, rule]) => `<tr><th scope="row">${rank}</th><td>${rule.nivel} (${rule.niveis.join("–")})</td><td>${hpRange(rule.nivel).join(" / ")}</td><td>${ryous(missionPay[rank]?.[0])}</td></tr>`).join("")}</tbody>
   </table>`;
   updateArea();
 }
