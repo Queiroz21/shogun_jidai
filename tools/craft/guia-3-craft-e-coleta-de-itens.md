@@ -458,7 +458,7 @@ Para invenção e confecção de novas drogas, chamar a STAFF.
 |---|---|---|---|
 | Pomada Restauradora (5T) | 3× erva medicinal + resina pura → 1 frasco | 30 HP instantâneos + 20 HP por turno durante 5 turnos (130 HP no total); limite de 25% de cada reserva máxima por dose |  |
 | Pílula Média Total | 2× erva + base → 1 pílula | Recupera 35 HP + 32 CH + 40 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose |  |
-| Veneno Alucinógeno Mortal | 3× erva venenosa + solvente → 1 dose | 25 HP por turno durante 3 turnos (75 HP no total); −2 nos confrontos de PER e TEC durante o efeito |  |
+| Veneno Alucinógeno Mortal | 3× erva venenosa + solvente → 1 dose | 27 HP por turno durante 5 turnos (135 HP no total); −2 nos confrontos de PER e TEC durante o efeito |  |
 | Antídoto Borbulhante | 1× erva neutralizadora + água forte → 1 dose | Remove venenos até Rank A | Imediato. |
 
 **Rank S — Lendário**
@@ -467,7 +467,7 @@ Para invenção e confecção de novas drogas, chamar a STAFF.
 |---|---|---|---|
 | Pomada Heroica (5T) | 4× erva medicinal + óleo raro → 1 frasco | 25 HP por turno durante 5 turnos (125 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose |  |
 | Pílula Suprema | 3× erva + farelo → 1 pílula | Recupera 56 CH + 80 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose |  |
-| Veneno Silencioso | 4× erva venenosa + fluido → 1 dose | Sem sintomas no 1º turno; depois, 32 HP por turno durante 4 turnos (128 HP no total); reduz a cura recebida em 30% enquanto ativo | Difícil de detectar. |
+| Veneno Silencioso | 4× erva venenosa + fluido → 1 dose | Sem sintomas no 1º turno; depois, 32 HP por turno durante 5 turnos (160 HP no total); reduz a cura recebida em 30% enquanto ativo | Difícil de detectar. |
 | Antídoto Somático | 2× erva neutralizadora + água ritual → 1 dose | Remove venenos até Rank S, incluindo o Veneno Silencioso |  |
 
 **Rank SS — Extremamente Raro**

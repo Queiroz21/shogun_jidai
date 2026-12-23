@@ -338,7 +338,7 @@ async function grantKit(db, fichaId, kit, areaId, cla, arma, armadura) {
         await showUchihaDraw(ficha, elementoCla => updateDoc(doc(db, "fichas", fichaId), { elementoCla }));
       }
       if (!ficha.kitInicial && !isAdminAccount && ficha.origem?.area) {
-        const kit = await fetch("data/kit-inicial.json?v=consumiveis2").then(response => response.json());
+        const kit = await fetch("data/kit-inicial.json?v=consumiveis3").then(response => response.json());
         if (kit.areas?.[ficha.origem.area]) {
           await showKitChooser({ kit, areaId:ficha.origem.area, cla:ficha.cla,
             onSave:(arma, armadura) => grantKit(db, fichaId, kit, ficha.origem.area, ficha.cla, arma, armadura) });

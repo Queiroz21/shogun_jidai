@@ -4,8 +4,8 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=consumiveis2";
-const CRAFT_URL = "data/craft.json?v=consumiveis2";
+const DATA_URL = "data/oficios.json?v=consumiveis3";
+const CRAFT_URL = "data/craft.json?v=consumiveis3";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);

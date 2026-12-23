@@ -26437,7 +26437,7 @@
    "nome": "Veneno Alucinógeno Mortal",
    "rank": "A",
    "subtipo": "veneno",
-   "funcao": "25 HP por turno durante 3 turnos (75 HP no total); −2 nos confrontos de PER e TEC durante o efeito",
+   "funcao": "27 HP por turno durante 5 turnos (135 HP no total); −2 nos confrontos de PER e TEC durante o efeito",
    "receita": "receita-veneno-alucinogeno-mortal",
    "status": "guia"
   },
@@ -26473,7 +26473,7 @@
    "nome": "Veneno Silencioso",
    "rank": "S",
    "subtipo": "veneno",
-   "funcao": "Sem sintomas no 1º turno; depois, 32 HP por turno durante 4 turnos (128 HP no total); reduz a cura recebida em 30% enquanto ativo",
+   "funcao": "Sem sintomas no 1º turno; depois, 32 HP por turno durante 5 turnos (160 HP no total); reduz a cura recebida em 30% enquanto ativo",
    "receita": "receita-veneno-silencioso",
    "status": "guia"
   },

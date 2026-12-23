@@ -4,7 +4,7 @@ import { collection, doc, getDocs, serverTimestamp } from "https://www.gstatic.c
 let catalogRequest;
 export function stockEntries() {
   catalogRequest ??= Promise.all(["craft", "coleta-mundo", "oficios"].map(async file => {
-    const response = await fetch(`data/${file}.json${file === "craft" || file === "oficios" ? "?v=consumiveis2" : ""}`);
+    const response = await fetch(`data/${file}.json${file === "craft" || file === "oficios" ? "?v=consumiveis3" : ""}`);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     return response.json();
   })).then(([craft, gathering, trades]) => new Map([
