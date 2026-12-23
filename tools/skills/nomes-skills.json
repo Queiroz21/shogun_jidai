@@ -1,0 +1,826 @@
+{
+ "Mestre da Medicina": {
+  "de": "mestre_de_medicina",
+  "para": "Mestre da Medicina"
+ },
+ "ambidestresia": {
+  "de": "Ambidestresia",
+  "para": "Ambidestria"
+ },
+ "analise_de_estrutura": {
+  "de": "Analise de Estrutura",
+  "para": "Análise de Estrutura"
+ },
+ "aparar_projeteis": {
+  "de": "Aparar Projeteis",
+  "para": "Aparar Projéteis"
+ },
+ "aprimoramento_fisico": {
+  "de": "Aprimoramentos Fisicos",
+  "para": "Aprimoramentos Físicos"
+ },
+ "atibuicao_caracteristica": {
+  "de": "Atribuição de Caracterista",
+  "para": "Atribuição de Característica"
+ },
+ "audicao_discriminatoria": {
+  "de": "Audicao Descriminatoria",
+  "para": "Audição Discriminatória"
+ },
+ "combustao_aprimorada": {
+  "de": "Combustão Aprimoada",
+  "para": "Combustão Aprimorada"
+ },
+ "consciencia_de_vida": {
+  "de": "Consciencia de Vida",
+  "para": "Consciência de Vida"
+ },
+ "consumo_reduzido": {
+  "de": "Consumo Reduzido ",
+  "para": "Consumo Reduzido"
+ },
+ "contra_golpe_de_arremesso": {
+  "de": "Coltra Golpe de Arremesso",
+  "para": "Contra-Golpe de Arremesso"
+ },
+ "controle_chakra_parasitario": {
+  "de": "Controle de Chakra Parasitario",
+  "para": "Controle de Chakra Parasitário"
+ },
+ "controle_de_energia_espiritual_basica": {
+  "de": "Controle de Energia Espiritual Basica",
+  "para": "Controle de Energia Espiritual Básica"
+ },
+ "controle_energia_mental_1": {
+  "de": "Controle de Energia Mental Basica",
+  "para": "Controle de Energia Mental Básica"
+ },
+ "costurar_tecido_basico": {
+  "de": "Costurar Tecido Basico",
+  "para": "Costurar Tecido Básico"
+ },
+ "criacao_armadilhas": {
+  "de": "Criaçãode Armadilhas",
+  "para": "Criação de Armadilhas"
+ },
+ "criacao_de_agua": {
+  "de": "Criacao de Agua",
+  "para": "Criação de Água"
+ },
+ "deteccao_de_emanacoes": {
+  "de": "Deteccao de Emanacoes",
+  "para": "Detecção de Emanações"
+ },
+ "deteccao_de_micro_lesoes": {
+  "de": "Detecção de Micro Lesões ",
+  "para": "Detecção de Microlesões"
+ },
+ "deteccao_de_natureza": {
+  "de": "Deteccao de Natureza",
+  "para": "Detecção de Natureza"
+ },
+ "deteccao_odor": {
+  "de": "Deteccao por Odor",
+  "para": "Detecção por Odor"
+ },
+ "distorcao_de_chakra": {
+  "de": "Distorcao de Chakra",
+  "para": "Distorção de Chakra"
+ },
+ "dominio_doton": {
+  "de": "Dominio de Doton",
+  "para": "Domínio Doton"
+ },
+ "dominio_fuuton": {
+  "de": "Dominio do Fuuton",
+  "para": "Domínio Fuuton"
+ },
+ "dominio_katon": {
+  "de": "Dominio do Katon",
+  "para": "Domínio Katon"
+ },
+ "dominio_raiton": {
+  "de": "Dominio Raiton",
+  "para": "Domínio Raiton"
+ },
+ "dominio_suiton": {
+  "de": "Dominio Suiton",
+  "para": "Domínio Suiton"
+ },
+ "doujutsu": {
+  "de": "Doujutsus",
+  "para": "Dōjutsus"
+ },
+ "esquiva_acrobatica": {
+  "de": "Esquiva Acrobatica",
+  "para": "Esquiva Acrobática"
+ },
+ "esquiva_agil": {
+  "de": "Esquiva Agil",
+  "para": "Esquiva Ágil"
+ },
+ "esquiva_terrestre": {
+  "de": "Esquiva Terrestre ",
+  "para": "Esquiva Terrestre"
+ },
+ "essencia_espacial": {
+  "de": "Essencia Espacial",
+  "para": "Essência Espacial"
+ },
+ "essencia_natureza": {
+  "de": "essencia da natureza",
+  "para": "Essência da Natureza"
+ },
+ "estocada_perfucao": {
+  "de": "Estocada e Perfuracao",
+  "para": "Estocada e Perfuração"
+ },
+ "fechamento_de_tenketsu_basico": {
+  "de": "Fechamento de Tenketsu Basico",
+  "para": "Fechamento de Tenketsu Básico"
+ },
+ "fechamento_de_tenketsu_intermediario": {
+  "de": "Fechamento de Tenketsu Intermediário ",
+  "para": "Fechamento de Tenketsu Intermediário"
+ },
+ "fisico": {
+  "de": "Fisico",
+  "para": "Físico"
+ },
+ "fluxo_aereo": {
+  "de": "Fluxo Aereo",
+  "para": "Fluxo Aéreo"
+ },
+ "fluxo_termico": {
+  "de": "Fluxo Termico",
+  "para": "Fluxo Térmico"
+ },
+ "foco_concentracao": {
+  "de": "Foco e Concentracao",
+  "para": "Foco e Concentração"
+ },
+ "genjutsu_intermediario": {
+  "de": "Genjutsu Intermediario",
+  "para": "Genjutsu Intermediário"
+ },
+ "genjutsu_ocular_basico": {
+  "de": "Genjutsu Ocular Basico",
+  "para": "Genjutsu Ocular Básico"
+ },
+ "guarda_basica": {
+  "de": "Guarda Basica",
+  "para": "Guarda Básica"
+ },
+ "guerreiro_das_profundezas ": {
+  "de": "Guerreiro das Profundezas ",
+  "para": "Guerreiro das Profundezas"
+ },
+ "habilidades_extrasensoriais": {
+  "de": "Habilidades Extrasensoriais",
+  "para": "Habilidades Extrassensoriais"
+ },
+ "imobilizacao_acrobatica": {
+  "de": "Imobilização Acrobatica",
+  "para": "Imobilização Acrobática"
+ },
+ "injecao_de_chakra_a_distancia": {
+  "de": "Injeção de Chakra a Distância",
+  "para": "Injeção de Chakra à Distância"
+ },
+ "interceptar_projeteis": {
+  "de": "Interceptar Projeteis",
+  "para": "Interceptar Projéteis"
+ },
+ "interrogatorio_parasitario": {
+  "de": "Interrogatorio Parasitario",
+  "para": "Interrogatório Parasitário"
+ },
+ "invocacao_multipla": {
+  "de": "Invocação Multipla",
+  "para": "Invocação Múltipla"
+ },
+ "jinchuriki": {
+  "de": "Jinchurikis",
+  "para": "Jinchūrikis"
+ },
+ "jogo_de_pes": {
+  "de": "Jogo de Pés ",
+  "para": "Jogo de Pés"
+ },
+ "juken_avancado": {
+  "de": "Juken Avançado",
+  "para": "Jūken Avançado"
+ },
+ "jutsu_continuo": {
+  "de": "Jutsu Continuo",
+  "para": "Jutsu Contínuo"
+ },
+ "lamina_longa": {
+  "de": "Lamina Longa",
+  "para": "Lâmina Longa"
+ },
+ "lamina_pequena": {
+  "de": "Lamina Pequena",
+  "para": "Lâmina Pequena"
+ },
+ "lamina_vento": {
+  "de": "Lamina de Vento",
+  "para": "Lâmina de Vento"
+ },
+ "leitura_corporal_basica": {
+  "de": "Leitura Corporal Basica",
+  "para": "Leitura Corporal Básica"
+ },
+ "leitura_de_chakra_basica": {
+  "de": "Leitura de Chakra Basica",
+  "para": "Leitura de Chakra Básica"
+ },
+ "leitura_sensorial_de_medio_alcance": {
+  "de": "Leitura Sensorial de Medio Alcance",
+  "para": "Leitura Sensorial de Médio Alcance"
+ },
+ "levantamento_de_peso": {
+  "de": "Levantamento de Peso ",
+  "para": "Levantamento de Peso"
+ },
+ "liberacao_de_chakra_por_tenketsu_extremo": {
+  "de": "Liberação de Chakra por Tenketsu Extremo",
+  "para": "Liberação de Chakra por Tenketsu Extrema"
+ },
+ "lingua_da_besta": {
+  "de": "Lingua da Besta",
+  "para": "Língua da Besta"
+ },
+ "liquido_pegajoso": {
+  "de": "Liquido Pegajoso",
+  "para": "Líquido Pegajoso"
+ },
+ "manipulacao_correntes": {
+  "de": "Manipulacao de Correntes",
+  "para": "Manipulação de Correntes"
+ },
+ "manipulacao_refinada": {
+  "de": "Manipulacao Refinada",
+  "para": "Manipulação Refinada"
+ },
+ "memorizacao_instantanea": {
+  "de": "Memorização Instantanea ",
+  "para": "Memorização Instantânea"
+ },
+ "mm_3866031146": {
+  "de": "Agarroes / Grappling",
+  "para": "Agarrões / Grappling"
+ },
+ "mm_3866033738": {
+  "de": "Cortar Projeteis",
+  "para": "Cortar Projéteis"
+ },
+ "mm_3866033741": {
+  "de": "Estocada Rapida",
+  "para": "Estocada Rápida"
+ },
+ "mm_3866199914": {
+  "de": "Arquitetura intermediaria",
+  "para": "Arquitetura Intermediária"
+ },
+ "mm_3866205502": {
+  "de": "A Cortesa",
+  "para": "A Cortesã"
+ },
+ "mm_3866930681": {
+  "de": "Genjutsu Intermediario",
+  "para": "Genjutsu Intermediário"
+ },
+ "mm_3867623470": {
+  "de": "Arredar Projeteis",
+  "para": "Arredar Projéteis"
+ },
+ "mm_3867626799": {
+  "de": "Rebatimento pesado",
+  "para": "Rebatimento Pesado"
+ },
+ "mm_3868106762": {
+  "de": "Pintor em ascencao",
+  "para": "Pintor em Ascensão"
+ },
+ "mm_3868228826": {
+  "de": "Linha de Artificos de combate",
+  "para": "Linha de Artifícios de Combate"
+ },
+ "mm_3868228829": {
+  "de": "Madeira de Arvores Centenarias (C)",
+  "para": "Madeira de Árvores Centenárias (C)"
+ },
+ "mm_3868228833": {
+  "de": "Aco Adamantino Vermelho (S)",
+  "para": "Aço Adamantino Vermelho (S)"
+ },
+ "mm_3868230296": {
+  "de": "\"Reforco Divino de Chakra\"(SS)",
+  "para": "Reforço Divino de Chakra (SS)"
+ },
+ "mm_3895272684": {
+  "de": "Engenharia Basicas",
+  "para": "Engenharia Básica"
+ },
+ "mm_3895273481": {
+  "de": "Engenharia Intermediaria",
+  "para": "Engenharia Intermediária"
+ },
+ "mm_3895273916": {
+  "de": "Engenharia Avancada",
+  "para": "Engenharia Avançada"
+ },
+ "mm_3895274298": {
+  "de": "Engenharia Eletrica rudimentar",
+  "para": "Engenharia Elétrica Rudimentar"
+ },
+ "mm_3895284146": {
+  "de": "Eletricidade experimental",
+  "para": "Eletricidade Experimental"
+ },
+ "mm_3895286537": {
+  "de": "Acumulo e Conducao de Energia",
+  "para": "Acúmulo e Condução de Energia"
+ },
+ "mm_3895287527": {
+  "de": "Engenharia Eletrica Basica",
+  "para": "Engenharia Elétrica Básica"
+ },
+ "mm_3895288194": {
+  "de": "Engenharia Eletrica Intermediaria",
+  "para": "Engenharia Elétrica Intermediária"
+ },
+ "mm_3895288256": {
+  "de": "Automacao Simples",
+  "para": "Automação Simples"
+ },
+ "mm_3895288915": {
+  "de": "Engenharia Robotica Simples",
+  "para": "Engenharia Robótica Simples"
+ },
+ "mm_3895289891": {
+  "de": "Teoria Avancada da Corrente",
+  "para": "Teoria Avançada da Corrente"
+ },
+ "mm_3895292173": {
+  "de": "Armazenamento Energetico Avancado",
+  "para": "Armazenamento Energético Avançado"
+ },
+ "mm_3895292675": {
+  "de": "Engenharia Eletrica Avancada",
+  "para": "Engenharia Elétrica Avançada"
+ },
+ "mm_3895293192": {
+  "de": "Ondas, Pulsos e Transmissao",
+  "para": "Ondas, Pulsos e Transmissão"
+ },
+ "mm_3895293368": {
+  "de": "Integração Sistemica",
+  "para": "Integração Sistêmica"
+ },
+ "mm_3906625213": {
+  "de": "Jinchuuriki do odio",
+  "para": "Jinchūriki do Ódio"
+ },
+ "mm_3906625231": {
+  "de": "Jinchuuriki comum",
+  "para": "Jinchūriki Comum"
+ },
+ "mm_3906625259": {
+  "de": "Jinchuriki Perfeito",
+  "para": "Jinchūriki Perfeito"
+ },
+ "mm_3910238023": {
+  "de": "Ativacao Inicial",
+  "para": "Ativação Inicial"
+ },
+ "mm_3910241506": {
+  "de": "Eficiencia de Chakra 1",
+  "para": "Eficiência de Chakra 1"
+ },
+ "mm_3910247458": {
+  "de": "Pressao Ambiental",
+  "para": "Pressão Ambiental"
+ },
+ "mm_3910248273": {
+  "de": "Leitura Empatica",
+  "para": "Leitura Empática"
+ },
+ "mm_3910248408": {
+  "de": "Resistencia Espiritual",
+  "para": "Resistência Espiritual"
+ },
+ "mm_3910248750": {
+  "de": "Neutralizacao de Chakra",
+  "para": "Neutralização de Chakra"
+ },
+ "mm_3910249023": {
+  "de": "Equilibrio Energetico",
+  "para": "Equilíbrio Energético"
+ },
+ "mm_3910249086": {
+  "de": "Resistencia a Ninjutsu",
+  "para": "Resistência a Ninjutsu"
+ },
+ "mm_3910249252": {
+  "de": "Consciencia Compartilhada",
+  "para": "Consciência Compartilhada"
+ },
+ "mm_3910249337": {
+  "de": "Coordenacao Instintiva",
+  "para": "Coordenação Instintiva"
+ },
+ "mm_3910249472": {
+  "de": "Resiliencia Sincronizada",
+  "para": "Resiliência Sincronizada"
+ },
+ "mm_3910249779": {
+  "de": "Presença Multipla",
+  "para": "Presença Múltipla"
+ },
+ "mm_3910250036": {
+  "de": "Estrutura Reforcada",
+  "para": "Estrutura Reforçada"
+ },
+ "mm_3910250115": {
+  "de": "Forca Amplificada",
+  "para": "Força Amplificada"
+ },
+ "mm_3910250443": {
+  "de": "Tolerancia a Dano",
+  "para": "Tolerância a Dano"
+ },
+ "mm_3910250512": {
+  "de": "Compatibilidade Mecanica",
+  "para": "Compatibilidade Mecânica"
+ },
+ "mm_3910250652": {
+  "de": "Consciencia do Estado Vital",
+  "para": "Consciência do Estado Vital"
+ },
+ "mm_3910250838": {
+  "de": "Resistencia a Morte",
+  "para": "Resistência a Morte"
+ },
+ "mm_3910251074": {
+  "de": "Presenca de Julgamento",
+  "para": "Presença de Julgamento"
+ },
+ "mm_3910251441": {
+  "de": "Eficiencia de Chakra 2",
+  "para": "Eficiência de Chakra 2"
+ },
+ "mm_3910253136": {
+  "de": "Inercia Controlada",
+  "para": "Inércia Controlada"
+ },
+ "mm_3910253348": {
+  "de": "Campo de Pressao Local",
+  "para": "Campo de Pressão Local"
+ },
+ "mm_3910253697": {
+  "de": "Fragmentacao Emocional",
+  "para": "Fragmentação Emocional"
+ },
+ "mm_3910254047": {
+  "de": "Consciencia Territorial",
+  "para": "Consciência Territorial"
+ },
+ "mm_3910254353": {
+  "de": "Persistencia Invocada",
+  "para": "Persistência Invocada"
+ },
+ "mm_3910254982": {
+  "de": "Precisao Integrada",
+  "para": "Precisão Integrada"
+ },
+ "mm_3910255197": {
+  "de": "Estagnacao da Dor",
+  "para": "Estagnação da Dor"
+ },
+ "mm_3910255541": {
+  "de": "Percepcao Absoluta de Chakra",
+  "para": "Percepção Absoluta de Chakra"
+ },
+ "mm_3910255856": {
+  "de": "Supressao de Genjutsu",
+  "para": "Supressão de Genjutsu"
+ },
+ "mm_3910255938": {
+  "de": "Consciencia Espacial Ampliada",
+  "para": "Consciência Espacial Ampliada"
+ },
+ "mm_3910256150": {
+  "de": "Resistencia a Sobrecarga",
+  "para": "Resistência a Sobrecarga"
+ },
+ "mm_3910256426": {
+  "de": "Multipercepcao",
+  "para": "Multipercepção"
+ },
+ "mm_3910256754": {
+  "de": "Imunidade a Ilusoes Visuais Simples",
+  "para": "Imunidade a Ilusões Visuais Simples"
+ },
+ "mm_3910256880": {
+  "de": "Consciencia de Conexoes",
+  "para": "Consciência de Conexões"
+ },
+ "mm_3910257587": {
+  "de": "Tolerancia a Dor Sensorial",
+  "para": "Tolerância a Dor Sensorial"
+ },
+ "mm_3910260238": {
+  "de": "Correcao Reativa",
+  "para": "Correção Reativa"
+ },
+ "mm_3910260537": {
+  "de": "Memoria Operacional",
+  "para": "Memória Operacional"
+ },
+ "mm_3910756039": {
+  "de": "Tolerancia a Dor Sensorial II",
+  "para": "Tolerância a Dor Sensorial II"
+ },
+ "mm_3912399529": {
+  "de": "Discriminacao de Natureza",
+  "para": "Discriminação de Natureza"
+ },
+ "mm_3912399671": {
+  "de": "Recuperacao Gradual",
+  "para": "Recuperação Gradual"
+ },
+ "mm_3912399718": {
+  "de": "Ciclo de Chakra Estavel",
+  "para": "Ciclo de Chakra Estável"
+ },
+ "mm_3912401934": {
+  "de": "Analise de Estrutura",
+  "para": "Análise de Estrutura"
+ },
+ "mm_3913687909": {
+  "de": "Lamina aquática",
+  "para": "Lâmina Aquática"
+ },
+ "mm_3913747915": {
+  "de": "Engenharia Genetica Basica",
+  "para": "Engenharia Genética Básica"
+ },
+ "mm_3913748922": {
+  "de": "Maos Suaves",
+  "para": "Mãos Suaves"
+ },
+ "mm_3913749047": {
+  "de": "Arquivo Biologico",
+  "para": "Arquivo Biológico"
+ },
+ "mm_3913750242": {
+  "de": "Adaptacao Acelerada",
+  "para": "Adaptação Acelerada"
+ },
+ "mm_3913750512": {
+  "de": "Sintese Genetica Avancada",
+  "para": "Síntese Genética Avançada"
+ },
+ "mm_3913751503": {
+  "de": "Legado Genetico",
+  "para": "Legado Genético"
+ },
+ "mm_3913753462": {
+  "de": "Percepcao de Fraquezas Biologicas",
+  "para": "Percepção de Fraquezas Biológicas"
+ },
+ "mm_3913754171": {
+  "de": "Extracao de Amostra Sutil",
+  "para": "Extração de Amostra Sutil"
+ },
+ "mm_3913754396": {
+  "de": "Fusao Instintiva",
+  "para": "Fusão Instintiva"
+ },
+ "mm_3913754826": {
+  "de": "Estabilidade Genetica Inata",
+  "para": "Estabilidade Genética Inata"
+ },
+ "mm_3915428178": {
+  "de": "Precisao Heroica",
+  "para": "Precisão Heroica"
+ },
+ "mm_3915428347": {
+  "de": "Lamina Desonesta",
+  "para": "Lâmina Desonesta"
+ },
+ "mm_3915437377": {
+  "de": "Cortar Tendoes",
+  "para": "Cortar Tendões"
+ },
+ "mm_3915472363": {
+  "de": "Discipulo do Rei Macaco",
+  "para": "Discípulo do Rei Macaco"
+ },
+ "mm_3915480239": {
+  "de": "Barreira de Aco",
+  "para": "Barreira de Aço"
+ },
+ "mm_3915482548": {
+  "de": "Aparar Projeteis com Armas",
+  "para": "Aparar Projéteis com Armas"
+ },
+ "mm_3923926399": {
+  "de": "Souma no Kou/Gemeos Demoniacos",
+  "para": "Souma no Kou/Gêmeos Demoníacos"
+ },
+ "mm_3923926426": {
+  "de": "Shikotsumyaku/Veia Ossea do Cadaver",
+  "para": "Shikotsumyaku/Veia Óssea do Cadáver"
+ },
+ "mm_3927623415": {
+  "de": "Carpintaria naval de carga",
+  "para": "Carpintaria Naval de Carga"
+ },
+ "mm_3927623549": {
+  "de": "Carpintaria naval de guerra",
+  "para": "Carpintaria Naval de Guerra"
+ },
+ "moldar_chakra_1": {
+  "de": "Moldar Chakra Basico",
+  "para": "Moldar Chakra Básico"
+ },
+ "moldar_chakra_2": {
+  "de": "Moldar Chakra Intermediario",
+  "para": "Moldar Chakra Intermediário"
+ },
+ "molde_yin_3": {
+  "de": "Molde Yin Avnçado",
+  "para": "Molde Yin Avançado"
+ },
+ "movimentacao_ofensiva": {
+  "de": "Movimentação ofensiva",
+  "para": "Movimentação Ofensiva"
+ },
+ "navegacao_mental": {
+  "de": "Navegacao Mental",
+  "para": "Navegação Mental"
+ },
+ "nevoa_ocultante": {
+  "de": "Nevoa Ocultante",
+  "para": "Névoa Ocultante"
+ },
+ "o_grande_golias": {
+  "de": "O Grande Golias ",
+  "para": "O Grande Golias"
+ },
+ "penetracao_relampago": {
+  "de": "Penetração Relampago",
+  "para": "Penetração Relâmpago"
+ },
+ "percepcao_de_fluxo_intermediaria": {
+  "de": "Percepção de Fluxo Intermediaria",
+  "para": "Percepção de Fluxo Intermediária"
+ },
+ "pes_de_chakra_esmagamento": {
+  "de": "Pés de Chakra Esmagamento",
+  "para": "Pés de Chakra: Esmagamento"
+ },
+ "pesquisa_basica": {
+  "de": "Pesquisa Basica",
+  "para": "Pesquisa Básica"
+ },
+ "pesquisa_futuristica": {
+  "de": "Pesquisa Futuristica",
+  "para": "Pesquisa Futurística"
+ },
+ "polem_imperceptivel": {
+  "de": "Polem Imperceptivel",
+  "para": "Pólen Imperceptível"
+ },
+ "precisao_visual": {
+  "de": "Precisao Visual",
+  "para": "Precisão Visual"
+ },
+ "pressao_incandescente": {
+  "de": "Pressao Incandescente",
+  "para": "Pressão Incandescente"
+ },
+ "pressao_ventos": {
+  "de": "Pressao Dos Ventos",
+  "para": "Pressão dos Ventos"
+ },
+ "propagacao_aerea": {
+  "de": "Propagação Aerea",
+  "para": "Propagação Aérea"
+ },
+ "propagacao_eletrica": {
+  "de": "Propagação Eletrica",
+  "para": "Propagação Elétrica"
+ },
+ "propagacao_ignea": {
+  "de": "Propagaçao Ignea",
+  "para": "Propagação Ígnea"
+ },
+ "pulso_eletrico": {
+  "de": "Pulso Eletrico",
+  "para": "Pulso Elétrico"
+ },
+ "punhos_de_chakra_aparar": {
+  "de": "Punhos de Chakra Aparar",
+  "para": "Punhos de Chakra: Aparar"
+ },
+ "reconhecimento_terreno": {
+  "de": "Reconhecimento Terreno",
+  "para": "Reconhecimento de Terreno"
+ },
+ "recuperacao_folego": {
+  "de": "Recuperação de Folego",
+  "para": "Recuperação de Fôlego"
+ },
+ "recuperacao_ossea_com_chakra": {
+  "de": "Recuperação Ossea com Chakra",
+  "para": "Recuperação Óssea com Chakra"
+ },
+ "reflexos_auditivos": {
+  "de": "Reflexos Auditivosa",
+  "para": "Reflexos Auditivos"
+ },
+ "reflexos_tateis": {
+  "de": "Reflexos Tateis",
+  "para": "Reflexos Táteis"
+ },
+ "regeneracao_do_sabio": {
+  "de": "Regeneração do Sabio",
+  "para": "Regeneração do Sábio"
+ },
+ "repelimento_continuo": {
+  "de": "Repelimento Continuo",
+  "para": "Repelimento Contínuo"
+ },
+ "resistencia_a_genjutsu": {
+  "de": "Resistencia a Genjutsu",
+  "para": "Resistência a Genjutsu"
+ },
+ "resistencia_corporal": {
+  "de": "Resistencia Corporal",
+  "para": "Resistência Corporal"
+ },
+ "resistencia_de_aco": {
+  "de": "Resistencia de Aço",
+  "para": "Resistência de Aço"
+ },
+ "selamento_2": {
+  "de": "Selamento Intermediario",
+  "para": "Selamento Intermediário"
+ },
+ "sequencia_de_impulso_palmadas": {
+  "de": "Sequencia de Impulso: Palmadas",
+  "para": "Sequência de Impulsos — Palmadas"
+ },
+ "susanoo_intermediario": {
+  "de": "Susanoo Intermediario",
+  "para": "Susanoo Intermediário"
+ },
+ "termocepcao": {
+  "de": "Termocepcao",
+  "para": "Termocepção"
+ },
+ "treinamento_de_menssageiro": {
+  "de": "Treinamento de Menssageiro ",
+  "para": "Treinamento de Mensageiro"
+ },
+ "visao_analitica": {
+  "de": "Visão Analitica",
+  "para": "Visão Analítica"
+ },
+ "visao_cinetica": {
+  "de": "Visão Cinetica ",
+  "para": "Visão Cinética"
+ },
+ "visao_corporal": {
+  "de": "Visao Corporal",
+  "para": "Visão Corporal"
+ },
+ "visao_de_chakra": {
+  "de": "Visao de Chakra",
+  "para": "Visão de Chakra"
+ },
+ "visao_de_chakra_avancado": {
+  "de": "Visão de Chakra Avançado",
+  "para": "Visão de Chakra Avançada"
+ },
+ "visao_pesadelo": {
+  "de": "Visao do Pesadelo",
+  "para": "Visão do Pesadelo"
+ },
+ "visao_por_de_baixo_da_roupa": {
+  "de": "Visão por de Baixo da Roupa",
+  "para": "Visão por Debaixo da Roupa"
+ },
+ "vitalidade_continua": {
+  "de": "Vitalidade Continua ",
+  "para": "Vitalidade Contínua"
+ },
+ "zoom_optico": {
+  "de": "Zoom Optico",
+  "para": "Zoom Óptico"
+ }
+}

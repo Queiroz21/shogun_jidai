@@ -1,29 +1,144 @@
-export function getSheetSpecialty(skills) {
-  const categories = new Set(["fisico", "chakra", "mental", "kkg", "doujutsu", "jinchuuriki"]);
+import { estadoDoAnimal, lerContratos, progresso, RANKS } from "./invocacoes-arvore.js?v=lideres1";
+
+// Ramos da árvore que contam para a Especialidade: [nome do ramo, atributos que mais pesam nele, patentes da menor à maior].
+const RAMOS = {
+  aprimoramento_fisico: ["Aprimoramentos Físicos", ["for", "con"], ["Corpo em Treino", "Corpo Resistente", "Corpo de Aço", "Muralha Viva", "Colosso Indestrutível"]],
+  movimentacao_ofensiva: ["Movimentação Ofensiva", ["for", "agi"], ["Punho em Treino", "Punho Marcial", "Punho de Ferro", "Mestre do Taijutsu", "Punho Lendário"]],
+  movimentacao_defensiva: ["Movimentação Defensiva", ["agi", "per"], ["Reflexo Desperto", "Passo Ágil", "Guarda Firme", "Guarda Intocável", "Sombra Intangível"]],
+  bukijutsu: ["Bukijutsu", ["for", "agi"], ["Aprendiz das Armas", "Arma em Punho", "Duelista", "Mestre das Armas", "Lenda das Mil Armas"]],
+  shurikenjutsu: ["Shurikenjutsu", ["agi", "per"], ["Mira em Treino", "Mira Firme", "Mira de Falcão", "Mestre das Shurikens", "Chuva de Mil Shurikens"]],
+  habilidades_extrasensoriais: ["Habilidades Extrassensoriais", ["per", "ctr"], ["Sentidos Despertos", "Sentidos Aguçados", "Sexto Sentido", "Mestre Sensor", "Presença Onisciente"]],
+  katon: ["Katon", ["pot", "ctr"], ["Fagulha", "Chama Viva", "Labareda Feroz", "Mestre do Katon", "Sol em Chamas"]],
+  suiton: ["Suiton", ["pot", "ctr"], ["Gota d’Água", "Correnteza", "Maré Alta", "Mestre do Suiton", "Fúria do Oceano"]],
+  fuuton: ["Fuuton", ["pot", "ctr"], ["Brisa Leve", "Vento Cortante", "Vendaval", "Mestre do Fuuton", "Olho do Furacão"]],
+  raiton: ["Raiton", ["pot", "ctr"], ["Faísca Elétrica", "Corrente Viva", "Relâmpago", "Mestre do Raiton", "Fúria do Trovão"]],
+  doton: ["Doton", ["pot", "ctr"], ["Grão de Areia", "Pedra Firme", "Rocha Bruta", "Mestre do Doton", "Montanha Inabalável"]],
+  invocacao_menor: ["Invocação", ["ctr", "esp"], ["Iniciação na Kuchiyose"]],
+  selamento_1: ["Fuuinjutsu de Objetos", ["ctr", "int"], ["Primeiro Selo", "Escriba dos Selos", "Guarda dos Pergaminhos", "Mestre do Fuuinjutsu", "Arquivo dos Mil Selos"]],
+  selamento_energias: ["Fuuinjutsu de Chakra", ["ctr", "int"], ["Nó de Chakra", "Lacre de Chakra", "Corrente Seladora", "Mestre do Confinamento", "Prisão Absoluta"]],
+  yang: ["Chakra Yang", ["con", "ctr"], ["Toque que Cura", "Mãos que Curam", "Sopro da Vida", "Mestre do Yang", "Milagre Vivo"]],
+  yin: ["Chakra Yin", ["esp", "int"], ["Sussurro da Mente", "Véu da Ilusão", "Teia de Pesadelos", "Mestre do Genjutsu", "Pesadelo Encarnado"]],
+  cacador_amador: ["Caça e Rastreio", ["per", "agi"], ["Faro Desperto", "Rastro Firme", "Instinto Predador", "Mestre da Caçada", "Predador Supremo"]],
+  reconhecimento_terreno: ["Reconhecimento de Terreno", ["per", "int"], ["Olhar Atento", "Leitura da Trilha", "Olhos da Trilha", "Mestre da Exploração", "Mapa Vivo"]],
+  foco_concentracao: ["Foco e Concentração", ["esp", "int"], ["Mente Desperta", "Mente Serena", "Mente Afiada", "Mestre da Estratégia", "Mente Inquebrável"]],
+  criacao_armadilhas: ["Criação de Armadilhas", ["int", "per"], ["Primeiro Fio", "Fio Oculto", "Teia Invisível", "Mestre das Armadilhas", "Labirinto Mortal"]],
+  artesanato_simples: ["Artesanato", ["int", "ctr"], ["Mãos Curiosas", "Mãos Hábeis", "Mãos de Ouro", "Mestre do Artesanato", "Obra-prima Viva"]],
+  forja: ["Forja", ["int", "for"], ["Brasa da Forja", "Martelo Firme", "Alma da Forja", "Mestre da Forja", "Lenda da Bigorna"]],
+  artes_nobres: ["Artes Nobres", ["esp", "int"], ["Talento Nato", "Toque de Artista", "Alma de Artista", "Mestre das Artes", "Arte Imortal"]],
+  pesquisa_basica: ["Pesquisa Básica", ["int"], ["Curiosidade Científica", "Assistente de Laboratório", "Cientista", "Cientista-Chefe", "Gênio da Ciência"]],
+  pesquisa_futuristica: ["Pesquisa Futurística", ["int"], ["Ideia Ousada", "Mente Inventiva", "Ciência Visionária", "Mestre da Tecnologia", "Gênio do Futuro"]]
+};
+// Níveis somados no ramo para chegar a cada patente.
+const NIVEIS_DA_PATENTE = [1, 4, 8, 14, 20];
+// Patentes de quem tem contrato, pela afinidade com a família (rank E a S).
+const PATENTES_DA_KUCHIYOSE = ["Pacto Recente", "Voz do Pacto", "Elo de Sangue", "Mestre da Kuchiyose", "Grande Mestre da Kuchiyose", "Lenda da Kuchiyose"];
+// Compreensão Básica do Espaço abre estes três caminhos: os níveis dela contam no mais avançado (sem nenhum, no selamento de objetos).
+const ESPACO = "essencia_espacial";
+const CAMINHOS_DO_ESPACO = ["selamento_1", "selamento_energias", "invocacao_menor"];
+// Base de todo ninja (Moldar Chakra, selos, Chakra nos Pés): só vira Especialidade se não houver mais nada.
+const FUNDAMENTOS = "essencia_natureza";
+const CATEGORIAS = new Set(["fisico", "chakra", "mental", "kkg", "doujutsu", "jinchuriki", "jinchuuriki"]);
+
+// De 0,75 a 1,25: quanto os atributos do ramo estão acima ou abaixo da média da ficha.
+function afinidade(chaves, atributos) {
+  const valores = Object.values(atributos ?? {}).map(Number).filter(Number.isFinite);
+  const media = valores.reduce((soma, valor) => soma + valor, 0) / valores.length;
+  if (!chaves || !(media > 0)) return 1;
+  const doRamo = chaves.reduce((soma, chave) => soma + (Number(atributos[chave]) || 0), 0) / chaves.length;
+  return Math.min(1.25, Math.max(.75, doRamo / media));
+}
+
+// Famílias com contrato (inclui a que nasce com o clã), da maior afinidade para a menor: [{ nome, rankIdx }].
+export function familiasDeInvocacao(ficha, catalogo) {
+  const contratos = lerContratos(ficha);
+  const doCatalogo = new Set();
+  const familias = (catalogo?.regioes ?? []).flatMap(regiao => regiao.invocacoes.map(animal => {
+    const estado = estadoDoAnimal(animal, regiao, contratos);
+    if (estado.tipo !== "contrato") return null;
+    doCatalogo.add(estado.contrato);
+    return { nome: animal.nome, afinidade: estado.prog.afinidade, rankIdx: estado.prog.rankIdx };
+  }).filter(Boolean));
+  for (const contrato of new Set(contratos.values())) {
+    if (doCatalogo.has(contrato)) continue;
+    const { afinidade, rankIdx } = progresso(contrato.afinidade);
+    familias.push({ nome: contrato.name || contrato.id, afinidade, rankIdx });
+  }
+  return familias.sort((a, b) => b.afinidade - a.afinidade);
+}
+
+function linhaDasFamilias(familias) {
+  return familias.map(({ nome, rankIdx }) => `${nome} (rank ${RANKS[rankIdx]})`).join(", ");
+}
+
+// Estágios que a árvore dá a cada doujutsu, do primeiro ao último. Os demais mostram só o nome.
+const ESTAGIOS_DO_DOUJUTSU = {
+  sharingan: ["primeiro_tomoe", "segundo_tomoe", "terceiro_tomoe", "mangekyou_sharingan", "mangekyou_sharingan_eterno"],
+  byakugan: ["ativacao_inicial", "byakugan_aprimorado", "byakugan_masterizado"]
+};
+
+// Doujutsus da ficha com o estágio mais avançado já comprado: ["Sharingan (Terceiro Tomoe)"].
+export function doujutsusDaFicha(ficha, skills) {
   const byId = new Map(skills.map(skill => [skill.id, skill]));
-  const pointsByBranch = new Map();
+  return [ficha?.doujutsus ?? ficha?.doujutsu ?? []].flat().map(id => {
+    const nome = byId.get(id)?.name || id;
+    const estagio = byId.get(ESTAGIOS_DO_DOUJUTSU[id]?.findLast(etapa => Number(byId.get(etapa)?.level) > 0))?.name;
+    if (!estagio) return nome;
+    return estagio.includes(nome) ? estagio : `${nome} (${estagio})`;
+  });
+}
+
+// Lugar escolhido no começo: assentamento do errante, vila do clã ou, em clã global, a região.
+export function filiacaoDaFicha(ficha, zonas, assentamentos) {
+  const origem = ficha?.origem;
+  if (!origem) return "—";
+  const regiao = zonas?.areas.find(area => area.id === origem.area)?.nome;
+  if (origem.tipo === "errante") {
+    const lugar = assentamentos?.find(item => item.area === origem.area)?.name || regiao;
+    return lugar ? `Errante - ${lugar}` : "Errante";
+  }
+  return zonas?.clas_pontos.find(ponto => ponto.cla === ficha.cla)?.nome_local || regiao || "—";
+}
+
+function patente(id, niveis, familias) {
+  const [ramo, , nomes] = RAMOS[id];
+  const nome = id === "invocacao_menor" && familias.length
+    ? PATENTES_DA_KUCHIYOSE[familias[0].rankIdx]
+    : nomes[Math.min(nomes.length, NIVEIS_DA_PATENTE.filter(minimo => niveis >= minimo).length) - 1];
+  return nome.endsWith(ramo) ? nome : `${nome} (${ramo})`;
+}
+
+// Níveis comprados em cada ramo, ajustados pelos atributos. Devolve [principal, secundária], só com as que existirem.
+export function getSheetSpecialty(skills, atributos, familias = []) {
+  const byId = new Map(skills.map(skill => [skill.id, skill]));
+  const ramos = new Map();
   for (const skill of skills) {
     const level = Number(skill.level);
     if (!Number.isFinite(level) || level <= 0) continue;
-
-    let branch = skill;
     const seen = new Set();
-    while (branch && !seen.has(branch.id)) {
-      seen.add(branch.id);
-      if (categories.has(String(branch.parent).toLowerCase())) {
-        pointsByBranch.set(branch.id, (pointsByBranch.get(branch.id) ?? 0) + level);
-        break;
-      }
-      branch = byId.get(branch.parent);
+    for (let atual = skill; atual && !seen.has(atual.id); atual = byId.get(atual.parent)) {
+      seen.add(atual.id);
+      if (!RAMOS[atual.id] && !CATEGORIAS.has(String(atual.parent).toLowerCase())) continue;
+      ramos.set(atual.id, (ramos.get(atual.id) ?? 0) + level);
+      break;
     }
   }
-  const highest = Math.max(0, ...pointsByBranch.values());
-  const leaders = [...pointsByBranch].filter(([, points]) => points === highest);
-  return leaders.map(([id]) => byId.get(id).name || id).sort((a, b) => a.localeCompare(b, "pt-BR")).join(" / ") || "—";
+  if (ramos.has(ESPACO)) {
+    const caminho = CAMINHOS_DO_ESPACO.reduce((maior, id) => (ramos.get(id) ?? 0) > (ramos.get(maior) ?? 0) ? id : maior);
+    ramos.set(caminho, (ramos.get(caminho) ?? 0) + ramos.get(ESPACO));
+    ramos.delete(ESPACO);
+  }
+  if (ramos.size === 1 && ramos.has(FUNDAMENTOS)) return ["Despertar do Chakra (Fundamentos)"];
+  ramos.delete(FUNDAMENTOS);
+  return [...ramos].map(([id, niveis]) => ({
+    nome: RAMOS[id] ? patente(id, niveis, familias) : (byId.get(id).name || id),
+    pontos: niveis * afinidade(RAMOS[id]?.[1], atributos)
+  })).sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome, "pt-BR")).slice(0, 2).map(({ nome }) => nome);
 }
 
-function sheetDetails({ specialty, affiliation }) {
-  return [["Especialidade", specialty], ["Rank", "-"], ["Filiação", affiliation]];
+function sheetDetails({ specialty: [principal = "—", secundaria = "—"], familias = [], doujutsus = [], affiliation }) {
+  return [["Especialidade", principal], ["Especialidade secundária", secundaria],
+    ...(familias.length ? [["Invocação", linhaDasFamilias(familias)]] : []),
+    ...(doujutsus.length ? [["Doujutsu", doujutsus.join(", ")]] : []), ["Rank", "-"], ["Filiação", affiliation]];
 }
 
 export function formatSheetText(sheet) {
@@ -37,7 +152,7 @@ export function formatSheetText(sheet) {
     ...attributes.map(({ code, name, value }) => `${code === name ? code : `${code} — ${name}`}: ${value}`),
     ...(resources.length ? ["", "Recursos derivados", ...resources.map(([name, value]) => `${name}: ${value}`)] : []),
     ...(sheet.skills ? ["", "Skills", ...(sheet.skills.length
-      ? sheet.skills.map(({ name, level, max }) => `- ${name} — nível ${level}${max ? `/${max}` : ""}`) : ["Nenhuma"])] : []),
+      ? sheet.skills.flatMap(({ name, level, max, linhas }) => [`- ${name} — nível ${level}${max ? `/${max}` : ""}`, ...linhas.map(linha => `  ${linha}`), ""]).slice(0, -1) : ["Nenhuma"])] : []),
     ...(sheet.jutsus ? ["", "Jutsus", ...(sheet.jutsus.length ? sheet.jutsus.map(jutsu => `- ${jutsu}`) : ["Nenhum registrado"])] : []),
     ...(sheet.cao ? ["", `EXTRA — Parceiro canino: ${sheet.cao.name}`, sheet.cao.summary,
       ...[...sheet.cao.attributes, ...sheet.cao.resources].map(([name, value]) => `${name}: ${value}`)] : [])
@@ -129,7 +244,10 @@ async function drawCao(ctx, cao) {
 export async function downloadSheetImage(sheet, radar) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
-  canvas.height = sheet.cao ? 1420 : 1080;
+  // Invocação e Doujutsu só aparecem para quem tem: cada linha a mais aumenta a imagem.
+  const detalhes = sheetDetails(sheet);
+  const descida = (detalhes.length - 4) * 35;
+  canvas.height = (sheet.cao ? 1420 : 1080) + descida;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas indisponível");
 
@@ -156,15 +274,15 @@ export async function downloadSheetImage(sheet, radar) {
     ctx.font = "22px system-ui";
     ctx.fillText(sheet.summary, 52, 157, 710);
 
-    sheetDetails(sheet).forEach(([label, value], index) => {
-      const y = 181 + index * 36;
+    detalhes.forEach(([label, value], index) => {
+      const y = 178 + index * 35;
       ctx.fillStyle = "#e1e5d0";
-      ctx.fillRect(52, y, 705, 30);
+      ctx.fillRect(52, y, 705, 29);
       ctx.fillStyle = "#263e34";
       ctx.font = "bold 18px system-ui";
       ctx.fillText(label, 64, y + 21);
       ctx.font = "20px system-ui";
-      ctx.fillText(value, 190, y + 22, 550);
+      ctx.fillText(value, 300, y + 22, 445);
     });
 
     ctx.fillStyle = "#668572";
@@ -183,6 +301,7 @@ export async function downloadSheetImage(sheet, radar) {
       }, () => {});
     }
 
+    ctx.translate(0, descida);
     sheet.resources.forEach(([name, value], index) => {
       const x = 52 + index * 246;
       ctx.fillStyle = "#e1e5d0";

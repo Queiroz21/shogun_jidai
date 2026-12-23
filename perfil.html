@@ -774,7 +774,8 @@ import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvan
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
 import { fichaCaoInuzuka } from "./inuzuka-cao.js?v=1";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
-import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=jutsus1";
+import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=essencial1";
+import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupCarga } from "./perfil-carga.js?v=travessias1";
   import {
@@ -793,6 +794,8 @@ requireAuth();
 let currentUID = null;
 let userData = {};
 let allSkills = [];
+// Origem escolhida nesta mesma visita (origem-ficha.js).
+window.addEventListener("origem-ficha", ({ detail }) => { userData.origem = detail; });
 let currentCategory = "fisico";
 let currentFilter = "all";
 let savedAttributeValues = {}; // Rastrear valores salvos para impedir redução
@@ -1211,8 +1214,6 @@ const resources = base ? Object.entries(recursosDaFicha(
 const sheet = {
   name: userData.nick,
   summary: `Clã ${userData.cla} · Nível ${userData.nivel} · ${userData.xp} XP`,
-  specialty: getSheetSpecialty(allSkills),
-  affiliation: typeof userData.filiacao === "string" && userData.filiacao.trim() || "—",
   attributesLabel: base ? "Atributos-base" : "Atributos da ficha antiga",
   attributes,
   resources
@@ -1259,18 +1260,27 @@ sheet.scaleLabel = `Escala do radar: 0 a ${scale} pontos por eixo`;
 document.getElementById("profile-radar-scale").textContent = sheet.scaleLabel;
 const feedback = document.getElementById("base-sheet-feedback");
 feedback.textContent = "";
+// Se um catálogo não carregar, a ficha sai só com o que está gravado nela.
+const catalogos = Promise.all(["data/invocacoes.json?v=lideres1", "data/zonas-mundo.json?v=origem1", "data/assentamentos-errantes.json?v=1"]
+  .map(url => fetch(url).then(resposta => resposta.json()).catch(() => null)));
+const fichaCompleta = async () => {
+  const [invocacoes, zonas, assentamentos] = await catalogos;
+  const familias = familiasDeInvocacao(userData, invocacoes);
+  return { ...sheet, familias, specialty: getSheetSpecialty(allSkills, base, familias), doujutsus: doujutsusDaFicha(userData, allSkills),
+    affiliation: filiacaoDaFicha(userData, zonas, assentamentos), cao: extraCaoInuzuka() };
+};
 document.getElementById("btnExportBaseImage").onclick = async () => {
   try {
-    await downloadSheetImage({ ...sheet, avatar: userData.avatar, cao: extraCaoInuzuka() }, radar);
+    await downloadSheetImage({ ...await fichaCompleta(), avatar: userData.avatar }, radar);
     feedback.textContent = "Ficha em PNG pronta para baixar.";
   } catch {
     feedback.textContent = "Não foi possível gerar a imagem da ficha.";
   }
 };
 document.getElementById("btnCopyBaseSheet").onclick = async () => {
-  const skills = allSkills.filter(skill => skill.level > 0).map(({ name, id, level, max }) => ({ name: String(name || id).replace(/\s+/g, " ").trim(), level, max }));
+  const skills = await skillsCompradas();
   const jutsus = (await jutsusDaFicha).map(linhaDoJutsu);
-  const text = [formatSheetText({ ...sheet, skills, jutsus, cao: extraCaoInuzuka() }), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
+  const text = [formatSheetText({ ...await fichaCompleta(), skills, jutsus }), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
   try {
     await navigator.clipboard.writeText(text);
     feedback.textContent = "Ficha copiada.";
@@ -1279,6 +1289,7 @@ document.getElementById("btnCopyBaseSheet").onclick = async () => {
   }
 };
 document.getElementById("btnCopyBaseSkills").onclick = copySkills;
+skillsDaWiki();
 const jutsusDaFicha = carregarJutsusDaFicha(db, userData);
 mostrarJutsus(document.getElementById("perfil-jutsus"), jutsusDaFicha);
 setupCarga({ db, fichaId: localStorage.getItem("selectedFichaUID") || currentUID, forca: base ? Number(base.for) : NaN,
@@ -1779,67 +1790,32 @@ navigator.clipboard.writeText(buildText).then(() => {
 });
 }
 
-function copySkills() {
-// Copia todas as skills que o usuário possui (nível > 0)
-// Formato: Nome da Skill com cada nível e sua descrição, incluindo level
-// Usado em: Click handler do botão #btnCopySkills
-let skillsText = `🎯 SKILLS ADQUIRIDAS - ${userData.nick}\n`;
-skillsText += `${'='.repeat(50)}\n\n`;
-
-let foundSkills = false;
-
-// Percorrer todas as skills
-allSkills.forEach(skill => {
-  const level = skill.level ?? 0;
-  
-  // Apenas skills com nível > 0
-  if (level > 0) {
-    foundSkills = true;
-    skillsText += `📌 ${skill.name} (lvl: ${level})\n`;
-    
-    // Se tem descrição com formato "lvl N →", extrair os dados
-    if (skill.desc && skill.desc.includes("lvl 1 →")) {
-      const lines = skill.desc.split('\n').map(l => l.trim()).filter(l => l);
-      lines.forEach(line => {
-        const match = line.match(/^lvl\s+(\d+)\s*→\s*(.+)$/i);
-        if (match) {
-          const lvlNum = parseInt(match[1]);
-          const desc = match[2].trim();
-          
-          // Se o usuário tem esse nível, incluir
-          if (lvlNum <= level) {
-            skillsText += `   ${lvlNum} - ${desc}\n`;
-          }
-        }
-      });
-    } else if (skill.desc) {
-      // Se não tem formato especial, incluir descrição genérica
-      skillsText += `   Descrição: ${skill.desc}\n`;
-    }
-    
-    skillsText += `\n`;
-  }
-});
-
-if (!foundSkills) {
-  skillsText += "Nenhuma skill adquirida ainda.\n";
+// Artigos das skills na Wiki. Carrega ao abrir a ficha para a cópia sair na hora; se falhar, vale o texto da árvore.
+function skillsDaWiki() {
+  return carregarSkillsDaWiki().catch(error => console.warn("Não foi possível abrir as skills da Wiki", error));
 }
 
-skillsText += `${'='.repeat(50)}`;
+async function skillsCompradas() {
+  const wiki = await skillsDaWiki();
+  return allSkills.filter(skill => skill.level > 0).map(skill => {
+    const { nome, linhas } = resumoDaSkill(skill, wiki);
+    return { name: nome, level: skill.level, max: skill.max, linhas };
+  });
+}
 
-// Copiar para clipboard
-navigator.clipboard.writeText(skillsText).then(() => {
-  alert("✅ Skills copiadas para o clipboard!");
-}).catch(() => {
-  // Fallback para navegadores antigos
-  const textarea = document.createElement("textarea");
-  textarea.value = skillsText;
-  document.body.appendChild(textarea);
-  textarea.select();
-  document.execCommand("copy");
-  document.body.removeChild(textarea);
-  alert("✅ Skills copiadas para o clipboard!");
-});
+// Copia as skills compradas com o essencial de cada uma.
+async function copySkills() {
+  const skills = await skillsCompradas();
+  const texto = [`🎯 SKILLS ADQUIRIDAS - ${userData.nick}`, "=".repeat(50), "",
+    ...(skills.length ? skills.flatMap(({ name, level, max, linhas }) =>
+      [`📌 ${name} — nível ${level}${max ? `/${max}` : ""}`, ...linhas.map(linha => `   ${linha}`), ""]) : ["Nenhuma skill adquirida ainda.", ""]),
+    "=".repeat(50)].join("\n");
+  try {
+    await navigator.clipboard.writeText(texto);
+    alert("✅ Skills copiadas para o clipboard!");
+  } catch {
+    window.prompt("Copie o texto das skills:", texto);
+  }
 }
 
 function resetAttributes() {
