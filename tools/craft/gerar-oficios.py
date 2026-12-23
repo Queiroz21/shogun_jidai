@@ -479,6 +479,10 @@ for reg, rank, tipo, nome, prim, sec, alq, desc, prop in EQ.W:
         a = next((x for x in animais if x["id"] == o), None)
         if a is not None: a["armas"].append(aid)
 
+for arma in EQ.armas_artesanais():
+    for ingrediente in arma["ingredientes"]: nome_item(ingrediente["item"])
+    armas.append(arma)
+
 # ---------------------------------------------------------------- armaduras v2: nome, história, propriedade e materiais por peça
 GEN_LINHA = re.compile(r"^linha", re.I); GEN_COURO = re.compile(r"^couro (simples|comum|fino|leve)$", re.I)
 for arm in armaduras:
@@ -635,7 +639,8 @@ CATEGORIAS = [
                     "Estilo por região: Fogo = caçadores da mata (foices, arcos, lanças) · Água = pescadores (agulhas, arpões, correntes, leques) · Vento = nômades (estrelas de vento, zarabatanas, leques) · Relâmpago = guerreiros da serra (garras de escalar, espadas longas, arcos) · Pedra = mineiros (porretes, martelos, estrepes).",
                     "ATK = dano extra em cada acerto físico (golpe do rank + ATK, sem modificador de atributo). Depende do rank e da classe: leve / média / pesada = E 5/5/10 · D 5/10/10 · C 10/15/20 · B 15/20/25 · A 20/25/35 · S 25/35/45.",
                     "Peso pelo tipo da arma (leves até 0,6 kg, pesadas 2,2 kg ou mais), +10% no C, +20% no B e +30% no A e S. Regra completa em Regras › Armas e armaduras.",
-                    "O elemento do minério da barra passa para a arma (zarabatanas não têm metal)."]},
+                    "O elemento do minério da barra passa para a arma (zarabatanas não têm metal).",
+                    "Equipamentos artesanais criados e validados em cena seguem a receita própria indicada no item."]},
  {"id": "armaduras", "nome": "Armaduras", "icone": "🛡", "oficio": "curtume", "resumo": "90 peças da planilha, cada uma com nome de peça japonesa, história e efeito próprio.",
   "como_funciona": ["Slots: cabeça, tórax, mãos, pernas, pés e ombros. O nome começa pela peça: Zukin/Kabuto/Menpō (cabeça), Haramaki/Dō/Ō-yoroi (tórax), Tekkō/Kote/Yugake (mãos), Suneate/Haidate/Hakama (pernas), Waraji/Tabi/Jika-tabi (pés), Sode/Jinbaori (ombros).",
                     "Receita = partes do animal da planilha + uma parte de outra criatura da mesma região + fio, couro e acabamento da própria região (nada de 'linha comum').",

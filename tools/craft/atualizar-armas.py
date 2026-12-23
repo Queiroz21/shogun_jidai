@@ -48,11 +48,23 @@ for reg, rank, tipo, nome, prim, sec, alq, desc, prop in EQ.W:
             if aid not in animais[o]["armas"]: animais[o]["armas"].append(aid)
     if tipo in EQ.RENDE: arma["rende"] = EQ.RENDE[tipo]
     if tipo in EQ.REQUISITO: arma["requisito"] = EQ.REQUISITO[tipo]
+for arma in EQ.armas_artesanais():
+    for ingrediente in arma["ingredientes"]:
+        if ingrediente["item"] not in {i["id"] for i in craft["itens"]} and ingrediente["item"] not in materiais:
+            raise SystemExit(f"Ingrediente inexistente: {ingrediente['item']}")
+    if arma["id"] in armas:
+        armas[arma["id"]].update(arma)
+    else:
+        d["armas"].append(arma)
+        armas[arma["id"]] = arma
+        novas += 1
 cat = next(c for c in d["categorias"] if c["id"] == "armas")
 cat["resumo"] = f"{len(d['armas'])} armas com nome, história e efeito próprio: cada região tem seu estilo de luta."
 regra = ("Metal por tipo, igual em todo rank: kunai e shuriken 1 barra (rende 3), senbon 1 (rende 40), arco 2, machado de mão e fūma 3, "
          "espada longa e besta 4, katana e maça 5, espada pesada 6, foice dupla 7, machado gigante 8, espada colossal 10, canhão naval 30. "
          "Cada barra leva 2 minérios do rank dela.")
 if regra not in cat["como_funciona"]: cat["como_funciona"].insert(1, regra)
+regra_artesanal = "Equipamentos artesanais criados e validados em cena seguem a receita própria indicada no item."
+if regra_artesanal not in cat["como_funciona"]: cat["como_funciona"].append(regra_artesanal)
 open(ALVO, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1))
 print(f"{len(d['armas'])} armas, {novas} novas")

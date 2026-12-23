@@ -545,6 +545,38 @@ def arma_stats(forma, rank):
     return {"atk": atk, "classe": classe, "peso_kg": round(peso * PESO_RANK_ARMA[rank], 1)}
 
 
+def armas_artesanais():
+    return [{
+        "id": "arco-longo-artesanal-sayuri",
+        "nome": "Arco Longo Artesanal de Sayuri",
+        "aliases": ["Arco Longo Artesanal", "Arco de Caça de Sayuri"],
+        "tipo": "Yumi",
+        "tipo_desc": "Yumi (arco longo artesanal)",
+        "forma": "yumi",
+        "sprite": "arma-arco-longo-artesanal-sayuri",
+        "regiao": "pedra",
+        "rank": "E",
+        **arma_stats("yumi", "E"),
+        "alcance": "longo",
+        "descricao": "Arco de caça de madeira jovem, corda de fibras vegetais e empunhadura de fibra macia. Sayuri Uzumaki o criou na Fazenda da Dona Josefina, nos Campos dos Rios, com orientação de Josivaldo, e concluiu vinte disparos de teste.",
+        "criador": "Sayuri Uzumaki",
+        "local_criacao": "Fazenda da Dona Josefina — Campos dos Rios",
+        "fonte_cena": "https://www.facebook.com/groups/1979252952918043/permalink/2370293530480648/",
+        "propriedade": "Arco de caça: utiliza flechas compatíveis; segue os valores normais de uma arma média Rank E.",
+        "elemento": "sem metal: não herda elemento",
+        "ingredientes": [
+            {"item": "madeira-jovem-de-ravina", "qtd": 2, "papel": "corpo, fibras da corda e empunhadura"},
+            {"item": "agua", "qtd": 1, "papel": "preparação das fibras"}
+        ],
+        "animais": [],
+        "oficio": "artesanato",
+        "onde": "Bancada de artesanato ou oficina de carpintaria",
+        "requisito": "Fundamentos de Oficina 1, Talhar Objetos 2. Requer flechas compatíveis para uso.",
+        "rende": 1,
+        "status": "cena aprovada"
+    }]
+
+
 def armadura_stats(slot, rank, acabamento=""):
     a = (acabamento or "").lower()
     fator = 0.8 if ("leve" in a or "mobilidade" in a) else 1.25 if "pesad" in a else 1.0

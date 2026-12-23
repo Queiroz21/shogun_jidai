@@ -4,7 +4,7 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=travessias1";
+const DATA_URL = "data/oficios.json?v=arco-sayuri1";
 const CRAFT_URL = "data/craft.json?v=consumiveis3";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
@@ -12,7 +12,7 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;"
 const fold = value => String(value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
 const REGIOES = { fogo:"Fogo", agua:"Água", ventos:"Vento", relampago:"Relâmpago", pedra:"Pedra", errante:"Errante" };
-const STATUS = { planilha:["planilha", "veio da sua planilha"], guia:["Guia 3", "veio do Guia 3"], proposta:["proposta", "sugerido, aguarda ok"] };
+const STATUS = { planilha:["planilha", "veio da sua planilha"], guia:["Guia 3", "veio do Guia 3"], proposta:["proposta", "sugerido, aguarda ok"], cena:["criação em cena", "receita validada por uma criação de personagem"] };
 
 const article = document.getElementById("article");
 const list = document.getElementById("list");
@@ -142,6 +142,7 @@ function equipPage(e) {
       <h2>Receita</h2><ul class="chain">${(e.ingredientes || e.receita || []).map(i => `<li>${ingrediente(i)}</li>`).join("")}</ul>
       ${e.onde ? `<h2>Onde se faz</h2><p>${esc(e.onde)}</p>` : ""}
       ${e.requisito ? `<h2>Requisito</h2><p>${esc(e.requisito)}</p>` : ""}
+      ${e.criador ? `<h2>Origem da criação</h2><p>${esc(e.criador)}${e.local_criacao ? ` — ${esc(e.local_criacao)}` : ""}${e.fonte_cena?.startsWith("https://www.facebook.com/") ? ` · <a href="${esc(e.fonte_cena)}" target="_blank" rel="noopener noreferrer">Cena de criação ↗</a>` : ""}</p>` : ""}
       ${(e.animais || []).length ? `<h2>Criaturas usadas</h2><p>${e.animais.map(link).join(", ")}</p>` : ""}
       ${kind === "armadura" && e.acabamento ? `<h2>Acabamento (planilha)</h2><p>${esc(e.acabamento)}</p>` : ""}
       ${kind === "oficio" ? usoLista(e.id) : ""}

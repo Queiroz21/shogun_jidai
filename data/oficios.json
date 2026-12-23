@@ -100,14 +100,15 @@
    "nome": "Armas",
    "icone": "🗡",
    "oficio": "ferraria",
-   "resumo": "80 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
+   "resumo": "81 armas com nome, história e efeito próprio: cada região tem seu estilo de luta.",
    "como_funciona": [
     "Cada arma = parte principal de uma criatura (lâmina, ponta, peso) + parte de outra criatura (cabo, corda, borla) + banho alquímico (do rank C para cima) + barra de metal + madeira da região (armas com cabo).",
     "Metal por tipo, igual em todo rank: kunai e shuriken 1 barra (rende 3), senbon 1 (rende 40), arco 2, machado de mão e fūma 3, espada longa e besta 4, katana e maça 5, espada pesada 6, foice dupla 7, machado gigante 8, espada colossal 10, canhão naval 30. Cada barra leva 2 minérios do rank dela.",
     "Estilo por região: Fogo = caçadores da mata (foices, arcos, lanças) · Água = pescadores (agulhas, arpões, correntes, leques) · Vento = nômades (estrelas de vento, zarabatanas, leques) · Relâmpago = guerreiros da serra (garras de escalar, espadas longas, arcos) · Pedra = mineiros (porretes, martelos, estrepes).",
     "ATK = dano extra em cada acerto físico (golpe do rank + ATK, sem modificador de atributo). Depende do rank e da classe: leve / média / pesada = E 5/5/10 · D 5/10/10 · C 10/15/20 · B 15/20/25 · A 20/25/35 · S 25/35/45.",
     "Peso pelo tipo da arma (leves até 0,6 kg, pesadas 2,2 kg ou mais), +10% no C, +20% no B e +30% no A e S. Regra completa em Regras › Armas e armaduras.",
-    "O elemento do minério da barra passa para a arma (zarabatanas não têm metal)."
+    "O elemento do minério da barra passa para a arma (zarabatanas não têm metal).",
+    "Equipamentos artesanais criados e validados em cena seguem a receita própria indicada no item."
    ]
   },
   {
@@ -30733,6 +30734,48 @@
    "oficio": "ferraria",
    "onde": "Oficina de Ferreiro / Departamento de Armas Ninja",
    "status": "proposta"
+  },
+  {
+   "id": "arco-longo-artesanal-sayuri",
+   "nome": "Arco Longo Artesanal de Sayuri",
+   "aliases": [
+    "Arco Longo Artesanal",
+    "Arco de Caça de Sayuri"
+   ],
+   "tipo": "Yumi",
+   "tipo_desc": "Yumi (arco longo artesanal)",
+   "forma": "yumi",
+   "sprite": "arma-arco-longo-artesanal-sayuri",
+   "regiao": "pedra",
+   "rank": "E",
+   "atk": 5,
+   "classe": "média",
+   "peso_kg": 2.0,
+   "alcance": "longo",
+   "descricao": "Arco de caça de madeira jovem, corda de fibras vegetais e empunhadura de fibra macia. Sayuri Uzumaki o criou na Fazenda da Dona Josefina, nos Campos dos Rios, com orientação de Josivaldo, e concluiu vinte disparos de teste.",
+   "criador": "Sayuri Uzumaki",
+   "local_criacao": "Fazenda da Dona Josefina — Campos dos Rios",
+   "fonte_cena": "https://www.facebook.com/groups/1979252952918043/permalink/2370293530480648/",
+   "propriedade": "Arco de caça: utiliza flechas compatíveis; segue os valores normais de uma arma média Rank E.",
+   "elemento": "sem metal: não herda elemento",
+   "ingredientes": [
+    {
+     "item": "madeira-jovem-de-ravina",
+     "qtd": 2,
+     "papel": "corpo, fibras da corda e empunhadura"
+    },
+    {
+     "item": "agua",
+     "qtd": 1,
+     "papel": "preparação das fibras"
+    }
+   ],
+   "animais": [],
+   "oficio": "artesanato",
+   "onde": "Bancada de artesanato ou oficina de carpintaria",
+   "requisito": "Fundamentos de Oficina 1, Talhar Objetos 2. Requer flechas compatíveis para uso.",
+   "rende": 1,
+   "status": "cena aprovada"
   }
  ],
  "armaduras": [

@@ -19,15 +19,17 @@ const raiz = path.resolve(import.meta.dirname, "../..");
 const ler = arquivo => JSON.parse(fs.readFileSync(path.join(raiz, "data", `${arquivo}.json`), "utf8"));
 const craft = ler("craft"), coleta = ler("coleta-mundo"), oficios = ler("oficios");
 const catalogo = new Map([craft.itens, coleta.minerios, oficios.animais, oficios.peixes, oficios.materiais,
-  oficios.materiais_oficio, oficios.barras].flat().map(item => [item.id, item]));
+  oficios.materiais_oficio, oficios.barras, oficios.armas].flat().map(item => [item.id, item]));
 const itens = pedidos.map(({ id, quantidade }) => {
   const item = catalogo.get(id);
   if (!item) throw new Error(`Item fora do catálogo de materiais: ${id}`);
   // Mesmos campos que o Admin grava (xpInventoryItem em admin.js).
   return { nome:item.nome, descricao:item.descricao || item.funcao || item.uso || "",
     icone:item.icone || item.loja?.icone || (item.sprite ? `assets/itens/${item.sprite}.png` : ""),
-    preco:Number(item.preco ?? item.loja?.preco ?? 0) || 0, ranking:item.ranking || item.rank || "E", type:item.type || item.tipo || "Material",
-    catalogId:id, ...(item.regiao ? { regiao:item.regiao } : {}), quantidade };
+    preco:Number(item.preco ?? item.loja?.preco ?? 0) || 0, ranking:item.ranking || item.rank || "E",
+    type:item.type || (item.atk != null ? "Armas" : item.tipo || "Material"),
+    catalogId:id, ...(item.regiao ? { regiao:item.regiao } : {}), ...(item.atk != null ? { atk:item.atk } : {}),
+    ...(item.propriedade ? { propriedade:item.propriedade } : {}), quantidade };
 });
 
 const cfg = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".config", "configstore", "firebase-tools.json"), "utf8"));

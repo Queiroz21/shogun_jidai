@@ -231,6 +231,14 @@ def arco(c, p, alto):
     if p["alq"] and p["kp"] != "pena": gota(c, 35, 23, p["alq"])
 def a_yumi(c, p): arco(c, p, True)
 def a_hankyu(c, p): arco(c, p, False)
+def arco_artesanal(c):
+    madeira = (160, 110, 62)
+    c.line([(12, 4), (19, 7), (24, 11), (27, 16), (28, 20), (27, 24), (24, 29), (19, 33), (12, 36)], madeira, 4)
+    c.line([(13, 5), (19, 8), (23, 12), (26, 17)], (211, 163, 104), 1)
+    c.line([(26, 25), (23, 29), (19, 32), (13, 35)], (211, 163, 104), 1)
+    c.line([(12, 4), (12, 36)], (222, 211, 180), 1)
+    c.line([(27, 17), (28, 23)], (121, 106, 79), 4)
+    for y in (18, 20, 22): c.line([(26, y), (29, y)], (190, 173, 135))
 def a_fukiya(c, p):
     lam(c, (4, 34), (34, 8), 1.8, 1.4, p["madeira"])
     for t in (.2, .5, .8): q = ponto((4, 34), (34, 8), t); c.line([(q[0] - 1, q[1] - 2), (q[0] + 2, q[1] + 1)], mul(p["madeira"], .6))
@@ -316,6 +324,12 @@ def a_canhaonaval(c, p):
 ARMAS = {k[2:]: v for k, v in globals().items() if k.startswith("a_")}
 
 def arma_sprite(w):
+    if w.get("oficio") == "artesanato" and w["forma"] == "yumi":
+        c = Px(40)
+        arco_artesanal(c)
+        c.shade(); c.outline(); c.under(ground_shadow(40, 20, 36, 14, 3, 60))
+        c.badge(w["rank"])
+        return c
     ing = w["ingredientes"]; prim = ing[0]["item"]; sec = ing[1]["item"]
     alq = next((i["item"] for i in ing if i.get("papel") == "banho alquímico"), None)
     mad = next((i["item"] for i in ing if i.get("papel") == "cabo/corpo"), None)
