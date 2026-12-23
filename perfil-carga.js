@@ -13,8 +13,8 @@ function carregar(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []),
-    fetch("data/oficios.json?v=consumiveis3").then(r => r.json()).catch(() => ({})),
-    fetch("data/kit-inicial.json?v=consumiveis3").then(r => r.json()).catch(() => ({})),
+    fetch("data/oficios.json?v=travessias1").then(r => r.json()).catch(() => ({})),
+    fetch("data/kit-inicial.json?v=travessias1").then(r => r.json()).catch(() => ({})),
     fetch("data/craft.json?v=consumiveis3").then(r => r.json()).catch(() => ({}))
   ]).then(([itens, oficios, kit, craft]) => {
     const pesos = new Map();
@@ -42,6 +42,7 @@ function carregar(db, fichaId) {
       g.tipo ||= entrada?.type || (entrada?.atk != null ? "Arma" : entrada?.def != null ? "Armadura" : entrada?.porcoes != null ? "Bento" : "");
       g.rank ||= entrada?.rank || "";
       g.descricao ||= entrada?.descricao || "";
+      if (entrada?.porcoes != null && entrada.alcance) g.descricao = entrada.alcance;
       if (consumivel) g.descricao = consumivel.funcao;
       g.propriedade ||= entrada?.propriedade || "";
       g.atk ??= entrada?.atk;

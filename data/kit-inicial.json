@@ -170,7 +170,7 @@
      "type": "Bento",
      "sprite": "bento-c-fogo",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-fogo",
@@ -180,7 +180,7 @@
      "type": "Bento",
      "sprite": "bento-d-fogo",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-fogo",
@@ -190,7 +190,7 @@
      "type": "Bento",
      "sprite": "bento-e-fogo",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -254,7 +254,7 @@
      "type": "Bento",
      "sprite": "bento-c-fogo",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-fogo",
@@ -264,7 +264,7 @@
      "type": "Bento",
      "sprite": "bento-d-fogo",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-fogo",
@@ -274,7 +274,7 @@
      "type": "Bento",
      "sprite": "bento-e-fogo",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -338,7 +338,7 @@
      "type": "Bento",
      "sprite": "bento-c-fogo",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-fogo",
@@ -348,7 +348,7 @@
      "type": "Bento",
      "sprite": "bento-d-fogo",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-fogo",
@@ -358,7 +358,7 @@
      "type": "Bento",
      "sprite": "bento-e-fogo",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -422,7 +422,7 @@
      "type": "Bento",
      "sprite": "bento-c-agua",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-agua",
@@ -432,7 +432,7 @@
      "type": "Bento",
      "sprite": "bento-d-agua",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-agua",
@@ -442,7 +442,7 @@
      "type": "Bento",
      "sprite": "bento-e-agua",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -506,7 +506,7 @@
      "type": "Bento",
      "sprite": "bento-c-agua",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-agua",
@@ -516,7 +516,7 @@
      "type": "Bento",
      "sprite": "bento-d-agua",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-agua",
@@ -526,7 +526,7 @@
      "type": "Bento",
      "sprite": "bento-e-agua",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -590,7 +590,7 @@
      "type": "Bento",
      "sprite": "bento-c-agua",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-agua",
@@ -600,7 +600,7 @@
      "type": "Bento",
      "sprite": "bento-d-agua",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-agua",
@@ -610,7 +610,7 @@
      "type": "Bento",
      "sprite": "bento-e-agua",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -674,7 +674,7 @@
      "type": "Bento",
      "sprite": "bento-c-ventos",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-ventos",
@@ -684,7 +684,7 @@
      "type": "Bento",
      "sprite": "bento-d-ventos",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-ventos",
@@ -694,7 +694,7 @@
      "type": "Bento",
      "sprite": "bento-e-ventos",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -758,7 +758,7 @@
      "type": "Bento",
      "sprite": "bento-c-ventos",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-ventos",
@@ -768,7 +768,7 @@
      "type": "Bento",
      "sprite": "bento-d-ventos",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-ventos",
@@ -778,7 +778,7 @@
      "type": "Bento",
      "sprite": "bento-e-ventos",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -842,7 +842,7 @@
      "type": "Bento",
      "sprite": "bento-c-ventos",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-ventos",
@@ -852,7 +852,7 @@
      "type": "Bento",
      "sprite": "bento-d-ventos",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-ventos",
@@ -862,7 +862,7 @@
      "type": "Bento",
      "sprite": "bento-e-ventos",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -926,7 +926,7 @@
      "type": "Bento",
      "sprite": "bento-c-relampago",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-relampago",
@@ -936,7 +936,7 @@
      "type": "Bento",
      "sprite": "bento-d-relampago",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-relampago",
@@ -946,7 +946,7 @@
      "type": "Bento",
      "sprite": "bento-e-relampago",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -1010,7 +1010,7 @@
      "type": "Bento",
      "sprite": "bento-c-relampago",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-relampago",
@@ -1020,7 +1020,7 @@
      "type": "Bento",
      "sprite": "bento-d-relampago",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-relampago",
@@ -1030,7 +1030,7 @@
      "type": "Bento",
      "sprite": "bento-e-relampago",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -1094,7 +1094,7 @@
      "type": "Bento",
      "sprite": "bento-c-relampago",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-relampago",
@@ -1104,7 +1104,7 @@
      "type": "Bento",
      "sprite": "bento-d-relampago",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-relampago",
@@ -1114,7 +1114,7 @@
      "type": "Bento",
      "sprite": "bento-e-relampago",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -1178,7 +1178,7 @@
      "type": "Bento",
      "sprite": "bento-c-pedra",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-pedra",
@@ -1188,7 +1188,7 @@
      "type": "Bento",
      "sprite": "bento-d-pedra",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-pedra",
@@ -1198,7 +1198,7 @@
      "type": "Bento",
      "sprite": "bento-e-pedra",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -1262,8 +1262,7 @@
      "type": "Bento",
      "sprite": "bento-c-pedra",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha).",
-     "travessiaCurta": true
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-pedra",
@@ -1273,7 +1272,7 @@
      "type": "Bento",
      "sprite": "bento-d-pedra",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-pedra",
@@ -1283,7 +1282,7 @@
      "type": "Bento",
      "sprite": "bento-e-pedra",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -1347,7 +1346,7 @@
      "type": "Bento",
      "sprite": "bento-c-pedra",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-pedra",
@@ -1357,7 +1356,7 @@
      "type": "Bento",
      "sprite": "bento-d-pedra",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-pedra",
@@ -1367,7 +1366,7 @@
      "type": "Bento",
      "sprite": "bento-e-pedra",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -1431,7 +1430,7 @@
      "type": "Bento",
      "sprite": "bento-c-relampago",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-relampago",
@@ -1441,7 +1440,7 @@
      "type": "Bento",
      "sprite": "bento-d-relampago",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-relampago",
@@ -1451,7 +1450,7 @@
      "type": "Bento",
      "sprite": "bento-e-relampago",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -1515,7 +1514,7 @@
      "type": "Bento",
      "sprite": "bento-c-fogo",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-fogo",
@@ -1525,7 +1524,7 @@
      "type": "Bento",
      "sprite": "bento-d-fogo",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-fogo",
@@ -1535,7 +1534,7 @@
      "type": "Bento",
      "sprite": "bento-e-fogo",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   },
@@ -1599,7 +1598,7 @@
      "type": "Bento",
      "sprite": "bento-c-ventos",
      "peso_kg": 0.6,
-     "descricao": "Sair da fronteira: entrar em uma área vizinha (inclui zona errante vizinha)."
+     "descricao": "Viajar a uma área adicional, incluindo travessia costeira para uma ilha ou costa vizinha e zonas errantes."
     },
     {
      "id": "bento-de-trilha-ventos",
@@ -1609,7 +1608,7 @@
      "type": "Bento",
      "sprite": "bento-d-ventos",
      "peso_kg": 0.6,
-     "descricao": "Ir até a fronteira da sua região (qualquer ponto da sua área, sem atravessar)."
+     "descricao": "Viagem dentro da área de partida, inclusive entre suas ilhas e até a fronteira."
     },
     {
      "id": "bento-de-patrulha-ventos",
@@ -1619,7 +1618,7 @@
      "type": "Bento",
      "sprite": "bento-e-ventos",
      "peso_kg": 0.6,
-     "descricao": "Exploração simples dentro do seu país (sem sair da sua área), até 150 km."
+     "descricao": "Exploração dentro da área de partida, inclusive entre suas ilhas, até 150 km."
     }
    ]
   }

@@ -45,12 +45,14 @@ Bento = **proteína** (carne ou peixe de rank igual ou maior) + **vegetal** (cog
 
 | Rank | Nome | Libera | O mapa exige quando | Dias | Requisito extra | Onde se faz |
 |---|---|---|---|---|---|---|
-| E | de Patrulha | exploração simples dentro do seu país | rota toda na área de partida, até 150 km | 1 | Caixa de Bento Simples | qualquer fogueira |
-| D | de Trilha | ir até a fronteira da sua região | rota toda na área de partida | 2 | Caixa de Bento Laqueada | Loja de Suprimentos / Pousada |
-| C | de Fronteira | sair da fronteira | entra em 1 área além da de partida | 3 | Caixa Laqueada + Pílula Menor de Chakra | Restaurante e Casa de Chá |
-| B | de Travessia | atravessar | passa por 2 áreas além da de partida | 5 | Pergaminho de Conservação + Pílula Pequena de Stamina | Mercado Central + Sala de Fuinjutsu |
-| A | de Expedição | expedição longa | 3+ áreas, ou rota marítima | 7 | Caixa Térmica de Chakra + Pílulas Duplas | Laboratório Científico Ninja |
-| S | de Excursão | sair do país, passar um tempo e voltar | sai da sua categoria, passa por 2+ áreas e volta; ou mais de 4.000 km | 15 | Pergaminho de Armazenamento S + Pílula Média Total | Sala do Chakra Central |
+| E | de Patrulha | exploração local | mesma área terrestre, inclusive entre ilhas, até 150 km | 1 | Caixa de Bento Simples | qualquer fogueira |
+| D | de Trilha | ir até a fronteira da sua região | mesma área terrestre, inclusive entre ilhas | 2 | Caixa de Bento Laqueada | Loja de Suprimentos / Pousada |
+| C | de Fronteira | sair da fronteira | entra em uma área terrestre além da de partida, inclusive por mar | 3 | Caixa Laqueada + Pílula Menor de Chakra | Restaurante e Casa de Chá |
+| B | de Travessia | atravessar | passa por duas áreas terrestres além da de partida, inclusive por mar | 5 | Pergaminho de Conservação + Pílula Pequena de Stamina | Mercado Central + Sala de Fuinjutsu |
+| A | de Expedição | expedição longa | três ou mais áreas adicionais, partida ou destino em mar aberto, ou travessia marítima acima de 3.000 km | 7 | Caixa Térmica de Chakra + Pílulas Duplas | Laboratório Científico Ninja |
+| S | de Excursão | excursão internacional | sai do país, passa por duas ou mais áreas adicionais e volta à partida, ou percorre mais de 4.000 km | 15 | Pergaminho de Armazenamento S + Pílula Média Total | Sala do Chakra Central |
+
+O Grande Mar não conta como área adicional nas travessias costeiras. A dispensa de provisões para caçadas e expedições simples de menos de um dia também vale entre ilhas da região onde o grupo vive.
 
 Propriedade do rank: E nenhuma · D acampar recupera +5% Stamina · C ignora 1 penalidade de terreno · B +10% resistência a clima ·
 A +10% Chakra por dia · S imune a Fadiga de Viagem e 1 descanso completo fora de casa.

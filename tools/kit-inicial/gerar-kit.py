@@ -31,8 +31,6 @@ AREAS = {
     "savana-dos-sem-cla": (["fuma-lua-de-areia", "kama-lasca-de-quartzo"], ["colete-da-lagosta-escura", "botas-do-lagomorfo-rochoso"], "ventos"),
 }
 RYOUS = 10000  # 2 missões rank D pelo piso da faixa (5.000 cada, economia-exploracao.js)
-# Ilha Rochosa do Sul só faz fronteira com o mar: os bentos C dela valem para a travessia curta até a costa vizinha.
-TRAVESSIA_CURTA = {"ilha-rochosa-do-sul"}
 # Bentos comuns: 3 C (ir à vizinha 3x) + 2 D + 2 E (rondar a própria área).
 BENTOS_KIT = [("fronteira", 3), ("trilha", 2), ("patrulha", 2)]
 
@@ -86,8 +84,7 @@ for area, (armas, armaduras, cat) in AREAS.items():
     bentos = []
     for faixa, q in BENTOS_KIT:
         b = BENTOS[f"bento-de-{faixa}-{cat}"]
-        bentos.append({"id": b["id"], "qtd": q, "nome": b["nome"], "rank": b["rank"], "type": "Bento", "sprite": b["sprite"], "peso_kg": 0.6, "descricao": b["alcance"],
-                       **({"travessiaCurta": True} if area in TRAVESSIA_CURTA and faixa == "fronteira" else {})})
+        bentos.append({"id": b["id"], "qtd": q, "nome": b["nome"], "rank": b["rank"], "type": "Bento", "sprite": b["sprite"], "peso_kg": 0.6, "descricao": b["alcance"]})
     saida_areas[area] = {"nome": areas_ok[area]["nome"], "categoria": areas_ok[area]["categoria"],
                          "armas": [item_arma(i) for i in armas], "armaduras": [item_armadura(i) for i in armaduras], "bentos": bentos}
 faltando = [a["id"] for a in zm["areas"] if a["categoria"] != "mar" and a["id"] not in AREAS]

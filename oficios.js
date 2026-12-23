@@ -4,7 +4,7 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=consumiveis3";
+const DATA_URL = "data/oficios.json?v=travessias1";
 const CRAFT_URL = "data/craft.json?v=consumiveis3";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
@@ -256,6 +256,7 @@ function gallery(rows) {
 function rulesTable() {
   const v = data.regras_viagem;
   return `<h2>Rank do bento quando a viagem exige provisões</h2>
+    <p>Travessias costeiras entre ilhas e continentes seguem a mesma progressão das viagens terrestres. O Grande Mar não conta como uma área adicional. Partir ou terminar em mar aberto exige rank A ou maior. A regra de dispensa de bento para caçadas e expedições simples de menos de um dia vale também para travessias dentro da região onde o grupo vive.</p>
     <table class="craft"><thead><tr><th>Bento</th><th>Libera</th><th>Referência da rota</th><th>Dias</th><th>Requisito extra</th></tr></thead><tbody>
     ${v.faixas.map(f => { const b = data.bentos.find(x => x.rank === f.rank); const extra = b.receita.find(r => r.papel === "requisito extra").itens;
       return `<tr><td>${rankTag(f.rank)}</td><td>${esc(b.alcance)}</td><td>${esc(f.regra)}</td><td>${b.duracao_dias}</td><td>${extra.map(x => link(x.item || x.novo)).join(" + ")}</td></tr>`; }).join("")}

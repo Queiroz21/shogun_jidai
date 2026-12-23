@@ -1,8 +1,8 @@
 import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { bentoWaiver } from "./mapa-provisoes.js";
-import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js";
+import { bentoWaiver, routeBentoRank } from "./mapa-provisoes.js?v=travessias1";
+import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=corte-regioes1";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=corte-regioes1";
@@ -1492,7 +1492,6 @@ function addRoutePoint(point) {
 // ---------- Bento de viagem (regra em data/oficios.json → regras_viagem; PROPOSTA, números ajustáveis aqui) ----------
 // Verifica a dispensa local, o preparo na cena vinculada ou o bento disponível na ficha.
 const BENTO_RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
-const BENTO_LIMITES = { curtaKm:150, excursaoKm:4000 };  // o mapa tem 6.000 km de largura; vizinhas ficam a ~1.000 km
 let zonasMundo = null;
 window.addEventListener("origem-ficha", event => {
   if (!currentFicha) return;
@@ -1525,21 +1524,10 @@ async function routeBentoNeed(points, type, checkHome) {
   // Par-ou-ímpar entre os anéis: o Grande Mar tem furos onde fica a terra.
   const findArea = point => zonasMundo.areas.find(area => area.poligonos.filter(ring => pointInRing(Number(point.x), Number(point.y), ring)).length % 2 === 1);
   const sampledAreas = samples.map(findArea);
-  const areas = sampledAreas.filter(Boolean);
-  const start = areas[0], distance = routeDistance(points);
-  const others = new Set(areas.filter(area => area.id !== start?.id).map(area => area.id));
-  const sea = type === "sea" || areas.some(area => area.id.startsWith("mar-"));
-  const leftCountry = start && areas.some(area => area.categoria !== start.categoria && area.categoria !== "errante");
-  const backHome = start && areas.at(-1)?.id === start.id;
-  let rank = "E", why = "exploração curta dentro da sua área";
-  if (distance > BENTO_LIMITES.excursaoKm || (leftCountry && backHome && others.size >= 2)) { rank = "S"; why = "excursão para fora do país com volta, ou mais de 4.000 km"; }
-  else if (others.size >= 3 || sea) { rank = "A"; why = sea ? "a rota passa pelo mar" : "expedição longa (3 ou mais áreas)"; }
-  else if (others.size === 2) { rank = "B"; why = "travessia de 2 áreas"; }
-  else if (others.size === 1) { rank = "C"; why = "a rota sai da fronteira da sua área"; }
-  else if (distance > BENTO_LIMITES.curtaKm) { rank = "D"; why = "viagem até a fronteira da sua área"; }
+  const { rank, why, staysInStartArea } = routeBentoRank(sampledAreas, routeDistance(points), type);
   let staysInHomeArea = false;
   const chosenArea = sampledAreas[0];
-  if (checkHome && chosenArea && sampledAreas.every(area => area?.id === chosenArea.id)) {
+  if (checkHome && chosenArea && staysInStartArea) {
     const homes = locations.filter(location => isRealVillage(location) && (isVillageOwner(location) || isVillageMember(location)));
     staysInHomeArea = homes.some(home => findArea(home)?.id === chosenArea.id);
     // Origem escolhida no primeiro acesso (base do clã ou zona errante) vale como casa sem vila.
@@ -1552,11 +1540,7 @@ async function routeBentoNeed(points, type, checkHome) {
       } catch (error) { console.warn("Não foi possível verificar a região do clã.", error); }
     }
   }
-  // Ilha Rochosa do Sul só faz fronteira com o mar: a travessia curta até uma costa vizinha (e volta) aceita o bento C do kit inicial.
-  const landOthers = [...others].filter(id => !id.startsWith("mar-"));
-  const travessiaCurta = rank === "A" && sea && start?.id === "ilha-rochosa-do-sul" && landOthers.length <= 1
-    && distance <= BENTO_LIMITES.excursaoKm;
-  return { rank, why, staysInHomeArea, travessiaCurta };
+  return { rank, why, staysInHomeArea };
 }
 async function myBentos() {
   const fichaId = localStorage.getItem("selectedFichaUID") || currentUser.uid;
@@ -1566,8 +1550,7 @@ async function myBentos() {
 }
 async function bentoCheck(need) {
   const bentos = await myBentos();
-  const rankOk = item => BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf(need.rank)
-    || (need.travessiaCurta && item.travessiaCurta === true && BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf("C"));
+  const rankOk = item => BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf(need.rank);
   const ok = bentos.filter(rankOk)
     .sort((a, b) => BENTO_RANKS.indexOf(a.ranking || a.rank || "E") - BENTO_RANKS.indexOf(b.ranking || b.rank || "E"));
   return { ...need, bento:ok[0] || null, total:bentos.length };
