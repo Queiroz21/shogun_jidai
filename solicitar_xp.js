@@ -1,4 +1,5 @@
-import { auth, db, loadLinkedFichaIds, requireAuth } from "./oauth.js";
+import { auth, db, requireAuth } from "./oauth.js";
+import { fichaAtiva, trocarFicha } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch
@@ -131,12 +132,13 @@ async function loadMyRequests() {
     limit(30)
   ));
   const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
+    .filter(item => (item.requesterFichaId || item.requesterId) === currentFichaId)
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   myRequests = requests;
   if (isJutsuOnly()) applyRequestKind();
   const container = document.getElementById("my-requests");
   if (!requests.length) {
-    container.innerHTML = '<p class="request-help">Nenhuma solicitação.</p>';
+    container.innerHTML = '<p class="request-help">Nenhuma solicitação desta ficha.</p>';
     return;
   }
   container.innerHTML = requests.map(request => {
@@ -214,9 +216,7 @@ document.getElementById("notification-limit").addEventListener("change", renderN
 
 document.getElementById("switch-active-ficha").addEventListener("click", () => {
   const fichaId = document.getElementById("active-ficha-select").value;
-  if (!fichaId) return;
-  localStorage.setItem("selectedFichaUID", fichaId);
-  window.location.reload();
+  trocarFicha(fichaId);
 });
 
 async function showLegacyNotice(linkedIds, unavailable = false) {
@@ -316,14 +316,9 @@ onAuthStateChanged(auth, async user => {
   currentFicha = null;
   if (!user) return;
   currentUser = user;
-  const linkedIds = await loadLinkedFichaIds(user.uid);
-  const selectedId = localStorage.getItem("selectedFichaUID");
-  currentFichaId = selectedId || user.uid;
+  const { id, ids:linkedIds } = await fichaAtiva(user.uid);
+  currentFichaId = id;
   document.getElementById("request-app").hidden = false;
-  if (!linkedIds.includes(currentFichaId)) {
-    await Promise.all([showLegacyNotice(linkedIds, true), loadMyRequests()]);
-    return;
-  }
   const fichaSnapshot = await getDoc(doc(db, "fichas", currentFichaId));
   if (!fichaSnapshot.exists()) {
     await Promise.all([showLegacyNotice(linkedIds, true), loadMyRequests()]);

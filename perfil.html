@@ -495,11 +495,11 @@ height: auto;
       }
     }
 </style>
-  <link rel="stylesheet" href="portal-theme.css?v=menu-centro2">
+  <link rel="stylesheet" href="portal-theme.css?v=ficha-ativa1">
   <link rel="stylesheet" href="perfil-ficha.css?v=abas1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
-  <script src="portal-theme.js?v=catalogo-unico1"></script>
+  <script src="portal-theme.js?v=ficha-ativa1"></script>
 </head>
 <body class="ficha-look ficha-art">
 <div class="ficha-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -509,7 +509,7 @@ height: auto;
 <p><span id="playerOnlyXp">XP: -- / --</span> - <span id="playerOnlyPontos">Pontos: --</span></p>
 </div>
 <div id="header-center">
-<select id="selectFicha" style="margin-right: 15px; padding: 8px; background: #222; color: #fff; border: 2px solid #ff6b00; border-radius: 5px; font-weight: bold;"></select>
+<strong>Ficha do personagem</strong>
 </div>
 <div id="header-right">
 <button class="header-btn" id="btnLoja">⚙️ Loja</button>
@@ -791,7 +791,8 @@ height: auto;
 
 <script src="site-header.js?v=menu-fixo1"></script>
 <script type="module">
-import { auth, db, requireAuth, loadLinkedFichaIds, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
+import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
+import { fichaAtiva } from "./ficha-ativa.js";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
 import { fichaCaoInuzuka } from "./inuzuka-cao.js?v=1";
@@ -817,6 +818,7 @@ requireAuth();
 setupProfileTabs();
 
 let currentUID = null;
+let currentFichaUID = null; // ficha ativa (pode ser uma ficha vinculada à conta)
 let userData = {};
 let allSkills = [];
 // Origem escolhida nesta mesma visita (origem-ficha.js).
@@ -929,9 +931,8 @@ return;
 
 currentUID = user.uid;
 
-// Verificar se há ficha selecionada em localStorage (para múltiplas fichas)
-const selectedFichaUID = localStorage.getItem("selectedFichaUID");
-const fichaACarregar = selectedFichaUID || currentUID;
+const { id: fichaACarregar } = await fichaAtiva(currentUID);
+currentFichaUID = fichaACarregar;
 
 const userSnap = await getDoc(doc(db, "fichas", fichaACarregar));
 userData = userSnap.data() ?? {};
@@ -950,9 +951,6 @@ allSkills = await loadSkills();
 allSkills.forEach(skill => {
 skill.level = userData.skills[skill.id] ?? 0;
 });
-
-// Carregar fichas disponíveis e popular dropdown
-await carregarFichasDisponiveis();
 
 renderPerfil();
 if (!legacyFrozen) {
@@ -1002,58 +1000,6 @@ function applyLegacyReadOnlyMode(frozen) {
   }
   document.querySelectorAll(".attr-input, .attr-btn, #btnSaveAttributes, #save-initial-attributes, #profile-avatar-file")
     .forEach(element => { element.disabled = true; });
-}
-
-// Função para carregar fichas disponíveis do jogador
-async function carregarFichasDisponiveis() {
-  try {
-    const selectFicha = document.getElementById("selectFicha");
-    if (!selectFicha) return;
-
-    // Buscar linked accounts do UID autenticado (não da ficha selecionada)
-    const fichasUIDs = await loadLinkedFichaIds(currentUID);
-
-    // Carregar dados de todas as fichas
-    const fichasCarregadas = [];
-    for (const uid of fichasUIDs) {
-      const fichSnap = await getDoc(doc(db, "fichas", uid));
-      if (fichSnap.exists()) {
-        fichasCarregadas.push({
-          uid,
-          nick: fichSnap.data().nick,
-          cla: fichSnap.data().cla,
-          nivel: fichSnap.data().nivel || 1,
-          isPrimary: fichSnap.data().isPrimary ?? true
-        });
-      }
-    }
-
-    // Ordenar: primary primeiro, depois by nick
-    fichasCarregadas.sort((a, b) => {
-      if (a.isPrimary !== b.isPrimary) return b.isPrimary - a.isPrimary;
-      return a.nick.localeCompare(b.nick);
-    });
-
-    // Preencher select
-    const selectedFichaUID = localStorage.getItem("selectedFichaUID") || currentUID;
-    selectFicha.innerHTML = fichasCarregadas.map(f => 
-      `<option value="${f.uid}" ${f.uid === selectedFichaUID ? 'selected' : ''}>${f.nick} - ${f.cla} (Lv ${f.nivel}) ${f.isPrimary ? '⭐' : ''}</option>`
-    ).join("");
-
-    // Listener para trocar de ficha
-    selectFicha.removeEventListener("change", trocaFichaSemReload);
-    selectFicha.addEventListener("change", trocaFichaSemReload);
-  } catch (err) {
-  }
-}
-
-// Função para trocar de ficha sem reload (mais suave)
-async function trocaFichaSemReload(e) {
-  const novoUID = e.target.value;
-  if (!novoUID || novoUID === new URL(window.location).searchParams.get("uid")) return;
-
-  localStorage.setItem("selectedFichaUID", novoUID);
-  window.location.reload();
 }
 
 function renderPerfil() {
@@ -1129,8 +1075,7 @@ function mostrarFotoCao() {
 
 // Grava só o campo alterado, para nunca mexer no Rank validado pela staff.
 async function salvarCampoCao(campo, valor) {
-  const fichaId = localStorage.getItem("selectedFichaUID") || currentUID;
-  await updateDoc(doc(db, "fichas", fichaId), { [`caoInuzuka.${campo}`]: valor });
+  await updateDoc(doc(db, "fichas", currentFichaUID), { [`caoInuzuka.${campo}`]: valor });
   userData.caoInuzuka = { ...userData.caoInuzuka, [campo]: valor };
 }
 
@@ -1365,7 +1310,7 @@ mostrarJutsus(document.getElementById("perfil-jutsus"), jutsusDaFicha).catch(err
   document.getElementById("perfil-jutsus").textContent = "Não foi possível carregar os jutsus desta ficha.";
   console.error(error);
 });
-setupCarga({ db, fichaId: localStorage.getItem("selectedFichaUID") || currentUID, forca: base ? Number(base.for) : NaN,
+setupCarga({ db, fichaId: currentFichaUID, forca: base ? Number(base.for) : NaN,
   sheet, anchor: document.querySelector("#new-attributes .base-sheet-actions") }).catch(error => console.error("Falha ao montar a carga", error));
 }
 
@@ -1806,7 +1751,7 @@ if (errors.length > 0) {
 }
 
 try {
-  await setDoc(doc(db, "fichas", currentUID), {
+  await setDoc(doc(db, "fichas", currentFichaUID), {
     atributos: attrValues
   }, { merge: true });
 
@@ -2070,6 +2015,6 @@ document.getElementById("btnAdmin")?.addEventListener("click", () => {
 </script>
 
 <script src="folhas.js?v=1"></script>
-<script type="module" src="origem-ficha.js?v=travessias1"></script>
+<script type="module" src="origem-ficha.js?v=ficha-ativa1"></script>
 </body>
 </html>

@@ -797,17 +797,6 @@ justify-content: center;
 gap: 10px;
 }
 
-#selectFicha {
-  width: auto;
-  max-width: 100%;
-  min-width: 0;
-  flex: 0 1 auto;
-  margin: 0 !important;
-  padding: 7px 30px 7px 9px !important;
-  border: 1px solid #ff8a2b !important;
-  box-sizing: border-box;
-}
-
 
 #header-right {
 justify-self: end;
@@ -879,8 +868,6 @@ margin: 0;
   #top-header { grid-template-columns: minmax(0, 1fr) max-content; }
   #header-left { display: none; }
   #header-center { justify-self: stretch; }
-  #selectFicha { width: 100%; }
-  #header-center .map-header-title { display: none; }
   #tree-viewport { min-height: 360px; height: 62vh; }
   .tree-toolbar span { display: none; }
   .tree-toolbar { justify-content: flex-end; }

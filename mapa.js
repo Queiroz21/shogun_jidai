@@ -1,4 +1,5 @@
-import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
+import { auth, db, requireAuth } from "./oauth.js";
+import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { bentoWaiver, routeBentoRank } from "./mapa-provisoes.js?v=travessias1";
@@ -17,6 +18,7 @@ const dialog = document.getElementById("creation-dialog");
 let currentUser;
 let currentFicha;
 let currentFichaId;
+let linkedFichas = []; // fichas da conta, para saber qual delas criou cada lugar
 let isAdmin = false;
 let zoom = 1;
 let placing = false;
@@ -351,7 +353,7 @@ const isRealVillage = location => location?.type === "vila" && !String(location.
 // Vila de exemplo (País de Hinode): todos veem, só a ADM mexe (as regras do Firestore também travam).
 const ADMIN_ONLY_VILLAGES = new Set(["pais-exemplo-hinode"]);
 const lockedForPlayers = home => ADMIN_ONLY_VILLAGES.has(home?.id) && !isAdmin;
-const canManageVillage = home => isRealVillage(home) && currentUser && (isAdmin || home.creatorId === currentUser.uid);
+const canManageVillage = home => isRealVillage(home) && currentUser && (isAdmin || isVillageOwner(home));
 async function loadVillageLots(home) {
   villageHome = home; villageLots = new Map();
   if (!isRealVillage(home)) return;
@@ -981,9 +983,11 @@ function routeLabelPoint(points) {
   return { x:(points[middle].x+points[next].x)/2, y:(points[middle].y+points[next].y)/2 };
 }
 
+// Rotas novas guardam a ficha que traçou; as antigas, só a conta.
+const isOwnRoute = route => route.createdBy === currentUser?.uid && (route.routeFichaId || currentUser.uid) === currentFichaId;
 function routesInCurrentScope() {
   if (routeListScope === "pending" && isAdmin) return worldRoutes.filter(routeHasPendingScene);
-  if (routeListScope === "mine") return [...worldRoutes.filter(route => route.createdBy === currentUser?.uid || (route.type !== "commercial" && traveledBy(route))), ...sharedRoutes()];
+  if (routeListScope === "mine") return [...worldRoutes.filter(route => isOwnRoute(route) || (route.type !== "commercial" && traveledBy(route))), ...sharedRoutes()];
   return worldRoutes.filter(route => route.type === "commercial");
 }
 
@@ -1125,10 +1129,8 @@ function startingReveals() {
 }
 const originPoint = () => ownErrantSettlement() || zonasMundo?.areas.find(area => area.id === currentFicha?.origem?.area)?.rotulo;
 const locationCreatorIds = () => [...new Set([currentUser?.uid, currentFichaId].filter(Boolean))];
-function isOwnLocation(point) {
-  const ids = locationCreatorIds();
-  return ids.includes(point.creatorId) || ids.includes(point.createdBy);
-}
+// Lugar criado pela ficha ativa. Os das outras fichas da mesma conta não contam.
+const isOwnLocation = point => Boolean(currentUser && fichaCriadora(point, currentUser.uid, linkedFichas) === currentFichaId);
 function canSeeMapPoint(point) {
   return !fogActive() || (point.id && point.id === hereLocationId)
     || isOwnLocation(point) || isRevealed(point);
@@ -1273,7 +1275,7 @@ async function placeFogReveal(point) {
 // Copia o que o jogador descobriu (rotas por onde passou, pedaços liberados só para ele e mapas que recebeu)
 // para um viajante (nick) ou para o grupo (clã / vila / reino). Quem recebe passa a ver esses pedaços.
 const myVillages = () => locations.filter(item => item.type === "vila" && !item.privateSecret && !String(item.id).startsWith("pending-")
-  && (item.creatorId === currentUser?.uid || (item.members || []).includes(currentUser?.uid)));
+  && (isVillageOwner(item) || isVillageMember(item)));
 async function villageHasBuilding(village, buildingId) {
   const has = pieces => (pieces || []).some(piece => String(piece.type || "").replace(/^v:/, "") === buildingId);
   try {
@@ -1554,8 +1556,7 @@ async function routeBentoNeed(points, type, checkHome) {
   return { rank, why, staysInHomeArea };
 }
 async function myBentos() {
-  const fichaId = localStorage.getItem("selectedFichaUID") || currentUser.uid;
-  const snapshot = await getDocs(collection(db, "player_inventory", fichaId, "items"));
+  const snapshot = await getDocs(collection(db, "player_inventory", currentFichaId, "items"));
   return snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
     .filter(item => !item.vendido && !item.forSale && !item.consumido && (item.type === "Bento" || item.tipo === "Bento" || /^bent[oô]/i.test(String(item.nome || ""))));
 }
@@ -1649,7 +1650,7 @@ async function tryBijuuEncounter(routeId, end) {
       }
     }
     if (!awardedBijuu) throw new Error("O encontro foi encontrado, mas a Bijuu não pôde ser revelada.");
-    await updateDoc(doc(db, "fichas", currentUser.uid), {
+    await updateDoc(doc(db, "fichas", currentFichaId), {
       biju:awardedBijuu.name, bijuuEncounterId:routeId
     });
     document.getElementById("bijuu-surprise-title").textContent = `Você encontrou ${awardedBijuu.name}!`;
@@ -2944,7 +2945,7 @@ function syncRegionScale(location) {
   reinoButton.hidden = !(isAdmin && realLocation);
   reinoButton.textContent = scale.id === "reino" ? "Tirar Reino (volta à escala dos membros)" : "Marcar como Reino (ADM)";
   // Cor: o dono da vila (quem criou) ou a ADM podem trocar.
-  const canColor = realLocation && currentUser && (isAdmin || location.creatorId === currentUser.uid);
+  const canColor = realLocation && currentUser && (isAdmin || isVillageOwner(location));
   const current = villageColor(location).id;
   const colors = document.getElementById("region-colors");
   colors.hidden = !canColor;
@@ -2972,10 +2973,11 @@ document.getElementById("region-colors").addEventListener("click", async event =
 });
 // ---------- Membros da vila: o dono (quem criou) e os vice-líderes adicionam pessoas pelo nick; membros constroem nos lotes. ----------
 // Dono 👑 (creatorId) · vice-líderes ⚔️ (map_locations.vices, sempre dentro de members) · demais membros.
-const isVillageMember = home => Boolean(currentUser && (home?.members || []).includes(currentUser.uid));
+const isVillageMember = home => Boolean(currentUser && (home?.members || []).includes(currentFichaId));
 const villageVices = home => (home?.vices || []).filter(uid => (home?.members || []).includes(uid));
-const isVillageOwner = home => Boolean(currentUser && home?.creatorId === currentUser.uid);
-const isVillageVice = home => Boolean(currentUser && villageVices(home).includes(currentUser.uid));
+const isVillageOwner = home => Boolean(home?.creatorId) && isOwnLocation(home);
+// As regras do banco só aceitam vice pela ficha da própria conta.
+const isVillageVice = home => Boolean(currentUser && currentFichaId === currentUser.uid && villageVices(home).includes(currentFichaId));
 const memberFichas = new Map();
 async function fichaOf(uid) {
   if (!memberFichas.has(uid)) {
@@ -3124,7 +3126,7 @@ async function renderVillageMembers(home) {
     ${leaders.length ? `<div class="member-leaders">${leaders.map(leaderCard).join("")}</div>` : ""}
     ${sortedGroups.length ? `<div class="member-clans">${sortedGroups.map(groupCard).join("")}</div>` : ""}
     ${canAdd ? `<div class="member-add"><input id="member-nick" placeholder="Nick do jogador para adicionar" maxlength="40" autocomplete="off"><button type="button" id="member-add">+ Adicionar</button></div>` : ""}
-    ${isVillageMember(home) && !isVillageOwner(home) ? `<button type="button" id="member-leave" class="member-leave">Sair da vila</button>` : ""}
+    ${isVillageMember(home) && !isVillageOwner(home) && currentFichaId === currentUser.uid ? `<button type="button" id="member-leave" class="member-leave">Sair da vila</button>` : ""}
     <small id="member-message"></small>`;
   // Escala gravada diferente da calculada: dono/vice/ADM corrigem ao abrir a vila.
   if (computed !== villageScale(home).id) applyComputedScale(home, computed);
@@ -3475,48 +3477,15 @@ regionViewport.addEventListener("pointerup", () => { regionDrag=null; regionView
 regionViewport.addEventListener("pointercancel", () => { regionDrag=null; regionViewport.classList.remove("dragging"); });
 regionViewport.addEventListener("wheel", event => { if (!event.ctrlKey) return; event.preventDefault(); setRegionTileSize(regionTileSize * Math.exp(-event.deltaY * .004)); }, { passive:false });
 
-// Troca de perfil (ficha) no topo, igual às outras páginas: guarda em localStorage e recarrega.
-// A ficha escolhida muda nick/clã mostrados no mapa. As ferramentas de ADM só aparecem se a ficha escolhida for ADM
-// (as regras do banco seguem a conta logada; isto é só a tela, para jogar/testar como jogador com as outras fichas).
-async function setupFichaSwitcher(uid) {
-  const select = document.getElementById("selectFicha");
-  if (!select) return;
-  try {
-    const ids = await loadLinkedFichaIds(uid);
-    const list = [];
-    for (const id of ids.includes(uid) ? ids : [uid, ...ids]) {
-      const snap = id === uid ? null : await getDoc(doc(db, "fichas", id));
-      const data = id === uid ? currentFicha : snap?.exists() ? snap.data() : null;
-      if (data) list.push({ id, nick:data.nick || id, cla:data.cla || "", nivel:data.nivel || 1, primary:data.isPrimary ?? (id === uid), data });
-    }
-    list.sort((a, b) => (b.primary - a.primary) || String(a.nick).localeCompare(String(b.nick)));
-    const saved = localStorage.getItem("selectedFichaUID");
-    const chosen = list.find(item => item.id === saved) || list.find(item => item.id === uid) || list[0];
-    if (chosen && chosen.id !== uid) currentFicha = { ...chosen.data };
-    currentFichaId = chosen?.id || uid;
-    // As permissões do banco continuam na conta; a visão do mapa segue a ficha selecionada.
-    isAdmin = isAdmin && currentFicha.admin === true;
-    select.innerHTML = list.map(item => `<option value="${escapeHtml(item.id)}"${item === chosen ? " selected" : ""}>${escapeHtml(item.nick)}${item.cla ? ` - ${escapeHtml(item.cla)}` : ""} (Lv ${Number(item.nivel) || 1})${item.primary ? " ⭐" : ""}</option>`).join("");
-    select.disabled = list.length <= 1;
-    select.addEventListener("change", () => {
-      if (!select.value) return;
-      localStorage.setItem("selectedFichaUID", select.value);
-      window.location.reload();
-    });
-  } catch (error) {
-    console.warn("Não foi possível carregar as fichas", error);
-    select.innerHTML = `<option>${escapeHtml(currentFicha?.nick || "Minha ficha")}</option>`;
-    select.disabled = true;
-  }
-}
-
 onAuthStateChanged(auth, async user => {
   if (!user) return;
   currentUser = user;
-  const ficha = await getDoc(doc(db, "fichas", user.uid));
-  if (!ficha.exists()) return;
-  currentFicha = ficha.data(); currentFichaId = user.uid; isAdmin = currentFicha.admin === true;
-  await setupFichaSwitcher(user.uid);
+  const { id, ficha, fichas } = await fichaAtiva(user.uid);
+  if (!ficha) return;
+  linkedFichas = fichas;
+  currentFicha = { ...ficha }; currentFichaId = id;
+  // As permissões do banco seguem a conta logada; a visão do mapa segue a ficha ativa: só a ficha ADM vê as ferramentas de ADM.
+  isAdmin = ficha.admin === true && fichas.some(item => item.id === user.uid && item.admin === true);
   document.getElementById("open-admin-creation").hidden = !isAdmin;
   document.getElementById("admin-pending-routes").hidden = !isAdmin;
   readHere();

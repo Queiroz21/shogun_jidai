@@ -1,7 +1,8 @@
-import { observeSession, db, loadLinkedFichaIds } from "./oauth.js";
+import { observeSession, db } from "./oauth.js";
+import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockCatalog, villageBalances } from "./estoque-vila.js";
 import {
-  collection, doc, getDoc, getDocs, limit, orderBy, query, runTransaction, where
+  collection, getDocs, limit, orderBy, query, runTransaction, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const byId = id => document.getElementById(id);
@@ -10,7 +11,7 @@ const form = byId("stock-form");
 const status = byId("stock-status");
 const save = byId("stock-save");
 let catalog = new Map();
-let session, villages = new Map(), revision = 0, villageRead = 0;
+let session, ativa, villages = new Map(), revision = 0, villageRead = 0;
 
 function showTable(element, labels, rows, empty) {
   element.replaceChildren();
@@ -51,8 +52,8 @@ async function loadGuild() {
   items.replaceChildren();
   if (!current) {
     status.textContent = villages.size
-      ? "Você não faz parte desta vila. Só quem é da vila ou do clã deposita no estoque; escolha uma das suas vilas acima."
-      : "Você ainda não faz parte de uma vila. Só quem é da vila ou do clã consulta e deposita no estoque.";
+      ? `${ativa.ficha.nick} não faz parte desta vila. Só quem é da vila ou do clã deposita no estoque; escolha uma das vilas acima.`
+      : `${ativa.ficha.nick} ainda não faz parte de uma vila. Só quem é da vila ou do clã consulta e deposita no estoque.`;
     return;
   }
   status.textContent = "Carregando estoque…";
@@ -69,14 +70,16 @@ async function loadGuild() {
       return [change.createdAt?.toDate().toLocaleString("pt-BR") ?? "—", catalog.get(change.itemId) ?? change.itemId,
         `${change.before} → ${change.after}`, change.reason];
     }), "Nenhuma movimentação.");
-    const canWrite = current.creatorId === session.uid || (current.vices ?? []).includes(session.uid);
+    // Gastar e corrigir: a ficha que criou a vila e o vice (as regras só aceitam vice pela ficha da própria conta).
+    const canWrite = fichaCriadora(current, session.uid, ativa.fichas) === ativa.id
+      || (ativa.id === session.uid && (current.vices ?? []).includes(ativa.id));
     for (const option of byId("stock-operation").options) option.disabled = option.value !== "add" && !canWrite;
     if (!canWrite) {
       byId("stock-operation").value = "add";
       byId("stock-quantity").min = 1;
     }
     form.hidden = false;
-    status.textContent = canWrite ? "Você pode registrar entradas, gastos e correções." : "Você pode consultar o saldo e registrar entradas.";
+    status.textContent = canWrite ? `${ativa.ficha.nick} pode registrar entradas, gastos e correções.` : `${ativa.ficha.nick} pode consultar o saldo e registrar entradas.`;
   } catch (error) {
     if (read === villageRead) status.textContent = "Não foi possível ler o estoque desta vila.";
     console.error(error);
@@ -92,29 +95,38 @@ async function start(user) {
   session = user;
   for (const id of ["guild-stock", "stock-form"]) byId(id).hidden = true;
   byId("stock-login").hidden = Boolean(user);
-  byId("stock-auth").textContent = user ? "Carregando fichas e vilas…" : "";
+  byId("stock-auth").textContent = user ? "Carregando a ficha e as vilas…" : "";
   if (!user) return;
   const locations = collection(db, "map_locations");
-  const ids = await loadLinkedFichaIds(user.uid);
-  const sheets = await Promise.all(ids.map(id => getDoc(doc(db, "fichas", id))));
-  // Ninja do clã deposita no povoado do próprio clã, menos quem começou como errante. Igual a isClanMember nas regras.
-  const clans = [...new Set([user.uid, ...ids.filter(id => id !== user.uid).slice(-3)]
-    .map(id => sheets[ids.indexOf(id)]?.data())
-    .filter(sheet => sheet?.cla && sheet.progressionStatus !== "legacy_frozen" && sheet.origem?.tipo !== "errante")
-    .map(sheet => sheet.cla))];
+  const resolvida = await fichaAtiva(user.uid);
+  if (currentRevision !== revision) return;
+  ativa = resolvida;
+  const { id, ficha, fichas, ids } = ativa;
+  if (!ficha) {
+    byId("stock-auth").textContent = "Esta conta ainda não tem ficha.";
+    return;
+  }
+  // Só as vilas da ficha ativa. Ninja do clã deposita no povoado do próprio clã, menos quem começou como errante;
+  // as regras (isClanMember) olham a ficha da conta e as 3 últimas vinculadas.
+  const ofClan = ficha.cla && ficha.progressionStatus !== "legacy_frozen" && ficha.origem?.tipo !== "errante"
+    && [user.uid, ...ids.filter(linked => linked !== user.uid).slice(-3)].includes(id);
   const [owned, joined, clan] = await Promise.all([
     getDocs(query(locations, where("creatorId", "==", user.uid))),
-    getDocs(query(locations, where("members", "array-contains-any", ids.slice(0, 30)))),
-    clans.length ? getDocs(query(locations, where("cla", "in", clans))) : { docs:[] }
+    getDocs(query(locations, where("members", "array-contains", id))),
+    ofClan ? getDocs(query(locations, where("cla", "==", ficha.cla))) : { docs:[] }
   ]);
   if (currentRevision !== revision) return;
-  villages = new Map([...owned.docs.filter(location => !createdByStaff(location.data())), ...clan.docs, ...joined.docs].filter(location => location.data().type === "vila")
+  villages = new Map([...owned.docs.filter(location => !createdByStaff(location.data())
+    && fichaCriadora(location.data(), user.uid, fichas) === id), ...clan.docs, ...joined.docs].filter(location => location.data().type === "vila")
     .map(location => [location.id, location.data()]));
   village.replaceChildren(...[...villages].map(([id, value]) => new Option(value.name ?? id, id)));
   const requestedVillage = new URLSearchParams(location.search).get("vila");
   if (villages.has(requestedVillage)) village.value = requestedVillage;
   else if (requestedVillage) village.selectedIndex = -1;
   byId("stock-auth").textContent = "";
+  byId("guild-stock-title").textContent = `Vilas de ${ficha.nick}`;
+  village.closest("label").hidden = !villages.size;
+  byId("stock-records").hidden = !villages.size;
   byId("guild-stock").hidden = false;
   if (currentRevision === revision) await loadGuild();
 }
@@ -162,7 +174,7 @@ form.addEventListener("submit", async event => {
 
 loadCatalog().catch(console.warn).finally(() => observeSession(user => {
   start(user).catch(error => {
-    byId("stock-auth").textContent = "Não foi possível carregar fichas e vilas.";
+    byId("stock-auth").textContent = "Não foi possível carregar a ficha e as vilas.";
     console.error(error);
   });
 }));

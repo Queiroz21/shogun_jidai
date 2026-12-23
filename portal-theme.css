@@ -69,6 +69,41 @@ body.portal-branded-nav #top-header { position: sticky; top: 0; }
   .portal-submenu { gap: 5px; }
   .portal-submenu a { font-size: 12px; min-height: 32px; height: auto; padding: 6px 8px; white-space: normal; }
 }
+/* Ficha ativa: a mesma barra em todas as páginas, logo abaixo do menu (ficha-ativa.js). */
+.portal-ficha {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 6px clamp(10px, 3vw, 32px);
+  background: #1d2a22;
+  border-bottom: 1px solid #4f7a5d;
+  color: #e6f3e9;
+  font: 500 14px/1.3 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+.portal-ficha[data-estado="fora"] { background: #33211a; border-color: #a5673f; color: #ffe9d8; }
+.portal-ficha[data-estado="carregando"] { background: #16111d; border-color: #51405e; color: #cbbad6; }
+.portal-ficha :is(select, a, button) {
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid #ff8a2b;
+  border-radius: .35rem;
+  background: #131426;
+  color: #fff;
+  font: 700 14px/1.2 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+.portal-ficha a { display: inline-flex; align-items: center; text-decoration: none; }
+.portal-ficha :is(a, button):hover { background: #3c2b4b; }
+.portal-ficha :is(select, a, button):focus-visible { outline: 2px solid #e7c4ff; outline-offset: 2px; }
+.portal-ficha-aviso { padding: 4px 8px; border-radius: .35rem; background: #6a3a12; color: #fff; }
 body.portal-auth.portal-branded { display: flex; flex-direction: column; padding-top: 0; gap: 1.25rem; }
 .portal-auth .portal-brand-bar { width: 100vw; align-self: center; flex-shrink: 0; }
 .portal-auth .auth-brand { display: none; }

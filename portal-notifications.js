@@ -1,4 +1,5 @@
-import { auth, db, loadLinkedFichaIds } from "./oauth.js";
+import { auth, db } from "./oauth.js";
+import { fichaAtiva } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { collection, limit, onSnapshot, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -32,7 +33,8 @@ function readSeen(uid) {
 
 async function listenForNotices(user) {
   if (location.pathname.endsWith("/login.html") || location.pathname.endsWith("/cadastro.html")) return;
-  const ids = await loadLinkedFichaIds(user.uid);
+  const { ids, fichas } = await fichaAtiva(user.uid);
+  const nickOf = id => fichas.find(ficha => ficha.id === id)?.nick;
   if (sessionUid !== user.uid) return;
   const byFicha = new Map();
   const dismissed = new Set();
@@ -61,7 +63,7 @@ async function listenForNotices(user) {
       const entry = document.createElement("div");
       entry.className = "portal-notice-entry";
       const title = document.createElement("strong");
-      title.textContent = notice.title || "Ficha atualizada";
+      title.textContent = [fichas.length > 1 ? nickOf(notice.receiverId) : "", notice.title || "Ficha atualizada"].filter(Boolean).join(" · ");
       const message = document.createElement("p");
       message.textContent = notice.message || "Confira sua ficha.";
       entry.append(title, message);

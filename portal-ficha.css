@@ -27,7 +27,6 @@ body.ficha-look .header-menu-toggle { border-color: var(--ficha-line); backgroun
 @media (max-width: 1050px) {
   body.ficha-look #header-right { border-color: var(--ficha-line); background: #1a1226fa; }
 }
-body.ficha-look #selectFicha { background: var(--ficha-field) !important; color: var(--ficha-text) !important; border-color: #c9789a !important; }
 
 /* ---------- Fundo com arte e folhas (igual à criação de ficha) ---------- */
 html body.ficha-art,

@@ -1,6 +1,7 @@
 // Loja dinâmica com ciclos de 48 horas.
 
-import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
+import { auth, db, requireAuth } from "./oauth.js";
+import { fichaAtiva } from "./ficha-ativa.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
   query, where, limit, deleteDoc, runTransaction
@@ -118,11 +119,7 @@ onAuthStateChanged(auth, async (user) => {
   }
   currentUID = user.uid;
 
-  // Verificar se há ficha selecionada em localStorage (para múltiplas fichas)
-  const selectedFichaUID = localStorage.getItem("selectedFichaUID");
-  const linkedFichaIds = await loadLinkedFichaIds(currentUID);
-  fichaACarregar = selectedFichaUID && linkedFichaIds.includes(selectedFichaUID) ? selectedFichaUID : currentUID;
-  if (selectedFichaUID && selectedFichaUID !== fichaACarregar) localStorage.setItem("selectedFichaUID", fichaACarregar);
+  fichaACarregar = (await fichaAtiva(currentUID)).id;
 
   // Setup navegação
   const btnPerfil = document.getElementById("btnPerfil");
@@ -134,9 +131,6 @@ onAuthStateChanged(auth, async (user) => {
   if (btnInvocacoes) btnInvocacoes.addEventListener("click", () => window.location.href = "invocacoes.html");
   if (btnHabilidades) btnHabilidades.addEventListener("click", () => window.location.href = "arvore_habilidade.html");
   if (btnAdmin) btnAdmin.addEventListener("click", () => window.location.href = "admin.html");
-
-  // Carregar fichas disponíveis e popular dropdown
-  await carregarFichasDisponiveisLoja();
 
   // Verificar admin
   const principalSnap = await getDoc(doc(db, "fichas", currentUID));
@@ -152,75 +146,6 @@ onAuthStateChanged(auth, async (user) => {
   atualizarDisplay();
   iniciarTimer();
 });
-
-/* =========================================================
-   MÚLTIPLAS FICHAS - CARREGAR E TROCAR (Loja)
-========================================================= */
-async function carregarFichasDisponiveisLoja() {
-  try {
-    const selectFicha = document.getElementById("selectFicha");
-    if (!selectFicha) return;
-
-    // Buscar linked accounts do UID autenticado
-    let fichasUIDs = await loadLinkedFichaIds(currentUID);
-    // evitar duplicatas caso o documento contenha o mesmo uid mais de uma vez
-    if (Array.isArray(fichasUIDs)) {
-      fichasUIDs = Array.from(new Set(fichasUIDs));
-    }
-
-    // Carregar dados de todas as fichas
-    const fichasCarregadas = [];
-    for (const uid of fichasUIDs) {
-      const fichSnap = await getDoc(doc(db, "fichas", uid));
-      if (fichSnap.exists()) {
-        fichasCarregadas.push({
-          uid,
-          nick: fichSnap.data().nick,
-          cla: fichSnap.data().cla,
-          nivel: fichSnap.data().nivel || 1,
-          isPrimary: fichSnap.data().isPrimary ?? true
-        });
-      }
-    }
-
-    // Ordenar: primary primeiro, depois by nick
-    fichasCarregadas.sort((a, b) => {
-      if (a.isPrimary !== b.isPrimary) return b.isPrimary - a.isPrimary;
-      return a.nick.localeCompare(b.nick);
-    });
-
-    // Preencher select (aparece apenas se tem múltiplas fichas)
-    const selectedFichaUID = localStorage.getItem("selectedFichaUID") || currentUID;
-    selectFicha.innerHTML = fichasCarregadas.map(f =>
-      `<option value="${f.uid}" ${f.uid === selectedFichaUID ? 'selected' : ''}>${f.nick} - ${f.cla} (Lv ${f.nivel}) ${f.isPrimary ? '⭐' : ''}</option>`
-    ).join("");
-
-    // Se só tem 1 ficha, desabilitar mas manter o combo visível
-    if (fichasCarregadas.length <= 1) {
-      selectFicha.disabled = true;
-    } else {
-      selectFicha.disabled = false;
-    }
-
-    // Listener para trocar de ficha
-    selectFicha.removeEventListener("change", trocaFichaSemReloadLoja);
-    selectFicha.addEventListener("change", trocaFichaSemReloadLoja);
-  } catch (err) {
-
-  }
-}
-
-async function trocaFichaSemReloadLoja(e) {
-  const novoUID = e.target.value;
-  if (!novoUID) return;
-
-  localStorage.setItem("selectedFichaUID", novoUID);
-  fichaACarregar = novoUID; // Atualizar variável global
-
-  await carregarDados();
-  atualizarDisplay();
-  iniciarTimer();
-}
 
 /* =========================================================
    CARREGAR DADOS INICIAIS

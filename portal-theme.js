@@ -142,6 +142,8 @@
     if (location.protocol !== "file:") import("./oauth.js").then(({ observeSession }) => {
       observeSession(user => { signOut.hidden = !user; });
     }).catch(error => console.warn("Menu da conta indisponível.", error));
+    if (location.protocol !== "file:") import("./ficha-ativa.js").then(({ montarBarraDaFicha }) => montarBarraDaFicha(nav))
+      .catch(error => console.warn("Ficha ativa indisponível.", error));
   }
 
   function setTheme(value) {
@@ -181,7 +183,7 @@
     banner.append(controls);
     setTheme(root.dataset.portalTheme);
     setupPortalNavigation(banner);
-    if (location.protocol !== "file:") import("./portal-notifications.js?v=avisos2").catch(error => console.warn("Avisos do portal indisponíveis", error));
+    if (location.protocol !== "file:") import("./portal-notifications.js?v=ficha-ativa1").catch(error => console.warn("Avisos do portal indisponíveis", error));
     if (!document.querySelector(".wiki-guide")) {
       import("./guia-flutuante.js?v=bolsa-perfil1").catch(error => console.warn("Guia da Wiki indisponível.", error));
     }

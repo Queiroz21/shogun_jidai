@@ -6,6 +6,7 @@
 import { getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, updateDoc, serverTimestamp, collection, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { fichaAtiva } from "./ficha-ativa.js";
 
 const norm = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 const CATEGORIA = { fogo: "fogo", agua: "agua", vento: "ventos", ventos: "ventos", relampago: "relampago", raio: "relampago", pedra: "pedra", terra: "pedra" };
@@ -316,8 +317,8 @@ async function grantKit(db, fichaId, kit, areaId, cla, arma, armadura) {
   const auth = getAuth(app), db = getFirestore(app);
   onAuthStateChanged(auth, async user => {
     if (!user) return;
-    const fichaId = localStorage.getItem("selectedFichaUID") || user.uid;
     try {
+      const { id: fichaId } = await fichaAtiva(user.uid);
       const snap = await getDoc(doc(db, "fichas", fichaId));
       if (!snap.exists()) return;
       const ficha = snap.data();

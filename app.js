@@ -1,6 +1,7 @@
 // app.js — FINAL CORRIGIDO (XP + LEVEL UP + POPUP)
 
-import { auth, db, requireAuth, loadLinkedFichaIds } from "./oauth.js";
+import { auth, db, requireAuth } from "./oauth.js";
+import { fichaAtiva } from "./ficha-ativa.js";
 import { pontosPorAvanco } from "./ficha-base.js";
 import { avisarSubidaDeNivel } from "./subida-nivel.js?v=1";
 import { wikiSkillSlug } from "./skill-wiki.js?v=1";
@@ -281,9 +282,7 @@ onAuthStateChanged(auth, async user => {
 
   currentUID = user.uid;
 
-  // Verificar se há ficha selecionada em localStorage (para múltiplas fichas)
-  const selectedFichaUID = localStorage.getItem("selectedFichaUID");
-  const fichaACarregar = selectedFichaUID || currentUID;
+  const { id: fichaACarregar } = await fichaAtiva(currentUID);
   currentFichaUID = fichaACarregar;
 
   const snap = await getDoc(doc(db, "fichas", fichaACarregar));
@@ -308,9 +307,6 @@ onAuthStateChanged(auth, async user => {
   showLegacyFrozenNotice();
 
 
-
-  // Carregar fichas disponíveis e popular dropdown
-  await carregarFichasDisponiveis();
 
   // Mostra botão admin se usuário for admin (só da conta principal)
   const principalSnap = await getDoc(doc(db, "fichas", currentUID));
@@ -448,67 +444,6 @@ skillSearchForm.addEventListener("submit", event => {
   event.preventDefault();
   showSkillMatches(true);
 });
-
-/* =========================================================
-   MÚLTIPLAS FICHAS - CARREGAR E TROCAR
-========================================================= */
-async function carregarFichasDisponiveis() {
-  try {
-    const selectFicha = document.getElementById("selectFicha");
-    if (!selectFicha) return;
-
-    // Buscar linked accounts do UID autenticado
-    const fichasUIDs = await loadLinkedFichaIds(currentUID);
-
-    // Carregar dados de todas as fichas
-    const fichasCarregadas = [];
-    for (const uid of fichasUIDs) {
-      const fichSnap = await getDoc(doc(db, "fichas", uid));
-      if (fichSnap.exists()) {
-        fichasCarregadas.push({
-          uid,
-          nick: fichSnap.data().nick,
-          cla: fichSnap.data().cla,
-          nivel: fichSnap.data().nivel || 1,
-          isPrimary: fichSnap.data().isPrimary ?? true
-        });
-      }
-    }
-
-    // Ordenar: primary primeiro, depois by nick
-    fichasCarregadas.sort((a, b) => {
-      if (a.isPrimary !== b.isPrimary) return b.isPrimary - a.isPrimary;
-      return a.nick.localeCompare(b.nick);
-    });
-
-    // Preencher select (aparece apenas se tem múltiplas fichas)
-    const selectedFichaUID = localStorage.getItem("selectedFichaUID") || currentUID;
-    selectFicha.innerHTML = fichasCarregadas.map(f =>
-      `<option value="${f.uid}" ${f.uid === selectedFichaUID ? 'selected' : ''}>${f.nick} - ${f.cla} (Lv ${f.nivel}) ${f.isPrimary ? '⭐' : ''}</option>`
-    ).join("");
-
-    // Se só tem 1 ficha, desabilitar mas manter o combo visível
-    if (fichasCarregadas.length <= 1) {
-      selectFicha.disabled = true;
-    } else {
-      selectFicha.disabled = false;
-    }
-
-    // Listener para trocar de ficha
-    selectFicha.removeEventListener("change", trocaFichaSemReload);
-    selectFicha.addEventListener("change", trocaFichaSemReload);
-  } catch (err) {
-
-  }
-}
-
-function trocaFichaSemReload(e) {
-  const novoUID = e.target.value;
-  if (!novoUID) return;
-
-  localStorage.setItem("selectedFichaUID", novoUID);
-  window.location.reload();
-}
 
 /* =========================================================
    LEVEL UP — XP REAL + POPUP

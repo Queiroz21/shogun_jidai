@@ -1,6 +1,6 @@
 // admin.js — Painel Administrativo para Admins
 
-import { auth, db, loadLinkedFichaIds } from "./oauth.js";
+import { auth, db } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -138,91 +138,9 @@ onAuthStateChanged(auth, async user => {
 
   currentAdmin = true;
 
-  // Atualizar header com info do admin
-  const playerXpElement = document.getElementById("playerOnlyXp");
-  const playerPontosElement = document.getElementById("playerOnlyPontos");
-
-  if (playerXpElement) {
-    const isAtNormalLevelCap = userData.nivel === MAX_PLAYER_LEVEL;
-    const nextLevelXP = xpTotalForLevel(userData.nivel + 1);
-    playerXpElement.textContent = isAtNormalLevelCap
-      ? `XP: ${userData.xp || 0} · Nível máximo`
-      : `XP: ${userData.xp || 0} / ${nextLevelXP}`;
-  }
-  if (playerPontosElement) {
-    playerPontosElement.textContent = `Pontos: ${userData.pontos || 0}`;
-  }
-
-  // Carregar fichas disponíveis (múltiplas contas)
-  await carregarFichasDisponiveisAdmin();
-
   // Inicializa a página
   initAdmin();
 });
-
-/* =========================================================
-   MÚLTIPLAS FICHAS - CARREGAR E TROCAR (Admin)
-========================================================= */
-async function carregarFichasDisponiveisAdmin() {
-  try {
-    const selectFicha = document.getElementById("selectFicha");
-    if (!selectFicha) return;
-
-    // Buscar linked accounts do UID autenticado
-    let fichasUIDs = await loadLinkedFichaIds(currentUID);
-    // evitar UID duplicado caso o documento de links tenha entradas repetidas
-    if (Array.isArray(fichasUIDs)) {
-      fichasUIDs = Array.from(new Set(fichasUIDs));
-    }
-
-    // Carregar dados de todas as fichas
-    const fichasCarregadas = [];
-    for (const uid of fichasUIDs) {
-      const fichSnap = await getDoc(doc(db, "fichas", uid));
-      if (fichSnap.exists()) {
-        fichasCarregadas.push({
-          uid,
-          nick: fichSnap.data().nick,
-          cla: fichSnap.data().cla,
-          nivel: fichSnap.data().nivel || 1,
-          isPrimary: fichSnap.data().isPrimary ?? true
-        });
-      }
-    }
-
-    // Ordenar: primary primeiro, depois by nick
-    fichasCarregadas.sort((a, b) => {
-      if (a.isPrimary !== b.isPrimary) return b.isPrimary - a.isPrimary;
-      return a.nick.localeCompare(b.nick);
-    });
-
-    // Preencher select (aparece apenas se tem múltiplas fichas)
-    const selectedFichaUID = localStorage.getItem("selectedFichaUID") || currentUID;
-    selectFicha.innerHTML = fichasCarregadas.map(f =>
-      `<option value="${f.uid}" ${f.uid === selectedFichaUID ? 'selected' : ''}>${f.nick} - ${f.cla} (Lv ${f.nivel}) ${f.isPrimary ? '⭐' : ''}</option>`
-    ).join("");
-
-    // Se só tem 1 ficha, esconder select
-    if (fichasCarregadas.length <= 1) {
-      selectFicha.style.display = "none";
-    }
-
-    // Listener para trocar de ficha
-    selectFicha.removeEventListener("change", trocaFichaSemReloadAdmin);
-    selectFicha.addEventListener("change", trocaFichaSemReloadAdmin);
-  } catch (err) {
-
-  }
-}
-
-function trocaFichaSemReloadAdmin(e) {
-  const novoUID = e.target.value;
-  if (!novoUID) return;
-
-  localStorage.setItem("selectedFichaUID", novoUID);
-  window.location.reload();
-}
-
 
 /* =========================================================
    INICIALIZAÇÃO DO PAINEL

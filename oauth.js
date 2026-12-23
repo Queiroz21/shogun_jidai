@@ -57,12 +57,36 @@ export async function loadLinkedFichaIds(uid) {
 }
 
 /* A conta permanece conectada neste navegador até o logout explícito. */
+let sessaoCompartilhada = true;
 try {
   await setPersistence(auth, browserLocalPersistence);
 } catch (error) {
   console.warn("Persistência local indisponível; usando a sessão desta aba", error);
+  sessaoCompartilhada = false;
   await setPersistence(auth, browserSessionPersistence);
 }
+
+/* O Firebase não avisa as outras abas depois do setPersistence: sem isto, quem sai (ou troca de conta) em uma aba
+   continua aparecendo como logado nas que já estavam abertas. */
+const chaveDaSessao = `firebase:authUser:${firebaseConfig.apiKey}:${app.name}`;
+let conferencia;
+// Espera um instante: toda página que abre apaga e regrava essa chave ao iniciar a sessão.
+function conferirSessao() {
+  clearTimeout(conferencia);
+  conferencia = setTimeout(async () => {
+    await auth.authStateReady();
+    if (!sessaoCompartilhada) return;
+    const salva = JSON.parse(localStorage.getItem(chaveDaSessao) || "null");
+    if (!salva) {
+      if (auth.currentUser) signOut(auth);
+    } else if (salva.uid !== auth.currentUser?.uid && !/\/(login|cadastro)(\.html)?$/.test(location.pathname)) {
+      location.reload();
+    }
+  }, 1500);
+}
+window.addEventListener("storage", event => { if (event.key === chaveDaSessao || event.key === null) conferirSessao(); });
+// Página que o navegador guardou inteira e reabre pelo botão Voltar.
+window.addEventListener("pageshow", event => { if (event.persisted) conferirSessao(); });
 
 export function observeSession(callback) {
   return onAuthStateChanged(auth, callback);
@@ -70,6 +94,7 @@ export function observeSession(callback) {
 
 export async function logout() {
   await signOut(auth);
+  localStorage.removeItem("selectedFichaUID");
   window.location.href = "index.html";
 }
 
@@ -226,8 +251,9 @@ if (document.getElementById("btnLogin")) {
     const senha = document.getElementById("senha").value;
 
     try {
-      const credential = await signInWithEmailAndPassword(auth, email, senha);
-      localStorage.setItem("selectedFichaUID", credential.user.uid);
+      await signInWithEmailAndPassword(auth, email, senha);
+      // ficha-ativa.js reabre a última ficha usada por esta conta.
+      localStorage.removeItem("selectedFichaUID");
       window.location.href = "arvore_habilidade.html";
     } catch (e) {
       alert("Erro ao logar: " + e.message);

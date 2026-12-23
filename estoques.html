@@ -13,9 +13,9 @@
     }
   </script>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
-  <link rel="stylesheet" href="portal-theme.css?v=menu-centro2">
+  <link rel="stylesheet" href="portal-theme.css?v=ficha-ativa1">
   <link rel="stylesheet" href="expedicoes.css">
-  <script src="portal-theme.js?v=catalogo-unico1"></script>
+  <script src="portal-theme.js?v=ficha-ativa1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -36,7 +36,7 @@
     <h1>Estoque da vila</h1>
     <p><a href="perfil.html#profile-carga">Consultar minha bolsa na ficha</a></p>
     <p id="stock-auth" role="status">Verificando sessão…</p>
-    <p id="stock-login" hidden><a href="login.html">Entrar para abrir o estoque da vila</a></p>
+    <p id="stock-login" hidden><a href="login.html">Entre na sua conta para ver o estoque das vilas da sua ficha</a></p>
     <section id="guild-stock" class="expedition-panel" hidden aria-labelledby="guild-stock-title">
       <h2 id="guild-stock-title">Estoque da vila</h2>
       <label>Vila, aldeia ou assentamento<select id="stock-village"></select></label>
@@ -53,11 +53,13 @@
         <label>Motivo<input id="stock-reason" minlength="3" maxlength="160" required placeholder="Ex.: lote da expedição aprovado"></label>
         <button id="stock-save" type="submit">Registrar movimentação</button>
       </form>
-      <h3>Movimentações recentes</h3>
-      <div id="stock-history" class="expedition-table"></div>
+      <div id="stock-records">
+        <h3>Movimentações recentes</h3>
+        <div id="stock-history" class="expedition-table"></div>
+      </div>
     </section>
   </main>
-  <script type="module" src="estoques.js?v=bolsa-perfil1"></script>
+  <script type="module" src="estoques.js?v=ficha-ativa1"></script>
   <script type="module" src="clas-links.js?v=links1"></script>
 </body>
 </html>
