@@ -4,8 +4,10 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runT
 import { bentoWaiver, routeBentoRank } from "./mapa-provisoes.js?v=travessias1";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
-import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, zoneById, zoneFor } from "./mapa-tiles.js?v=corte-regioes1";
-import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=corte-regioes1";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=ranka1";
+import { collectTileFor, drawLocalItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=4";
+import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=2";
+import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=ranka1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -47,6 +49,8 @@ let selectedPiece = "pan";
 // Mapa local em tiles: modelo do terreno, atlas carregado e legendas (só dono, grupo e liberados veem).
 let regionModel = null;
 let regionTileset = null;
+let regionCollect = { groups:[], spots:[] };  // vegetais, madeiras e outras coletas à vista no mapa local
+let showRegionCollect = true;
 let regionLabels = null;
 let regionLabelsDirty = false;
 let regionCanEdit = false;
@@ -518,6 +522,11 @@ async function exportVillageMap() {
       }
       if (lot && currentRegion?.lot && currentRegion.lot.dx === dx && currentRegion.lot.dy === dy) pieces = regionPieces;
       const tileContext = tile.getContext("2d"); tileContext.imageSmoothingEnabled = false;
+      if (showRegionCollect) {
+        const place = lot ? lotLocation(home, dx, dy) : home;
+        const collect = await collectAt(place, model, regionTileset).catch(() => null);
+        if (collect) drawCollect(tileContext, visibleCollectSpots(collect, pieces, regionTileset.manifest), regionTileset, 34);
+      }
       await drawPieces(tileContext, pieces, 34);
       context.drawImage(tile, (dx - minX) * 50 * cell, (dy - minY) * 50 * cell, 50 * cell, 50 * cell);
     }
@@ -1442,6 +1451,8 @@ async function exportRegionMap() {
       const backgroundSource = biome === "snow" ? "assets/battlemap-snow.png" : ["desert", "volcanic"].includes(biome) ? "assets/battlemap-desert.png" : "assets/battlemap-forest.png";
       context.drawImage(await loadCanvasImage(backgroundSource), 0, 0, size, size);
     }
+    const collectCanvas = document.querySelector("#region-grid canvas.region-collect-layer");
+    if (collectCanvas) context.drawImage(collectCanvas, 0, 0, size, size);
     context.strokeStyle = tileCanvas ? "rgba(0,0,0,.12)" : "rgba(235,245,230,.22)"; context.lineWidth = 1;
     for (let line = 0; line <= 50; line++) {
       context.beginPath(); context.moveTo(line * cell, 0); context.lineTo(line * cell, size); context.stroke();
@@ -1769,6 +1780,92 @@ async function buildRegionModel(location, tileset) {
   }
   return generateRegionMap(location, tileset.manifest);
 }
+// ---------- Vegetais, madeiras e ervas no mapa local ----------
+// Cada mapa sorteia, entre os itens da região do mapa-mundi, o que aparece nele (coleta-regioes.js); pode não sair nada.
+// O sorteio usa o id do local como semente: não muda ao reabrir, vale para os mapas que já existem e nada é gravado no banco.
+let collectCatalog = null;
+const loadCollectCatalog = () => collectCatalog ||= Promise.all(["data/craft.json?v=consumiveis3", "data/coleta-mundo.json?v=origem1", "data/oficios.json?v=animais2"].map(url => fetch(url).then(response => {
+  if (!response.ok) throw new Error(url);
+  return response.json();
+}))).then(([craft, coleta, oficios]) => ({ animals:oficios.animais, items:[...craft.itens.filter(entry => !entry.tipo.startsWith("erva-")), ...herbsWithAreas(craft.itens, coleta), ...coleta.minerios.filter(entry => !craft.itens.some(other => other.id === entry.id))], bands:coleta.faixas }))
+  .catch(error => { collectCatalog = null; throw error; });
+async function collectAt(location, model, tileset) {
+  const area = editorAreaAt(location);
+  if (!area || area.categoria === "mar") return { groups:[], spots:[] };
+  const { items, bands, animals } = await loadCollectCatalog();
+  const random = seededRandom(`${location.id}:coleta`), tiles = tileset.manifest.tiles;
+  const groups = localCollectGroups(area.id, drawLocalItems(area.id, items, bands, random), bands, tiles);
+  const collected = placeCollectSpots(model, groups, random);
+  // Bandidos e animais agressivos: sorteio à parte, também com semente fixa pelo id.
+  const chance = seededRandom(`${location.id}:perigos`), errante = errantAreaAt(location);
+  const prefix = errante ? `caca-errante-${errante}-` : `caca-${huntFaunaAt(location)}-`;
+  const dangers = drawDangers(area.id, bands, fierceAnimals(animals, prefix), tiles, chance);
+  // O rank A vem do sorteio feito na criação do local e fica só no mapa principal dele, não nos lotes.
+  if (location.bandidoRankA && !location.lot) dangers.unshift(eliteGroup(tiles, seededRandom(`${location.id}:rank-a`)));
+  return { area, groups, regionGroups:localCollectGroups(area.id, items, bands, tiles), items, spots:[...collected, ...placeDangers(model, dangers, collected, chance)] };
+}
+// 2% dos locais novos nascem com um bandido rank A. No mar não há mapa de terra para ele aparecer.
+function rollElite(location, random) {
+  const area = editorAreaAt(location);
+  return Boolean(area) && area.categoria !== "mar" && random() < ELITE_CHANCE;
+}
+const ELITE_NOTICE = `<p class="elite-notice">⚠ Bandido rank A</p>`;
+const kindOf = kind => kind === "perigo" ? PERIGO : LOCAL_KINDS[kind];
+// Pontos à vista: os da região que não ficaram debaixo de uma peça, mais as peças de coleta colocadas pelo editor.
+function visibleCollectSpots(collect, pieces, manifest) {
+  const placed = [...pieces].filter(([, type]) => type.startsWith("t:") && ["coleta", "inimigo"].includes(manifest.tiles[type.slice(2)]?.c)).map(([key, type]) => {
+    const [x, y] = key.split(":").map(Number), tile = type.slice(2), meta = manifest.tiles[tile];
+    // Peça posta à mão que não saiu no sorteio: a legenda usa o que esse tile representa na região.
+    const known = [...collect.groups, ...(collect.regionGroups || [])].find(group => group.tile === tile);
+    const kind = meta.g === "madeira" ? "madeira" : meta.g === "recurso" ? "vegetais" : meta.g === "inimigo" ? "perigo" : meta.g === "erva" ? (tile.startsWith("erva-medicinal") ? "medicinais" : "venenosas") : null;
+    return { x, y, tile, piece:true, group:known || { tile, kind, nome:meta.n, ranks:"", items:(collect.items || []).filter(entry => !kind && collectTileFor(entry, manifest.tiles) === tile) } };
+  });
+  return [...collect.spots.filter(spot => !pieces.has(`${spot.x}:${spot.y}`) && !villageBuildingAt(pieces, spot.x, spot.y)), ...placed];
+}
+function drawCollect(context, spots, tileset, cell) {
+  context.save(); context.imageSmoothingEnabled = false;
+  spots.flatMap(spectreTiles).forEach(part => drawTile(context, tileset, part.tile, part.x, part.y, cell));
+  spots.forEach(spot => {
+    // O espectro já destaca o rank A: sem o selo redondo por cima dele.
+    if (spectreTiles(spot).length) return spot.piece || drawTile(context, tileset, spot.tile, spot.x, spot.y, cell);
+    const color = kindOf(spot.group.kind)?.cor || "#8fd3ff";
+    context.beginPath(); context.arc((spot.x + .5) * cell, (spot.y + .5) * cell, cell * .56, 0, Math.PI * 2);
+    context.fillStyle = `${color}55`; context.fill();
+    context.lineWidth = Math.max(1.5, cell * .07); context.strokeStyle = "#000b"; context.stroke();
+    context.lineWidth = Math.max(1, cell * .05); context.strokeStyle = color; context.stroke();
+    if (!spot.piece) drawTile(context, tileset, spot.tile, spot.x, spot.y, cell);
+  });
+  context.restore();
+}
+function renderRegionCollect() {
+  const grid = document.getElementById("region-grid"), box = document.getElementById("region-collect");
+  grid.querySelector("canvas.region-collect-layer")?.remove();
+  const spots = regionTileset && regionModel ? visibleCollectSpots(regionCollect, regionPieces, regionTileset.manifest) : [];
+  regionCollect.visible = spots;
+  box.hidden = !spots.length && !regionCollect.area;
+  document.getElementById("region-collect-title").textContent = `Coleta${regionCollect.area ? ` · ${regionCollect.area.nome}` : ""}${spots.some(spot => spot.group.kind !== "perigo") ? "" : spots.length ? " · só perigo neste mapa, nada para colher" : " · nada de especial neste mapa"}`;
+  document.getElementById("toggle-collect").hidden = !spots.length;
+  document.getElementById("region-collect-list").replaceChildren();
+  if (!spots.length) return;
+  if (showRegionCollect) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "region-collect-layer"; canvas.width = canvas.height = 50 * 34;
+    drawCollect(canvas.getContext("2d"), spots, regionTileset, 34);
+    (grid.querySelector("canvas.region-base") || grid.firstChild).after(canvas);
+  }
+  const groups = [...new Set(spots.map(spot => spot.group))].filter((group, index, list) => list.findIndex(other => other.kind === group.kind && other.tile === group.tile) === index);
+  const chip = group => {
+    const [column, row] = regionTileset.manifest.pos[group.tile];
+    return `<button type="button" class="collect-chip kind-${group.kind || "outros"}" data-collect-tile="${escapeHtml(group.tile)}"><i style="--c:${column};--r:${row}"></i>${escapeHtml(group.nome)}${group.ranks ? ` <small>${escapeHtml(group.ranks)}</small>` : ""}</button>`;
+  };
+  const row = (title, list) => list.length ? `<div class="collect-row"><strong>${title}</strong>${list.map(chip).join("")}</div>` : "";
+  document.getElementById("region-collect-list").innerHTML = Object.entries(LOCAL_KINDS).map(([kind, info]) => row(`${info.icon} ${info.short}`, groups.filter(group => group.kind === kind))).join("")
+    + row("⛏ Minérios", groups.filter(group => !group.kind))
+    + row(`${PERIGO.icon} ${PERIGO.short}`, groups.filter(group => group.kind === "perigo"));
+}
+const collectSpotAt = (x, y) => showRegionCollect ? regionCollect.visible?.find(spot => spot.x === x && spot.y === y) || null : null;
+const dangerText = group => `<strong>${PERIGO.icon} ${escapeHtml(group.nome)}${group.ranks ? ` (rank ${escapeHtml(group.ranks)})` : ""}</strong>${group.gang ? `: ${escapeHtml(group.papeis.join(", "))}${group.origem ? ` · ${escapeHtml(group.origem)}` : ""}` : group.animal ? `: ${escapeHtml(group.animal.comportamento)}` : ""}${group.animal ? "" : ` · <a href="expedicoes.html">Roleta de encontros</a>`}`;
+const collectText = group => group.kind === "perigo" ? dangerText(group) : `<strong>${LOCAL_KINDS[group.kind]?.icon || "🌿"} ${escapeHtml(group.nome)}</strong>${group.items.length ? `: ${group.items.map(entry => `<a href="craft.html#item/${encodeURIComponent(entry.id)}">${escapeHtml(entry.nome)}</a> (${escapeHtml(entry.rank || "—")}${isBentoVegetable(entry) ? " 🍱" : ""})`).join(", ")}` : ""}`;
 const buildingNames = () => Object.keys(regionTileset?.manifest.buildings || {});
 // Peça `t:casa-1-2-0` → construção casa-1, linha 2, coluna 0
 function buildingPieceInfo(type) {
@@ -1815,7 +1912,8 @@ function ensureLabelDraft() {
 }
 function showLabelTip(x, y) {
   const tip = document.getElementById("region-label-tip");
-  const label = labelAt(x, y);
+  const spot = collectSpotAt(x, y);
+  const label = labelAt(x, y) || (spot && { x, y, name:`${kindOf(spot.group.kind)?.icon || "🌿"} ${spot.group.nome}${spot.group.ranks ? ` · rank ${spot.group.ranks}` : ""}` });
   if (!tip) return;
   if (!label) { tip.hidden = true; return; }
   tip.style.setProperty("--lx", label.x); tip.style.setProperty("--ly", label.y);
@@ -1947,7 +2045,7 @@ async function openRegion(location, { exact = false } = {}) {
     link.textContent = location.errantSettlement ? "Ver assentamento na Wiki" : "Ver clã na Wiki";
     info.append(document.createTextNode(" · "), link);
   }
-  document.getElementById("region-occupants").innerHTML = occupantTags(location);
+  document.getElementById("region-occupants").innerHTML = occupantTags(location) + (isAdmin && location.bandidoRankA && !location.lot ? ELITE_NOTICE : "");
   document.getElementById("region-coordinates").textContent = `Posição no mundo: ${formatPoint(location)}`;
   document.getElementById("region-icon").innerHTML = locationIcon(home.type, home);
   syncRegionScale(home);
@@ -1968,6 +2066,7 @@ async function openRegion(location, { exact = false } = {}) {
   }
   const grid = document.getElementById("region-grid");
   grid.className = selectedPiece !== "pan" ? "building" : "";
+  regionCollect = { groups:[], spots:[] };
   grid.innerHTML = tiles.join("") + `<div id="region-label-tip" class="region-label-tip" hidden></div><div id="region-label-select" class="region-label-tip selecting" hidden></div>`;
   regionModel = null;
   try {
@@ -2010,6 +2109,9 @@ async function openRegion(location, { exact = false } = {}) {
     const tile = grid.querySelector(`[data-x="${x}"][data-y="${y}"]`);
     if (tile) renderRegionPiece(tile, type);
   });
+  try { if (regionModel) regionCollect = await collectAt(location, regionModel, regionTileset); }
+  catch (error) { console.warn("Vegetais e madeiras do mapa local indisponíveis:", error); }
+  renderRegionCollect();
   // Construção local em revisão: sem receita e débito verificáveis no servidor, só a ADM edita.
   const canEdit = isAdmin && !home.errantSettlement;
   regionCanEdit = canEdit;
@@ -2053,8 +2155,9 @@ function showTileInfo(tile) {
   const piece = regionPieces.get(`${x}:${y}`);
   const pieceName = pieceLabel(piece);
   const label = labelAt(x, y);
+  const spot = collectSpotAt(x, y);
   const distance = currentSpawn ? Math.round(Math.hypot(x - currentSpawn.x, y - currentSpawn.y)) : 0;
-  document.getElementById("region-tile-info").innerHTML = `Quadrante ${x + 1}, ${y + 1}${spawn ? ` · ponto de spawn <strong>${escapeHtml(spawn.name)}</strong>` : ""}${currentSpawn && distance ? ` · ${distance} quadrado(s) de onde você está` : " · você está aqui"}${pieceName ? ` · peça: ${pieceName}` : ""}${label ? ` · <strong>🏷 ${escapeHtml(label.name)}</strong>` : ""}`;
+  document.getElementById("region-tile-info").innerHTML = `Quadrante ${x + 1}, ${y + 1}${spawn ? ` · ponto de spawn <strong>${escapeHtml(spawn.name)}</strong>` : ""}${currentSpawn && distance ? ` · ${distance} quadrado(s) de onde você está` : " · você está aqui"}${pieceName ? ` · peça: ${pieceName}` : ""}${label ? ` · <strong>🏷 ${escapeHtml(label.name)}</strong>` : ""}${spot ? ` · ${collectText(spot.group)}` : ""}`;
   document.querySelectorAll(".region-tile.is-inspected").forEach(item => item.classList.remove("is-inspected"));
   tile.classList.add("is-inspected");
 }
@@ -2237,7 +2340,11 @@ function setRegionPiece(x, y, type) {
   if (type) regionPieces.set(`${x}:${y}`, type); else regionPieces.delete(`${x}:${y}`);
   if (tile) renderRegionPiece(tile, type);
   queueMicrotask(renderSelectedConstruction);
+  scheduleRegionCollect();
 }
+// Peça nova por cima de um ponto de coleta esconde o ponto; um redesenho por quadro basta.
+let collectFrame = 0;
+function scheduleRegionCollect() { cancelAnimationFrame(collectFrame); collectFrame = requestAnimationFrame(renderRegionCollect); }
 function paintRegionTile(tile, erase = false) {
   if (document.getElementById("region-editor").hidden) return;
   const x = Number(tile.dataset.x), y = Number(tile.dataset.y);
@@ -2325,6 +2432,30 @@ document.getElementById("region-spawn-list").addEventListener("click", event => 
   const spawn = spawnsFor(currentRegion).find(item => item.x === Number(chip.dataset.spawnX) && item.y === Number(chip.dataset.spawnY));
   if (spawn) moveToSpawn(spawn);
 });
+document.getElementById("region-collect-list").addEventListener("click", event => {
+  const chip = event.target.closest("[data-collect-tile]");
+  if (!chip) return;
+  const spots = (regionCollect.visible || []).filter(spot => spot.group.tile === chip.dataset.collectTile);
+  if (!spots.length) return;
+  if (!showRegionCollect) toggleRegionCollect();
+  // Tocar de novo na mesma peça da legenda leva ao próximo ponto dela.
+  const next = spots[(Number(chip.dataset.next) || 0) % spots.length];
+  chip.dataset.next = (Number(chip.dataset.next) || 0) + 1;
+  document.getElementById("region-viewport").scrollIntoView({ block:"nearest", behavior:"smooth" });
+  scrollToSpawn(next);
+  showLabelTip(next.x, next.y);
+  document.getElementById("region-tile-info").innerHTML = `Quadrante ${next.x + 1}, ${next.y + 1} · ${collectText(next.group)}`;
+});
+function toggleRegionCollect() {
+  showRegionCollect = !showRegionCollect;
+  document.getElementById("toggle-collect").setAttribute("aria-pressed", String(showRegionCollect));
+  hideLabelTip();
+  renderRegionCollect();
+}
+// No celular a legenda começa fechada, para sobrar tela para o mapa.
+if (matchMedia("(max-width:760px)").matches) document.getElementById("region-collect").open = false;
+// O botão fica dentro do título da legenda: sem o preventDefault, o toque também abriria/fecharia a legenda.
+document.getElementById("toggle-collect").addEventListener("click", event => { event.preventDefault(); toggleRegionCollect(); });
 document.getElementById("region-zoom-in").addEventListener("click", () => setRegionTileSize(regionTileSize + 8));
 document.getElementById("region-zoom-out").addEventListener("click", () => setRegionTileSize(regionTileSize - 8));
 document.getElementById("region-go-here").addEventListener("click", () => { if (currentSpawn) scrollToSpawn(currentSpawn); });
@@ -2487,6 +2618,7 @@ async function loadAdminSecrets() {
     <header><strong>${locationIcon(item.type === "adm" && item.placeType ? item.placeType : item.type, item)} <span>${escapeHtml(item.name)}</span></strong>${item.type === "bijuu" ? `<b class="secret-state ${pointIsActive ? "active" : "inactive"}">${pointIsActive ? "ATIVO" : "INATIVO"}</b>` : ""}</header>
     <small>${item.type === "bijuu" ? `${escapeHtml(item.bijuuName || "Bijuu não identificada")} · ${formatPoint(item)}<br>Raio de ativação: ${BIJUU_ACTIVATION_RADIUS_KM} km` : item.visible ? "Publicado no mapa" : "Privado — somente Administração"}</small>
     ${occupantList(item).length ? `<div class="region-occupants">${occupantTags(item)}</div>` : ""}
+    ${item.bandidoRankA ? ELITE_NOTICE : ""}
     ${item.type === "adm" && !item.visible ? `<button data-publish-secret="${escapeHtml(item.id)}">Tornar visível</button>` : ""}
     ${item.type === "bijuu" ? `<div class="secret-actions"><button data-toggle-bijuu="${escapeHtml(item.id)}">${pointIsActive ? "Desativar" : "Ativar"}</button><button data-reroll-bijuu="${escapeHtml(item.id)}">Resortear</button><button class="danger" data-delete-secret="${escapeHtml(item.id)}">Excluir</button></div>` : `<button class="danger" data-delete-secret="${escapeHtml(item.id)}">Excluir</button>`}
   </article>`}).join("") : "<p>Nenhum ponto secreto cadastrado.</p>";
@@ -2518,6 +2650,7 @@ async function loadAdminSecrets() {
       ...((secret.placeType || "adm") === "vila" ? { scale:"assentamento" } : {}),  // escala: sempre automática (pelos membros)
       ...(secret.color && (secret.placeType || "adm") === "vila" ? { color:secret.color } : {}),
       ...(occupantList(secret).length ? { occupants:occupantList(secret) } : {}),
+      ...(secret.bandidoRankA ? { bandidoRankA:true } : {}),
       creatorId:secret.createdBy, creatorNick:"Administração", sourceSecretId:secret.id,
       publishedBy:currentUser.uid, createdAt:serverTimestamp()
     });
@@ -2591,12 +2724,13 @@ async function loadAdminReview() {
   const panel = document.getElementById("admin-map-review");
   panel.hidden = false;
   const snapshot = await getDocs(query(collection(db, "map_submissions"), where("status", "==", "pending"), limit(50)));
-  const pending = snapshot.docs.map(item => ({ id:item.id, ...item.data() }));
-  document.getElementById("pending-list").innerHTML = pending.length ? pending.map(item => `<article class="pending-card"><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "")}</small><p>${escapeHtml(item.description)}</p><div class="pending-actions"><button data-approve="${escapeHtml(item.id)}">Publicar</button><button data-reject="${escapeHtml(item.id)}">Recusar</button></div></article>`).join("") : "<p>Nenhuma pendência.</p>";
+  // O sorteio usa o id do pedido: dá sempre o mesmo resultado para a ADM e o jogador não fica sabendo antes.
+  const pending = snapshot.docs.map(item => ({ id:item.id, ...item.data() })).map(item => ({ ...item, bandidoRankA:rollElite(item, seededRandom(`${item.id}:rank-a`)) }));
+  document.getElementById("pending-list").innerHTML = pending.length ? pending.map(item => `<article class="pending-card${item.bandidoRankA ? " elite" : ""}">${item.bandidoRankA ? ELITE_NOTICE : ""}<strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "")}</small><p>${escapeHtml(item.description)}</p><div class="pending-actions"><button data-approve="${escapeHtml(item.id)}">Publicar</button><button data-reject="${escapeHtml(item.id)}">Recusar</button></div></article>`).join("") : "<p>Nenhuma pendência.</p>";
   document.querySelectorAll("[data-approve]").forEach(button => button.addEventListener("click", async () => {
     const item = pending.find(entry => entry.id === button.dataset.approve);
     button.disabled = true;
-    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" ? { scale:"assentamento", ...(item.color ? { color:villageColor(item).id } : {}) } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, publishedBy:currentUser.uid, createdAt:serverTimestamp() });
+    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" ? { scale:"assentamento", ...(item.color ? { color:villageColor(item).id } : {}) } : {}), ...(item.bandidoRankA ? { bandidoRankA:true } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, publishedBy:currentUser.uid, createdAt:serverTimestamp() });
     await updateDoc(doc(db, "map_submissions", item.id), { status:"approved", reviewedBy:currentUser.uid, reviewedAt:serverTimestamp() });
     await Promise.all([loadAdminReview(), loadLocations()]);
   }));
@@ -3184,6 +3318,7 @@ document.getElementById("creation-form").addEventListener("submit", async event 
       const secret = Boolean(bijuu) || document.getElementById("creation-visibility").value === "secret";
       const occupants = [...form.querySelectorAll('input[name="occupants"]:checked')].map(input => input.value);
       if (occupants.length) base.occupants = occupants;
+      if (rollElite(chosenPosition, Math.random)) base.bandidoRankA = true;
       if (secret) {
         await addDoc(collection(db, "map_secret_locations"), {
           ...base, type:bijuu ? "bijuu" : "adm", placeType:type,

@@ -96,14 +96,14 @@ As três fichas conhecidas do nível 25 têm **111, 258 e 405 HP**, média **258
 
 | Rank | Níveis | Nível de referência | HP baixo | HP médio | HP alto |
 | --- | --- | ---: | ---: | ---: | ---: |
-| E | 1–9 | 5 | 51 | 117 | 183 |
-| D | 10–22 | 15 | 84 | 186 | 294 |
-| C | 23–37 | 30 | 129 | 294 | 459 |
-| B | 38–52 | 45 | 177 | 399 | 624 |
+| E | 1–5 | 5 | 51 | 117 | 183 |
+| D | 6–20 | 15 | 84 | 186 | 294 |
+| C | 21–35 | 30 | 129 | 294 | 459 |
+| B | 36–50 | 45 | 177 | 399 | 624 |
 | A | 53–71 | 62 | 228 | 519 | 810 |
 | S | 72–88 | 80 | 285 | 648 | 1.011 |
 
-Os NPCs gerados usam 100 + 8 × (nível − 1) pontos, distribuídos conforme o papel. Um conjurador tem menos HP e mais CH. Um guardião investe em FOR e CON.
+Na roleta, o nível de cada NPC é sorteado dentro da faixa do seu rank. O NPC usa 100 + 8 × (nível − 1) pontos, distribuídos conforme o papel, com variação de até 20% no peso de cada atributo. O dano base de cada golpe é sorteado entre baixo, padrão e alto do rank. Um conjurador tem menos HP e mais CH. Um guardião investe em FOR e CON.
 
 ## Dano, defesa e bônus de atributo
 

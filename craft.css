@@ -98,3 +98,9 @@ img.mini[hidden], img.thumb[hidden] { display: none; }
 .sprite-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: .4rem; margin-top: 1rem; }
 .sprite-grid a { display: grid; place-items: center; padding: .3rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--surface); }
 .sprite-grid img { width: 40px; height: 40px; image-rendering: pixelated; }
+
+/* Pinos de vegetais e madeiras por região, com selo colorido. */
+.collect-pin { display: inline-grid; place-items: center; box-sizing: border-box; width: 1.5rem; height: 1.5rem; border: 2px solid var(--selo); border-radius: 50%; background: #14180fe6; font-style: normal; font-size: .8rem; }
+.craft-map .pin.collect-pin { transform: translate(-50%, -50%); font-size: .8rem; box-shadow: 0 0 8px var(--selo); }
+.craft-symbols { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin: -1rem 0 1.25rem; font-size: .85rem; }
+.craft-symbols span { display: inline-flex; align-items: center; gap: .35rem; }

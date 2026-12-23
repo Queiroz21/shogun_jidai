@@ -8,12 +8,12 @@ let tilesetPromise = null;
 export function loadTileset() {
   tilesetPromise ||= (async () => {
     const [manifest, image] = await Promise.all([
-      fetch("assets/map-tiles/manifest.json?v=7").then(response => response.json()),
+      fetch("assets/map-tiles/manifest.json?v=9").then(response => response.json()),
       new Promise((resolve, reject) => {
         const image = new Image();
         image.onload = () => resolve(image);
         image.onerror = () => reject(new Error("Não foi possível carregar os tiles do mapa."));
-        image.src = "assets/map-tiles/atlas.png?v=7";
+        image.src = "assets/map-tiles/atlas.png?v=9";
       })
     ]);
     return { manifest, image };
@@ -76,7 +76,7 @@ export function allowedInZone(zone, name) {
   // Árvore de corte: num local do mapa-mundi valem as categorias da região (zone.madeira), não o tipo de terreno.
   if (name.startsWith("corte-") && zone.madeira) return zone.madeira.some(region => name.startsWith(`corte-${region}-`));
   if (name.startsWith("corte-")) { const region = COLETA_REGIAO[zone.id]; return !region || name.startsWith(`corte-${region}-`); }
-  if (name.startsWith("veio-") || name.startsWith("erva-") || name.startsWith("coleta-")) return true;
+  if (name.startsWith("veio-") || name.startsWith("erva-") || name.startsWith("coleta-") || name.startsWith("inimigo-")) return true;
   // Caça: animal só na região dele (zona sem par mostra todos). Pesca: água doce em todo lugar, mar só na costa e nas ilhas.
   // Territórios errantes: cada um mostra só a própria fauna (caca-errante-<território>-<bicho>).
   if (name.startsWith("caca-errante-")) return !!zone.errante && name.startsWith(`caca-errante-${zone.errante}-`);

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css?v=ficha-nome1">
-  <link rel="stylesheet" href="mapa.css?v=rota-cena1">
-  <link rel="stylesheet" href="portal-theme.css?v=menu-central1">
+  <link rel="stylesheet" href="mapa.css?v=ranka1">
+  <link rel="stylesheet" href="portal-theme.css?v=menu-centro2">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
-  <link rel="stylesheet" href="mapa-zonas.css?v=bases-cla1">
+  <link rel="stylesheet" href="mapa-zonas.css?v=ranka1">
   <script src="portal-theme.js?v=catalogo-unico1"></script>
 </head>
 <body class="map-page ficha-look">
@@ -190,13 +190,14 @@
       </header>
       <div id="village-lots" class="village-lots" hidden></div>
       <div class="region-legend"><div id="region-spawn-list"></div><div class="region-zoom" role="group" aria-label="Zoom do mapa local"><button type="button" id="region-zoom-out" aria-label="Diminuir zoom do mapa local">−</button><button type="button" id="region-zoom-in" aria-label="Aumentar zoom do mapa local">+</button><button type="button" id="toggle-routes" aria-pressed="false" title="Mostrar ou esconder os caminhos">┅ Caminhos</button><button type="button" id="region-go-here" title="Mostrar onde você está">◎ Onde estou</button></div></div>
+      <details id="region-collect" class="region-collect" open hidden><summary><span id="region-collect-title">Coleta</span><button type="button" id="toggle-collect" aria-pressed="true" title="Mostrar ou esconder coleta e perigos">👁 No mapa</button></summary><div id="region-collect-list"></div></details>
       <p id="region-tile-info" class="region-tile-info">Arraste para explorar.</p>
       <div id="region-editor" hidden>
         <strong>Construir:</strong>
         <div id="piece-palette">
           <button data-piece="pan">✋ Mover mapa</button>
           <button data-cat="chao">Chão</button><button data-cat="natureza">Natureza</button><button data-cat="agua">Água</button>
-          <button data-cat="cerca">Cercas</button><button data-cat="objeto">Objetos</button><button data-cat="construcao">Construções</button><button data-cat="coleta">Coleta</button><button data-cat="fauna">Caça e pesca</button><button data-cat="predios" hidden>🏯 Prédios da vila</button>
+          <button data-cat="cerca">Cercas</button><button data-cat="objeto">Objetos</button><button data-cat="construcao">Construções</button><button data-cat="coleta">Coleta</button><button data-cat="fauna">Caça e pesca</button><button data-cat="inimigo">Inimigos</button><button data-cat="predios" hidden>🏯 Prédios da vila</button>
           <button data-piece="road">Caminhos</button><button data-piece="label">🏷 Legenda</button>
           <button data-piece="erase">Apagar</button>
         </div>
@@ -241,8 +242,8 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=jutsus1"></script>
-  <script defer src="mapa-zonas.js?v=origem1"></script>
+  <script type="module" src="mapa.js?v=ranka1"></script>
+  <script defer src="mapa-zonas.js?v=ranka1"></script>
   <script type="module" src="origem-ficha.js?v=travessias1"></script>
 </body>
 </html>

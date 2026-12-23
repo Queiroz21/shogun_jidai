@@ -1,5 +1,6 @@
 import { puppetRecipes } from "./receitas-marionetes.js?v=1";
 import { buildRecipeBook, describeRecipe } from "./guia-receitas.js?v=validacao2";
+import { COLLECT_KINDS, itemAreas, regionPoints } from "./coleta-regioes.js?v=4";
 
 const fold = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const link = (page, type, id) => `${page}.html#${type}/${encodeURIComponent(id)}`;
@@ -33,6 +34,9 @@ export function buildCatalogIndex(craft, trades, gathering, zones) {
       if (item && regions.has(region) && !item.regioes.includes(region)) item.regioes.push(region);
     }
   }
+  for (const item of items.values()) {
+    if (["recurso","madeira","erva-medicinal","erva-venenosa","erva","minerio"].includes(item.tipo)) item.areas = itemAreas(item,gathering.faixas);
+  }
   function add(entry, { group, type, url, recipeUrl, name = entry.nome }) {
     const regionIds = [...new Set(entry.regioes ?? [entry.regiao ?? entry.categoria].filter(id => regions.has(id)))];
     const regionNames = regionIds.map(id => regions.get(id) ?? id);
@@ -56,6 +60,9 @@ export function buildCatalogIndex(craft, trades, gathering, zones) {
   }
   for (const recipe of puppetRecipes) add(recipe, { group:"Marionetes", type:`Marionete · ${recipe.clan.name}`, name:recipe.name, url:recipe.url, recipeUrl:recipe.url });
   for (const place of places) add(place, { group:"Lugares de coleta", type:place.tipo, url:link("craft", "local", place.id) });
+  for (const point of regionPoints(zones.areas,[...items.values()],gathering.faixas)) {
+    add(point, { group:"Lugares de coleta", type:COLLECT_KINDS[point.kind].label, url:`${link("craft","zona",point.area)}/${point.kind}` });
+  }
   for (const area of zones.areas) add(area, { group:"Regiões", type:"Região", url:link("craft", "zona", area.id) });
   for (const building of craft.predios) {
     const url = link("craft", "predio", building.id);

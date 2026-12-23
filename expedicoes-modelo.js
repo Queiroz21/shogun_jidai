@@ -2,14 +2,15 @@ import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from 
 import { hitDamage, roundCombat, mod } from "./combate-calculos.js";
 import { missionPay } from "./economia-exploracao.js";
 
-// Valores de piloto. As faixas de dano pressupõem um alvo e um acerto pleno.
+// Valores de piloto. "niveis" é a faixa sorteada na roleta; "nivel" é a referência da ficha de exemplo.
+// As faixas de dano pressupõem um alvo e um acerto pleno.
 export const ranks = {
-  E: { nivel:5, faixa:"1–9", dano:[10,10,15], fisico:[10,10,15], guarda:5, barreira:20, chakra:8 },
-  D: { nivel:15, faixa:"10–22", dano:[15,20,25], fisico:[15,20,25], guarda:10, barreira:30, chakra:16 },
-  C: { nivel:30, faixa:"23–37", dano:[30,40,50], fisico:[25,35,45], guarda:10, barreira:45, chakra:24 },
-  B: { nivel:45, faixa:"38–52", dano:[40,60,80], fisico:[35,50,65], guarda:20, barreira:60, chakra:40 },
-  A: { nivel:62, faixa:"53–71", dano:[65,90,110], fisico:[50,70,90], guarda:25, barreira:90, chakra:64 },
-  S: { nivel:80, faixa:"72–88", dano:[95,130,165], fisico:[65,95,120], guarda:35, barreira:135, chakra:112 }
+  E: { nivel:5, niveis:[1, 5], dano:[10,10,15], fisico:[10,10,15], guarda:5, barreira:20, chakra:8 },
+  D: { nivel:15, niveis:[6, 20], dano:[15,20,25], fisico:[15,20,25], guarda:10, barreira:30, chakra:16 },
+  C: { nivel:30, niveis:[21, 35], dano:[30,40,50], fisico:[25,35,45], guarda:10, barreira:45, chakra:24 },
+  B: { nivel:45, niveis:[36, 50], dano:[40,60,80], fisico:[35,50,65], guarda:20, barreira:60, chakra:40 },
+  A: { nivel:62, niveis:[53, 71], dano:[65,90,110], fisico:[50,70,90], guarda:25, barreira:90, chakra:64 },
+  S: { nivel:80, niveis:[72, 88], dano:[95,130,165], fisico:[65,95,120], guarda:35, barreira:135, chakra:112 }
 };
 const rankOrder = Object.keys(ranks);
 export const encounterRanks = rankOrder.slice(0, 4);
@@ -60,23 +61,29 @@ export function areaRanks(area, bands) {
   return rankOrder.filter(rank => found.has(rank));
 }
 
-export function buildEnemy(rank, roleIndex) {
+// Sem "random", devolve a ficha de referência. Com ele, sorteia nível, atributos e força dos golpes.
+export function buildEnemy(rank, roleIndex, random) {
   const rule = ranks[rank];
   const role = roles[roleIndex];
-  const total = points(rule.nivel);
+  const [minimum, maximum] = rule.niveis;
+  const nivel = random ? minimum + Math.floor(random() * (maximum - minimum + 1)) : rule.nivel;
+  const strength = () => random ? Math.floor(random() * 3) : 1;
+  const total = points(nivel);
+  const weights = role.peso.map(weight => random ? weight * (.8 + random() * .4) : weight);
+  const weightSum = weights.reduce((a, b) => a + b, 0);
   const keys = Object.keys(atributosBase);
-  const shares = role.peso.map((weight, index) => ({ index, exact:total * weight / 100 }));
+  const shares = weights.map((weight, index) => ({ index, exact:total * weight / weightSum }));
   const values = shares.map(share => Math.floor(share.exact));
   const rest = total - values.reduce((a, b) => a + b, 0);
   shares.sort((a, b) => b.exact % 1 - a.exact % 1 || a.index - b.index)
     .slice(0, rest).forEach(({ index }) => values[index]++);
   const atributos = Object.fromEntries(keys.map((key, index) => [key, values[index]]));
-  const physical = hitDamage(rule.fisico[1], atributos.for);
+  const physical = hitDamage(rule.fisico[strength()], atributos.for);
   const jutsu = roleIndex === 2 || roleIndex === 3 ? {
     nome:techniques[rank][0], alcance:techniques[rank][1],
-    dano:hitDamage(rule.dano[1], atributos.pot), chakra:rule.chakra
+    dano:hitDamage(rule.dano[strength()], atributos.pot), chakra:rule.chakra
   } : null;
-  return { ...role, rank, nivel:rule.nivel, atributos, recursos:recursosDaFicha(atributos),
+  return { ...role, rank, nivel, atributos, recursos:recursosDaFicha(atributos),
     physical, jutsu, guarda:Math.max(1, roundCombat(rule.guarda + mod(atributos.for))) };
 }
 
@@ -88,7 +95,7 @@ export function rollEncounter(rank, party, random = Math.random) {
   const threat = random();
   const lower = encounterRanks[Math.max(0, encounterRanks.indexOf(rank) - 1)];
   return Array.from({ length:size }, (_, index) =>
-    buildEnemy(index && threat < .6 ? lower : rank, Math.floor(random() * roles.length)));
+    buildEnemy(index && threat < .6 ? lower : rank, Math.floor(random() * roles.length), random));
 }
 
 export function reward(rank, feats = 0) {
