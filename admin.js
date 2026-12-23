@@ -8,7 +8,7 @@ import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
-import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=1";
+import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=2";
 
 let currentUID = null;
 let currentAdmin = false;

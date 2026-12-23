@@ -30,3 +30,7 @@
 .jutsu-acoes button:disabled { opacity:.5; cursor:default; }
 .jutsu-abrir { background:transparent; font-size:13px; padding:6px 10px; }
 .jutsu-resumo { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+.jutsu-da-wiki { padding:10px 12px; border:1px solid rgba(115,230,154,.35); border-radius:7px; }
+.jutsu-da-wiki[hidden], [data-rank-visivel]:empty { display:none; }
+.jutsu-da-wiki small { display:block; margin-top:3px; color:#9fb4ce; }
+.jutsu-da-wiki small.jutsu-aviso { color:#ffca7a; }

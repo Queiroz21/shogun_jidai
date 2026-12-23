@@ -2,7 +2,7 @@
 // o ADM confirma a técnica, o Rank, o gasto e quais participantes aprenderam. Tudo é gravado em uma transação.
 import { auth, db } from "./oauth.js";
 import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, setDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS } from "./jutsu-custo.js?v=1";
+import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS, gastoDoJutsu, textoGasto } from "./jutsu-custo.js?v=1";
 import { montarFicha360 } from "./jutsu-360.js?v=1";
 import { carregarJutsus, escapar, idDoNovo, montarBusca } from "./jutsu-catalogo.js?v=1";
 
@@ -27,6 +27,15 @@ export function resumoJutsu(request) {
 
 const marcados = (raiz, seletor) => [...raiz.querySelectorAll(`${seletor}:checked`)].map(input => input.value);
 
+// Tipos que alguma passiva de clã consulta, deduzidos do que a Wiki já informa. O ADM pode corrigir em "Ajustar".
+const PISTAS_DE_TIPO = [["Invocação", /\binvocac/], ["Selamento ou restrição", /\bsel(o|os|amento)\b/], ["Mental", /\bmente\b/],
+  ["Ocultação", /\bocultac/], ["Ossos", /\boss(o|os|ea)\b/]];
+function tiposDoArtigo(artigo) {
+  const nome = artigo.nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return PISTAS_DE_TIPO.filter(([tipo, pista]) => pista.test(nome)
+    || (tipo === "Selamento ou restrição" && artigo.estilos.includes("Fūinjutsu"))).map(([tipo]) => tipo);
+}
+
 export async function abrirAvaliacao(container, request, aoSalvar) {
   container.textContent = "Carregando a avaliação…";
   const atual = request.jutsu;
@@ -50,20 +59,22 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
     <div><span class="jutsu-titulo">Jutsu</span><div data-busca></div></div>
     <div data-descricao-campo><label>O que o jutsu faz (aparece na Wiki)
       <textarea data-descricao maxlength="1500"></textarea></label></div>
-    <div class="jutsu-linha">
-      <label>Rank<select data-rank><option value="">Escolha</option>${RANKS_JUTSU.map(r => `<option>${r}</option>`).join("")}</select></label>
-      <label>Gasto em Chakra<input type="number" data-custo min="0" max="500" step="1"></label>
-      <label>Manutenção por turno<input type="number" data-manutencao min="0" max="500" step="1" value="0"></label>
-    </div>
-    <p class="jutsu-ajuda" data-regua></p>
+    <div data-rank-visivel><label data-rank-campo>Rank<select data-rank><option value="">Escolha</option>${RANKS_JUTSU.map(r => `<option>${r}</option>`).join("")}</select></label></div>
+    <div class="jutsu-da-wiki" data-da-wiki hidden></div>
     <div><span class="jutsu-titulo">Quem aprendeu?</span><div class="jutsu-quem" data-quem></div>
       <p class="jutsu-ajuda">Só quem ficar marcado recebe o jutsu na ficha. Confira também o estágio de Moldar Chakra e os fillers exigidos.</p></div>
-    <details><summary>Natureza e tipo (contam para as passivas de redução)</summary>
-      <p class="jutsu-ajuda">Natureza</p><div class="jutsu-chips">${chips("natureza", NATUREZAS)}</div>
-      <p class="jutsu-ajuda">Tipo</p><div class="jutsu-chips">${chips("tipo", TIPOS)}</div></details>
-    <label>Justificativa do Rank ou motivo da recusa
+    <details data-ajustar><summary data-ajustar-titulo></summary>
+      <div class="jutsu-corpo"><div data-rank-guardado></div>
+      <div class="jutsu-linha">
+        <label>Gasto em Chakra<input type="number" data-custo min="0" max="500" step="1"></label>
+        <label>Manutenção por turno<input type="number" data-manutencao min="0" max="500" step="1" value="0"></label>
+      </div>
+      <p class="jutsu-ajuda" data-regua></p>
+      <div><p class="jutsu-ajuda">Natureza (serve para o desconto de clã)</p><div class="jutsu-chips">${chips("natureza", NATUREZAS)}</div></div>
+      <div><p class="jutsu-ajuda">Tipo (serve para o desconto de clã)</p><div class="jutsu-chips">${chips("tipo", TIPOS)}</div></div></div></details>
+    <label>Observação da ADM
       <textarea data-motivo maxlength="600"></textarea></label>
-    <p class="jutsu-ajuda">Se o Rank mudar, a justificativa aparece no histórico público da técnica.</p>
+    <p class="jutsu-ajuda">Só precisa mexer aqui para recusar (diga o motivo ao jogador) ou se mudar o Rank (vai para o histórico público).</p>
     <p class="jutsu-ajuda jutsu-aviso" data-status role="status"></p>
     <div class="jutsu-acoes"><button type="button" data-aprovar>Aprovar jutsu</button>
       <button type="button" class="jutsu-recusar" data-recusar>Não aprovar</button></div></div>`;
@@ -75,6 +86,13 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
 
   // Sem indicação do jogador, ninguém vem marcado: o ADM escolhe.
   const indicados = new Set(atual?.aprendizes || []);
+  const jutsuAtual = () => ({ rank:rank.value, custo:custo.valueAsNumber, manutencao:manutencao.valueAsNumber || 0,
+    naturezas:marcados(container, "[data-natureza]"), tipos:marcados(container, "[data-tipo]") });
+  const gastoDe = ficha => {
+    if (!rank.value || !ficha) return "";
+    const gasto = gastoDoJutsu(ficha, jutsuAtual());
+    return `Vai gastar ${textoGasto(gasto)}${gasto.pct || gasto.notas.length ? "" : ", sem desconto de clã"}`;
+  };
   const desenharQuem = () => {
     const escolhidos = quem.childElementCount ? new Set(marcados(quem, "input")) : indicados;
     const idJutsu = busca.valor()?.articleId;
@@ -86,13 +104,27 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
       const aviso = inapta ? "Ficha legada ou indisponível" : conhecido ? "Já tem este jutsu na ficha"
         : minimo && nivel < minimo ? `Rank ${rank.value} pede nível ${minimo}` : "";
       return `<label><input type="checkbox" value="${escapar(f.id)}" ${!inapta && escolhidos.has(f.id) ? "checked" : ""} ${inapta ? "disabled" : ""}>
-        <span>${escapar(f.nick)}<small>${escapar(f.dados?.cla || "Sem clã")} · nível ${nivel}</small>${aviso ? `<small class="jutsu-aviso">${escapar(aviso)}</small>` : ""}</span></label>`;
+        <span>${escapar(f.nick)}<small>${escapar(f.dados?.cla || "Sem clã")} · nível ${nivel}</small>${inapta ? "" : `<small>${escapar(gastoDe(f.dados))}</small>`}${aviso ? `<small class="jutsu-aviso">${escapar(aviso)}</small>` : ""}</span></label>`;
     }).join("");
   };
+  // Jutsu que já está na Wiki: os dados vêm dela e o ADM só confirma quem aprendeu.
+  const mostrarDaWiki = () => {
+    const conhecido = Boolean(busca.valor()?.articleId);
+    const caixa = el("[data-da-wiki]");
+    caixa.hidden = !conhecido || !rank.value;
+    el("[data-ajustar-titulo]").textContent = conhecido ? "Ajustar gasto, natureza ou tipo (opcional)" : "Gasto, natureza e tipo do jutsu novo";
+    if (caixa.hidden) return;
+    const j = jutsuAtual(), regua = REGUA[j.rank];
+    const fora = j.custo < regua.min || j.custo > regua.max;
+    caixa.innerHTML = `<strong>Rank ${escapar(j.rank)} · ${Number(j.custo) || 0} CH${j.manutencao ? ` + ${j.manutencao} CH por turno` : ""}</strong>
+      <small>${escapar([...j.naturezas, ...j.tipos].join(", ") || "Sem natureza elemental")}</small>
+      ${fora ? `<small class="jutsu-aviso">A régua do Rank ${escapar(j.rank)} vai de ${regua.min} a ${regua.max} CH.</small>` : ""}`;
+  };
+  const atualizar = () => { mostrarDaWiki(); desenharQuem(); };
   let sugerido = null;
   const preencherGasto = () => {
     const regua = REGUA[rank.value];
-    el("[data-regua]").textContent = regua ? `Rank ${rank.value}: de ${regua.min} a ${regua.max} CH, padrão ${regua.padrao}. Informe o gasto sem o desconto de clã.` : "";
+    el("[data-regua]").textContent = regua ? `Rank ${rank.value}: de ${regua.min} a ${regua.max} CH, padrão ${regua.padrao}. Informe o gasto cheio: o desconto de clã é calculado sozinho.` : "";
     if (!regua) return;
     const proprio = sugerido?.rank === rank.value && Number.isFinite(sugerido.custo);
     custo.value = proprio ? sugerido.custo : regua.padrao;
@@ -103,12 +135,14 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
     const vez = ++consulta;
     const escolhido = busca.valor();
     el("[data-descricao-campo]").hidden = Boolean(escolhido?.articleId);
+    el("[data-ajustar]").open = Boolean(escolhido && !escolhido.articleId);
+    el("[data-rank-visivel]").append(el("[data-rank-campo]"));
     sugerido = null;
-    desenharQuem();
+    atualizar();
     if (!escolhido) return;
     const artigo = jutsus.find(j => j.id === escolhido.articleId);
     let naturezas = artigo?.naturezas || [];
-    let tipos = [...(artigo?.estilos.includes("Fūinjutsu") ? ["Selamento ou restrição"] : [])];
+    let tipos = artigo ? tiposDoArtigo(artigo) : [];
     if (artigo) {
       const [oficial, ficha, peic] = await Promise.all([["wiki_jutsu_ranks"], ["wiki_jutsu_fichas"], ["wiki_jutsu_peic"]]
         .map(([nome]) => getDoc(doc(db, nome, artigo.id)).then(s => s.data()).catch(() => undefined)));
@@ -120,17 +154,20 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
         tipos = ficha.tipos || tipos;
       }
       rank.value = oficial?.rank || "";
+      // Com Rank oficial não há o que escolher: o campo vai para "Ajustar".
+      if (rank.value) el("[data-rank-guardado]").append(el("[data-rank-campo]"));
       if (!rank.value && peic?.rank) status.textContent = `Sem Rank oficial ainda. A IA sugere Rank ${peic.rank}.`;
       else status.textContent = "";
     }
     container.querySelectorAll("[data-natureza]").forEach(i => { i.checked = naturezas.includes(i.value); });
     container.querySelectorAll("[data-tipo]").forEach(i => { i.checked = tipos.includes(i.value); });
     preencherGasto();
-    desenharQuem();
+    atualizar();
   };
   const busca = montarBusca(el("[data-busca]"), {
     inicial:atual ? { articleId:atual.articleId || "", nome:atual.nome } : null, onChange:carregarTecnica });
-  rank.addEventListener("change", () => { preencherGasto(); desenharQuem(); });
+  rank.addEventListener("change", () => { preencherGasto(); atualizar(); });
+  el("[data-ajustar]").addEventListener("input", event => { if (event.target !== rank) atualizar(); });
   const botoes = container.querySelectorAll(".jutsu-acoes button");
   const salvar = async decisao => {
     botoes.forEach(b => { b.disabled = true; });
@@ -153,7 +190,11 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
       : custo.value === "" || !custo.validity.valid || !manutencao.validity.valid ? "Informe um gasto inteiro de 0 a 500."
       : novo && descricao.length < 20 ? "Descreva o jutsu novo com pelo menos 20 caracteres."
       : !aprendizes.length ? "Marque quem aprendeu o jutsu." : !motivo.value.trim() ? "Escreva a justificativa." : "";
-    if (falta) { status.textContent = falta; return; }
+    if (falta) {
+      if (/gasto/.test(falta)) el("[data-ajustar]").open = true;
+      status.textContent = falta;
+      return;
+    }
     const id = novo ? idDoNovo(tecnica.nome) : tecnica.articleId;
     const existente = novo && jutsus.find(j => j.id === id);
     if (existente && atual?.articleId !== id) { status.textContent = `Já existe na Wiki: ${existente.nome}. Escolha esse jutsu na busca.`; return; }
