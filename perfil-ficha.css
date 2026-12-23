@@ -133,3 +133,8 @@
   .carga-box input[type="text"] { width: 3.4rem; }
   .carga-tabela th, .carga-tabela td { padding: .3rem .2rem; font-size: .92rem; }
 }
+.jutsus-tabela { width: 100%; border-collapse: collapse; text-align: left; }
+.jutsus-tabela th, .jutsus-tabela td { padding: .5rem .45rem; border-bottom: 1px solid rgba(177,138,187,.25); vertical-align: top; }
+.jutsus-tabela thead th { color: #aebbd2; font-weight: 600; }
+.jutsus-tabela small { display: block; margin-top: .15rem; color: #aebbd2; line-height: 1.35; }
+.jutsus-tabela a { color: #f6e7fd; }

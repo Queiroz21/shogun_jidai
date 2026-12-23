@@ -168,3 +168,9 @@ h1 + .japanese-name { margin: -.45rem 0 .75rem; }
 .wiki-topic-back { display: inline-block; margin: 0 0 .7rem; }
 .wiki-topic-grid[hidden], .wiki-topic-back[hidden], [data-wiki-topics] [hidden] { display: none !important; }
 @media (max-width: 760px) { .rules-layout { display: block; } .rules-layout aside { position: static; } }
+.status-approved { border-color: #3f7a55; color: #8fe0ab; }
+.wiki-priority-mount[hidden] { display: none; }
+.jutsu-sheet h3 { margin: 1rem 0 .25rem; font-size: 1.05rem; }
+.jutsu-sheet ul { margin: 0; padding-left: 1.2rem; }
+.jutsu-sheet li { overflow-wrap: anywhere; }
+.sheet-note { color: var(--accent); }

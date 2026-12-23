@@ -52,7 +52,8 @@ const affinityGroups = [
   ]],
   ["Outras naturezas e famílias", [["Yin", "Inton"], ["Yang", "Yōton"], ["Yin-Yang", "In'yōton"], ["Areia", "Suna"]]]
 ];
-const stateOf = article => article.status === "Aprovada" ? "Aprovada" : "Em revisão";
+// Jutsu com Rank definido pela staff conta como aprovado.
+const stateOf = article => article.status === "Aprovada" || rankedJutsus?.has(article.id) ? "Aprovada" : "Em revisão";
 const facetValues = {
   "style-filter": article => article.styles ?? [],
   "rank-filter": article => article.rank ? [article.rank] : rankedJutsus?.has(article.id) ? [] : [unranked],
@@ -145,22 +146,20 @@ function loadRankedJutsus() {
   rankListState = "loading";
   rankedJutsus = undefined;
   rankChangesDuringLoad.clear();
-  import("./wiki-ranks.js?v=rank-autor").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
-    .then(ids => {
+  import("./wiki-ranks.js?v=jutsus1").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
+    .then(approved => {
       for (const [id, rank] of rankChangesDuringLoad) {
-        if (rank) ids.add(id);
-        else ids.delete(id);
+        if (rank) approved.set(id, rank);
+        else approved.delete(id);
       }
-      rankedJutsus = ids;
+      rankedJutsus = approved;
       rankListState = "ready";
     })
     .catch(error => {
       console.warn("Não foi possível consultar os Ranks do RPG", error);
       rankListState = "error";
     })
-    .finally(() => {
-      if (wantsUnranked()) refreshRankResults();
-    });
+    .finally(() => refreshRankResults());
 }
 
 function refreshRankResults() {
@@ -170,6 +169,7 @@ function refreshRankResults() {
     renderPage();
     return;
   }
+  if (sectionOf(article) !== "jutsus") return;
   const selections = activeFilters();
   updateFilterOptions(selections);
   renderNavigation(id, matchingArticles(currentSection, selections), article);
@@ -359,8 +359,10 @@ function renderPage() {
   if (article.color) heading.dataset.color = article.color;
   const titleRow = element("div", "", "wiki-article-title-row");
   titleRow.append(heading);
+  const statusTag = element("span", stateOf(article), "status");
+  let priorityMount;
   if (stateOf(article) === "Em revisão") {
-    const priorityMount = element("div", "", "wiki-priority-mount");
+    priorityMount = element("div", "", "wiki-priority-mount");
     titleRow.append(priorityMount);
     if (location.protocol === "file:") {
       priorityMount.append(element("span", "⚡ Pedir prioridade à staff (disponível no site)", "wiki-priority-offline"));
@@ -380,7 +382,7 @@ function renderPage() {
     articlePanel.append(japaneseName);
   }
   articlePanel.append(
-    element("span", stateOf(article), "status"),
+    statusTag,
     element("p", article.summary, "intro")
   );
 
@@ -389,7 +391,19 @@ function renderPage() {
   const facts = element("dl");
   let rankHistory;
   let peicPanel;
+  let publicSheet;
   if (section === "jutsus") {
+    publicSheet = element("section", "", "jutsu-sheet");
+    const applyRank = (rank, showPublicSheet) => {
+      const approved = Boolean(rank) || article.status === "Aprovada";
+      statusTag.textContent = approved ? "Aprovada" : "Em revisão";
+      statusTag.classList.toggle("status-approved", approved);
+      if (priorityMount) priorityMount.hidden = approved;
+      const pendingCost = facts.querySelector("[data-pending-cost]");
+      if (pendingCost) pendingCost.textContent = approved ? "Veja a Ficha 360°" : "Em revisão";
+      publicSheet.dataset.rank = rank;
+      showPublicSheet(article.id, rank, publicSheet).catch(error => console.warn("Não foi possível montar a Ficha 360°", error));
+    };
     peicPanel = element("section", "", "peic-panel");
     peicPanel.hidden = true;
     rankHistory = element("details", "", "rank-history");
@@ -401,12 +415,13 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=rank-autor").then(({ mountJutsuRank }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
+      import("./wiki-ranks.js?v=jutsus1").then(({ mountJutsuRank, showPublicSheet }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
         if (rankListState === "loading") rankChangesDuringLoad.set(article.id, saved);
-        if (saved) rankedJutsus?.add(article.id);
+        if (saved) rankedJutsus?.set(article.id, saved);
         else rankedJutsus?.delete(article.id);
-        if (wantsUnranked()) refreshRankResults();
-      }))
+        applyRank(saved, showPublicSheet);
+        refreshRankResults();
+      }, saved => applyRank(saved, showPublicSheet)))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
           rank.textContent = "Indisponível";
@@ -437,9 +452,12 @@ function renderPage() {
       const standardLabels = ["tipo", "ativacao", "custo", "duracao", "manutencao", "recarga", "limite de uso", "concentracao", "pre-requisito"];
       if (standardLabels.some(standard => normalized(label).includes(standard))) continue;
     }
-    facts.append(element("dt", label), element("dd", value));
+    const description = element("dd", value);
+    if (label === "Custo e dano no RPG") description.dataset.pendingCost = "";
+    facts.append(element("dt", label), description);
   }
   const details = element("div");
+  if (publicSheet) details.append(publicSheet);
   for (const [title, description] of article.sections) {
     details.append(element("h2", title), element("p", description));
   }
@@ -471,7 +489,7 @@ function renderPage() {
     diagram.append(stages, legend);
     details.append(diagram);
   }
-  if (section === "jutsus" && article.styles?.length) {
+  if (section === "jutsus" && article.styles?.some(name => styleGuides[name])) {
     const styles = element("section", "", "jutsu-styles");
     styles.append(element("h2", "Estilos da técnica"));
     for (const name of article.styles) {
@@ -522,3 +540,4 @@ window.addEventListener("hashchange", () => {
   window.scrollTo(0, 0);
 });
 renderPage();
+if (location.protocol !== "file:") loadRankedJutsus();

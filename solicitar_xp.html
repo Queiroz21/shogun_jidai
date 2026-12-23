@@ -40,6 +40,7 @@
     .request-help { color:#9fb4ce; font-size:12px; line-height:1.5; }
     @media(max-width:760px){.request-grid{grid-template-columns:1fr;}}
   </style>
+  <link rel="stylesheet" href="jutsu-form.css?v=1">
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
   <script src="portal-theme.js?v=validacao2"></script>
 </head>
@@ -79,6 +80,16 @@
             <label for="scene-summary">Resumo da participação *</label>
             <textarea id="scene-summary" required minlength="30" maxlength="2000" placeholder="Resuma o que aconteceu e a participação dos jogadores…"></textarea>
           </div>
+          <div class="jutsu-bloco">
+            <label class="jutsu-marcar"><input type="checkbox" id="jutsu-aprendido"> <span>📜 Um jutsu foi aprendido nesta cena</span></label>
+            <div id="jutsu-campos" class="jutsu-corpo" hidden>
+              <div><span class="jutsu-titulo">Qual jutsu? *</span><div id="jutsu-busca"></div></div>
+              <div id="jutsu-descricao-campo" hidden><label for="jutsu-descricao">O que o jutsu faz? *</label>
+                <textarea id="jutsu-descricao" maxlength="1500" placeholder="Efeito, alcance, elemento e como é executado…"></textarea></div>
+              <div><span class="jutsu-titulo">Quem aprendeu? *</span><div id="jutsu-quem" class="jutsu-quem"></div></div>
+              <p class="jutsu-ajuda">Cada filler ensina um só jutsu. A ADM confere quem aprendeu, o Rank e o gasto. Depois de aprovado, ele aparece na ficha e na Wiki.</p>
+            </div>
+          </div>
           <div id="pending-routes-field" class="request-field" hidden>
             <strong>Rotas pendentes desta ficha</strong>
             <p class="request-help">Marque as rotas que fazem parte desta cena. Elas serão vinculadas ao pedido e permanecerão pendentes até a avaliação da ADM.</p>
@@ -111,6 +122,6 @@
   </main>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="solicitar_xp.js?v=avisos2"></script>
+  <script type="module" src="solicitar_xp.js?v=jutsus1"></script>
 </body>
 </html>

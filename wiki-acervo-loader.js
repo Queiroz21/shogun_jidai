@@ -64,6 +64,22 @@ async function loadCatalogFile(file, isLoaded, cache) {
   if (!isLoaded()) throw new Error(`Acervo incompleto em ${file}.`);
 }
 
+// Jutsus criados pelos jogadores e aprovados pela ADM. Se o banco demorar, a Wiki abre sem eles.
+async function addCreatedJutsus() {
+  if (location.protocol === "file:") return;
+  const limit = new Promise(resolve => setTimeout(resolve, 4000, []));
+  const created = await Promise.race([import("./wiki-ranks.js?v=jutsus1").then(({ listCreatedJutsus }) => listCreatedJutsus()), limit])
+    .catch(error => { console.warn("Não foi possível carregar os jutsus criados no RPG", error); return []; });
+  for (const entry of created) {
+    if (articles.some(article => article.id === entry.id)) continue;
+    articles.push({
+      id: entry.id, name: entry.nome, criado: true, styles: ["Criado no RPG"], elements: entry.naturezas ?? [], media: [],
+      category: "Jutsu · Criado no RPG", status: "Aprovada", summary: entry.descricao, related: [],
+      facts: { "Origem": "Criado em cena no Shogun Jidai", "Afinidade": entry.naturezas?.join(", ") || "Não informada" }, sections: []
+    });
+  }
+}
+
 let catalog;
 export function loadWikiCatalog() {
   catalog ??= (async () => {
@@ -90,6 +106,7 @@ export function loadWikiCatalog() {
     if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
+    await addCreatedJutsus();
     return { articles, styleGuides };
   })().catch(error => {
     catalog = null;

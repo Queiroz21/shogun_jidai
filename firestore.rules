@@ -61,8 +61,27 @@ service cloud.firestore {
     }
 
     // As recomendações são publicadas por uma conta de manutenção via IAM.
+    // Depois que a staff define o Rank, o detalhamento 360° da técnica fica público.
     match /wiki_jutsu_peic/{articleId} {
-      allow get: if isAdmin();
+      allow get: if isAdmin()
+        || get(/databases/$(database)/documents/wiki_jutsu_ranks/$(articleId)).data.rank in ['E', 'D', 'C', 'B', 'A', 'S'];
+    }
+
+    // Gasto, natureza e descrição dos jutsus aprovados pela ADM em uma cena.
+    match /wiki_jutsu_fichas/{articleId} {
+      function validJutsuSheet() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['nome', 'custo', 'custoRank', 'manutencao', 'naturezas', 'tipos', 'novo', 'descricao', 'atualizadoEm', 'atualizadoPor'])
+          && data.nome is string && data.nome.size() > 0 && data.nome.size() <= 120
+          && data.custo is int && data.custo >= 0 && data.custo <= 500
+          && data.manutencao is int && data.manutencao >= 0 && data.manutencao <= 500
+          && data.custoRank in ['E', 'D', 'C', 'B', 'A', 'S']
+          && data.naturezas is list && data.tipos is list && data.novo is bool
+          && data.descricao is string && data.descricao.size() <= 1500
+          && data.atualizadoEm == request.time && data.atualizadoPor == request.auth.uid;
+      }
+      allow read: if true;
+      allow create, update: if isAdmin() && validJutsuSheet();
     }
 
     match /wiki_priority_votes/{voteId} {
@@ -310,7 +329,7 @@ service cloud.firestore {
           isAdmin() ||
           (
             ownsFicha(userId)
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'mokutonObraLiberado'])
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'mokutonObraLiberado', 'jutsus'])
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pontos']) || validSkillLevelUp())
             // origem (base do clã ou zona errante): o jogador escolhe uma vez; depois só a ADM muda.
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['origem'])
@@ -610,7 +629,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'guild_stock', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'guild_stock', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {
@@ -645,6 +664,17 @@ service cloud.firestore {
         && (ids.size() < 5 || requestRouteLinked(ids[4], requestId, data));
     }
 
+    // Jutsu indicado pelo jogador: só entra na ficha depois da avaliação da ADM.
+    function validLearnedJutsu(data) {
+      return !('jutsu' in data) || (data.jutsu is map
+        && data.jutsu.keys().hasOnly(['articleId', 'nome', 'descricao', 'aprendizes', 'status'])
+        && data.jutsu.status == 'pending'
+        && data.jutsu.articleId is string && data.jutsu.articleId.size() <= 200
+        && data.jutsu.nome is string && data.jutsu.nome.size() > 0 && data.jutsu.nome.size() <= 120
+        && data.jutsu.descricao is string && data.jutsu.descricao.size() <= 1500
+        && data.jutsu.aprendizes is list && data.jutsu.aprendizes.size() > 0 && data.jutsu.aprendizes.size() <= 60);
+    }
+
     match /xp_requests/{requestId} {
       allow create: if request.auth != null
         && request.resource.data.requesterId == request.auth.uid
@@ -654,6 +684,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data.get('atributosBase', null) is map
         && !isLegacyFrozen(get(/databases/$(database)/documents/fichas/$(request.resource.data.requesterFichaId)).data)
         && request.resource.data.status == 'pending'
+        && validLearnedJutsu(request.resource.data)
         && validRequestRoutes(requestId, request.resource.data);
       allow read: if request.auth != null
         && (resource.data.requesterId == request.auth.uid || isAdmin());

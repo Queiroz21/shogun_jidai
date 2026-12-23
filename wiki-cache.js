@@ -1,8 +1,8 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=caca-sensorial1")
+  import("./wiki-acervo-loader.js?v=jutsus1")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
-      await loadScript("wiki.js?v=caca-sensorial1");
+      await loadScript("wiki.js?v=jutsus1");
     })
     .catch(error => {
       console.error(error);

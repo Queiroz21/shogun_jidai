@@ -496,7 +496,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=menu-fixo1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=formulas1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=jutsus1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=validacao2"></script>
@@ -591,6 +591,7 @@ height: auto;
     <dl id="inuzuka-cao-recursos" class="base-resources" aria-label="Recursos derivados do cão"></dl>
     <p>O cão age com estes valores quando atua sozinho. Técnicas conjuntas seguem a regra do Jutsu. <a href="clas.html#inuzuka">Ver o clã Inuzuka na Wiki</a>.</p>
   </section>
+  <section class="attributes-section" id="perfil-jutsus" aria-label="Jutsus aprendidos" hidden></section>
   <div class="base-sheet-actions">
     <button type="button" id="btnExportBaseImage">Baixar ficha em PNG</button>
     <button type="button" id="btnCopyBaseSheet">Copiar ficha em texto</button>
@@ -772,7 +773,8 @@ import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvan
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
 import { fichaCaoInuzuka } from "./inuzuka-cao.js?v=1";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
-import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=cao-extra";
+import { downloadSheetImage, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=jutsus1";
+import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupCarga } from "./perfil-carga.js?v=travessias1";
   import {
     collection,
@@ -1265,7 +1267,9 @@ document.getElementById("btnExportBaseImage").onclick = async () => {
   }
 };
 document.getElementById("btnCopyBaseSheet").onclick = async () => {
-  const text = [formatSheetText({ ...sheet, cao: extraCaoInuzuka() }), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
+  const skills = allSkills.filter(skill => skill.level > 0).map(({ name, id, level, max }) => ({ name: String(name || id).replace(/\s+/g, " ").trim(), level, max }));
+  const jutsus = (await jutsusDaFicha).map(linhaDoJutsu);
+  const text = [formatSheetText({ ...sheet, skills, jutsus, cao: extraCaoInuzuka() }), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
   try {
     await navigator.clipboard.writeText(text);
     feedback.textContent = "Ficha copiada.";
@@ -1274,6 +1278,8 @@ document.getElementById("btnCopyBaseSheet").onclick = async () => {
   }
 };
 document.getElementById("btnCopyBaseSkills").onclick = copySkills;
+const jutsusDaFicha = carregarJutsusDaFicha(db, userData);
+mostrarJutsus(document.getElementById("perfil-jutsus"), jutsusDaFicha);
 setupCarga({ db, fichaId: localStorage.getItem("selectedFichaUID") || currentUID, forca: base ? Number(base.for) : NaN,
   sheet, anchor: document.querySelector("#new-attributes .base-sheet-actions") }).catch(error => console.error("Falha ao montar a carga", error));
 }

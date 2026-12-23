@@ -36,6 +36,9 @@ export function formatSheetText(sheet) {
     attributesLabel,
     ...attributes.map(({ code, name, value }) => `${code === name ? code : `${code} — ${name}`}: ${value}`),
     ...(resources.length ? ["", "Recursos derivados", ...resources.map(([name, value]) => `${name}: ${value}`)] : []),
+    ...(sheet.skills ? ["", "Skills", ...(sheet.skills.length
+      ? sheet.skills.map(({ name, level, max }) => `- ${name} — nível ${level}${max ? `/${max}` : ""}`) : ["Nenhuma"])] : []),
+    ...(sheet.jutsus ? ["", "Jutsus", ...(sheet.jutsus.length ? sheet.jutsus.map(jutsu => `- ${jutsu}`) : ["Nenhum registrado"])] : []),
     ...(sheet.cao ? ["", `EXTRA — Parceiro canino: ${sheet.cao.name}`, sheet.cao.summary,
       ...[...sheet.cao.attributes, ...sheet.cao.resources].map(([name, value]) => `${name}: ${value}`)] : [])
   ].join("\n");

@@ -1,0 +1,32 @@
+/* Jutsu aprendido em cena: usado em Solicitar XP e no painel da ADM. */
+.jutsu-bloco { text-align:left; border:1px solid rgba(74,170,255,.35); border-radius:8px; padding:12px; margin-bottom:14px; }
+.jutsu-bloco [hidden] { display:none !important; }
+.jutsu-marcar { display:flex; gap:9px; align-items:center; cursor:pointer; font-weight:700; }
+.jutsu-marcar input, .jutsu-quem input, .jutsu-chips input { width:auto; flex:none; margin:0; }
+.jutsu-corpo { display:grid; gap:12px; margin-top:12px; }
+.jutsu-corpo > div > label, .jutsu-titulo { display:block; margin-bottom:5px; font-weight:600; }
+.jutsu-corpo :is(input[type=search], input[type=number], input[type=text], select, textarea) { box-sizing:border-box; width:100%; padding:9px; color:#fff; background:#070d1e; border:1px solid rgba(74,170,255,.5); border-radius:7px; font:inherit; }
+.jutsu-corpo textarea { min-height:80px; resize:vertical; }
+.jutsu-resultados { display:grid; gap:4px; margin-top:6px; color:#9fb4ce; font-size:13px; }
+.jutsu-resultados button { padding:8px 10px; color:#fff; text-align:left; background:#0b1730; border:1px solid rgba(74,170,255,.25); border-radius:6px; cursor:pointer; font:inherit; }
+.jutsu-resultados button:hover, .jutsu-resultados button:focus-visible { border-color:#4af; }
+.jutsu-resultados small { display:block; color:#9fb4ce; }
+.jutsu-resultados .jutsu-novo { color:#ffca7a; border-style:dashed; }
+.jutsu-escolhido { margin:6px 0 0; color:#73e69a; font-size:13px; }
+.jutsu-escolhido:empty { display:none; }
+.jutsu-escolhido a { color:inherit; }
+.jutsu-ajuda { margin:4px 0 0; color:#9fb4ce; font-size:12px; line-height:1.5; }
+.jutsu-aviso { color:#ffca7a; }
+.jutsu-quem { display:grid; gap:6px; }
+.jutsu-quem label { display:flex; gap:9px; align-items:center; padding:8px 10px; border:1px solid rgba(74,170,255,.25); border-radius:7px; cursor:pointer; font-weight:400; }
+.jutsu-quem small { display:block; color:#9fb4ce; }
+.jutsu-quem small.jutsu-aviso { color:#ffca7a; }
+.jutsu-linha { align-items:end; display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+.jutsu-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.jutsu-chips label { display:inline-flex; gap:6px; align-items:center; padding:5px 9px; border:1px solid rgba(74,170,255,.25); border-radius:7px; cursor:pointer; font-size:13px; font-weight:400; }
+.jutsu-acoes { display:flex; flex-wrap:wrap; gap:8px; }
+.jutsu-acoes button, .jutsu-abrir { padding:9px 14px; color:#fff; background:#087ab8; border:1px solid #4af; border-radius:7px; cursor:pointer; font:inherit; font-weight:600; }
+.jutsu-acoes .jutsu-recusar { background:#3e1d26; border-color:#d66; color:#ffc6c6; }
+.jutsu-acoes button:disabled { opacity:.5; cursor:default; }
+.jutsu-abrir { background:transparent; font-size:13px; padding:6px 10px; }
+.jutsu-resumo { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }

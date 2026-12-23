@@ -8,6 +8,7 @@ import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
+import { abrirAvaliacao, jutsuPendente, resumoJutsu } from "./admin-jutsu.js?v=1";
 
 let currentUID = null;
 let currentAdmin = false;
@@ -4626,12 +4627,13 @@ async function loadXPRequests() {
       limit(100)
     ));
     const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-    const pendingRequests = requests.filter(request => request.status !== "completed" && request.status !== "cancelled" &&
-      (request.participants || []).some(item => item.status !== "evaluated"));
-    const approvedRequests = requests.filter(request => request.status !== "cancelled" && (request.status === "completed" ||
-      (request.participants || []).every(item => item.status === "evaluated")));
+    // Um jutsu sem avaliação mantém a solicitação na fila, mesmo com todo o XP já entregue.
+    const pendingRequests = requests.filter(request => jutsuPendente(request) || (request.status !== "completed" && request.status !== "cancelled" &&
+      (request.participants || []).some(item => item.status !== "evaluated")));
+    const approvedRequests = requests.filter(request => request.status !== "cancelled" && !pendingRequests.includes(request) &&
+      (request.status === "completed" || (request.participants || []).every(item => item.status === "evaluated")));
     const pendingCount = pendingRequests.reduce((total, request) =>
-      total + (request.participants || []).filter(item => item.status !== "evaluated").length, 0);
+      total + (request.participants || []).filter(item => item.status !== "evaluated").length + (jutsuPendente(request) ? 1 : 0), 0);
     const count = document.getElementById("xp-request-count");
     if (count) count.textContent = `(${pendingCount})`;
     const approvedCount = document.getElementById("xp-approved-count");
@@ -4665,7 +4667,8 @@ async function loadXPRequests() {
         <p style="white-space:pre-wrap;color:#c7d1e2">${escapeHTML(request.summary || "Sem resumo")}</p>
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
-        ${pendingRequests.includes(request) ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}
+        <div class="jutsu-bloco" style="margin:12px 0 0">${resumoJutsu(request)}<div data-jutsu-form></div></div>
+        ${pendingRequests.includes(request) && request.status !== "completed" ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}
       </article>`;
     }).join("");
     container.innerHTML = pendingRequests.length ? renderRequests(pendingRequests) : '<p style="color:#888">Nenhuma solicitação pendente.</p>';
@@ -4677,6 +4680,13 @@ async function loadXPRequests() {
         button.dataset.playerId
       ));
     });
+    [container, approvedContainer].forEach(lista => lista?.querySelectorAll("[data-jutsu-request]").forEach(button => {
+      button.addEventListener("click", () => {
+        button.hidden = true;
+        abrirAvaliacao(button.closest(".jutsu-bloco").querySelector("[data-jutsu-form]"),
+          requests.find(request => request.id === button.dataset.jutsuRequest), loadXPRequests);
+      });
+    }));
     container.querySelectorAll(".btn-cancel-xp").forEach(button => {
       button.addEventListener("click", async () => {
         const request = requests.find(item => item.id === button.dataset.requestId);

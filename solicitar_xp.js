@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/f
 import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { escapar, montarBusca } from "./jutsu-catalogo.js?v=1";
 
 requireAuth();
 let currentUser = null;
@@ -42,6 +43,46 @@ async function loadFichas() {
   }).join("");
 }
 
+const jutsuMarcado = document.getElementById("jutsu-aprendido");
+const jutsuBusca = montarBusca(document.getElementById("jutsu-busca"), { onChange:escolhido => {
+  document.getElementById("jutsu-descricao-campo").hidden = !escolhido || Boolean(escolhido.articleId);
+} });
+let jutsuDesmarcados = new Set();
+
+// Lista quem está na cena. Todos começam marcados; o jogador tira quem não aprendeu.
+function renderJutsuLearners() {
+  document.getElementById("jutsu-campos").hidden = !jutsuMarcado.checked;
+  if (!jutsuMarcado.checked) return;
+  document.getElementById("jutsu-quem").innerHTML = [...document.querySelectorAll("#participants-list input:checked")].map(input => {
+    const ficha = fichas.find(item => item.id === input.value);
+    return `<label><input type="checkbox" value="${escapar(input.value)}" ${jutsuDesmarcados.has(input.value) ? "" : "checked"}><span>${escapar(ficha?.nick || input.value)}</span></label>`;
+  }).join("");
+}
+jutsuMarcado.addEventListener("change", renderJutsuLearners);
+document.getElementById("participants-list").addEventListener("change", renderJutsuLearners);
+document.getElementById("jutsu-quem").addEventListener("change", event => {
+  if (event.target.checked) jutsuDesmarcados.delete(event.target.value);
+  else jutsuDesmarcados.add(event.target.value);
+});
+
+function readLearnedJutsu() {
+  if (!jutsuMarcado.checked) return null;
+  const escolhido = jutsuBusca.valor();
+  if (!escolhido) throw new Error("Escolha o jutsu na lista da busca.");
+  const descricao = escolhido.articleId ? "" : document.getElementById("jutsu-descricao").value.trim();
+  if (!escolhido.articleId && descricao.length < 20) throw new Error("Descreva o jutsu novo com pelo menos 20 caracteres.");
+  const aprendizes = [...document.querySelectorAll("#jutsu-quem input:checked")].map(input => input.value);
+  if (!aprendizes.length) throw new Error("Marque quem aprendeu o jutsu.");
+  return { articleId:escolhido.articleId, nome:escolhido.nome, descricao, aprendizes, status:"pending" };
+}
+
+function jutsuStatusLine(jutsu) {
+  if (!jutsu) return "";
+  const [cor, texto] = jutsu.status === "approved" ? ["#73e69a", `aprovado · Rank ${jutsu.rank}`]
+    : jutsu.status === "refused" ? ["#ff9a9a", `não aprovado: ${jutsu.motivo}`] : ["#ffca7a", "aguardando a ADM"];
+  return `<small style="display:block;color:${cor};margin-bottom:4px">📜 ${escapeHtml(jutsu.nome)} · ${escapeHtml(texto)}</small>`;
+}
+
 async function loadMyRequests() {
   const snapshot = await getDocs(query(
     collection(db, "xp_requests"),
@@ -64,6 +105,7 @@ async function loadMyRequests() {
       <span class="status-pill ${completed ? "completed" : ""}">${cancelled ? "Cancelada" : completed ? "Concluída" : "Em avaliação"}</span>
       <strong style="display:block;margin:7px 0">${evaluated}/${(request.participants || []).length} participante(s)</strong>
       ${request.routeIds?.length ? `<small style="display:block">${request.routeIds.length} rota(s) vinculada(s)</small>` : ""}
+      ${cancelled ? "" : jutsuStatusLine(request.jutsu)}
       <small>${formatDate(request.createdAt)}</small>
     </div>`;
   }).join("");
@@ -163,6 +205,7 @@ document.getElementById("request-form").addEventListener("submit", async event =
   message.textContent = "Enviando…";
 
   try {
+    const jutsu = readLearnedJutsu();
     const routeIds = [...document.querySelectorAll('[data-pending-route]:checked')].map(input => input.value);
     if (routeIds.length > MAX_ROUTES_PER_REQUEST) throw new Error(`Vincule até ${MAX_ROUTES_PER_REQUEST} rotas por solicitação.`);
     const selectedIds = [currentFichaId, ...Array.from(
@@ -193,7 +236,8 @@ document.getElementById("request-form").addEventListener("submit", async event =
       participants,
       status: "pending",
       createdAt: serverTimestamp(),
-      ...(routeIds.length ? { routeIds } : {})
+      ...(routeIds.length ? { routeIds } : {}),
+      ...(jutsu ? { jutsu } : {})
     });
     const travelers = [...new Set([currentUser.uid, currentFichaId, ...participants.map(item => item.id)])].slice(0, 30);
     for (const routeId of routeIds) {
@@ -203,6 +247,9 @@ document.getElementById("request-form").addEventListener("submit", async event =
     await batch.commit();
 
     form.reset();
+    jutsuDesmarcados = new Set();
+    jutsuBusca.limpar();
+    renderJutsuLearners();
     await Promise.all([loadMyRequests(), loadPendingRoutes()]);
     message.textContent = "Solicitação enviada para avaliação.";
   } catch (error) {

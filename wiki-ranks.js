@@ -11,10 +11,79 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
 });
 let adminSession;
 
+const classifiedKey = "shogun-jidai-ranks-aprovados";
+
+// Rank oficial por jutsu. A lista fica uma hora neste navegador para não repetir a leitura a cada visita.
 export async function listClassifiedJutsus() {
+  try {
+    const { expiresAt, entries } = JSON.parse(localStorage.getItem(classifiedKey));
+    if (expiresAt > Date.now()) return new Map(entries);
+  } catch { /* sem lista guardada */ }
   const ranked = query(collection(db, "wiki_jutsu_ranks"), where("rank", "in", ranks));
   const snapshot = await getDocsFromServer(ranked);
-  return new Set(snapshot.docs.map(entry => entry.id));
+  const entries = snapshot.docs.map(entry => [entry.id, entry.data().rank]);
+  try { localStorage.setItem(classifiedKey, JSON.stringify({ expiresAt: Date.now() + cacheTtl, entries })); } catch { /* sem espaço */ }
+  return new Map(entries);
+}
+
+export async function listCreatedJutsus() {
+  const snapshot = await getDocsFromServer(query(collection(db, "wiki_jutsu_fichas"), where("novo", "==", true)));
+  return snapshot.docs.map(entry => ({ id: entry.id, ...entry.data() }));
+}
+
+function appendBlocks(container, blocks, headingTag) {
+  for (const [name, lines] of blocks) {
+    if (!lines?.length) continue;
+    const heading = document.createElement(headingTag);
+    heading.textContent = name;
+    const items = document.createElement("ul");
+    for (const line of lines) {
+      const item = document.createElement("li");
+      item.textContent = line;
+      items.append(item);
+    }
+    container.append(heading, items);
+  }
+}
+
+// Detalhamento público: aparece para todos quando a staff define o Rank da técnica.
+export async function showPublicSheet(id, rank, container) {
+  container.replaceChildren();
+  if (!ranks.includes(rank)) return;
+  const read = name => getDocFromServer(doc(db, name, id)).then(snapshot => snapshot.data()).catch(error => {
+    console.warn(`Não foi possível consultar ${name}`, error);
+  });
+  const [sheet, peic, { gastoDoJutsu }] = await Promise.all([
+    read("wiki_jutsu_fichas"), read("wiki_jutsu_peic"), import("./jutsu-custo.js?v=1")
+  ]);
+  if (container.dataset.rank !== rank) return;
+  const ch = line => Number(String(line ?? "").match(/·\s*(\d+)\s*CH/)?.[1]);
+  const sourceCost = ch(peic?.activation?.[0]);
+  const cost = gastoDoJutsu({}, { rank, ...(sheet
+    ? { custo: sheet.custo, custoRank: sheet.custoRank, manutencao: sheet.manutencao }
+    : Number.isFinite(sourceCost) ? { custo: sourceCost, custoRank: peic.rank, manutencao: ch(peic.activation[1]) || 0 } : {}) });
+  const isCost = line => /^(Chakra de conjuração|Manutenção) ·/.test(line);
+  const natures = sheet?.naturezas?.length ? [`Natureza · ${sheet.naturezas.join(", ")}`] : [];
+  const blocks = [
+    ["1. Identificação e elemento", peic?.identity ?? (sheet ? [`Nome · ${sheet.nome}`, ...natures] : [])],
+    ["2. Métricas de nível", [`Rank no Shogun Jidai · ${rank}`]],
+    ["3. Custos e ativação", [`Chakra de conjuração · ${cost.custo} CH`,
+      ...(cost.manutencao ? [`Manutenção · ${cost.manutencao} CH/turno`] : []),
+      ...(peic?.activation ?? []).filter(line => !isCost(line))]],
+    ["4. Combate e efeitos", peic?.combat ?? (sheet?.descricao ? [sheet.descricao] : [])],
+    ["5. Defesa e resolução", peic?.resolution ?? []],
+    ["Transformação · parâmetros por estágio", peic?.stages ?? []]
+  ];
+  const title = document.createElement("h2");
+  title.textContent = "Ficha 360°";
+  container.append(title);
+  if (peic?.rank && peic.rank !== rank) {
+    const note = document.createElement("p");
+    note.className = "sheet-note";
+    note.textContent = `A staff aprovou como Rank ${rank}. Combate, defesa e requisitos abaixo foram calculados para Rank ${peic.rank} e podem mudar.`;
+    container.append(note);
+  }
+  appendBlocks(container, blocks, "h3");
 }
 
 function readRank(id, ref) {
@@ -146,17 +215,7 @@ async function showPeic(id, panel) {
         ["5. Defesa e resolução", resolution],
       ];
       if (stages?.length) blocks.push(["Transformação · parâmetros por estágio", stages]);
-      for (const [name, lines] of blocks) {
-        const heading = document.createElement("h3");
-        heading.textContent = name;
-        const items = document.createElement("ul");
-        for (const line of lines) {
-          const item = document.createElement("li");
-          item.textContent = line;
-          items.append(item);
-        }
-        draft.append(heading, items);
-      }
+      appendBlocks(draft, blocks, "h3");
       panel.append(draft);
     }
   } catch (error) {
@@ -165,7 +224,7 @@ async function showPeic(id, panel) {
   }
 }
 
-export async function mountJutsuRank(id, container, historyPanel, peicPanel, onRankSaved) {
+export async function mountJutsuRank(id, container, historyPanel, peicPanel, onRankSaved, onRankRead = () => {}) {
   const ref = doc(db, "wiki_jutsu_ranks", id);
   const history = collection(ref, "history");
   const refreshHistory = () => showHistory(history, historyPanel).catch(error => {
@@ -184,6 +243,7 @@ export async function mountJutsuRank(id, container, historyPanel, peicPanel, onR
   const display = document.createElement("span");
   display.textContent = saved || "Não definido";
   container.replaceChildren(display);
+  onRankRead(saved);
 
   const uid = await admin;
   if (!uid || !container.isConnected) return;
@@ -250,6 +310,7 @@ export async function mountJutsuRank(id, container, historyPanel, peicPanel, onR
       });
       rankCache.set(id, { value: Promise.resolve(rank), expiresAt: Date.now() + cacheTtl });
       saved = rank;
+      try { localStorage.removeItem(classifiedKey); } catch { /* armazenamento bloqueado */ }
       display.textContent = rank || "Não definido";
       if (changed) reasonInput.value = "";
       status.textContent = changed ? "Rank e justificativa salvos." : "O Rank já foi atualizado. Nenhuma nova entrada foi criada.";

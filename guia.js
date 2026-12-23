@@ -2,7 +2,7 @@ import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=sho
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
-import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=caca-sensorial1";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=jutsus1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];
