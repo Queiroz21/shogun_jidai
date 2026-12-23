@@ -71,7 +71,7 @@
    "type": "Consumível",
    "sprite": "pomada-simples",
    "peso_kg": 0.1,
-   "descricao": "cura 70 HP instantâneo (≈10% HP médio)"
+   "descricao": "12 HP instantâneos; limite de 25% de cada reserva máxima por dose"
   },
   {
    "id": "antidoto-leve",
@@ -81,7 +81,7 @@
    "type": "Consumível",
    "sprite": "antidoto-leve",
    "peso_kg": 0.1,
-   "descricao": "remove veneno Rank E"
+   "descricao": "Remove veneno Rank E; contra veneno Rank D, reduz o dano em 50% e diminui em 1 ponto as penalidades de modificador por 2 turnos"
   }
  ],
  "extras": [
@@ -104,7 +104,7 @@
      "type": "Consumível",
      "sprite": "veneno-irritante",
      "peso_kg": 0.1,
-     "descricao": "25 HP/turno por 2T (50 total)"
+     "descricao": "7 HP por turno durante 2 turnos (14 HP no total); −1 nos confrontos físicos durante o efeito"
     }
    ]
   }

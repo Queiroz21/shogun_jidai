@@ -411,33 +411,35 @@ Formato: **Local** — descrição, perigo e recursos (rank).
 
 Para invenção e confecção de novas drogas, chamar a STAFF.
 
+**Balanceamento de consumíveis:** os efeitos usam a escala atual de HP, Chakra (CH) e Vigor (VIG). O limite por dose é de 25% de cada reserva máxima (30% para SS), arredondado para baixo e contabilizado ao longo de toda a duração; a recuperação também é limitada ao saldo que falta. Aplique penalidades em pontos de modificador, conforme a matriz de confrontos.
+
 ### 6.1 Receitas V1 (Rank E a C)
 
 **Rank E — Básico**
 
 | Item | Craft | Efeito | Observações |
 |---|---|---|---|
-| Pomada Simples | 2× erva medicinal + água → 1 frasco | cura 70 HP instantâneo (≈10% HP médio) | ação simples |
-| Veneno Irritante | 2× erva venenosa + óleo → 1 dose | 25 HP/turno por 2T (50 total) | −10% ações físicas por 2T |
-| Antídoto Leve | 1× erva neutralizadora + água → 1 dose | remove veneno Rank E | se Rank D: reduz dano/penalidades em 50% por 2T |
+| Pomada Simples | 2× erva medicinal + água → 1 frasco | 12 HP instantâneos; limite de 25% de cada reserva máxima por dose | Ação simples. |
+| Veneno Irritante | 2× erva venenosa + óleo → 1 dose | 7 HP por turno durante 2 turnos (14 HP no total); −1 nos confrontos físicos durante o efeito |  |
+| Antídoto Leve | 1× erva neutralizadora + água → 1 dose | Remove veneno Rank E; contra veneno Rank D, reduz o dano em 50% e diminui em 1 ponto as penalidades de modificador por 2 turnos |  |
 
 **Rank D — Comum**
 
 | Item | Craft | Efeito | Observações |
 |---|---|---|---|
-| Pomada Avançada | 2× erva medicinal + argila → 1 frasco | cura 140 HP instantâneo | ação simples |
-| Pílula Menor de Chakra | 2× erva + farinha → 2 pílulas | recupera 15% do Chakra máximo | |
-| Veneno Redutor de Chakra | 2× erva venenosa + óleo → 1 dose | drena 8% Chakra/turno por 3T (24%) | −10% jutsus/técnicas por 3T |
-| Antídoto Denso | 1× erva neutralizadora + álcool → 1 dose | remove venenos até Rank D | imediato |
+| Pomada Avançada | 2× erva medicinal + argila → 1 frasco | 24 HP instantâneos; limite de 25% de cada reserva máxima por dose | Ação simples. |
+| Pílula Menor de Chakra | 2× erva + farinha → 2 pílulas | Recupera 12 CH; limite de 25% de cada reserva máxima por dose |  |
+| Veneno Redutor de Chakra | 2× erva venenosa + óleo → 1 dose | Drena 5 CH por turno durante 3 turnos (15 CH no total); −1 nos confrontos de moldagem durante o efeito |  |
+| Antídoto Denso | 1× erva neutralizadora + álcool → 1 dose | Remove venenos até Rank D | Imediato. |
 
 **Rank C — Incomum**
 
 | Item | Craft | Efeito | Observações |
 |---|---|---|---|
-| Pomada Regenerativa (3T) | 3× erva medicinal + argila refinada → 1 frasco | 60 HP/turno por 3T (180 total) | ação simples |
-| Pílula Pequena de Stamina | 2× erva + farinha verde → 2 pílulas | recupera 20% da Stamina máxima | remove fadiga leve |
-| Veneno Muscular | 3× erva venenosa + solvente → 1 dose | 25 HP/turno por 3T (75) | −20% Força e Velocidade por 3T |
-| Antídoto Cintilante | 1× erva neutralizadora + água pura → 1 dose | remove venenos até Rank C | imediato |
+| Pomada Regenerativa (3T) | 3× erva medicinal + argila refinada → 1 frasco | 15 HP por turno durante 3 turnos (45 HP no total); limite de 25% de cada reserva máxima por dose | Ação simples. |
+| Pílula Pequena de Stamina | 2× erva + farinha verde → 2 pílulas | Recupera 20 VIG; remove fadiga leve; limite de 25% de cada reserva máxima por dose |  |
+| Veneno Muscular | 3× erva venenosa + solvente → 1 dose | 18 HP por turno durante 3 turnos (54 HP no total); −1 nos confrontos de FOR e AGI durante o efeito |  |
+| Antídoto Cintilante | 1× erva neutralizadora + água pura → 1 dose | Remove venenos até Rank C | Imediato. |
 
 ### 6.2 Receitas V2 (Rank B a SS)
 
@@ -445,33 +447,33 @@ Para invenção e confecção de novas drogas, chamar a STAFF.
 
 | Item | Craft | Efeito | Observações |
 |---|---|---|---|
-| Pomada Ninja (5T) | 3× erva medicinal + resina → 1 frasco | 55 HP/turno por 5T (275 total) | |
-| Pílulas Duplas de Recuperação | 2× erva + pó estabilizante → 2 pílulas | recupera Chakra + Stamina por 2T | valor moderado, contínuo |
-| Veneno Nervoso (dose forte) | 3× erva venenosa + óleo frio → 1 dose | 35 HP/turno por 4T (140) | −30% esquiva/reflexos por 4T; a cada turno, 25% de chance de travamento |
-| Antídoto Estrutural | 1× erva neutralizadora + água mineral → 1 dose | remove venenos até Rank B | remove travamento/paralisia parcial |
+| Pomada Ninja (5T) | 3× erva medicinal + resina → 1 frasco | 15 HP por turno durante 5 turnos (75 HP no total); limite de 25% de cada reserva máxima por dose |  |
+| Pílulas Duplas de Recuperação | 2× erva + pó estabilizante → 2 pílulas | Recupera 10 CH + 15 VIG por turno durante 3 turnos (30 CH + 45 VIG no total); limite de 25% de cada reserva máxima por dose |  |
+| Veneno Nervoso (dose forte) | 3× erva venenosa + óleo frio → 1 dose | 20 HP por turno durante 4 turnos (80 HP no total); −1 nos confrontos de AGI durante o efeito |  |
+| Antídoto Estrutural | 1× erva neutralizadora + água mineral → 1 dose | Remove venenos até Rank B e o travamento ou a paralisia parcial provocados por eles |  |
 
 **Rank A — Muito Raro**
 
 | Item | Craft | Efeito | Observações |
 |---|---|---|---|
-| Pomada Restauradora (5T) | 3× erva medicinal + resina pura → 1 frasco | 220 HP instantâneo + 55 HP/turno por 5T (495 total) | |
-| Pílula Média Total | 2× erva + base → 1 pílula | 180 HP + 25% Chakra + 25% Stamina | −10% ações por 1T |
-| Veneno Alucinógeno Mortal | 3× erva venenosa + solvente → 1 dose | 60 HP/turno por 3T (180) | confusão por 3T (regra a escolher: 50% errar alvo ou 25% perder ação principal) |
-| Antídoto Borbulhante | 1× erva neutralizadora + água forte → 1 dose | remove venenos até Rank A | imediato |
+| Pomada Restauradora (5T) | 3× erva medicinal + resina pura → 1 frasco | 30 HP instantâneos + 20 HP por turno durante 5 turnos (130 HP no total); limite de 25% de cada reserva máxima por dose |  |
+| Pílula Média Total | 2× erva + base → 1 pílula | Recupera 35 HP + 32 CH + 40 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose |  |
+| Veneno Alucinógeno Mortal | 3× erva venenosa + solvente → 1 dose | 25 HP por turno durante 3 turnos (75 HP no total); −2 nos confrontos de PER e TEC durante o efeito |  |
+| Antídoto Borbulhante | 1× erva neutralizadora + água forte → 1 dose | Remove venenos até Rank A | Imediato. |
 
 **Rank S — Lendário**
 
 | Item | Craft | Efeito | Observações |
 |---|---|---|---|
-| Pomada Heroica (5T) | 4× erva medicinal + óleo raro → 1 frasco | 80 HP/turno por 5T (400) | −20% dano recebido por 5T |
-| Pílula Suprema | 3× erva + farelo → 1 pílula | 50% Chakra + 50% Stamina | −15% ações por 1T |
-| Veneno Silencioso | 4× erva venenosa + fluido → 1 dose | sem sintomas no 1º turno; depois 70 HP/turno por 4T (280) | −30% cura recebida enquanto ativo; difícil de detectar |
-| Antídoto Somático | 2× erva neutralizadora + água ritual → 1 dose | remove venenos até Rank S (inclui Silencioso) | |
+| Pomada Heroica (5T) | 4× erva medicinal + óleo raro → 1 frasco | 25 HP por turno durante 5 turnos (125 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose |  |
+| Pílula Suprema | 3× erva + farelo → 1 pílula | Recupera 56 CH + 80 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose |  |
+| Veneno Silencioso | 4× erva venenosa + fluido → 1 dose | Sem sintomas no 1º turno; depois, 32 HP por turno durante 4 turnos (128 HP no total); reduz a cura recebida em 30% enquanto ativo | Difícil de detectar. |
+| Antídoto Somático | 2× erva neutralizadora + água ritual → 1 dose | Remove venenos até Rank S, incluindo o Veneno Silencioso |  |
 
 **Rank SS — Extremamente Raro**
 
 | Item | Craft | Efeito | Observações |
 |---|---|---|---|
-| Elixir da Vida Curta | 3× Flor da Eternidade + 1× Semente Fantasma → 1 dose | 600 HP instantâneo + 30% Chakra + 30% Stamina | por 2T: −25% ações e −25% defesa/esquiva |
-| Veneno da Ruptura | 3× Flor da Eternidade + 1× Semente Fantasma → 1 dose | 120 HP/turno por 5T (600) | se não tratado até o fim do 3º turno, aplica Colapso (−50% cura recebida) |
-| Antídoto Perfeito | 3× Flor da Eternidade + 1× Clara da Aurora → 1 dose | remove qualquer veneno (inclusive SS) e remove Colapso | |
+| Elixir da Vida Curta | 3× Flor da Eternidade + 1× Semente Fantasma → 1 dose | Recupera 150 HP + 64 CH + 100 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose |  |
+| Veneno da Ruptura | 3× Flor da Eternidade + 1× Semente Fantasma → 1 dose | 35 HP por turno durante 5 turnos (175 HP no total); se não tratado até o fim do 3º turno, aplica Colapso (redução de 50% na cura recebida) |  |
+| Antídoto Perfeito | 3× Flor da Eternidade + 1× Clara da Aurora → 1 dose | Remove qualquer veneno, inclusive Rank SS, e o Colapso |  |

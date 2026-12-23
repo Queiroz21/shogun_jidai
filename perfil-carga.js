@@ -13,11 +13,14 @@ function carregar(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []),
-    fetch("data/oficios.json?v=armas-guia3").then(r => r.json()).catch(() => ({})),
-    fetch("data/kit-inicial.json?v=kit1").then(r => r.json()).catch(() => ({}))
-  ]).then(([itens, oficios, kit]) => {
+    fetch("data/oficios.json?v=consumiveis2").then(r => r.json()).catch(() => ({})),
+    fetch("data/kit-inicial.json?v=consumiveis2").then(r => r.json()).catch(() => ({})),
+    fetch("data/craft.json?v=consumiveis2").then(r => r.json()).catch(() => ({}))
+  ]).then(([itens, oficios, kit, craft]) => {
     const pesos = new Map();
     const catalogo = new Map();
+    const consumiveis = new Map((craft.itens || []).filter(item => item.tipo === "consumivel")
+      .flatMap(item => [[fold(item.id), item], [fold(item.nome), item]]));
     // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
     for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
       for (const key of [e.nome, e.id, e.nome_planilha].filter(Boolean)) {
@@ -35,9 +38,11 @@ function carregar(db, fichaId) {
     }
     for (const g of grupos.values()) {
       const entrada = catalogo.get(fold(g.catalogId)) ?? catalogo.get(fold(g.nome));
+      const consumivel = consumiveis.get(fold(g.catalogId).replace(/^(basico-|oficio-)/, "")) ?? consumiveis.get(fold(g.nome));
       g.tipo ||= entrada?.type || (entrada?.atk != null ? "Arma" : entrada?.def != null ? "Armadura" : entrada?.porcoes != null ? "Bento" : "");
       g.rank ||= entrada?.rank || "";
       g.descricao ||= entrada?.descricao || "";
+      if (consumivel) g.descricao = consumivel.funcao;
       g.propriedade ||= entrada?.propriedade || "";
       g.atk ??= entrada?.atk;
       g.def ??= entrada?.def;

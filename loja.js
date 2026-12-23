@@ -18,6 +18,7 @@ let itensDisponiveis = [];
 let itensDoJogo = [];
 let basics = [];
 let carouselPool = [];
+let consumablesById = new Map();
 let itensCarrossel = [];
 let displayedCycle = null;
 let itemSelecionado = null;
@@ -49,7 +50,7 @@ const lerJSON = url => fetch(url).then(response => {
   return response.json();
 });
 // Básicos E e D (preço fixo em economia-exploracao.js) e itens de ofício que podem cair no carrossel.
-const readCatalogs = Promise.all([lerJSON("data/craft.json"), lerJSON("data/oficios.json?v=armas-guia3")]).then(([craft, oficios]) => {
+const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis2"), lerJSON("data/oficios.json?v=consumiveis2")]).then(([craft, oficios]) => {
   const staples = [];
   for (const item of craft.itens) {
     const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E
@@ -68,10 +69,11 @@ const readCatalogs = Promise.all([lerJSON("data/craft.json"), lerJSON("data/ofic
     .map(item => ({ id:`oficio-${item.id}`, nome:item.nome, ranking:item.rank, type, regiao:item.regiao,
       icone:`assets/itens/${item.sprite || item.id}.png`,
       descricao:item.efeito || item.funcao || item.descricao || [item.tipo, item.atk && `ATK ${item.atk}`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
-  return { staples, pool };
-}).catch(error => { console.warn(error); return { staples:[], pool:[] }; });
+  const consumables = new Map(craft.itens.filter(item => item.tipo === "consumivel").map(item => [item.id, item]));
+  return { staples, pool, consumables };
+}).catch(error => { console.warn(error); return { staples:[], pool:[], consumables:new Map() }; });
 // Kunai, shuriken e bomba de fumaça comuns (rank E): sempre na prateleira básica. Lista em data/kit-inicial.json.
-const readKitStaples = fetch("data/kit-inicial.json?v=kit1").then(response => {
+const readKitStaples = fetch("data/kit-inicial.json?v=consumiveis2").then(response => {
   if (!response.ok) throw new Error("Itens comuns indisponíveis.");
   return response.json();
 }).then(data => (data.loja_basica || []).map(item => ({ ...item, id:`basico-${item.id}`, ranking:"E" })))
@@ -247,6 +249,7 @@ async function carregarDados() {
     const catalogs = await readCatalogs;
     basics = [...catalogs.staples, ...await readKitStaples];
     carouselPool = catalogs.pool;
+    consumablesById = catalogs.consumables;
 
     // Carregar inventário do jogador
     await carregarInventarioJogador();
@@ -271,7 +274,10 @@ async function carregarInventarioJogador() {
     const invSnap = await getDocs(invRef);
     userData.inventario = [];
     invSnap.forEach(doc => {
-      userData.inventario.push({ id: doc.id, ...doc.data() });
+      const item = { id:doc.id, ...doc.data() };
+      const catalogId = String(item.catalogId || "").replace(/^(basico-|oficio-)/, "");
+      const current = consumablesById.get(catalogId) || [...consumablesById.values()].find(entry => nomeNormalizado(entry.nome) === nomeNormalizado(item.nome));
+      userData.inventario.push(current ? { ...item, descricao:current.funcao } : item);
     });
   } catch (err) {
 

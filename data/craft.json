@@ -740,7 +740,7 @@
    "tipo": "consumivel",
    "subtipo": "antidoto",
    "rank": "E",
-   "funcao": "remove veneno Rank E",
+   "funcao": "Remove veneno Rank E; contra veneno Rank D, reduz o dano em 50% e diminui em 1 ponto as penalidades de modificador por 2 turnos",
    "receita": "receita-antidoto-leve",
    "loja": {
     "preco": null,
@@ -757,7 +757,7 @@
    "tipo": "consumivel",
    "subtipo": "pomada",
    "rank": "E",
-   "funcao": "cura 70 HP instantâneo (≈10% HP médio)",
+   "funcao": "12 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pomada-simples",
    "loja": {
     "preco": null,
@@ -774,7 +774,7 @@
    "tipo": "consumivel",
    "subtipo": "veneno",
    "rank": "E",
-   "funcao": "25 HP/turno por 2T (50 total)",
+   "funcao": "7 HP por turno durante 2 turnos (14 HP no total); −1 nos confrontos físicos durante o efeito",
    "receita": "receita-veneno-irritante",
    "loja": {
     "preco": null,
@@ -791,7 +791,7 @@
    "tipo": "consumivel",
    "subtipo": "antidoto",
    "rank": "D",
-   "funcao": "remove venenos até Rank D",
+   "funcao": "Remove venenos até Rank D",
    "receita": "receita-antidoto-denso",
    "loja": {
     "preco": null,
@@ -808,7 +808,7 @@
    "tipo": "consumivel",
    "subtipo": "pomada",
    "rank": "D",
-   "funcao": "cura 140 HP instantâneo",
+   "funcao": "24 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pomada-avancada",
    "loja": {
     "preco": null,
@@ -825,7 +825,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "D",
-   "funcao": "recupera 15% do Chakra máximo",
+   "funcao": "Recupera 12 CH; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-menor-de-chakra",
    "loja": {
     "preco": null,
@@ -842,7 +842,7 @@
    "tipo": "consumivel",
    "subtipo": "veneno",
    "rank": "D",
-   "funcao": "drena 8% Chakra/turno por 3T (24%)",
+   "funcao": "Drena 5 CH por turno durante 3 turnos (15 CH no total); −1 nos confrontos de moldagem durante o efeito",
    "receita": "receita-veneno-redutor-de-chakra",
    "loja": {
     "preco": null,
@@ -859,7 +859,7 @@
    "tipo": "consumivel",
    "subtipo": "antidoto",
    "rank": "C",
-   "funcao": "remove venenos até Rank C",
+   "funcao": "Remove venenos até Rank C",
    "receita": "receita-antidoto-cintilante",
    "loja": {
     "preco": null,
@@ -876,7 +876,7 @@
    "tipo": "consumivel",
    "subtipo": "pomada",
    "rank": "C",
-   "funcao": "60 HP/turno por 3T (180 total)",
+   "funcao": "15 HP por turno durante 3 turnos (45 HP no total); limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pomada-regenerativa-3t",
    "loja": {
     "preco": null,
@@ -893,7 +893,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "C",
-   "funcao": "recupera 20% da Stamina máxima",
+   "funcao": "Recupera 20 VIG; remove fadiga leve; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-pequena-de-stamina",
    "loja": {
     "preco": null,
@@ -910,7 +910,7 @@
    "tipo": "consumivel",
    "subtipo": "veneno",
    "rank": "C",
-   "funcao": "25 HP/turno por 3T (75)",
+   "funcao": "18 HP por turno durante 3 turnos (54 HP no total); −1 nos confrontos de FOR e AGI durante o efeito",
    "receita": "receita-veneno-muscular",
    "loja": {
     "preco": null,
@@ -927,7 +927,7 @@
    "tipo": "consumivel",
    "subtipo": "antidoto",
    "rank": "B",
-   "funcao": "remove venenos até Rank B",
+   "funcao": "Remove venenos até Rank B e o travamento ou a paralisia parcial provocados por eles",
    "receita": "receita-antidoto-estrutural",
    "loja": {
     "preco": null,
@@ -944,7 +944,7 @@
    "tipo": "consumivel",
    "subtipo": "pomada",
    "rank": "B",
-   "funcao": "55 HP/turno por 5T (275 total)",
+   "funcao": "15 HP por turno durante 5 turnos (75 HP no total); limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pomada-ninja-5t",
    "loja": {
     "preco": null,
@@ -961,7 +961,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "B",
-   "funcao": "recupera Chakra + Stamina por 2T",
+   "funcao": "Recupera 10 CH + 15 VIG por turno durante 3 turnos (30 CH + 45 VIG no total); limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilulas-duplas-de-recuperacao",
    "loja": {
     "preco": null,
@@ -978,7 +978,7 @@
    "tipo": "consumivel",
    "subtipo": "veneno",
    "rank": "B",
-   "funcao": "35 HP/turno por 4T (140)",
+   "funcao": "20 HP por turno durante 4 turnos (80 HP no total); −1 nos confrontos de AGI durante o efeito",
    "receita": "receita-veneno-nervoso-dose-forte",
    "loja": {
     "preco": null,
@@ -995,7 +995,7 @@
    "tipo": "consumivel",
    "subtipo": "antidoto",
    "rank": "A",
-   "funcao": "remove venenos até Rank A",
+   "funcao": "Remove venenos até Rank A",
    "receita": "receita-antidoto-borbulhante",
    "loja": {
     "preco": null,
@@ -1012,7 +1012,7 @@
    "tipo": "consumivel",
    "subtipo": "pomada",
    "rank": "A",
-   "funcao": "220 HP instantâneo + 55 HP/turno por 5T (495 total)",
+   "funcao": "30 HP instantâneos + 20 HP por turno durante 5 turnos (130 HP no total); limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pomada-restauradora-5t",
    "loja": {
     "preco": null,
@@ -1029,7 +1029,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "A",
-   "funcao": "180 HP + 25% Chakra + 25% Stamina",
+   "funcao": "Recupera 35 HP + 32 CH + 40 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-media-total",
    "loja": {
     "preco": null,
@@ -1046,7 +1046,7 @@
    "tipo": "consumivel",
    "subtipo": "veneno",
    "rank": "A",
-   "funcao": "60 HP/turno por 3T (180)",
+   "funcao": "25 HP por turno durante 3 turnos (75 HP no total); −2 nos confrontos de PER e TEC durante o efeito",
    "receita": "receita-veneno-alucinogeno-mortal",
    "loja": {
     "preco": null,
@@ -1063,7 +1063,7 @@
    "tipo": "consumivel",
    "subtipo": "antidoto",
    "rank": "S",
-   "funcao": "remove venenos até Rank S (inclui Silencioso)",
+   "funcao": "Remove venenos até Rank S, incluindo o Veneno Silencioso",
    "receita": "receita-antidoto-somatico",
    "loja": {
     "preco": null,
@@ -1080,7 +1080,7 @@
    "tipo": "consumivel",
    "subtipo": "pomada",
    "rank": "S",
-   "funcao": "80 HP/turno por 5T (400)",
+   "funcao": "25 HP por turno durante 5 turnos (125 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pomada-heroica-5t",
    "loja": {
     "preco": null,
@@ -1097,7 +1097,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "S",
-   "funcao": "50% Chakra + 50% Stamina",
+   "funcao": "Recupera 56 CH + 80 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-suprema",
    "loja": {
     "preco": null,
@@ -1114,7 +1114,7 @@
    "tipo": "consumivel",
    "subtipo": "veneno",
    "rank": "S",
-   "funcao": "sem sintomas no 1º turno; depois 70 HP/turno por 4T (280)",
+   "funcao": "Sem sintomas no 1º turno; depois, 32 HP por turno durante 4 turnos (128 HP no total); reduz a cura recebida em 30% enquanto ativo",
    "receita": "receita-veneno-silencioso",
    "loja": {
     "preco": null,
@@ -1131,7 +1131,7 @@
    "tipo": "consumivel",
    "subtipo": "antidoto",
    "rank": "SS",
-   "funcao": "remove qualquer veneno (inclusive SS) e remove Colapso",
+   "funcao": "Remove qualquer veneno, inclusive Rank SS, e o Colapso",
    "receita": "receita-antidoto-perfeito",
    "loja": {
     "preco": null,
@@ -1148,7 +1148,7 @@
    "tipo": "consumivel",
    "subtipo": "elixir",
    "rank": "SS",
-   "funcao": "600 HP instantâneo + 30% Chakra + 30% Stamina",
+   "funcao": "Recupera 150 HP + 64 CH + 100 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose",
    "receita": "receita-elixir-da-vida-curta",
    "loja": {
     "preco": null,
@@ -1165,7 +1165,7 @@
    "tipo": "consumivel",
    "subtipo": "veneno",
    "rank": "SS",
-   "funcao": "120 HP/turno por 5T (600)",
+   "funcao": "35 HP por turno durante 5 turnos (175 HP no total); se não tratado até o fim do 3º turno, aplica Colapso (redução de 50% na cura recebida)",
    "receita": "receita-veneno-da-ruptura",
    "loja": {
     "preco": null,
@@ -7153,8 +7153,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "cura 70 HP instantâneo (≈10% HP médio)",
-   "observacoes": "ação simples",
+   "efeito": "12 HP instantâneos; limite de 25% de cada reserva máxima por dose",
+   "observacoes": "Ação simples.",
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7178,8 +7178,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "25 HP/turno por 2T (50 total)",
-   "observacoes": "-10% ações físicas por 2T",
+   "efeito": "7 HP por turno durante 2 turnos (14 HP no total); −1 nos confrontos físicos durante o efeito",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7203,8 +7203,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "remove veneno Rank E",
-   "observacoes": "se Rank D: reduz dano/penalidades em 50% por 2T",
+   "efeito": "Remove veneno Rank E; contra veneno Rank D, reduz o dano em 50% e diminui em 1 ponto as penalidades de modificador por 2 turnos",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7228,8 +7228,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "cura 140 HP instantâneo",
-   "observacoes": "ação simples",
+   "efeito": "24 HP instantâneos; limite de 25% de cada reserva máxima por dose",
+   "observacoes": "Ação simples.",
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7253,7 +7253,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "recupera 15% do Chakra máximo",
+   "efeito": "Recupera 12 CH; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7278,8 +7278,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "drena 8% Chakra/turno por 3T (24%)",
-   "observacoes": "-10% jutsus/técnicas por 3T",
+   "efeito": "Drena 5 CH por turno durante 3 turnos (15 CH no total); −1 nos confrontos de moldagem durante o efeito",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7303,8 +7303,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "remove venenos até Rank D",
-   "observacoes": "imediato",
+   "efeito": "Remove venenos até Rank D",
+   "observacoes": "Imediato.",
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7328,8 +7328,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "60 HP/turno por 3T (180 total)",
-   "observacoes": "ação simples",
+   "efeito": "15 HP por turno durante 3 turnos (45 HP no total); limite de 25% de cada reserva máxima por dose",
+   "observacoes": "Ação simples.",
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7353,8 +7353,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "recupera 20% da Stamina máxima",
-   "observacoes": "remove fadiga leve",
+   "efeito": "Recupera 20 VIG; remove fadiga leve; limite de 25% de cada reserva máxima por dose",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7378,8 +7378,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "25 HP/turno por 3T (75)",
-   "observacoes": "-20% Força e Velocidade por 3T",
+   "efeito": "18 HP por turno durante 3 turnos (54 HP no total); −1 nos confrontos de FOR e AGI durante o efeito",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7403,8 +7403,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "remove venenos até Rank C",
-   "observacoes": "imediato",
+   "efeito": "Remove venenos até Rank C",
+   "observacoes": "Imediato.",
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7428,7 +7428,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "55 HP/turno por 5T (275 total)",
+   "efeito": "15 HP por turno durante 5 turnos (75 HP no total); limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7453,8 +7453,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "recupera Chakra + Stamina por 2T",
-   "observacoes": "valor moderado, contínuo",
+   "efeito": "Recupera 10 CH + 15 VIG por turno durante 3 turnos (30 CH + 45 VIG no total); limite de 25% de cada reserva máxima por dose",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7478,8 +7478,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "35 HP/turno por 4T (140)",
-   "observacoes": "-30% esquiva/reflexos por 4T; a cada turno, 25% de chance de travamento",
+   "efeito": "20 HP por turno durante 4 turnos (80 HP no total); −1 nos confrontos de AGI durante o efeito",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7503,8 +7503,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "remove venenos até Rank B",
-   "observacoes": "remove travamento/paralisia parcial",
+   "efeito": "Remove venenos até Rank B e o travamento ou a paralisia parcial provocados por eles",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7528,7 +7528,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "220 HP instantâneo + 55 HP/turno por 5T (495 total)",
+   "efeito": "30 HP instantâneos + 20 HP por turno durante 5 turnos (130 HP no total); limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7553,8 +7553,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "180 HP + 25% Chakra + 25% Stamina",
-   "observacoes": "-10% ações por 1T",
+   "efeito": "Recupera 35 HP + 32 CH + 40 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7578,8 +7578,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "60 HP/turno por 3T (180)",
-   "observacoes": "confusão por 3T (regra a escolher: 50% errar alvo ou 25% perder ação principal)",
+   "efeito": "25 HP por turno durante 3 turnos (75 HP no total); −2 nos confrontos de PER e TEC durante o efeito",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7603,8 +7603,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "remove venenos até Rank A",
-   "observacoes": "imediato",
+   "efeito": "Remove venenos até Rank A",
+   "observacoes": "Imediato.",
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7628,8 +7628,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "80 HP/turno por 5T (400)",
-   "observacoes": "-20% dano recebido por 5T",
+   "efeito": "25 HP por turno durante 5 turnos (125 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7653,8 +7653,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "50% Chakra + 50% Stamina",
-   "observacoes": "-15% ações por 1T",
+   "efeito": "Recupera 56 CH + 80 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7678,8 +7678,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "sem sintomas no 1º turno; depois 70 HP/turno por 4T (280)",
-   "observacoes": "-30% cura recebida enquanto ativo; difícil de detectar",
+   "efeito": "Sem sintomas no 1º turno; depois, 32 HP por turno durante 4 turnos (128 HP no total); reduz a cura recebida em 30% enquanto ativo",
+   "observacoes": "Difícil de detectar.",
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7703,7 +7703,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "remove venenos até Rank S (inclui Silencioso)",
+   "efeito": "Remove venenos até Rank S, incluindo o Veneno Silencioso",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7726,8 +7726,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "600 HP instantâneo + 30% Chakra + 30% Stamina",
-   "observacoes": "por 2T: -25% ações e -25% defesa/esquiva",
+   "efeito": "Recupera 150 HP + 64 CH + 100 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7749,8 +7749,8 @@
      "qtd": 1
     }
    ],
-   "efeito": "120 HP/turno por 5T (600)",
-   "observacoes": "se não tratado até o fim do 3º turno, aplica Colapso (-50% cura recebida)",
+   "efeito": "35 HP por turno durante 5 turnos (175 HP no total); se não tratado até o fim do 3º turno, aplica Colapso (redução de 50% na cura recebida)",
+   "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
   {
@@ -7772,7 +7772,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "remove qualquer veneno (inclusive SS) e remove Colapso",
+   "efeito": "Remove qualquer veneno, inclusive Rank SS, e o Colapso",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   }
