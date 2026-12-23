@@ -45,6 +45,71 @@ function partnerAttributes(entry) {
   return section("Atributos do shinobi e do parceiro", intro, table, el("p", entry.nota, "clan-attribute-note"));
 }
 
+// Jutsus de referência do clã (data/clas-jutsus.json, gerado por tools/clas/gerar-jutsus-clas.py).
+const GRUPOS_DE_JUTSU = [
+  ["marca", "Técnicas do clã", "Técnicas ligadas ao próprio clã na obra."],
+  ["estilo", "Mesmo estilo ou linhagem", "Usadas por outros ninjas na obra, mas com o mesmo estilo ou linhagem do clã."],
+  ["usados", "Outras técnicas usadas por membros na obra", "Não são exclusivas do clã. Servem de inspiração."]
+];
+
+function jutsusDoCla(clan) {
+  const grupos = jutsusClas.clas?.[clan.id];
+  if (!grupos) return section("Jutsus do clã", el("p", "Este clã ainda não tem jutsus de referência na wiki."));
+  const partes = [el("p", "Referências para montar o seu ninja. O jutsu ainda precisa ser aprendido em cena e aprovado pela ADM.")];
+  const listas = [];
+  for (const [chave, titulo, explicacao] of GRUPOS_DE_JUTSU) {
+    const itens = grupos[chave] || [];
+    if (!itens.length) continue;
+    const grupo = el("details", "", "clan-jutsus");
+    const resumo = el("summary", `${titulo} (${itens.length})`);
+    const lista = el("ul");
+    for (const item of itens) {
+      const [id, quem] = Array.isArray(item) ? item : [item];
+      const [nome, naturezas] = jutsusClas.jutsus[id];
+      const linha = el("li");
+      const link = el("a", nome);
+      link.href = `index.html#${encodeURIComponent(id)}`;
+      linha.append(link);
+      const detalhe = [naturezas, quem && `usado por ${quem.slice(0, 3).join(", ")}${quem.length > 3 ? " e outros" : ""}`].filter(Boolean).join(" · ");
+      if (detalhe) linha.append(el("small", detalhe));
+      linha.dataset.busca = normalize(`${nome} ${detalhe}`);
+      lista.append(linha);
+    }
+    grupo.open = !listas.length;
+    grupo.append(resumo, el("p", explicacao), lista);
+    listas.push({ grupo, resumo, titulo, total: itens.length, linhas: [...lista.children], aberto: grupo.open });
+  }
+  if (listas.reduce((soma, item) => soma + item.total, 0) > 15) {
+    const campo = el("input", "", "clan-jutsus-busca");
+    campo.type = "search";
+    campo.placeholder = "Filtrar por nome, natureza ou personagem";
+    campo.setAttribute("aria-label", `Filtrar jutsus do clã ${clan.id}`);
+    const vazio = el("p", "Nenhum jutsu deste clã corresponde ao filtro.");
+    vazio.hidden = true;
+    vazio.setAttribute("role", "status");
+    campo.addEventListener("input", () => {
+      const termo = normalize(campo.value.trim());
+      let achados = 0;
+      for (const item of listas) {
+        let visiveis = 0;
+        for (const linha of item.linhas) {
+          linha.hidden = !linha.dataset.busca.includes(termo);
+          if (!linha.hidden) visiveis++;
+        }
+        achados += visiveis;
+        item.grupo.hidden = !visiveis;
+        item.grupo.open = termo ? visiveis > 0 : item.aberto;
+        item.resumo.textContent = `${item.titulo} (${termo ? `${visiveis} de ${item.total}` : item.total})`;
+      }
+      vazio.hidden = achados > 0;
+    });
+    partes.push(campo, vazio);
+  }
+  const secao = section("Jutsus do clã", ...partes, ...listas.map(item => item.grupo));
+  secao.dataset.semLinksCla = "";
+  return secao;
+}
+
 function card(clan) {
   const box = el("section", "", "clan-card");
   box.id = slug(clan.id);
@@ -101,6 +166,7 @@ function card(clan) {
   if (clan.revisao) regras.push(el("p", "Em revisão: " + clan.revisao, "clan-revisao"));
   if (regras.length) box.append(section("Passiva e regras", ...regras));
   if (partnerRules[clan.id]) box.append(partnerAttributes(partnerRules[clan.id]));
+  if (jutsusClas) box.append(jutsusDoCla(clan));
   const perguntas = lore.faq?.[clan.id];
   if (perguntas?.length) {
     const lista = perguntas.map(([pergunta, resposta]) => {
@@ -113,11 +179,12 @@ function card(clan) {
   return box;
 }
 
-const [data, lore, zonas, partnerRules] = await Promise.all([
+const [data, lore, zonas, partnerRules, jutsusClas] = await Promise.all([
   fetch("data/clas.json?v=clas1").then(r => r.json()),
   fetch("data/clas-historia.json?v=sem-extras1").then(r => r.json()).catch(() => ({})),
   fetch("data/zonas-mundo.json?v=clas3").then(r => r.json()).catch(() => ({})),
-  fetch("data/clas-parceiros.json?v=1").then(r => r.json())
+  fetch("data/clas-parceiros.json?v=1").then(r => r.json()),
+  fetch("data/clas-jutsus.json?v=1").then(r => r.ok ? r.json() : null).catch(() => null)
 ]);
 const bases = new Map((zonas.clas_pontos || []).map(point => [point.cla, point]));
 const areas = new Map((zonas.areas || []).map(area => [area.id, area]));

@@ -29,3 +29,8 @@ a.cla-link { text-decoration: underline dotted; }
 @media (max-width: 640px) { .clan-attribute-table th:first-child { width: 7rem; } .clan-attribute-table th, .clan-attribute-table td { padding: .45rem .35rem; font-size: .9rem; } }
 .clan-card .clan-especies { margin: .3rem 0 0; padding-left: 1.2rem; }
 .clan-card .clan-especies li { margin: .2rem 0; }
+.clan-jutsus ul { columns: 17rem 3; column-gap: 1.2rem; margin: .4rem 0 .3rem; padding: 0; list-style: none; }
+.clan-jutsus li { break-inside: avoid; padding: .28rem 0; line-height: 1.35; }
+.clan-jutsus li small { display: block; color: var(--muted); }
+.clan-jutsus[hidden], .clan-jutsus li[hidden] { display: none; }
+.clan-jutsus-busca { width: 100%; box-sizing: border-box; margin: .3rem 0 .5rem; }
