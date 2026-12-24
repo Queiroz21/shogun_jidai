@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aprovação Pública (AP) no Shogun Jidai: como ganhar e perder reputação nas vilas, limite de doações, roubo, títulos e Nukenin.">
+  <title>Aprovação Pública (AP) | Wiki Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=topicos1">
+  <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
+  <link rel="stylesheet" href="expedicoes.css?v=ap1">
+  <script src="portal-theme.js?v=ap1"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da Wiki">
+    <a href="index.html">Wiki</a>
+    <a href="regras.html">Regras</a>
+    <a href="exploracao.html">Exploração</a>
+    <a href="estoques.html#guild-stock">Estoque da vila</a>
+    <a href="perfil.html">Minha ficha</a>
+  </nav>
+  <main class="expedition-page">
+    <h1>Aprovação Pública (AP)</h1>
+    <p>AP é a reputação do seu ninja em cada vila. Ajudar a vila aumenta a AP e roubar dela diminui. Com o tempo você pode virar Herói local ou Nukenin. A AP de cada vila é separada e aparece no canto superior direito da <a href="perfil.html">ficha do personagem</a>.</p>
+    <section class="expedition-panel" id="comecar" aria-labelledby="t-comecar">
+      <h2 id="t-comecar">Como começar</h2>
+      <ol>
+        <li>Na vila do seu clã você já começa com <span data-ap="inicial"></span> AP. Quem começou como errante parte de 0.</li>
+        <li>Para ter AP em outra vila, peça ao dono ou ao vice que adicione seu nick aos membros. Lá você começa com 0.</li>
+        <li>Abra o <a href="estoques.html#guild-stock">Estoque da vila</a>, escolha um item da sua bolsa e deposite.</li>
+        <li>Missões, rotas e construções pela vila são lançadas pela ADM depois da cena.</li>
+      </ol>
+    </section>
+    <section class="expedition-panel" id="doacoes" aria-labelledby="t-doacoes">
+      <h2 id="t-doacoes">Doações e missões</h2>
+      <div class="expedition-table"><table>
+        <thead><tr><th>Rank</th><th>Doar 1 item</th><th>Doar 1 item da preferência</th><th>Missão pela vila</th><th>Roubar 1 item</th></tr></thead>
+        <tbody id="ap-ranks"></tbody>
+      </table></div>
+      <ul>
+        <li>Rendem AP até <span data-ap="limite"></span> doações por semana em cada vila. Cada unidade conta como uma doação. A contagem zera na virada de domingo para segunda, à meia-noite de Brasília.</li>
+        <li>Depois do limite, você ainda pode depositar, mas sem ganhar AP.</li>
+        <li>O dono da vila escolhe o material de preferência, que rende +<span data-ap="preferido"></span> AP por unidade em qualquer rank.</li>
+        <li>Material da receita da obra em andamento rende 10% a mais quando você o destina à obra. Meio ponto arredonda para cima.</li>
+        <li>O rank SS vale como S. Item sem rank entra no estoque sem render AP.</li>
+      </ul>
+    </section>
+    <section class="expedition-panel" id="rotas" aria-labelledby="t-rotas">
+      <h2 id="t-rotas">Rotas e construções</h2>
+      <div class="expedition-table"><table>
+        <thead><tr><th>O que você fez</th><th>AP</th></tr></thead>
+        <tbody id="ap-outros"></tbody>
+      </table></div>
+    </section>
+    <section class="expedition-panel" id="roubo" aria-labelledby="t-roubo">
+      <h2 id="t-roubo">Roubo</h2>
+      <p>O roubo acontece em cena e a ADM lança o resultado. O item sai do estoque da vila e vai para a sua bolsa. Você perde a mesma AP que ganharia ao doar esse item, incluindo o bônus de preferência. O limite semanal não vale para roubo.</p>
+    </section>
+    <section class="expedition-panel" id="titulos" aria-labelledby="t-titulos">
+      <h2 id="t-titulos">Como a vila vê você</h2>
+      <div class="expedition-table"><table>
+        <thead><tr><th>Título</th><th>AP</th></tr></thead>
+        <tbody id="ap-faixas"></tbody>
+      </table></div>
+      <p>Com <span data-ap="nukenin"></span> AP ou menos, a vila declara você <strong>Nukenin</strong>. A marca aparece junto do título e some se a AP subir de novo.</p>
+      <p>Os títulos entre 45 e 400 AP e as vantagens de cada um ainda serão definidos.</p>
+    </section>
+  </main>
+  <script type="module">
+    import { AP, heroiLocal, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap1";
+    const texto = { inicial:AP.inicialNoCla, limite:AP.doacoesPorSemana, preferido:AP.bonusPreferido, nukenin:AP.nukenin };
+    for (const alvo of document.querySelectorAll("[data-ap]")) alvo.textContent = texto[alvo.dataset.ap];
+    function linhas(id, valores) {
+      const corpo = document.getElementById(id);
+      for (const [titulo, ...celulas] of valores) {
+        const linha = corpo.insertRow();
+        const th = Object.assign(document.createElement("th"), { scope:"row", textContent:titulo });
+        linha.append(th);
+        for (const celula of celulas) linha.insertCell().textContent = celula;
+      }
+    }
+    linhas("ap-ranks", Object.keys(AP.doacao).map(rank =>
+      [rank, `+${valorUnitario(rank)}`, `+${valorUnitario(rank, true)}`, `+${AP.missao[rank]}`, valorRoubo(rank, 1)]));
+    linhas("ap-outros", [["Compartilhar rota simples", `+${AP.rota.simples}`], ["Compartilhar rota comercial", `+${AP.rota.comercial}`],
+      ["Compartilhar rota de recursos", `+${AP.rota.recursos}`],
+      ["Construção pela vila", `+${AP.construcao.minimo} a +${AP.construcao.maximo}, conforme a obra e a necessidade da vila`]]);
+    linhas("ap-faixas", AP.faixas.map(({ de, ate, nome }) => [nome, de === heroiLocal ? `${de} ou mais` : de < 0 ? `${ate} a ${de}` : `${de} a ${ate}`]));
+  </script>
+</body>
+</html>

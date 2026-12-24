@@ -14,8 +14,8 @@
   </script>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <link rel="stylesheet" href="expedicoes.css">
-  <script src="portal-theme.js?v=ficha-topo1"></script>
+  <link rel="stylesheet" href="expedicoes.css?v=ap1">
+  <script src="portal-theme.js?v=ap1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -42,37 +42,47 @@
       <label>Vila, aldeia ou assentamento<select id="stock-village"></select></label>
       <p id="stock-status" role="status"></p>
       <div id="guild-items" class="expedition-table"></div>
-      <form id="stock-form" hidden>
-        <h3>Movimentar estoque</h3>
-        <div class="expedition-fields">
-          <label>Código do item<input id="stock-item" list="stock-catalog" maxlength="100" required autocomplete="off"></label>
-          <datalist id="stock-catalog"></datalist>
-          <label>Operação<select id="stock-operation"><option value="add">Adicionar</option><option value="spend">Gastar</option><option value="set">Corrigir saldo</option></select></label>
-          <label>Quantidade<input id="stock-quantity" type="number" min="1" max="100000" step="1" required></label>
-        </div>
-        <label>Motivo<input id="stock-reason" minlength="3" maxlength="160" required placeholder="Ex.: lote da expedição aprovado"></label>
-        <button id="stock-save" type="submit">Registrar movimentação</button>
-      </form>
+      <datalist id="stock-catalog"></datalist>
       <p id="ap-status" role="status"></p>
       <section id="ap-panel" hidden aria-labelledby="ap-titulo">
-        <h3 id="ap-titulo">Aprovação Pública (AP)</h3>
+        <h3 id="ap-titulo">Depositar da bolsa</h3>
+        <p>O item sai da sua bolsa, entra no estoque da vila e rende Aprovação Pública (AP). <a href="aprovacao-publica.html">Como a AP funciona</a></p>
         <p id="ap-total"></p>
-        <p id="ap-preferido"></p>
         <p id="ap-semana"></p>
+        <p id="ap-preferido"></p>
         <form id="ap-form">
-          <label>Item da bolsa para doar<select id="ap-item" required></select></label>
-          <button id="ap-doar" type="submit">Doar 1 unidade</button>
+          <div class="expedition-fields">
+            <label>Item da bolsa<select id="ap-item" required></select></label>
+            <label>Quantidade<input id="ap-quantidade" type="number" min="1" step="1" value="1" required></label>
+          </div>
+          <label class="expedition-check" id="ap-obra-campo" hidden><input id="ap-obra" type="checkbox"> <span id="ap-obra-nome"></span></label>
+          <p id="ap-previa" role="status"></p>
+          <button id="ap-doar" type="submit">Depositar</button>
         </form>
-        <p id="ap-sem-item">Nenhum item da bolsa vale AP. Contam os de rank D (+5), C (+10) e B (+15).</p>
-        <form id="ap-preferido-form">
-          <label>Material de preferência da vila<input id="ap-preferido-item" list="stock-catalog" maxlength="100" autocomplete="off" placeholder="Escolha na lista"></label>
-          <button type="submit">Salvar preferência</button>
+        <p id="ap-sem-item">A bolsa desta ficha não tem itens livres para depositar.</p>
+        <form id="ap-vila-form">
+          <h3>Pedidos da vila</h3>
+          <div class="expedition-fields">
+            <label>Material de preferência<input id="ap-preferido-item" list="stock-catalog" maxlength="100" autocomplete="off" placeholder="Escolha na lista"></label>
+            <label>Obra em andamento<select id="ap-obra-atual"></select></label>
+          </div>
+          <button type="submit">Salvar pedidos</button>
         </form>
-        <h4>AP dos ninjas nesta vila</h4>
+        <h3>AP dos ninjas nesta vila</h3>
         <div id="ap-vila" class="expedition-table"></div>
-        <h4>Seu histórico de AP</h4>
+        <h3>Seu histórico de AP</h3>
         <div id="ap-historico" class="expedition-table"></div>
       </section>
+      <form id="stock-form" hidden>
+        <h3>Gastar ou corrigir o estoque</h3>
+        <div class="expedition-fields">
+          <label>Código do item<input id="stock-item" list="stock-catalog" maxlength="100" required autocomplete="off"></label>
+          <label>Operação<select id="stock-operation"><option value="spend">Gastar</option><option value="set">Corrigir saldo para menos</option></select></label>
+          <label>Quantidade<input id="stock-quantity" type="number" min="1" max="100000" step="1" required></label>
+        </div>
+        <label>Motivo<input id="stock-reason" minlength="3" maxlength="160" required placeholder="Ex.: material usado na cena da ponte"></label>
+        <button id="stock-save" type="submit">Registrar movimentação</button>
+      </form>
       <div id="stock-records">
         <h3>Movimentações recentes</h3>
         <div id="stock-history" class="expedition-table"></div>

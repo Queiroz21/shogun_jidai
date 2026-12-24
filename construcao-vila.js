@@ -28,6 +28,12 @@ export function constructionRecipe(building, phase) {
   ].filter(entry => entry.quantity > 0);
 }
 
+// O item entra em alguma linha da receita da obra?
+export function usefulForConstruction(requirements, item) {
+  return requirements.some(entry => entry.kind === "supply" ? entry.itemId === item?.id
+    : item?.tipo === (entry.kind === "wood" ? "madeira" : "minerio") && ranks.indexOf(item.rank) >= ranks.indexOf(entry.rank));
+}
+
 export function constructionMaterialLabel(entry) {
   if (entry.kind === "supply") return entry.name;
   const name = entry.kind === "wood" ? "Madeira" : "Minério";

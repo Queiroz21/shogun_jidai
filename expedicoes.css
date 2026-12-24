@@ -13,7 +13,7 @@
   border-radius: .65rem;
   background: var(--surface);
 }
-.expedition-panel[hidden], #stock-form[hidden] { display: none; }
+.expedition-panel[hidden], .expedition-page .expedition-check[hidden], #stock-form[hidden] { display: none; }
 .expedition-page :is(input, select) {
   display: block;
   width: 100%;

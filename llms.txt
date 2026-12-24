@@ -20,6 +20,7 @@ RPG de shinobi inspirado em Naruto. O conteúdo abaixo é público e pode ser us
 - /craft.html — regras e catálogo de craft e coleta.
 - /oficios.html — caça, bentos, ofícios e marionetes.
 - /exploracao.html — exploração.
+- /aprovacao-publica.html — Aprovação Pública (AP): reputação nas vilas, doações, roubo, títulos e Nukenin.
 
 ## Orientação de interpretação
 

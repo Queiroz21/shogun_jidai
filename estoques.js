@@ -1,9 +1,9 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockCatalog, villageBalances } from "./estoque-vila.js?v=ap1";
-import {
-  AP, apInicial, doacoesUsadas, doarItem, historicoAP, itensParaDoar, registrosDaVila, tituloAP, viradaDaSemana, vilasDaFicha
-} from "./ap.js?v=ap1";
+import { apInicial, depositar, doacoesUsadas, historicoAP, itensDaBolsa, registrosDaVila, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap1";
+import { AP, heroiLocal, rankAP, tituloAP, valorDoacao } from "./ap-regras.js?v=ap1";
+import { constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=ap1";
 import {
   collection, doc, getDocs, limit, orderBy, query, runTransaction, updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -44,38 +44,67 @@ async function loadCatalog() {
     .map(([id, name]) => new Option(name, id)));
 }
 
-// AP: total da ficha nesta vila, doação de item da bolsa e quem mais tem AP aqui.
-let doaveis = [];
+const escalas = ["assentamento", "povoado", "vilarejo", "aldeia", "aldeia-oculta", "pais", "reino"];
+let obras;
+const carregarObras = () => obras ??= fetch("data/craft.json?v=travessias1").then(resposta => resposta.json())
+  .then(({ predios }) => new Map(predios.map(predio => [predio.id, predio]))).catch(error => { obras = undefined; throw error; });
+
+// AP: total da ficha nesta vila, depósito de item da bolsa e quem mais tem AP aqui.
+let doaveis = [], restam = 0, receitaDaObra = null;
+const selecionado = () => doaveis[byId("ap-item").value];
+function mostrarPrevia() {
+  const item = selecionado();
+  if (!item) return;
+  const campo = byId("ap-quantidade");
+  campo.max = item.quantidade;
+  const quantidade = campo.valueAsNumber;
+  const serve = Boolean(receitaDaObra && usefulForConstruction(receitaDaObra, item.entrada));
+  byId("ap-obra-campo").hidden = !serve;
+  if (!serve) byId("ap-obra").checked = false;
+  const contadas = rankAP(item.rank) ? Math.min(quantidade || 0, restam) : 0;
+  const valor = valorDoacao(item.rank, contadas, { preferido:item.preferido, obra:byId("ap-obra").checked });
+  byId("ap-previa").textContent = !quantidade ? ""
+    : !rankAP(item.rank) ? "Este item não tem rank e entra no estoque sem render AP."
+    : !contadas ? "Entra no estoque sem render AP: as doações desta semana já foram usadas."
+    : `Rende +${valor} AP.${quantidade > contadas ? ` Só ${contadas} de ${quantidade} contam nesta semana; o resto entra sem render AP.` : ""}`;
+}
 async function loadAP(selected, current, read) {
   const painel = byId("ap-panel");
-  painel.hidden = true;
-  const [registros, historico, itens] = await Promise.all([
-    registrosDaVila(selected), historicoAP(selected, ativa.id), itensParaDoar(ativa.id, current.materialPreferido)
+  const [registros, historico, itens, predios] = await Promise.all([
+    registrosDaVila(selected), historicoAP(selected, ativa.id), itensDaBolsa(ativa.id, current.materialPreferido), carregarObras()
   ]);
   if (read !== villageRead) return;
+  const legado = ativa.ficha.progressionStatus === "legacy_frozen";
   const meu = registros.find(registro => registro.fichaId === ativa.id);
   const pontos = meu?.pontos ?? apInicial(ativa.ficha, current);
-  const restam = AP.doacoesPorSemana - doacoesUsadas(meu);
+  restam = legado ? 0 : AP.doacoesPorSemana - doacoesUsadas(meu);
   const titulo = tituloAP(pontos);
-  byId("ap-total").textContent = `${ativa.ficha.nick} tem ${pontos} AP nesta vila. `
-    + (titulo ? `Título: ${titulo}.` : `Faltam ${AP.heroiLocal - pontos} para Herói local.`);
-  const virada = viradaDaSemana().toLocaleDateString("pt-BR", { weekday:"long", day:"2-digit", month:"2-digit", timeZone:"America/Sao_Paulo" });
-  byId("ap-semana").textContent = restam > 0
-    ? `Você ainda pode fazer ${restam} de ${AP.doacoesPorSemana} doações nesta semana. A contagem zera na ${virada}.`
-    : `As ${AP.doacoesPorSemana} doações desta semana já foram usadas. A contagem zera na ${virada}.`;
-  const preferido = current.materialPreferido;
-  byId("ap-preferido").textContent = preferido
-    ? `Material de preferência da vila: ${catalog.get(preferido) ?? preferido} (+${AP.bonusPreferido} AP por doação).`
-    : "Esta vila ainda não escolheu um material de preferência.";
+  byId("ap-total").textContent = `${ativa.ficha.nick} tem ${pontos} AP nesta vila${titulo ? ` (${titulo})` : ""}.`
+    + (pontos < heroiLocal ? ` Faltam ${heroiLocal - pontos} para Herói local.` : "");
+  const virada = viradaDaSemana().toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit", timeZone:"America/Sao_Paulo" });
+  byId("ap-semana").textContent = legado ? "Ficha de legado deposita, mas não ganha AP."
+    : `Doações que ainda rendem AP nesta semana: ${restam} de ${AP.doacoesPorSemana}. Cada unidade conta como uma. Zera na virada de domingo para segunda, ${virada}.`;
+  const preferido = current.materialPreferido, obra = predios.get(current.obraAtual);
+  receitaDaObra = obra ? constructionRecipe(obra, obra.fase || Math.max(1, escalas.indexOf(current.scale) + 1)) : null;
+  byId("ap-obra-nome").textContent = obra ? `Destinar à obra: ${obra.nome} (+10% de AP)` : "";
+  byId("ap-preferido").textContent = [
+    preferido && `Material de preferência: ${catalog.get(preferido) ?? preferido} (+${AP.bonusPreferido} AP por unidade).`,
+    obra && `Obra em andamento: ${obra.nome}. Material da receita dela rende 10% a mais.`
+  ].filter(Boolean).join(" ") || "A vila ainda não escolheu material de preferência nem obra em andamento.";
   doaveis = itens;
-  byId("ap-item").replaceChildren(...itens.map((item, index) =>
-    new Option(`${item.nome} · rank ${item.rank} · tem ${item.quantidade} · +${item.valor} AP${item.preferido ? " (preferido)" : ""}`, index)));
-  const legado = ativa.ficha.progressionStatus === "legacy_frozen";
-  byId("ap-form").hidden = legado || !itens.length || restam <= 0;
-  byId("ap-sem-item").hidden = legado || itens.length > 0;
-  const podeEscolher = fichaCriadora(current, session.uid, ativa.fichas) === ativa.id || ativa.ficha.admin === true;
-  byId("ap-preferido-form").hidden = !podeEscolher;
+  byId("ap-item").replaceChildren(...itens.map((item, index) => new Option(
+    `${item.nome} · ${item.rank ? `rank ${item.rank}` : "sem rank"} · tem ${item.quantidade}${item.valor ? ` · ${item.valor} AP cada` : ""}`, index)));
+  byId("ap-form").hidden = !itens.length;
+  byId("ap-sem-item").hidden = itens.length > 0;
+  byId("ap-quantidade").value = 1;
+  byId("ap-obra").checked = false;
+  mostrarPrevia();
+  // As regras do banco só deixam a conta dona da vila (ou a ADM) gravar os pedidos.
+  byId("ap-vila-form").hidden = !(fichaCriadora(current, session.uid, ativa.fichas) === ativa.id || ativa.ficha.admin === true);
   byId("ap-preferido-item").value = preferido ?? "";
+  byId("ap-obra-atual").replaceChildren(new Option("Nenhuma", ""), ...[...predios.values()]
+    .sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR")).map(predio => new Option(predio.nome, predio.id)));
+  byId("ap-obra-atual").value = obra?.id ?? "";
   showTable(byId("ap-vila"), ["Ninja", "AP", "Título"], registros.map(registro =>
     [registro.nick, registro.pontos, tituloAP(registro.pontos) || "—"]), "Ninguém ganhou ou perdeu AP nesta vila ainda.");
   showTable(byId("ap-historico"), ["Data", "AP", "Motivo"], historico.map(entrada =>
@@ -117,13 +146,8 @@ async function loadGuild() {
     // Gastar e corrigir: a ficha que criou a vila e o vice (as regras só aceitam vice pela ficha da própria conta).
     const canWrite = fichaCriadora(current, session.uid, ativa.fichas) === ativa.id
       || (ativa.id === session.uid && (current.vices ?? []).includes(ativa.id));
-    for (const option of byId("stock-operation").options) option.disabled = option.value !== "add" && !canWrite;
-    if (!canWrite) {
-      byId("stock-operation").value = "add";
-      byId("stock-quantity").min = 1;
-    }
-    form.hidden = false;
-    status.textContent = canWrite ? `${ativa.ficha.nick} pode registrar entradas, gastos e correções.` : `${ativa.ficha.nick} pode consultar o saldo e registrar entradas.`;
+    form.hidden = !canWrite;
+    status.textContent = canWrite ? `${ativa.ficha.nick} pode depositar, gastar e corrigir o saldo.` : `${ativa.ficha.nick} pode consultar o saldo e depositar itens da bolsa.`;
     await loadAP(selected, current, read).catch(error => {
       if (read !== villageRead) return;
       byId("ap-status").textContent = "Não foi possível carregar a AP desta vila.";
@@ -183,6 +207,11 @@ form.addEventListener("submit", async event => {
     status.textContent = "Informe um código em minúsculas, uma quantidade válida e o motivo.";
     return;
   }
+  const saldo = (await villageBalances(selected)).find(item => item.id === itemId)?.quantity ?? 0;
+  if (operation === "set" && quantity > saldo) {
+    status.textContent = `O saldo atual é ${saldo}. Para aumentar, deposite itens da bolsa.`;
+    return;
+  }
   const actor = session.uid;
   save.disabled = true;
   village.disabled = true;
@@ -207,44 +236,60 @@ form.addEventListener("submit", async event => {
   }
 });
 
+for (const id of ["ap-item", "ap-quantidade", "ap-obra"]) byId(id).addEventListener("input", mostrarPrevia);
+
 byId("ap-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const item = doaveis[byId("ap-item").value];
+  const item = selecionado();
+  const quantidade = byId("ap-quantidade").valueAsNumber;
+  const paraObra = byId("ap-obra").checked;
   const botao = byId("ap-doar");
   const aviso = byId("ap-status");
   if (!item || botao.disabled || !session) return;
+  if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > item.quantidade) {
+    aviso.textContent = `Escolha de 1 a ${item.quantidade}.`;
+    return;
+  }
   const autor = session.uid, vilaId = village.value, fichaId = ativa.id;
   botao.disabled = village.disabled = true;
-  aviso.textContent = "Entregando a doação…";
+  aviso.textContent = "Entregando…";
+  let entregue = 0, ganho = 0, falha = "";
   try {
-    const { valor, pontos } = await runTransaction(db, transaction => doarItem(transaction, { vilaId, fichaId, item, autor }));
-    if (session?.uid === autor && village.value === vilaId) {
-      await loadGuild();
-      aviso.textContent = `${item.nome} foi para o estoque da vila: +${valor} AP, total ${pontos}.`;
+    // O mesmo item pode estar em vários registros da bolsa: cada um é uma gravação completa.
+    for (const parte of item.partes) {
+      const leva = Math.min(parte.quantidade, quantidade - entregue);
+      if (leva <= 0) break;
+      const { valor } = await runTransaction(db, transaction =>
+        depositar(transaction, { vilaId, fichaId, item, parte, quantidade:leva, paraObra, autor }));
+      entregue += leva;
+      ganho += valor;
     }
   } catch (error) {
-    aviso.textContent = error instanceof RangeError ? error.message : "Não foi possível entregar a doação. Atualize a página e tente de novo.";
+    falha = error instanceof RangeError ? error.message : "Não foi possível depositar. Atualize a página e tente de novo.";
     console.error(error);
   } finally {
     botao.disabled = village.disabled = false;
   }
+  if (session?.uid !== autor || village.value !== vilaId) return;
+  if (entregue) await loadGuild();
+  aviso.textContent = [entregue && `${entregue}× ${item.nome} no estoque da vila${ganho ? `: +${ganho} AP` : ", sem render AP"}.`, falha].filter(Boolean).join(" ");
 });
 
-byId("ap-preferido-form").addEventListener("submit", async event => {
+byId("ap-vila-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const vilaId = village.value, materialPreferido = byId("ap-preferido-item").value.trim();
+  const vilaId = village.value, materialPreferido = byId("ap-preferido-item").value.trim(), obraAtual = byId("ap-obra-atual").value;
   const aviso = byId("ap-status");
   if (materialPreferido && !catalog.has(materialPreferido)) {
-    aviso.textContent = "Escolha um item da lista.";
+    aviso.textContent = "Escolha um material da lista.";
     return;
   }
   try {
-    await updateDoc(doc(db, "map_locations", vilaId), { materialPreferido });
-    villages.get(vilaId).materialPreferido = materialPreferido;
+    await updateDoc(doc(db, "map_locations", vilaId), { materialPreferido, obraAtual });
+    Object.assign(villages.get(vilaId), { materialPreferido, obraAtual });
     await loadGuild();
-    aviso.textContent = "Material de preferência salvo.";
+    aviso.textContent = "Pedidos da vila salvos.";
   } catch (error) {
-    aviso.textContent = "Não foi possível salvar o material de preferência.";
+    aviso.textContent = "Não foi possível salvar os pedidos da vila.";
     console.error(error);
   }
 });

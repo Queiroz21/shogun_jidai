@@ -284,7 +284,7 @@
     }
   </style>
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <script src="portal-theme.js?v=ficha-topo1"></script>
+  <script src="portal-theme.js?v=ap1"></script>
   <link rel="stylesheet" href="jutsu-form.css?v=2">
 </head>
 <body>
@@ -325,6 +325,7 @@
         <button type="button" class="tab-btn" data-tab="add-inv-player">Adicionar Invocação ao Jogador</button>
         <button type="button" class="tab-btn" data-tab="add-doujutsu">Adicionar Doujutsu</button>
         <button type="button" class="tab-btn" data-tab="cao-alfa">Cão Alfa (Inuzuka)</button>
+        <button type="button" class="tab-btn" data-tab="ap">AP nas vilas</button>
       </div>
       <div class="admin-subtabs" id="admin-group-habilidades" data-admin-panel="habilidades" hidden>
         <button type="button" class="tab-btn" data-tab="skills">Editar Skills</button>
@@ -547,7 +548,7 @@
     <div id="ap-tab" class="tab-content">
       <div class="form-container">
         <h2 style="color: #4af; margin-top: 0">Lançar AP (Aprovação Pública)</h2>
-        <p style="color:#9fb4ce;">Para missões, roubos, prêmios e correções. Use número negativo para tirar AP. As doações entram sozinhas pelo estoque da vila.</p>
+        <p style="color:#9fb4ce;">Escolha o que aconteceu e o valor da tabela entra sozinho. Os depósitos no estoque da vila já rendem AP sem passar por aqui.</p>
         <form id="ap-adm-form">
           <div class="form-group">
             <label for="ap-adm-vila">Vila</label>
@@ -558,12 +559,26 @@
             <input id="ap-adm-nick" required maxlength="120" autocomplete="off">
           </div>
           <div class="form-group">
-            <label for="ap-adm-valor">AP (ex.: 20 ou -20)</label>
+            <label for="ap-adm-ato">O que aconteceu</label>
+            <select id="ap-adm-ato"></select>
+          </div>
+          <div id="ap-adm-roubo" hidden>
+            <div class="form-group">
+              <label for="ap-adm-item">Item roubado do estoque</label>
+              <select id="ap-adm-item"></select>
+            </div>
+            <div class="form-group">
+              <label for="ap-adm-qtd">Quantidade</label>
+              <input id="ap-adm-qtd" type="number" min="1" step="1" value="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ap-adm-valor">AP (número negativo tira)</label>
             <input id="ap-adm-valor" type="number" step="1" min="-10000" max="10000" required>
           </div>
           <div class="form-group">
             <label for="ap-adm-motivo">Motivo</label>
-            <input id="ap-adm-motivo" required minlength="3" maxlength="160" placeholder="Ex.: cumpriu a missão de escolta">
+            <input id="ap-adm-motivo" required minlength="3" maxlength="160" placeholder="Ex.: missão de escolta, link da cena">
           </div>
           <div style="display:flex; gap:8px;"><button type="submit" class="btn-submit">Lançar AP</button></div>
           <p id="ap-adm-status" role="status"></p>

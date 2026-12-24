@@ -1,0 +1,41 @@
+// Regras da AP (Aprovação Pública), sem depender do login: ficha, estoque, ADM e wiki leem daqui.
+// Doações, limite semanal e pontos iniciais se repetem em firestore.rules (ap_vilas); mude os dois juntos.
+export const AP = {
+  inicialNoCla:25,
+  doacoesPorSemana:4,
+  minimo:-9999,
+  nukenin:-51,
+  doacao:{ E:1, D:5, C:10, B:15, A:25, S:50 },
+  bonusPreferido:10,
+  missao:{ E:1, D:3, C:8, B:15, A:25, S:45 },
+  rota:{ simples:5, comercial:15, recursos:25 },
+  construcao:{ minimo:10, maximo:60 },
+  // Do maior para o menor. De 45 a 400 os nomes ainda não foram definidos.
+  faixas:[
+    { de:401, ate:Infinity, nome:"Herói local" },
+    { de:0, ate:44, nome:"Desconhecido" },
+    { de:-20, ate:-1, nome:"Desfavorável" },
+    { de:-40, ate:-21, nome:"Marginal" },
+    { de:-60, ate:-41, nome:"Criminoso" },
+    { de:-9999, ate:-61, nome:"Inimigo jurado" }
+  ]
+};
+
+export const heroiLocal = AP.faixas[0].de;
+export const ehNukenin = pontos => pontos <= AP.nukenin;
+export function tituloAP(pontos) {
+  const faixa = AP.faixas.find(({ de, ate }) => pontos >= de && pontos <= ate)?.nome ?? "";
+  return ehNukenin(pontos) ? `${faixa} · Nukenin` : faixa;
+}
+
+// O rank SS vale como S. Item sem rank não tem valor.
+export const rankAP = rank => rank === "SS" ? "S" : AP.doacao[rank] ? rank : "";
+export const valorUnitario = (rank, preferido) => rankAP(rank) ? AP.doacao[rankAP(rank)] + (preferido ? AP.bonusPreferido : 0) : 0;
+// +10% quando o material é destinado à obra da vila; meio ponto arredonda para cima.
+export const comBonusDaObra = valor => Math.floor((valor * 11 + 5) / 10);
+export function valorDoacao(rank, unidades, { preferido = false, obra = false } = {}) {
+  const valor = valorUnitario(rank, preferido) * unidades;
+  return obra ? comBonusDaObra(valor) : valor;
+}
+// Roubo é a doação ao contrário, sem limite semanal.
+export const valorRoubo = (rank, unidades, preferido) => -valorDoacao(rank, unidades, { preferido });

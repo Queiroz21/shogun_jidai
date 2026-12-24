@@ -26,7 +26,7 @@
     { id:"oficios", label:"Ofícios", pages:["craft.html", "oficios.html"], links:[["Catálogo de ofícios", "catalogo.html"]] },
     { id:"wiki", label:"Wiki", links:[
       ["Jutsus", "index.html#jutsus", "catalog-jutsus"], ["Skills", "index.html#skills", "catalog-skills"],
-      ["Regras", "regras.html"], ["História", "historia.html"], ["Clãs", "clas.html"],
+      ["Regras", "regras.html"], ["Aprovação Pública (AP)", "aprovacao-publica.html"], ["História", "historia.html"], ["Clãs", "clas.html"],
       ["Caça e sensoriamento", "caca-sensoriamento.html"], ["Shogunito", "guia.html"]
     ] }
   ];
@@ -185,7 +185,7 @@
     setupPortalNavigation(banner);
     if (location.protocol !== "file:") import("./portal-notifications.js?v=aviso-link1").catch(error => console.warn("Avisos do portal indisponíveis", error));
     if (!document.querySelector(".wiki-guide")) {
-      import("./guia-flutuante.js?v=bolsa-perfil1").catch(error => console.warn("Guia da Wiki indisponível.", error));
+      import("./guia-flutuante.js?v=ap1").catch(error => console.warn("Guia da Wiki indisponível.", error));
     }
   });
 

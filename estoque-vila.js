@@ -28,7 +28,7 @@ export async function villageBalances(villageId) {
 }
 
 export async function stageStockChanges(transaction, changes) {
-  const pending = await Promise.all(changes.map(async ({ villageId, itemId, operation, quantity, reason, actor }) => {
+  const pending = await Promise.all(changes.map(async ({ villageId, itemId, operation, quantity, reason, actor, bag }) => {
     if (!/^[a-z0-9_-]{1,100}$/.test(itemId) || !Number.isInteger(quantity) ||
         quantity < (operation === "set" ? 0 : 1) || quantity > 100000 ||
         !["add", "spend", "set"].includes(operation) || reason.length < 3 || reason.length > 160) {
@@ -40,11 +40,11 @@ export async function stageStockChanges(transaction, changes) {
     const before = item.exists() ? item.data().quantity : 0;
     const after = operation === "set" ? quantity : before + (operation === "add" ? quantity : -quantity);
     if (after < 0 || after > 100000 || after === before) throw new RangeError(`Saldo inválido para ${itemId}. Confira o estoque atual.`);
-    return { balance, history, itemId, before, after, reason, actor };
+    return { balance, history, itemId, before, after, reason, actor, bag };
   }));
-  for (const { balance, history, itemId, before, after, reason, actor } of pending) {
+  for (const { balance, history, itemId, before, after, reason, actor, bag } of pending) {
     transaction.set(balance, { quantity:after, movementId:history.id });
-    transaction.set(history, { itemId, before, after, reason, actor, createdAt:serverTimestamp() });
+    transaction.set(history, { itemId, before, after, reason, actor, createdAt:serverTimestamp(), ...bag });
   }
   return pending.map(({ history, itemId, after }) => ({ historyId:history.id, itemId, after }));
 }

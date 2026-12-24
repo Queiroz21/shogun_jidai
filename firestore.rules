@@ -535,13 +535,13 @@ service cloud.firestore {
           && data.vilaNome is string && data.vilaNome.size() <= 120
           && data.nick is string && data.nick.size() <= 120
           && data.movimentoId.matches('^[A-Za-z0-9]{20}$') && !exists(caminho)
-          && mov.antes == antes && mov.depois == data.pontos;
+          && mov.antes == antes && mov.depois == data.pontos && data.pontos >= -9999;
       }
       function contagemValida(data, semana, doacoes) {
         let mov = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)/historico/$(data.movimentoId)).data;
         return mov.tipo == 'doacao'
           ? (data.semana == semanaAP() && data.doacoes <= 4
-            && data.doacoes == (semana == semanaAP() ? doacoes : 0) + 1)
+            && data.doacoes == (semana == semanaAP() ? doacoes : 0) + mov.unidades)
           : (data.semana == semana && data.doacoes == doacoes);
       }
       allow read: if request.auth != null;
@@ -551,27 +551,28 @@ service cloud.firestore {
         && contagemValida(request.resource.data, resource.data.semana, resource.data.doacoes);
 
       match /historico/{movimentoId} {
+        function valorDoacao(mov, vila) {
+          let base = mov.unidades * ({ 'E':1, 'D':5, 'C':10, 'B':15, 'A':25, 'S':50 }[mov.rank]
+            + (vila.get('materialPreferido', '') == mov.itemId ? 10 : 0));
+          return mov.obra ? int(math.floor((base * 11 + 5) / 10.0)) : base;
+        }
+        // O depósito (guild_stock) já confere que a ficha é da vila e que as unidades saíram da bolsa.
         function doacaoValida(mov, total) {
           let vila = get(/databases/$(database)/documents/map_locations/$(total.vilaId)).data;
           let entrada = /databases/$(database)/documents/guild_stock/$(total.vilaId)/history/$(mov.estoqueId);
-          let bolsa = /databases/$(database)/documents/player_inventory/$(total.fichaId)/items/$(mov.bolsaId);
-          let item = get(bolsa).data;
-          return mov.keys().hasOnly(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm', 'itemId', 'rank', 'bolsaId', 'estoqueId'])
-            && ownsFicha(total.fichaId)
-            // A ficha que doa é da vila; o estoque confere a conta.
-            && (total.fichaId in vila.get('members', []) || vila.get('creatorId', '') == request.auth.uid
-              || get(/databases/$(database)/documents/fichas/$(total.fichaId)).data.get('cla', '') == vila.get('cla', '-'))
-            && mov.rank in ['D', 'C', 'B']
-            && mov.valor == (mov.rank == 'D' ? 5 : mov.rank == 'C' ? 10 : 15)
-              + (vila.get('materialPreferido', '') == mov.itemId ? 10 : 0)
-            && item.get('ranking', item.get('rank', mov.rank)) in [mov.rank, '', null]
-            && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
-            // Uma unidade sai da bolsa e entra no estoque.
-            && (item.get('quantidade', 1) == 1 ? !existsAfter(bolsa)
-              : getAfter(bolsa).data.quantidade == item.quantidade - 1)
+          let deposito = getAfter(entrada).data;
+          let item = get(/databases/$(database)/documents/player_inventory/$(total.fichaId)/items/$(mov.bolsaId)).data;
+          let rank = item.get('ranking', item.get('rank', mov.rank));
+          return mov.keys().hasOnly(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm',
+              'itemId', 'rank', 'unidades', 'obra', 'bolsaId', 'estoqueId'])
+            && mov.rank in ['E', 'D', 'C', 'B', 'A', 'S']
+            && (rank in [mov.rank, '', null] || (rank == 'SS' && mov.rank == 'S'))
+            && mov.unidades is int && mov.unidades >= 1 && mov.unidades <= 4
+            && mov.obra is bool && (mov.obra == false || vila.get('obraAtual', '') != '')
+            && mov.valor == valorDoacao(mov, vila)
             && !exists(entrada)
-            && getAfter(entrada).data.itemId == mov.itemId
-            && getAfter(entrada).data.after == getAfter(entrada).data.before + 1;
+            && deposito.fichaId == total.fichaId && deposito.bolsaId == mov.bolsaId && deposito.itemId == mov.itemId
+            && deposito.after - deposito.before >= mov.unidades;
         }
         function movimentoValido() {
           let mov = request.resource.data;
@@ -648,6 +649,19 @@ service cloud.firestore {
             && request.auth.uid in village.get('vices', [])));
       }
 
+      // O que entra no estoque sai da bolsa de uma ficha da conta que é da vila, na mesma gravação.
+      function leftTheBag(log) {
+        let village = stockVillage();
+        let bag = /databases/$(database)/documents/player_inventory/$(log.fichaId)/items/$(log.bolsaId);
+        let item = get(bag).data;
+        let left = item.get('quantidade', 1) - (log.after - log.before);
+        return ownsFicha(log.fichaId)
+          && (log.fichaId in village.get('members', []) || isStockCreator(village) 
+            || (village.get('cla', '') != '' && isClanFicha(log.fichaId, village.cla)))
+          && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
+          && (left == 0 ? !existsAfter(bag) : left > 0 && getAfter(bag).data.quantidade == left);
+      }
+
       function validStockChange(itemId, before) {
         let data = request.resource.data;
         let logPath = /databases/$(database)/documents/guild_stock/$(villageId)/history/$(data.movementId);
@@ -657,8 +671,8 @@ service cloud.firestore {
           && itemId.matches('^[a-z0-9_-]{1,100}$')
           && data.quantity is int && data.quantity >= 0 && data.quantity <= 100000
           && data.quantity != before
-          && (data.quantity > before ? isStockMember() : canSpendStock())
           && data.movementId is string && data.movementId.matches('^[A-Za-z0-9]{20}$')
+          // Quem pode mexer é conferido na linha do histórico (validStockLog), gravada junto.
           && !exists(logPath)
           && log.itemId == itemId && log.before == before && log.after == data.quantity;
       }
@@ -668,10 +682,11 @@ service cloud.firestore {
         let itemPath = /databases/$(database)/documents/guild_stock/$(villageId)/items/$(log.itemId);
         let balance = getAfter(itemPath).data;
         return log.keys().hasAll(['itemId', 'before', 'after', 'reason', 'actor', 'createdAt'])
-          && log.keys().hasOnly(['itemId', 'before', 'after', 'reason', 'actor', 'createdAt'])
+          && log.keys().hasOnly(['itemId', 'before', 'after', 'reason', 'actor', 'createdAt', 'fichaId', 'bolsaId'])
           && log.itemId is string && log.itemId.matches('^[a-z0-9_-]{1,100}$')
           && log.before is int && log.after is int && log.before != log.after
-          && (log.after > log.before ? isStockMember() : canSpendStock())
+          && (isAdmin() && !log.keys().hasAny(['bolsaId'])
+            || (log.after > log.before ? isStockMember() && leftTheBag(log) : canSpendStock()))
           && log.before == (exists(itemPath) ? get(itemPath).data.quantity : 0)
           && log.reason is string && log.reason.size() >= 3 && log.reason.size() <= 160
           && log.actor == request.auth.uid && log.createdAt == request.time
@@ -679,13 +694,13 @@ service cloud.firestore {
       }
 
       match /items/{itemId} {
-        allow read: if request.auth != null && canReadStock();
+        allow read: if request.auth != null && (isAdmin() || canReadStock());
         allow create: if request.auth != null && validStockChange(itemId, 0);
         allow update: if request.auth != null && validStockChange(itemId, resource.data.quantity);
       }
 
       match /history/{movementId} {
-        allow read: if request.auth != null && canReadStock();
+        allow read: if request.auth != null && (isAdmin() || canReadStock());
         allow create: if request.auth != null && validStockLog(movementId);
       }
     }
@@ -864,10 +879,12 @@ service cloud.firestore {
       // Dono da vila: cor, lote central (★, "dx,dy"), membros, vice-líderes e escala (calculada; nunca reino).
       allow update: if request.auth != null && !isAdminOnlyVillage(locationId)
         && resource.data.creatorId == request.auth.uid
-        && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale', 'materialPreferido'])
+        && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale', 'materialPreferido', 'obraAtual'])
         && validMemberLists() && validVices() && validPlayerScale()
         && (!locChanged().hasAny(['materialPreferido']) || (request.resource.data.materialPreferido is string
             && request.resource.data.materialPreferido.matches('^[a-z0-9_-]{0,100}$')))
+        && (!locChanged().hasAny(['obraAtual']) || (request.resource.data.obraAtual is string
+            && request.resource.data.obraAtual.matches('^[a-z0-9_-]{0,100}$')))
         && (!locChanged().hasAny(['color']) || request.resource.data.color in ['vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'preto', 'rosa'])
         && (!locChanged().hasAny(['centerLot']) || (request.resource.data.centerLot is string
             && request.resource.data.centerLot.matches('^-?[0-9]{1,2},-?[0-9]{1,2}$')));
