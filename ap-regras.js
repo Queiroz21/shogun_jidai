@@ -10,9 +10,12 @@ export const AP = {
   missao:{ E:1, D:3, C:8, B:15, A:25, S:45 },
   rota:{ simples:5, comercial:15, recursos:25 },
   construcao:{ minimo:10, maximo:60 },
-  // Do maior para o menor. De 45 a 400 os nomes ainda não foram definidos.
+  // Do maior para o menor.
   faixas:[
     { de:401, ate:Infinity, nome:"Herói local" },
+    { de:201, ate:400, nome:"Favorável" },
+    { de:121, ate:200, nome:"Amigável" },
+    { de:45, ate:120, nome:"Conhecido" },
     { de:0, ate:44, nome:"Desconhecido" },
     { de:-20, ate:-1, nome:"Desfavorável" },
     { de:-40, ate:-21, nome:"Marginal" },
