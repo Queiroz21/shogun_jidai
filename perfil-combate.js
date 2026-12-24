@@ -1,6 +1,7 @@
 import { barrierImpact, elementalMultiplier, guardReduction, hitDamage, kawarimiOutcome, mod, opposedChance, payJutsu, roundCombat, splitBunshin, vigorCost } from "./combate-calculos.js?v=barreira";
 import { ranks } from "./expedicoes-modelo.js";
 import { recursosDaFicha } from "./ficha-base.js";
+import { atributosNoPortao, custoNoPortao, danoNoPortao, faltaParaOPortao, portoes, temOitoPortoes } from "./portoes.js?v=1";
 
 const checks = [
   ["Ataque físico rápido", "AGI × AGI", "agi"],
@@ -17,10 +18,39 @@ const byField = name => document.getElementById(`profile-combat-${name}`);
 const validNumber = (field, fallback) => field.value !== "" && field.validity.valid ? field.valueAsNumber : fallback;
 let lastBase;
 
-export function renderCombatProfile(base) {
+// Só aparece para quem tem o jutsu na ficha.
+function mostrarPortao(portao, base, resources, scale, chakra, vigor, ficha, skills) {
+  const rows = byField("gate-rows"), note = byField("gate-note");
+  rows.replaceChildren();
+  note.textContent = "";
+  if (!portao) return;
+  const indice = portoes.indexOf(portao);
+  const aberto = atributosNoPortao(base, portao);
+  const custo = custoNoPortao(resources, portao, vigor);
+  const falta = faltaParaOPortao(indice, { nivel:ficha.nivel, con:base.con, skills });
+  const ultimo = indice === portoes.length - 1;
+  const atributo = (nome, key) => `${nome} ${base[key]} → ${aberto[key]}`;
+  for (const [label, value] of [
+    ["Atributos com o portão", [["FOR", "for"], ["AGI", "agi"], ["PER", "per"]].map(([nome, key]) => atributo(nome, key)).join(" · ")],
+    [`Golpe corporal Rank ${byField("rank").value}, sem arma`, ["leve", "padrão", "pesado"].map((nome, i) => `${nome} ${danoNoPortao(scale.fisico[i], base, portao)}`).join(" · ") + " HP"],
+    ["Para abrir", ultimo ? "Perfurar o peito com o polegar" : `${portao.ativar} CH no total${chakra < portao.ativar ? `. Faltam ${portao.ativar - chakra} CH` : ""}`],
+    ["Custo por turno", [custo.vigor && `${custo.vigor} VIG`, custo.hp && `${custo.hp} HP`].filter(Boolean).join(" e ")],
+    ["Duração máxima", `${custo.turnos} ${custo.turnos === 1 ? "turno" : "turnos"}, com HP cheio e sem levar dano nem gastar Vigor em outra coisa`],
+    ["Depois", portao.depois]
+  ]) {
+    const row = rows.insertRow();
+    row.insertCell().textContent = label;
+    row.insertCell().textContent = value;
+  }
+  note.textContent = (falta.length ? `Esta ficha ainda não pode abrir este portão. Falta: ${falta.join(", ")}.` : "Esta ficha cumpre os requisitos deste portão.")
+    + (ultimo ? " O 8º também exige aprovação da ADM e cena de sacrifício." : "");
+}
+
+export function renderCombatProfile(ficha, skills = []) {
+  const sheetBase = ficha?.atributosBase;
   const panel = document.getElementById("profile-combat");
-  panel.hidden = !base;
-  if (!base) return;
+  panel.hidden = !sheetBase;
+  if (!sheetBase) return;
   const opponent = document.getElementById("profile-combat-opponent");
   const rows = document.getElementById("profile-combat-rows");
   const damage = document.getElementById("profile-combat-damage");
@@ -34,11 +64,17 @@ export function renderCombatProfile(base) {
   const clones = byField("clones");
   const pursuit = byField("pursuit");
   const steps = byField("steps");
-  const resources = recursosDaFicha(base);
+  const gate = byField("gate");
+  const hasGates = temOitoPortoes(ficha);
+  byField("gates").hidden = !hasGates;
+  const resources = recursosDaFicha(sheetBase);
   chakra.max = resources.Chakra;
   vigor.max = resources.Vigor;
-  if (lastBase !== base) {
-    lastBase = base;
+  if (!gate.options.length) gate.append(new Option("Fechado", ""), ...portoes.map(({ nome }, i) => new Option(nome, i)));
+  if (!hasGates) gate.value = "";
+  if (lastBase !== sheetBase) {
+    lastBase = sheetBase;
+    gate.value = "";
     chakra.value = resources.Chakra;
     vigor.value = resources.Vigor;
   }
@@ -50,6 +86,9 @@ export function renderCombatProfile(base) {
     }
   }
   function render() {
+    const open = hasGates && gate.value !== "" ? portoes[Number(gate.value)] : null;
+    // Com portão aberto, disputas, guarda e deslocamento usam os atributos aumentados. As reservas não mudam.
+    const base = atributosNoPortao(sheetBase, open);
     rows.replaceChildren();
     const target = opponent.valueAsNumber;
     for (const [label, contest, key] of checks) {
@@ -69,7 +108,7 @@ export function renderCombatProfile(base) {
     const barrier = barrierImpact(received, scale.barreira);
     damage.replaceChildren();
     for (const [label, value] of [
-      ["Golpe físico padrão em acerto pleno", `${hitDamage(scale.fisico[1], base.for)} HP`],
+      ["Golpe físico padrão em acerto pleno", open ? `${danoNoPortao(scale.fisico[1], sheetBase, open)} HP, sem arma, no ${open.nome.split(" ·")[0]} portão` : `${hitDamage(scale.fisico[1], base.for)} HP`],
       ["Jutsu padrão em acerto pleno", `${jutsu} HP (×${multiplier.toLocaleString("pt-BR")})`],
       ["Sua guarda válida contra esse dano", `Reduz ${reduction} HP (Guarda ${guard}). Passam ${received - reduction} HP.`],
       ["Barreira padrão após interceptar o golpe", `${barrier.remaining} de ${scale.barreira} HP. Excedente de ${barrier.excess} HP, conforme a técnica.`]
@@ -80,6 +119,7 @@ export function renderCombatProfile(base) {
     }
     const ch = validNumber(chakra, resources.Chakra);
     const vig = validNumber(vigor, resources.Vigor);
+    mostrarPortao(open, sheetBase, resources, scale, ch, vig, ficha, skills);
     const jutsuCost = validNumber(cost, scale.chakra);
     const cloneCount = validNumber(clones, 2);
     const paid = payJutsu(ch, vig, jutsuCost);
@@ -97,6 +137,6 @@ export function renderCombatProfile(base) {
     const timing = mod(base.agi) - mod(validNumber(opponent, 40));
     byField("techniques").textContent = `Kawarimi (${ranks.E.chakra} CH ou ${vigorCost(ranks.E.chakra)} VIG se faltar Chakra): ${exchange.exchange}, ${exchange.damage} HP de dano. Rastreio: ${exchange.tracking}. Shunshin na disputa de tempo: AGI ${timing > 0 ? "acima" : timing < 0 ? "abaixo" : "no mesmo patamar"}. Andar ${move}, saltar ${move * 2}, correr ${move * 3} casas no piloto.`;
   }
-  for (const input of [opponent, rank, element, defense, incoming, chakra, vigor, cost, clones, pursuit, steps]) input.oninput = render;
+  for (const input of [opponent, rank, element, defense, incoming, chakra, vigor, cost, clones, pursuit, steps, gate]) input.oninput = render;
   render();
 }

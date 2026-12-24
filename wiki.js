@@ -461,7 +461,7 @@ function renderPage() {
       if (standardLabels.some(standard => normalized(label).includes(standard))) continue;
     }
     const description = element("dd", value);
-    if (label === "Custo e dano no RPG") description.dataset.pendingCost = "";
+    if (label === "Custo e dano no RPG" && value === "Em revisão") description.dataset.pendingCost = "";
     facts.append(element("dt", label), description);
   }
   const details = element("div");

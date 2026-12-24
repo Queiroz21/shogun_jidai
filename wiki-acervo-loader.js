@@ -2,7 +2,7 @@ const catalogFiles = [
   ["wiki-fuinjutsu.js", () => typeof fuinjutsuArticles !== "undefined"],
   ["wiki-kekkai.js", () => typeof kekkaiArticles !== "undefined"],
   ["wiki-acervo.js?v=afinidades", () => typeof archiveJutsu !== "undefined"],
-  ["wiki-jutsus-teste.js?v=portoes1", () => typeof jutsuDrafts !== "undefined"],
+  ["wiki-jutsus-teste.js?v=portoes2", () => typeof jutsuDrafts !== "undefined"],
   ["wiki-estilos.js?v=guias-de-mesa", () => typeof styleGuides !== "undefined"],
   ["wiki-skills-fisico.js?v=defesa-01", () => typeof physicalSkillArticles !== "undefined"]
 ];

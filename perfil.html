@@ -601,6 +601,15 @@ height: auto;
   <label>Valor bruto do atributo relevante do oponente
     <input type="number" id="profile-combat-opponent" min="0" step="1" value="40">
   </label>
+  <section id="profile-combat-gates" hidden>
+    <h3>Oito Portões Internos</h3>
+    <label>Portão aberto <select id="profile-combat-gate"></select></label>
+    <div style="overflow-x:auto">
+      <table class="attributes-table"><tbody id="profile-combat-gate-rows"></tbody></table>
+    </div>
+    <p id="profile-combat-gate-note" role="status"></p>
+    <p><a href="regras.html#oito-portoes">Ver a regra dos Oito Portões</a></p>
+  </section>
   <div style="overflow-x:auto">
     <table class="attributes-table">
       <thead><tr><th>Disputa</th><th>Atributos</th><th>Seu modificador</th><th>Chance de vencer</th></tr></thead>
@@ -793,7 +802,7 @@ import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvan
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
 import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
 import { renderCaes } from "./perfil-cao.js?v=3";
-import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
+import { renderCombatProfile } from "./perfil-combate.js?v=portoes1";
 import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=ap3";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
@@ -1130,7 +1139,7 @@ const formulasDosRecursos = {
   HP: "3 × (FOR + CON)", Chakra: "2 × (ESP + INT)", Vigor: "2 × (ESP + CON)", TEC: "PER + AGI"
 };
 const base = userData.atributosBase;
-renderCombatProfile(base);
+renderCombatProfile(userData, allSkills);
 const legacyLabels = { hp: "HP", sta: "STA", ag: "AG", ch: "CH", vl: "VL", pm: "PM", fo: "FO" };
 const values = base ?? userData.atributos ?? {};
 const attributes = Object.entries(base ? atributosBase : legacyLabels).map(([id, name]) => ({

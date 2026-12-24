@@ -1,6 +1,6 @@
 const jutsuDrafts = {
   "acervo-modo-dos-oito-portoes-internos": {
-    japanese: "Hachimon Tonkō no Jin",
+    japanese: "Hachimon Tonkō",
     status: "Aprovada",
     summary: "Abre os limites do corpo, um portão por vez: mais FOR, AGI e PER em troca de Vigor, HP e, no 8º, da própria vida.",
     uses: ["Suporte"],
