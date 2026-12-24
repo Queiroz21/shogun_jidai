@@ -34,8 +34,11 @@
 .inuzuka-cao-fase input { width: 100%; min-width: 0; overflow: hidden; color: transparent; }
 #inuzuka-cao .inuzuka-cao-name { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0; }
 .inuzuka-cao-name input { min-width: 12rem; flex: 1; padding: .55rem; border: 1px solid #a781b9; border-radius: 6px; color: #f8eafa; background: #21182e; }
-.inuzuka-cao-name button { padding: .55rem .8rem; border: 1px solid #a781b9; border-radius: 6px; color: #f8eafa; background: #493054; cursor: pointer; }
-.inuzuka-cao-name button:disabled { opacity: .6; }
+.inuzuka-cao-name button, .inuzuka-cao-alfa button { padding: .55rem .8rem; border: 1px solid #a781b9; border-radius: 6px; color: #f8eafa; background: #493054; cursor: pointer; }
+.inuzuka-cao-name button:disabled, .inuzuka-cao-alfa button:disabled { opacity: .6; cursor: default; }
+.inuzuka-cao-alfa { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin: .6rem 0; }
+.inuzuka-cao-alfa p { margin: 0; }
+.inuzuka-cao-previa { opacity: .4; filter: grayscale(1); }
 
 .profile-avatar-control {
   display: grid;

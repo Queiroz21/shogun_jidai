@@ -1,6 +1,6 @@
 // admin.js — Painel Administrativo para Admins
 
-import { setupCaoAlfa } from "./admin-cao.js?v=1";
+import { setupCaoAlfa } from "./admin-cao.js?v=2";
 import { auth, db } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField

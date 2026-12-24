@@ -53,14 +53,16 @@ export function fotoAtual(cao, fator) {
   return FASES.filter(fase => fase.fator <= fator).map(fase => fotoDaFase(cao, fase.id)).filter(Boolean).at(-1) ?? null;
 }
 
-export function caesDaFicha(userData) {
+// bloqueados: true devolve as vagas que o nível ainda não abriu, para a ficha mostrá-las trancadas.
+export function caesDaFicha(userData, { bloqueados = false } = {}) {
   const base = userData.atributosBase;
   if (userData.cla !== "Inuzuka" || !base || userData.progressionStatus === "legacy_frozen") return [];
-  return VAGAS.filter(vaga => (Number(userData.nivel) || 1) >= vaga.nivel).map(({ campo }) => {
-    const cao = userData[campo] ?? {};
+  const aberta = vaga => (Number(userData.nivel) || 1) >= vaga.nivel;
+  return VAGAS.filter(vaga => aberta(vaga) !== bloqueados).map(({ campo, nivel }) => {
+    const cao = bloqueados ? {} : userData[campo] ?? {};
     const evolucao = evolucaoDoCao(cao);
     const ficha = fichaCaoInuzuka(base, evolucao);
-    return { ...ficha, evolucao, campo, cao, nome: cao.nome ?? "", fase: FASES.find(fase => fase.fator === ficha.fator), foto: fotoAtual(cao, ficha.fator) };
+    return { ...ficha, evolucao, campo, nivelMinimo: nivel, cao, nome: cao.nome ?? "", fase: FASES.find(fase => fase.fator === ficha.fator), foto: fotoAtual(cao, ficha.fator) };
   });
 }
 

@@ -1,5 +1,5 @@
 import { atributosBase } from "./ficha-base.js";
-import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=3";
+import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=4";
 import { prepareAvatar } from "./perfil-ficha.js?v=caes1";
 
 const el = (tag, props = {}, ...filhos) => {
@@ -16,7 +16,7 @@ const dia = ms => new Date(ms).toLocaleDateString("pt-BR");
 
 function textoDaEvolucao(cao, { proxima, esperaAlfa }) {
   if (!cao.desde) return "Salve o nome para registrar o cão: a contagem do Rank começa nesse dia.";
-  if (esperaAlfa) return "Para passar do Rank A, o cão precisa do check de Alfa, dado pela ADM.";
+  if (esperaAlfa) return "Para passar do Rank A, o cão precisa ser Alfa.";
   return proxima ? `Próxima evolução em ${dia(proxima)}.` : "O cão chegou à última fase.";
 }
 
@@ -24,7 +24,9 @@ function textoDaEvolucao(cao, { proxima, esperaAlfa }) {
 export function renderCaes(panel, userData, salvar, registro) {
   const caes = caesDaFicha(userData);
   panel.hidden = !caes.length;
-  document.getElementById("inuzuka-caes").replaceChildren(...caes.map((item, indice) => cartao(item, indice, caes.length)));
+  document.getElementById("inuzuka-caes").replaceChildren(
+    ...caes.map((item, indice) => cartao(item, indice)),
+    ...caesDaFicha(userData, { bloqueados: true }).map((item, indice) => trancado(item, caes.length + indice)));
 
   // Cão que já tinha nome antes da contagem automática: começa a contar agora.
   for (const { campo, cao } of caes) {
@@ -35,13 +37,48 @@ export function renderCaes(panel, userData, salvar, registro) {
       .catch(error => { userData[campo] = cao; console.error("Falha ao registrar o cão Inuzuka", error); });
   }
 
-  function cartao({ campo, cao, nome, rank, fase, foto, evolucao, atributos, recursos }, indice, total) {
+  // Ficha que o nível ainda não abriu: o mesmo formato, sem nada para mexer.
+  function trancado({ nivelMinimo }, indice) {
+    return el("article", { className: "inuzuka-cao-cartao trancado" },
+      el("h3", { textContent: `🔒 ${indice + 1}º cão` }),
+      el("p", { textContent: `Bloqueado até o nível ${nivelMinimo}. Você está no nível ${Number(userData.nivel) || 1}.` }),
+      el("div", { className: "inuzuka-cao-previa", ariaHidden: "true" },
+        el("div", { className: "inuzuka-cao-atual" }, retrato(null), el("p", { textContent: "Nome, Rank e atributos do segundo cão" })),
+        el("div", { className: "inuzuka-cao-fases" }, ...FASES.map(({ nome }) =>
+          el("div", { className: "inuzuka-cao-fase" }, el("span", { textContent: nome }), retrato(null))))));
+  }
+
+  function cartao({ campo, cao, nome, rank, fase, foto, evolucao, atributos, recursos }, indice) {
     const status = el("p", { className: "inuzuka-cao-status" });
     status.setAttribute("role", "status");
     const atual = el("div", { className: "inuzuka-cao-atual" }, retrato(foto, "Aparência atual do cão"),
       el("p", {}, el("strong", { textContent: "Rank: " }), `${rank} · ${fase.nome} dos atributos do shinobi`));
 
     const andamento = el("p", { textContent: textoDaEvolucao(cao, evolucao) });
+
+    const alfa = el("div", { className: "inuzuka-cao-alfa" });
+    const mostrarAlfa = () => {
+      const dados = userData[campo] ?? {};
+      if (dados.alfa === true) return alfa.replaceChildren(el("p", { textContent: "⭐ Cão Alfa: pode passar do Rank A." }));
+      if (dados.alfaPedido) return alfa.replaceChildren(el("p", { textContent: "⏳ Pedido de Alfa enviado. A ADM vai avaliar." }));
+      const pedir = el("button", { type: "button", textContent: "Pedir Alfa", disabled: !dados.desde });
+      pedir.onclick = async () => {
+        pedir.disabled = true;
+        try {
+          await salvar({ [`${campo}.alfaPedido`]: registro() });
+          userData[campo] = { ...userData[campo], alfaPedido: new Date() };
+          mostrarAlfa();
+        } catch (error) {
+          console.error("Falha ao pedir o Alfa", error);
+          status.textContent = "Não foi possível enviar o pedido. Tente novamente.";
+          pedir.disabled = false;
+        }
+      };
+      alfa.replaceChildren(pedir, el("p", { textContent: dados.desde
+        ? "Sem ser Alfa, o cão para no Rank A. O pedido vai para a ADM."
+        : "Salve o nome do cão para poder pedir o Alfa." }));
+    };
+    mostrarAlfa();
 
     // O primeiro nome salvo registra o cão: é dessa data que o Rank conta.
     const guardar = async (subcampo, valor) => {
@@ -52,6 +89,7 @@ export function renderCaes(panel, userData, salvar, registro) {
       andamento.textContent = textoDaEvolucao(novo.cao, novo.evolucao);
       const [chave, fase] = subcampo.split(".");
       dados[chave] = fase ? { ...dados[chave], [fase]: valor } : valor;
+      if (registrar) mostrarAlfa();
     };
 
     const input = el("input", { id: `${campo}-nome`, maxLength: 60, placeholder: "Nome do filhote", value: nome });
@@ -103,8 +141,8 @@ export function renderCaes(panel, userData, salvar, registro) {
       ...Object.entries(recursos).map(([chave, valor]) => el("div", {}, el("dt", { textContent: chave }), el("dd", { textContent: valor }))));
 
     return el("article", { className: "inuzuka-cao-cartao" },
-      ...(total > 1 ? [el("h3", { textContent: `${indice + 1}º cão` })] : []),
-      atual, andamento, el("label", { htmlFor: input.id, textContent: "Nome do cão" }),
+      el("h3", { textContent: `${indice + 1}º cão` }),
+      atual, andamento, alfa, el("label", { htmlFor: input.id, textContent: "Nome do cão" }),
       el("div", { className: "inuzuka-cao-name" }, input, botao),
       el("p", { textContent: "Aparências (JPG ou PNG): cadastre as quatro quando quiser. A foto troca sozinha quando o cão muda de fase." }),
       fases, status, tabela, listaRecursos);
