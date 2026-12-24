@@ -3,7 +3,7 @@
 import { db } from "./oauth.js";
 import { fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries } from "./estoque-vila.js?v=ap1";
-import { AP, rankAP, tituloAP, valorDoacao, valorUnitario } from "./ap-regras.js?v=ap1";
+import { AP, ehNukenin, faixaAP, rankAP, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap1";
 import {
   collection, doc, getDocs, limit, orderBy, query, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -14,7 +14,9 @@ export const semanaAtual = (agora = Date.now()) => Math.floor((agora - SEGUNDA) 
 export const viradaDaSemana = (agora = Date.now()) => new Date(SEGUNDA + (semanaAtual(agora) + 1) * SEMANA);
 
 export const apId = (vilaId, fichaId) => `${vilaId}__${fichaId}`;
-export const doacoesUsadas = registro => registro?.semana === semanaAtual() ? registro.doacoes : 0;
+const daSemana = (registro, campo) => registro?.semana === semanaAtual() ? registro[campo] : 0;
+export const doacoesUsadas = registro => daSemana(registro, "doacoes");
+export const roubosUsados = registro => daSemana(registro, "roubos");
 
 const fold = text => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
@@ -69,6 +71,25 @@ export async function apDaFicha(uid, ativa) {
   return [...linhas.values()].sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
+// Nukenin em alguma vila: a ficha vira um cartaz de procurado, com a bandana riscada.
+const bandanaRiscada = `<svg viewBox="0 0 120 56" aria-hidden="true"><path d="M0 14h120v28H0z" fill="#33251a"/>
+  <rect x="18" y="6" width="84" height="44" rx="6" fill="#8f8b80" stroke="#3a2c1f" stroke-width="3"/>
+  <g fill="#3a2c1f"><circle cx="26" cy="14" r="2.2"/><circle cx="26" cy="42" r="2.2"/><circle cx="94" cy="14" r="2.2"/><circle cx="94" cy="42" r="2.2"/></g>
+  <text x="60" y="38" text-anchor="middle" font-size="28" font-family="serif" fill="#3a2c1f">忍</text>
+  <path d="M10 34 111 21l-1 5L11 39z" fill="#8c1c13"/></svg>`;
+function marcarProcurado(caixa, vilas) {
+  const cartaz = caixa.closest(".ficha-header");
+  cartaz.classList.toggle("procurado", vilas.length > 0);
+  cartaz.querySelector(".nukenin-marca")?.remove();
+  if (!vilas.length) return;
+  const marca = document.createElement("div");
+  marca.className = "nukenin-marca";
+  marca.innerHTML = bandanaRiscada;
+  marca.append(Object.assign(document.createElement("strong"), { textContent:"Nukenin" }),
+    Object.assign(document.createElement("small"), { textContent:`Procurado por ${new Intl.ListFormat("pt-BR").format(vilas)}` }));
+  caixa.before(marca);
+}
+
 export async function mostrarAP(caixa, uid, ativa) {
   const corpo = caixa.querySelector("tbody");
   const linha = (...valores) => {
@@ -80,9 +101,10 @@ export async function mostrarAP(caixa, uid, ativa) {
   try {
     const linhas = ativa.ficha ? await apDaFicha(uid, ativa) : [];
     if (!linhas.length) linha("Nenhuma vila ainda").cells[0].colSpan = 2;
+    marcarProcurado(caixa, linhas.filter(({ pontos }) => ehNukenin(pontos)).map(({ nome }) => nome));
     for (const { nome, pontos } of linhas) {
       const tr = linha(nome, pontos);
-      const titulo = tituloAP(pontos);
+      const titulo = faixaAP(pontos);
       if (titulo) tr.cells[0].append(Object.assign(document.createElement("small"), { textContent:titulo }));
     }
   } catch (error) {
@@ -157,13 +179,12 @@ export async function depositar(transaction, { vilaId, fichaId, item, parte, qua
   gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
     tipo:"doacao", motivo:`Doou ${contadas}× ${item.nome} (rank ${item.rank})${obra ? " para a obra" : ""}`.slice(0, 160), autor,
     extra:{ itemId:item.itemId, rank, unidades:contadas, obra, bolsaId:parte.bolsaId, estoqueId:historyId },
-    contagem:{ semana:semanaAtual(), doacoes:usadas + contadas } });
+    contagem:{ semana:semanaAtual(), doacoes:usadas + contadas, roubos:roubosUsados(anterior) } });
   return { valor, contadas };
 }
 
-// Lançamento da ADM: missão, rota, construção, prêmio, correção. Não mexe na contagem de doações.
-// Com "roubo", as unidades saem do estoque da vila e entram na bolsa de quem roubou.
-export async function lancarAP(transaction, { vilaId, fichaId, valor, motivo, autor, roubo }) {
+// Roubo: sai do estoque, entra na bolsa e desconta a AP, tudo junto ou nada. Ninguém precisa aprovar.
+export async function roubar(transaction, { vilaId, fichaId, item, quantidade, pontosVistos, autor }) {
   const [vilaSnap, fichaSnap, totalSnap] = await Promise.all([
     transaction.get(doc(db, "map_locations", vilaId)),
     transaction.get(doc(db, "fichas", fichaId)),
@@ -171,13 +192,30 @@ export async function lancarAP(transaction, { vilaId, fichaId, valor, motivo, au
   ]);
   const vila = vilaSnap.data(), ficha = fichaSnap.data(), anterior = totalSnap.data();
   if (!vila || !ficha) throw new RangeError("Vila ou ficha não encontrada.");
-  if (roubo) {
-    const { itemId, nome, rank, tipo, quantidade } = roubo;
-    await stageStockChange(transaction, { villageId:vilaId, itemId, operation:"spend", quantity:quantidade,
-      reason:`Roubo de ${ficha.nick}: ${nome}`.slice(0, 160), actor:autor });
-    transaction.set(doc(collection(db, "player_inventory", fichaId, "items")), { nome, ranking:rank, type:tipo, catalogId:itemId,
-      quantidade, origem:`Roubado de ${vila.name ?? vilaId}`, adquiridoEm:serverTimestamp() });
-  }
+  if ((anterior?.pontos ?? apInicial(ficha, vila)) !== pontosVistos) throw new RangeError("Sua AP mudou enquanto você decidia. Confira os números e tente de novo.");
+  const usados = roubosUsados(anterior);
+  if (usados + quantidade > AP.roubosPorSemana) throw new RangeError("O limite de roubos desta semana já acabou.");
+  const valor = valorRoubo(item.rank, quantidade, vila.materialPreferido === item.itemId);
+  const [{ historyId }] = await stageStockChange(transaction, { villageId:vilaId, itemId:item.itemId, operation:"spend", quantity:quantidade,
+    reason:`Roubo de ${ficha.nick}: ${item.nome}`.slice(0, 160), actor:autor, bag:{ fichaId } });
+  transaction.set(doc(collection(db, "player_inventory", fichaId, "items")), { nome:item.nome, ranking:item.rank, type:item.tipo,
+    catalogId:item.itemId, quantidade, origem:`Roubado de ${vila.name ?? vilaId}`, adquiridoEm:serverTimestamp() });
+  const pontos = gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
+    tipo:"roubo", motivo:`Roubou ${quantidade}× ${item.nome} (rank ${item.rank})`.slice(0, 160), autor,
+    extra:{ itemId:item.itemId, rank:rankAP(item.rank), unidades:quantidade, obra:false, estoqueId:historyId },
+    contagem:{ semana:semanaAtual(), doacoes:doacoesUsadas(anterior), roubos:usados + quantidade } });
+  return { valor, pontos };
+}
+
+// Lançamento da ADM: missão, rota, construção, prêmio, correção. Não mexe na contagem de doações.
+export async function lancarAP(transaction, { vilaId, fichaId, valor, motivo, autor }) {
+  const [vilaSnap, fichaSnap, totalSnap] = await Promise.all([
+    transaction.get(doc(db, "map_locations", vilaId)),
+    transaction.get(doc(db, "fichas", fichaId)),
+    transaction.get(doc(db, "ap_vilas", apId(vilaId, fichaId)))
+  ]);
+  const vila = vilaSnap.data(), ficha = fichaSnap.data(), anterior = totalSnap.data();
+  if (!vila || !ficha) throw new RangeError("Vila ou ficha não encontrada.");
   return gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
-    tipo:"adm", motivo, autor, extra:{}, contagem:{ semana:anterior?.semana ?? 0, doacoes:anterior?.doacoes ?? 0 } });
+    tipo:"adm", motivo, autor, extra:{}, contagem:{ semana:anterior?.semana ?? 0, doacoes:anterior?.doacoes ?? 0, roubos:anterior?.roubos ?? 0 } });
 }

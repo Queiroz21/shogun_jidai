@@ -529,26 +529,29 @@ service cloud.firestore {
       function totalValido(data, antes) {
         let caminho = /databases/$(database)/documents/ap_vilas/$(apId)/historico/$(data.movimentoId);
         let mov = getAfter(caminho).data;
-        return data.keys().hasAll(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'movimentoId'])
-          && data.keys().hasOnly(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'movimentoId'])
+        return data.keys().hasAll(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'roubos', 'movimentoId'])
+          && data.keys().hasOnly(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'roubos', 'movimentoId'])
           && apId == data.vilaId + '__' + data.fichaId
           && data.vilaNome is string && data.vilaNome.size() <= 120
           && data.nick is string && data.nick.size() <= 120
           && data.movimentoId.matches('^[A-Za-z0-9]{20}$') && !exists(caminho)
           && mov.antes == antes && mov.depois == data.pontos && data.pontos >= -9999;
       }
-      function contagemValida(data, semana, doacoes) {
+      // Doações e roubos têm contagens separadas, até 4 unidades de cada por semana. O lançamento da ADM não mexe nelas.
+      function contagemValida(data, semana, doacoes, roubos) {
         let mov = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)/historico/$(data.movimentoId)).data;
-        return mov.tipo == 'doacao'
-          ? (data.semana == semanaAP() && data.doacoes <= 4
-            && data.doacoes == (semana == semanaAP() ? doacoes : 0) + mov.unidades)
-          : (data.semana == semana && data.doacoes == doacoes);
+        let atual = semana == semanaAP();
+        return mov.tipo == 'adm'
+          ? (data.semana == semana && data.doacoes == doacoes && data.roubos == roubos)
+          : (data.semana == semanaAP() && data.doacoes <= 4 && data.roubos <= 4
+            && data.doacoes == (atual ? doacoes : 0) + (mov.tipo == 'doacao' ? mov.unidades : 0)
+            && data.roubos == (atual ? roubos : 0) + (mov.tipo == 'roubo' ? mov.unidades : 0));
       }
       allow read: if request.auth != null;
       allow create: if request.auth != null && totalValido(request.resource.data, inicialAP(request.resource.data))
-        && contagemValida(request.resource.data, 0, 0);
+        && contagemValida(request.resource.data, 0, 0, 0);
       allow update: if request.auth != null && totalValido(request.resource.data, resource.data.pontos)
-        && contagemValida(request.resource.data, resource.data.semana, resource.data.doacoes);
+        && contagemValida(request.resource.data, resource.data.semana, resource.data.doacoes, resource.data.roubos);
 
       match /historico/{movimentoId} {
         function valorDoacao(mov, vila) {
@@ -574,6 +577,20 @@ service cloud.firestore {
             && deposito.fichaId == total.fichaId && deposito.bolsaId == mov.bolsaId && deposito.itemId == mov.itemId
             && deposito.after - deposito.before >= mov.unidades;
         }
+        // Roubo: a doação ao contrário. O estoque (guild_stock) confere que a ficha é da vila.
+        function rouboValido(mov, total) {
+          let vila = get(/databases/$(database)/documents/map_locations/$(total.vilaId)).data;
+          let saida = /databases/$(database)/documents/guild_stock/$(total.vilaId)/history/$(mov.estoqueId);
+          let retirada = getAfter(saida).data;
+          return mov.keys().hasOnly(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm',
+              'itemId', 'rank', 'unidades', 'obra', 'estoqueId'])
+            && mov.rank in ['E', 'D', 'C', 'B', 'A', 'S'] && mov.obra == false
+            && mov.unidades is int && mov.unidades >= 1 && mov.unidades <= 4
+            && mov.valor == -valorDoacao(mov, vila)
+            && !exists(saida)
+            && retirada.fichaId == total.fichaId && retirada.itemId == mov.itemId
+            && retirada.before - retirada.after == mov.unidades;
+        }
         function movimentoValido() {
           let mov = request.resource.data;
           let total = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)).data;
@@ -583,7 +600,7 @@ service cloud.firestore {
             && mov.depois == mov.antes + mov.valor
             && mov.motivo is string && mov.motivo.size() >= 3 && mov.motivo.size() <= 160
             && mov.autor == request.auth.uid && mov.criadoEm == request.time
-            && (mov.tipo == 'doacao' ? doacaoValida(mov, total)
+            && (mov.tipo == 'doacao' ? doacaoValida(mov, total) : mov.tipo == 'roubo' ? rouboValido(mov, total)
               : (mov.tipo == 'adm' && isAdmin()
                 && mov.keys().hasOnly(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm'])));
         }
@@ -649,15 +666,27 @@ service cloud.firestore {
             && request.auth.uid in village.get('vices', [])));
       }
 
+      // Ficha da conta logada que é da vila: membro, dono ou ninja do clã.
+      function isVillageFicha(fichaId, village) {
+        return isStockMember() && ownsFicha(fichaId)
+          && (fichaId in village.get('members', []) || isStockCreator(village)
+            || (village.get('cla', '') != '' && isClanFicha(fichaId, village.cla)));
+      }
+      // Quem não pode gastar só tira do estoque roubando, e o roubo desconta a AP na mesma gravação.
+      function isTheft(log, movementId) {
+        let apId = villageId + '__' + log.fichaId;
+        let total = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)).data;
+        let mov = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)/historico/$(total.movimentoId)).data;
+        return isVillageFicha(log.fichaId, stockVillage())
+          && mov.tipo == 'roubo' && mov.estoqueId == movementId;
+      }
       // O que entra no estoque sai da bolsa de uma ficha da conta que é da vila, na mesma gravação.
       function leftTheBag(log) {
         let village = stockVillage();
         let bag = /databases/$(database)/documents/player_inventory/$(log.fichaId)/items/$(log.bolsaId);
         let item = get(bag).data;
         let left = item.get('quantidade', 1) - (log.after - log.before);
-        return ownsFicha(log.fichaId)
-          && (log.fichaId in village.get('members', []) || isStockCreator(village) 
-            || (village.get('cla', '') != '' && isClanFicha(log.fichaId, village.cla)))
+        return isVillageFicha(log.fichaId, village)
           && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
           && (left == 0 ? !existsAfter(bag) : left > 0 && getAfter(bag).data.quantidade == left);
       }
@@ -685,8 +714,8 @@ service cloud.firestore {
           && log.keys().hasOnly(['itemId', 'before', 'after', 'reason', 'actor', 'createdAt', 'fichaId', 'bolsaId'])
           && log.itemId is string && log.itemId.matches('^[a-z0-9_-]{1,100}$')
           && log.before is int && log.after is int && log.before != log.after
-          && (isAdmin() && !log.keys().hasAny(['bolsaId'])
-            || (log.after > log.before ? isStockMember() && leftTheBag(log) : canSpendStock()))
+          && (log.after > log.before ? leftTheBag(log)
+            : log.keys().hasAny(['fichaId']) ? isTheft(log, movementId) : canSpendStock())
           && log.before == (exists(itemPath) ? get(itemPath).data.quantity : 0)
           && log.reason is string && log.reason.size() >= 3 && log.reason.size() <= 160
           && log.actor == request.auth.uid && log.createdAt == request.time
@@ -694,13 +723,13 @@ service cloud.firestore {
       }
 
       match /items/{itemId} {
-        allow read: if request.auth != null && (isAdmin() || canReadStock());
+        allow read: if request.auth != null && canReadStock();
         allow create: if request.auth != null && validStockChange(itemId, 0);
         allow update: if request.auth != null && validStockChange(itemId, resource.data.quantity);
       }
 
       match /history/{movementId} {
-        allow read: if request.auth != null && (isAdmin() || canReadStock());
+        allow read: if request.auth != null && canReadStock();
         allow create: if request.auth != null && validStockLog(movementId);
       }
     }

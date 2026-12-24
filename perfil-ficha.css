@@ -185,3 +185,44 @@
 .ficha-ap small { display: block; color: #ffc07d; }
 .ficha-ap a { color: #d5b8e6; font-size: .85rem; }
 @media (max-width: 900px) { .ficha-ap { position: static; width: auto; margin-bottom: 1rem; } }
+
+/* Nukenin: a ficha vira um cartaz de procurado em pergaminho velho */
+.ficha-header.procurado {
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  color: #33210f;
+  border-color: #5b3c1c;
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse at 12% 85%, #7a4d1f66, transparent 32%),
+    radial-gradient(ellipse at 88% 12%, #8a5a2659, transparent 30%),
+    radial-gradient(circle at 63% 70%, #94673455, transparent 18%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .05' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .9 -.28'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E"),
+    #d6b985;
+  box-shadow: inset 0 0 26px #6b431bcc, inset 0 0 90px #8a5a2680, 0 0 18px #000a;
+}
+.ficha-header.procurado::after {
+  content: "PROCURADO";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-content: center;
+  color: #7a1d1226;
+  font: 700 15cqi/1 Georgia, serif;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  transform: rotate(-17deg);
+  pointer-events: none;
+}
+.ficha-header.procurado :is(h1, .ficha-label, strong, caption, a) { color: #33210f; }
+.ficha-header.procurado .ficha-row, .ficha-header.procurado .ficha-ap td { border-color: #5b3c1c80; }
+.ficha-header.procurado .ficha-ap small { color: #7a1d12; font-weight: 700; }
+.ficha-header.procurado .profile-avatar { border-color: #5b3c1c; }
+.nukenin-marca { position: absolute; top: 20px; left: 20px; width: 11rem; display: grid; justify-items: center; gap: .15rem; text-align: center; }
+.nukenin-marca svg { width: 7.5rem; transform: rotate(-4deg); }
+.ficha-header.procurado .nukenin-marca strong { color: #7a1d12; font: 700 1.25rem Georgia, serif; letter-spacing: .05em; }
+.nukenin-marca small { line-height: 1.3; }
+@media (max-width: 900px) { .nukenin-marca { position: static; width: auto; margin-bottom: 1rem; } }
+@media (max-width: 600px) { .ficha-header.procurado::after { font-size: 26cqi; transform: rotate(-62deg); } }

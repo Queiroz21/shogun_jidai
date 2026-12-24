@@ -1,8 +1,9 @@
 // Regras da AP (Aprovação Pública), sem depender do login: ficha, estoque, ADM e wiki leem daqui.
-// Doações, limite semanal e pontos iniciais se repetem em firestore.rules (ap_vilas); mude os dois juntos.
+// Doações, limites semanais e pontos iniciais se repetem em firestore.rules (ap_vilas); mude os dois juntos.
 export const AP = {
   inicialNoCla:25,
   doacoesPorSemana:4,
+  roubosPorSemana:4,
   minimo:-9999,
   nukenin:-51,
   doacao:{ E:1, D:5, C:10, B:15, A:25, S:50 },
@@ -26,10 +27,8 @@ export const AP = {
 
 export const heroiLocal = AP.faixas[0].de;
 export const ehNukenin = pontos => pontos <= AP.nukenin;
-export function tituloAP(pontos) {
-  const faixa = AP.faixas.find(({ de, ate }) => pontos >= de && pontos <= ate)?.nome ?? "";
-  return ehNukenin(pontos) ? `${faixa} · Nukenin` : faixa;
-}
+export const faixaAP = pontos => AP.faixas.find(({ de, ate }) => pontos >= de && pontos <= ate)?.nome ?? "";
+export const tituloAP = pontos => ehNukenin(pontos) ? `${faixaAP(pontos)} · Nukenin` : faixaAP(pontos);
 
 // O rank SS vale como S. Item sem rank não tem valor.
 export const rankAP = rank => rank === "SS" ? "S" : AP.doacao[rank] ? rank : "";
@@ -40,5 +39,5 @@ export function valorDoacao(rank, unidades, { preferido = false, obra = false } 
   const valor = valorUnitario(rank, preferido) * unidades;
   return obra ? comBonusDaObra(valor) : valor;
 }
-// Roubo é a doação ao contrário, sem limite semanal.
+// Roubo é a doação ao contrário.
 export const valorRoubo = (rank, unidades, preferido) => -valorDoacao(rank, unidades, { preferido });

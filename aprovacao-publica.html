@@ -34,7 +34,7 @@
         <li>Na vila do seu clã você já começa com <span data-ap="inicial"></span> AP. Quem começou como errante parte de 0.</li>
         <li>Para ter AP em outra vila, peça ao dono ou ao vice que adicione seu nick aos membros. Lá você começa com 0.</li>
         <li>Abra o <a href="estoques.html#guild-stock">Estoque da vila</a>, escolha um item da sua bolsa e deposite.</li>
-        <li>Missões, rotas e construções pela vila são lançadas pela ADM depois da cena.</li>
+        <li>As doações contam na hora. Missões, rotas e construções pela vila são lançadas pela ADM depois da cena.</li>
       </ol>
     </section>
     <section class="expedition-panel" id="doacoes" aria-labelledby="t-doacoes">
@@ -60,7 +60,8 @@
     </section>
     <section class="expedition-panel" id="roubo" aria-labelledby="t-roubo">
       <h2 id="t-roubo">Roubo</h2>
-      <p>O roubo acontece em cena e a ADM lança o resultado. O item sai do estoque da vila e vai para a sua bolsa. Você perde a mesma AP que ganharia ao doar esse item, incluindo o bônus de preferência. O limite semanal não vale para roubo.</p>
+      <p>Quem faz parte da vila pode roubar do estoque dela. No <a href="estoques.html#guild-stock">Estoque da vila</a>, clique em Roubar ao lado do item e confirme duas vezes. O item vai para a sua bolsa e a AP cai na hora, sem esperar a ADM.</p>
+      <p>Você perde a mesma AP que ganharia ao doar esse item, incluindo o bônus de preferência. Dá para roubar até <span data-ap="roubos"></span> unidades por semana de cada vila. O nome de quem roubou fica no histórico do estoque. Item sem rank não pode ser roubado.</p>
     </section>
     <section class="expedition-panel" id="titulos" aria-labelledby="t-titulos">
       <h2 id="t-titulos">Como a vila vê você</h2>
@@ -68,13 +69,13 @@
         <thead><tr><th>Título</th><th>AP</th></tr></thead>
         <tbody id="ap-faixas"></tbody>
       </table></div>
-      <p>Com <span data-ap="nukenin"></span> AP ou menos, a vila declara você <strong>Nukenin</strong>. A marca aparece junto do título e some se a AP subir de novo.</p>
+      <p>Com <span data-ap="nukenin"></span> AP ou menos, a vila declara você <strong>Nukenin</strong>. A ficha vira um cartaz de procurado, com a bandana riscada, e volta ao normal se a AP subir acima disso.</p>
       <p>As vantagens de cada título ainda serão definidas.</p>
     </section>
   </main>
   <script type="module">
     import { AP, heroiLocal, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap1";
-    const texto = { inicial:AP.inicialNoCla, limite:AP.doacoesPorSemana, preferido:AP.bonusPreferido, nukenin:AP.nukenin };
+    const texto = { inicial:AP.inicialNoCla, limite:AP.doacoesPorSemana, roubos:AP.roubosPorSemana, preferido:AP.bonusPreferido, nukenin:AP.nukenin };
     for (const alvo of document.querySelectorAll("[data-ap]")) alvo.textContent = texto[alvo.dataset.ap];
     function linhas(id, valores) {
       const corpo = document.getElementById(id);

@@ -1,8 +1,8 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
-import { stageStockChange, stockCatalog, villageBalances } from "./estoque-vila.js?v=ap1";
-import { apInicial, depositar, doacoesUsadas, historicoAP, itensDaBolsa, registrosDaVila, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap1";
-import { AP, heroiLocal, rankAP, tituloAP, valorDoacao } from "./ap-regras.js?v=ap1";
+import { stageStockChange, stockCatalog, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
+import { apInicial, depositar, doacoesUsadas, historicoAP, itensDaBolsa, registrosDaVila, roubar, roubosUsados, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap1";
+import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap1";
 import { constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=ap1";
 import {
   collection, doc, getDocs, limit, orderBy, query, runTransaction, updateDoc
@@ -33,7 +33,7 @@ function showTable(element, labels, rows, empty) {
   const body = table.createTBody();
   for (const values of rows) {
     const row = body.insertRow();
-    for (const value of values) row.insertCell().textContent = value;
+    for (const value of values) row.insertCell().append(value);
   }
   element.append(table);
 }
@@ -68,6 +68,68 @@ function mostrarPrevia() {
     : !contadas ? "Entra no estoque sem render AP: as doações desta semana já foram usadas."
     : `Rende +${valor} AP.${quantidade > contadas ? ` Só ${contadas} de ${quantidade} contam nesta semana; o resto entra sem render AP.` : ""}`;
 }
+
+// Roubo: um botão por linha do estoque e duas confirmações. O banco confere e desconta a AP sozinho.
+let saldos = [], alvo = null;
+const dialogo = byId("roubo-dialogo");
+function botoesDeRoubo(vila, pontos, restantes, entradas) {
+  const linhas = byId("guild-items").querySelectorAll("tbody tr");
+  saldos.forEach(({ id, quantity }, indice) => {
+    const entrada = entradas.get(id);
+    if (!rankAP(entrada?.rank)) return;
+    const botao = Object.assign(document.createElement("button"), { type:"button", className:"roubo-botao", textContent:"Roubar", disabled:restantes <= 0 });
+    botao.title = restantes > 0 ? "" : "O limite de roubos desta semana já acabou.";
+    botao.setAttribute("aria-label", `Roubar ${entrada.nome}`);
+    botao.addEventListener("click", () => abrirRoubo({ vilaId:village.value, vilaNome:vila.name ?? village.value, pontos, restantes,
+      item:{ itemId:id, nome:entrada.nome, rank:entrada.rank, tipo:entrada.type ?? entrada.tipo ?? "" },
+      preferido:vila.materialPreferido === id, maximo:Math.min(quantity, restantes) }));
+    linhas[indice]?.cells[2].append(botao);
+  });
+}
+function abrirRoubo(dados) {
+  alvo = dados;
+  byId("roubo-quantidade").value = 1;
+  byId("roubo-quantidade").max = dados.maximo;
+  byId("roubo-pergunta").textContent = `Você quer roubar ${dados.item.nome} (rank ${dados.item.rank}) de ${dados.vilaNome}?`;
+  byId("roubo-limite").textContent = `Máximo agora: ${dados.maximo}. Por semana, dá para roubar até ${AP.roubosPorSemana} unidades de cada vila.`;
+  byId("roubo-passo-1").hidden = false;
+  byId("roubo-passo-2").hidden = true;
+  dialogo.showModal();
+}
+byId("roubo-sim").addEventListener("click", () => {
+  const quantidade = byId("roubo-quantidade").valueAsNumber;
+  if (!byId("roubo-quantidade").reportValidity() || !Number.isInteger(quantidade)) return;
+  const perda = valorRoubo(alvo.item.rank, quantidade, alvo.preferido), depois = alvo.pontos + perda;
+  alvo.quantidade = quantidade;
+  byId("roubo-aviso").textContent = `Roubar ${quantidade}× ${alvo.item.nome} vai reduzir sua AP em ${-perda}, de ${alvo.pontos} para ${depois}, e poderá te tornar um criminoso em ${alvo.vilaNome}.`;
+  byId("roubo-titulo-novo").textContent = ehNukenin(depois)
+    ? `Com ${depois} AP você será ${faixaAP(depois)} e Nukenin: sua ficha vira um cartaz de procurado.`
+    : `Com ${depois} AP a vila verá você como ${faixaAP(depois)}.`;
+  byId("roubo-passo-1").hidden = true;
+  byId("roubo-passo-2").hidden = false;
+  byId("roubo-desistir").focus();
+});
+for (const id of ["roubo-nao", "roubo-desistir"]) byId(id).addEventListener("click", () => dialogo.close());
+byId("roubo-confirmar").addEventListener("click", async event => {
+  const botao = event.currentTarget, aviso = byId("ap-status"), autor = session?.uid, { vilaId, item, quantidade, pontos:pontosVistos } = alvo;
+  if (!autor || botao.disabled) return;
+  botao.disabled = true;
+  let texto;
+  try {
+    const { valor, pontos } = await runTransaction(db, transaction => roubar(transaction, { vilaId, fichaId:ativa.id, item, quantidade, pontosVistos, autor }));
+    texto = `${quantidade}× ${item.nome} foi para a sua bolsa: ${valor} AP, agora ${pontos} (${tituloAP(pontos)}).`;
+  } catch (error) {
+    texto = error instanceof RangeError ? error.message : "Não foi possível roubar. Atualize a página e tente de novo.";
+    console.error(error);
+  } finally {
+    botao.disabled = false;
+    dialogo.close();
+  }
+  if (session?.uid !== autor || village.value !== vilaId) return;
+  await loadGuild();
+  aviso.textContent = texto;
+});
+
 async function loadAP(selected, current, read) {
   const painel = byId("ap-panel");
   const [registros, historico, itens, predios] = await Promise.all([
@@ -91,6 +153,8 @@ async function loadAP(selected, current, read) {
     preferido && `Material de preferência: ${catalog.get(preferido) ?? preferido} (+${AP.bonusPreferido} AP por unidade).`,
     obra && `Obra em andamento: ${obra.nome}. Material da receita dela rende 10% a mais.`
   ].filter(Boolean).join(" ") || "A vila ainda não escolheu material de preferência nem obra em andamento.";
+  if (!legado) botoesDeRoubo(current, pontos, AP.roubosPorSemana - roubosUsados(meu), await stockEntries());
+  if (read !== villageRead) return;
   doaveis = itens;
   byId("ap-item").replaceChildren(...itens.map((item, index) => new Option(
     `${item.nome} · ${item.rank ? `rank ${item.rank}` : "sem rank"} · tem ${item.quantidade}${item.valor ? ` · ${item.valor} AP cada` : ""}`, index)));
@@ -136,8 +200,9 @@ async function loadGuild() {
       getDocs(query(collection(db, "guild_stock", selected, "history"), orderBy("createdAt", "desc"), limit(15)))
     ]);
     if (read !== villageRead) return;
-    showTable(items, ["Item", "Saldo"], balances
-      .map(item => [catalog.get(item.id) ?? item.id, item.quantity]), "Nenhum saldo no estoque.");
+    saldos = balances;
+    showTable(items, ["Item", "Saldo", ""], balances
+      .map(item => [catalog.get(item.id) ?? item.id, item.quantity, ""]), "Nenhum saldo no estoque.");
     showTable(history, ["Data", "Item", "Saldo anterior → novo", "Motivo"], changes.docs.map(entry => {
       const change = entry.data();
       return [change.createdAt?.toDate().toLocaleString("pt-BR") ?? "—", catalog.get(change.itemId) ?? change.itemId,

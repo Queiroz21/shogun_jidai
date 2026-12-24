@@ -55,3 +55,14 @@
 .encounter-track p { grid-column: 1 / -1; margin: 0; }
 .encounter-track p:empty { display: none; }
 .encounter-track :is(label, legend) { font-size: .8rem; }
+
+.expedition-page .roubo-botao { padding: .25rem .65rem; border-color: #b5483c; }
+.expedition-table td:last-child:has(.roubo-botao) { text-align: right; }
+.roubo-dialogo { width: min(30rem, calc(100vw - 2rem)); padding: 1.25rem 1.5rem; border: 1px solid #b5483c; border-radius: .6rem; color: var(--text); background: var(--background); }
+.roubo-dialogo::backdrop { background: rgba(0,0,0,.7); }
+.roubo-dialogo h2 { margin-top: 0; }
+.roubo-dialogo :is(input, button) { padding: .55rem .85rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--text); background: var(--background); font: inherit; }
+.roubo-dialogo input { display: block; width: 100%; box-sizing: border-box; margin-top: .35rem; }
+.roubo-dialogo button { cursor: pointer; }
+.roubo-dialogo .roubo-perigo { color: #fff; background: #8c1c13; border-color: #8c1c13; }
+.roubo-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }

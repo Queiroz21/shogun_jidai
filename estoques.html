@@ -89,6 +89,21 @@
       </div>
     </section>
   </main>
+  <dialog id="roubo-dialogo" class="roubo-dialogo" aria-labelledby="roubo-titulo">
+    <div id="roubo-passo-1">
+      <h2 id="roubo-titulo">Tem certeza?</h2>
+      <p id="roubo-pergunta"></p>
+      <label>Quantidade<input id="roubo-quantidade" type="number" min="1" step="1" value="1" required></label>
+      <p id="roubo-limite"></p>
+      <div class="roubo-acoes"><button type="button" id="roubo-nao">Não, voltar</button><button type="button" id="roubo-sim">Sim, quero roubar</button></div>
+    </div>
+    <div id="roubo-passo-2" hidden>
+      <h2>Você tem absoluta certeza?</h2>
+      <p id="roubo-aviso"></p>
+      <p id="roubo-titulo-novo"></p>
+      <div class="roubo-acoes"><button type="button" id="roubo-desistir">Desistir</button><button type="button" id="roubo-confirmar" class="roubo-perigo">Roubar assim mesmo</button></div>
+    </div>
+  </dialog>
   <script type="module" src="estoques.js?v=ap1"></script>
   <script type="module" src="clas-links.js?v=links1"></script>
 </body>

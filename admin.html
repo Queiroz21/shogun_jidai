@@ -548,7 +548,7 @@
     <div id="ap-tab" class="tab-content">
       <div class="form-container">
         <h2 style="color: #4af; margin-top: 0">Lançar AP (Aprovação Pública)</h2>
-        <p style="color:#9fb4ce;">Escolha o que aconteceu e o valor da tabela entra sozinho. Os depósitos no estoque da vila já rendem AP sem passar por aqui.</p>
+        <p style="color:#9fb4ce;">Escolha o que aconteceu e o valor da tabela entra sozinho. Doações e roubos no estoque da vila já contam sozinhos. Use “Outro” para reduzir ou corrigir.</p>
         <form id="ap-adm-form">
           <div class="form-group">
             <label for="ap-adm-vila">Vila</label>
@@ -561,16 +561,6 @@
           <div class="form-group">
             <label for="ap-adm-ato">O que aconteceu</label>
             <select id="ap-adm-ato"></select>
-          </div>
-          <div id="ap-adm-roubo" hidden>
-            <div class="form-group">
-              <label for="ap-adm-item">Item roubado do estoque</label>
-              <select id="ap-adm-item"></select>
-            </div>
-            <div class="form-group">
-              <label for="ap-adm-qtd">Quantidade</label>
-              <input id="ap-adm-qtd" type="number" min="1" step="1" value="1">
-            </div>
           </div>
           <div class="form-group">
             <label for="ap-adm-valor">AP (número negativo tira)</label>
