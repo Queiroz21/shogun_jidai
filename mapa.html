@@ -135,6 +135,7 @@
       <label>Provisões<select id="route-bento"><option value="inventory">Usar bento do inventário, se exigido</option><option value="scene">Preparar bento na cena vinculada</option></select></label>
       <label>Bento para<select id="route-people"><option value="1">1 viajante (bento individual)</option><option value="2">2 pessoas (Cozinheiro Aprendiz 3)</option><option value="house">2 pessoas (bento comprado em restaurante ou casa de chá)</option><option value="3">3 pessoas (Mestre dos Temperos 3)</option></select></label>
       <label id="route-cook-field" hidden>Nick do cozinheiro<input id="route-cook" maxlength="40" autocomplete="off"><small>Ele precisa estar no mesmo lugar que o grupo na partida. Se viajar, conta como uma das pessoas.</small></label>
+      <label id="route-companion-field" hidden>Quem vai com você<select id="route-companion"><option value="">Escolha a outra pessoa</option></select><small>O bento serve vocês dois, e a rota aparece no mapa dos dois.</small></label>
       <p id="route-cook-message" role="alert"></p>
       <p class="map-hint">O bento exigido aparece no mapa enquanto você marca o caminho. <strong>Ao preparar na cena, tenha os recursos da receita:</strong> a administração é avisada e pode recusar ou bloquear a cena se eles não existirem.</p>
       <label>Cena da rota<select id="route-scene"><option value="">Pendente — cena em andamento</option></select></label>
@@ -257,7 +258,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=garantia2"></script>
+  <script type="module" src="mapa.js?v=dupla1"></script>
   <script defer src="mapa-zonas.js?v=garantia1"></script>
   <script type="module" src="origem-ficha.js?v=ficha-ativa1"></script>
 </body>

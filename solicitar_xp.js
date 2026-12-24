@@ -317,9 +317,10 @@ document.getElementById("request-form").addEventListener("submit", async event =
       ...(jutsu ? { jutsu } : {}),
       ...(mission ? { missao:{ id:mission.id, titulo:mission.titulo, objetivo:mission.objetivo, parada:mission.parada, rank:mission.rank, bento:mission.bento, fichaId:currentFichaId } } : {})
     });
-    const travelers = [...new Set([currentUser.uid, currentFichaId, ...participants.map(item => item.id)])].slice(0, 30);
     for (const routeId of routeIds) {
-      if (!pendingRoutes.some(route => route.id === routeId && !route.sceneId)) throw new Error("Uma rota já foi vinculada. Recarregue a página.");
+      const pending = pendingRoutes.find(route => route.id === routeId && !route.sceneId);
+      if (!pending) throw new Error("Uma rota já foi vinculada. Recarregue a página.");
+      const travelers = [...new Set([currentUser.uid, currentFichaId, ...(pending.companheiros || []), ...participants.map(item => item.id)])].slice(0, 30);
       batch.update(doc(db, "map_routes", routeId), { sceneId:requestRef.id, sceneUrl, travelers, sceneApproved:false });
     }
     await batch.commit();

@@ -944,15 +944,21 @@ service cloud.firestore {
         && (data.sceneApproved == (scene.status in ['completed', 'approved']));
     }
 
+    // Quem vai junto (ficha e conta dona dela), citado ao usar o bento para 2 comprado em restaurante ou casa de chá.
+    function routeCompanions(data) {
+      return data.get('companheiros', []);
+    }
+
     function validNewRouteScene(data) {
       return data.routeFichaId is string && ownsFicha(data.routeFichaId)
         && data.scenePending is bool && data.sceneApproved is bool
         && data.scenePending != data.sceneApproved
         && data.travelers is list && data.travelers.size() <= 30
         && data.travelers.hasAll([request.auth.uid, data.routeFichaId])
+        && routeCompanions(data) is list && routeCompanions(data).size() <= 2
         && (data.get('sceneId', '') == ''
           ? (data.scenePending == true && !('sceneUrl' in data)
-            && data.travelers.hasOnly([request.auth.uid, data.routeFichaId]))
+            && data.travelers.hasOnly([request.auth.uid, data.routeFichaId].concat(routeCompanions(data))))
           : routeSceneMatches(data));
     }
 

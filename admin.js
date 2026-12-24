@@ -4610,7 +4610,7 @@ async function loadXPRequests() {
       .then(result => result.docs.map(item => item.data())).catch(error => { console.error("Falha ao carregar as rotas das cenas", error); return []; });
     const bentoLines = request => pendingRoutes.filter(route => route.sceneId === request.id && route.bentoExigido).map(route => `<p style="padding:8px 10px;border:1px solid #ff6b5e;border-radius:7px;background:#4a1218;color:#ffe3df">🍱 Rota ${escapeHTML(route.name || "sem nome")}: exige Bento ${escapeHTML(route.bentoExigido)}, ${route.bentoPessoas > 1 ? `1 para ${Number(route.bentoPessoas)} pessoas, feito por ${escapeHTML(route.bentoCozinheiroNick)}${route.bentoCozinheiroId ? ". Confira se o cozinheiro estava no local da partida" : ""}` : "1 por viajante"}. ${route.bentoEmCena
       ? "<strong>Preparo na cena: confira se os recursos da receita existem.</strong>"
-      : `Usa ${escapeHTML(route.bentoNome || "bento")} do inventário.`}</p>`).join("");
+      : `Usa ${escapeHTML(route.bentoNome || "bento")} do inventário.`}${route.companheiroNick ? ` Viajantes: ${escapeHTML(route.viajanteNick)} e ${escapeHTML(route.companheiroNick)}.` : ""}</p>`).join("");
 
     const renderRequests = list => list.map(request => {
       const participants = soJutsu(request) ? "" : (request.participants || []).map(participant => {
@@ -4701,7 +4701,7 @@ async function cancelXPRequest(requestId) {
       const routeFichaId = data.routeFichaId || request.requesterFichaId || request.requesterId;
       transaction.update(route.ref, { routeFichaId, scenePending:true, sceneApproved:false,
         sceneId:deleteField(), sceneUrl:deleteField(), sceneApprovedAt:deleteField(),
-        travelers:[...new Set([data.createdBy, routeFichaId])], lastCancelledSceneId:requestId });
+        travelers:[...new Set([data.createdBy, routeFichaId, ...(data.companheiros || [])])], lastCancelledSceneId:requestId });
     }
     transaction.update(requestRef, { status:"cancelled", cancelledAt:serverTimestamp(), cancelledBy:currentUID,
       cancelReason:"Cancelada pela administração.", participants:(request.participants || []).map(participant =>

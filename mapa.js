@@ -1005,7 +1005,7 @@ function routeLabelPoint(points) {
 const isOwnRoute = route => route.createdBy === currentUser?.uid && (route.routeFichaId || currentUser.uid) === currentFichaId;
 function routesInCurrentScope() {
   if (routeListScope === "pending" && isAdmin) return worldRoutes.filter(routeHasPendingScene);
-  if (routeListScope === "mine") return [...worldRoutes.filter(route => isOwnRoute(route) || (route.type !== "commercial" && traveledBy(route))), ...sharedRoutes()];
+  if (routeListScope === "mine") return [...worldRoutes.filter(route => isOwnRoute(route) || route.companheiros?.includes(currentFichaId) || (route.type !== "commercial" && traveledBy(route))), ...sharedRoutes()];
   return worldRoutes.filter(route => route.type === "commercial");
 }
 
@@ -1044,7 +1044,7 @@ function renderRoutes() {
   routeList.innerHTML = scopedRoutes.length ? scopedRoutes.map(route => {
     const points = route.points?.length >= 2 ? route.points : [route.start,route.end].filter(Boolean);
     const canDelete = isAdmin || (route.createdBy === currentUser?.uid && !routeHasPendingScene(route));
-    const visibility = route.type === "commercial" ? "Pública" : route.shared ? "Compartilhada" : route.createdBy === currentUser?.uid ? "Pessoal" : "Você passou por ela";
+    const visibility = route.type === "commercial" ? "Pública" : route.shared ? "Compartilhada" : route.createdBy === currentUser?.uid ? "Pessoal" : route.companheiros?.includes(currentFichaId) ? "Você vai junto" : "Você passou por ela";
     return `<article class="route-card"><strong>${escapeHtml(route.name || "Rota")}</strong><small>${typeNames[route.type] || "Trilha"} · ${visibility}</small><small class="route-coordinates">Início: ${formatPoint(points[0])}<br>Destino: ${formatPoint(points.at(-1))}</small><small>Distância total: ≈ ${Number(route.distanceKm || routeDistance(points)).toLocaleString("pt-BR")} km</small>${routeSceneLine(route)}${bijuuDistanceDetails(points.at(-1))}${!route.shared && route.type !== "commercial" && route.createdBy === currentUser?.uid && !route.commercialRequest ? `<button data-commercial-request="${escapeHtml(route.id)}">Pedir para virar comercial</button>` : ""}${isAdmin && !route.shared && route.type !== "commercial" && route.commercialRequest ? `<button data-commercial-approve="${escapeHtml(route.id)}">Aprovar como comercial</button>` : ""}${canDelete && !route.shared ? `<button data-delete-route="${escapeHtml(route.id)}">Apagar rota</button>` : ""}</article>`;
   }).join("") : `<p>${routeListScope === "pending" ? "Nenhuma pendência de rota." : `Nenhuma ${routeListScope === "mine" ? "rota sua" : "rota global"}.`}</p>`;
   routeList.querySelectorAll("[data-commercial-request],[data-commercial-approve]").forEach(button => button.addEventListener("click", async () => {
@@ -1116,7 +1116,8 @@ const traveledBy = route => (route.travelers || []).some(id => myFichaIds().incl
   || (!route.travelers?.length && myFichaIds().includes(route.createdBy));
 const routeHasPendingScene = route => (route.scenePending === true || Boolean(route.sceneId)) && route.sceneApproved !== true;
 const routeRevealsFog = route => route.shared === true || (route.sceneApproved === true && traveledBy(route))
-  || (routeHasPendingScene(route) && route.scenePending === true && route.routeFichaId === currentFichaId && route.createdBy === currentUser?.uid);
+  || (routeHasPendingScene(route) && route.scenePending === true
+    && (route.routeFichaId === currentFichaId && route.createdBy === currentUser?.uid || route.companheiros?.includes(currentFichaId)));
 // Rotas pessoais que chegaram por compartilhamento (cópia do caminho, só leitura).
 const sharedRoutes = () => {
   const seen = new Set(worldRoutes.map(route => route.id));
@@ -1176,20 +1177,20 @@ function renderFog() {
 function routeSceneLine(route) {
   if (route.shared) return `<small class="route-scene ok">🗺 Mapa compartilhado por ${escapeHtml(route.sharedBy)}</small>`;
   const commercialLine = route.type !== "commercial" && route.commercialRequest ? `<small class="route-scene wait">🏪 Pedido para virar comercial em análise pela ADM</small>` : "";
-  const groupLine = route.bentoPessoas > 1 && !route.bentoDispensado ? `<small>👨‍🍳 Bento de grupo para ${Number(route.bentoPessoas)} pessoas, feito por ${escapeHtml(route.bentoCozinheiroNick)}</small>` : "";
+  const groupLine = route.bentoPessoas > 1 && !route.bentoDispensado ? `<small>👨‍🍳 Bento de grupo para ${Number(route.bentoPessoas)} pessoas, feito por ${escapeHtml(route.bentoCozinheiroNick)}${route.companheiroNick ? ` · viajantes: ${escapeHtml(route.viajanteNick)} e ${escapeHtml(route.companheiroNick)}` : ""}</small>` : "";
   const bentoLine = route.bentoDispensado ? '<small>Bento dispensado para esta atividade local.</small>'
     : route.bentoEmCena ? `<small>🍱 Preparar na cena: ${bentoLabel(route.bentoExigido)}, ${bentoShare(route.bentoPessoas)} · <a href="${bentoHref(route.bentoExigido, worldAreaAt(routePoints(route)[0])?.categoria)}" target="_blank" rel="noopener">ver receita ↗</a></small>` : "";
   return routeSceneStatus(route) + bentoLine + groupLine + commercialLine;
 }
 function routeSceneStatus(route) {
   if (route.scenePending === true && !route.sceneId) {
-    return `<small class="route-scene wait">⏳ Cena em andamento · vincule esta rota em <a href="solicitar_xp.html">Solicitar XP</a>. Somente a ADM pode apagar a pendência.</small>`;
+    return `<small class="route-scene wait">⏳ Cena em andamento · ${route.companheiros?.includes(currentFichaId) ? "quem traçou a rota vincula a cena em" : "vincule esta rota em"} <a href="solicitar_xp.html">Solicitar XP</a>. Somente a ADM pode apagar a pendência.</small>`;
   }
   if (!route.sceneId) return `<small class="route-scene none">Sem cena: não tira a nuvem</small>`;
   const link = route.sceneUrl && /^https?:\/\//i.test(route.sceneUrl) ? ` · <a href="${escapeHtml(route.sceneUrl)}" target="_blank" rel="noopener noreferrer">abrir cena ↗</a>` : "";
   return route.sceneApproved === true
     ? `<small class="route-scene ok">✅ Cena aprovada: caminho sem nuvem para quem passou por ela${link}</small>`
-    : `<small class="route-scene wait">⏳ Cena em análise${route.scenePending === true ? " · caminho liberado para quem traçou a rota" : " · a nuvem sai quando for aprovada"}${link}. Somente a ADM pode apagar a pendência.</small>`;
+    : `<small class="route-scene wait">⏳ Cena em análise${route.scenePending === true ? " · caminho liberado para quem está na viagem" : " · a nuvem sai quando for aprovada"}${link}. Somente a ADM pode apagar a pendência.</small>`;
 }
 
 async function loadFog() {
@@ -1698,9 +1699,11 @@ async function finishRoute() {
     help.textContent = "Salvando rota…";
     // Quem estava na cena "passou" pela rota: autor + participantes (ids das fichas).
     const approved = Boolean(scene && SCENE_APPROVED.includes(scene.status));
-    const travelers = [...new Set([currentUser.uid, currentFichaId, ...(scene?.participants || []).map(item => item.id)].filter(Boolean))].slice(0, 30);
+    const travelers = [...new Set([currentUser.uid, currentFichaId, ...(routeProvisions.companion?.ids || []),
+      ...(scene?.participants || []).map(item => item.id)].filter(Boolean))].slice(0, 30);
     const sceneFields = { routeFichaId:currentFichaId, scenePending:!approved, sceneApproved:approved, travelers,
-      ...(scene ? { sceneId:scene.id, sceneUrl:String(scene.sceneUrl || "") } : {}) };
+      ...(scene ? { sceneId:scene.id, sceneUrl:String(scene.sceneUrl || "") } : {}),
+      ...(routeProvisions.companion ? { companheiros:routeProvisions.companion.ids, companheiroNick:routeProvisions.companion.nick, viajanteNick:currentFicha.nick || "Viajante" } : {}) };
     const routeData = {
       name:routeDraftName || `Rota de ${currentFicha.nick || "viajante"}`, type:routeDraftType, points,
       start:points[0], end:points.at(-1), distanceKm, ...sceneFields, ...bentoFields,
@@ -2998,7 +3001,26 @@ document.getElementById("open-route").addEventListener("click", () => {
   loadMyScenes().then(fillSceneSelect).catch(error => console.warn("Não foi possível carregar suas cenas", error));
 });
 document.getElementById("close-route-dialog").addEventListener("click", () => document.getElementById("route-dialog").close());
-const syncRouteCook = () => { document.getElementById("route-cook-field").hidden = ["1", "house"].includes(document.getElementById("route-people").value); };
+const syncRouteCook = () => {
+  const choice = document.getElementById("route-people").value;
+  document.getElementById("route-cook-field").hidden = ["1", "house"].includes(choice);
+  document.getElementById("route-companion-field").hidden = choice !== "house";
+  if (choice === "house") fillCompanions().catch(error => {
+    console.warn("Lista de fichas indisponível", error);
+    document.getElementById("route-cook-message").textContent = "Não deu para carregar a lista de jogadores. Escolha a opção de novo.";
+  });
+};
+// Lista por nick e clã, porque há fichas com o mesmo nick. "companions" guarda a ficha e a conta dona dela, que é quem abre o mapa.
+let companions = null;
+async function fillCompanions() {
+  if (companions) return;
+  const snapshot = await getDocs(collection(db, "fichas"));
+  companions = new Map(snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
+    .filter(ficha => ficha.nick && ficha.atributosBase && ficha.progressionStatus !== "legacy_frozen" && ficha.id !== currentFichaId)
+    .sort((a, b) => a.nick.localeCompare(b.nick, "pt"))
+    .map(ficha => [ficha.id, { nick:ficha.nick, cla:ficha.cla || "Sem clã", ids:[...new Set([ficha.id, ficha.linkedTo || ficha.id])] }]));
+  document.getElementById("route-companion").append(...[...companions].map(([id, { nick, cla }]) => new Option(`${nick} · ${cla}`, id)));
+}
 document.getElementById("route-people").addEventListener("change", syncRouteCook);
 // Bento de grupo: confere na ficha do cozinheiro se a skill dele serve essa quantidade de pessoas.
 async function groupCook(people, nick) {
@@ -3022,6 +3044,12 @@ document.getElementById("route-form").addEventListener("submit", async event => 
     message.scrollIntoView({ block:"center" });
     return;
   }
+  const companion = house ? companions?.get(document.getElementById("route-companion").value) : null;
+  if (house && !companion) {
+    message.textContent = "Escolha quem vai com você: este bento serve 2 pessoas.";
+    message.scrollIntoView({ block:"center" });
+    return;
+  }
   if (people > 1 && !house) {
     start.disabled = true;
     try { cook = await groupCook(people, document.getElementById("route-cook").value.trim()); }
@@ -3036,7 +3064,7 @@ document.getElementById("route-form").addEventListener("submit", async event => 
   routeProvisions = {
     mission:document.getElementById("route-mission").value, rank:document.getElementById("route-rank").value,
     duration, wholeDay:duration === "short" ? false : duration === "whole" ? true : null,
-    cookInScene:document.getElementById("route-bento").value === "scene", people, house, ...cook
+    cookInScene:document.getElementById("route-bento").value === "scene", people, house, companion, ...cook
   };
   document.getElementById("route-dialog").close();
   routeMode = true; routeDraft = []; placing = false; closeSheet();
