@@ -11,6 +11,7 @@ import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } 
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=2";
 import { endMission, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
+import { showRoutes } from "./admin-rota.js?v=1";
 
 let currentUID = null;
 let currentAdmin = false;
@@ -4632,6 +4633,7 @@ async function loadXPRequests() {
         ${sourceLine(request)}
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         ${bentoLines(request)}
+        ${pendingRoutes.some(route => route.sceneId === request.id) ? `<details class="rota-na-lista" data-rota-cena="${escapeHTML(request.id)}"><summary>🗺 Ver a rota no mapa</summary><div></div></details>` : ""}
         ${request.missao ? `<p style="padding:8px 10px;border:1px solid #ffcf71;border-radius:7px;color:#ffe0a3">📜 Missão da casa ${escapeHTML(request.missao.parada)} (rank ${escapeHTML(request.missao.rank)}): ${escapeHTML(request.missao.titulo)}. Objetivo: ${escapeHTML(request.missao.objetivo)} ${request.missao.cumprida === undefined ? `Recompensa: ${escapeHTML(request.missao.bento)}. Confirme em “Avaliar” se a cena cumpriu a missão.` : request.missao.cumprida ? "✓ Missão cumprida." : "Missão não cumprida."}</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
         <div class="jutsu-bloco" style="margin:12px 0 0">${resumoJutsu(request)}<div data-jutsu-form></div></div>
@@ -4653,6 +4655,11 @@ async function loadXPRequests() {
         abrirAvaliacao(button.closest(".jutsu-bloco").querySelector("[data-jutsu-form]"),
           requests.find(request => request.id === button.dataset.jutsuRequest), loadXPRequests);
       });
+    }));
+    // O mapa só é montado quando a ADM abre, para a lista continuar leve.
+    [container, approvedContainer].forEach(lista => lista?.querySelectorAll("[data-rota-cena]").forEach(details => {
+      details.addEventListener("toggle", () => showRoutes(details.querySelector("div"),
+        pendingRoutes.filter(route => route.sceneId === details.dataset.rotaCena)), { once:true });
     }));
     container.querySelectorAll(".btn-cancel-xp").forEach(button => {
       button.addEventListener("click", async () => {
@@ -4714,6 +4721,7 @@ async function cancelXPRequest(requestId) {
 function clearXPRequestContext() {
   activeXPRequestContext = null;
   document.getElementById("xp-request-context").hidden = true;
+  document.getElementById("xp-request-routes").hidden = true;
   document.getElementById("xp-player").disabled = false;
   document.getElementById("xp-submit").textContent = "Adicionar XP";
 }
@@ -4763,6 +4771,23 @@ async function showRequestMission(request, playerId, context) {
   }
 }
 
+// Rotas da cena ao lado do formulário. Sem rota, o painel não aparece.
+async function showRequestRoutes(context) {
+  const panel = document.getElementById("xp-request-routes"), current = () => activeXPRequestContext === context;
+  panel.hidden = true;
+  try {
+    const snapshot = await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", context.requestId)));
+    if (!current() || snapshot.empty) return;
+    panel.hidden = false;
+    await showRoutes(document.getElementById("xp-request-routes-list"), snapshot.docs.map(item => item.data()), current);
+  } catch (error) {
+    console.error("Falha ao carregar as rotas da cena", error);
+    if (!current()) return;
+    panel.hidden = false;
+    document.getElementById("xp-request-routes-list").textContent = "Não foi possível carregar a rota desta cena.";
+  }
+}
+
 function prepareXPRequestEvaluation(request, playerId) {
   if (!request || request.status === "cancelled") return;
   const playerSelect = document.getElementById("xp-player");
@@ -4779,6 +4804,7 @@ function prepareXPRequestEvaluation(request, playerId) {
   activeXPRequestContext = { requestId: request.id, playerId };
   activeXPRequestContext.mission = showRequestMission(request, playerId, activeXPRequestContext);
   activeXPRequestContext.mission.catch(() => {});  // a falha aparece no quadro e volta ao confirmar
+  showRequestRoutes(activeXPRequestContext);
   document.querySelector('[data-tab="xp"]')?.click();
   playerSelect.value = playerId;
   playerSelect.dispatchEvent(new Event("change", { bubbles: true }));

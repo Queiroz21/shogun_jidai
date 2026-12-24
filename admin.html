@@ -286,6 +286,7 @@
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
   <script src="portal-theme.js?v=ap1"></script>
   <link rel="stylesheet" href="jutsu-form.css?v=2">
+  <link rel="stylesheet" href="admin-rota.css?v=1">
 </head>
 <body>
   <!-- Header Padrão -->
@@ -374,6 +375,7 @@
 
     <!-- Conteúdo Aba 1: Adicionar XP -->
     <div id="xp-tab" class="tab-content active">
+      <div class="xp-com-rota">
       <div class="form-container">
         <h2 style="margin-top: 0; color: #4af;">Adicionar XP ao Jogador</h2>
 
@@ -518,6 +520,11 @@
 
           <button id="xp-submit" type="submit" class="btn-submit" style="margin-top: 20px;" disabled>Adicionar XP</button>
         </form>
+      </div>
+      <aside id="xp-request-routes" aria-label="Rota da cena" hidden>
+        <h3>Rota da cena</h3>
+        <div id="xp-request-routes-list"></div>
+      </aside>
       </div>
     </div>
 
@@ -1118,7 +1125,7 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=cao-alfa2"></script>
+  <script type="module" src="admin.js?v=rota-cena1"></script>
   <script type="module" src="admin-ap.js?v=ap3"></script>
 </body>
 </html>

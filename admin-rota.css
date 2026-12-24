@@ -1,0 +1,35 @@
+/* Mapa da rota na avaliação de cenas (admin-rota.js). */
+.xp-com-rota { display:flex; align-items:flex-start; gap:20px; }
+.xp-com-rota > .form-container { flex:0 1 500px; min-width:0; box-sizing:border-box; }
+#xp-request-routes { flex:1 1 0; min-width:0; max-width:580px; position:sticky; top:90px; max-height:calc(100vh - 110px); overflow:auto; box-sizing:border-box; padding:16px; border:1px solid #ffcf71; border-radius:12px; background:rgba(5,10,25,.92); }
+#xp-request-routes[hidden] { display:none; }
+#xp-request-routes h3 { margin:0 0 10px; color:#ffcf71; }
+.rota-cena { text-align:left; color:#dbe6f7; }
+.rota-cena + .rota-cena { margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,207,113,.35); }
+.rota-cena > strong { display:block; margin-bottom:8px; color:#ffe0a3; overflow-wrap:anywhere; }
+.rota-cena .rota-mapa { display:block; width:100%; padding:0; border:1px solid rgba(255,207,113,.5); border-radius:8px; overflow:hidden; background:#0b1020; cursor:zoom-in; }
+.rota-cena .rota-mapa:focus-visible { outline:3px solid #4af; outline-offset:2px; }
+.rota-cena svg, #rota-mundo svg { display:block; width:100%; height:auto; }
+.rota-legenda { margin:8px 0; color:#9fb4ce; font-size:.85rem; text-align:left; }
+.rota-legenda b { display:inline-block; width:1.5em; border-radius:50%; color:#0b1020; line-height:1.5em; text-align:center; }
+.rota-legenda .partida { background:#74e59a; }
+.rota-legenda .chegada { background:#ff9d8f; }
+.rota-cena dl { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:10px 0; font-size:.92rem; }
+.rota-cena dt { color:#9fb4ce; }
+.rota-cena dd { margin:0; overflow-wrap:anywhere; }
+.rota-cena summary, .rota-na-lista > summary { color:#ffcf71; cursor:pointer; }
+.rota-cena ol { margin:8px 0 0; padding-left:26px; font-size:.9rem; }
+.rota-cena li { margin-bottom:6px; }
+.rota-cena li small { display:block; color:#9fb4ce; }
+.rota-na-lista { margin:12px 0; padding:9px 10px; border:1px solid rgba(255,207,113,.5); border-radius:7px; }
+.rota-na-lista > div { margin-top:10px; }
+#rota-mundo { width:min(1500px,96vw,calc((100vh - 110px) * 1.5)); max-width:none; box-sizing:border-box; padding:12px; border:1px solid #ffcf71; border-radius:12px; background:#080d1c; color:#ffe0a3; }
+#rota-mundo::backdrop { background:rgba(0,0,0,.75); }
+#rota-mundo header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+#rota-mundo button { padding:8px 14px; }
+@media (max-width:900px) {
+  .xp-com-rota { flex-direction:column; align-items:stretch; }
+  .xp-com-rota > .form-container { flex-basis:auto; }
+  /* No celular a rota vem antes do formulário, que é longo. */
+  #xp-request-routes { order:-1; flex:none; position:static; max-height:none; max-width:none; width:100%; }
+}
