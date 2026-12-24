@@ -204,7 +204,7 @@ body.map-page #top-header { position:sticky; }
 .region-window .spawn-chip { padding:6px 10px; border:1px solid rgba(255,207,113,.5); border-radius:999px; background:#191a22; color:#f3e3c0; font-size:12px; cursor:pointer; }
 .region-window .spawn-chip.active { background:#ffcf71; color:#1b1203; font-weight:bold; }
 .tile-sand { background:#9b7a43; }.tile-snow { background:#b6c6c8; }.tile-lava { background:#702f25; }
-@media(max-width:760px){
+@media (max-width:760px), (max-height:480px) and (pointer:coarse) {
   /* Faixa da marca compacta para sobrar tela para o mapa */
   body.map-page > .masthead { background-size:180% 420%; }
   body.map-page .masthead-inner { min-height:0; padding:6px 10px; grid-template-columns:minmax(0,1fr) auto; }
@@ -290,7 +290,7 @@ body.map-page #top-header { position:sticky; }
 .label-coords { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
 .label-coords input { width:46px; padding:5px; border:1px solid #b18abb; border-radius:6px; background:#131426; color:#fff; }
 #label-area-add { margin-left:4px; border:1px solid #ffcf71; border-radius:7px; background:#2a2310; color:#ffe0a3; padding:6px 10px; cursor:pointer; }
-@media (max-width: 760px) {
+@media (max-width:760px), (max-height:480px) and (pointer:coarse) {
   /* com o editor aberto o mapa não pode sumir: o painel rola e o mapa fica com pelo menos 42% da tela */
   .region-window { overflow-y:auto; }
   .region-window > :not(#region-viewport) { flex-shrink:0; }
@@ -545,3 +545,68 @@ body.map-page #top-header { position:sticky; }
 #kitchen-dialog a:not(.kitchen-primary) { color:#ffcf71; }
 #kitchen-dialog.is-cooking section { display:none; }
 @media (max-width:760px) { #kitchen-dialog { padding-bottom:64px; } }
+
+/* ---------- Celular em pé ou deitado (v=celular6): o mapa ocupa a tela; menu, filtros e detalhes abrem só quando chamados ---------- */
+#toggle-portal-menu,#toggle-region-details { display:none; }
+@media (max-width:760px), (max-height:480px) and (pointer:coarse) {
+  body.map-page,html[data-portal-theme] body.map-page { margin:0; height:100vh; height:100dvh; }
+  body.map-page:not(.menu-open) > :is(.masthead,.portal-destinations,#top-header) { display:none !important; }
+  body.map-page.menu-open > .portal-destinations { max-height:60dvh; overflow-y:auto; }
+
+  .map-toolbar { padding:4px 8px; }
+  .map-tools button { min-height:40px; padding:6px 11px; }
+  #toggle-portal-menu { display:block; order:-2; }
+  #finish-route,#undo-route { order:-3; } /* traçando rota, os botões dela vêm primeiro */
+  .map-tools .map-layer-toggle { order:-1; }
+  body.map-page #map-legend { display:none; } /* os mesmos símbolos estão no painel Filtros */
+  body.map-page #map-filter-panel:not([hidden]) { position:fixed; left:8px; right:8px; top:52px; z-index:60; min-width:0; max-height:calc(100dvh - 72px); overflow-y:auto; }
+  #map-filter-panel label { min-height:32px; }
+
+  .map-here { padding:4px 10px 4px 5px; border-radius:999px; }
+  .map-here > span:last-child { min-width:0; }
+  .map-here-biome { width:24px; height:24px; font-size:14px; }
+  .map-here-view { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .map-here-you,.map-here-view ~ .map-here-view { display:none; }
+
+  /* Pinça e dois toques já fazem o zoom: ficam só os atalhos */
+  #zoom-in,#zoom-out,#zoom-label { display:none; }
+  .map-float-controls { top:auto; bottom:calc(10px + env(safe-area-inset-bottom)); transform:none; gap:8px; padding:0; border:0; background:none; box-shadow:none; }
+  .map-float-controls button { width:40px; height:40px; font-size:18px; background:rgba(34,22,47,.88); box-shadow:0 3px 10px rgba(0,0,0,.5); }
+  #go-clan { font-size:12px; }
+  .map-sheet-toggle { bottom:calc(10px + env(safe-area-inset-bottom)); min-height:40px; padding:0 16px; }
+  .map-layout.sheet-open .map-float-controls { display:none; }
+  .map-sidebar { max-height:78%; }
+  .map-gesture-hint { display:block; left:50%; right:auto; top:auto; bottom:calc(60px + env(safe-area-inset-bottom)); width:max-content; max-width:calc(100% - 24px); transform:translateX(-50%); animation:gesture-hint-out .5s 5s forwards; }
+  body.map-page #wiki-help-launcher { left:max(10px,env(safe-area-inset-left)); bottom:calc(10px + env(safe-area-inset-bottom)); width:40px; height:40px; font-size:1.1rem; }
+  /* Mapa afastado: some o selo de vegetais e madeira, que vale para a região toda, e volta ao aproximar */
+  #map-stage.zoom-far .map-collect-pin:is(.kind-vegetais,.kind-madeira) { display:none; }
+
+  /* Mapa local: cabeçalho curto e mais altura para os quadrados */
+  .region-window { padding:8px; }
+  .region-window h2 { font-size:17px; line-height:1.2; }
+  #toggle-region-details { display:block; }
+  .region-window .region-header-actions { flex-wrap:nowrap; }
+  .region-window header .region-header-actions button { min-height:40px; font-size:13px; padding:6px 10px; }
+  .region-window header #close-region { width:40px; height:40px; padding:0; font-size:20px; }
+  .region-window:not(.show-details) > header > div:first-child > div > :not(h2,.region-biome,#open-kitchen),
+  .region-window:not(.show-details) > header :is(#export-region-map,#delete-location) { display:none; }
+  .region-window:not(.show-details) .region-biome { box-sizing:border-box; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .region-window:not(.show-details) > :is(#village-lots,#region-stock) { display:none; }
+  .region-window.show-details > header { flex-wrap:wrap; }
+  .region-window.show-details > header > div:first-child { flex-basis:100%; }
+  .region-window.show-details :is(#region-description,#region-coordinates) { display:block; }
+  .region-window:not(.show-details) #region-icon .map-location-icon[data-type] { width:36px; height:auto; }
+  .region-legend { display:flex; flex-wrap:nowrap; align-items:center; margin:4px 0; }
+  .region-legend #region-spawn-list { flex:1 1 0; min-width:0; }
+  .region-zoom { flex:0 0 auto; width:auto; }
+  .region-zoom button { flex:0 0 auto; }
+  #region-zoom-in,#region-zoom-out { display:none; }
+  .region-tile-info { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:0; margin:4px 0; padding:0 9px; font-size:12px; line-height:1.4; }
+  #region-viewport { touch-action:pan-x pan-y; scrollbar-gutter:auto; }
+}
+/* Celular deitado: a janela do local rola e o mapa pega quase a altura toda */
+@media (max-height:480px) and (pointer:coarse) {
+  #region-viewport { min-height:calc(100dvh - 60px); }
+  .region-tile-info { -webkit-line-clamp:1; }
+}
+@keyframes gesture-hint-out { to { opacity:0; visibility:hidden; } }

@@ -567,7 +567,8 @@ function rpgMiniIcon(type) {
 const fitZoom = () => Math.min(viewport.clientWidth / WORLD_MAP.width, viewport.clientHeight / WORLD_MAP.height);
 const coverZoom = () => Math.max(viewport.clientWidth / WORLD_MAP.width, viewport.clientHeight / WORLD_MAP.height);
 const minZoom = () => Math.min(WORLD_MAP.minZoom, fitZoom());
-const isCompactScreen = () => window.matchMedia("(max-width: 760px)").matches;
+const COMPACT_SCREEN = "(max-width:760px), (max-height:480px) and (pointer:coarse)";
+const isCompactScreen = () => window.matchMedia(COMPACT_SCREEN).matches;
 const initialZoom = () => isCompactScreen() ? Math.max(minZoom(), Math.min(1, coverZoom() * 1.15)) : 1;
 
 // Fração (0–1) do mapa que está sob um ponto da tela.
@@ -2191,6 +2192,10 @@ async function openRegion(location, { exact = false } = {}) {
     const center = centerOf(home);
     if ((center.dx || center.dy) && hasLot(center.dx, center.dy)) location = lotLocation(home, center.dx, center.dy);
   }
+  if (homeOf(currentRegion)?.id !== home.id) {  // outro local: os detalhes voltam recolhidos no celular
+    document.querySelector(".region-window").classList.remove("show-details");
+    document.getElementById("toggle-region-details").setAttribute("aria-expanded", "false");
+  }
   currentRegion = location;
   refreshVillageStock(home, true);
   document.getElementById("region-title").textContent = location.name;
@@ -2613,7 +2618,7 @@ function toggleRegionCollect() {
   renderRegionCollect();
 }
 // No celular a legenda começa fechada, para sobrar tela para o mapa.
-if (matchMedia("(max-width:760px)").matches) document.getElementById("region-collect").open = false;
+if (isCompactScreen()) document.getElementById("region-collect").open = false;
 // O botão fica dentro do título da legenda: sem o preventDefault, o toque também abriria/fecharia a legenda.
 document.getElementById("toggle-collect").addEventListener("click", event => { event.preventDefault(); toggleRegionCollect(); });
 document.getElementById("region-zoom-in").addEventListener("click", () => setRegionTileSize(regionTileSize + 8));
@@ -2928,6 +2933,12 @@ sheetToggle.addEventListener("click", () => {
   sheetToggle.setAttribute("aria-expanded", String(open));
   sheetToggle.textContent = open ? "✕ Fechar lista" : "☰ Locais e rotas";
 });
+// No celular o menu do portal e os detalhes do local ficam recolhidos, para o mapa ocupar a tela.
+function toggleCompactPanel(button, target, className) {
+  button.addEventListener("click", () => button.setAttribute("aria-expanded", String(target.classList.toggle(className))));
+}
+toggleCompactPanel(document.getElementById("toggle-portal-menu"), document.body, "menu-open");
+toggleCompactPanel(document.getElementById("toggle-region-details"), document.querySelector(".region-window"), "show-details");
 document.getElementById("export-world-map").addEventListener("click", exportWorldMap);
 document.getElementById("export-region-map").addEventListener("click", exportRegionMap);
 document.getElementById("map-search").addEventListener("input", event => renderLocations(event.target.value));
@@ -3688,6 +3699,25 @@ regionViewport.addEventListener("pointermove", event => { if (!regionDrag) retur
 regionViewport.addEventListener("pointerup", () => { regionDrag=null; regionViewport.classList.remove("dragging"); });
 regionViewport.addEventListener("pointercancel", () => { regionDrag=null; regionViewport.classList.remove("dragging"); });
 regionViewport.addEventListener("wheel", event => { if (!event.ctrlKey) return; event.preventDefault(); setRegionTileSize(regionTileSize * Math.exp(-event.deltaY * .004)); }, { passive:false });
+
+// Pinça no mapa local: o quadrado que está entre os dedos continua embaixo deles.
+let regionPinch = null;
+const pinchPoints = ([a, b]) => ({ distance:Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, x:(a.clientX + b.clientX) / 2, y:(a.clientY + b.clientY) / 2 });
+regionViewport.addEventListener("touchstart", event => {
+  if (event.touches.length !== 2) return;
+  event.preventDefault();
+  const { distance, x, y } = pinchPoints(event.touches), rect = regionViewport.getBoundingClientRect();
+  regionPinch = { distance, size:regionTileSize, tileX:(regionViewport.scrollLeft + x - rect.left) / regionTileSize, tileY:(regionViewport.scrollTop + y - rect.top) / regionTileSize };
+}, { passive:false });
+regionViewport.addEventListener("touchmove", event => {
+  if (!regionPinch || event.touches.length !== 2) return;
+  event.preventDefault();
+  const { distance, x, y } = pinchPoints(event.touches), rect = regionViewport.getBoundingClientRect();
+  setRegionTileSize(regionPinch.size * distance / regionPinch.distance);
+  regionViewport.scrollLeft = regionPinch.tileX * regionTileSize - (x - rect.left);
+  regionViewport.scrollTop = regionPinch.tileY * regionTileSize - (y - rect.top);
+}, { passive:false });
+["touchend", "touchcancel"].forEach(type => regionViewport.addEventListener(type, event => { if (event.touches.length < 2) regionPinch = null; }));
 
 onAuthStateChanged(auth, async user => {
   if (!user) return;

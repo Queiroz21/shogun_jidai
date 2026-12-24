@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css?v=ficha-nome1">
-  <link rel="stylesheet" href="mapa.css?v=cozinha3">
+  <link rel="stylesheet" href="mapa.css?v=celular6">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=ranka1">
@@ -22,6 +22,7 @@
     <section class="map-toolbar">
       <div><h1>Mapa do Mundo Ninja</h1><p>Explore locais oficiais e criações da comunidade.</p></div>
       <div class="map-tools">
+        <button id="toggle-portal-menu" type="button" aria-expanded="false">☰ Menu</button>
         <button id="open-route">Traçar rota</button>
         <button id="undo-route" hidden>Desfazer ponto</button>
         <button id="finish-route" class="map-primary" hidden>Concluir rota</button>
@@ -202,7 +203,7 @@
     <section class="region-window">
       <header>
         <div><span id="region-icon"></span><div><h2 id="region-title">Região</h2><span id="region-biome" class="region-biome"></span><p id="region-description"></p><div id="region-occupants" class="region-occupants"></div><small id="region-coordinates"></small><div id="region-scale" class="region-scale" hidden><span>Escala: <b id="region-scale-label"></b></span><small id="region-territory"></small><small id="region-lots"></small><small id="region-disputes" class="region-disputes"></small><button type="button" id="region-reino-toggle" class="region-reino-toggle" hidden></button><div id="region-colors" class="village-colors" hidden></div><div id="region-members" class="village-members" hidden></div></div></div></div>
-        <div class="region-header-actions"><button type="button" id="export-region-map">Salvar foto</button><button type="button" id="delete-location" hidden>Excluir local</button><button type="button" id="close-region">×</button></div>
+        <div class="region-header-actions"><button type="button" id="export-region-map">Salvar foto</button><button type="button" id="delete-location" hidden>Excluir local</button><button type="button" id="toggle-region-details" aria-expanded="false">Detalhes</button><button type="button" id="close-region">×</button></div>
       </header>
       <div id="village-lots" class="village-lots" hidden></div>
       <div class="region-legend"><div id="region-spawn-list"></div><div class="region-zoom" role="group" aria-label="Zoom do mapa local"><button type="button" id="region-zoom-out" aria-label="Diminuir zoom do mapa local">−</button><button type="button" id="region-zoom-in" aria-label="Aumentar zoom do mapa local">+</button><button type="button" id="toggle-routes" aria-pressed="false" title="Mostrar ou esconder os caminhos">┅ Caminhos</button><button type="button" id="region-go-here" title="Mostrar onde você está">◎ Onde estou</button></div></div>
@@ -262,7 +263,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=mesmomapa1"></script>
+  <script type="module" src="mapa.js?v=celular6"></script>
   <script defer src="mapa-zonas.js?v=garantia1"></script>
   <script type="module" src="origem-ficha.js?v=ficha-ativa1"></script>
 </body>
