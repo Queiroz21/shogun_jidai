@@ -649,6 +649,39 @@
  ],
  "animais": [
   {
+   "id": "vespa-da-neve",
+   "num": 212,
+   "nome": "Vespa da Neve",
+   "regiao": "ventos",
+   "rank": "E",
+   "grupo": "Comuns",
+   "bioma": "Tundra dos Ventos Gelados",
+   "comestivel": false,
+   "descricao": "Vespa de asas azuladas e ferrão espesso. Faz ninhos em árvores e sob os beirais das casas. Shimoni Shirogane encontrou uma colmeia na casa de Miura, no Ateliê dos Espíritos.",
+   "carne": "",
+   "comportamento": "Defende a colmeia em grupo. O ferrão pode atravessar a pele de animais da neve. Um enxame é mais perigoso que um exemplar isolado.",
+   "uso_alquimico": "O ferrão conserva uma dose de toxina de Rank E.",
+   "recursos": "Ferrão de Vespa da Neve",
+   "arquetipo": "inseto",
+   "tile": "caca-neve-vespa-da-neve",
+   "caca": {
+    "metodo": "Captura de exemplares isolados ou recolhimento após a retirada da colmeia",
+    "periodo": "diurno",
+    "perigo": "baixo isolada, moderado em enxame",
+    "grupo_minimo": 1,
+    "expedicoes": 1,
+    "status": "cena aprovada"
+   },
+   "bento": { "proteina": false, "motivo": "O recurso aproveitável é o ferrão." },
+   "pesca": false,
+   "materiais": ["ferrao-de-vespa-da-neve"],
+   "armaduras": [],
+   "armas": [],
+   "status": "cena aprovada",
+   "neve": true,
+   "areas": ["tundra-dos-ventos-gelados"]
+  },
+  {
    "id": "coelho-cinzento",
    "num": 1,
    "nome": "Coelho-Cinzento",
@@ -13244,6 +13277,18 @@
   }
  ],
  "materiais": [
+  {
+   "id": "ferrao-de-vespa-da-neve",
+   "nome": "Ferrão de Vespa da Neve",
+   "tipo": "alquimico",
+   "rank": "E",
+   "regioes": ["ventos"],
+   "origem": "vespa-da-neve",
+   "sprite": "ferrao-de-vespa-da-neve",
+   "uso": "Material de uso único para um mecanismo compatível. Cada disparo gasta um ferrão. O mecanismo determina o alcance e o ataque. A toxina exige perfuração da pele.",
+   "toxina": "Uma ferroada que perfure a pele causa dor e inchaço. Por 2 turnos, o alvo sofre −1 nos confrontos físicos que usem o membro atingido. Se o ferrão continuar cravado ao fim do segundo turno, o membro fica indisponível por 1 turno. Retirar o ferrão com uma ação principal evita essa perda de uso. Antídoto Leve ou superior encerra a toxina. O efeito não se acumula nem acrescenta dano direto.",
+   "status": "cena aprovada"
+  },
   {
    "id": "bigodes-peixe-gato-do-oasis",
    "nome": "Bigodes de Peixe-Gato do Oásis",

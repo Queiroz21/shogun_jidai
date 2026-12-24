@@ -731,6 +731,23 @@
  ],
  "itens": [
   {
+   "id": "compartimento-cabeca-de-martelo",
+   "nome": "Compartimento Interno da Cabeça de Martelo",
+   "aliases": ["Compartimento da Princesa da Aurora Prateada"],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "modulo",
+   "subtipo": "marionete",
+   "rank": "E",
+   "criador": "Shimoni Shirogane",
+   "funcao": "Armazenamento de pequenos objetos na boca da marionete.",
+   "descricao": "Shimoni Shirogane talhou este recipiente no Ateliê dos Espíritos para a Princesa da Aurora Prateada, aproveitando os encaixes que seu pai deixou na estrutura.",
+   "visual": "Recipiente de madeira com encaixes sob os dentes e passagem de ar junto à garganta.",
+   "receita": "receita-compartimento-cabeca-de-martelo",
+   "loja": { "preco": null, "icone": "" }
+  },
+  {
    "id": "antidoto-leve",
    "nome": "Antídoto Leve",
    "aliases": [],
@@ -7132,6 +7149,25 @@
   }
  ],
  "receitas": [
+  {
+   "id": "receita-compartimento-cabeca-de-martelo",
+   "versao": "V1",
+   "rank": "E",
+   "produz": {
+    "item": "compartimento-cabeca-de-martelo",
+    "qtd": 1,
+    "unidade": "compartimento"
+   },
+   "ingredientes": [
+    {
+     "item": "madeira-de-pinheiro-anao",
+     "qtd": 1
+    }
+   ],
+   "efeito": "Guarda pequenos objetos no interior da mandíbula da Princesa da Aurora Prateada. A peça ocupa o encaixe existente e acompanha a abertura da boca.",
+   "observacoes": "Projeto de Shimoni Shirogane. Exige Fundamentos de Oficina 1, Projeto de Marionete 1 e Compartimentos Internos 1. Use o molde do encaixe e ferramentas de entalhe. Ajuste a madeira sem obstruir a passagem de ar. O conteúdo deve caber na cavidade e respeitar o peso suportado pela marionete.",
+   "estacao": "Bancada de artesanato ou oficina de carpintaria"
+  },
   {
    "id": "receita-pomada-simples",
    "versao": "V1",

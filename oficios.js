@@ -4,8 +4,8 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=flecha-sayuri1";
-const CRAFT_URL = "data/craft.json?v=consumiveis3";
+const DATA_URL = "data/oficios.json?v=vespa1";
+const CRAFT_URL = "data/craft.json?v=compartimento1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
@@ -44,7 +44,7 @@ const KIND = {
   arma:{ tab:"armas", label:"Arma", pic:e => SPRITE(e.sprite) },
   armadura:{ tab:"armaduras", label:"Armadura", pic:e => SPRITE(`armadura-${e.id}`) },
   pergaminho:{ tab:"pergaminhos", label:"Pergaminho", pic:e => SPRITE(e.sprite) },
-  material:{ tab:"materiais", label:"Material", pic:e => { const o = byId.get(e.origem); return o ? KIND[o.kind].pic(o) : SPRITE(e.id); }, tile:true },
+  material:{ tab:"materiais", label:"Material", pic:e => { if (e.sprite) return SPRITE(e.sprite); const o = byId.get(e.origem); return o ? KIND[o.kind].pic(o) : SPRITE(e.id); }, tile:true },
   oficio:{ tab:"materiais", label:"Material de ofício", pic:e => SPRITE(e.sprite || e.id) },
 };
 const link = id => {
@@ -101,6 +101,7 @@ function animalPage(a) {
         : `<p>${pill("não comestível")} ${esc(b.motivo || "")}</p>`}
       <h2>Alquimia e materiais</h2>
       ${a.uso_alquimico ? `<p><b>Uso alquímico:</b> ${esc(a.uso_alquimico)}</p>` : ""}
+      ${mats.filter(m => m.toxina).map(m => `<h3>Toxina do ferrão · Rank ${esc(m.rank)}</h3><p>${esc(m.toxina)}</p>`).join("")}
       <ul class="chain">${mats.map(m => `<li>${link(m.id)} <small>· ${esc(m.uso)}</small></li>`).join("")}</ul>
       ${(a.armaduras || []).length ? `<h2>Armaduras feitas com ele</h2><p>${a.armaduras.map(link).join(", ")}</p>` : ""}
       ${(a.armas || []).length ? `<h2>Armas feitas com ele</h2><p>${a.armas.map(link).join(", ")}</p>` : ""}
@@ -162,11 +163,12 @@ function usoLista(id) {
 function materialPage(m) {
   const o = byId.get(m.origem);
   return `<p class="category">Material · ${esc(m.tipo)} ${statusPill(m.status)}</p>
-    <div class="item-art"><span class="item-tile">${img(KIND.material.pic(m), "tile big", m.nome)}<small>${o ? "vem de" : ""}</small></span></div>
+    <div class="item-art"><span class="item-tile">${img(KIND.material.pic(m), m.sprite ? "sprite" : "tile big", m.nome)}<small>${o && !m.sprite ? "vem de" : ""}</small></span></div>
     <h1>${esc(m.nome)} ${rankTag(m.rank)}</h1><p class="intro">${esc(m.uso)}</p>
     <div class="content"><div>
       ${o ? `<h2>De onde vem</h2><p>${link(o.id)} (${o.kind === "peixe" ? "pesca" : "caça"}, ${esc(regionName(o.regiao))})</p>` : "<h2>De onde vem</h2><p>Genérico (loja ou costura).</p>"}
       ${m.perfil ? `<h2>No bento</h2><p>Perfil <b>${esc(m.perfil)}</b>: ${esc(data.perfis_carne[m.perfil])}</p>` : ""}
+      ${m.toxina ? `<h2>Toxina · Rank ${esc(m.rank)}</h2><p>${esc(m.toxina)}</p>` : ""}
       ${usoLista(m.id)}
     </div>${facts([["Id", `<code>${esc(m.id)}</code>`], ["Rank", rankTag(m.rank)], ["Região", (m.regioes || []).map(regionName).join(", ")]])}</div>`;
 }
