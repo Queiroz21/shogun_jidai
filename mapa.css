@@ -490,3 +490,11 @@ body.map-page #top-header { position:sticky; }
 .collect-chip i { --tile:24px; flex:0 0 auto; width:24px; height:24px; border-radius:50%; background:#0006 url("assets/map-tiles/atlas.png?v=9") no-repeat; background-size:calc(var(--tile) * 32) calc(var(--tile) * 32); background-position:calc(var(--c) * var(--tile) * -1) calc(var(--r) * var(--tile) * -1); image-rendering:pixelated; }
 .region-tile-info a { color:#ffe0a3; }
 @media (max-width:760px) { .collect-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } .collect-row > * { flex:0 0 auto; } .collect-row strong { min-width:0; } }
+/* Restaurantes e casas de chá: ícone pequeno, nome só ao passar o mouse ou quando o jogador está lá. */
+.map-marker .stop-icon { width:36px; }
+.map-marker .stop-icon[data-type="casa-de-cha"] { width:44px; }
+#map-stage.zoom-far .map-marker .stop-icon { width:24px; }
+#map-stage.zoom-far .map-marker .stop-icon[data-type="casa-de-cha"] { width:29px; }
+.map-marker[data-type="restaurante"]:not(.is-here, :hover, :focus-visible) > span:not(.stop-icon), .map-marker[data-type="casa-de-cha"]:not(.is-here, :hover, :focus-visible) > span:not(.stop-icon) { display:none; }
+.map-marker[data-type="restaurante"]:hover, .map-marker[data-type="casa-de-cha"]:hover { z-index:5; }
+.map-marker[data-type="restaurante"]::after, .map-marker[data-type="casa-de-cha"]::after { top:50%; width:40px; height:36px; }

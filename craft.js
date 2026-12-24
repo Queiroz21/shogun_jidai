@@ -473,7 +473,7 @@ Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL)]).then((
   // Tiles do mapa local: carregados à parte, para a wiki funcionar mesmo se o atlas falhar.
   getJson("data/oficios.json?v=animais2").then(json => { fauna = json.animais; route(true); })
     .catch(error => console.warn("Caça indisponível na wiki:", error));
-  import("./mapa-tiles.js?v=ranka1").then(async tiles => {
+  import("./mapa-tiles.js?v=paradas1").then(async tiles => {
     ZONE_AT = pos => pos ? tiles.zoneFor(pos) : null;
     ZONE_BY_ID = id => tiles.ZONES.find(zone => zone.id === id);
     tileset = await tiles.loadTileset();

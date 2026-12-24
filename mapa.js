@@ -5,10 +5,10 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runT
 import { bentoName, bentoRecipeId, bentoWaiver, routeBentoRank } from "./mapa-provisoes.js?v=bento2";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
-import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=ranka1";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=paradas1";
 import { collectTileFor, drawLocalItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=4";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=2";
-import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=ranka1";
+import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -26,6 +26,7 @@ let chosenPosition = null;
 let locations = [];
 let clanBases = [];
 let errantSettlements = [];
+let roadStops = [];  // restaurantes e casas de chá fixos do mundo (data/paradas.json)
 let myPending = [];
 let secretLocations = [];
 let activeBijuuState = null;
@@ -139,10 +140,12 @@ const ICON_PATHS = {
   esconderijo:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/>',
   ruinas:'<path d="M4 20h16M6 20V9m4 11V7m4 13v-8m4 8V10M5 9h2m2-2h2"/>',
   santuario:'<path d="M3 6c4 1 14 1 18 0M5 9h14M7 6v14M17 6v14M10 9v3h4V9"/>',
+  restaurante:'<path d="M3 11h18a9 9 0 0 1-6 8v2H9v-2a9 9 0 0 1-6-8ZM13 11l5-8M17 11l4-7"/>',
+  "casa-de-cha":'<path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9ZM17 10h2a2 2 0 0 1 0 5h-2M8 3c-1 1.5 1 2 0 3.5M13 3c-1 1.5 1 2 0 3.5"/>',
   bijuu:'<path d="M12 3c1.2 3.2 4.8 3.1 6.2 5.7 1.7 3.2-.2 8-6.2 12.3-6-4.3-7.9-9.1-6.2-12.3C7.2 6.1 10.8 6.2 12 3Z"/><circle cx="12" cy="12" r="2.7"/><path d="M12 9.3V5m2.3 5.7 3.6-2.1m-3.6 4.7 3.6 2.1m-5.9-.7V19m-2.3-5.7-3.6 2.1m3.6-4.7L6.1 8.6"/>'
 };
 
-const TYPE_LABELS = { vila:"Vila", dojo:"Dojo", fogueira:"Fogueira de encontro", territorio:"Território", ponto:"Ponto de interesse", evento:"Evento", bandidos:"Território de bandidos", covil:"Covil", esconderijo:"Esconderijo", ruinas:"Ruínas", santuario:"Santuário", adm:"Local da ADM", bijuu:"Ponto Bijuu" };
+const TYPE_LABELS = { vila:"Vila", dojo:"Dojo", fogueira:"Fogueira de encontro", territorio:"Território", ponto:"Ponto de interesse", evento:"Evento", bandidos:"Território de bandidos", covil:"Covil", esconderijo:"Esconderijo", ruinas:"Ruínas", santuario:"Santuário", restaurante:"Restaurante", "casa-de-cha":"Casa de chá", adm:"Local da ADM", bijuu:"Ponto Bijuu" };
 const OCCUPANT_LABELS = { pessoas:"👥 Pessoas", inimigos:"⚔ Inimigos", monstros:"👹 Monstros", recursos:"🌿 Recursos" };
 const occupantList = item => (Array.isArray(item?.occupants) ? item.occupants : []).filter(key => OCCUPANT_LABELS[key]);
 const occupantTags = item => occupantList(item).map(key => `<span class="occupant-tag ${key}">${OCCUPANT_LABELS[key]}</span>`).join("");
@@ -293,11 +296,14 @@ const VILLAGE_BUILDINGS = [
 ].map(item => ({ ...item, cols:Math.ceil(item.w / 34), rows:Math.ceil(item.h / 34) }));
 const VILLAGE_BUILDING_BY_ID = new Map(VILLAGE_BUILDINGS.map(item => [item.id, item]));
 VILLAGE_BUILDING_BY_ID.set("base-anbu-avancada", VILLAGE_BUILDING_BY_ID.get("base-anbu"));  // nome antigo
+// Restaurantes e casas de chá do mapa mundi: o prédio que cada um traz no mapa local e a cor do telhado.
+const ROAD_STOPS = { restaurante:{ building:"restaurante", color:"laranja" }, "casa-de-cha":{ building:"restaurante-e-casa-de-cha", color:"verde" } };
+VILLAGE_BUILDING_BY_ID.set("restaurante", { ...VILLAGE_BUILDING_BY_ID.get("restaurante-e-casa-de-cha"), id:"restaurante", nome:"Restaurante" });  // fora do catálogo das vilas
 const buildingFamily = info => info.family || info.id;
 const villagePhase = home => VILLAGE_SCALES.indexOf(villageScale(home)) + 1;
 const villageBuildingOf = type => type?.startsWith("v:") ? VILLAGE_BUILDING_BY_ID.get(type.slice(2)) || null : null;
 const recipeForBuilding = (building, home) => constructionRecipe(building, building.fase || villagePhase(home));
-const villageBuildingSrc = (id, home) => `assets/predios/${id}-${villageColor(home).id}.png?v=predios2`;
+const villageBuildingSrc = (id, home) => `assets/predios/${id}-${ROAD_STOPS[home?.type]?.color || villageColor(home).id}.png?v=predios2`;
 // Prédio da vila que cobre o quadrado (x,y), se houver: { x, y (canto), info }.
 function villageBuildingAt(pieces, x, y) {
   for (const [key, type] of pieces) {
@@ -547,6 +553,7 @@ function locationIcon(type, item = null) {
     const scale = villageScale(item);
     return `<span class="map-location-icon tile-icon village-icon" data-type="vila" data-scale="${scale.id}"><img src="assets/map-icons/vilas/${scale.id}-${villageColor(item).id}.png?v=predios2" alt="" draggable="false"></span>`;
   }
+  if (ROAD_STOPS[safeType]) return `<span class="map-location-icon tile-icon village-icon stop-icon" data-type="${safeType}"><img src="assets/map-icons/tipo-${safeType}.png?v=paradas1" alt="" draggable="false"></span>`;
   if (TILE_ICONS[safeType]) return `<span class="map-location-icon tile-icon" data-type="${safeType}"><img src="assets/map-icons/tipo-${safeType}.png?v=icones1" alt="" draggable="false"></span>`;
   return `<span class="map-location-icon" data-type="${safeType}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[safeType]}</svg></span>`;
 }
@@ -749,7 +756,9 @@ function pickSpawn(location) {
   try { saved = JSON.parse(localStorage.getItem(spawnKey(location)) || "null"); } catch {}
   const known = saved && spawns.find(spawn => spawn.x === saved.x && spawn.y === saved.y);
   if (known) return known;
-  const spawn = spawns.find(isEntrance) || spawns[0];
+  // Restaurante e casa de chá: chega direto na porta.
+  const door = ROAD_STOPS[homeOf(location).type] && spawns.find(item => item.name.startsWith("Porta:"));
+  const spawn = door || spawns.find(isEntrance) || spawns[0];
   try { localStorage.setItem(spawnKey(location), JSON.stringify({ x:spawn.x, y:spawn.y })); } catch {}
   return spawn;
 }
@@ -834,6 +843,14 @@ async function loadClanBases() {
   const response = await fetch("data/assentamentos-errantes.json?v=1");
   if (!response.ok) throw new Error("Assentamentos errantes indisponíveis.");
   errantSettlements = (await response.json()).map(item => ({ ...item, type:"vila", errantSettlement:true, scale:"assentamento", categoria:"errante" }));
+}
+// Sem o arquivo das paradas o mapa continua abrindo, só sem elas.
+async function loadRoadStops() {
+  try {
+    const response = await fetch("data/paradas.json?v=1");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    roadStops = await response.json();
+  } catch (error) { console.warn("Restaurantes e casas de chá indisponíveis:", error); }
 }
 // Povoado de clã gravado no banco (map_locations com "cla") assume o lugar do ponto fixo do clã.
 function mergeClanVillages(saved) {
@@ -922,7 +939,7 @@ function renderLocations(filter = "") {
   const radiusHeight = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.heightKm) * WORLD_MAP.height;
   const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth / WORLD_MAP.width * 100}%;height:${radiusHeight / WORLD_MAP.height * 100}%" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
   const territories = territoryLayer(visible.filter(item => item.type === "vila" && !item.clanBase && !item.errantSettlement));
-  markers.innerHTML = territories + activeRadius + markerLocations.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}" style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
+  markers.innerHTML = territories + activeRadius + markerLocations.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}"${item.area ? ` data-area="${escapeHtml(item.area)}"` : ""} style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
   document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type, item)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
   document.querySelectorAll("[data-id]").forEach(button => button.addEventListener("click", event => {
     if (placing) return;
@@ -1868,7 +1885,16 @@ async function buildRegionModel(location, tileset) {
     const data = REGION_ROUTES[base.routes];
     return { ...generateRegionMap(location, tileset.manifest, { zone:zoneById(base.zone), paths:data.paths, spawns:data.spawns }), routePaths:data.paths };
   }
+  if (ROAD_STOPS[location.type]) return roadStopModel(location, tileset.manifest);
   return generateRegionMap(location, tileset.manifest);
+}
+// Mapa local gerado pela região, com o restaurante ou a casa de chá no centro (startPieces) enquanto a ADM não desenhar por cima.
+function roadStopModel(location, manifest) {
+  const info = VILLAGE_BUILDING_BY_ID.get(ROAD_STOPS[location.type].building);
+  const sizes = { ...manifest, buildings:{ ...manifest.buildings, [location.type]:{ w:info.cols, h:info.rows, nome:TYPE_LABELS[location.type] } } };
+  const model = generateRegionMap(location, sizes);
+  return { ...model, buildings:[], terrain:model.terrain.map(row => row.replaceAll("B", "t")),
+    startPieces:model.buildings.map(({ x, y }) => ({ x, y, type:`v:${info.id}` })) };
 }
 // ---------- Vegetais, madeiras e ervas no mapa local ----------
 // Cada mapa sorteia, entre os itens da região do mapa-mundi, o que aparece nele (coleta-regioes.js); pode não sair nada.
@@ -1886,6 +1912,7 @@ async function collectAt(location, model, tileset) {
   const random = seededRandom(`${location.id}:coleta`), tiles = tileset.manifest.tiles;
   const groups = localCollectGroups(area.id, drawLocalItems(area.id, items, bands, random), bands, tiles);
   const collected = placeCollectSpots(model, groups, random);
+  if (ROAD_STOPS[homeOf(location).type]) return { area, groups, regionGroups:localCollectGroups(area.id, items, bands, tiles), items, spots:collected };  // parada segura: sem bandido nem fera
   // Bandidos e animais agressivos: sorteio à parte, também com semente fixa pelo id.
   const chance = seededRandom(`${location.id}:perigos`), errante = errantAreaAt(location);
   const prefix = errante ? `caca-errante-${errante}-` : `caca-${huntFaunaAt(location)}-`;
@@ -2176,13 +2203,14 @@ async function openRegion(location, { exact = false } = {}) {
   document.getElementById("toggle-routes").hidden = !routePathsFor(location).length;
   const zone = regionZone(location);
   document.getElementById("region-tile-info").textContent = `${zone.tip} Os círculos são as entradas e os pontos do caminho: toque num deles para ir até lá. Passe o mouse (ou toque) num lugar para ver o nome dele, se o dono liberou para você.`;
-  regionPieces = new Map();
+  regionPieces = new Map((regionModel?.startPieces || []).map(piece => [`${piece.x}:${piece.y}`, piece.type]));
   try {
     if (location.lot) {
       (villageLots.get(lotKey(location.lot.dx, location.lot.dy))?.pieces || []).forEach(piece => regionPieces.set(`${piece.x}:${piece.y}`, piece.type));
     } else {
       const designSnapshot = await getDoc(doc(db, "map_region_designs", location.id));
       if (designSnapshot.exists()) {
+        regionPieces.clear();
         (designSnapshot.data().pieces || []).forEach(piece => regionPieces.set(`${piece.x}:${piece.y}`, piece.type));
       }
     }
@@ -2672,6 +2700,7 @@ async function loadLocations() {
     ...clanBases,
     ...errantSettlements,
     ...saved.filter(item => !item.cla),
+    ...roadStops,
     ...(isAdmin ? secretLocations.filter(item => !item.visible || item.type === "bijuu").map(item => ({
       ...item, id:`secret-${item.id}`, name:`${item.name} (secreto)`, privateSecret:true
     })) : [])
@@ -3576,7 +3605,7 @@ onAuthStateChanged(auth, async user => {
   document.getElementById("open-admin-creation").hidden = !isAdmin;
   document.getElementById("admin-pending-routes").hidden = !isAdmin;
   readHere();
-  await loadClanBases().catch(error => console.warn(error));
+  await Promise.all([loadClanBases().catch(error => console.warn(error)), loadRoadStops()]);
   if (!hereLocationId) hereLocationId = ownStartingPlace()?.id || null;
   await loadMyPending();
   await loadAdminSecrets();

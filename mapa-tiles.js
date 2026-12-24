@@ -140,6 +140,8 @@ function settlementPlan(type, zone, random, isBase) {
     case "ruinas": return { buildings:[], props:["estatua", "altar", "cristais", "pedra-obj-5", "ossos", "estatua"], ruins:true };
     case "santuario": return { buildings:["santuario", "torii"], props:["lanterna-pedra", "lanterna-pedra", "sino", "lampiao"] };
     case "territorio": return { buildings:isBase ? [house(), house(), zone.special[0] || "torre"] : ["torre", house()], props:["bandeira", "barril", "fogueira"] };
+    case "restaurante": return { buildings:["restaurante"], props:["placa", "barril", "sacos", "lanterna-pedra", "lenha"], connect:true };
+    case "casa-de-cha": return { buildings:["casa-de-cha"], props:["placa", "lanterna-pedra", "lanterna-pedra", "poco"], connect:true };
     case "evento": return { buildings:["tenda", "tenda"], props:["bandeira", "lampiao", "lampiao", "barril", "fogueira"] };
     case "adm": case "bijuu": return { buildings:[], props:["altar", "estatua", "lanterna-pedra"] };
     default: return { buildings:[house()], props:["placa", "poco", "lanterna-pedra"] };
@@ -163,6 +165,30 @@ function connectSettlementPaths(terrain, hub, spawns) {
     if (!parents.has(key(spawn.x, spawn.y))) continue;
     for (let cell = spawn; cell; cell = parents.get(key(cell.x, cell.y))) {
       if (terrain[cell.y][cell.x] !== "b") terrain[cell.y][cell.x] = "p";
+    }
+  }
+}
+
+// Caminho mais curto da porta até a estrada que já existe, contornando construção, água e cerca.
+// Só vale estrada ligada ao centro: o traçado às vezes deixa um quadrado de caminho solto.
+function connectDoor(terrain, hub, door) {
+  const isRoad = (x, y) => inside(x, y) && ["p", "b"].includes(terrain[y][x]);
+  const road = new Set([`${hub.x},${hub.y}`]);
+  for (const id of road) {
+    const [x, y] = id.split(",").map(Number);
+    [[0, 1], [1, 0], [-1, 0], [0, -1]].forEach(([dx, dy]) => { if (isRoad(x + dx, y + dy)) road.add(`${x + dx},${y + dy}`); });
+  }
+  const queue = [{ ...door, from:null }], seen = new Set([`${door.x},${door.y}`]);
+  for (const cell of queue) {
+    if (road.has(`${cell.x},${cell.y}`)) {
+      for (let step = cell.from; step; step = step.from) if (terrain[step.y][step.x] !== "b") terrain[step.y][step.x] = "p";
+      return;
+    }
+    for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+      const x = cell.x + dx, y = cell.y + dy;
+      if (!inside(x, y) || seen.has(`${x},${y}`) || ["B", "w", "f"].includes(terrain[y][x])) continue;
+      seen.add(`${x},${y}`);
+      queue.push({ x, y, from:cell });
     }
   }
 }
@@ -246,7 +272,8 @@ export function generateRegionMap(location, manifest, options = {}) {
     for (let yy = placed.y - 1; yy <= placed.y + info.h; yy++) for (let xx = placed.x - 1; xx <= placed.x + info.w; xx++) if (["g", "s", "m"].includes(at(xx, yy))) set(xx, yy, "t");
     const door = { x:placed.x + Math.floor(info.w / 2), y:placed.y + info.h };
     let cx = door.x, cy = door.y;
-    for (let guard = 0; guard < 60 && !["p", "b"].includes(at(cx, cy)); guard++) {
+    if (plan.connect) connectDoor(terrain, hub, door);
+    else for (let guard = 0; guard < 60 && !["p", "b"].includes(at(cx, cy)); guard++) {
       if (!["B", "w"].includes(at(cx, cy))) set(cx, cy, "p");
       if (cy !== hub.y && Math.abs(cy - hub.y) >= Math.abs(cx - hub.x)) cy += Math.sign(hub.y - cy); else cx += Math.sign(hub.x - cx);
       if (at(cx, cy) === "B") { cx += 1; }
