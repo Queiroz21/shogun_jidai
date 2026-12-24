@@ -241,6 +241,61 @@ async function drawCao(ctx, cao) {
   });
 }
 
+const coresDaFicha = { borda:"#668572", papel:"#f2eedc", apoio:"#536255", tinta:"#263e34", faixa:"#e1e5d0", fundoFoto:"#dedfc9", selo:"#a33c4e", sigla:"#6f3744", linha:"#bcc6af" };
+const coresDoCartaz = { borda:"#4a2f16", papel:"#d6b985", apoio:"#7a1d12", tinta:"#33210f", faixa:"#8a5a262e", fundoFoto:"#c9a86f", selo:"#7a1d12", sigla:"#7a1d12", linha:"#5b3c1c80" };
+
+// Nukenin: papel velho manchado e "PROCURADO" na diagonal, do canto inferior esquerdo ao superior direito.
+function drawPergaminho(ctx, altura) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(12, 12, 1056, altura - 24);
+  ctx.clip();
+  // Manchas sempre iguais: a mesma ficha gera a mesma imagem.
+  let semente = 7;
+  const sorte = () => (semente = semente * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 150; i++) {
+    const x = sorte() * 1080, y = sorte() * altura, raio = 20 + sorte() * 150;
+    const mancha = ctx.createRadialGradient(x, y, 0, x, y, raio);
+    const tom = sorte() < .6 ? "107,67,27" : "240,216,165";
+    mancha.addColorStop(0, `rgba(${tom},${.05 + sorte() * .11})`);
+    mancha.addColorStop(1, `rgba(${tom},0)`);
+    ctx.fillStyle = mancha;
+    ctx.fillRect(x - raio, y - raio, raio * 2, raio * 2);
+  }
+  for (const [x0, y0, x1, y1] of [[0, 0, 90, 0], [1080, 0, 990, 0], [0, 0, 0, 90], [0, altura, 0, altura - 90]]) {
+    const borda = ctx.createLinearGradient(x0, y0, x1, y1);
+    borda.addColorStop(0, "rgba(74,47,22,.75)");
+    borda.addColorStop(1, "rgba(74,47,22,0)");
+    ctx.fillStyle = borda;
+    ctx.fillRect(0, 0, 1080, altura);
+  }
+  ctx.translate(540, altura / 2);
+  ctx.rotate(-Math.atan2(altura, 1080));
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 200px Georgia, serif";
+  ctx.fillStyle = "rgba(122,29,18,.17)";
+  ctx.fillText("PROCURADO", 0, 0, Math.hypot(1080, altura) - 190);
+  ctx.restore();
+}
+
+// A bandana riscada fica presa embaixo da foto.
+async function drawBandana(ctx, marca) {
+  const url = URL.createObjectURL(new Blob([marca], { type:"image/svg+xml" }));
+  try {
+    const bandana = new Image();
+    bandana.src = url;
+    await bandana.decode();
+    ctx.save();
+    ctx.translate(914, 278);
+    ctx.rotate(-.07);
+    ctx.drawImage(bandana, -75, -35, 150, 70);
+    ctx.restore();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export async function downloadSheetImage(sheet, radar) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -262,14 +317,16 @@ export async function downloadSheetImage(sheet, radar) {
     image.src = radarUrl;
     await image.decode();
 
-    ctx.fillStyle = "#668572";
+    const cor = sheet.procurado ? coresDoCartaz : coresDaFicha;
+    ctx.fillStyle = cor.borda;
     ctx.fillRect(0, 0, 1080, canvas.height);
-    ctx.fillStyle = "#f2eedc";
+    ctx.fillStyle = cor.papel;
     ctx.fillRect(12, 12, 1056, canvas.height - 24);
-    ctx.fillStyle = "#536255";
+    if (sheet.procurado) drawPergaminho(ctx, canvas.height);
+    ctx.fillStyle = cor.apoio;
     ctx.font = "600 22px system-ui";
-    ctx.fillText("Ficha Shinobi", 52, 62);
-    ctx.fillStyle = "#263e34";
+    ctx.fillText(sheet.procurado ? `Nukenin · Procurado por ${sheet.procurado.vilas}` : "Ficha Shinobi", 52, 62, 710);
+    ctx.fillStyle = cor.tinta;
     ctx.font = "bold 52px Georgia";
     ctx.fillText(sheet.name, 52, 119, 710);
     ctx.font = "22px system-ui";
@@ -277,21 +334,21 @@ export async function downloadSheetImage(sheet, radar) {
 
     detalhes.forEach(([label, value], index) => {
       const y = 178 + index * 35;
-      ctx.fillStyle = "#e1e5d0";
+      ctx.fillStyle = cor.faixa;
       ctx.fillRect(52, y, 705, 29);
-      ctx.fillStyle = "#263e34";
+      ctx.fillStyle = cor.tinta;
       ctx.font = "bold 18px system-ui";
       ctx.fillText(label, 64, y + 21);
       ctx.font = "20px system-ui";
       ctx.fillText(value, 300, y + 22, 445);
     });
 
-    ctx.fillStyle = "#668572";
+    ctx.fillStyle = cor.borda;
     ctx.fillRect(800, 52, 228, 228);
-    ctx.fillStyle = "#dedfc9";
+    ctx.fillStyle = cor.fundoFoto;
     ctx.fillRect(806, 58, 216, 216);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#a33c4e";
+    ctx.fillStyle = cor.selo;
     ctx.font = "80px serif";
     ctx.fillText("忍", 914, 195);
     if (/^data:image\/(jpeg|png);base64,/.test(sheet.avatar ?? "")) {
@@ -302,12 +359,14 @@ export async function downloadSheetImage(sheet, radar) {
       }, () => {});
     }
 
+    if (sheet.procurado) await drawBandana(ctx, sheet.procurado.marca);
+
     ctx.translate(0, descida);
     sheet.resources.forEach(([name, value], index) => {
       const x = 52 + index * 246;
-      ctx.fillStyle = "#e1e5d0";
+      ctx.fillStyle = cor.faixa;
       ctx.fillRect(x, 321, 230, 92);
-      ctx.fillStyle = "#263e34";
+      ctx.fillStyle = cor.tinta;
       ctx.font = "20px system-ui";
       ctx.fillText(name, x + 115, 356);
       ctx.font = "bold 27px system-ui";
@@ -315,28 +374,28 @@ export async function downloadSheetImage(sheet, radar) {
     });
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#263e34";
+    ctx.fillStyle = cor.tinta;
     ctx.font = "bold 30px Georgia";
     const offset = sheet.resources.length ? 160 : 95;
     ctx.fillText(sheet.attributesLabel, 52, 340 + offset);
     sheet.attributes.forEach(({ code, name, value }, index) => {
       const y = 388 + index * 53 + offset;
-      ctx.fillStyle = "#6f3744";
+      ctx.fillStyle = cor.sigla;
       ctx.font = "bold 20px system-ui";
       ctx.fillText(code, 52, y);
-      ctx.fillStyle = "#263e34";
+      ctx.fillStyle = cor.tinta;
       ctx.font = "20px system-ui";
       if (code !== name) ctx.fillText(name, 113, y, 300);
       ctx.textAlign = "right";
       ctx.font = "bold 22px system-ui";
       ctx.fillText(value, 490, y);
       ctx.textAlign = "left";
-      ctx.fillStyle = "#bcc6af";
+      ctx.fillStyle = cor.linha;
       ctx.fillRect(52, y + 12, 438, 1);
     });
     ctx.drawImage(image, 538, 326 + offset, 478, 478);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#536255";
+    ctx.fillStyle = cor.apoio;
     ctx.font = "18px system-ui";
     ctx.fillText(sheet.scaleLabel, 777, 835 + offset);
     for (const cao of caes) {

@@ -1,5 +1,6 @@
 import { auth, db } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
+import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap1";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { collection, limit, onSnapshot, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -34,9 +35,50 @@ function readSeen(uid) {
   } catch { return []; }
 }
 
+// Alarme de roubo: os moradores da vila com prédio de alarme são avisados; o líder também vê quem foi.
+const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
+async function ouvirRoubos(uid, ativa, byFicha, dismissed, render) {
+  const alarmes = new Map();
+  const comAlarme = vilaId => {
+    if (!alarmes.has(vilaId)) alarmes.set(vilaId, temAlarme(vilaId));
+    return alarmes.get(vilaId);
+  };
+  const avisos = new Map();
+  async function juntar(roubos) {
+    const vistos = new Set([...readSeen(uid), ...dismissed]);
+    for (const roubo of roubos) {
+      const id = `roubo-${roubo.id}`;
+      // A gravação ainda sem hora do servidor volta em seguida com a hora certa.
+      if (!roubo.em || Date.now() - roubo.em.toMillis() > SETE_DIAS || vistos.has(id) || avisos.get(id)?.nick) continue;
+      if (!await comAlarme(roubo.vilaId)) continue;
+      if (avisos.has(id) && !roubo.nick) continue;
+      avisos.set(id, { id, nick:roubo.nick, receiverId:ativa.id, createdAt:roubo.em, title:`Alarme! Roubo em ${roubo.vilaNome}`,
+        message:roubo.nick ? `${roubo.nick} roubou ${roubo.texto} do estoque. Só você, líder da vila, sabe quem foi.` : `Alguém levou ${roubo.texto} do estoque da vila.`,
+        link:"estoques.html#guild-stock", linkLabel:"Ver o estoque da vila" });
+    }
+    byFicha.set("roubos", [...avisos.values()]);
+    render();
+  }
+  const falha = error => console.warn("Alarme de roubo indisponível", error);
+  const vilas = await vilasDaFicha(uid, ativa);
+  if (sessionUid !== uid) return;
+  stopListening.push(onSnapshot(roubosDoLider(uid, 5), snapshot => juntar(snapshot.docs.map(item => {
+    const dados = item.data();
+    return { id:item.id, vilaId:dados.vilaId, vilaNome:dados.vilaNome, nick:dados.nick, em:dados.criadoEm, texto:`${dados.unidades}× ${dados.nome}` };
+  })).catch(falha), falha));
+  for (const [vilaId, vila] of vilas) {
+    if (vila.creatorId === uid) continue; // o líder já recebe o aviso completo
+    stopListening.push(onSnapshot(movimentosDaVila(vilaId, 10), snapshot => juntar(snapshot.docs.filter(item => item.data().actor === "oculto").map(item => {
+      const dados = item.data();
+      return { id:item.id, vilaId, vilaNome:vila.name ?? vilaId, em:dados.createdAt, texto:dados.reason.replace(/^Roubo: /, "") };
+    })).catch(falha), falha));
+  }
+}
+
 async function listenForNotices(user) {
   if (location.pathname.endsWith("/login.html") || location.pathname.endsWith("/cadastro.html")) return;
-  const { ids, fichas } = await fichaAtiva(user.uid);
+  const ativa = await fichaAtiva(user.uid);
+  const { ids, fichas } = ativa;
   const nickOf = id => fichas.find(ficha => ficha.id === id)?.nick;
   if (sessionUid !== user.uid) return;
   const byFicha = new Map();
@@ -121,6 +163,7 @@ async function listenForNotices(user) {
     },
     error => console.warn(`Avisos da ficha ${id} indisponíveis`, error)
   ));
+  if (ativa.ficha) ouvirRoubos(user.uid, ativa, byFicha, dismissed, render).catch(error => console.warn("Alarme de roubo indisponível", error));
 }
 
 onAuthStateChanged(auth, user => {

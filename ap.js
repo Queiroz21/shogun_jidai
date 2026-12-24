@@ -3,9 +3,9 @@
 import { db } from "./oauth.js";
 import { fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries } from "./estoque-vila.js?v=ap1";
-import { AP, ehNukenin, faixaAP, rankAP, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap1";
+import { AP, PREDIOS_DE_ALARME, ehNukenin, faixaAP, rankAP, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap1";
 import {
-  collection, doc, getDocs, limit, orderBy, query, serverTimestamp, where
+  collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // A semana vira segunda-feira, 0h de Brasília (3h UTC). 05/01/1970 foi uma segunda.
@@ -54,6 +54,19 @@ export async function registrosDaVila(vilaId) {
   return snap.docs.map(item => item.data()).sort((a, b) => b.pontos - a.pontos);
 }
 
+// A vila tem um prédio de alarme construído no mapa central ou em algum lote?
+export async function temAlarme(vilaId) {
+  const [central, lotes] = await Promise.all([
+    getDoc(doc(db, "map_region_designs", vilaId)),
+    getDocs(query(collection(db, "map_village_lots"), where("locationId", "==", vilaId), limit(200)))
+  ]);
+  return [central.data(), ...lotes.docs.map(lote => lote.data())]
+    .some(mapa => (mapa?.pieces ?? []).some(({ type }) => PREDIOS_DE_ALARME.some(id => type === `v:${id}`)));
+}
+
+export const roubosDoLider = (uid, quantos) => query(collection(db, "roubos_vilas", uid, "registros"), orderBy("criadoEm", "desc"), limit(quantos));
+export const movimentosDaVila = (vilaId, quantos) => query(collection(db, "guild_stock", vilaId, "history"), orderBy("createdAt", "desc"), limit(quantos));
+
 export async function historicoAP(vilaId, fichaId, quantos = 10) {
   const snap = await getDocs(query(collection(db, "ap_vilas", apId(vilaId, fichaId), "historico"),
     orderBy("criadoEm", "desc"), limit(quantos)));
@@ -72,11 +85,12 @@ export async function apDaFicha(uid, ativa) {
 }
 
 // Nukenin em alguma vila: a ficha vira um cartaz de procurado, com a bandana riscada.
-const bandanaRiscada = `<svg viewBox="0 0 120 56" aria-hidden="true"><path d="M0 14h120v28H0z" fill="#33251a"/>
+const bandanaRiscada = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="112" viewBox="0 0 120 56" aria-hidden="true"><path d="M0 14h120v28H0z" fill="#33251a"/>
   <rect x="18" y="6" width="84" height="44" rx="6" fill="#8f8b80" stroke="#3a2c1f" stroke-width="3"/>
   <g fill="#3a2c1f"><circle cx="26" cy="14" r="2.2"/><circle cx="26" cy="42" r="2.2"/><circle cx="94" cy="14" r="2.2"/><circle cx="94" cy="42" r="2.2"/></g>
   <text x="60" y="38" text-anchor="middle" font-size="28" font-family="serif" fill="#3a2c1f">忍</text>
   <path d="M10 34 111 21l-1 5L11 39z" fill="#8c1c13"/></svg>`;
+const juntar = nomes => new Intl.ListFormat("pt-BR").format(nomes);
 function marcarProcurado(caixa, vilas) {
   const cartaz = caixa.closest(".ficha-header");
   cartaz.classList.toggle("procurado", vilas.length > 0);
@@ -86,10 +100,11 @@ function marcarProcurado(caixa, vilas) {
   marca.className = "nukenin-marca";
   marca.innerHTML = bandanaRiscada;
   marca.append(Object.assign(document.createElement("strong"), { textContent:"Nukenin" }),
-    Object.assign(document.createElement("small"), { textContent:`Procurado por ${new Intl.ListFormat("pt-BR").format(vilas)}` }));
+    Object.assign(document.createElement("small"), { textContent:`Procurado por ${juntar(vilas)}` }));
   caixa.before(marca);
 }
 
+// Devolve { vilas, marca } para a imagem da ficha quando ela é de um Nukenin.
 export async function mostrarAP(caixa, uid, ativa) {
   const corpo = caixa.querySelector("tbody");
   const linha = (...valores) => {
@@ -101,15 +116,18 @@ export async function mostrarAP(caixa, uid, ativa) {
   try {
     const linhas = ativa.ficha ? await apDaFicha(uid, ativa) : [];
     if (!linhas.length) linha("Nenhuma vila ainda").cells[0].colSpan = 2;
-    marcarProcurado(caixa, linhas.filter(({ pontos }) => ehNukenin(pontos)).map(({ nome }) => nome));
+    const procuram = linhas.filter(({ pontos }) => ehNukenin(pontos)).map(({ nome }) => nome);
+    marcarProcurado(caixa, procuram);
     for (const { nome, pontos } of linhas) {
       const tr = linha(nome, pontos);
       const titulo = faixaAP(pontos);
       if (titulo) tr.cells[0].append(Object.assign(document.createElement("small"), { textContent:titulo }));
     }
+    return procuram.length ? { vilas:juntar(procuram), marca:bandanaRiscada } : null;
   } catch (error) {
     linha("Não foi possível carregar").cells[0].colSpan = 2;
     console.error("AP indisponível", error);
+    return null;
   }
 }
 
@@ -197,7 +215,10 @@ export async function roubar(transaction, { vilaId, fichaId, item, quantidade, p
   if (usados + quantidade > AP.roubosPorSemana) throw new RangeError("O limite de roubos desta semana já acabou.");
   const valor = valorRoubo(item.rank, quantidade, vila.materialPreferido === item.itemId);
   const [{ historyId }] = await stageStockChange(transaction, { villageId:vilaId, itemId:item.itemId, operation:"spend", quantity:quantidade,
-    reason:`Roubo de ${ficha.nick}: ${item.nome}`.slice(0, 160), actor:autor, bag:{ fichaId } });
+    reason:`Roubo: ${quantidade}× ${item.nome}`.slice(0, 160), actor:"oculto" });
+  // Os moradores veem só que houve roubo. Quem foi fica num registro que só o líder da vila (e a ADM) lê.
+  transaction.set(doc(db, "roubos_vilas", vila.creatorId, "registros", historyId), { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick,
+    nome:item.nome, unidades:quantidade, criadoEm:serverTimestamp() });
   transaction.set(doc(collection(db, "player_inventory", fichaId, "items")), { nome:item.nome, ranking:item.rank, type:item.tipo,
     catalogId:item.itemId, quantidade, origem:`Roubado de ${vila.name ?? vilaId}`, adquiridoEm:serverTimestamp() });
   const pontos = gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,

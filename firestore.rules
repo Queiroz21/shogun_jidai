@@ -588,7 +588,8 @@ service cloud.firestore {
             && mov.unidades is int && mov.unidades >= 1 && mov.unidades <= 4
             && mov.valor == -valorDoacao(mov, vila)
             && !exists(saida)
-            && retirada.fichaId == total.fichaId && retirada.itemId == mov.itemId
+            && retirada.actor == 'oculto' && retirada.itemId == mov.itemId
+            && getAfter(/databases/$(database)/documents/roubos_vilas/$(vila.creatorId)/registros/$(mov.estoqueId)).data.fichaId == total.fichaId
             && retirada.before - retirada.after == mov.unidades;
         }
         function movimentoValido() {
@@ -604,9 +605,33 @@ service cloud.firestore {
               : (mov.tipo == 'adm' && isAdmin()
                 && mov.keys().hasOnly(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm'])));
         }
-        allow read: if request.auth != null;
+        // O total é público; os motivos, só para a própria ficha, o líder da vila e a ADM.
+        function podeLerHistorico() {
+          let total = get(/databases/$(database)/documents/ap_vilas/$(apId)).data;
+          return isAdmin() || ownsFicha(total.fichaId)
+            || get(/databases/$(database)/documents/map_locations/$(total.vilaId)).data.creatorId == request.auth.uid;
+        }
+        allow read: if request.auth != null && (!exists(/databases/$(database)/documents/ap_vilas/$(apId)) || podeLerHistorico());
         allow create: if request.auth != null && movimentoValido();
       }
+    }
+
+    // Quem roubou cada vila, guardado sob a conta do líder.
+    match /roubos_vilas/{liderId}/registros/{movimentoId} {
+      function registroValido() {
+        let data = request.resource.data;
+        let saida = /databases/$(database)/documents/guild_stock/$(data.vilaId)/history/$(movimentoId);
+        let log = getAfter(saida).data;
+        return data.keys().hasOnly(['vilaId', 'vilaNome', 'fichaId', 'nick', 'nome', 'unidades', 'criadoEm'])
+          && ownsFicha(data.fichaId)
+          && data.nick == get(/databases/$(database)/documents/fichas/$(data.fichaId)).data.nick
+          && data.vilaNome is string && data.vilaNome.size() <= 120
+          && data.nome is string && data.nome.size() <= 120
+          && !exists(saida) && log.actor == 'oculto' && data.unidades == log.before - log.after
+          && data.criadoEm == request.time;
+      }
+      allow read: if request.auth != null && (request.auth.uid == liderId || isAdmin());
+      allow create: if request.auth != null && registroValido();
     }
 
     match /guild_stock/{villageId} {
@@ -673,11 +698,14 @@ service cloud.firestore {
             || (village.get('cla', '') != '' && isClanFicha(fichaId, village.cla)));
       }
       // Quem não pode gastar só tira do estoque roubando, e o roubo desconta a AP na mesma gravação.
-      function isTheft(log, movementId) {
-        let apId = villageId + '__' + log.fichaId;
+      // O histórico não diz quem foi (actor 'oculto'); o nome fica em roubos_vilas, que só o líder lê.
+      function isTheft(movementId) {
+        let village = stockVillage();
+        let thief = getAfter(/databases/$(database)/documents/roubos_vilas/$(village.creatorId)/registros/$(movementId)).data;
+        let apId = villageId + '__' + thief.fichaId;
         let total = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)).data;
         let mov = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)/historico/$(total.movimentoId)).data;
-        return isVillageFicha(log.fichaId, stockVillage())
+        return thief.vilaId == villageId && isVillageFicha(thief.fichaId, village)
           && mov.tipo == 'roubo' && mov.estoqueId == movementId;
       }
       // O que entra no estoque sai da bolsa de uma ficha da conta que é da vila, na mesma gravação.
@@ -715,10 +743,10 @@ service cloud.firestore {
           && log.itemId is string && log.itemId.matches('^[a-z0-9_-]{1,100}$')
           && log.before is int && log.after is int && log.before != log.after
           && (log.after > log.before ? leftTheBag(log)
-            : log.keys().hasAny(['fichaId']) ? isTheft(log, movementId) : canSpendStock())
+            : log.actor == 'oculto' ? isTheft(movementId) : canSpendStock())
           && log.before == (exists(itemPath) ? get(itemPath).data.quantity : 0)
           && log.reason is string && log.reason.size() >= 3 && log.reason.size() <= 160
-          && log.actor == request.auth.uid && log.createdAt == request.time
+          && (log.actor == request.auth.uid || (log.actor == 'oculto' && log.after < log.before)) && log.createdAt == request.time
           && balance.movementId == movementId && balance.quantity == log.after;
       }
 
@@ -784,7 +812,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {

@@ -1,11 +1,11 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockCatalog, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
-import { apInicial, depositar, doacoesUsadas, historicoAP, itensDaBolsa, registrosDaVila, roubar, roubosUsados, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap1";
+import { apInicial, depositar, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap1";
 import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap1";
 import { constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=ap1";
 import {
-  collection, doc, getDocs, limit, orderBy, query, runTransaction, updateDoc
+  doc, getDocs, runTransaction, updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const byId = id => document.getElementById(id);
@@ -195,10 +195,13 @@ async function loadGuild() {
   }
   status.textContent = "Carregando estoque…";
   try {
-    const [balances, changes] = await Promise.all([
+    const [balances, changes, registros] = await Promise.all([
       villageBalances(selected),
-      getDocs(query(collection(db, "guild_stock", selected, "history"), orderBy("createdAt", "desc"), limit(15)))
+      getDocs(movimentosDaVila(selected, 15)),
+      // Com prédio de alarme, o líder vê no histórico quem roubou.
+      current.creatorId === session.uid ? temAlarme(selected).then(tem => tem ? getDocs(roubosDoLider(session.uid, 50)) : null).catch(() => null) : null
     ]);
+    const ladroes = new Map((registros?.docs ?? []).map(registro => [registro.id, registro.data().nick]));
     if (read !== villageRead) return;
     saldos = balances;
     showTable(items, ["Item", "Saldo", ""], balances
@@ -206,7 +209,7 @@ async function loadGuild() {
     showTable(history, ["Data", "Item", "Saldo anterior → novo", "Motivo"], changes.docs.map(entry => {
       const change = entry.data();
       return [change.createdAt?.toDate().toLocaleString("pt-BR") ?? "—", catalog.get(change.itemId) ?? change.itemId,
-        `${change.before} → ${change.after}`, change.reason];
+        `${change.before} → ${change.after}`, ladroes.has(entry.id) ? `${change.reason}. Quem roubou: ${ladroes.get(entry.id)}` : change.reason];
     }), "Nenhuma movimentação.");
     // Gastar e corrigir: a ficha que criou a vila e o vice (as regras só aceitam vice pela ficha da própria conta).
     const canWrite = fichaCriadora(current, session.uid, ativa.fichas) === ativa.id

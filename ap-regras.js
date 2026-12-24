@@ -25,6 +25,9 @@ export const AP = {
   ]
 };
 
+// Vila com um destes prédios avisa os moradores de um roubo e conta ao líder quem foi.
+export const PREDIOS_DE_ALARME = ["centro-de-alarme-ninja", "barreiras-sensoriais"];
+
 export const heroiLocal = AP.faixas[0].de;
 export const ehNukenin = pontos => pontos <= AP.nukenin;
 export const faixaAP = pontos => AP.faixas.find(({ de, ate }) => pontos >= de && pontos <= ate)?.nome ?? "";

@@ -794,7 +794,7 @@ import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.j
 import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
 import { renderCaes } from "./perfil-cao.js?v=3";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
-import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=caes1";
+import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=ap1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
@@ -817,6 +817,7 @@ requireAuth();
 setupProfileTabs();
 
 let currentUID = null;
+let cartazDeProcurado = null; // promessa: dados do cartaz se a ficha for de um Nukenin
 let currentFichaUID = null; // ficha ativa (pode ser uma ficha vinculada à conta)
 let userData = {};
 let allSkills = [];
@@ -933,7 +934,7 @@ currentUID = user.uid;
 const ativa = await fichaAtiva(currentUID);
 const fichaACarregar = ativa.id;
 currentFichaUID = fichaACarregar;
-mostrarAP(document.getElementById("ficha-ap"), currentUID, ativa);
+cartazDeProcurado = mostrarAP(document.getElementById("ficha-ap"), currentUID, ativa);
 
 const userSnap = await getDoc(doc(db, "fichas", fichaACarregar));
 userData = userSnap.data() ?? {};
@@ -1199,7 +1200,7 @@ const fichaCompleta = async () => {
 catalogos.then(([invocacoes]) => mostrarInvocacoesDoPerfil(invocacoes));
 document.getElementById("btnExportBaseImage").onclick = async () => {
   try {
-    await downloadSheetImage({ ...await fichaCompleta(), avatar: userData.avatar }, radar);
+    await downloadSheetImage({ ...await fichaCompleta(), avatar: userData.avatar, procurado: await cartazDeProcurado }, radar);
     feedback.textContent = "Ficha em PNG pronta para baixar.";
   } catch {
     feedback.textContent = "Não foi possível gerar a imagem da ficha.";
