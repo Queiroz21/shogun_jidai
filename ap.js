@@ -104,7 +104,7 @@ function marcarProcurado(caixa, vilas) {
   caixa.before(marca);
 }
 
-// Devolve { vilas, marca } para a imagem da ficha quando ela é de um Nukenin.
+// Devolve o que a imagem da ficha usa: a AP de cada vila e, se for de um Nukenin, os dados do cartaz.
 export async function mostrarAP(caixa, uid, ativa) {
   const corpo = caixa.querySelector("tbody");
   const linha = (...valores) => {
@@ -123,11 +123,14 @@ export async function mostrarAP(caixa, uid, ativa) {
       const titulo = faixaAP(pontos);
       if (titulo) tr.cells[0].append(Object.assign(document.createElement("small"), { textContent:titulo }));
     }
-    return procuram.length ? { vilas:juntar(procuram), marca:bandanaRiscada } : null;
+    return {
+      ap:linhas.map(({ nome, pontos }) => ({ nome, pontos, titulo:faixaAP(pontos) })),
+      procurado:procuram.length ? { vilas:juntar(procuram), marca:bandanaRiscada } : null
+    };
   } catch (error) {
     linha("Não foi possível carregar").cells[0].colSpan = 2;
     console.error("AP indisponível", error);
-    return null;
+    return { ap:[], procurado:null };
   }
 }
 

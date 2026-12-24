@@ -1,6 +1,6 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
-import { stageStockChange, stockCatalog, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
+import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
 import { apInicial, depositar, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap1";
 import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap1";
 import { constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=ap1";
@@ -13,7 +13,7 @@ const village = byId("stock-village");
 const form = byId("stock-form");
 const status = byId("stock-status");
 const save = byId("stock-save");
-let catalog = new Map();
+let catalog = new Map(), ranks = new Map();
 let session, ativa, villages = new Map(), revision = 0, villageRead = 0;
 
 function showTable(element, labels, rows, empty) {
@@ -39,7 +39,9 @@ function showTable(element, labels, rows, empty) {
 }
 
 async function loadCatalog() {
-  catalog = await stockCatalog();
+  const entradas = await stockEntries();
+  catalog = new Map([...entradas].map(([id, { nome }]) => [id, nome]));
+  ranks = new Map([...entradas].map(([id, { rank }]) => [id, rank]));
   byId("stock-catalog").replaceChildren(...[...catalog].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
     .map(([id, name]) => new Option(name, id)));
 }
@@ -83,7 +85,7 @@ function botoesDeRoubo(vila, pontos, restantes, entradas) {
     botao.addEventListener("click", () => abrirRoubo({ vilaId:village.value, vilaNome:vila.name ?? village.value, pontos, restantes,
       item:{ itemId:id, nome:entrada.nome, rank:entrada.rank, tipo:entrada.type ?? entrada.tipo ?? "" },
       preferido:vila.materialPreferido === id, maximo:Math.min(quantity, restantes) }));
-    linhas[indice]?.cells[2].append(botao);
+    linhas[indice]?.cells[3].append(botao);
   });
 }
 function abrirRoubo(dados) {
@@ -204,8 +206,8 @@ async function loadGuild() {
     const ladroes = new Map((registros?.docs ?? []).map(registro => [registro.id, registro.data().nick]));
     if (read !== villageRead) return;
     saldos = balances;
-    showTable(items, ["Item", "Saldo", ""], balances
-      .map(item => [catalog.get(item.id) ?? item.id, item.quantity, ""]), "Nenhum saldo no estoque.");
+    showTable(items, ["Item", "Rank", "Saldo", ""], balances
+      .map(item => [catalog.get(item.id) ?? item.id, ranks.get(item.id) || "—", item.quantity, ""]), "Nenhum saldo no estoque.");
     showTable(history, ["Data", "Item", "Saldo anterior → novo", "Motivo"], changes.docs.map(entry => {
       const change = entry.data();
       return [change.createdAt?.toDate().toLocaleString("pt-BR") ?? "—", catalog.get(change.itemId) ?? change.itemId,

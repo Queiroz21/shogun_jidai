@@ -17,11 +17,6 @@ export function stockEntries() {
   return catalogRequest;
 }
 
-export async function stockCatalog() {
-  const entries = await stockEntries();
-  return new Map([...entries].map(([id, entry]) => [id, entry.nome]));
-}
-
 export async function villageBalances(villageId) {
   const snap = await getDocs(collection(db, "guild_stock", villageId, "items"));
   return snap.docs.map(record => ({ id:record.id, quantity:record.data().quantity })).filter(row => row.quantity > 0);

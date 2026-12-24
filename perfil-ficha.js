@@ -244,6 +244,24 @@ async function drawCao(ctx, cao, cor) {
 const coresDaFicha = { borda:"#668572", papel:"#f2eedc", apoio:"#536255", tinta:"#263e34", faixa:"#e1e5d0", fundoFoto:"#dedfc9", selo:"#a33c4e", sigla:"#6f3744", linha:"#bcc6af" };
 const coresDoCartaz = { borda:"#4a2f16", papel:"#d6b985", apoio:"#7a1d12", tinta:"#33210f", faixa:"#8a5a262e", fundoFoto:"#c9a86f", selo:"#7a1d12", sigla:"#7a1d12", linha:"#5b3c1c80" };
 
+function drawAP(ctx, { nome, pontos, titulo }, y, cor) {
+  ctx.fillStyle = cor.faixa;
+  ctx.fillRect(800, y, 228, 52);
+  ctx.textAlign = "left";
+  ctx.fillStyle = cor.tinta;
+  ctx.font = "bold 16px system-ui";
+  let vila = nome;
+  while (ctx.measureText(vila).width > 206) vila = `${vila.replace(/…$/, "").slice(0, -1).trimEnd()}…`;
+  ctx.fillText(vila, 811, y + 21);
+  ctx.font = "16px system-ui";
+  ctx.fillText(titulo, 811, y + 42, 120);
+  ctx.textAlign = "right";
+  ctx.fillStyle = cor.sigla;
+  ctx.font = "bold 20px system-ui";
+  ctx.fillText(`AP ${pontos}`, 1017, y + 43);
+  ctx.textAlign = "center";
+}
+
 // Nukenin: papel velho manchado e "PROCURADO" na diagonal, do canto inferior esquerdo ao superior direito.
 function drawPergaminho(ctx, altura) {
   ctx.save();
@@ -301,7 +319,10 @@ export async function downloadSheetImage(sheet, radar) {
   canvas.width = 1080;
   // Invocação e Doujutsu só aparecem para quem tem: cada linha a mais aumenta a imagem.
   const detalhes = sheetDetails(sheet);
-  const descida = (detalhes.length - 4) * 35;
+  // A AP de cada vila fica entre a foto e o quadro TEC, que desce quando falta espaço.
+  const vilas = sheet.ap ?? [];
+  const topoAP = sheet.procurado ? 322 : 292;
+  const descida = Math.max((detalhes.length - 4) * 35, vilas.length ? topoAP + vilas.length * 60 - 311 : 0);
   const caes = sheet.caes ?? [];
   canvas.height = 1080 + descida + (caes.length ? 340 + (caes.length - 1) * 372 : 0);
   const ctx = canvas.getContext("2d");
@@ -360,6 +381,8 @@ export async function downloadSheetImage(sheet, radar) {
     }
 
     if (sheet.procurado) await drawBandana(ctx, sheet.procurado.marca);
+
+    vilas.forEach((vila, index) => drawAP(ctx, vila, topoAP + index * 60, cor));
 
     ctx.translate(0, descida);
     sheet.resources.forEach(([name, value], index) => {
