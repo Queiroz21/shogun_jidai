@@ -1,5 +1,37 @@
 # Revisão da árvore de Chakra e especializações elementais
 
+## Próximo lote em validação
+
+### Requisitos comuns de Domínio
+
+Os cinco Domínios seguem a mesma régua proposta. A compra do estágio 1 exige personagem nível 25, afinidade 5 e duas especializações no estágio 2. Os estágios seguintes exigem o estágio anterior do Domínio e as duas especializações na sequência 3, 4, 5 e 5. Cada estágio custa 1 Perk. O nível 25 vale para o personagem. A afinidade, as especializações e o Domínio usam estágios de 1 a 5.
+
+| Elemento | Duas especializações |
+|---|---|
+| Katon | Pressão Incandescente e Propagação Ígnea |
+| Fuuton | Corte Aprimorado e Propagação Aérea |
+| Raiton | Penetração Relâmpago e Propagação Elétrica |
+| Doton | Criador de Muralhas e Modelagem Mineral |
+| Suiton | Pressão Aquática e Líquido Pegajoso |
+
+### Lâmina Aquática
+
+Proposta para preencher o nó existente, com cinco estágios de 1 Perk e requisitos de Suiton 2 e Criação de Água 1. É uma propriedade aplicável a Jutsus Suiton que autorizem corte. A ficha do Jutsu define custo, UA, dano, alcance e alvos. A propriedade usa a ação do Jutsu.
+
+1. Forma um fio cortante usando a água disponível para o Jutsu.
+2. Mantém o fio estável durante um movimento normal permitido pela ficha.
+3. Permite orientar o plano de corte na execução, dentro da geometria permitida.
+4. Mantém o fio na mudança de trajetória prevista pela técnica.
+5. Combina fio cortante e pressão quando a técnica autoriza as duas propriedades e o usuário possui Pressão Aquática 2. A ficha resolve os efeitos em um único ataque.
+
+### Fuuton e Doton
+
+Sensibilidade Aérea 3 abre Lâmina de Vento e Pressão dos Ventos. Fluxo Aéreo sai da rota de compra. Em combate, Sensibilidade lê a corrente em até uma casa conectada por estágio. Se houver turbulência hostil, use CTR. O jogador pode usar a leitura para escolher uma opção prevista no Jutsu que vai lançar. A leitura não concede um segundo ataque nem desloca o alvo. Pressão dos Ventos entra na resolução quando a ficha do Jutsu permitir empuxo.
+
+Aperto Vampírico fica indisponível para compra e em revisão. O card exibe apenas esse estado, sem descrição de efeitos.
+
+A seguir, revisar os cadastros de Raiton, Suiton, Centelha Interna, Pulso Elétrico e Conexão com o Solo, antes de testar as cinco rotas completas.
+
 ## Objetivo aprovado para a revisão
 
 - Um personagem pode aprender e desenvolver um elemento antes, mas não deve alcançar o patamar de especialista completo cedo.

@@ -1,6 +1,8 @@
 // Artigo da Wiki de cada skill da árvore. Usado pela árvore e pela ficha copiada.
 // O ID da árvore distingue habilidades com nomes iguais em ramos diferentes.
 const WIKI_ARTICLE_BY_SKILL_ID = {
+  mm_3913687909: "lamina-aquatica",
+  conexao_solo: "conexao-com-o-solo",
   distribuicao_selo_mao: "selos-de-mao",
   predicao_de_movimento: "predicao-movimento",
   visao_por_de_baixo_da_roupa: "visao-por-debaixo-da-roupa",

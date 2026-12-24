@@ -1,5 +1,5 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=jutsus1")
+  import("./wiki-acervo-loader.js?v=elemental25")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
       await loadScript("wiki.js?v=jutsus1");

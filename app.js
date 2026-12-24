@@ -4,7 +4,7 @@ import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { pontosPorAvanco } from "./ficha-base.js";
 import { avisarSubidaDeNivel } from "./subida-nivel.js?v=1";
-import { wikiSkillSlug } from "./skill-wiki.js?v=1";
+import { wikiSkillSlug } from "./skill-wiki.js?v=elemental25";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=sem-extras1";
 import {
   doc, getDoc, updateDoc, collection, getDocs, runTransaction
@@ -540,7 +540,8 @@ function checkRequirements(skill, owned = skillsState, ficha = userData) {
   // 🔹 NORMALIZA requires
   // - formato antigo vira [{ all: [...] }]
   // - formato novo permanece igual
-  const raw = skill.requires;
+  const nextStage = (Number(owned[skill.id]?.level ?? owned[skill.id]) || 0) + 1;
+  const raw = skill.requiresByStage?.[nextStage] ?? skill.requires;
   const groups = Array.isArray(raw) && raw.length
     ? raw.every(group => Array.isArray(group.all) && group.all.length)
       ? raw : raw.every(req => req && typeof req === "object" && !Array.isArray(req) && !("all" in req))
@@ -659,7 +660,8 @@ function requirementLabel(req) {
 }
 
 function compactRequirements(skill) {
-  const raw = Array.isArray(skill.requires) ? skill.requires : [];
+  const nextStage = Math.min((skill.level ?? 0) + 1, skill.max);
+  const raw = skill.requiresByStage?.[nextStage] ?? skill.requires ?? [];
   if (!raw.length) return "Requisito não cadastrado";
   const groups = raw.every(group => Array.isArray(group?.all)) ? raw.map(group => group.all) : [raw];
   return groups.map(group => group.map(requirementLabel).join(" + ")).join(" ou ");
@@ -819,7 +821,7 @@ function makeCard(skill) {
     : `assets/icons/${iconName}_locked.png`;
 
   const level = skill.level ?? 0;
-  const status = skill.max === 0 ? "Guia"
+  const status = skill.reviewStatus === "disabled" ? "Em revisão" : skill.max === 0 ? "Guia"
     : !unlocked ? "Bloqueada"
     : level === skill.max ? "Dominada"
     : level > 0 ? "Aprendida" : "Disponível";
@@ -836,7 +838,9 @@ function makeCard(skill) {
     ${requirements ? `<div class="tooltip-requirements"><div class="req-title">Requisitos</div><div>${tooltipRequirements}</div></div>` : ""}`;
 
   // TIPO 1: SKILL GUIA (max = 0)
-  if (skill.max === 0) {
+  if (skill.reviewStatus === "disabled") {
+    tooltipHTML += '<p class="badge-wip">Em revisão</p>';
+  } else if (skill.max === 0) {
     tooltipHTML += `
       <br><span class="badge-guide">🌳 Árvore Guia</span>
       <br><br><em>${skill.desc || 'Nenhuma descrição'}</em>

@@ -14,6 +14,18 @@ Object.assign(skillArticleMetadata, {
 
 const elementalSkillArticles = [
   {
+    id: "lamina-aquatica", name: "Lâmina Aquática", category: "Skill · Chakra Elemental · Suiton · Corte", status: "Aprovada",
+    summary: "Aplica um fio cortante à água de um Jutsu Suiton compatível, na mesma ação de execução.",
+    facts: { "Estágios": "5", "Custo": "1 Perk por estágio; CH e UA conforme o Jutsu" },
+    sections: [
+      ["Estágios", "1 — Forme um fio cortante na água do Jutsu. 2 — Estabilize o fio ao se mover, se a ficha permitir. 3 — Oriente o plano de corte ao executar, dentro da geometria permitida. 4 — Preserve o fio em uma mudança de trajetória prevista no Jutsu. 5 — Combine corte e pressão em uma única resolução se a ficha autorizar e você possuir Pressão Aquática 2."],
+      ["Em combate", "Declare o Jutsu e a origem da água, confira as UA, o alcance e a trajetória, pague o CH e resolva a reação do alvo conforme a ficha. Se a técnica dispara uma onda, o fio vai com ela. Se usa uma lâmina mantida junto à mão, o corte é de contato. A perk não dispara um projétil sozinha, não concede ação extra e não soma dano por conta própria."],
+      ["Exemplo", "Um Jutsu hipotético pede 1 UA e admite um corte horizontal em linha reta. Com Lâmina Aquática 3 você pode declarar a orientação autorizada ao lançar. Cobertura, guarda e reação do alvo continuam valendo. Uma curva só é possível se constar na ficha e você tiver Lâmina Aquática 4 para preservar o corte durante a curva."],
+      ["Referências", "Ondas de Águas Cortantes exemplifica o disparo. Corte da Espada de Água exemplifica uma lâmina de contato. Consulte a ficha de cada técnica antes de aplicá-la."]
+    ],
+    related: ["criacao-de-agua", "pressao-aquatica", "acervo-estilo-agua-ondas-de-aguas-cortantes", "acervo-estilo-da-cachoeira-oculta-corte-da-espada-de-agua"]
+  },
+  {
     id: "afinidade-suiton", name: "Afinidade Suiton", category: "Skill · Chakra Elemental · Suiton", status: "Aprovada",
     summary: "Autoriza o aprendizado progressivo de Suiton e concede a Chave Suiton no estágio 5.",
     facts: { "Estágios": "5", "Rank Suiton máximo": "E / D / C / B / A", "Rank S": "Exige estágio 5, Domínio Suiton 5 e requisitos gerais", "Chave de KKG": "Estágio 5" },
@@ -101,7 +113,7 @@ const elementalSkillArticles = [
 
 Object.assign(skillArticleMetadata, {
   "afinidade-katon": { type: "Passiva elemental", activation: "Ao aprender ou executar Katon", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 1 }] },
-  "centelha-interna": { type: "Passiva aplicada", activation: "Durante Jutsu Katon compatível", prerequisites: [{ id: "afinidade-katon", name: "Afinidade Katon", level: 2 }] },
+  "centelha-interna": { type: "Passiva aplicada", activation: "Durante Jutsu Katon compatível", prerequisites: [{ id: "afinidade-katon", name: "Afinidade Katon", level: 1 }] },
   "fluxo-termico": { type: "Passiva aplicada", activation: "Durante Jutsu de calor compatível", prerequisites: [{ id: "centelha-interna", name: "Centelha Interna", level: 3 }] },
   "pressao-incandescente": { type: "Propriedade elemental", activation: "Durante Jutsu compatível", prerequisites: [{ id: "fluxo-termico", name: "Fluxo Térmico", level: 5 }] },
   "combustao-aprimorada": { type: "Propriedade elemental", activation: "Durante ignição compatível", prerequisites: [{ id: "centelha-interna", name: "Centelha Interna", level: 3 }] },
@@ -118,14 +130,14 @@ Object.assign(skillArticleMetadata, {
 
 Object.assign(skillArticleMetadata, {
   "afinidade-raiton": { type: "Passiva elemental", activation: "Ao aprender ou executar Raiton", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 1 }] },
-  "pulso-eletrico": { type: "Passiva aplicada", activation: "Durante Jutsu Raiton compatível", prerequisites: [{ id: "afinidade-raiton", name: "Afinidade Raiton", level: 2 }] },
+  "pulso-eletrico": { type: "Passiva aplicada", activation: "Durante Jutsu Raiton compatível", prerequisites: [{ id: "afinidade-raiton", name: "Afinidade Raiton", level: 1 }] },
   "conducao-nervosa": { type: "Propriedade elemental", activation: "Após acerto Raiton compatível", prerequisites: [{ id: "pulso-eletrico", name: "Pulso Elétrico", level: 3 }] },
   "penetracao-relampago": { type: "Passiva aplicada", activation: "Após acerto Raiton compatível", prerequisites: [{ id: "conducao-nervosa", name: "Condução Nervosa", level: 5 }] },
   "descarga-aprimorada": { type: "Propriedade elemental", activation: "Durante Jutsu Raiton compatível", prerequisites: [{ id: "pulso-eletrico", name: "Pulso Elétrico", level: 3 }] },
   "propagacao-eletrica": { type: "Propriedade de campo", activation: "Após acerto em meio condutor", cost: "5 Chakra por salto, salvo ficha", prerequisites: [{ id: "descarga-aprimorada", name: "Descarga Aprimorada", level: 5 }] },
   "dominio-raiton": { type: "Maestria elemental", activation: "Integrada ao Raiton compatível", cooldown: "Assinatura: uma vez por cena", prerequisites: [{ id: "penetracao-relampago", name: "Penetração Relâmpago", level: 5 }, { id: "propagacao-eletrica", name: "Propagação Elétrica", level: 5 }] },
   "afinidade-doton": { type: "Passiva elemental", activation: "Ao aprender ou executar Doton", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 1 }] },
-  "conexao-com-o-solo": { type: "Passiva aplicada", activation: "Durante Jutsu Doton compatível", prerequisites: [{ id: "afinidade-doton", name: "Afinidade Doton", level: 2 }] },
+  "conexao-com-o-solo": { type: "Passiva aplicada", activation: "Durante Jutsu Doton compatível", prerequisites: [{ id: "afinidade-doton", name: "Afinidade Doton", level: 1 }] },
   "duro-como-pedra": { type: "Propriedade elemental", activation: "Durante criação Doton compatível", prerequisites: [{ id: "conexao-com-o-solo", name: "Conexão com o Solo", level: 3 }] },
   "criador-de-muralhas": { type: "Propriedade de construção", activation: "Durante Jutsu de construção compatível", prerequisites: [{ id: "duro-como-pedra", name: "Duro como Pedra", level: 5 }] },
   "enrijecer-e-aprimorar": { type: "Propriedade elemental", activation: "Durante Jutsu Doton compatível", prerequisites: [{ id: "conexao-com-o-solo", name: "Conexão com o Solo", level: 3 }] },
@@ -439,3 +451,27 @@ elementalSkillArticles.push(
     ], related: ["afinidade-doton", "criador-de-muralhas", "modelagem-mineral"]
   }
 );
+
+const elementalDomains = [
+  ["katon", "Katon", "pressao-incandescente", "Pressão Incandescente", "propagacao-ignea", "Propagação Ígnea"],
+  ["fuuton", "Fuuton", "corte-aprimorado", "Corte Aprimorado", "propagacao-aerea", "Propagação Aérea"],
+  ["raiton", "Raiton", "penetracao-relampago", "Penetração Relâmpago", "propagacao-eletrica", "Propagação Elétrica"],
+  ["doton", "Doton", "criador-de-muralhas", "Criador de Muralhas", "modelagem-mineral", "Modelagem Mineral"],
+  ["suiton", "Suiton", "pressao-aquatica", "Pressão Aquática", "liquido-pegajoso", "Líquido Pegajoso"]
+];
+skillArticleMetadata["lamina-aquatica"] = {
+  type: "Propriedade elemental", activation: "Na ação de um Jutsu Suiton cortante compatível",
+  cost: "Conforme a ficha do Jutsu",
+  prerequisites: [{ id: "afinidade-suiton", name: "Afinidade Suiton", level: 2 }, { id: "criacao-de-agua", name: "Criação de Água", level: 1 }]
+};
+for (const [element, name, first, firstName, second, secondName] of elementalDomains) {
+  const id = "dominio-" + element;
+  skillArticleMetadata[id].prerequisites = [
+    { name: "Nível de personagem", level: 25, plain: true },
+    { id: "afinidade-" + element, name: "Afinidade " + name, level: 5 },
+    { id: first, name: firstName, level: 2 }, { id: second, name: secondName, level: 2 }
+  ];
+  elementalSkillArticles.find(article => article.id === id).sections.unshift([
+    "Compra por estágio", "O estágio 1 exige nível 25, Afinidade 5 e as duas especializações no estágio 2. Para comprar os estágios 2, 3, 4 e 5, tenha as duas especializações nos estágios 3, 4, 5 e 5, respectivamente. Cada estágio custa 1 Perk."
+  ]);
+}

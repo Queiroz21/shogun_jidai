@@ -278,7 +278,11 @@ service cloud.firestore {
         && next.skills.get(id, 0) is int
         && next.skills.get(id, 0) == old.get('skills', {}).get(id, 0) + 1
         && next.skills.get(id, 0) <= get(rulePath).data.max
-        && skillRequirementGroupsMet(get(rulePath).data.get('requires', []), old)
+        && skillRequirementGroupsMet(
+          get(rulePath).data.get('requiresByStage', {}).get(
+            string(next.skills.get(id, 0)), get(rulePath).data.get('requires', [])
+          ), old
+        )
         && old.pontos is int && old.pontos >= 1
         && next.pontos == old.pontos - 1;
     }
