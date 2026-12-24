@@ -2,7 +2,7 @@ import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { bentoWaiver, routeBentoRank } from "./mapa-provisoes.js?v=travessias1";
+import { bentoName, bentoRecipeId, bentoWaiver, routeBentoRank } from "./mapa-provisoes.js?v=bento1";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=ranka1";
@@ -1159,7 +1159,7 @@ function routeSceneLine(route) {
   if (route.shared) return `<small class="route-scene ok">🗺 Mapa compartilhado por ${escapeHtml(route.sharedBy)}</small>`;
   const commercialLine = route.type !== "commercial" && route.commercialRequest ? `<small class="route-scene wait">🏪 Pedido para virar comercial em análise pela ADM</small>` : "";
   const bentoLine = route.bentoDispensado ? '<small>Bento dispensado para esta atividade local.</small>'
-    : route.bentoEmCena ? `<small>Preparo de Bento ${escapeHtml(route.bentoExigido)} registrado na cena.</small>` : "";
+    : route.bentoEmCena ? `<small>🍱 Preparar na cena: ${bentoLabel(route.bentoExigido)}, 1 por viajante · <a href="${bentoHref(route.bentoExigido, worldAreaAt(routePoints(route)[0])?.categoria)}" target="_blank" rel="noopener">ver receita ↗</a></small>` : "";
   return routeSceneStatus(route) + bentoLine + commercialLine;
 }
 function routeSceneStatus(route) {
@@ -1483,7 +1483,7 @@ async function exportRegionMap() {
 }
 
 function stopRouteMode() {
-  routeMode = false; routeDraft = [];
+  routeMode = false; routeDraft = []; routeHelpTurn++;
   document.getElementById("route-help").hidden = true;
   document.getElementById("open-route").textContent = "Traçar rota";
   document.getElementById("undo-route").hidden = true;
@@ -1492,19 +1492,40 @@ function stopRouteMode() {
 }
 
 function addRoutePoint(point) {
-  const help = document.getElementById("route-help");
   if (routeDraft.length >= 30) return;
   routeDraft.push(point);
-  const distance = routeDistance(routeDraft);
-  help.textContent = routeDraft.length === 1 ? "Marque os desvios e o destino." : `${routeDraft.length} pontos · aproximadamente ${distance.toLocaleString("pt-BR")} km. Continue marcando ou conclua.`;
-  document.getElementById("undo-route").hidden = false;
-  document.getElementById("finish-route").hidden = routeDraft.length < 2;
+  syncRouteDraft();
+}
+
+// Atualiza a ajuda e os botões do traçado e diz, a cada ponto, qual bento o caminho marcado exige.
+let routeHelpTurn = 0;
+async function syncRouteDraft() {
+  const turn = ++routeHelpTurn, points = [...routeDraft];
+  const help = document.getElementById("route-help");
+  help.textContent = !points.length ? "Rota: escolha o ponto de partida."
+    : points.length === 1 ? "Marque os desvios e o destino."
+    : `${points.length} pontos · aproximadamente ${routeDistance(points).toLocaleString("pt-BR")} km. Continue marcando ou conclua.`;
+  document.getElementById("undo-route").hidden = !points.length;
+  document.getElementById("finish-route").hidden = points.length < 2;
   renderRoutes();
+  if (points.length < 2) return;
+  try {
+    const need = await routeBentoFor(points);
+    if (turn !== routeHelpTurn) return;
+    help.insertAdjacentHTML("beforeend", need.waived
+      ? `<span class="route-bento-need">🍱 Bento dispensado: atividade simples na sua região, com menos de um dia.</span>`
+      : `<span class="route-bento-need">🍱 Exige <b>${bentoLabel(need.rank)}</b> ou melhor, 1 por viajante: ${escapeHtml(need.why)}.</span>`);
+  } catch (error) { console.warn("Não foi possível calcular o bento da rota", error); }
 }
 
 // ---------- Bento de viagem (regra em data/oficios.json → regras_viagem; PROPOSTA, números ajustáveis aqui) ----------
 // Verifica a dispensa local, o preparo na cena vinculada ou o bento disponível na ficha.
 const BENTO_RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
+const bentoLabel = rank => `Bento ${escapeHtml(rank)} (${escapeHtml(bentoName(rank))})`;
+const bentoHref = (rank, region) => {
+  const id = bentoRecipeId(rank, region);
+  return `oficios.html#${id ? `bento/${id}` : "bentos"}`;
+};
 let zonasMundo = null;
 window.addEventListener("origem-ficha", event => {
   if (!currentFicha) return;
@@ -1553,7 +1574,12 @@ async function routeBentoNeed(points, type, checkHome) {
       } catch (error) { console.warn("Não foi possível verificar a região do clã.", error); }
     }
   }
-  return { rank, why, staysInHomeArea };
+  return { rank, why, staysInHomeArea, region:sampledAreas[0]?.categoria || "" };
+}
+// Bento do caminho com as escolhas do formulário da rota; waived = atividade local dispensada.
+async function routeBentoFor(points) {
+  const need = await routeBentoNeed(points, routeDraftType, bentoWaiver({ ...routeProvisions, staysInHomeArea:true }));
+  return { ...need, waived:bentoWaiver({ ...routeProvisions, staysInHomeArea:need.staysInHomeArea }) };
 }
 async function myBentos() {
   const snapshot = await getDocs(collection(db, "player_inventory", currentFichaId, "items"));
@@ -1568,28 +1594,65 @@ async function bentoCheck(need) {
   return { ...need, bento:ok[0] || null, total:bentos.length };
 }
 
+// Mostra qual bento a rota pede e a receita. Com "blocked", a rota ainda não foi salva e dá para trocar para o preparo na cena.
+const BENTO_SLOTS = { proteina:"carne ou peixe", vegetal:"vegetal" };
+let bentoBook = null;
+const loadBentoBook = () => bentoBook ||= Promise.all(["data/oficios.json?v=animais2", "data/craft.json?v=consumiveis3"].map(url => fetch(url).then(response => {
+  if (!response.ok) throw new Error(url);
+  return response.json();
+}))).then(([oficios, craft]) => ({ bentos:oficios.bentos, names:new Map([...craft.itens, ...oficios.materiais_oficio].map(entry => [entry.id, entry.nome])) }))
+  .catch(error => { bentoBook = null; throw error; });
+async function showBentoNeed(need, blocked) {
+  const dialog = document.getElementById("bento-dialog"), recipe = document.getElementById("bento-recipe");
+  const recipeId = bentoRecipeId(need.rank, need.region);
+  document.getElementById("bento-title").textContent = `🍱 ${bentoName(need.rank)} · rank ${need.rank}`;
+  document.getElementById("bento-reason").textContent = `Motivo: ${need.why}.`;
+  document.getElementById("bento-status").textContent = blocked
+    ? `A rota ainda não foi salva: você não tem Bento ${need.rank} ou melhor no inventário.`
+    : "Rota salva. Descreva o preparo deste bento na cena, 1 por viajante.";
+  document.getElementById("bento-link").href = bentoHref(need.rank, need.region);
+  document.getElementById("bento-cook").hidden = !blocked;
+  recipe.innerHTML = "";
+  if (!dialog.open) dialog.showModal();
+  try {
+    const { bentos, names } = await loadBentoBook();
+    // Sem receita regional, os papéis do rank são os mesmos; só os exemplos da região ficam de fora.
+    const bento = bentos.find(entry => entry.id === recipeId) || bentos.find(entry => entry.rank === need.rank);
+    if (!bento) return;
+    if (recipeId) document.getElementById("bento-title").textContent = `🍱 ${bento.nome} · rank ${need.rank}`;
+    recipe.innerHTML = bento.receita.map(slot => `<li><b>${escapeHtml(slot.papel)}</b>: ${escapeHtml(slot.categoria
+      ? `${slot.qtd}× ${BENTO_SLOTS[slot.categoria] || slot.categoria} rank ${slot.rank_min} ou maior`
+      : (slot.itens || []).map(entry => {
+        const id = typeof entry === "string" ? entry : entry.novo || entry.item;
+        return `${entry.qtd > 1 ? `${entry.qtd}× ` : ""}${names.get(id) || id}`;
+      }).join(" + "))}</li>`).join("");
+  } catch (error) { console.warn("Receita do bento indisponível", error); }
+}
+
 async function finishRoute() {
   const finish = document.getElementById("finish-route");
   if (routeDraft.length < 2 || finish.disabled) return;
   finish.disabled = true;
+  routeHelpTurn++;
   const points = [...routeDraft];
   const distanceKm = routeDistance(points);
   const help = document.getElementById("route-help");
   help.textContent = "Conferindo o bento da viagem…";
   try {
     const scene = myScenes.find(item => item.id === routeDraftScene);
-    let bentoFields = {};
+    let bentoFields = {}, cookNeed = null;
     if (!isAdmin || routeProvisions.cookInScene) {
-      const checkHome = bentoWaiver({ ...routeProvisions, staysInHomeArea:true });
-      const need = await routeBentoNeed(points, routeDraftType, checkHome);
-      if (bentoWaiver({ ...routeProvisions, staysInHomeArea:need.staysInHomeArea })) {
+      const need = await routeBentoFor(points);
+      if (need.waived) {
         bentoFields = { bentoDispensado:true };
       } else if (routeProvisions.cookInScene) {
         bentoFields = { bentoExigido:need.rank, bentoEmCena:true };
+        cookNeed = need;
       } else {
         const check = await bentoCheck(need);
         if (!check.bento) {
-          help.textContent = `Esta rota exige Bento ${need.rank} ou melhor (${need.why}). Use o inventário ou marque preparo na cena vinculada.`;
+          help.innerHTML = `Esta rota exige <b>${bentoLabel(need.rank)}</b> ou melhor (${escapeHtml(need.why)}).`;
+          showBentoNeed(need, true);
           return;
         }
         bentoFields = { bentoExigido:check.rank, bentoItemId:check.bento.id, bentoNome:String(check.bento.nome || "").slice(0, 80) };
@@ -1620,6 +1683,7 @@ async function finishRoute() {
     }
     stopRouteMode();
     renderLocations(document.getElementById("map-search").value);
+    if (cookNeed) showBentoNeed(cookNeed, false);
     await tryBijuuEncounter(routeDoc.id, points.at(-1));
   } catch (error) { help.textContent = `Erro: ${error.message}`; }
   finally { finish.disabled = false; }
@@ -2896,14 +2960,12 @@ document.getElementById("route-type").addEventListener("change", event => {
     ? "Rota comercial: todos os jogadores poderão vê-la permanentemente no mapa."
     : "Rota pessoal: somente você e os administradores poderão vê-la.";
 });
-document.getElementById("undo-route").addEventListener("click", () => {
-  routeDraft.pop();
-  document.getElementById("route-help").textContent = routeDraft.length
-    ? `${routeDraft.length} ponto(s) · aproximadamente ${routeDistance(routeDraft).toLocaleString("pt-BR")} km.`
-    : "Rota: escolha o ponto de partida.";
-  document.getElementById("undo-route").hidden = !routeDraft.length;
-  document.getElementById("finish-route").hidden = routeDraft.length < 2;
-  renderRoutes();
+document.getElementById("undo-route").addEventListener("click", () => { routeDraft.pop(); syncRouteDraft(); });
+document.getElementById("close-bento").addEventListener("click", () => document.getElementById("bento-dialog").close());
+document.getElementById("bento-cook").addEventListener("click", () => {
+  document.getElementById("bento-dialog").close();
+  routeProvisions.cookInScene = true;
+  finishRoute();
 });
 document.getElementById("finish-route").addEventListener("click", finishRoute);
 document.getElementById("close-creation").addEventListener("click", () => dialog.close());

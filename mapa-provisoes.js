@@ -1,6 +1,16 @@
 const simpleRanks = new Set(["E", "D", "C"]);
 const simpleMissions = new Set(["caca", "expedicao"]);
 
+// Nome do bento de cada rank e as regiões que têm receita própria (mesmos ids de data/oficios.json → bentos).
+const bentoKinds = {
+  E:["patrulha", "Patrulha"], D:["trilha", "Trilha"], C:["fronteira", "Fronteira"],
+  B:["travessia", "Travessia"], A:["expedicao", "Expedição"], S:["excursao", "Excursão"]
+};
+const bentoRegions = new Set(["fogo", "agua", "ventos", "relampago", "pedra"]);
+export const bentoName = rank => bentoKinds[rank] ? `Bento de ${bentoKinds[rank][1]}` : "Bento";
+// Território errante e mar aberto não têm receita regional: devolve vazio.
+export const bentoRecipeId = (rank, region) => bentoKinds[rank] && bentoRegions.has(region) ? `bento-de-${bentoKinds[rank][0]}-${region}` : "";
+
 export function bentoWaiver({ mission, rank, wholeDay, staysInHomeArea }) {
   return simpleMissions.has(mission) && simpleRanks.has(rank) && wholeDay === false && staysInHomeArea;
 }
