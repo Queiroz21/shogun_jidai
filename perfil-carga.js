@@ -10,7 +10,8 @@ const kg = value => `${(Math.round(value * 10) / 10).toLocaleString("pt-BR")} kg
 const PESO_BENTO = 0.6;
 
 let cache = null;
-function carregar(db, fichaId) {
+// Também usada pela calculadora de combate, que lê "equip" (valores oficiais do catálogo).
+export function carregarBolsa(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))),
@@ -61,6 +62,8 @@ function carregar(db, fichaId) {
       if (consumivel) g.descricao = consumivel.funcao;
       if (entrada?.familia === "etiqueta-explosiva") g.descricao = entrada.efeito;
       g.propriedade ||= entrada?.propriedade || "";
+      if (entrada?.atk > 0 && entrada.classe) g.equip = { tipo:"arma", atk:entrada.atk, classe:fold(entrada.classe), rank:entrada.rank };
+      else if (entrada?.def > 0 && entrada.slot) g.equip = { tipo:"armadura", def:entrada.def, slot:entrada.slot, rank:entrada.rank };
       g.atk ??= entrada?.atk;
       g.def ??= entrada?.def;
       const oficial = pesos.get(fold(g.nome)) ?? pesos.get(catalogId);
@@ -99,7 +102,7 @@ export async function setupCarga({ db, fichaId, forca, sheet, anchor }) {
   box.cargaLoad = loadToken;
   let grupos, anunciados;
   try {
-    ({ grupos, anunciados } = await carregar(db, fichaId));
+    ({ grupos, anunciados } = await carregarBolsa(db, fichaId));
   } catch (error) {
     if (box.cargaLoad === loadToken) box.querySelector(".carga-ajuda").textContent = "Não foi possível carregar o inventário. Atualize a página para tentar novamente.";
     throw error;

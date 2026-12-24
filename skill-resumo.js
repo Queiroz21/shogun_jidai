@@ -7,7 +7,7 @@ const slug = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").
 
 // Mesmos arquivos e versões de wiki-acervo-loader.js, só a parte de skills.
 const ARQUIVOS = [
-  ["wiki-skills-fisico.js?v=elemento1", () => typeof physicalSkillArticles !== "undefined"],
+  ["wiki-skills-fisico.js?v=dano1", () => typeof physicalSkillArticles !== "undefined"],
   ["wiki-skills-fisico-complemento.js?v=elemento1", () => typeof physicalSkillComplementLoaded !== "undefined"],
   ["wiki-skills-chakra.js?v=molde3", () => typeof chakraSkillCatalogLoaded !== "undefined"],
   ["wiki-skills-elemental.js?v=treino2", () => typeof elementalSkillCatalogLoaded !== "undefined"],

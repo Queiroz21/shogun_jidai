@@ -26,6 +26,25 @@ export function hitDamage(base, attribute, attack, defense) {
   return base > 0 ? adjustedDamage(base + 2 * mod(attribute), attack, defense) || 5 : 0;
 }
 
+// Bônus de atributo no golpe físico: pontos da ficha, nunca o modificador.
+// Punho e arma pesada usam FOR. Armas leves e médias usam o maior entre AGI e FOR.
+export const attributeBonusCap = { E:10, D:10, C:20, B:25, A:35, S:45 };
+// DEF das peças, Resistência Corporal e guarda somam, mas nunca tiram mais da metade do golpe físico.
+export function physicalReduction(damage, ...protections) {
+  const total = protections.reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
+  return Math.min(Math.floor(Math.max(0, damage) / 2), total);
+}
+
+export const rankByLevel = level =>
+  level <= 5 ? "E" : level <= 20 ? "D" : level <= 35 ? "C" : level <= 52 ? "B" : level <= 71 ? "A" : "S";
+
+export function attributeBonus(kind, attributes, characterRank) {
+  const strength = Math.max(0, Number(attributes.for) || 0);
+  const agility = Math.max(0, Number(attributes.agi) || 0);
+  const points = kind === "leve" || kind === "media" ? Math.max(strength, agility) : strength;
+  return Math.min(Math.floor(points / (kind === "punho" ? 5 : 10)), attributeBonusCap[characterRank]);
+}
+
 export function barrierImpact(damage, hp) {
   return { blocked:Math.min(damage, hp), remaining:Math.max(0, hp - damage), excess:Math.max(0, damage - hp) };
 }

@@ -622,10 +622,15 @@ height: auto;
   <h3>Dano, guarda e barreira</h3>
   <div class="profile-combat-fields">
     <label>Rank da ação<select id="profile-combat-rank"></select></label>
+    <label>Arma<select id="profile-combat-weapon"></select></label>
     <label>Elemento do Jutsu<select id="profile-combat-element"></select></label>
     <label>Elemento em oposição<select id="profile-combat-defense"></select></label>
-    <label>Dano recebido <input id="profile-combat-incoming" type="number" min="0" step="1" placeholder="Dano do jutsu acima"></label>
+    <label>Golpe físico recebido<input id="profile-combat-physical-hit" type="number" min="0" step="1" placeholder="Sua técnica com a arma"></label>
+    <label>Jutsu recebido <input id="profile-combat-incoming" type="number" min="0" step="1" placeholder="Dano do jutsu acima"></label>
   </div>
+  <h4>Armadura vestida</h4>
+  <p id="profile-combat-bag-status" role="status"></p>
+  <div class="profile-combat-fields" id="profile-combat-armor"></div>
   <div style="overflow-x:auto">
     <table class="attributes-table">
       <thead><tr><th>Cálculo</th><th>Estimativa</th></tr></thead>
@@ -814,7 +819,7 @@ import { atributosBase, distribuicaoInicialValida, dobraChakra, pontosIniciais, 
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=2";
 import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
 import { renderCaes } from "./perfil-cao.js?v=4";
-import { renderCombatProfile } from "./perfil-combate.js?v=escala1";
+import { renderCombatProfile } from "./perfil-combate.js?v=dano1";
 import { mod } from "./combate-calculos.js?v=escala1";
 import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=ritmo1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=molde3";
@@ -825,7 +830,7 @@ import { progresso } from "./invocacoes-arvore.js?v=ritmo1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { mostrarAP } from "./ap.js?v=ap9";
 import { setupNotificacoes } from "./perfil-notificacoes.js?v=territorios2";
-import { setupCarga } from "./perfil-carga.js?v=mercadores2";
+import { carregarBolsa, setupCarga } from "./perfil-carga.js?v=dano1";
   import {
     collection,
     doc,
@@ -1169,7 +1174,7 @@ const formulasDosRecursos = {
   HP: "3 × (FOR + CON)", Chakra: dobraChakra(userData.cla) ? "2 × (ESP + INT) × 2 · Distorção Ruiva" : "2 × (ESP + INT)", Vigor: "2 × (ESP + CON)", TEC: "PER + AGI"
 };
 const base = userData.atributosBase;
-renderCombatProfile(userData, allSkills);
+renderCombatProfile(userData, allSkills, { key:currentFichaUID, load:() => carregarBolsa(db, currentFichaUID) });
 const legacyLabels = { hp: "HP", sta: "STA", ag: "AG", ch: "CH", vl: "VL", pm: "PM", fo: "FO" };
 const values = base ?? userData.atributos ?? {};
 const attributes = Object.entries(base ? atributosBase : legacyLabels).map(([id, name]) => ({

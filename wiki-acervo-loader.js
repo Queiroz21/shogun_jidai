@@ -6,7 +6,7 @@ const catalogFiles = [
   ["wiki-origem.js?v=origem1", () => typeof jutsuOrigem !== "undefined"],
   ["wiki-jutsus-teste.js?v=portoes2", () => typeof jutsuDrafts !== "undefined"],
   ["wiki-estilos.js?v=guias-de-mesa", () => typeof styleGuides !== "undefined"],
-  ["wiki-skills-fisico.js?v=elemento1", () => typeof physicalSkillArticles !== "undefined"]
+  ["wiki-skills-fisico.js?v=dano1", () => typeof physicalSkillArticles !== "undefined"]
 ];
 const cacheName = "shogun-jidai-catalogo";
 const ttl = 60 * 60 * 1000;

@@ -1,5 +1,5 @@
 import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
-import { hitDamage, roundCombat, mod } from "./combate-calculos.js?v=escala1";
+import { attributeBonus, hitDamage, roundCombat, mod } from "./combate-calculos.js?v=dano1";
 import { missionPay } from "./economia-exploracao.js";
 
 // Valores de piloto. "niveis" é a faixa sorteada na roleta; "nivel" é a referência da ficha de exemplo.
@@ -80,7 +80,7 @@ export function buildEnemy(rank, roleIndex, random) {
   const nivel = random ? minimum + Math.floor(random() * (maximum - minimum + 1)) : rule.nivel;
   const strength = () => random ? Math.floor(random() * 3) : 1;
   const atributos = distribute(points(nivel), role.peso.map(weight => random ? weight * (.8 + random() * .4) : weight));
-  const physical = hitDamage(rule.fisico[strength()], atributos.for);
+  const physical = rule.fisico[strength()] + attributeBonus("punho", atributos, rank);
   const jutsu = roleIndex === 2 || roleIndex === 3 ? {
     nome:techniques[rank][0], alcance:techniques[rank][1],
     dano:hitDamage(rule.dano[strength()], atributos.pot), chakra:rule.chakra

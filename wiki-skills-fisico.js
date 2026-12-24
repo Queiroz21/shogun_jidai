@@ -748,7 +748,7 @@ const physicalSkillArticles = [
     facts: { "Estágios": "5", "Segundo soco": "20% / 40% / 60% / 80% / 100% do dano normal", "Arredondamento": "Para baixo" },
     sections: [
       ["Funcionamento", "Use uma ação principal e gaste 10 Vigor para resolver dois socos separadamente contra o mesmo alvo adjacente, sem movimento entre eles."],
-      ["Punho Básico", "Punho Básico aumenta cada soco permitido. Outros efeitos limitados a uma vez por ação continuam entrando somente uma vez, salvo texto expresso."],
+      ["Punho Básico", "Punho Básico aumenta cada soco permitido. O bônus de FOR entra só no primeiro soco. Outros efeitos limitados a uma vez por ação continuam entrando somente uma vez, salvo texto expresso."],
       ["Exemplo numérico", "Um soco normal causa 20 e Punho Básico acrescenta 3. No nível 3, o primeiro causa 23 e o segundo causa 12 mais 3, total possível de 38 se ambos acertarem."],
       ["Interrupção", "Se o alvo sair do alcance ou ficar indisponível após o primeiro golpe, o segundo é perdido."]
     ], related: ["punho-basico", "punho-perfurante"]

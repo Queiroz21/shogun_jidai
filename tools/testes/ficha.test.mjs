@@ -143,6 +143,36 @@ test("Perfil usa a escala oficial de modificadores e dobra o Chakra só dos Uzum
   }
 });
 
+test("calculadora soma FOR e AGI ao dano físico, com arma e armadura da bolsa", async () => {
+  const uid = await criarConta("espadachim", { cla:"Uchiha", nivel:30, atributosBase:{ ...ATRIBUTOS, for:130, agi:180, con:50 }, skills:{ socos_pesados:3, resistencia_corporal:1 } });
+  await gravar(`player_inventory/${uid}/items/${"k".repeat(20)}`, { nome:"Katana Comando-do-Alfa", quantidade:1, ranking:"C" });
+  await gravar(`player_inventory/${uid}/items/${"d".repeat(20)}`, { nome:"Dō Sono-de-Inverno", quantidade:1, ranking:"C" });
+  const j = await janela("espadachim"), p = j.pagina;
+  await j.abrir("perfil.html");
+  await p.locator("#profile-combat-bag-status", { hasText:"2 arma(s) e armadura(s)" }).waitFor({ state:"attached" });
+  const escolher = (id, trecho) => p.locator(id).evaluate((lista, texto) => {
+    lista.value = [...lista.options].find(o => o.textContent.includes(texto)).value;
+    lista.dispatchEvent(new Event("input", { bubbles:true }));
+  }, trecho);
+  const linha = async nome => (await p.locator("#profile-combat-damage tr", { hasText:nome }).first().locator("td").nth(1).textContent());
+  await escolher("#profile-combat-weapon", "Katana Comando-do-Alfa");
+  // FOR 130 daria 26, mas o teto do nível 30 é 20.
+  assert.match(await linha("Soco comum"), /^33 HP \(10 \+ 20 de FOR \+ 3 de Punho Básico\)/);
+  assert.match(await linha("Técnica corporal padrão"), /^55 HP/);
+  assert.match(await linha("Golpe comum com Katana"), /^43 HP \(10 \+ 15 de ATK \+ 18 de AGI\)/);
+  assert.match(await linha("Técnica padrão com Katana"), /^68 HP/);
+  await escolher("#profile-combat-weapon", "Arma pesada");
+  assert.match(await linha("Golpe comum com arma pesada"), /^43 HP \(10 \+ 20 de ATK \+ 13 de FOR\)/);
+  await p.locator("#profile-combat-armor label", { hasText:"Tórax" }).locator("select").evaluate(lista => {
+    lista.value = [...lista.options].find(o => o.textContent.includes("Sono-de-Inverno")).value;
+    lista.dispatchEvent(new Event("input", { bubbles:true }));
+  });
+  assert.match(await linha("Sua proteção"), /^6 por golpe \(DEF 4 \+ 2 de Resistência Corporal\)/);
+  assert.match(await linha("Golpe físico de 68 HP em você"), /^Perde 62 HP/);
+  if (process.env.FOTO) { await p.locator("#profile-combat").evaluate(d => { d.open = true; }); await p.locator("#profile-combat").screenshot({ path:process.env.FOTO }); }
+  await j.fechar();
+});
+
 test("a roleta abre com as fichas de exemplo", async () => {
   const j = await janela();
   await j.abrir("expedicoes.html");

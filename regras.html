@@ -73,8 +73,8 @@
       <section id="atributos">
         <h2>Os oito atributos-base</h2>
         <div class="rules-table-wrap"><table><thead><tr><th>Atributo</th><th>Influencia</th><th>Não concede sozinho</th></tr></thead><tbody>
-          <tr><th>FOR · Força</th><td>Impacto físico, carga, empurrão, agarrão, arremesso e bloqueio por força.</td><td>Precisão, velocidade ou potência de Jutsu.</td></tr>
-          <tr><th>AGI · Agilidade</th><td>Esquiva, reação, coordenação, perseguição curta, saída de área e reposicionamento.</td><td>Dano adicional ou percepção automática.</td></tr>
+          <tr><th>FOR · Força</th><td>Impacto e <a href="#equipamentos">dano físico</a>, carga, empurrão, agarrão, arremesso e bloqueio por força.</td><td>Precisão, velocidade ou potência de Jutsu.</td></tr>
+          <tr><th>AGI · Agilidade</th><td>Esquiva, reação, coordenação, perseguição curta, saída de área e reposicionamento.</td><td>Percepção automática ou dano adicional fora do <a href="#equipamentos">bônus de armas leves e médias</a>.</td></tr>
           <tr><th>PER · Percepção</th><td>Localização, leitura de movimentos, trajetória, rastreamento, emboscadas e ambiente.</td><td>Acerto automático ou execução corporal.</td></tr>
           <tr><th>CON · Constituição</th><td>Resistência corporal, veneno, doença, desgaste, impacto resistível, HP e Vigor.</td><td>Armadura ou redução de dano sem uma regra.</td></tr>
           <tr><th>INT · Intelecto</th><td>Análise, estratégia, conhecimento, complexidade técnica e reserva de Chakra.</td><td>Controle ou potência automática.</td></tr>
@@ -238,20 +238,37 @@
           <tr><td>C</td><td>25 / 35 / 45</td><td>294</td></tr><tr><td>B</td><td>35 / 50 / 65</td><td>399</td></tr>
           <tr><td>A</td><td>50 / 70 / 90</td><td>519</td></tr><tr><td>S</td><td>65 / 95 / 120</td><td>648</td></tr>
         </tbody></table></div>
+        <h3>Bônus de atributo no golpe físico</h3>
+        <p>O golpe físico soma um bônus tirado dos <b>pontos</b> do atributo na ficha, não do modificador. Arredonde sempre para baixo.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Golpe</th><th>Atributo</th><th>Bônus</th><th>Dano</th></tr></thead><tbody>
+          <tr><td>Soco ou chute comum</td><td>FOR</td><td>FOR ÷ 5</td><td>10 + bônus</td></tr>
+          <tr><td>Técnica corporal, sem arma</td><td>FOR</td><td>FOR ÷ 5</td><td>golpe do rank + bônus</td></tr>
+          <tr><td>Golpe comum, arma leve ou média</td><td>o maior entre AGI e FOR</td><td>atributo ÷ 10</td><td>10 + ATK + bônus</td></tr>
+          <tr><td>Golpe comum, arma pesada</td><td>FOR</td><td>FOR ÷ 10</td><td>10 + ATK + bônus</td></tr>
+          <tr><td>Técnica com arma</td><td>o mesmo da classe da arma</td><td>atributo ÷ 10</td><td>golpe do rank + ATK + bônus</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li>O <b>golpe do rank</b> só entra quando há uma técnica, que paga o próprio custo. Golpe simples, com ou sem arma, parte de 10 em qualquer rank.</li>
+          <li>O bônus tem teto pelo nível do personagem: <b>E (1 a 5) 10 · D (6 a 20) 10 · C (21 a 35) 20 · B (36 a 52) 25 · A (53 a 71) 35 · S (72 ou mais) 45</b>.</li>
+          <li>O bônus entra uma vez por ação. Na Sequência de Punhos, só o primeiro soco recebe. Skills como Punho Básico somam por conta própria.</li>
+          <li>Com um dos <a href="#oito-portoes">Oito Portões</a> aberto, o golpe sem arma segue a conta do portão, sem teto. Com arma, use FOR e AGI do portão, com o teto normal.</li>
+          <li>Jutsu não recebe esse bônus. No jutsu físico com elemento, ele entra só na parte física.</li>
+          <li>Exemplo no rank C, com FOR 100: soco comum 10 + 20 = 30 de dano. Técnica corporal padrão 35 + 20 = 55.</li>
+        </ul>
         <h3>Arma (ATK)</h3>
-        <p>O ATK da arma é dano extra em cada acerto físico com ela: <b>golpe do rank + ATK</b>. Nenhum modificador de atributo entra nessa conta, então a arma vale o mesmo para quem luta com força, agilidade ou técnica; o que diferencia cada estilo são as Skills. O valor depende do rank e da classe de peso da arma.</p>
+        <p>O ATK da arma é dano extra em cada acerto físico com ela: <b>10 + ATK + bônus de atributo</b> no golpe comum, ou <b>golpe do rank + ATK + bônus de atributo</b> na técnica com arma. O valor depende do rank e da classe de peso da arma.</p>
         <div class="rules-table-wrap"><table><thead><tr><th>Rank</th><th>Leve</th><th>Média</th><th>Pesada</th></tr></thead><tbody>
           <tr><td>E</td><td>+5</td><td>+5</td><td>+10</td></tr><tr><td>D</td><td>+5</td><td>+10</td><td>+10</td></tr>
           <tr><td>C</td><td>+10</td><td>+15</td><td>+20</td></tr><tr><td>B</td><td>+15</td><td>+20</td><td>+25</td></tr>
           <tr><td>A</td><td>+20</td><td>+25</td><td>+35</td></tr><tr><td>S</td><td>+25</td><td>+35</td><td>+45</td></tr>
         </tbody></table></div>
         <p><b>Leves</b> (até 0,6 kg): kunai, shuriken, senbon, fukiya, tantō, sai, kama, jitte, kakute, tekko-kagi, makibishi. <b>Médias</b> (0,8 a 2 kg): katana, wakizashi, tessen, hankyū, yumi, fūma shuriken, kusari-fundo, kusarigama, machado de mão, espada longa, nabarashi. <b>Pesadas</b> (2,2 kg ou mais): mori, yari, nodachi, naginata, kanabō, ōtsuchi, maça com espinhos, besta, foice de lâmina dupla, espada pesada, machado gigante, espada colossal, canhão naval. O peso sobe 10% no rank C, 20% no B e 30% no A e no S.</p>
-        <p>Exemplo no rank C: golpe padrão 35 + katana C (+15) = 50 de dano. Um ninja C de HP médio (294) cai em 6 acertos plenos sem defesa.</p>
+        <p>Exemplo no rank C, com katana C (+15) e AGI 100 (+10): o golpe comum causa 10 + 15 + 10 = 35 e a técnica padrão causa 35 + 15 + 10 = 60. Um ninja C de HP médio (294), sem defesa, cai em 9 golpes comuns ou 5 técnicas.</p>
         <h3>Armadura (DEF)</h3>
         <ul>
           <li>Cada peça tem DEF por rank: <b>E 1 · D 1 · C 2 · B 3 · A 4 · S 5</b>. A peça do tórax vale o dobro.</li>
-          <li>Cada golpe físico recebido perde a <b>soma da DEF das peças vestidas</b>. Um conjunto completo (6 peças) tira cerca de 35% a 40% do golpe padrão do rank.</li>
-          <li>Armadura e guarda juntas nunca tiram mais da <b>metade do golpe</b>.</li>
+          <li>Cada golpe físico recebido perde a <b>soma da DEF das peças vestidas</b>. Vista até 6 peças, uma por lugar: cabeça, ombros, tórax, mãos, pernas e pés.</li>
+          <li>Armadura, guarda e a Skill Resistência Corporal somam, mas juntas nunca tiram mais da <b>metade do golpe</b>.</li>
           <li>Efeitos de arma como “ignora 1 de defesa” tiram esse valor da DEF total do alvo, nunca abaixo de 0.</li>
           <li>O peso da peça depende do lugar (tórax 5 kg, pernas e ombros 2,5, cabeça 1,5, pés 1,2, mãos 0,8), do rank (D ×1,2, C ×1,5, B ×1,7, A e S ×1,8) e do acabamento (leve ou de mobilidade ×0,8, pesado ×1,25).</li>
         </ul>

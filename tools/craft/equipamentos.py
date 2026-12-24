@@ -515,7 +515,7 @@ W = [
 ]
 
 # ------------------------------------------------------------------ ATK, DEF e PESO (escala de combate, aprovada 20/12)
-# ATK = dano extra por acerto físico (golpe do rank + ATK, sem modificador de atributo). Varia pelo rank e pela classe de peso da arma.
+# ATK = dano extra por acerto físico (golpe comum: 10 + ATK + bônus de atributo; técnica com arma: golpe do rank + ATK + bônus). O bônus é 1 a cada 10 pontos: o maior entre AGI e FOR nas leves e médias, só FOR nas pesadas. Varia pelo rank e pela classe de peso da arma.
 CLASSE_ARMA = {  # forma -> (classe, peso base em kg)
     "kakute": ("leve", 0.1), "senbon": ("leve", 0.2), "shuriken": ("leve", 0.2), "kunai": ("leve", 0.3),
     "fukiya": ("leve", 0.4), "tanto": ("leve", 0.4), "makibishi": ("leve", 0.5), "jitte": ("leve", 0.5),
