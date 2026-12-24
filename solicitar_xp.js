@@ -5,6 +5,7 @@ import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { escapar, montarBusca } from "./jutsu-catalogo.js?v=1";
+import { missionDeadline, owesBento } from "./missoes-paradas.js?v=1";
 
 requireAuth();
 let currentUser = null;
@@ -159,8 +160,6 @@ async function loadMyRequests() {
 }
 
 // Missão aceita num restaurante ou casa de chá do mapa (cozinha.js): vai junto com o pedido e se encerra na aprovação.
-// Prazo em horas reais, igual a MISSION_HOURS em cozinha.js.
-const missionDeadline = mission => mission.aceitaEm + { E:2, D:6, C:12 }[mission.rank] * 3600000;
 function openMission() {
   const mission = currentFicha?.missaoParada?.aberta;
   const sent = mission && myRequests.some(request => request.missao?.id === mission.id && request.status !== "cancelled");
@@ -176,8 +175,9 @@ function renderMissionField() {
   check.type = "checkbox"; check.id = "stop-mission-done";
   const late = missionDeadline(mission) <= Date.now();
   check.disabled = late;
+  check.checked = !late;
   text.textContent = late ? `O prazo da missão “${mission.titulo}”, da casa ${mission.parada}, acabou.`
-    : `Esta cena cumpre a missão “${mission.titulo}”, da casa ${mission.parada}: ${mission.objetivo} Envie até ${new Date(missionDeadline(mission)).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" })}.`;
+    : `Esta cena cumpre a missão “${mission.titulo}”, da casa ${mission.parada}: ${mission.objetivo} Envie até ${new Date(missionDeadline(mission)).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" })}.${owesBento(mission) ? ` Recompensa: ${mission.bento}, quando a ADM aprovar.` : ""}`;
   label.append(check, text);
   field.append(label);
   document.getElementById("pending-routes-field").before(field);

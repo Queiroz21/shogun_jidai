@@ -1,20 +1,19 @@
 // Balcão dos restaurantes e casas de chá do mapa: o jogador prepara bentos com os ingredientes do inventário
-// e ouve a missão da casa. Aceitar a missão paga um bento de viagem. Missões em data/missoes-paradas.json.
+// e ouve a missão da casa. Missão cumprida (cena aprovada pela ADM) vale um bento. Missões em data/missoes-paradas.json.
 import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db } from "./oauth.js";
-import { bentoRecipeId } from "./mapa-provisoes.js?v=bento2";
+import { bentoRecipeId } from "./mapa-provisoes.js?v=cozinheiro1";
 import { isBentoVegetable, RANK_ORDER } from "./coleta-regioes.js?v=4";
-import { ryous, staplePrices } from "./economia-exploracao.js?v=carrossel2";
+import { cyclePrice, ryous, staplePrices, stockCycle } from "./economia-exploracao.js?v=carrossel2";
+import { bentoItem, endMission, GIVE_UP_DAYS, MISSION_HOURS, missionDeadline, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
 import { createStall } from "./cozinha-cena.js?v=cozinha1";
 
 // O que o balcão prepara. Do rank B em diante a receita pede outros prédios (campo "onde" de data/oficios.json).
 const COOK_RANKS = ["E", "D", "C"];
 const REGIONS = { fogo:"Fogo", agua:"Água", ventos:"Vento", relampago:"Relâmpago", pedra:"Pedra" };
 const SLOT_LABEL = { proteina:"Carne ou peixe", vegetal:"Vegetal" };
-const GIVE_UP_DAYS = 3;  // espera, desde o aceite, de quem desistiu ou perdeu o prazo
-const HOUR = 3600000, DAY = 24 * HOUR;
-const MISSION_HOURS = { E:2, D:6, C:12 };  // prazo em tempo real, do aceite até a cena ser enviada
-const TEA_DISCOUNT = .15;  // casa de chá: desconto sobre o preço fixo da loja
+// Sobre o preço fixo da loja: ingredientes saem mais baratos; o bento pronto custa mais, mas serve mais gente.
+const PANTRY_DISCOUNT = .15, READY_MARKUP = .25, READY_PEOPLE = 2;
 const APPROVED = ["completed", "approved"];
 
 const el = (tag, props = {}, ...children) => {
@@ -29,7 +28,6 @@ const el = (tag, props = {}, ...children) => {
 };
 const plain = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 const rankAtLeast = (rank, minimum) => RANK_ORDER.indexOf(rank || "E") >= RANK_ORDER.indexOf(minimum);
-const missionDeadline = mission => mission.aceitaEm + MISSION_HOURS[mission.rank] * HOUR;
 const timeLeft = time => {
   const total = Math.max(0, Math.floor((time - Date.now()) / 1000)), two = value => String(value).padStart(2, "0");
   return `${two(Math.floor(total / 3600))}:${two(Math.floor(total / 60) % 60)}:${two(total % 60)}`;
@@ -116,12 +114,6 @@ function chosenAmounts(lines) {
   return amounts;
 }
 
-const bentoItem = (bento, extra) => ({
-  nome:bento.nome, descricao:[bento.propriedade, bento.bonus_regiao, extra.bonus].filter(Boolean).join(" "),
-  icone:`assets/itens/${bento.sprite}.png`, preco:0, ranking:bento.rank, regiao:bento.regiao, type:"Bento", catalogId:bento.id,
-  quantidade:1, adquiridoEm:serverTimestamp(), ...extra.origin
-});
-
 // Gasta os ingredientes e cria o bento no mesmo passo: ou acontece tudo, ou nada.
 async function cook({ fichaId, stop, bento, lines, pantry, catalog }) {
   const items = collection(db, "player_inventory", fichaId, "items");
@@ -143,35 +135,46 @@ async function cook({ fichaId, stop, bento, lines, pantry, catalog }) {
     for (const { ref, remaining } of spends) {
       transaction.update(ref, remaining ? { quantidade:remaining } : { vendido:true, vendidoEm:serverTimestamp() });
     }
-    transaction.set(doc(items), bentoItem(bento, { bonus, origin:{ preparadoEm:stop.name } }));
+    transaction.set(doc(items), { ...bentoItem(bento, { bonus, preparadoEm:stop.name }), adquiridoEm:serverTimestamp() });
   });
 }
 
-// ---------- Despensa da casa de chá ----------
-// Ingredientes de bento que a loja vende com preço fixo, com desconto. Não mexe no estoque da loja.
-function teaGoods(catalog) {
+// ---------- Despensa ----------
+// Ingredientes de bento que a loja vende com preço fixo. Não mexe no estoque da loja.
+function pantryGoods(catalog) {
   const used = new Set(catalog.bentos.filter(bento => COOK_RANKS.includes(bento.rank)).flatMap(bento => bento.receita)
     .flatMap(slot => slot.itens || []).map(entry => typeof entry === "string" ? entry : entry.novo || entry.item));
   return Object.entries(staplePrices).flatMap(([rank, prices]) => Object.entries(prices).filter(([id]) => used.has(id))
-    .map(([id, price]) => ({ ...catalog.byId.get(id), rank, full:price, price:Math.round(price * (1 - TEA_DISCOUNT)) })));
+    .map(([id, price]) => ({ ...catalog.byId.get(id), rank, full:price, price:Math.round(price * (1 - PANTRY_DISCOUNT)) })));
+}
+// Bentos prontos da região. E e D partem do preço fixo da loja; C e B, do preço sorteado na faixa da loja, que muda a cada ciclo dela.
+const READY_RANKS = ["E", "D", "C", "B"];
+function readyBentos(catalog, region) {
+  const cycle = stockCycle();
+  return READY_RANKS.flatMap(rank => {
+    const bento = catalog.bentos.find(entry => entry.id === bentoRecipeId(rank, region));
+    if (!bento) return [];
+    const price = staplePrices[rank]?.bento || cyclePrice(rank, `oficio-${bento.id}:${cycle}`);
+    return [{ id:bento.id, nome:bento.nome, icon:`assets/itens/${bento.sprite}.png`, rank, bento, cycle, price:Math.round(price * (1 + READY_MARKUP)) }];
+  });
 }
 async function buyGood({ fichaId, stop, good, amount }) {
+  if (good.cycle && good.cycle !== stockCycle()) throw new Error("Os preços acabaram de mudar. Saia do balcão e entre de novo.");
   return runTransaction(db, async transaction => {
     const ref = doc(db, "fichas", fichaId), snapshot = await transaction.get(ref);
     const balance = Number(snapshot.data()?.ryous || 0), left = balance - good.price * amount;
     if (left < 0) throw new Error(`Faltam ${ryous(-left)}.`);
     transaction.update(ref, { ryous:left });
-    transaction.set(doc(collection(db, "player_inventory", fichaId, "items")), {
-      nome:good.nome, descricao:good.funcao || "", icone:good.icon || "", preco:good.price, ranking:good.rank, type:"Material",
+    transaction.set(doc(collection(db, "player_inventory", fichaId, "items")), good.bento
+      ? { ...bentoItem(good.bento, { bonus:`Serve ${READY_PEOPLE} pessoas.`, compradoEm:stop.name }), preco:good.price, pessoas:READY_PEOPLE, quantidade:amount, adquiridoEm:serverTimestamp() }
+      : { nome:good.nome, descricao:good.funcao || "", icone:good.icon || "", preco:good.price, ranking:good.rank, type:"Material",
       catalogId:good.id, quantidade:amount, adquiridoEm:serverTimestamp(), compradoEm:stop.name });
     return left;
   });
 }
 
 // ---------- Missões ----------
-// Ficam em fichas/{id}.missaoParada = { aberta, feitas:[ids], livreEm }. Uma aberta por vez.
-const missionState = ficha => ({ aberta:null, feitas:[], livreEm:0, ...(ficha?.missaoParada || {}) });
-
+// Uma aberta por vez. Regras e formato em missoes-paradas.js.
 async function changeMissions(fichaId, change) {
   return runTransaction(db, async transaction => {
     const ref = doc(db, "fichas", fichaId), snapshot = await transaction.get(ref);
@@ -182,18 +185,21 @@ async function changeMissions(fichaId, change) {
     return next;
   });
 }
-const acceptMission = ({ fichaId, stop, mission, bento }) => changeMissions(fichaId, (state, transaction) => {
+const acceptMission = ({ fichaId, stop, mission, bento }) => changeMissions(fichaId, state => {
   if (state.aberta) throw new Error(`Você já tem uma missão aberta: ${state.aberta.titulo}.`);
   if (state.feitas.includes(mission.id)) throw new Error("Você já fez esta missão.");
   if (state.livreEm > Date.now()) throw new Error("Sua última missão não foi cumprida. Volte mais tarde.");
-  transaction.set(doc(collection(db, "player_inventory", fichaId, "items")),
-    bentoItem(bento, { origin:{ presenteDe:stop.name, missaoId:mission.id } }));
   return { ...state, aberta:{ id:mission.id, titulo:mission.titulo, texto:mission.texto, objetivo:mission.objetivo, rank:mission.rank,
-    paradaId:stop.id, parada:stop.name, bento:bento.nome, aceitaEm:Date.now() } };
+    paradaId:stop.id, parada:stop.name, bento:bento.nome, bentoId:bento.id, aceitaEm:Date.now() } };
 });
-// Missão encerrada não volta a ser oferecida. Quem desiste ou perde o prazo fica com o bento, mas espera para pegar outra.
-const closeMission = (fichaId, id, failed) => changeMissions(fichaId, state => state.aberta?.id !== id ? state : {
-  aberta:null, feitas:[...state.feitas, id], livreEm:failed ? state.aberta.aceitaEm + GIVE_UP_DAYS * DAY : 0 });
+// Encerra a missão. Com a lista de bentos, ela foi cumprida; sem ela, o jogador desistiu ou perdeu o prazo.
+// Normalmente é a avaliação da ADM que encerra e entrega o bento; aqui fica a garantia para a cena aprovada sem esse passo.
+const closeMission = (fichaId, id, bentos) => changeMissions(fichaId, (state, transaction) => {
+  if (state.aberta?.id !== id) return state;
+  if (bentos && owesBento(state.aberta)) transaction.set(doc(collection(db, "player_inventory", fichaId, "items")),
+    { ...missionReward(state.aberta, bentos), adquiridoEm:serverTimestamp() });
+  return endMission(state, Boolean(bentos));
+});
 
 // Situação da missão aberta conforme o pedido de XP que a cita (campo "missao", gravado por solicitar_xp.js).
 async function missionScene(uid, fichaId, mission) {
@@ -205,6 +211,7 @@ async function missionScene(uid, fichaId, mission) {
 
 // ---------- Janela ----------
 let dialog = null, stall = null, session = 0, clock = 0;
+const TABS = { cook:"🍱 Preparar bento", shop:"🛒 Comprar" };
 const part = name => dialog.querySelector(`.kitchen-${name}`);
 
 function buildDialog() {
@@ -216,12 +223,18 @@ function buildDialog() {
       el("button", { type:"button", className:"kitchen-skip", hidden:true, onclick:() => stall.skip() }, "Pular")),
     el("p", { className:"kitchen-speech", role:"status" }),
     el("section", { className:"kitchen-mission", hidden:true }),
+    el("section", { className:"kitchen-tabs" }, el("div", { className:"kitchen-ranks", role:"group", "aria-label":"O que fazer no balcão" },
+      Object.entries(TABS).map(([name, label]) => el("button", { type:"button", "data-tab":name, onclick:() => showTab(name) }, label)))),
     el("section", { className:"kitchen-cook" }),
     el("section", { className:"kitchen-shop", hidden:true }));
   dialog.addEventListener("close", () => { session++; clearInterval(clock); stall.stop(); });
   document.body.append(dialog);
   stall = createStall(canvas);
 }
+const showTab = active => {
+  for (const name of Object.keys(TABS)) part(name).hidden = name !== active;
+  for (const button of dialog.querySelectorAll("[data-tab]")) button.setAttribute("aria-pressed", String(button.dataset.tab === active));
+};
 const say = text => { part("speech").textContent = text; };
 
 async function play(bento, icons) {
@@ -238,8 +251,10 @@ export async function openKitchen({ stop, area, uid, fichaId }) {
   const turn = ++session, live = () => turn === session && dialog.open;
   document.getElementById("kitchen-title").textContent = stop.name;
   dialog.dataset.type = stop.type;
-  part("mission").hidden = part("shop").hidden = true;
+  part("mission").hidden = part("tabs").hidden = true;
   part("cook").replaceChildren();
+  part("shop").replaceChildren();
+  showTab("cook");
   part("skip").hidden = true;
   dialog.classList.remove("is-cooking");
   say("Entre, a panela já está no fogo…");
@@ -263,7 +278,12 @@ export async function openKitchen({ stop, area, uid, fichaId }) {
     fixedRegion:REGIONS[area?.categoria] ? area.categoria : "",
     region:REGIONS[area?.categoria] ? area.categoria : house?.regiao || "fogo" };
   renderCook(context);
-  if (stop.type === "casa-de-cha") renderShop(context).catch(error => console.warn("Despensa indisponível", error));
+  part("tabs").hidden = false;
+  renderShop(context).catch(error => {
+    if (!live()) return;
+    console.warn("Despensa indisponível", error);
+    part("shop").replaceChildren(el("p", {}, "Não deu para abrir a despensa agora. Saia do balcão e entre de novo."));
+  });
   if (house) renderMission(context).catch(error => {
     if (!live()) return;
     console.warn("Missão da casa indisponível", error);
@@ -281,9 +301,9 @@ async function renderMission(context) {
     if (!live()) return;
     const done = state.aberta, late = status === "none" && missionDeadline(done) <= Date.now();
     if (status !== "approved" && !late) return showOpenMission(context, done, status);
-    state = await closeMission(fichaId, done.id, late);
+    state = await closeMission(fichaId, done.id, late ? null : catalog.bentos);
     if (!live()) return;
-    say(late ? `O prazo da missão “${done.titulo}” (${done.parada}) acabou.` : done.paradaId === stop.id ? `${capital(host)}: “${done.titulo}: missão cumprida! Obrigado pela ajuda.”` : `Missão “${done.titulo}” (${done.parada}) cumprida!`);
+    say(late ? `O prazo da missão “${done.titulo}” (${done.parada}) acabou.` : done.paradaId === stop.id ? `${capital(host)}: “${done.titulo}: missão cumprida! Leve o seu bento.”` : `Missão “${done.titulo}” (${done.parada}) cumprida!`);
   }
   if (!live()) return;
   if (state.livreEm > Date.now()) {
@@ -301,8 +321,7 @@ async function renderMission(context) {
       const next = await acceptMission({ fichaId, stop, mission, bento });
       if (!live()) return;
       showOpenMission(context, next.aberta, "none");
-      await play(bento, []);
-      if (live()) say(`${capital(host)}: “Este ${bento.nome} é por conta da casa. Boa viagem!” O bento já está no seu inventário.`);
+      say(`${capital(host)}: “Conto com você! Quando terminar, um ${bento.nome} é por conta da casa.”`);
     } catch (error) {
       message.textContent = error.message;
       accept.disabled = refuse.disabled = false;
@@ -318,7 +337,7 @@ async function renderMission(context) {
     el("p", {}, el("b", {}, "Missão: "), mission.objetivo),
     el("p", {}, el("b", {}, "Prazo: "), `${MISSION_HOURS[mission.rank]} horas em tempo real, a partir do aceite. O relógio para quando você envia a cena em Solicitar XP.`),
     el("p", { className:"kitchen-reward" }, el("img", { src:`assets/itens/${bento.sprite}.png`, alt:"" }),
-      el("span", {}, "Se aceitar, a casa paga o bento da viagem: ", el("b", {}, bento.nome), ", na hora.")),
+      el("span", {}, "Recompensa: ", el("b", {}, bento.nome), ", entregue quando a ADM aprovar a cena da missão.")),
     el("div", { className:"kitchen-actions" }, accept, refuse), message);
 }
 function showOpenMission(context, mission, status) {
@@ -327,12 +346,12 @@ function showOpenMission(context, mission, status) {
     if (!giveUp.dataset.sure) {
       giveUp.dataset.sure = "1";
       giveUp.textContent = "Desistir mesmo";
-      message.textContent = `Você fica com o bento, mas só poderá aceitar outra missão ${GIVE_UP_DAYS} dias depois de ter aceitado esta.`;
+      message.textContent = `Quem desiste não recebe o bento e só pode aceitar outra missão ${GIVE_UP_DAYS} dias depois de ter aceitado esta.`;
       return;
     }
     giveUp.disabled = true;
     try {
-      await closeMission(context.fichaId, mission.id, true);
+      await closeMission(context.fichaId, mission.id, null);
       if (context.live()) await renderMission(context);
     } catch (error) { message.textContent = error.message; giveUp.disabled = false; }
   } }, "Desistir");
@@ -343,8 +362,8 @@ function showOpenMission(context, mission, status) {
     el("p", {}, el("b", {}, "Missão: "), mission.objetivo),
     status === "pending" ? null : el("p", {}, "⏳ Tempo restante: ", left),
     el("p", { className:"kitchen-note" }, status === "pending"
-      ? "O relógio parou: a cena já foi enviada e espera a validação. Quando a ADM aprovar, a missão se encerra e as casas voltam a pedir ajuda."
-      : `Pedido da casa ${mission.parada}. Escreva a cena, envie em Solicitar XP e marque esta missão no formulário.`),
+      ? `O relógio parou: a cena já foi enviada e espera a validação. ${owesBento(mission) ? `Quando a ADM aprovar, você recebe o ${mission.bento}` : "Quando a ADM aprovar, a missão se encerra"} e as casas voltam a pedir ajuda.`
+      : `Pedido da casa ${mission.parada}. Escreva a cena, envie em Solicitar XP com esta missão marcada.${owesBento(mission) ? ` Recompensa: ${mission.bento}, quando a ADM aprovar.` : ""}`),
     status === "pending" ? null : el("div", { className:"kitchen-actions" },
       el("a", { className:"kitchen-primary", href:"solicitar_xp.html" }, "Enviar a cena"), giveUp),
     message);
@@ -361,7 +380,8 @@ async function renderShop(context) {
   let balance = Number((await getDoc(doc(db, "fichas", fichaId))).data()?.ryous || 0);
   if (!live()) return;
   const purse = el("b", {}, ryous(balance)), message = el("small", { className:"kitchen-message", role:"status" });
-  const rows = teaGoods(catalog).map(good => {
+  const rows = [];
+  const shelf = goods => el("ul", {}, goods.map(good => {
     const amount = el("input", { type:"number", min:1, max:99, value:1, "aria-label":`Quantidade de ${good.nome}` });
     const buy = el("button", { type:"button" });
     const update = () => { const count = Number(amount.value), ok = Number.isInteger(count) && count >= 1 && count <= 99;
@@ -382,12 +402,16 @@ async function renderShop(context) {
       for (const row of rows) row.update();
     });
     update();
-    return { update, node:el("li", {}, el("img", { src:good.icon, alt:"" }),
-      el("span", {}, good.nome, el("small", {}, el("s", {}, ryous(good.full)), ` ${ryous(good.price)}`)), amount, buy) };
-  });
-  part("shop").replaceChildren(el("h3", {}, `🏮 Despensa da casa: ${Math.round(TEA_DISCOUNT * 100)}% mais barato que na loja`),
-    el("p", {}, "Você tem ", purse, "."), el("ul", {}, rows.map(row => row.node)), message);
-  part("shop").hidden = false;
+    rows.push({ update });
+    return el("li", {}, el("img", { src:good.icon, alt:"" }),
+      el("span", {}, good.nome, el("small", {}, good.full ? el("s", {}, ryous(good.full)) : `Rank ${good.rank} ·`, ` ${ryous(good.price)}`)), amount, buy);
+  }));
+  part("shop").replaceChildren(
+    el("p", {}, "Você tem ", purse, "."), message,
+    el("h3", {}, `🍱 Bento pronto: serve ${READY_PEOPLE} pessoas`), shelf(readyBentos(catalog, context.region)),
+    el("small", { className:"kitchen-note" }, "Ao traçar a rota, escolha “2 pessoas (bento comprado em restaurante ou casa de chá)”. O preço dos ranks C e B muda junto com a loja, a cada 48 horas."),
+    el("h3", {}, `🌾 Ingredientes: ${Math.round(PANTRY_DISCOUNT * 100)}% mais barato que na loja`), shelf(pantryGoods(catalog)),
+    el("small", { className:"kitchen-note" }, "Carne, peixe e vegetais vêm da caça, da pesca e da coleta."));
 }
 
 function renderCook(context) {
@@ -445,7 +469,7 @@ function renderCook(context) {
   });
 
   part("cook").replaceChildren(
-    el("h3", {}, "🍱 Preparar um bento"), el("div", { className:"kitchen-choices" }, ranks, region),
+    el("div", { className:"kitchen-choices" }, ranks, region),
     el("div", { className:"kitchen-bento" }, el("img", { src:`assets/itens/${bento.sprite}.png`, alt:"" }),
       el("div", {}, el("b", {}, bento.nome), el("p", {}, bento.alcance), el("p", {}, `${bento.propriedade} ${bento.bonus_regiao}`))),
     list, el("div", { className:"kitchen-actions" }, button), message,

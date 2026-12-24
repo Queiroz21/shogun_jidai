@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css?v=ficha-nome1">
-  <link rel="stylesheet" href="mapa.css?v=cozinheiro1">
+  <link rel="stylesheet" href="mapa.css?v=cozinha3">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=ranka1">
@@ -133,7 +133,7 @@
       <label>Rank da atividade<select id="route-rank"><option value="">Não informado</option><option>E</option><option>D</option><option>C</option><option>B</option><option>A</option><option>S</option></select></label>
       <label>Duração<select id="route-duration"><option value="">Não informada</option><option value="short">Menos de um dia de cena</option><option value="whole">Um dia inteiro ou mais</option></select></label>
       <label>Provisões<select id="route-bento"><option value="inventory">Usar bento do inventário, se exigido</option><option value="scene">Preparar bento na cena vinculada</option></select></label>
-      <label>Bento para<select id="route-people"><option value="1">1 viajante (bento individual)</option><option value="2">2 pessoas (Cozinheiro Aprendiz 3)</option><option value="3">3 pessoas (Mestre dos Temperos 3)</option></select></label>
+      <label>Bento para<select id="route-people"><option value="1">1 viajante (bento individual)</option><option value="2">2 pessoas (Cozinheiro Aprendiz 3)</option><option value="house">2 pessoas (bento comprado em restaurante ou casa de chá)</option><option value="3">3 pessoas (Mestre dos Temperos 3)</option></select></label>
       <label id="route-cook-field" hidden>Nick do cozinheiro<input id="route-cook" maxlength="40" autocomplete="off"><small>Ele precisa estar no mesmo lugar que o grupo na partida. Se viajar, conta como uma das pessoas.</small></label>
       <p id="route-cook-message" role="alert"></p>
       <p class="map-hint">O bento exigido aparece no mapa enquanto você marca o caminho. <strong>Ao preparar na cena, tenha os recursos da receita:</strong> a administração é avisada e pode recusar ou bloquear a cena se eles não existirem.</p>
@@ -257,7 +257,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=cozinheiro1"></script>
+  <script type="module" src="mapa.js?v=cozinha3"></script>
   <script defer src="mapa-zonas.js?v=paradas1"></script>
   <script type="module" src="origem-ficha.js?v=ficha-ativa1"></script>
 </body>

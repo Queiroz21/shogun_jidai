@@ -9,6 +9,7 @@ import { onAuthStateChanged } from
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=2";
+import { endMission, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
 
 let currentUID = null;
 let currentAdmin = false;
@@ -2966,9 +2967,15 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     const requestRef = requestId ? doc(db, "xp_requests", requestId) : null;
     const sceneRoutes = requestRef ? await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", requestId))) : null;
     const logRef = doc(collection(db, "xp_logs"));
+    const mission = requestId ? await activeXPRequestContext.mission : null;
+    const missionDone = Boolean(mission && document.getElementById("xp-mission-done")?.checked);
     const awardedItems = itemsAdicionados.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
     const inventoryAwards = itemsAdicionados.map(item => ({ ref:doc(collection(db, "player_inventory", playerId, "items")),
       data:{ ...item.inventory, quantidade:item.quantidade, adquiridoEm:serverTimestamp() } }));
+    if (missionDone && mission.reward) {
+      awardedItems.push({ itemId:mission.reward.catalogId, name:mission.reward.nome, quantidade:1 });
+      inventoryAwards.push({ ref:doc(collection(db, "player_inventory", playerId, "items")), data:{ ...mission.reward, adquiridoEm:serverTimestamp() } });
+    }
     const removalQuantities = new Map();
     for (const item of itemsRemovidos) {
       if (!Number.isSafeInteger(item.quantidade) || item.quantidade < 1) throw new Error("Quantidade de gasto inválida.");
@@ -2982,6 +2989,9 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       if (!ficha.exists() || !ficha.data().atributosBase || ficha.data().progressionStatus === "legacy_frozen") {
         throw new Error("Esta ficha é legado congelado e não pode receber XP.");
       }
+      // Só encerra a missão que a cena traz ou que a ADM marcou como cumprida.
+      const missions = missionState(playerData), endsMission = mission && (mission.linked || missionDone);
+      if (endsMission && missions.aberta?.id !== mission.open.id) throw new Error("A missão do jogador mudou. Abra a avaliação de novo.");
       const newXP = (Number(playerData.xp) || 0) + amount;
       const progression = progressionAfterXP(playerData.nivel, playerData.pontos, newXP);
       const inventorySpends = await Promise.all([...removalQuantities].map(async ([itemId, quantidade]) => {
@@ -3010,10 +3020,12 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         }
         transaction.update(requestRef, { participants: evaluated,
           status: completed ? "completed" : "in_review",
+          ...(endsMission ? { missao:{ id:mission.open.id, titulo:mission.open.titulo, objetivo:mission.open.objetivo, parada:mission.open.parada,
+            rank:mission.open.rank, bento:mission.open.bento, fichaId:playerId, cumprida:missionDone } } : {}),
           updatedAt: serverTimestamp() });
       }
       transaction.update(player.ref, { xp: newXP, ryous: (Number(playerData.ryous) || 0) + ryous,
-        nivel: progression.level, pontos: progression.points });
+        nivel: progression.level, pontos: progression.points, ...(endsMission ? { missaoParada:endMission(missions, missionDone) } : {}) });
       for (const award of inventoryAwards) transaction.set(award.ref, award.data);
       for (const spend of inventorySpends) transaction.update(spend.ref, spend.remaining > 0
         ? { quantidade:spend.remaining } : { vendido:true, vendidoEm:serverTimestamp() });
@@ -4596,7 +4608,7 @@ async function loadXPRequests() {
     // Rotas pendentes ligadas às cenas: mostram à ADM qual bento a viagem exigiu e se ele foi preparado na cena.
     const pendingRoutes = await getDocs(query(collection(db, "map_routes"), where("scenePending", "==", true)))
       .then(result => result.docs.map(item => item.data())).catch(error => { console.error("Falha ao carregar as rotas das cenas", error); return []; });
-    const bentoLines = request => pendingRoutes.filter(route => route.sceneId === request.id && route.bentoExigido).map(route => `<p style="padding:8px 10px;border:1px solid #ff6b5e;border-radius:7px;background:#4a1218;color:#ffe3df">🍱 Rota ${escapeHTML(route.name || "sem nome")}: exige Bento ${escapeHTML(route.bentoExigido)}, ${route.bentoPessoas > 1 ? `1 para ${Number(route.bentoPessoas)} pessoas, feito por ${escapeHTML(route.bentoCozinheiroNick)}. Confira se o cozinheiro estava no local da partida` : "1 por viajante"}. ${route.bentoEmCena
+    const bentoLines = request => pendingRoutes.filter(route => route.sceneId === request.id && route.bentoExigido).map(route => `<p style="padding:8px 10px;border:1px solid #ff6b5e;border-radius:7px;background:#4a1218;color:#ffe3df">🍱 Rota ${escapeHTML(route.name || "sem nome")}: exige Bento ${escapeHTML(route.bentoExigido)}, ${route.bentoPessoas > 1 ? `1 para ${Number(route.bentoPessoas)} pessoas, feito por ${escapeHTML(route.bentoCozinheiroNick)}${route.bentoCozinheiroId ? ". Confira se o cozinheiro estava no local da partida" : ""}` : "1 por viajante"}. ${route.bentoEmCena
       ? "<strong>Preparo na cena: confira se os recursos da receita existem.</strong>"
       : `Usa ${escapeHTML(route.bentoNome || "bento")} do inventário.`}</p>`).join("");
 
@@ -4618,7 +4630,7 @@ async function loadXPRequests() {
         ${sourceLine(request)}
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         ${bentoLines(request)}
-        ${request.missao ? `<p style="padding:8px 10px;border:1px solid #ffcf71;border-radius:7px;color:#ffe0a3">📜 Missão da casa ${escapeHTML(request.missao.parada)} (rank ${escapeHTML(request.missao.rank)}): ${escapeHTML(request.missao.titulo)}. Objetivo: ${escapeHTML(request.missao.objetivo)} A casa já pagou ${escapeHTML(request.missao.bento)}. Aprovar a cena encerra a missão.</p>` : ""}
+        ${request.missao ? `<p style="padding:8px 10px;border:1px solid #ffcf71;border-radius:7px;color:#ffe0a3">📜 Missão da casa ${escapeHTML(request.missao.parada)} (rank ${escapeHTML(request.missao.rank)}): ${escapeHTML(request.missao.titulo)}. Objetivo: ${escapeHTML(request.missao.objetivo)} ${request.missao.cumprida === undefined ? `Recompensa: ${escapeHTML(request.missao.bento)}. Confirme em “Avaliar” se a cena cumpriu a missão.` : request.missao.cumprida ? "✓ Missão cumprida." : "Missão não cumprida."}</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
         <div class="jutsu-bloco" style="margin:12px 0 0">${resumoJutsu(request)}<div data-jutsu-form></div></div>
         ${pendingRequests.includes(request) && !["completed", "jutsu_done"].includes(request.status) ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}
@@ -4704,6 +4716,51 @@ function clearXPRequestContext() {
   document.getElementById("xp-submit").textContent = "Adicionar XP";
 }
 
+// Mostra na avaliação a missão aberta do jogador (restaurantes e casas de chá do mapa) e a recompensa que a aprovação entrega.
+// Devolve { open, linked, reward }, ou null quando não há missão a encerrar. "linked": o jogador marcou a missão ao enviar a cena.
+async function showRequestMission(request, playerId, context) {
+  let box = document.getElementById("xp-request-mission");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "xp-request-mission";
+    box.style.cssText = "margin-top:10px;padding:10px;border:1px solid #ffcf71;border-radius:7px;color:#ffe0a3;text-align:left";
+    document.getElementById("xp-request-context").append(box);
+  }
+  const line = (tag, text, css = "margin:6px 0") => {
+    const node = document.createElement(tag);
+    node.textContent = text; node.style.cssText = `display:block;${css}`;
+    return node;
+  };
+  const show = (...content) => { if (activeXPRequestContext === context) { box.replaceChildren(...content); box.hidden = !content.length; } };
+  const sent = request.missao?.fichaId === playerId ? request.missao : null;
+  show(...(sent ? ["Carregando a missão…"] : []));
+  try {
+    const open = missionState((await getDoc(doc(db, "fichas", playerId))).data()).aberta;
+    if (!open || (sent && sent.id !== open.id)) {
+      show(...(sent ? [`📜 A missão “${sent.titulo}”, da casa ${sent.parada}, já foi encerrada. Nenhum bento será entregue por ela.`] : []));
+      return null;
+    }
+    let reward = null;
+    if (owesBento(open)) {
+      const response = await fetch("data/oficios.json?v=animais2");
+      if (!response.ok) throw new Error("não foi possível carregar os bentos");
+      reward = missionReward(open, (await response.json()).bentos);
+    }
+    const label = line("label", "", "color:inherit;text-align:left"), check = document.createElement("input");
+    check.type = "checkbox"; check.id = "xp-mission-done"; check.checked = Boolean(sent);
+    check.style.cssText = "width:auto;margin:0 8px 0 0";
+    label.append(check, `A cena cumpriu a missão. ${reward ? `Ao confirmar, ${reward.nome} vai para o inventário do jogador.` : `${open.bento} já foi entregue no aceite, pela regra antiga; não será entregue de novo.`}`);
+    show(line("strong", `📜 ${open.titulo} · rank ${open.rank} · ${open.parada}`, ""), line("p", `Objetivo: ${open.objetivo}`),
+      ...(sent ? [] : [line("p", "O jogador está com esta missão aberta, mas não a marcou nesta cena.")]), label,
+      ...(sent ? [line("small", "Desmarcada, o XP é dado sem o bento e a missão se encerra como não cumprida.", "margin-top:6px")] : []));
+    return { open, linked:Boolean(sent), reward };
+  } catch (error) {
+    console.error("Falha ao carregar a missão da cena", error);
+    show(`Não foi possível carregar a missão desta cena: ${error.message}. Desvincule e abra a avaliação de novo antes de confirmar.`);
+    throw error;
+  }
+}
+
 function prepareXPRequestEvaluation(request, playerId) {
   if (!request || request.status === "cancelled") return;
   const playerSelect = document.getElementById("xp-player");
@@ -4718,6 +4775,8 @@ function prepareXPRequestEvaluation(request, playerId) {
   }
 
   activeXPRequestContext = { requestId: request.id, playerId };
+  activeXPRequestContext.mission = showRequestMission(request, playerId, activeXPRequestContext);
+  activeXPRequestContext.mission.catch(() => {});  // a falha aparece no quadro e volta ao confirmar
   document.querySelector('[data-tab="xp"]')?.click();
   playerSelect.value = playerId;
   playerSelect.dispatchEvent(new Event("change", { bubbles: true }));

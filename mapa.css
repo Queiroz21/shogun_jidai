@@ -526,6 +526,7 @@ body.map-page #top-header { position:sticky; }
 .kitchen-reward img { flex:none; width:40px; height:40px; image-rendering:pixelated; }
 .kitchen-bento img { flex:none; width:64px; height:64px; image-rendering:pixelated; }
 .kitchen-bento p { color:#e2cfae; font-size:13px; }
+#kitchen-dialog .kitchen-tabs { padding-bottom:0; } .kitchen-tabs .kitchen-ranks { flex-wrap:nowrap; } #kitchen-dialog .kitchen-tabs button { flex:1; font-weight:bold; }
 .kitchen-actions, .kitchen-choices, .kitchen-ranks { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 #kitchen-dialog .kitchen-ranks button[aria-pressed="true"] { border-color:#ffcf71; background:#ffcf71; color:#24140f; font-weight:bold; }
 #kitchen-dialog select { max-width:100%; min-height:38px; padding:5px 8px; border:1px solid #b0763f; border-radius:7px; background:#1b0e0a; color:#fdf3df; font:inherit; font-size:14px; }

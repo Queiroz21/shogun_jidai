@@ -9,7 +9,7 @@ import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap,
 import { collectTileFor, drawLocalItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=4";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=2";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
-import { openKitchen } from "./cozinha.js?v=cozinha1";
+import { openKitchen } from "./cozinha.js?v=cozinha3";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -1609,8 +1609,10 @@ async function myBentos() {
 async function bentoCheck(need) {
   const bentos = await myBentos();
   const rankOk = item => BENTO_RANKS.indexOf(item.ranking || item.rank || "E") >= BENTO_RANKS.indexOf(need.rank);
-  const ok = bentos.filter(rankOk)
-    .sort((a, b) => BENTO_RANKS.indexOf(a.ranking || a.rank || "E") - BENTO_RANKS.indexOf(b.ranking || b.rank || "E"));
+  // Bento comprado numa casa do mapa serve 2 (campo "pessoas"): só ele vale na opção de 2 pessoas sem cozinheiro, e fica por último na individual.
+  const serves = item => Number(item.pessoas) || 1;
+  const ok = bentos.filter(item => rankOk(item) && (!routeProvisions.house || serves(item) >= routeProvisions.people))
+    .sort((a, b) => serves(a) - serves(b) || BENTO_RANKS.indexOf(a.ranking || a.rank || "E") - BENTO_RANKS.indexOf(b.ranking || b.rank || "E"));
   return { ...need, bento:ok[0] || null, total:bentos.length };
 }
 
@@ -1672,16 +1674,21 @@ async function finishRoute() {
         cookNeed = need;
       } else {
         const check = await bentoCheck(need);
+        if (!check.bento && routeProvisions.house) {
+          help.textContent = `Esta rota exige Bento ${need.rank} (${bentoName(need.rank)}) ou melhor, comprado em restaurante ou casa de chá (serve 2 pessoas), e você não tem um. Compre no balcão ou trace a rota de novo com outra provisão.`;
+          return;
+        }
         if (!check.bento) {
           help.innerHTML = `Esta rota exige <b>${bentoLabel(need.rank)}</b> ou melhor (${escapeHtml(need.why)}).`;
           showBentoNeed(need, true);
           return;
         }
         bentoFields = { bentoExigido:check.rank, bentoItemId:check.bento.id, bentoNome:String(check.bento.nome || "").slice(0, 80) };
+        if (routeProvisions.house) routeProvisions.cookNick = String(check.bento.compradoEm || "casa do mapa").slice(0, 80);
       }
     }
     if (bentoFields.bentoExigido && routeProvisions.people > 1) Object.assign(bentoFields, {
-      bentoPessoas:routeProvisions.people, bentoCozinheiroId:routeProvisions.cookId, bentoCozinheiroNick:routeProvisions.cookNick
+      bentoPessoas:routeProvisions.people, ...(routeProvisions.house ? {} : { bentoCozinheiroId:routeProvisions.cookId }), bentoCozinheiroNick:routeProvisions.cookNick
     });
     // Viagem feita por fora: a cena já estava aprovada antes de a rota existir. Avisa e marca para a ADM aplicar a Fadiga de Viagem.
     if (scene && SCENE_APPROVED.includes(scene.status) && !isAdmin) {
@@ -2988,7 +2995,7 @@ document.getElementById("open-route").addEventListener("click", () => {
   loadMyScenes().then(fillSceneSelect).catch(error => console.warn("Não foi possível carregar suas cenas", error));
 });
 document.getElementById("close-route-dialog").addEventListener("click", () => document.getElementById("route-dialog").close());
-const syncRouteCook = () => { document.getElementById("route-cook-field").hidden = document.getElementById("route-people").value === "1"; };
+const syncRouteCook = () => { document.getElementById("route-cook-field").hidden = ["1", "house"].includes(document.getElementById("route-people").value); };
 document.getElementById("route-people").addEventListener("change", syncRouteCook);
 // Bento de grupo: confere na ficha do cozinheiro se a skill dele serve essa quantidade de pessoas.
 async function groupCook(people, nick) {
@@ -3002,10 +3009,17 @@ async function groupCook(people, nick) {
 document.getElementById("route-form").addEventListener("submit", async event => {
   event.preventDefault();
   const start = event.currentTarget.querySelector('[type="submit"]'), message = document.getElementById("route-cook-message");
-  const people = Number(document.getElementById("route-people").value);
+  // "house": bento comprado em restaurante ou casa de chá, que serve 2 sem precisar de cozinheiro.
+  const house = document.getElementById("route-people").value === "house";
+  const people = house ? 2 : Number(document.getElementById("route-people").value);
   let cook = {};
   message.textContent = "";
-  if (people > 1) {
+  if (house && document.getElementById("route-bento").value === "scene") {
+    message.textContent = "O bento comprado sai do inventário. Troque Provisões para “Usar bento do inventário”.";
+    message.scrollIntoView({ block:"center" });
+    return;
+  }
+  if (people > 1 && !house) {
     start.disabled = true;
     try { cook = await groupCook(people, document.getElementById("route-cook").value.trim()); }
     catch (error) { message.textContent = error.message; message.scrollIntoView({ block:"center" }); return; }
@@ -3019,7 +3033,7 @@ document.getElementById("route-form").addEventListener("submit", async event => 
   routeProvisions = {
     mission:document.getElementById("route-mission").value, rank:document.getElementById("route-rank").value,
     duration, wholeDay:duration === "short" ? false : duration === "whole" ? true : null,
-    cookInScene:document.getElementById("route-bento").value === "scene", people, ...cook
+    cookInScene:document.getElementById("route-bento").value === "scene", people, house, ...cook
   };
   document.getElementById("route-dialog").close();
   routeMode = true; routeDraft = []; placing = false; closeSheet();
