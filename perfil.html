@@ -742,7 +742,7 @@ height: auto;
 <section class="attributes-section" id="perfil-invocacoes" aria-label="Contratos de invocação"><div class="profile-tab-heading"><h2>Minhas invocações</h2><a href="invocacoes.html" class="profile-action">Abrir árvore de invocações</a></div><div id="perfil-invocacoes-list" role="status">Carregando contratos…</div></section>
 <section class="attributes-section" id="inuzuka-cao" aria-label="Ficha do cão Inuzuka" hidden>
     <h2>🐾 Meu parceiro canino</h2>
-    <p>Mini ficha do filhote. Os atributos são derivados dos seus atributos atuais. Sem Rank registrado, o parceiro aparece como filhote Rank E. A evolução semanal precisa ser validada pela staff.</p>
+    <p>Mini ficha do filhote. Os atributos são derivados dos seus atributos atuais. O cão começa no Rank E e sobe um Rank a cada duas semanas depois de registrado. Para passar do Rank A, precisa do check de Alfa, dado pela ADM.</p>
     <div id="inuzuka-caes"></div>
     <p>O cão age com estes valores quando atua sozinho. Técnicas conjuntas seguem a regra do Jutsu. <a href="clas.html#inuzuka">Ver o clã Inuzuka na Wiki</a>.</p>
   </section>
@@ -784,8 +784,8 @@ import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "
 import { fichaAtiva } from "./ficha-ativa.js";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
-import { extrasDosCaes } from "./inuzuka-cao.js?v=2";
-import { renderCaes } from "./perfil-cao.js?v=1";
+import { extrasDosCaes } from "./inuzuka-cao.js?v=3";
+import { renderCaes } from "./perfil-cao.js?v=2";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
 import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=caes1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
@@ -798,6 +798,7 @@ import { setupCarga } from "./perfil-carga.js?v=bolsa-perfil1";
     doc,
     getDoc,
     getDocs,
+    serverTimestamp,
     setDoc,
     updateDoc
   } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -1026,7 +1027,7 @@ renderInuzukaCao();
 
 function renderInuzukaCao() {
   renderCaes(document.getElementById("inuzuka-cao"), userData,
-    (caminho, valor) => updateDoc(doc(db, "fichas", currentFichaUID), { [caminho]: valor }));
+    campos => updateDoc(doc(db, "fichas", currentFichaUID), campos), serverTimestamp);
 }
 
 function setupLevelAttributes(fichaId) {

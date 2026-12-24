@@ -80,7 +80,7 @@
    "regiao": "Fogo",
    "passiva": "Parceiros Caninos",
    "bonus_arvore": "",
-   "efeito": "A cada semana real o cão sobe de rank e habilidades (executa jutsus um rank acima do seu). Atributos do cão: E/C = 1/4 dos do dono, B/A = 2/4, S = 3/4. Líder do clã herda 3 filhotes; se um cão morrer, recomeça o treino com novo filhote."
+   "efeito": "A cada duas semanas reais depois de registrado, o cão sobe de rank e habilidades (executa jutsus um rank acima do seu). Sem o check de Alfa, para no Rank A. Atributos do cão: E/C = 1/4 dos do dono, B/A = 2/4, S = 3/4, última fase = 100%. Líder do clã herda 3 filhotes; se um cão morrer, recomeça o treino com novo filhote."
   },
   {
    "id": "Nara",

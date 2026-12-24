@@ -186,6 +186,25 @@ service cloud.firestore {
             && isValidInitialAttributes(next.atributosBase, 100)));
     }
 
+    // Cão Inuzuka: o dono grava nome, fotos e, uma vez só, a data de registro (a do servidor).
+    // O Rank sai dessa data; o check de Alfa é só da ADM. O segundo cão exige nível 30.
+    function validCaoUpdate(userId, campo, nivelMinimo) {
+      let old = resource.data;
+      let next = request.resource.data;
+      let antes = old.get(campo, {});
+      let depois = next.get(campo, {});
+      let mudou = depois.diff(antes).affectedKeys();
+      return request.auth != null
+        && next.diff(old).affectedKeys().hasOnly([campo])
+        && !isLegacyFrozen(old)
+        && old.cla == 'Inuzuka' && old.get('nivel', 1) >= nivelMinimo
+        && mudou.hasOnly(['nome', 'fotos', 'foto', 'desde'])
+        && (!mudou.hasAny(['nome']) || (depois.nome is string && depois.nome.size() > 0 && depois.nome.size() <= 60))
+        && (!mudou.hasAny(['fotos']) || (depois.fotos is map && depois.fotos.keys().hasOnly(['f1', 'f2', 'f3', 'f4'])))
+        && (!mudou.hasAny(['desde']) || (!('desde' in antes) && depois.desde == request.time))
+        && ownsFicha(userId);
+    }
+
     function isValidStartingAttributes(values) {
       return isValidInitialAttributes(values, 100) || isValidInitialAttributes(values, 0);
     }
@@ -331,6 +350,8 @@ service cloud.firestore {
         && request.resource.data.inicialBonus2 == true
         && request.resource.data.progressionStatus == 'active';
       allow update: if validAttributeUpdate(userId);
+      allow update: if validCaoUpdate(userId, 'caoInuzuka', 1);
+      allow update: if validCaoUpdate(userId, 'caoInuzuka2', 30);
       allow update: if request.auth != null
         && !isLegacyFrozen(resource.data)
         // Nenhuma conta cliente, inclusive ADM, compra Skills sem validação no servidor.
@@ -339,7 +360,7 @@ service cloud.firestore {
           isAdmin() ||
           (
             ownsFicha(userId)
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'mokutonObraLiberado', 'jutsus'])
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'mokutonObraLiberado', 'jutsus', 'caoInuzuka', 'caoInuzuka2'])
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pontos']) || validSkillLevelUp())
             // origem (base do clã ou zona errante): o jogador escolhe uma vez; depois só a ADM muda.
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['origem'])

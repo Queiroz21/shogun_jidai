@@ -1,5 +1,5 @@
 import { atributosBase } from "./ficha-base.js";
-import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=2";
+import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=3";
 import { prepareAvatar } from "./perfil-ficha.js?v=caes1";
 
 const el = (tag, props = {}, ...filhos) => {
@@ -12,21 +12,44 @@ const retrato = (foto, alt) => foto
   ? el("img", { className: "profile-avatar", src: foto, alt })
   : el("span", { className: "profile-avatar", textContent: "🐾", ariaHidden: "true" });
 
-// salvar(caminho, valor) grava só o campo alterado, para nunca mexer no Rank validado pela staff.
-export function renderCaes(panel, userData, salvar) {
+const dia = ms => new Date(ms).toLocaleDateString("pt-BR");
+
+function textoDaEvolucao(cao, { proxima, esperaAlfa }) {
+  if (!cao.desde) return "Salve o nome para registrar o cão: a contagem do Rank começa nesse dia.";
+  if (esperaAlfa) return "Para passar do Rank A, o cão precisa do check de Alfa, dado pela ADM.";
+  return proxima ? `Próxima evolução em ${dia(proxima)}.` : "O cão chegou à última fase.";
+}
+
+// salvar(campos) grava só os campos alterados ({ "caoInuzuka.nome": valor }); registro() é a data do servidor.
+export function renderCaes(panel, userData, salvar, registro) {
   const caes = caesDaFicha(userData);
   panel.hidden = !caes.length;
   document.getElementById("inuzuka-caes").replaceChildren(...caes.map((item, indice) => cartao(item, indice, caes.length)));
 
-  function cartao({ campo, cao, nome, rank, fase, foto, atributos, recursos }, indice, total) {
+  // Cão que já tinha nome antes da contagem automática: começa a contar agora.
+  for (const { campo, cao } of caes) {
+    if (!cao.nome || cao.desde) continue;
+    userData[campo] = { ...cao, desde: new Date() };
+    salvar({ [`${campo}.desde`]: registro() })
+      .then(() => renderCaes(panel, userData, salvar, registro))
+      .catch(error => { userData[campo] = cao; console.error("Falha ao registrar o cão Inuzuka", error); });
+  }
+
+  function cartao({ campo, cao, nome, rank, fase, foto, evolucao, atributos, recursos }, indice, total) {
     const status = el("p", { className: "inuzuka-cao-status" });
     status.setAttribute("role", "status");
     const atual = el("div", { className: "inuzuka-cao-atual" }, retrato(foto, "Aparência atual do cão"),
       el("p", {}, el("strong", { textContent: "Rank: " }), `${rank} · ${fase.nome} dos atributos do shinobi`));
 
+    const andamento = el("p", { textContent: textoDaEvolucao(cao, evolucao) });
+
+    // O primeiro nome salvo registra o cão: é dessa data que o Rank conta.
     const guardar = async (subcampo, valor) => {
-      await salvar(`${campo}.${subcampo}`, valor);
-      const dados = userData[campo] = { ...userData[campo] };
+      const registrar = subcampo === "nome" && !userData[campo]?.desde;
+      await salvar({ [`${campo}.${subcampo}`]: valor, ...(registrar && { [`${campo}.desde`]: registro() }) });
+      const dados = userData[campo] = { ...userData[campo], ...(registrar && { desde: new Date() }) };
+      const novo = caesDaFicha(userData).find(outro => outro.campo === campo);
+      andamento.textContent = textoDaEvolucao(novo.cao, novo.evolucao);
       const [chave, fase] = subcampo.split(".");
       dados[chave] = fase ? { ...dados[chave], [fase]: valor } : valor;
     };
@@ -81,7 +104,7 @@ export function renderCaes(panel, userData, salvar) {
 
     return el("article", { className: "inuzuka-cao-cartao" },
       ...(total > 1 ? [el("h3", { textContent: `${indice + 1}º cão` })] : []),
-      atual, el("label", { htmlFor: input.id, textContent: "Nome do cão" }),
+      atual, andamento, el("label", { htmlFor: input.id, textContent: "Nome do cão" }),
       el("div", { className: "inuzuka-cao-name" }, input, botao),
       el("p", { textContent: "Aparências (JPG ou PNG): cadastre as quatro quando quiser. A foto troca sozinha quando o cão muda de fase." }),
       fases, status, tabela, listaRecursos);

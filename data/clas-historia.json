@@ -136,7 +136,11 @@
   "Inuzuka": [
    [
     "O cão evolui sozinho?",
-    "Sim. A evolução semanal de Rank precisa ser registrada na ficha. Os oito atributos do cão acompanham os do dono: Ranks E, D e C usam 1/4; B e A usam 1/2; S usa 3/4. O portal mostra a mini ficha do parceiro no Perfil Inuzuka. Os valores são inteiros, arredondados para baixo, e o cão usa sua própria ficha quando age sozinho. Ele passa a executar jutsus um Rank acima do seu conforme a passiva do clã."
+    "Sim. Depois de registrado no Perfil, o cão sobe um Rank a cada duas semanas reais: começa no E e chega ao A em oito semanas. Os oito atributos dele acompanham os do dono: Ranks E, D e C usam 1/4; B e A usam 2/4; S usa 3/4 e, na última fase, 100%. Os valores são inteiros, arredondados para baixo, e o cão usa a própria ficha quando age sozinho. Ele executa jutsus um Rank acima do seu, conforme a passiva do clã."
+   ],
+   [
+    "O que é o cão Alfa?",
+    "É um check que só a ADM marca. Sem ele, o cão para no Rank A. Com ele, o cão pode chegar ao Rank S, duas semanas depois do A, e à fase de 100%, duas semanas depois do S."
    ],
    [
     "Quando ganho o segundo cão?",
@@ -144,7 +148,7 @@
    ],
    [
     "A aparência do cão muda com o tempo?",
-    "Sim. No Perfil, você pode cadastrar quatro aparências para cada cão: 1/4, 2/4, 3/4 e 100%. A foto troca sozinha quando o Rank registrado leva o cão à fase seguinte. O Rank que leva à fase de 100% ainda não foi definido."
+    "Sim. No Perfil, você pode cadastrar quatro aparências para cada cão: 1/4, 2/4, 3/4 e 100%. A foto troca sozinha quando o Rank leva o cão à fase seguinte."
    ],
    [
     "E se o cão morrer?",

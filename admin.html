@@ -324,6 +324,7 @@
         <button type="button" class="tab-btn" data-tab="invocacoes-jogador">Invocações do Jogador</button>
         <button type="button" class="tab-btn" data-tab="add-inv-player">Adicionar Invocação ao Jogador</button>
         <button type="button" class="tab-btn" data-tab="add-doujutsu">Adicionar Doujutsu</button>
+        <button type="button" class="tab-btn" data-tab="cao-alfa">Cão Alfa (Inuzuka)</button>
       </div>
       <div class="admin-subtabs" id="admin-group-habilidades" data-admin-panel="habilidades" hidden>
         <button type="button" class="tab-btn" data-tab="skills">Editar Skills</button>
@@ -558,6 +559,20 @@
           </div>
           <div style="display:flex; gap:8px;"><button type="submit" class="btn-submit">Adicionar Doujutsu</button></div>
         </form>
+      </div>
+    </div>
+
+    <!-- Conteúdo Aba: Cão Alfa (Inuzuka) -->
+    <div id="cao-alfa-tab" class="tab-content">
+      <div class="form-container">
+        <h2 style="color: #4af; margin-top: 0">Cão Alfa (Inuzuka)</h2>
+        <p>Sem o check de Alfa, o cão para no Rank A. Com ele, segue para o Rank S e, duas semanas depois, para 100%.</p>
+        <div class="form-group">
+          <label for="cao-alfa-player">Jogador</label>
+          <select id="cao-alfa-player"><option value="">Carregando...</option></select>
+        </div>
+        <div id="cao-alfa-lista" class="form-group"></div>
+        <p id="cao-alfa-message" role="status"></p>
       </div>
     </div>
 
@@ -1067,6 +1082,6 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=dupla1"></script>
+  <script type="module" src="admin.js?v=cao-alfa1"></script>
 </body>
 </html>

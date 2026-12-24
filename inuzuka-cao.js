@@ -1,8 +1,16 @@
 import { atributosBase, recursosDaFicha } from "./ficha-base.js";
 
-const FATOR = { E: 1 / 4, D: 1 / 4, C: 1 / 4, B: 1 / 2, A: 1 / 2, S: 3 / 4 };
+const DUAS_SEMANAS = 14 * 24 * 60 * 60 * 1000;
 
-// Aparências que o jogador cadastra; a do momento segue a fração do Rank registrado.
+// Uma etapa a cada duas semanas reais, contadas do registro do cão. Passar do Rank A exige o check de Alfa (ADM).
+const ETAPAS = [
+  { rank: "E", fator: 1 / 4 }, { rank: "D", fator: 1 / 4 }, { rank: "C", fator: 1 / 4 },
+  { rank: "B", fator: 1 / 2 }, { rank: "A", fator: 1 / 2 },
+  { rank: "S", fator: 3 / 4 }, { rank: "S", fator: 1 }
+];
+const ETAPA_S = 5;
+
+// Aparências que o jogador cadastra; a do momento segue a fração do Rank atual.
 export const FASES = [
   { id: "f1", fator: 1 / 4, nome: "¼" },
   { id: "f2", fator: 1 / 2, nome: "2/4" },
@@ -13,11 +21,24 @@ export const FASES = [
 // O segundo cão só existe a partir do nível 30.
 const VAGAS = [{ campo: "caoInuzuka", nivel: 1 }, { campo: "caoInuzuka2", nivel: 30 }];
 
-export function fichaCaoInuzuka(base, rank = "E") {
-  const faixa = Object.hasOwn(FATOR, rank) ? rank : "E";
+const emMs = data => data?.toMillis?.() ?? (data instanceof Date ? data.getTime() : null);
+
+// { rank, fator, proxima, esperaAlfa }: "proxima" é a data (ms) da etapa seguinte, quando ela já está marcada.
+export function evolucaoDoCao(cao, agora = Date.now()) {
+  const desde = emMs(cao?.desde);
+  if (desde === null) return { ...ETAPAS[0], proxima: null, esperaAlfa: false };
+  const alfaEm = cao.alfa === true ? emMs(cao.alfaEm) ?? desde : null;
+  const inicioS = alfaEm === null ? null : Math.max(desde + ETAPA_S * DUAS_SEMANAS, alfaEm);
+  const inicios = ETAPAS.map((_, i) => i < ETAPA_S ? desde + i * DUAS_SEMANAS
+    : inicioS === null ? null : inicioS + (i - ETAPA_S) * DUAS_SEMANAS);
+  const atual = Math.max(0, inicios.findLastIndex(inicio => inicio !== null && inicio <= agora));
+  return { ...ETAPAS[atual], proxima: inicios[atual + 1] ?? null, esperaAlfa: atual === ETAPA_S - 1 && inicioS === null };
+}
+
+export function fichaCaoInuzuka(base, { rank, fator } = ETAPAS[0]) {
   const valores = Object.fromEntries(Object.keys(atributosBase).map(id =>
-    [id, Math.floor((Number(base?.[id]) || 0) * FATOR[faixa])]));
-  return { rank: faixa, fator: FATOR[faixa], atributos: valores, recursos: recursosDaFicha(valores) };
+    [id, Math.floor((Number(base?.[id]) || 0) * fator)]));
+  return { rank, fator, atributos: valores, recursos: recursosDaFicha(valores) };
 }
 
 const fotoValida = foto => typeof foto === "string" && /^data:image\/(jpeg|png);base64,/.test(foto) ? foto : null;
@@ -37,8 +58,9 @@ export function caesDaFicha(userData) {
   if (userData.cla !== "Inuzuka" || !base || userData.progressionStatus === "legacy_frozen") return [];
   return VAGAS.filter(vaga => (Number(userData.nivel) || 1) >= vaga.nivel).map(({ campo }) => {
     const cao = userData[campo] ?? {};
-    const ficha = fichaCaoInuzuka(base, cao.rank ?? "E");
-    return { ...ficha, campo, cao, nome: cao.nome ?? "", fase: FASES.find(fase => fase.fator === ficha.fator), foto: fotoAtual(cao, ficha.fator) };
+    const evolucao = evolucaoDoCao(cao);
+    const ficha = fichaCaoInuzuka(base, evolucao);
+    return { ...ficha, evolucao, campo, cao, nome: cao.nome ?? "", fase: FASES.find(fase => fase.fator === ficha.fator), foto: fotoAtual(cao, ficha.fator) };
   });
 }
 
