@@ -189,14 +189,14 @@ export async function prepareAvatar(file) {
 }
 
 // Faixa extra abaixo da ficha, só para quem tem parceiro canino.
-async function drawCao(ctx, cao) {
+async function drawCao(ctx, cao, cor) {
   ctx.textAlign = "left";
-  ctx.fillStyle = "#668572";
+  ctx.fillStyle = cor.borda;
   ctx.fillRect(52, 1040, 976, 3);
-  ctx.fillStyle = "#536255";
+  ctx.fillStyle = cor.apoio;
   ctx.font = "600 22px system-ui";
   ctx.fillText("Extra · Parceiro canino", 52, 1086);
-  ctx.fillStyle = "#263e34";
+  ctx.fillStyle = cor.tinta;
   ctx.font = "bold 42px Georgia";
   ctx.fillText(cao.name, 52, 1134, 710);
   ctx.font = "20px system-ui";
@@ -206,21 +206,21 @@ async function drawCao(ctx, cao) {
   cao.attributes.forEach(([code, value], index) => {
     const x = 52 + index % 4 * 179;
     const y = 1186 + Math.floor(index / 4) * 54;
-    ctx.fillStyle = "#e1e5d0";
+    ctx.fillStyle = cor.faixa;
     ctx.fillRect(x, y, 168, 46);
-    ctx.fillStyle = "#6f3744";
+    ctx.fillStyle = cor.sigla;
     ctx.font = "bold 20px system-ui";
     ctx.fillText(code, x + 50, y + 30);
-    ctx.fillStyle = "#263e34";
+    ctx.fillStyle = cor.tinta;
     ctx.font = "bold 22px system-ui";
     ctx.fillText(value, x + 120, y + 30);
   });
 
-  ctx.fillStyle = "#668572";
+  ctx.fillStyle = cor.borda;
   ctx.fillRect(800, 1062, 228, 228);
-  ctx.fillStyle = "#dedfc9";
+  ctx.fillStyle = cor.fundoFoto;
   ctx.fillRect(806, 1068, 216, 216);
-  ctx.fillStyle = "#a33c4e";
+  ctx.fillStyle = cor.selo;
   ctx.font = "80px serif";
   ctx.fillText("犬", 914, 1205);
   if (/^data:image\/(jpeg|png);base64,/.test(cao.foto ?? "")) {
@@ -231,9 +231,9 @@ async function drawCao(ctx, cao) {
 
   cao.resources.forEach(([name, value], index) => {
     const x = 52 + index * 246;
-    ctx.fillStyle = "#e1e5d0";
+    ctx.fillStyle = cor.faixa;
     ctx.fillRect(x, 1312, 230, 76);
-    ctx.fillStyle = "#263e34";
+    ctx.fillStyle = cor.tinta;
     ctx.font = "20px system-ui";
     ctx.fillText(name, x + 115, 1342);
     ctx.font = "bold 25px system-ui";
@@ -399,7 +399,7 @@ export async function downloadSheetImage(sheet, radar) {
     ctx.font = "18px system-ui";
     ctx.fillText(sheet.scaleLabel, 777, 835 + offset);
     for (const cao of caes) {
-      await drawCao(ctx, cao);
+      await drawCao(ctx, cao, cor);
       ctx.translate(0, 372);
     }
   } finally {
