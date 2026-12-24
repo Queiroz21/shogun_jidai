@@ -1886,6 +1886,8 @@ function errantAreaAt(location) {
 // Os 3 locais-base com foto usam os caminhos e spawns já aprovados; o resto é gerado pela região (X-Y).
 const BASE_TILE_MAPS = { "base-coroa":{ zone:"neve", routes:"snow" }, "base-deserto":{ zone:"deserto", routes:"desert" } };
 let forestPreset = null;
+// Semente do sorteio do mapa: o local aprovado guarda a do pedido (campo semente) e continua com o mapa visto em análise.
+const mapSeed = location => (!location.lot && location.semente) || location.id;
 async function buildRegionModel(location, tileset) {
   if (location.lot) {
     const lot = villageLots.get(lotKey(location.lot.dx, location.lot.dy));
@@ -1902,7 +1904,7 @@ async function buildRegionModel(location, tileset) {
     return { ...generateRegionMap(location, tileset.manifest, { zone:zoneById(base.zone), paths:data.paths, spawns:data.spawns }), routePaths:data.paths };
   }
   if (ROAD_STOPS[location.type]) return roadStopModel(location, tileset.manifest);
-  return generateRegionMap(location, tileset.manifest);
+  return generateRegionMap({ ...location, id:mapSeed(location) }, tileset.manifest);
 }
 // Mapa local gerado pela região, com o restaurante ou a casa de chá no centro (startPieces) enquanto a ADM não desenhar por cima.
 function roadStopModel(location, manifest) {
@@ -1925,7 +1927,7 @@ async function collectAt(location, model, tileset) {
   const area = editorAreaAt(location);
   if (!area || area.categoria === "mar") return { groups:[], spots:[] };
   const { items, bands, animals } = await loadCollectCatalog();
-  const random = seededRandom(`${location.id}:coleta`), tiles = tileset.manifest.tiles;
+  const seed = mapSeed(location), random = seededRandom(`${seed}:coleta`), tiles = tileset.manifest.tiles;
   let drawn = drawLocalItems(area.id, items, bands, random);
   // Só a base do clã tem mínimo garantido; os outros lotes dela seguem o sorteio comum.
   if (location.clanBase && !location.lot) drawn = guaranteeItems(drawn, area.id, items, bands, seededRandom(`${location.id}:garantia`));
@@ -1933,12 +1935,19 @@ async function collectAt(location, model, tileset) {
   const collected = placeCollectSpots(model, groups, random);
   if (ROAD_STOPS[homeOf(location).type]) return { area, groups, regionGroups:localCollectGroups(area.id, items, bands, tiles), items, spots:collected };  // parada segura: sem bandido nem fera
   // Bandidos e animais agressivos: sorteio à parte, também com semente fixa pelo id.
-  const chance = seededRandom(`${location.id}:perigos`), errante = errantAreaAt(location);
+  const chance = seededRandom(`${seed}:perigos`), errante = errantAreaAt(location);
   const prefix = errante ? `caca-errante-${errante}-` : `caca-${huntFaunaAt(location)}-`;
-  const dangers = drawDangers(area.id, bands, fierceAnimals(animals, prefix), tiles, chance);
+  const drawHere = random => drawDangers(area.id, bands, fierceAnimals(animals, prefix), tiles, random);
+  let dangers = drawHere(chance);
+  // A ADM publicou "com inimigos": se o sorteio não deu nenhum, repete só o dos perigos até sair. Terreno e coleta não mudam.
+  if (location.comInimigos && !location.lot) for (let turn = 1; !dangers.length && turn <= 60; turn++) dangers = drawHere(seededRandom(`${seed}:perigos:${turn}`));
   // O rank A vem do sorteio feito na criação do local e fica só no mapa principal dele, não nos lotes.
-  if (location.bandidoRankA && !location.lot) dangers.unshift(eliteGroup(tiles, seededRandom(`${location.id}:rank-a`)));
-  return { area, groups, regionGroups:localCollectGroups(area.id, items, bands, tiles), items, spots:[...collected, ...placeDangers(model, dangers, collected, chance)] };
+  const elite = location.bandidoRankA && !location.lot, eliteRandom = seededRandom(`${seed}:rank-a`);
+  if (elite && !location.semente) dangers.unshift(eliteGroup(tiles, eliteRandom));
+  const spots = [...collected, ...placeDangers(model, dangers, collected, chance)];
+  // Local vindo de um pedido: o rank A entra por último, sem tirar do lugar o que o jogador já via.
+  if (elite && location.semente) spots.push(...placeDangers(model, [eliteGroup(tiles, eliteRandom)], spots, eliteRandom));
+  return { area, groups, regionGroups:localCollectGroups(area.id, items, bands, tiles), items, spots };
 }
 // 2% dos locais novos nascem com um bandido rank A. No mar não há mapa de terra para ele aparecer.
 function rollElite(location, random) {
@@ -2878,11 +2887,11 @@ async function loadAdminReview() {
   const snapshot = await getDocs(query(collection(db, "map_submissions"), where("status", "==", "pending"), limit(50)));
   // O sorteio usa o id do pedido: dá sempre o mesmo resultado para a ADM e o jogador não fica sabendo antes.
   const pending = snapshot.docs.map(item => ({ id:item.id, ...item.data() })).map(item => ({ ...item, bandidoRankA:rollElite(item, seededRandom(`${item.id}:rank-a`)) }));
-  document.getElementById("pending-list").innerHTML = pending.length ? pending.map(item => `<article class="pending-card${item.bandidoRankA ? " elite" : ""}">${item.bandidoRankA ? ELITE_NOTICE : ""}<strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "")}</small><p>${escapeHtml(item.description)}</p><div class="pending-actions"><button data-approve="${escapeHtml(item.id)}">Publicar</button><button data-reject="${escapeHtml(item.id)}">Recusar</button></div></article>`).join("") : "<p>Nenhuma pendência.</p>";
+  document.getElementById("pending-list").innerHTML = pending.length ? pending.map(item => `<article class="pending-card${item.bandidoRankA ? " elite" : ""}">${item.bandidoRankA ? ELITE_NOTICE : ""}<strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "")}</small><p>${escapeHtml(item.description)}</p><div class="pending-actions"><button data-approve="${escapeHtml(item.id)}">Publicar</button><button data-approve="${escapeHtml(item.id)}" data-enemies title="Mantém o mapa do jogador e garante bandidos ou feras nele">Publicar com inimigos</button><button data-reject="${escapeHtml(item.id)}">Recusar</button></div></article>`).join("") : "<p>Nenhuma pendência.</p>";
   document.querySelectorAll("[data-approve]").forEach(button => button.addEventListener("click", async () => {
     const item = pending.find(entry => entry.id === button.dataset.approve);
-    button.disabled = true;
-    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" ? { scale:"assentamento", ...(item.color ? { color:villageColor(item).id } : {}) } : {}), ...(item.bandidoRankA ? { bandidoRankA:true } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, publishedBy:currentUser.uid, createdAt:serverTimestamp() });
+    button.closest(".pending-actions").querySelectorAll("button").forEach(other => { other.disabled = true; });
+    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" ? { scale:"assentamento", ...(item.color ? { color:villageColor(item).id } : {}) } : {}), ...(item.bandidoRankA ? { bandidoRankA:true } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, semente:`pending-${item.id}`, ...("enemies" in button.dataset ? { comInimigos:true } : {}), publishedBy:currentUser.uid, createdAt:serverTimestamp() });
     await updateDoc(doc(db, "map_submissions", item.id), { status:"approved", reviewedBy:currentUser.uid, reviewedAt:serverTimestamp() });
     await Promise.all([loadAdminReview(), loadLocations()]);
   }));
