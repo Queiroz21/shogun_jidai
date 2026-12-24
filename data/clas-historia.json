@@ -89,10 +89,10 @@
   "Yuki": "Unem água e vento para criar gelo cortante. Ficam mais fortes perto da água e mais fracos no deserto.",
   "Terumi": "Misturam elementos para criar técnicas que poucos sabem defender. Quem se especializa num elemento fica ainda mais forte nele.",
   "Kurosuki": "Lutam com espadas grandes, com golpes largos que atravessam a defesa. Preferem o corpo a corpo direto.",
-  "Chikamatsu": "Lutam de longe, controlando marionetes com fios de chakra. Quanto mais bonecos, mais chakra têm para o marionetismo.",
+  "Chikamatsu": "Lutam de longe, controlando marionetes com fios de chakra. Enquanto há um boneco ligado, têm 10% a mais de chakra para o marionetismo.",
   "Ryuudoin": "Montam o campo de batalha antes da luta, com casas-armadilha e bonecos combatentes.",
   "Sabaku": "Controlam o campo com areia e vento, atacando e defendendo à distância.",
-  "Shirogane": "Lutam com marionetes que têm alma própria. Algumas explodem, outras se fortificam ou viram barreira.",
+  "Shirogane": "Começam com fios de chakra e depois lutam com marionetes que têm alma própria. Algumas explodem, outras se fortificam ou viram barreira.",
   "Yamanaka": "Enganam e controlam o inimigo, usando miragens de areia para confundir. O atributo central do clã é o Espírito (ESP), usado para disputar a mente do alvo.",
   "Hayabusa": "Lutam do alto, com voo e armas arremessadas, sem dar chance de aproximação.",
   "Chinoike": "Usam genjutsu para prender o inimigo, especialmente quem confia nos próprios olhos.",
@@ -234,7 +234,7 @@
    ],
    [
     "Outro clã aprende os fios?",
-    "Não. Os fios de chakra das marionetes são do clã."
+    "O Shirogane também começa com fios, mas deixa de usá-los nos bonecos cujo espírito desperta. Fora isso, os fios de chakra das marionetes são do Chikamatsu."
    ]
   ],
   "Ryuudoin": [

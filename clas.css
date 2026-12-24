@@ -34,3 +34,9 @@ a.cla-link { text-decoration: underline dotted; }
 .clan-jutsus li small { display: block; color: var(--muted); }
 .clan-jutsus[hidden], .clan-jutsus li[hidden] { display: none; }
 .clan-jutsus-busca { width: 100%; box-sizing: border-box; margin: .3rem 0 .5rem; }
+.clan-marionetes h3 { margin: 1.3rem 0 .35rem; }
+.clan-marionetes ul { margin: .5rem 0; padding-left: 1.2rem; }
+.clan-marionetes li { margin: .3rem 0; }
+.clan-marionetes .clan-attribute-table th:first-child { width: auto; }
+.clan-tabela-rolagem { overflow-x: auto; }
+.clan-exemplo { margin: .6rem 0; padding: .7rem .8rem; overflow-x: auto; border: 1px solid var(--line); border-radius: .4rem; line-height: 1.5; }

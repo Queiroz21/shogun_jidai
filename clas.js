@@ -110,6 +110,55 @@ function jutsusDoCla(clan) {
   return secao;
 }
 
+// Regras de marionetes por clã (data/clas-marionetes.json): blocos com texto, tabela, lista, nota e exemplo.
+function marionetesDoCla(blocos) {
+  const partes = blocos.flatMap(bloco => {
+    const nos = [el("h3", bloco.titulo), ...(bloco.texto || []).map(texto => el("p", texto))];
+    if (bloco.tabela) {
+      const tabela = el("table", "", "clan-attribute-table");
+      const cabecalho = el("tr");
+      for (const titulo of bloco.tabela.cab) {
+        const celula = el("th", titulo);
+        celula.scope = "col";
+        cabecalho.append(celula);
+      }
+      const topo = el("thead");
+      topo.append(cabecalho);
+      const corpo = el("tbody");
+      for (const [primeira, ...resto] of bloco.tabela.linhas) {
+        const linha = el("tr");
+        const titulo = el("th", primeira);
+        titulo.scope = "row";
+        linha.append(titulo, ...resto.map(valor => el("td", valor)));
+        corpo.append(linha);
+      }
+      tabela.append(topo, corpo);
+      const rolagem = el("div", "", "clan-tabela-rolagem");
+      rolagem.tabIndex = 0;
+      rolagem.setAttribute("role", "region");
+      rolagem.setAttribute("aria-label", bloco.titulo);
+      rolagem.append(tabela);
+      nos.push(rolagem);
+    }
+    if (bloco.lista) {
+      const lista = el("ul");
+      lista.append(...bloco.lista.map(texto => el("li", texto)));
+      nos.push(lista);
+    }
+    if (bloco.exemplo) nos.push(el("pre", bloco.exemplo, "clan-exemplo"));
+    if (bloco.nota) nos.push(el("p", bloco.nota, "clan-attribute-note"));
+    return nos;
+  });
+  const modelos = el("a", "Ver modelos e receitas de marionetes");
+  modelos.href = "oficios.html#marionetes";
+  const rodape = el("p");
+  rodape.append(modelos);
+  const secao = section("Marionetes em combate", ...partes, rodape);
+  secao.classList.add("clan-marionetes");
+  secao.dataset.semLinksCla = "";
+  return secao;
+}
+
 function card(clan) {
   const box = el("section", "", "clan-card");
   box.id = slug(clan.id);
@@ -165,6 +214,7 @@ function card(clan) {
   }
   if (clan.revisao) regras.push(el("p", "Em revisão: " + clan.revisao, "clan-revisao"));
   if (regras.length) box.append(section("Passiva e regras", ...regras));
+  if (marionetes[clan.id]) box.append(marionetesDoCla(marionetes[clan.id]));
   if (partnerRules[clan.id]) box.append(partnerAttributes(partnerRules[clan.id]));
   if (jutsusClas) box.append(jutsusDoCla(clan));
   const perguntas = lore.faq?.[clan.id];
@@ -179,12 +229,13 @@ function card(clan) {
   return box;
 }
 
-const [data, lore, zonas, partnerRules, jutsusClas] = await Promise.all([
+const [data, lore, zonas, partnerRules, jutsusClas, marionetes] = await Promise.all([
   fetch("data/clas.json?v=clas1").then(r => r.json()),
-  fetch("data/clas-historia.json?v=yamanaka-esp1").then(r => r.json()).catch(() => ({})),
+  fetch("data/clas-historia.json?v=marionetes1").then(r => r.json()).catch(() => ({})),
   fetch("data/zonas-mundo.json?v=clas3").then(r => r.json()).catch(() => ({})),
   fetch("data/clas-parceiros.json?v=1").then(r => r.json()),
-  fetch("data/clas-jutsus.json?v=1").then(r => r.ok ? r.json() : null).catch(() => null)
+  fetch("data/clas-jutsus.json?v=1").then(r => r.ok ? r.json() : null).catch(() => null),
+  fetch("data/clas-marionetes.json?v=1").then(r => r.ok ? r.json() : {}).catch(() => ({}))
 ]);
 const bases = new Map((zonas.clas_pontos || []).map(point => [point.cla, point]));
 const areas = new Map((zonas.areas || []).map(area => [area.id, area]));

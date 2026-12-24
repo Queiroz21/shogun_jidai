@@ -1,0 +1,585 @@
+{
+ "Chikamatsu": [
+  {
+   "titulo": "Como o clã luta",
+   "texto": [
+    "O Chikamatsu comanda os bonecos por fios de chakra durante toda a vida. As mãos ficam ocupadas com os fios, por isso ele luta por meio dos bonecos. As vantagens do clã são construir marionetes do zero, controlar de mais longe e ter mais Chakra para o marionetismo."
+   ]
+  },
+  {
+   "titulo": "Quantos bonecos você controla",
+   "texto": [
+    "Some AGI e CTR e divida por 40, arredondando para baixo. O mínimo é 1 e o máximo é 10. Os bonecos precisam ser seus e estar ao alcance."
+   ],
+   "tabela": {
+    "cab": [
+     "Bonecos",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "linhas": [
+     [
+      "AGI + CTR",
+      "até 79",
+      "80",
+      "120",
+      "160",
+      "200",
+      "240",
+      "280",
+      "320",
+      "360",
+      "400"
+     ]
+    ]
+   },
+   "lista": [
+    "Cada boneco ocupa 1 lugar, seja qual for o rank. Pode misturar ranks: cada um paga o custo do seu.",
+    "1 marionete branca ocupa 1 lugar. 10 vermelhas também ocupam 1 lugar e agem como um corpo só, com um HP, um dano e um custo. A cada 10% do HP perdido, cai uma vermelha.",
+    "Se as 10 vermelhas tiverem ranks diferentes, use a ficha do menor rank."
+   ]
+  },
+  {
+   "titulo": "Custos em Chakra",
+   "texto": [
+    "Pague a ativação uma vez, ao ligar o boneco. Da rodada seguinte em diante, pague a manutenção de cada boneco ligado, mesmo parado. Mover já está incluído. Atacar paga o valor do ataque."
+   ],
+   "tabela": {
+    "cab": [
+     "Rank do boneco",
+     "Ativar",
+     "Manter por rodada",
+     "Cada ataque"
+    ],
+    "linhas": [
+     [
+      "E",
+      "5",
+      "1",
+      "5"
+     ],
+     [
+      "D",
+      "5",
+      "1",
+      "5"
+     ],
+     [
+      "C",
+      "10",
+      "2",
+      "5"
+     ],
+     [
+      "B",
+      "15",
+      "3",
+      "10"
+     ],
+     [
+      "A",
+      "25",
+      "5",
+      "15"
+     ],
+     [
+      "S",
+      "40",
+      "8",
+      "20"
+     ]
+    ]
+   },
+   "lista": [
+    "Bônus do clã: com pelo menos um boneco ligado, você tem uma reserva extra de 10% do seu Chakra máximo, só para marionetismo. O bônus não aumenta com mais bonecos.",
+    "Se faltar Chakra para manter todos, escolha quais soltar.",
+    "Se o inimigo cortar um fio, o boneco para. Religar gasta 1 ação e a ativação de novo."
+   ]
+  },
+  {
+   "titulo": "Força de cada boneco",
+   "tabela": {
+    "cab": [
+     "Rank",
+     "HP",
+     "Dano por ataque",
+     "Alcance do ataque",
+     "Distância do dono",
+     "Movimento"
+    ],
+    "linhas": [
+     [
+      "E",
+      "20",
+      "5",
+      "1",
+      "4",
+      "3"
+     ],
+     [
+      "D",
+      "45",
+      "10",
+      "1",
+      "5",
+      "4"
+     ],
+     [
+      "C",
+      "70",
+      "20",
+      "1",
+      "6",
+      "3"
+     ],
+     [
+      "B",
+      "105",
+      "30",
+      "2",
+      "7",
+      "3"
+     ],
+     [
+      "A",
+      "150",
+      "40",
+      "2",
+      "8",
+      "3"
+     ],
+     [
+      "S",
+      "220",
+      "55",
+      "2",
+      "9",
+      "2"
+     ]
+    ]
+   },
+   "nota": "Distâncias em casas de 2 m. Some as colunas e as linhas de diferença."
+  },
+  {
+   "titulo": "As 3 ações da rodada",
+   "texto": [
+    "Você divide 3 ações entre você e os bonecos. A mesma peça se move no máximo uma vez e ataca no máximo uma vez por rodada."
+   ],
+   "tabela": {
+    "cab": [
+     "O que fazer",
+     "Ações"
+    ],
+    "linhas": [
+     [
+      "Mover um boneco",
+      "1"
+     ],
+     [
+      "Mover você",
+      "1"
+     ],
+     [
+      "Atacar com um boneco",
+      "1"
+     ],
+     [
+      "Lançar um jutsu com as próprias mãos",
+      "as 3"
+     ]
+    ]
+   },
+   "nota": "Exemplos: três bonecos atacam; três bonecos se movem; dois bonecos e você se movem; um boneco se move e ataca, e outro ataca. A resposta defensiva continua sendo uma só para o grupo inteiro."
+  },
+  {
+   "titulo": "Exemplo de gasto",
+   "texto": [
+    "Ficha de nível 30 com 120 de Chakra, mais 12 do bônus do clã. Três bonecos rank C atacam em todas as rodadas."
+   ],
+   "tabela": {
+    "cab": [
+     "Rodada",
+     "Gasto",
+     "Sobra"
+    ],
+    "linhas": [
+     [
+      "1",
+      "ativar 30 + atacar 15",
+      "87"
+     ],
+     [
+      "2",
+      "manter 6 + atacar 15",
+      "66"
+     ],
+     [
+      "3",
+      "manter 6 + atacar 15",
+      "45"
+     ],
+     [
+      "4",
+      "manter 6 + atacar 15",
+      "24"
+     ]
+    ]
+   }
+  },
+  {
+   "titulo": "Como registrar as posições",
+   "texto": [
+    "Cada peça tem um nome fixo até o fim da luta: V é você, e B1, B2 e B3 são os bonecos. Escreva só as ações da rodada e cole o quadro no fim. Quem não foi citado não se moveu, e vale sempre o último quadro."
+   ],
+   "exemplo": "AÇÕES\n1. B1 move E5 → G4\n2. B1 ataca inimigo em H4\n3. V move D5 → C5\n\nQUADRO\nV  | C5 | HP 258\nB1 | G4 | HP 70/70\nB2 | F7 | HP 40/70\nB3 | E6 | HP 70/70\nChakra: 132 - 6 (fios) - 5 (ataque) = 121"
+  }
+ ],
+ "Shirogane": [
+  {
+   "titulo": "Como o clã luta",
+   "texto": [
+    "O Shirogane começa com fios de chakra, como o Chikamatsu. Com o kinjutsu do clã, sela um espírito no boneco. Quando esse espírito desperta, o boneco obedece ao dono sem fios, e as mãos do dono ficam livres."
+   ]
+  },
+  {
+   "titulo": "Evolução do controle",
+   "texto": [
+    "O nível é o do personagem. Selar e despertar valem para cada boneco: quem ainda não recebeu um espírito continua nos fios."
+   ],
+   "tabela": {
+    "cab": [
+     "Nível",
+     "Fase",
+     "Como você comanda",
+     "O que muda"
+    ],
+    "linhas": [
+     [
+      "1 a 7",
+      "Fios",
+      "Com os dedos, pelos fios",
+      "Igual aos outros marionetistas."
+     ],
+     [
+      "8",
+      "Elo",
+      "Com os dedos, pelos fios",
+      "Libera a cena de selar o espírito. Se cortarem o fio, religar paga a ativação, mas não gasta ação."
+     ],
+     [
+      "15",
+      "Desperto",
+      "Falando com o boneco",
+      "Libera a cena do despertar. Os fios param. Você precisa dar a ordem em voz alta, como um Inuzuka faz com o cão."
+     ],
+     [
+      "30",
+      "Vínculo mental",
+      "Por pensamento",
+      "Os bonecos despertos obedecem sem você falar. O inimigo não ouve a ordem."
+     ]
+    ]
+   },
+   "lista": [
+    "O nível 8 pede Moldar Chakra Intermediário 1. O nível 15 pede Moldar Chakra Avançado 1.",
+    "Na fase Desperto, a ordem pode ser curta (\"Princesa, ataque!\"), mas precisa aparecer na cena. Se você não puder falar ou o boneco não puder ouvir, ele não recebe a ordem.",
+    "Falar ou pensar a ordem não gasta ação extra. O que gasta ação é o que o boneco faz.",
+    "O boneco nunca age por conta própria. Se você cair, ele para. Técnicas de selamento podem calar o espírito."
+   ]
+  },
+  {
+   "titulo": "Quantos bonecos você controla",
+   "texto": [
+    "Some AGI e CTR e divida por 40, arredondando para baixo. O mínimo é 1 e o máximo é 10. Os bonecos precisam ser seus e estar ao alcance."
+   ],
+   "tabela": {
+    "cab": [
+     "Bonecos",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "linhas": [
+     [
+      "AGI + CTR",
+      "até 79",
+      "80",
+      "120",
+      "160",
+      "200",
+      "240",
+      "280",
+      "320",
+      "360",
+      "400"
+     ]
+    ]
+   },
+   "lista": [
+    "Cada boneco ocupa 1 lugar, seja qual for o rank. Pode misturar ranks: cada um paga o custo do seu.",
+    "1 marionete branca ocupa 1 lugar. 10 vermelhas também ocupam 1 lugar e agem como um corpo só, com um HP, um dano e um custo. A cada 10% do HP perdido, cai uma vermelha.",
+    "Se as 10 vermelhas tiverem ranks diferentes, use a ficha do menor rank."
+   ]
+  },
+  {
+   "titulo": "Custos em Chakra",
+   "texto": [
+    "Com fios, pague a ativação ao ligar e a manutenção a cada rodada seguinte. Com o espírito desperto não existe manutenção: a ativação vale 3 rodadas e depois é paga de novo. Mover não custa Chakra. Atacar paga o valor do ataque."
+   ],
+   "tabela": {
+    "cab": [
+     "Rank do boneco",
+     "Ativar",
+     "Com fios: manter por rodada",
+     "Desperto: reativar a cada 3 rodadas",
+     "Cada ataque"
+    ],
+    "linhas": [
+     [
+      "E",
+      "5",
+      "1",
+      "5",
+      "5"
+     ],
+     [
+      "D",
+      "5",
+      "1",
+      "5",
+      "5"
+     ],
+     [
+      "C",
+      "10",
+      "2",
+      "10",
+      "5"
+     ],
+     [
+      "B",
+      "15",
+      "3",
+      "15",
+      "10"
+     ],
+     [
+      "A",
+      "25",
+      "5",
+      "25",
+      "15"
+     ],
+     [
+      "S",
+      "40",
+      "8",
+      "40",
+      "20"
+     ]
+    ]
+   }
+  },
+  {
+   "titulo": "Força de cada boneco",
+   "tabela": {
+    "cab": [
+     "Rank",
+     "HP",
+     "Dano por ataque",
+     "Alcance do ataque",
+     "Distância do dono",
+     "Movimento"
+    ],
+    "linhas": [
+     [
+      "E",
+      "25",
+      "5",
+      "1",
+      "3",
+      "2"
+     ],
+     [
+      "D",
+      "45",
+      "10",
+      "1",
+      "4",
+      "3"
+     ],
+     [
+      "C",
+      "75",
+      "15",
+      "1",
+      "5",
+      "2"
+     ],
+     [
+      "B",
+      "110",
+      "25",
+      "1",
+      "6",
+      "2"
+     ],
+     [
+      "A",
+      "150",
+      "35",
+      "1",
+      "7",
+      "2"
+     ],
+     [
+      "S",
+      "205",
+      "50",
+      "1",
+      "8",
+      "2"
+     ]
+    ]
+   },
+   "nota": "Distâncias em casas de 2 m. Some as colunas e as linhas de diferença. A distância do dono vale para os fios. O boneco desperto só precisa estar à sua vista. A marionete Explosiva D tem 35 de HP. Marionetes de NPC vão até o rank C."
+  },
+  {
+   "titulo": "Marionetes especiais",
+   "texto": [
+    "O boneco só usa o módulo que foi instalado na construção."
+   ],
+   "tabela": {
+    "cab": [
+     "Módulo",
+     "Custo em Chakra",
+     "Efeito"
+    ],
+    "linhas": [
+     [
+      "Garras",
+      "ataque do boneco + 16 (rank D)",
+      "O ataque causa 15 de dano a mais. A Sentinela de Cerco A alcança 2 casas."
+     ],
+     [
+      "Explosiva",
+      "16 (rank D)",
+      "Gasta 1 ação. Causa 20 de dano em todos nas casas ao lado, inclusive aliados. O boneco é destruído."
+     ],
+     [
+      "Fortificada",
+      "16 (rank D)",
+      "Usa a sua resposta. Tira até 20 de dano de um golpe contra o boneco."
+     ],
+     [
+      "Barreira",
+      "24 (rank C)",
+      "Usa 1 ação ou a sua resposta. Ergue uma barreira de 45 de HP em um lado do boneco. A cada 3 turnos ativa, pague mais 24."
+     ]
+    ]
+   }
+  },
+  {
+   "titulo": "As 3 ações da rodada",
+   "texto": [
+    "Você divide 3 ações entre você e os bonecos. A mesma peça se move no máximo uma vez e ataca no máximo uma vez por rodada."
+   ],
+   "tabela": {
+    "cab": [
+     "O que fazer",
+     "Ações"
+    ],
+    "linhas": [
+     [
+      "Mover um boneco",
+      "1"
+     ],
+     [
+      "Mover você",
+      "1"
+     ],
+     [
+      "Atacar com um boneco",
+      "1"
+     ],
+     [
+      "Lançar um jutsu próprio, com algum boneco nos fios",
+      "as 3"
+     ],
+     [
+      "Lançar um jutsu próprio, só com bonecos despertos",
+      "2"
+     ]
+    ]
+   },
+   "nota": "Exemplos: três bonecos atacam; três bonecos se movem; dois bonecos e você se movem; um boneco se move e ataca, e outro ataca. A resposta defensiva continua sendo uma só para o grupo inteiro."
+  },
+  {
+   "titulo": "Exemplo de gasto",
+   "texto": [
+    "Ficha de nível 30 com 120 de Chakra. Três bonecos rank C atacam em todas as rodadas."
+   ],
+   "tabela": {
+    "cab": [
+     "Rodada",
+     "Com fios",
+     "Sobra",
+     "Desperto",
+     "Sobra"
+    ],
+    "linhas": [
+     [
+      "1",
+      "ativar 30 + atacar 15",
+      "75",
+      "ativar 30 + atacar 15",
+      "75"
+     ],
+     [
+      "2",
+      "manter 6 + atacar 15",
+      "54",
+      "atacar 15",
+      "60"
+     ],
+     [
+      "3",
+      "manter 6 + atacar 15",
+      "33",
+      "atacar 15",
+      "45"
+     ],
+     [
+      "4",
+      "manter 6 + atacar 15",
+      "12",
+      "reativar 30 + atacar 15",
+      "0"
+     ]
+    ]
+   }
+  },
+  {
+   "titulo": "Como registrar as posições",
+   "texto": [
+    "Cada peça tem um nome fixo até o fim da luta: V é você, e B1, B2 e B3 são os bonecos. Escreva só as ações da rodada e cole o quadro no fim. Quem não foi citado não se moveu, e vale sempre o último quadro."
+   ],
+   "exemplo": "AÇÕES\n1 e 2. V lança jutsu C no inimigo em H4\n3. B1 ataca inimigo em H4 (\"Princesa, agora!\")\n\nQUADRO\nV  | D5 | HP 258\nB1 | G4 | HP 75/75 | desperto, falta 1 rodada\nB2 | F6 | HP 40/75 | desperto, falta 1 rodada\nChakra: 95 - 24 (jutsu) - 5 (ataque) = 66"
+  }
+ ]
+}
