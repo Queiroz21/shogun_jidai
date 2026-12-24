@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const apply = process.argv.includes('--aplicar');
+const parityOnly = process.argv.includes('--paridade');
 const project = 'shogunjidai-11c32';
 const base = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents`;
 const config = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config', 'configstore', 'firebase-tools.json'), 'utf8'));
@@ -92,8 +93,24 @@ for (const id of ["lamina_vento","pressao_ventos"]) set(id, {parent:"sensibilida
 for (const id of ["fluxo_aereo","aperto_vampirico"]) set(id, {max:0,requires:[],reviewStatus:"disabled",desc:"Em revisão."});
 set("mm_3913687909", {
   parent:"criacao_de_agua",max:5,reviewStatus:"approved",requires:[req("suiton",2),req("criacao_de_agua",1)],
-  desc:describe("lamina-aquatica",article("lamina-aquatica").sections[0][1].split(/\s+[2-5] — /).map(s=>s.replace(/^1 — /,"")))
+  desc:describe("lamina-aquatica",article("lamina-aquatica").sections[0][1].split(/\s+[2-5] — /).map(s=>s.replace(/^1 — /,""))) +
+    "\n• Declare um Jutsu aprendido cuja ficha autorize corte. A perk não tem ativação própria. CH, UA, alcance, dano e reação vêm do Jutsu."
 });
+
+const parityRequirements = [
+  ["fluxo_termico", "centelha_interna"],
+  ["combustao_aprimorada", "centelha_interna"],
+  ["pressao_incandescente", "fluxo_termico"],
+  ["propagacao_ignea", "combustao_aprimorada"],
+  ["pressao_aquatica", "manipulacao_correntes"],
+  ["liquido_pegajoso", "alteracao_viscosidade"]
+];
+if (parityOnly) {
+  const blade = changes.get("mm_3913687909");
+  changes.clear();
+  changes.set("mm_3913687909", blade);
+}
+for (const [id, prerequisite] of parityRequirements) set(id, {requires:[req(prerequisite,3)]});
 
 const decode = value => value?.mapValue ? Object.fromEntries(Object.entries(value.mapValue.fields ?? {}).map(([k,v])=>[k,decode(v)]))
   : value?.arrayValue ? (value.arrayValue.values ?? []).map(decode)
@@ -132,6 +149,13 @@ for (const [element,a,b] of elementalPaths) {
   const full = route(id,5,25,{...entry});
   const cost = owned => Object.values(owned).reduce((sum, n) => sum+n,0);
   assert.ok(cost(full)<=48);
+  if (element === "katon" || element === "suiton") {
+    assert.equal(cost(full),30,id);
+    for (const [perk, prerequisite] of parityRequirements.filter(([perk]) => full[perk])) {
+      assert.ok(checks(rows.get(perk),full,{nivel:25}).unlocked);
+      assert.equal(checks(rows.get(perk),{...full,[prerequisite]:2},{nivel:25}).unlocked,false);
+    }
+  }
   assert.equal(checks(s,{...entry,[id]:0},{nivel:24}).unlocked,false);
   for (let stage=1; stage<=5; stage++) {
     const minimum=[2,3,4,5,5][stage-1];

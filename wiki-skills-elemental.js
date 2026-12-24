@@ -6,9 +6,9 @@ Object.assign(skillArticleMetadata, {
   "afinidade-suiton": { type: "Passiva elemental", activation: "Ao aprender ou executar Suiton", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 1 }] },
   "criacao-de-agua": { type: "Passiva aplicada", activation: "Durante Jutsu Suiton que permita criar fonte", cost: "Recomendação-base de 10 Chakra por UA", prerequisites: [{ id: "afinidade-suiton", name: "Afinidade Suiton", level: 2 }] },
   "manipulacao-de-correntes": { type: "Passiva aplicada", activation: "Durante Jutsu de fluxo compatível", prerequisites: [{ id: "criacao-de-agua", name: "Criação de Água", level: 3 }] },
-  "pressao-aquatica": { type: "Propriedade elemental", activation: "Durante Jutsu compatível", prerequisites: [{ id: "manipulacao-de-correntes", name: "Manipulação de Correntes", level: 5 }] },
+  "pressao-aquatica": { type: "Propriedade elemental", activation: "Durante Jutsu compatível", prerequisites: [{ id: "manipulacao-de-correntes", name: "Manipulação de Correntes", level: 3 }] },
   "alteracao-de-viscosidade": { type: "Passiva aplicada", activation: "Durante Jutsu Suiton compatível", prerequisites: [{ id: "criacao-de-agua", name: "Criação de Água", level: 3 }] },
-  "liquido-pegajoso": { type: "Propriedade de campo", activation: "Durante Jutsu compatível", duration: "Conforme a ficha do Jutsu", prerequisites: [{ id: "alteracao-de-viscosidade", name: "Alteração de Viscosidade", level: 5 }] },
+  "liquido-pegajoso": { type: "Propriedade de campo", activation: "Durante Jutsu compatível", duration: "Conforme a ficha do Jutsu", prerequisites: [{ id: "alteracao-de-viscosidade", name: "Alteração de Viscosidade", level: 3 }] },
   "dominio-suiton": { type: "Maestria elemental", activation: "Integrada ao Suiton compatível", cooldown: "Assinatura: uma vez por cena", prerequisites: [{ id: "pressao-aquatica", name: "Pressão Aquática", level: 5 }, { id: "liquido-pegajoso", name: "Líquido Pegajoso", level: 5 }] }
 });
 
@@ -16,10 +16,11 @@ const elementalSkillArticles = [
   {
     id: "lamina-aquatica", name: "Lâmina Aquática", category: "Skill · Chakra Elemental · Suiton · Corte", status: "Aprovada",
     summary: "Aplica um fio cortante à água de um Jutsu Suiton compatível, na mesma ação de execução.",
-    facts: { "Estágios": "5", "Custo": "1 Perk por estágio; CH e UA conforme o Jutsu" },
+    facts: { "Tipo": "Perk de modificação de Jutsu", "Estágios": "5", "Compra": "1 Perk por estágio", "Ativação própria": "Nenhuma", "CH, UA, dano e alcance": "Valores da ficha do Jutsu compatível" },
     sections: [
       ["Estágios", "1 — Forme um fio cortante na água do Jutsu. 2 — Estabilize o fio ao se mover, se a ficha permitir. 3 — Oriente o plano de corte ao executar, dentro da geometria permitida. 4 — Preserve o fio em uma mudança de trajetória prevista no Jutsu. 5 — Combine corte e pressão em uma única resolução se a ficha autorizar e você possuir Pressão Aquática 2."],
       ["Em combate", "Declare o Jutsu e a origem da água, confira as UA, o alcance e a trajetória, pague o CH e resolva a reação do alvo conforme a ficha. Se a técnica dispara uma onda, o fio vai com ela. Se usa uma lâmina mantida junto à mão, o corte é de contato. A perk não dispara um projétil sozinha, não concede ação extra e não soma dano por conta própria."],
+      ["Validação na ficha", "Para usar esta perk, declare o nome do Jutsu aprendido e a cláusula da ficha que autoriza o corte. Se faltar a autorização, resolva o Jutsu na forma normal. Criação de Água oferece a fonte quando a técnica permitir. Pressão Aquática pode participar da combinação do estágio 5 nas condições escritas na ficha. Os verbetes de referência ilustram as duas formas de uso e não liberam a combinação automaticamente."],
       ["Exemplo", "Um Jutsu hipotético pede 1 UA e admite um corte horizontal em linha reta. Com Lâmina Aquática 3 você pode declarar a orientação autorizada ao lançar. Cobertura, guarda e reação do alvo continuam valendo. Uma curva só é possível se constar na ficha e você tiver Lâmina Aquática 4 para preservar o corte durante a curva."],
       ["Referências", "Ondas de Águas Cortantes exemplifica o disparo. Corte da Espada de Água exemplifica uma lâmina de contato. Consulte a ficha de cada técnica antes de aplicá-la."]
     ],
@@ -115,9 +116,9 @@ Object.assign(skillArticleMetadata, {
   "afinidade-katon": { type: "Passiva elemental", activation: "Ao aprender ou executar Katon", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 1 }] },
   "centelha-interna": { type: "Passiva aplicada", activation: "Durante Jutsu Katon compatível", prerequisites: [{ id: "afinidade-katon", name: "Afinidade Katon", level: 1 }] },
   "fluxo-termico": { type: "Passiva aplicada", activation: "Durante Jutsu de calor compatível", prerequisites: [{ id: "centelha-interna", name: "Centelha Interna", level: 3 }] },
-  "pressao-incandescente": { type: "Propriedade elemental", activation: "Durante Jutsu compatível", prerequisites: [{ id: "fluxo-termico", name: "Fluxo Térmico", level: 5 }] },
+  "pressao-incandescente": { type: "Propriedade elemental", activation: "Durante Jutsu compatível", prerequisites: [{ id: "fluxo-termico", name: "Fluxo Térmico", level: 3 }] },
   "combustao-aprimorada": { type: "Propriedade elemental", activation: "Durante ignição compatível", prerequisites: [{ id: "centelha-interna", name: "Centelha Interna", level: 3 }] },
-  "propagacao-ignea": { type: "Propriedade de campo", activation: "Durante Jutsu compatível", cost: "5 Chakra por casa adicional, salvo ficha", prerequisites: [{ id: "combustao-aprimorada", name: "Combustão Aprimorada", level: 5 }] },
+  "propagacao-ignea": { type: "Propriedade de campo", activation: "Durante Jutsu compatível", cost: "5 Chakra por casa adicional, salvo ficha", prerequisites: [{ id: "combustao-aprimorada", name: "Combustão Aprimorada", level: 3 }] },
   "dominio-katon": { type: "Maestria elemental", activation: "Integrada ao Katon compatível", cooldown: "Assinatura: uma vez por cena", prerequisites: [{ id: "pressao-incandescente", name: "Pressão Incandescente", level: 5 }, { id: "propagacao-ignea", name: "Propagação Ígnea", level: 5 }] },
   "afinidade-fuuton": { type: "Passiva elemental", activation: "Ao aprender ou executar Fuuton", prerequisites: [{ id: "moldar-chakra-basico", name: "Moldar Chakra Básico", level: 1 }] },
   "sensibilidade-aerea": { type: "Passiva aplicada", activation: "Ao ler ou moldar fluxo de ar", prerequisites: [{ id: "afinidade-fuuton", name: "Afinidade Fuuton", level: 2 }] },

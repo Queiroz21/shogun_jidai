@@ -14,6 +14,13 @@ Os cinco Domínios seguem a mesma régua proposta. A compra do estágio 1 exige 
 | Doton | Criador de Muralhas e Modelagem Mineral |
 | Suiton | Pressão Aquática e Líquido Pegajoso |
 
+
+### Paridade de Katon e Suiton
+
+A rota de Katon exige Centelha Interna 3 para Fluxo Térmico e Combustão Aprimorada, Fluxo Térmico 3 para Pressão Incandescente e Combustão Aprimorada 3 para Propagação Ígnea. A rota de Suiton exige Manipulação de Correntes 3 para Pressão Aquática e Alteração de Viscosidade 3 para Líquido Pegajoso.
+
+A simulação de compra com o catálogo real conferiu 20 Perks para Domínio 1 e 30 para Domínio 5 em ambos os ramos. Nível 24, estágio insuficiente na afinidade ou especialização e estágio 2 nas novas portas mantiveram as respectivas compras bloqueadas. Lâmina Aquática permanece opcional para o Domínio.
+
 ### Lâmina Aquática
 
 Proposta para preencher o nó existente, com cinco estágios de 1 Perk e requisitos de Suiton 2 e Criação de Água 1. É uma propriedade aplicável a Jutsus Suiton que autorizem corte. A ficha do Jutsu define custo, UA, dano, alcance e alvos. A propriedade usa a ação do Jutsu.
