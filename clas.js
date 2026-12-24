@@ -181,7 +181,7 @@ function card(clan) {
 
 const [data, lore, zonas, partnerRules, jutsusClas] = await Promise.all([
   fetch("data/clas.json?v=clas1").then(r => r.json()),
-  fetch("data/clas-historia.json?v=caes1").then(r => r.json()).catch(() => ({})),
+  fetch("data/clas-historia.json?v=yamanaka-esp1").then(r => r.json()).catch(() => ({})),
   fetch("data/zonas-mundo.json?v=clas3").then(r => r.json()).catch(() => ({})),
   fetch("data/clas-parceiros.json?v=1").then(r => r.json()),
   fetch("data/clas-jutsus.json?v=1").then(r => r.ok ? r.json() : null).catch(() => null)

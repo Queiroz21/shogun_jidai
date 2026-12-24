@@ -93,7 +93,7 @@
   "Ryuudoin": "Montam o campo de batalha antes da luta, com casas-armadilha e bonecos combatentes.",
   "Sabaku": "Controlam o campo com areia e vento, atacando e defendendo à distância.",
   "Shirogane": "Lutam com marionetes que têm alma própria. Algumas explodem, outras se fortificam ou viram barreira.",
-  "Yamanaka": "Enganam e controlam o inimigo, usando miragens de areia para confundir.",
+  "Yamanaka": "Enganam e controlam o inimigo, usando miragens de areia para confundir. O atributo central do clã é o Espírito (ESP), usado para disputar a mente do alvo.",
   "Hayabusa": "Lutam do alto, com voo e armas arremessadas, sem dar chance de aproximação.",
   "Chinoike": "Usam genjutsu para prender o inimigo, especialmente quem confia nos próprios olhos.",
   "Kidomaru": "Preparam teias e armadilhas, endurecendo ou amolecendo os fios conforme a luta pede.",
@@ -259,6 +259,14 @@
    [
     "Qual o bônus prático?",
     "Técnicas mentais custam 10% menos chakra, e 1x por cena uma miragem de areia absorve 1 ataque."
+   ],
+   [
+    "Qual é o atributo principal do clã?",
+    "Espírito (ESP). Na Transferência de Mente, o ESP do Yamanaka disputa com o ESP do alvo."
+   ],
+   [
+    "Vencer a disputa de ESP garante o controle?",
+    "Vencer por um patamar, ou seja, 1 ponto a mais no modificador de ESP, já dá o controle inicial. Mas ele não é inevitável: o alvo ainda pode resistir."
    ]
   ],
   "Hayabusa": [
