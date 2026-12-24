@@ -512,6 +512,85 @@ service cloud.firestore {
       allow delete: if ownsFicha(userId) || isAdmin();
     }
 
+    // AP (Aprovação Pública) de cada ficha em cada vila. Valores iguais aos de ap.js.
+    // O total só muda junto de uma linha nova e imutável do histórico.
+    match /ap_vilas/{apId} {
+      // Segunda-feira, 0h de Brasília.
+      function semanaAP() {
+        return int(math.floor((request.time.toMillis() - 356400000) / 604800000.0));
+      }
+      // Ninja ativo do clã da vila, que não começou como errante, parte de 25.
+      function inicialAP(data) {
+        let vila = get(/databases/$(database)/documents/map_locations/$(data.vilaId)).data;
+        let ficha = get(/databases/$(database)/documents/fichas/$(data.fichaId)).data;
+        return vila.get('cla', '') != '' && ficha.get('cla', '') == vila.cla && !isLegacyFrozen(ficha)
+          && ficha.get('origem', {}).get('tipo', '') != 'errante' ? 25 : 0;
+      }
+      function totalValido(data, antes) {
+        let caminho = /databases/$(database)/documents/ap_vilas/$(apId)/historico/$(data.movimentoId);
+        let mov = getAfter(caminho).data;
+        return data.keys().hasAll(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'movimentoId'])
+          && data.keys().hasOnly(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'movimentoId'])
+          && apId == data.vilaId + '__' + data.fichaId
+          && data.vilaNome is string && data.vilaNome.size() <= 120
+          && data.nick is string && data.nick.size() <= 120
+          && data.movimentoId.matches('^[A-Za-z0-9]{20}$') && !exists(caminho)
+          && mov.antes == antes && mov.depois == data.pontos;
+      }
+      function contagemValida(data, semana, doacoes) {
+        let mov = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)/historico/$(data.movimentoId)).data;
+        return mov.tipo == 'doacao'
+          ? (data.semana == semanaAP() && data.doacoes <= 4
+            && data.doacoes == (semana == semanaAP() ? doacoes : 0) + 1)
+          : (data.semana == semana && data.doacoes == doacoes);
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && totalValido(request.resource.data, inicialAP(request.resource.data))
+        && contagemValida(request.resource.data, 0, 0);
+      allow update: if request.auth != null && totalValido(request.resource.data, resource.data.pontos)
+        && contagemValida(request.resource.data, resource.data.semana, resource.data.doacoes);
+
+      match /historico/{movimentoId} {
+        function doacaoValida(mov, total) {
+          let vila = get(/databases/$(database)/documents/map_locations/$(total.vilaId)).data;
+          let entrada = /databases/$(database)/documents/guild_stock/$(total.vilaId)/history/$(mov.estoqueId);
+          let bolsa = /databases/$(database)/documents/player_inventory/$(total.fichaId)/items/$(mov.bolsaId);
+          let item = get(bolsa).data;
+          return mov.keys().hasOnly(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm', 'itemId', 'rank', 'bolsaId', 'estoqueId'])
+            && ownsFicha(total.fichaId)
+            // A ficha que doa é da vila; o estoque confere a conta.
+            && (total.fichaId in vila.get('members', []) || vila.get('creatorId', '') == request.auth.uid
+              || get(/databases/$(database)/documents/fichas/$(total.fichaId)).data.get('cla', '') == vila.get('cla', '-'))
+            && mov.rank in ['D', 'C', 'B']
+            && mov.valor == (mov.rank == 'D' ? 5 : mov.rank == 'C' ? 10 : 15)
+              + (vila.get('materialPreferido', '') == mov.itemId ? 10 : 0)
+            && item.get('ranking', item.get('rank', mov.rank)) in [mov.rank, '', null]
+            && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
+            // Uma unidade sai da bolsa e entra no estoque.
+            && (item.get('quantidade', 1) == 1 ? !existsAfter(bolsa)
+              : getAfter(bolsa).data.quantidade == item.quantidade - 1)
+            && !exists(entrada)
+            && getAfter(entrada).data.itemId == mov.itemId
+            && getAfter(entrada).data.after == getAfter(entrada).data.before + 1;
+        }
+        function movimentoValido() {
+          let mov = request.resource.data;
+          let total = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)).data;
+          return total.movimentoId == movimentoId
+            && mov.keys().hasAll(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm'])
+            && mov.valor is int && mov.valor != 0 && mov.valor >= -10000 && mov.valor <= 10000
+            && mov.depois == mov.antes + mov.valor
+            && mov.motivo is string && mov.motivo.size() >= 3 && mov.motivo.size() <= 160
+            && mov.autor == request.auth.uid && mov.criadoEm == request.time
+            && (mov.tipo == 'doacao' ? doacaoValida(mov, total)
+              : (mov.tipo == 'adm' && isAdmin()
+                && mov.keys().hasOnly(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm'])));
+        }
+        allow read: if request.auth != null;
+        allow create: if request.auth != null && movimentoValido();
+      }
+    }
+
     match /guild_stock/{villageId} {
       function stockVillage() {
         return get(/databases/$(database)/documents/map_locations/$(villageId)).data;
@@ -661,7 +740,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {
@@ -785,8 +864,10 @@ service cloud.firestore {
       // Dono da vila: cor, lote central (★, "dx,dy"), membros, vice-líderes e escala (calculada; nunca reino).
       allow update: if request.auth != null && !isAdminOnlyVillage(locationId)
         && resource.data.creatorId == request.auth.uid
-        && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale'])
+        && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale', 'materialPreferido'])
         && validMemberLists() && validVices() && validPlayerScale()
+        && (!locChanged().hasAny(['materialPreferido']) || (request.resource.data.materialPreferido is string
+            && request.resource.data.materialPreferido.matches('^[a-z0-9_-]{0,100}$')))
         && (!locChanged().hasAny(['color']) || request.resource.data.color in ['vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'preto', 'rosa'])
         && (!locChanged().hasAny(['centerLot']) || (request.resource.data.centerLot is string
             && request.resource.data.centerLot.matches('^-?[0-9]{1,2},-?[0-9]{1,2}$')));

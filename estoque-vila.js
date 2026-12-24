@@ -46,6 +46,7 @@ export async function stageStockChanges(transaction, changes) {
     transaction.set(balance, { quantity:after, movementId:history.id });
     transaction.set(history, { itemId, before, after, reason, actor, createdAt:serverTimestamp() });
   }
+  return pending.map(({ history, itemId, after }) => ({ historyId:history.id, itemId, after }));
 }
 
 export function stageStockChange(transaction, change) {

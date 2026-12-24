@@ -496,7 +496,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=caes2">
+  <link rel="stylesheet" href="perfil-ficha.css?v=ap1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=ficha-topo1"></script>
@@ -530,6 +530,13 @@ height: auto;
   </aside>
 <div class="ficha-header">
 <h1>Ficha do Personagem</h1>
+<aside class="ficha-ap" id="ficha-ap" aria-label="Aprovação Pública nas vilas">
+  <table>
+    <caption><abbr title="Aprovação Pública">AP</abbr>:</caption>
+    <tbody><tr><td>Carregando…</td></tr></tbody>
+  </table>
+  <a href="estoques.html#guild-stock">Doar a uma vila</a>
+</aside>
 <div class="profile-avatar-control">
   <span class="profile-avatar" id="profile-avatar-fallback" aria-hidden="true">忍</span>
   <img class="profile-avatar" id="profile-avatar" alt="Foto do personagem" hidden>
@@ -792,6 +799,7 @@ import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=lideres1";
+import { mostrarAP } from "./ap.js?v=ap1";
 import { setupCarga } from "./perfil-carga.js?v=bolsa-perfil1";
   import {
     collection,
@@ -922,8 +930,10 @@ return;
 
 currentUID = user.uid;
 
-const { id: fichaACarregar } = await fichaAtiva(currentUID);
+const ativa = await fichaAtiva(currentUID);
+const fichaACarregar = ativa.id;
 currentFichaUID = fichaACarregar;
+mostrarAP(document.getElementById("ficha-ap"), currentUID, ativa);
 
 const userSnap = await getDoc(doc(db, "fichas", fichaACarregar));
 userData = userSnap.data() ?? {};

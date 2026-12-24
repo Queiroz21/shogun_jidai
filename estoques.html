@@ -53,13 +53,33 @@
         <label>Motivo<input id="stock-reason" minlength="3" maxlength="160" required placeholder="Ex.: lote da expedição aprovado"></label>
         <button id="stock-save" type="submit">Registrar movimentação</button>
       </form>
+      <p id="ap-status" role="status"></p>
+      <section id="ap-panel" hidden aria-labelledby="ap-titulo">
+        <h3 id="ap-titulo">Aprovação Pública (AP)</h3>
+        <p id="ap-total"></p>
+        <p id="ap-preferido"></p>
+        <p id="ap-semana"></p>
+        <form id="ap-form">
+          <label>Item da bolsa para doar<select id="ap-item" required></select></label>
+          <button id="ap-doar" type="submit">Doar 1 unidade</button>
+        </form>
+        <p id="ap-sem-item">Nenhum item da bolsa vale AP. Contam os de rank D (+5), C (+10) e B (+15).</p>
+        <form id="ap-preferido-form">
+          <label>Material de preferência da vila<input id="ap-preferido-item" list="stock-catalog" maxlength="100" autocomplete="off" placeholder="Escolha na lista"></label>
+          <button type="submit">Salvar preferência</button>
+        </form>
+        <h4>AP dos ninjas nesta vila</h4>
+        <div id="ap-vila" class="expedition-table"></div>
+        <h4>Seu histórico de AP</h4>
+        <div id="ap-historico" class="expedition-table"></div>
+      </section>
       <div id="stock-records">
         <h3>Movimentações recentes</h3>
         <div id="stock-history" class="expedition-table"></div>
       </div>
     </section>
   </main>
-  <script type="module" src="estoques.js?v=ficha-ativa1"></script>
+  <script type="module" src="estoques.js?v=ap1"></script>
   <script type="module" src="clas-links.js?v=links1"></script>
 </body>
 </html>

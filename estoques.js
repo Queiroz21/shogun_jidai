@@ -1,8 +1,11 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
-import { stageStockChange, stockCatalog, villageBalances } from "./estoque-vila.js";
+import { stageStockChange, stockCatalog, villageBalances } from "./estoque-vila.js?v=ap1";
 import {
-  collection, getDocs, limit, orderBy, query, runTransaction, where
+  AP, apInicial, doacoesUsadas, doarItem, historicoAP, itensParaDoar, registrosDaVila, tituloAP, viradaDaSemana, vilasDaFicha
+} from "./ap.js?v=ap1";
+import {
+  collection, doc, getDocs, limit, orderBy, query, runTransaction, updateDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const byId = id => document.getElementById(id);
@@ -41,6 +44,46 @@ async function loadCatalog() {
     .map(([id, name]) => new Option(name, id)));
 }
 
+// AP: total da ficha nesta vila, doação de item da bolsa e quem mais tem AP aqui.
+let doaveis = [];
+async function loadAP(selected, current, read) {
+  const painel = byId("ap-panel");
+  painel.hidden = true;
+  const [registros, historico, itens] = await Promise.all([
+    registrosDaVila(selected), historicoAP(selected, ativa.id), itensParaDoar(ativa.id, current.materialPreferido)
+  ]);
+  if (read !== villageRead) return;
+  const meu = registros.find(registro => registro.fichaId === ativa.id);
+  const pontos = meu?.pontos ?? apInicial(ativa.ficha, current);
+  const restam = AP.doacoesPorSemana - doacoesUsadas(meu);
+  const titulo = tituloAP(pontos);
+  byId("ap-total").textContent = `${ativa.ficha.nick} tem ${pontos} AP nesta vila. `
+    + (titulo ? `Título: ${titulo}.` : `Faltam ${AP.heroiLocal - pontos} para Herói local.`);
+  const virada = viradaDaSemana().toLocaleDateString("pt-BR", { weekday:"long", day:"2-digit", month:"2-digit", timeZone:"America/Sao_Paulo" });
+  byId("ap-semana").textContent = restam > 0
+    ? `Você ainda pode fazer ${restam} de ${AP.doacoesPorSemana} doações nesta semana. A contagem zera na ${virada}.`
+    : `As ${AP.doacoesPorSemana} doações desta semana já foram usadas. A contagem zera na ${virada}.`;
+  const preferido = current.materialPreferido;
+  byId("ap-preferido").textContent = preferido
+    ? `Material de preferência da vila: ${catalog.get(preferido) ?? preferido} (+${AP.bonusPreferido} AP por doação).`
+    : "Esta vila ainda não escolheu um material de preferência.";
+  doaveis = itens;
+  byId("ap-item").replaceChildren(...itens.map((item, index) =>
+    new Option(`${item.nome} · rank ${item.rank} · tem ${item.quantidade} · +${item.valor} AP${item.preferido ? " (preferido)" : ""}`, index)));
+  const legado = ativa.ficha.progressionStatus === "legacy_frozen";
+  byId("ap-form").hidden = legado || !itens.length || restam <= 0;
+  byId("ap-sem-item").hidden = legado || itens.length > 0;
+  const podeEscolher = fichaCriadora(current, session.uid, ativa.fichas) === ativa.id || ativa.ficha.admin === true;
+  byId("ap-preferido-form").hidden = !podeEscolher;
+  byId("ap-preferido-item").value = preferido ?? "";
+  showTable(byId("ap-vila"), ["Ninja", "AP", "Título"], registros.map(registro =>
+    [registro.nick, registro.pontos, tituloAP(registro.pontos) || "—"]), "Ninguém ganhou ou perdeu AP nesta vila ainda.");
+  showTable(byId("ap-historico"), ["Data", "AP", "Motivo"], historico.map(entrada =>
+    [entrada.criadoEm?.toDate().toLocaleString("pt-BR") ?? "—", entrada.valor > 0 ? `+${entrada.valor}` : entrada.valor, entrada.motivo]),
+  "Nenhum registro seu nesta vila.");
+  painel.hidden = false;
+}
+
 async function loadGuild() {
   const read = ++villageRead;
   const selected = village.value;
@@ -48,6 +91,7 @@ async function loadGuild() {
   const items = byId("guild-items");
   const history = byId("stock-history");
   form.hidden = true;
+  byId("ap-panel").hidden = true;
   history.replaceChildren();
   items.replaceChildren();
   if (!current) {
@@ -80,14 +124,16 @@ async function loadGuild() {
     }
     form.hidden = false;
     status.textContent = canWrite ? `${ativa.ficha.nick} pode registrar entradas, gastos e correções.` : `${ativa.ficha.nick} pode consultar o saldo e registrar entradas.`;
+    await loadAP(selected, current, read).catch(error => {
+      if (read !== villageRead) return;
+      byId("ap-status").textContent = "Não foi possível carregar a AP desta vila.";
+      console.error(error);
+    });
   } catch (error) {
     if (read === villageRead) status.textContent = "Não foi possível ler o estoque desta vila.";
     console.error(error);
   }
 }
-
-// Vila criada pela própria ADM (bases de clã, Hinode) não torna a ADM parte dela. Igual a isStockMember nas regras.
-const createdByStaff = place => place.creatorId === place.publishedBy || place.creatorNick === "Administração";
 
 async function start(user) {
   const currentRevision = ++revision;
@@ -97,28 +143,17 @@ async function start(user) {
   byId("stock-login").hidden = Boolean(user);
   byId("stock-auth").textContent = user ? "Carregando a ficha e as vilas…" : "";
   if (!user) return;
-  const locations = collection(db, "map_locations");
   const resolvida = await fichaAtiva(user.uid);
   if (currentRevision !== revision) return;
   ativa = resolvida;
-  const { id, ficha, fichas, ids } = ativa;
+  const { ficha } = ativa;
   if (!ficha) {
     byId("stock-auth").textContent = "Esta conta ainda não tem ficha.";
     return;
   }
-  // Só as vilas da ficha ativa. Ninja do clã deposita no povoado do próprio clã, menos quem começou como errante;
-  // as regras (isClanMember) olham a ficha da conta e as 3 últimas vinculadas.
-  const ofClan = ficha.cla && ficha.progressionStatus !== "legacy_frozen" && ficha.origem?.tipo !== "errante"
-    && [user.uid, ...ids.filter(linked => linked !== user.uid).slice(-3)].includes(id);
-  const [owned, joined, clan] = await Promise.all([
-    getDocs(query(locations, where("creatorId", "==", user.uid))),
-    getDocs(query(locations, where("members", "array-contains", id))),
-    ofClan ? getDocs(query(locations, where("cla", "==", ficha.cla))) : { docs:[] }
-  ]);
+  const minhas = await vilasDaFicha(user.uid, ativa);
   if (currentRevision !== revision) return;
-  villages = new Map([...owned.docs.filter(location => !createdByStaff(location.data())
-    && fichaCriadora(location.data(), user.uid, fichas) === id), ...clan.docs, ...joined.docs].filter(location => location.data().type === "vila")
-    .map(location => [location.id, location.data()]));
+  villages = minhas;
   village.replaceChildren(...[...villages].map(([id, value]) => new Option(value.name ?? id, id)));
   const requestedVillage = new URLSearchParams(location.search).get("vila");
   if (villages.has(requestedVillage)) village.value = requestedVillage;
@@ -169,6 +204,48 @@ form.addEventListener("submit", async event => {
   } finally {
     save.disabled = false;
     village.disabled = false;
+  }
+});
+
+byId("ap-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const item = doaveis[byId("ap-item").value];
+  const botao = byId("ap-doar");
+  const aviso = byId("ap-status");
+  if (!item || botao.disabled || !session) return;
+  const autor = session.uid, vilaId = village.value, fichaId = ativa.id;
+  botao.disabled = village.disabled = true;
+  aviso.textContent = "Entregando a doação…";
+  try {
+    const { valor, pontos } = await runTransaction(db, transaction => doarItem(transaction, { vilaId, fichaId, item, autor }));
+    if (session?.uid === autor && village.value === vilaId) {
+      await loadGuild();
+      aviso.textContent = `${item.nome} foi para o estoque da vila: +${valor} AP, total ${pontos}.`;
+    }
+  } catch (error) {
+    aviso.textContent = error instanceof RangeError ? error.message : "Não foi possível entregar a doação. Atualize a página e tente de novo.";
+    console.error(error);
+  } finally {
+    botao.disabled = village.disabled = false;
+  }
+});
+
+byId("ap-preferido-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const vilaId = village.value, materialPreferido = byId("ap-preferido-item").value.trim();
+  const aviso = byId("ap-status");
+  if (materialPreferido && !catalog.has(materialPreferido)) {
+    aviso.textContent = "Escolha um item da lista.";
+    return;
+  }
+  try {
+    await updateDoc(doc(db, "map_locations", vilaId), { materialPreferido });
+    villages.get(vilaId).materialPreferido = materialPreferido;
+    await loadGuild();
+    aviso.textContent = "Material de preferência salvo.";
+  } catch (error) {
+    aviso.textContent = "Não foi possível salvar o material de preferência.";
+    console.error(error);
   }
 });
 

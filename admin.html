@@ -543,6 +543,34 @@
       </div>
     </div>
 
+    <!-- Conteúdo Aba: AP (Aprovação Pública) -->
+    <div id="ap-tab" class="tab-content">
+      <div class="form-container">
+        <h2 style="color: #4af; margin-top: 0">Lançar AP (Aprovação Pública)</h2>
+        <p style="color:#9fb4ce;">Para missões, roubos, prêmios e correções. Use número negativo para tirar AP. As doações entram sozinhas pelo estoque da vila.</p>
+        <form id="ap-adm-form">
+          <div class="form-group">
+            <label for="ap-adm-vila">Vila</label>
+            <select id="ap-adm-vila" required><option value="">Carregando...</option></select>
+          </div>
+          <div class="form-group">
+            <label for="ap-adm-nick">Nick do ninja</label>
+            <input id="ap-adm-nick" required maxlength="120" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="ap-adm-valor">AP (ex.: 20 ou -20)</label>
+            <input id="ap-adm-valor" type="number" step="1" min="-10000" max="10000" required>
+          </div>
+          <div class="form-group">
+            <label for="ap-adm-motivo">Motivo</label>
+            <input id="ap-adm-motivo" required minlength="3" maxlength="160" placeholder="Ex.: cumpriu a missão de escolta">
+          </div>
+          <div style="display:flex; gap:8px;"><button type="submit" class="btn-submit">Lançar AP</button></div>
+          <p id="ap-adm-status" role="status"></p>
+        </form>
+      </div>
+    </div>
+
     <!-- Conteúdo Aba: Adicionar Doujutsu -->
     <div id="add-doujutsu-tab" class="tab-content">
       <div class="form-container">
@@ -1083,5 +1111,6 @@
 
   <script src="site-header.js?v=menu-fixo1"></script>
   <script type="module" src="admin.js?v=cao-alfa2"></script>
+  <script type="module" src="admin-ap.js?v=ap1"></script>
 </body>
 </html>

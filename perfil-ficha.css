@@ -173,3 +173,15 @@
 .jutsus-tabela thead th { color: #aebbd2; font-weight: 600; }
 .jutsus-tabela small { display: block; margin-top: .15rem; color: #aebbd2; line-height: 1.35; }
 .jutsus-tabela a { color: #f6e7fd; }
+
+/* AP (Aprovação Pública) no canto superior direito da ficha */
+.ficha-header { position: relative; }
+.ficha-ap { position: absolute; top: 20px; right: 20px; width: 15rem; font-size: .92rem; text-align: left; }
+.ficha-ap table { width: 100%; border-collapse: collapse; }
+.ficha-ap caption { text-align: left; font-weight: 700; color: #f6e7fd; padding-bottom: .2rem; }
+.ficha-ap abbr { text-decoration: none; }
+.ficha-ap td { padding: .3rem 0; border-top: 1px solid rgba(177,138,187,.3); vertical-align: top; }
+.ficha-ap td + td { padding-left: .6rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ficha-ap small { display: block; color: #ffc07d; }
+.ficha-ap a { color: #d5b8e6; font-size: .85rem; }
+@media (max-width: 900px) { .ficha-ap { position: static; width: auto; margin-bottom: 1rem; } }
