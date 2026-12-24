@@ -2,7 +2,7 @@ const catalogFiles = [
   ["wiki-fuinjutsu.js", () => typeof fuinjutsuArticles !== "undefined"],
   ["wiki-kekkai.js", () => typeof kekkaiArticles !== "undefined"],
   ["wiki-acervo.js?v=afinidades", () => typeof archiveJutsu !== "undefined"],
-  ["wiki-jutsus-teste.js?v=peic-v5-import", () => typeof jutsuDrafts !== "undefined"],
+  ["wiki-jutsus-teste.js?v=portoes1", () => typeof jutsuDrafts !== "undefined"],
   ["wiki-estilos.js?v=guias-de-mesa", () => typeof styleGuides !== "undefined"],
   ["wiki-skills-fisico.js?v=defesa-01", () => typeof physicalSkillArticles !== "undefined"]
 ];
@@ -104,7 +104,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-mental.js?v=cozinheiro1");
     }
     if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
-    if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=1");
+    if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=portoes1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     await addCreatedJutsus();
     return { articles, styleGuides };

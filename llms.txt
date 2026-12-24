@@ -6,6 +6,7 @@ RPG de shinobi inspirado em Naruto. O conteúdo abaixo é público e pode ser us
 
 - /regras.html — regras oficiais de atributos, modificadores, confrontos, penalidades e exemplos.
 - /regras.html#chakra — Chakra, Complexidade de Molde, Rank, especialização e confronto elemental.
+- /regras.html#oito-portoes — Oito Portões Internos: requisitos, custos, bônus, dano e penalidades.
 - /index.html#dominio-suiton — exemplo completo de especialização elemental, paridade e Chave de Natureza.
 - /index.html#kekkei-genkai-em-manutencao — estado atual, bloqueios e progressão planejada das Kekkei Genkai elementais.
 - /index.html#ativacao-inicial-byakugan — início da progressão aprovada do Byakugan, com percepção, Tenketsu e Jūken.

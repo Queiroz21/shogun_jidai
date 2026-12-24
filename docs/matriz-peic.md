@@ -84,6 +84,8 @@ Técnicas que atuam como estados de poder progressivos utilizam tabelas fixas no
 
 A) Oito Portões Internos (Hachimon Tonkō)
 
+> Substituída em 24/12/2026 pela regra de regras.html#oito-portoes.
+
 1º Portão (Kaimon) & 2º (Kyūmon): Rank C (10-11 pts) | Custo: 5 a 10 HP + 5 CH/turno | Buff: +20% Velocidade/Força.
 
 3º Portão (Seimon) & 4º (Shōmon): Rank B (13-14 pts) | Custo: 15 a 25 HP/turno | Buff: +40% Atributos Físicos.

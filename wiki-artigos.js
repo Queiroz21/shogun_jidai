@@ -12,10 +12,10 @@ const sourceArticles = archiveJutsu.map(entry => {
     ...entry,
     ...draft,
     category: ["Jutsu", ...entry.styles].join(" · "),
-    status: draft ? "Proposta de teste" : "Referência do acervo",
+    status: draft?.status ?? (draft ? "Proposta de teste" : "Referência do acervo"),
     restricted: entry.restrictions.length > 0,
     summary: draft?.summary ?? entry.styles.join(" · "),
-    facts: draft ? { ...sourceFacts, "Custo e dano no RPG": "Em revisão" } : sourceFacts,
+    facts: draft ? { ...sourceFacts, "Custo e dano no RPG": "Em revisão", ...draft.facts } : sourceFacts,
     sections: [
       ...(draft?.sections ?? []),
       ...(entry.restrictions.length ? [["Restrições na fonte", entry.restrictions.map(([label, value]) => label + " — " + value).join(". ")]] : []),
