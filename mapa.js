@@ -6,8 +6,8 @@ import { bentoName, bentoRecipeId, bentoWaiver, groupAmount, groupCookIssue, rou
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=paradas1";
-import { collectTileFor, drawLocalItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=4";
-import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=2";
+import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
+import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=cozinha3";
 
@@ -1923,7 +1923,10 @@ async function collectAt(location, model, tileset) {
   if (!area || area.categoria === "mar") return { groups:[], spots:[] };
   const { items, bands, animals } = await loadCollectCatalog();
   const random = seededRandom(`${location.id}:coleta`), tiles = tileset.manifest.tiles;
-  const groups = localCollectGroups(area.id, drawLocalItems(area.id, items, bands, random), bands, tiles);
+  let drawn = drawLocalItems(area.id, items, bands, random);
+  // Só a base do clã tem mínimo garantido; os outros lotes dela seguem o sorteio comum.
+  if (location.clanBase && !location.lot) drawn = guaranteeItems(drawn, area.id, items, bands, seededRandom(`${location.id}:garantia`));
+  const groups = localCollectGroups(area.id, drawn, bands, tiles);
   const collected = placeCollectSpots(model, groups, random);
   if (ROAD_STOPS[homeOf(location).type]) return { area, groups, regionGroups:localCollectGroups(area.id, items, bands, tiles), items, spots:collected };  // parada segura: sem bandido nem fera
   // Bandidos e animais agressivos: sorteio à parte, também com semente fixa pelo id.

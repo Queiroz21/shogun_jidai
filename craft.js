@@ -1,7 +1,7 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
 import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
 import { gatherLimit, itemReferencePrice, ryous } from "./economia-exploracao.js?v=coleta1";
-import { COLLECT_KINDS, collectTileFor as regionalTile, itemAreas as regionalAreas, RANK_ORDER, regionItems, regionPoints } from "./coleta-regioes.js?v=4";
+import { COLLECT_KINDS, collectTileFor as regionalTile, itemAreas as regionalAreas, RANK_ORDER, regionItems, regionPoints } from "./coleta-regioes.js?v=5";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
 const DATA_URL = "data/craft.json?v=consumiveis3";
 const ZONES_URL = "data/zonas-mundo.json?v=clas3";  // 3 regiões por categoria em terra + o Grande Mar

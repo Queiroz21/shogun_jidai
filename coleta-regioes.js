@@ -88,18 +88,29 @@ export const LOCAL_LUCK = [
 // Assim, numa região só de A e S, a maior parte dos mapas fica vazia.
 export const RANK_WEIGHT = { E:6, D:5, C:4, B:3, A:2, S:1, SS:1 };
 export const RANK_PRESENCE = { E:1, D:.9, C:.75, B:.5, A:.25, S:.1, SS:.05 };
+const pickByRank = (pool, random) => {
+  let pickAt = random() * pool.reduce((sum, entry) => sum + RANK_WEIGHT[entry.rank], 0);
+  return pool.splice(Math.max(0, pool.findIndex(entry => (pickAt -= RANK_WEIGHT[entry.rank]) < 0)), 1)[0];
+};
+const localPool = (areaId, items, bands) => Object.keys(LOCAL_KINDS).flatMap(kind => regionItems(areaId, kind, items, bands));
 // `random` tem semente (o id do local): o resultado de um mapa é sempre o mesmo.
 export function drawLocalItems(areaId, items, bands, random) {
-  const pool = Object.keys(LOCAL_KINDS).flatMap(kind => regionItems(areaId, kind, items, bands));
+  const pool = localPool(areaId, items, bands);
   let roll = random();
   const luck = LOCAL_LUCK.find(entry => (roll -= entry.chance) < 0) || LOCAL_LUCK.at(-1);
   const count = luck.min + Math.floor(random() * (luck.max - luck.min + 1)), drawn = [];
-  while (drawn.length < count && pool.length) {
-    let pickAt = random() * pool.reduce((sum, entry) => sum + RANK_WEIGHT[entry.rank], 0);
-    const index = Math.max(0, pool.findIndex(entry => (pickAt -= RANK_WEIGHT[entry.rank]) < 0));
-    drawn.push(...pool.splice(index, 1));
-  }
+  while (drawn.length < count && pool.length) drawn.push(pickByRank(pool, random));
   return drawn.filter(entry => random() < RANK_PRESENCE[entry.rank]);
+}
+// Base de clã nunca fica sem coleta: completa o que saiu no sorteio até um mínimo de 2 a 4 itens da região, ainda com menos chance para rank alto.
+export const CLAN_BASE_MIN = [2, 4];
+export function guaranteeItems(drawn, areaId, items, bands, random) {
+  const [from, to] = CLAN_BASE_MIN, minimum = from + Math.floor(random() * (to - from + 1));
+  // S e SS só vêm do sorteio comum, a não ser na região que não tem nada abaixo disso.
+  const rest = localPool(areaId, items, bands).filter(entry => !drawn.includes(entry)), common = rest.filter(entry => !["S", "SS"].includes(entry.rank));
+  const pool = common.length ? common : rest, all = [...drawn];
+  while (all.length < minimum && pool.length) all.push(pickByRank(pool, random));
+  return all;
 }
 // Itens da região agrupados pelo tile que os representa.
 export function localCollectGroups(areaId, items, bands, tiles) {
