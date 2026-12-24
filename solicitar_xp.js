@@ -234,6 +234,7 @@ function renderNotifications() {
     <strong>${escapeHtml(notice.title || "XP atualizado")}</strong>
     <p style="margin:5px 0">${escapeHtml(notice.message)}</p>
     ${detailLines ? `<div class="notice-details">${detailLines}</div>` : ""}
+    ${/^[a-z0-9_-]+\.html(#[a-z0-9_/-]+)?$/i.test(notice.link || "") ? `<p><a href="${escapeHtml(notice.link)}">${escapeHtml(notice.linkLabel || "Clique aqui para conferir")}</a></p>` : ""}
     <small>${formatDate(notice.createdAt)}</small>
   </div>`;
   }).join("");

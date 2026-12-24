@@ -8,8 +8,11 @@ const seenKey = uid => `shogun-jidai:avisos-vistos-v2:${uid}`;
 let stopListening = [];
 let sessionUid = "";
 const style = document.createElement("style");
-style.textContent = `.portal-notice-dialog{width:min(460px,calc(100% - 32px));max-width:none;padding:0;border:0;background:transparent}.portal-notice-dialog::backdrop{background:rgba(3,4,12,.74)}.portal-notice-card{box-sizing:border-box;width:100%;max-height:min(80vh,620px);overflow:auto;padding:24px;border:1px solid #c99075;border-radius:15px;background:linear-gradient(155deg,#261522,#10182e);color:#fff4ed;box-shadow:0 20px 70px #000b;font-family:Arial,sans-serif}.portal-notice-card h2{margin:0 0 14px;color:#ffd49e;font-size:22px}.portal-notice-entry{padding:12px 0;border-top:1px solid #ffffff29}.portal-notice-entry strong{display:block;margin-bottom:5px;color:#ffe4bd}.portal-notice-entry p{margin:0;line-height:1.5}.portal-notice-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}.portal-notice-actions button,.portal-notice-actions a{padding:9px 12px;border:1px solid #c99075;border-radius:8px;background:#392038;color:white;font:inherit;text-decoration:none;cursor:pointer}.portal-notice-actions a{background:#a34c3e}`;
+style.textContent = `.portal-notice-dialog{width:min(460px,calc(100% - 32px));max-width:none;padding:0;border:0;background:transparent}.portal-notice-dialog::backdrop{background:rgba(3,4,12,.74)}.portal-notice-card{box-sizing:border-box;width:100%;max-height:min(80vh,620px);overflow:auto;padding:24px;border:1px solid #c99075;border-radius:15px;background:linear-gradient(155deg,#261522,#10182e);color:#fff4ed;box-shadow:0 20px 70px #000b;font-family:Arial,sans-serif}.portal-notice-card h2{margin:0 0 14px;color:#ffd49e;font-size:22px}.portal-notice-entry{padding:12px 0;border-top:1px solid #ffffff29}.portal-notice-entry strong{display:block;margin-bottom:5px;color:#ffe4bd}.portal-notice-entry p{margin:0;line-height:1.5}.portal-notice-link{display:inline-block;margin-top:10px;padding:9px 12px;border-radius:8px;background:#a34c3e;color:white;text-decoration:none}.portal-notice-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}.portal-notice-actions button,.portal-notice-actions a{padding:9px 12px;border:1px solid #c99075;border-radius:8px;background:#392038;color:white;font:inherit;text-decoration:none;cursor:pointer}.portal-notice-actions a{background:#a34c3e}`;
 document.head.append(style);
+
+// Aviso com destino próprio: só aceita página do próprio site, como "clas.html#shirogane".
+const paginaDoAviso = link => /^[a-z0-9_-]+\.html(#[a-z0-9_/-]+)?$/i.test(link || "") ? link : "";
 
 const quantidade = item => `${item.name || item.itemId} ×${Number(item.quantidade) || 1}`;
 
@@ -69,6 +72,13 @@ async function listenForNotices(user) {
       entry.append(title, message);
       for (const line of detailLines(notice.details || {})) {
         entry.append(Object.assign(document.createElement("p"), { textContent: line }));
+      }
+      const pagina = paginaDoAviso(notice.link);
+      if (pagina) {
+        const ir = Object.assign(document.createElement("a"), { href: pagina, textContent: notice.linkLabel || "Clique aqui para conferir" });
+        ir.className = "portal-notice-link";
+        ir.addEventListener("click", dismiss);
+        entry.append(ir);
       }
       card.append(entry);
     }
