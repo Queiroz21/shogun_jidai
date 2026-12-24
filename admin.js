@@ -4593,6 +4593,13 @@ async function loadXPRequests() {
         <p style="white-space:pre-wrap;color:#9fb4ce">Resumo da cena: ${escapeHTML(source.summary || "Sem resumo")}</p>`;
     };
 
+    // Rotas pendentes ligadas às cenas: mostram à ADM qual bento a viagem exigiu e se ele foi preparado na cena.
+    const pendingRoutes = await getDocs(query(collection(db, "map_routes"), where("scenePending", "==", true)))
+      .then(result => result.docs.map(item => item.data())).catch(error => { console.error("Falha ao carregar as rotas das cenas", error); return []; });
+    const bentoLines = request => pendingRoutes.filter(route => route.sceneId === request.id && route.bentoExigido).map(route => `<p style="padding:8px 10px;border:1px solid #ff6b5e;border-radius:7px;background:#4a1218;color:#ffe3df">🍱 Rota ${escapeHTML(route.name || "sem nome")}: exige Bento ${escapeHTML(route.bentoExigido)}, 1 por viajante. ${route.bentoEmCena
+      ? "<strong>Preparo na cena: confira se os recursos da receita existem.</strong>"
+      : `Usa ${escapeHTML(route.bentoNome || "bento")} do inventário.`}</p>`).join("");
+
     const renderRequests = list => list.map(request => {
       const participants = soJutsu(request) ? "" : (request.participants || []).map(participant => {
         const evaluated = participant.status === "evaluated";
@@ -4610,6 +4617,7 @@ async function loadXPRequests() {
         <p style="white-space:pre-wrap;color:#c7d1e2">${escapeHTML(request.summary || (soJutsu(request) ? "" : "Sem resumo"))}</p>
         ${sourceLine(request)}
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
+        ${bentoLines(request)}
         <div style="display:grid;gap:7px">${participants}</div>
         <div class="jutsu-bloco" style="margin:12px 0 0">${resumoJutsu(request)}<div data-jutsu-form></div></div>
         ${pendingRequests.includes(request) && !["completed", "jutsu_done"].includes(request.status) ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}

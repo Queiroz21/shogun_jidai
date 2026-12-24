@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css?v=ficha-nome1">
-  <link rel="stylesheet" href="mapa.css?v=bento1">
+  <link rel="stylesheet" href="mapa.css?v=bento2">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=ranka1">
@@ -133,7 +133,7 @@
       <label>Rank da atividade<select id="route-rank"><option value="">Não informado</option><option>E</option><option>D</option><option>C</option><option>B</option><option>A</option><option>S</option></select></label>
       <label>Duração<select id="route-duration"><option value="">Não informada</option><option value="short">Menos de um dia de cena</option><option value="whole">Um dia inteiro ou mais</option></select></label>
       <label>Provisões<select id="route-bento"><option value="inventory">Usar bento do inventário, se exigido</option><option value="scene">Preparar bento na cena vinculada</option></select></label>
-      <p class="map-hint">O bento exigido aparece no mapa enquanto você marca o caminho.</p>
+      <p class="map-hint">O bento exigido aparece no mapa enquanto você marca o caminho. <strong>Ao preparar na cena, tenha os recursos da receita:</strong> a administração é avisada e pode recusar ou bloquear a cena se eles não existirem.</p>
       <label>Cena da rota<select id="route-scene"><option value="">Pendente — cena em andamento</option></select></label>
       <p id="route-scene-preview" class="map-hint" hidden></p>
       <p id="route-scene-help" class="map-hint">Vincule um pedido de XP existente ou trace a rota com a cena em andamento. O caminho em andamento será liberado para sua ficha e ficará pendente até a avaliação da cena. Somente a ADM poderá apagar a rota pendente.</p>
@@ -143,9 +143,11 @@
   </dialog>
 
   <dialog id="bento-dialog" aria-labelledby="bento-title">
+    <p class="bento-warning"><strong>⚠️ A administração é avisada desta viagem.</strong> Se os recursos do bento não existirem, a cena pode ser recusada ou bloqueada.</p>
     <h2 id="bento-title">Bento da viagem</h2>
     <p id="bento-status"></p>
     <p id="bento-reason" class="map-hint"></p>
+    <p id="bento-effect"></p>
     <ul id="bento-recipe"></ul>
     <a id="bento-link" href="oficios.html#bentos" target="_blank" rel="noopener">Ver receita completa na wiki ↗</a>
     <div class="bento-actions"><button type="button" id="bento-cook" hidden>Preparar na cena e salvar a rota</button><button type="button" id="close-bento">Fechar</button></div>
@@ -252,7 +254,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=bento1"></script>
+  <script type="module" src="mapa.js?v=bento2"></script>
   <script defer src="mapa-zonas.js?v=ranka1"></script>
   <script type="module" src="origem-ficha.js?v=ficha-ativa1"></script>
 </body>

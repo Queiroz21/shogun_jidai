@@ -34,3 +34,13 @@ table.craft td a { white-space: nowrap; }
 .efeito-equip b { color: #e2bd62; }
 small.papel { opacity: .65; font-style: italic; }
 .table-scroll { overflow-x: auto; }
+.adm-warning { margin: 1rem 0; padding: .75rem 1rem; border: 2px solid #ff6b5e; border-radius: .5rem; background: #4a1218; color: #ffe3df; line-height: 1.45; }
+.adm-warning strong { display: block; color: #fff; }
+.bento-guide { display: grid; gap: .75rem; margin: 1rem 0 1.5rem; }
+.bento-guide section { display: grid; grid-template-columns: 64px 1fr; gap: .85rem; padding: .85rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.bento-guide section > img { width: 64px; height: 64px; margin: 0; float: none; }
+.bento-guide h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.bento-guide p { margin: .25rem 0; line-height: 1.45; }
+.bento-metric li { margin: .4rem 0; line-height: 1.5; }
+@media (max-width: 480px) { .bento-guide section { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { #article > table.craft { display: block; max-width: 100%; overflow-x: auto; } }

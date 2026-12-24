@@ -115,14 +115,17 @@ function bentoPage(b) {
     <div class="item-art">${img(SPRITE(b.sprite), "sprite", b.nome)}</div>
     <h1>${esc(b.nome)} ${rankTag(b.rank)}</h1>
     <p class="intro"><b>Libera:</b> ${esc(b.alcance)}</p>
+    ${ADM_WARNING}
     <div class="content"><div>
+      <h2>Quando o mapa pede este bento</h2>
+      <p>${esc(BENTO_GUIDE[b.rank][1])}</p><p><b>Exemplo:</b> ${esc(BENTO_GUIDE[b.rank][2])} <a href="#bentos">Ver como o rank é calculado</a></p>
       <h2>Receita (1 por viajante)</h2>
       <ul class="chain bento-slots">${b.receita.map(r => `<li><b>${esc(r.papel)}</b>: ${r.categoria ? `${r.qtd}× ${esc(CATEG[r.categoria])} ${rankTag(r.rank_min)} ou maior` : (r.itens || []).map(x => typeof x === "string" ? link(x) : ingrediente(x)).join(" + ")}
         ${r.nota ? `<br><small>${esc(r.nota)}</small>` : ""}
         ${(r.exemplos || []).length ? `<br><small>Da região:</small> ${r.exemplos.map(link).join(", ")}` : ""}</li>`).join("")}</ul>
-      <h2>Propriedades na viagem</h2>
-      <ul class="props"><li><b>Do rank:</b> ${esc(b.propriedade)}</li><li><b>Da região:</b> ${esc(b.bonus_regiao)}</li>
-        <li><b>Da carne:</b> soma o perfil da proteína usada (ex.: carne leve = Leveza; peixe de oceano = conserva +1 dia)</li></ul>
+      <h2>O que ele faz na viagem</h2>
+      <ul class="props"><li><b>Sustento:</b> ${days(b.duracao_dias)} de viagem para 1 viajante.</li><li><b>Do rank:</b> ${esc(b.propriedade)}</li><li><b>Da região:</b> ${esc(b.bonus_regiao)}</li>
+        <li><b>Da carne:</b> soma o perfil da proteína usada:<ul>${Object.values(data.perfis_carne).map(text => `<li>${esc(text)}</li>`).join("")}</ul></li></ul>
       <h2>Onde se faz</h2><p>${esc(b.onde)}. Pode ser produzido na mesma cena em que será usado, com os ingredientes e as condições da receita.</p>
     </div>${facts([["Id", `<code>${esc(b.id)}</code>`], ["Rank", rankTag(b.rank)], ["Região", esc(regionName(b.regiao))],
       ["Duração da viagem", `${b.duracao_dias} dia${b.duracao_dias > 1 ? "s" : ""}`], ["Validade", `${b.validade_dias} dias`], ["Ofício", "Culinária"]])}</div>`;
@@ -254,6 +257,42 @@ function caracteristicas(rows) {
 function gallery(rows) {
   return `<div class="item-gallery">${rows.map(r => `<a href="${r.href}" class="item-card">${img(r.pic, r.tile ? "tile mid" : "sprite")}<strong>${esc(r.label)}</strong><small>${esc(r.sub)}</small></a>`).join("") || "<p>Nada encontrado.</p>"}</div>`;
 }
+// Exemplos conferidos com a regra do mapa (mapa-provisoes.js), sempre em linha reta a partir da Floresta do Fogo.
+const BENTO_GUIDE = {
+  E:["Passeio curto perto de casa", "O caminho fica todo dentro da área de partida e tem até 150 km.", "Andar 120 km sem sair da Floresta do Fogo."],
+  D:["Viagem longa dentro da própria área", "O caminho fica todo dentro da área de partida, mas passa de 150 km.", "Andar 300 km sem sair da Floresta do Fogo."],
+  C:["Cruzar uma fronteira", "O caminho entra em 1 área além da de partida.", "Floresta do Fogo até o Planalto Central. Ir e voltar por essa mesma fronteira continua C."],
+  B:["Atravessar duas áreas", "O caminho entra em 2 áreas além da de partida.", "Floresta do Fogo até o Deserto dos Ventos, passando pelo Planalto Central."],
+  A:["Expedição longa ou em mar aberto", "O caminho entra em 3 ou mais áreas, começa ou termina no Grande Mar, ou é uma travessia marítima acima de 3.000 km.", "Floresta do Fogo até o Manguezal do Leste, passando pelo Planalto Central e pela Savana dos Sem-Clã."],
+  S:["Excursão fora do país com volta", "O caminho sai do país, entra em 2 ou mais áreas e termina na área onde começou. Qualquer rota acima de 4.000 km também é S.", "Floresta do Fogo, Refúgio do Degelo, Planalto Central e de volta à Floresta do Fogo."]
+};
+const ADM_WARNING = `<div class="adm-warning" role="note"><strong>⚠️ A administração é avisada da viagem.</strong> O bento exigido aparece para a ADM junto com a rota. Se os recursos da receita não existirem, a cena pode ser recusada ou bloqueada.</div>`;
+const days = value => `${value} dia${value > 1 ? "s" : ""}`;
+function bentoGuide() {
+  return `<h2>O que cada bento faz</h2>
+    <p>O rank diz até onde o bento sustenta o viajante. Um bento de rank maior também serve para viagens menores.</p>
+    <div class="bento-guide">${Object.entries(BENTO_GUIDE).map(([rank, [title, when, example]]) => {
+      const b = data.bentos.find(x => x.rank === rank);
+      return `<section>${img(SPRITE(b.sprite), "sprite", "")}<div><h3>${rankTag(rank)} ${esc(title)}</h3>
+        <p><b>O mapa pede quando:</b> ${esc(when)}</p>
+        <p><b>Exemplo:</b> ${esc(example)}</p>
+        <p><b>O que faz:</b> sustenta ${days(b.duracao_dias)} de viagem. ${esc(b.propriedade)}</p>
+        <p><b>Onde se faz:</b> ${esc(b.onde)}. <b>Validade:</b> ${days(b.validade_dias)}.</p></div></section>`;
+    }).join("")}</div>
+    <h2>Como o mapa calcula o rank</h2>
+    <ol class="bento-metric">
+      <li><b>Áreas.</b> O mapa tem 18 áreas em terra. Ele conta em quantas o caminho entra, sem contar a de partida. Passar duas vezes pela mesma área conta uma vez só. Territórios errantes contam como área.</li>
+      <li><b>Distância.</b> Soma todos os trechos marcados, inclusive a volta.</li>
+      <li><b>Mar.</b> O Grande Mar não conta como área. Começar ou terminar nele já exige rank A.</li>
+      <li><b>País e volta.</b> País é o conjunto de áreas da mesma região: a Floresta do Fogo e as Ilhas Rubras são do mesmo país. Sair dele, passar por 2 ou mais áreas e voltar à área de partida exige rank S. Entrar só em território errante não conta como sair do país.</li>
+      <li><b>Vale o maior.</b> Se a rota cumpre mais de uma condição, o mapa pede o rank mais alto.</li>
+    </ol>
+    <h2>De onde vêm os bônus</h2>
+    <p>Cada bento soma três partes: o efeito do <b>rank</b> (acima), o bônus da <b>região</b> (cada receita regional tem o seu) e o perfil da <b>carne ou peixe</b> usado:</p>
+    <ul class="props">${Object.values(data.perfis_carne).map(text => `<li>${esc(text)}</li>`).join("")}</ul>
+    <h2>Um bento serve para o grupo?</h2>
+    <p>Ainda não. Cada bento alimenta 1 viajante, então um grupo de quatro precisa de quatro bentos.</p>`;
+}
 function rulesTable() {
   const v = data.regras_viagem;
   return `<h2>Rank do bento quando a viagem exige provisões</h2>
@@ -316,7 +355,7 @@ function overview(tab) {
       ${data.oficios.map(o => `<tr><td><b>${esc(o.nome)}</b></td><td>${o.faz.map(esc).join(", ") || "—"}</td><td>${o.predios.map(esc).join(", ") || "—"}</td><td>${esc(o.status)}</td></tr>`).join("")}</tbody></table>`;
   if (tab === "caca") return head("Caça", `${data.animais.length} animais da planilha do bestiário.`) + howTo("caca") + caracteristicas(rows) + "<h2>Todos os animais</h2>" + gallery(rows);
   if (tab === "pesca") return head("Pesca", `${data.peixes.length} peixes (água doce e oceano, E–SS) + ${data.animais.filter(a => a.pesca).length} aquáticos do bestiário.`) + howTo("pesca") + gallery(rows);
-  if (tab === "bentos") return head("Bentos", "Provisões que podem ser preparadas na própria cena da viagem.") + howTo("bento") + rulesTable() + advanceTable() + "<h2>Todos os bentos</h2>" + gallery(rows);
+  if (tab === "bentos") return head("Bentos", "Provisões que podem ser preparadas na própria cena da viagem.") + ADM_WARNING + howTo("bento") + bentoGuide() + rulesTable() + advanceTable() + "<h2>Todos os bentos</h2>" + gallery(rows);
   if (tab === "pocoes") return head("Poções", `${data.pocoes.length} itens criados do Guia 3 (pomadas, pílulas, antídotos, venenos e elixires).`) + howTo("pocao")
     + `<table class="craft"><thead><tr><th>Item</th><th>Rank</th><th>Tipo</th><th>Efeito</th></tr></thead><tbody>${data.pocoes.filter(passes).map(p => `<tr><td>${link(p.id)}</td><td>${rankTag(p.rank)}</td><td>${esc(p.subtipo)}</td><td>${esc(p.funcao)}</td></tr>`).join("")}</tbody></table>
       <p><small>As páginas das poções ficam em Craft e coleta (receita, cadeia de coleta e ervas).</small></p>`;

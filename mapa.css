@@ -90,6 +90,9 @@ body.map-page #top-header { position:sticky; }
 .route-bento-need { display:block; margin-top:5px; color:#ffe0a3; }
 #bento-dialog { box-sizing:border-box; width:min(420px,calc(100% - 28px)); color:#fff; background:#1a1226; border:1px solid #ffb347; border-radius:12px; }
 #bento-dialog::backdrop { background:rgba(0,0,0,.72); }
+.bento-warning { margin:0 0 14px; padding:10px 12px; border:2px solid #ff6b5e; border-radius:8px; background:#4a1218; color:#ffe3df; font-size:14px; line-height:1.4; }
+.bento-warning strong { display:block; color:#fff; font-size:15px; }
+#bento-effect { margin:10px 0; font-size:14px; line-height:1.45; color:#ffe0a3; }
 #bento-dialog h2 { margin:0 0 8px; font-size:20px; }
 #bento-dialog ul { margin:10px 0; padding-left:18px; font-size:14px; line-height:1.5; }
 #bento-dialog a { color:#ffcf71; }

@@ -2,7 +2,7 @@ import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { bentoName, bentoRecipeId, bentoWaiver, routeBentoRank } from "./mapa-provisoes.js?v=bento1";
+import { bentoName, bentoRecipeId, bentoWaiver, routeBentoRank } from "./mapa-provisoes.js?v=bento2";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=ranka1";
@@ -1600,7 +1600,7 @@ let bentoBook = null;
 const loadBentoBook = () => bentoBook ||= Promise.all(["data/oficios.json?v=animais2", "data/craft.json?v=consumiveis3"].map(url => fetch(url).then(response => {
   if (!response.ok) throw new Error(url);
   return response.json();
-}))).then(([oficios, craft]) => ({ bentos:oficios.bentos, names:new Map([...craft.itens, ...oficios.materiais_oficio].map(entry => [entry.id, entry.nome])) }))
+}))).then(([oficios, craft]) => ({ bentos:oficios.bentos, names:new Map([...craft.itens, ...oficios.materiais_oficio, ...oficios.pergaminhos].map(entry => [entry.id, entry.nome])) }))
   .catch(error => { bentoBook = null; throw error; });
 async function showBentoNeed(need, blocked) {
   const dialog = document.getElementById("bento-dialog"), recipe = document.getElementById("bento-recipe");
@@ -1612,7 +1612,8 @@ async function showBentoNeed(need, blocked) {
     : "Rota salva. Descreva o preparo deste bento na cena, 1 por viajante.";
   document.getElementById("bento-link").href = bentoHref(need.rank, need.region);
   document.getElementById("bento-cook").hidden = !blocked;
-  recipe.innerHTML = "";
+  const effect = document.getElementById("bento-effect");
+  recipe.innerHTML = ""; effect.textContent = "";
   if (!dialog.open) dialog.showModal();
   try {
     const { bentos, names } = await loadBentoBook();
@@ -1620,6 +1621,7 @@ async function showBentoNeed(need, blocked) {
     const bento = bentos.find(entry => entry.id === recipeId) || bentos.find(entry => entry.rank === need.rank);
     if (!bento) return;
     if (recipeId) document.getElementById("bento-title").textContent = `🍱 ${bento.nome} · rank ${need.rank}`;
+    effect.textContent = `O que faz: sustenta ${bento.duracao_dias} dia${bento.duracao_dias > 1 ? "s" : ""} de viagem. ${bento.propriedade}`;
     recipe.innerHTML = bento.receita.map(slot => `<li><b>${escapeHtml(slot.papel)}</b>: ${escapeHtml(slot.categoria
       ? `${slot.qtd}× ${BENTO_SLOTS[slot.categoria] || slot.categoria} rank ${slot.rank_min} ou maior`
       : (slot.itens || []).map(entry => {

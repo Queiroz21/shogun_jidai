@@ -26,12 +26,14 @@ export function routeBentoRank(sampledAreas, distance, type) {
   const backHome = landEndpoints && sampledAreas.at(-1).id === start?.id;
   const staysInStartArea = Boolean(landEndpoints && others.size === 0 && sampledAreas.every(Boolean));
 
-  if (distance > 4000 || (leftCountry && backHome && others.size >= 2)) {
-    return { rank:"S", why:"excursão para fora do país com volta por duas ou mais áreas, ou mais de 4.000 km", staysInStartArea:false };
+  // O motivo diz só a condição que esta rota atingiu, para o jogador saber o que mudar no caminho.
+  if (distance > 4000) return { rank:"S", why:"o caminho passa de 4.000 km", staysInStartArea:false };
+  if (leftCountry && backHome && others.size >= 2) {
+    return { rank:"S", why:`a rota sai do país, passa por ${others.size} áreas além da de partida e volta para onde começou`, staysInStartArea:false };
   }
-  if (others.size >= 3 || (sea && (!landEndpoints || distance > 3000))) {
-    return { rank:"A", why:"expedição por três ou mais áreas, viagem em mar aberto ou travessia marítima acima de 3.000 km", staysInStartArea:false };
-  }
+  if (others.size >= 3) return { rank:"A", why:`a rota passa por ${others.size} áreas além da de partida`, staysInStartArea:false };
+  if (sea && !landEndpoints) return { rank:"A", why:"a rota começa ou termina em mar aberto", staysInStartArea:false };
+  if (sea && distance > 3000) return { rank:"A", why:"é uma travessia marítima acima de 3.000 km", staysInStartArea:false };
   if (others.size === 2) return { rank:"B", why:"travessia de duas áreas adicionais", staysInStartArea:false };
   if (others.size === 1) return { rank:"C", why:"a rota entra em uma área além da de partida", staysInStartArea:false };
   if (distance > 150) return { rank:"D", why:"viagem dentro da área de partida, inclusive entre suas ilhas", staysInStartArea };
