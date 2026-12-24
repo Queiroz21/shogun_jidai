@@ -154,8 +154,8 @@ export function formatSheetText(sheet) {
     ...(sheet.skills ? ["", "Skills", ...(sheet.skills.length
       ? sheet.skills.flatMap(({ name, level, max, linhas }) => [`- ${name} — nível ${level}${max ? `/${max}` : ""}`, ...linhas.map(linha => `  ${linha}`), ""]).slice(0, -1) : ["Nenhuma"])] : []),
     ...(sheet.jutsus ? ["", "Jutsus", ...(sheet.jutsus.length ? sheet.jutsus.map(jutsu => `- ${jutsu}`) : ["Nenhum registrado"])] : []),
-    ...(sheet.cao ? ["", `EXTRA — Parceiro canino: ${sheet.cao.name}`, sheet.cao.summary,
-      ...[...sheet.cao.attributes, ...sheet.cao.resources].map(([name, value]) => `${name}: ${value}`)] : [])
+    ...(sheet.caes ?? []).flatMap(cao => ["", `EXTRA — Parceiro canino: ${cao.name}`, cao.summary,
+      ...[...cao.attributes, ...cao.resources].map(([name, value]) => `${name}: ${value}`)])
   ].join("\n");
 }
 
@@ -247,7 +247,8 @@ export async function downloadSheetImage(sheet, radar) {
   // Invocação e Doujutsu só aparecem para quem tem: cada linha a mais aumenta a imagem.
   const detalhes = sheetDetails(sheet);
   const descida = (detalhes.length - 4) * 35;
-  canvas.height = (sheet.cao ? 1420 : 1080) + descida;
+  const caes = sheet.caes ?? [];
+  canvas.height = 1080 + descida + (caes.length ? 340 + (caes.length - 1) * 372 : 0);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas indisponível");
 
@@ -338,7 +339,10 @@ export async function downloadSheetImage(sheet, radar) {
     ctx.fillStyle = "#536255";
     ctx.font = "18px system-ui";
     ctx.fillText(sheet.scaleLabel, 777, 835 + offset);
-    if (sheet.cao) await drawCao(ctx, sheet.cao);
+    for (const cao of caes) {
+      await drawCao(ctx, cao);
+      ctx.translate(0, 372);
+    }
   } finally {
     URL.revokeObjectURL(radarUrl);
   }

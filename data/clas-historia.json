@@ -139,6 +139,14 @@
     "Sim. A evolução semanal de Rank precisa ser registrada na ficha. Os oito atributos do cão acompanham os do dono: Ranks E, D e C usam 1/4; B e A usam 1/2; S usa 3/4. O portal mostra a mini ficha do parceiro no Perfil Inuzuka. Os valores são inteiros, arredondados para baixo, e o cão usa sua própria ficha quando age sozinho. Ele passa a executar jutsus um Rank acima do seu conforme a passiva do clã."
    ],
    [
+    "Quando ganho o segundo cão?",
+    "No nível 30. Ele aparece sozinho no Perfil, começa como filhote Rank E e tem nome, aparência e Rank próprios."
+   ],
+   [
+    "A aparência do cão muda com o tempo?",
+    "Sim. No Perfil, você pode cadastrar quatro aparências para cada cão: 1/4, 2/4, 3/4 e 100%. A foto troca sozinha quando o Rank registrado leva o cão à fase seguinte. O Rank que leva à fase de 100% ainda não foi definido."
+   ],
+   [
     "E se o cão morrer?",
     "O treino recomeça com um novo filhote."
    ]

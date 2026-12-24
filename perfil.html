@@ -496,7 +496,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=abas1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=caes1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=ficha-topo1"></script>
@@ -743,18 +743,7 @@ height: auto;
 <section class="attributes-section" id="inuzuka-cao" aria-label="Ficha do cão Inuzuka" hidden>
     <h2>🐾 Meu parceiro canino</h2>
     <p>Mini ficha do filhote. Os atributos são derivados dos seus atributos atuais. Sem Rank registrado, o parceiro aparece como filhote Rank E. A evolução semanal precisa ser validada pela staff.</p>
-    <div class="inuzuka-cao-retrato">
-      <span class="profile-avatar" id="inuzuka-cao-sem-foto" aria-hidden="true">🐾</span>
-      <img class="profile-avatar" id="inuzuka-cao-foto" alt="Foto do cão" hidden>
-      <label for="inuzuka-cao-arquivo">Foto do cão (JPG ou PNG)</label>
-      <input type="file" id="inuzuka-cao-arquivo" accept="image/jpeg,image/png,.jpg,.jpeg,.png">
-    </div>
-    <label for="inuzuka-cao-nome">Nome do cão</label>
-    <div class="inuzuka-cao-name"><input id="inuzuka-cao-nome" maxlength="60" placeholder="Nome do filhote"><button type="button" id="inuzuka-cao-salvar">Salvar nome</button></div>
-    <p id="inuzuka-cao-status" role="status"></p>
-    <p><strong>Rank:</strong> <span id="inuzuka-cao-rank">E</span> · <span id="inuzuka-cao-fator">¼</span> dos atributos do shinobi</p>
-    <table class="base-attributes-table"><caption>Atributos do cão</caption><thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead><tbody id="inuzuka-cao-atributos"></tbody></table>
-    <dl id="inuzuka-cao-recursos" class="base-resources" aria-label="Recursos derivados do cão"></dl>
+    <div id="inuzuka-caes"></div>
     <p>O cão age com estes valores quando atua sozinho. Técnicas conjuntas seguem a regra do Jutsu. <a href="clas.html#inuzuka">Ver o clã Inuzuka na Wiki</a>.</p>
   </section>
   </section>
@@ -795,9 +784,10 @@ import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "
 import { fichaAtiva } from "./ficha-ativa.js";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
-import { fichaCaoInuzuka } from "./inuzuka-cao.js?v=1";
+import { extrasDosCaes } from "./inuzuka-cao.js?v=2";
+import { renderCaes } from "./perfil-cao.js?v=1";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
-import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=essencial1";
+import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=caes1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
@@ -1035,96 +1025,8 @@ renderInuzukaCao();
 }
 
 function renderInuzukaCao() {
-  const panel = document.getElementById("inuzuka-cao");
-  const base = userData.atributosBase;
-  panel.hidden = userData.cla !== "Inuzuka" || !base || userData.progressionStatus === "legacy_frozen";
-  if (panel.hidden) return;
-  const rawRank = userData.caoInuzuka?.rank ?? "E";
-  const ficha = fichaCaoInuzuka(base, rawRank);
-  document.getElementById("inuzuka-cao-nome").value = userData.caoInuzuka?.nome ?? "";
-  document.getElementById("inuzuka-cao-rank").textContent = ficha.rank;
-  document.getElementById("inuzuka-cao-fator").textContent = ({ .25: "¼", .5: "½", .75: "¾" })[ficha.fator];
-  mostrarFotoCao();
-  const rows = document.getElementById("inuzuka-cao-atributos");
-  rows.replaceChildren();
-  for (const [id, label] of Object.entries(atributosBase)) {
-    const row = rows.insertRow();
-    const name = document.createElement("th");
-    name.scope = "row";
-    name.textContent = label;
-    row.append(name);
-    row.insertCell().textContent = ficha.atributos[id];
-  }
-  const resources = document.getElementById("inuzuka-cao-recursos");
-  resources.replaceChildren();
-  for (const [name, value] of Object.entries(ficha.recursos)) {
-    const group = document.createElement("div");
-    group.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value }));
-    resources.append(group);
-  }
-}
-
-function mostrarFotoCao() {
-  const foto = userData.caoInuzuka?.foto;
-  const image = document.getElementById("inuzuka-cao-foto");
-  const temFoto = typeof foto === "string" && /^data:image\/(jpeg|png);base64,/.test(foto);
-  if (temFoto) image.src = foto;
-  image.hidden = !temFoto;
-  document.getElementById("inuzuka-cao-sem-foto").hidden = temFoto;
-}
-
-// Grava só o campo alterado, para nunca mexer no Rank validado pela staff.
-async function salvarCampoCao(campo, valor) {
-  await updateDoc(doc(db, "fichas", currentFichaUID), { [`caoInuzuka.${campo}`]: valor });
-  userData.caoInuzuka = { ...userData.caoInuzuka, [campo]: valor };
-}
-
-document.getElementById("inuzuka-cao-salvar").addEventListener("click", async () => {
-  const name = document.getElementById("inuzuka-cao-nome").value.trim();
-  const status = document.getElementById("inuzuka-cao-status");
-  if (!name) { status.textContent = "Digite o nome do cão."; return; }
-  const button = document.getElementById("inuzuka-cao-salvar");
-  button.disabled = true;
-  try {
-    await salvarCampoCao("nome", name);
-    status.textContent = "Nome salvo na ficha.";
-  } catch (error) {
-    console.error("Falha ao salvar cão Inuzuka", error);
-    status.textContent = "Não foi possível salvar. Tente novamente.";
-  } finally { button.disabled = false; }
-});
-
-document.getElementById("inuzuka-cao-arquivo").addEventListener("change", async event => {
-  const input = event.target;
-  const status = document.getElementById("inuzuka-cao-status");
-  const file = input.files[0];
-  if (!file) return;
-  input.disabled = true;
-  status.textContent = "Salvando foto…";
-  try {
-    await salvarCampoCao("foto", await prepareAvatar(file));
-    mostrarFotoCao();
-    status.textContent = "Foto do cão salva.";
-  } catch (error) {
-    console.error("Falha ao salvar foto do cão", error);
-    status.textContent = error.code ? "Não foi possível salvar a foto." : error.message;
-  } finally {
-    input.value = "";
-    input.disabled = false;
-  }
-});
-
-// Extra da ficha exportada (PNG e texto). Nulo para quem não tem cão.
-function extraCaoInuzuka() {
-  if (document.getElementById("inuzuka-cao").hidden) return null;
-  const ficha = fichaCaoInuzuka(userData.atributosBase, userData.caoInuzuka?.rank ?? "E");
-  return {
-    name: userData.caoInuzuka?.nome || "Filhote sem nome",
-    summary: `Rank ${ficha.rank} · ${document.getElementById("inuzuka-cao-fator").textContent} dos atributos do shinobi`,
-    foto: userData.caoInuzuka?.foto,
-    attributes: Object.keys(atributosBase).map(id => [id.toUpperCase(), ficha.atributos[id]]),
-    resources: Object.entries(ficha.recursos)
-  };
+  renderCaes(document.getElementById("inuzuka-cao"), userData,
+    (caminho, valor) => updateDoc(doc(db, "fichas", currentFichaUID), { [caminho]: valor }));
 }
 
 function setupLevelAttributes(fichaId) {
@@ -1281,7 +1183,7 @@ const fichaCompleta = async () => {
   const [invocacoes, zonas, assentamentos] = await catalogos;
   const familias = familiasDeInvocacao(userData, invocacoes);
   return { ...sheet, familias, specialty: getSheetSpecialty(allSkills, base, familias), doujutsus: doujutsusDaFicha(userData, allSkills),
-    affiliation: filiacaoDaFicha(userData, zonas, assentamentos), cao: extraCaoInuzuka() };
+    affiliation: filiacaoDaFicha(userData, zonas, assentamentos), caes: extrasDosCaes(userData) };
 };
 catalogos.then(([invocacoes]) => mostrarInvocacoesDoPerfil(invocacoes));
 document.getElementById("btnExportBaseImage").onclick = async () => {
