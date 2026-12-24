@@ -821,7 +821,7 @@ function makeCard(skill) {
     : `assets/icons/${iconName}_locked.png`;
 
   const level = skill.level ?? 0;
-  const status = skill.reviewStatus === "disabled" ? "Em revisão" : skill.max === 0 ? "Guia"
+  const status = skill.reviewStatus === "disabled" ? "Em revisão" : skill.max === 0 ? (skill.reviewStatus === "locked" ? "🔒 Bloqueada por enquanto" : "Guia")
     : !unlocked ? "Bloqueada"
     : level === skill.max ? "Dominada"
     : level > 0 ? "Aprendida" : "Disponível";
@@ -842,7 +842,7 @@ function makeCard(skill) {
     tooltipHTML += '<p class="badge-wip">Em revisão</p>';
   } else if (skill.max === 0) {
     tooltipHTML += `
-      <br><span class="badge-guide">🌳 Árvore Guia</span>
+      <br><span class="badge-guide">${skill.reviewStatus === "locked" ? "🔒 Bloqueada por enquanto" : "🌳 Árvore Guia"}</span>
       <br><br><em>${skill.desc || 'Nenhuma descrição'}</em>
     `;
   }

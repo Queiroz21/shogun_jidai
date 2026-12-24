@@ -11,6 +11,20 @@ export const bentoName = rank => bentoKinds[rank] ? `Bento de ${bentoKinds[rank]
 // Território errante e mar aberto não têm receita regional: devolve vazio.
 export const bentoRecipeId = (rank, region) => bentoKinds[rank] && bentoRegions.has(region) ? `bento-de-${bentoKinds[rank][0]}-${region}` : "";
 
+// Bento de grupo: skill do cozinheiro (id na árvore e nível) exigida para cada número de pessoas. 3 é o limite atual.
+const groupCooks = {
+  2:{ skill:"mm_3868110645", name:"Cozinheiro Aprendiz", level:3 },
+  3:{ skill:"mm_3868111044", name:"Mestre dos Temperos", level:3 }
+};
+export function groupCookIssue(ficha, people) {
+  const need = groupCooks[people];
+  if (!need) return "";
+  const owned = ficha.skills?.[need.skill];
+  return Number(owned?.level ?? owned) >= need.level ? "" : `${ficha.nick} precisa de ${need.name} ${need.level} para servir ${people} pessoas.`;
+}
+// A primeira pessoa paga a receita inteira; cada pessoa a mais, metade da proteína e do vegetal (total arredondado para cima).
+export const groupAmount = (amount, people) => Math.ceil(amount * (people + 1) / 2);
+
 export function bentoWaiver({ mission, rank, wholeDay, staysInHomeArea }) {
   return simpleMissions.has(mission) && simpleRanks.has(rank) && wholeDay === false && staysInHomeArea;
 }

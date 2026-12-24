@@ -196,7 +196,7 @@ function howTo(id) {
     bento: [
       "O bento pode ser feito na cena em que será usado. Separe proteína, vegetal, complemento e os extras da receita.",
       "Caçada ou expedição simples na região onde o grupo vive, até rank C, só exige bento se durar um dia inteiro ou mais.",
-      "Quando houver exigência, cada viajante usa seu próprio bento. O tipo da viagem e a receita indicam o rank e os bônus."
+      "Quando houver exigência, cada viajante usa seu próprio bento, ou o grupo divide o bento de um cozinheiro. O tipo da viagem e a receita indicam o rank e os bônus."
     ],
     recursos: [
       "Escolha o item que procura. Combine com um NPC uma troca, compra, favor, ajuda ou missão por uma quantidade acordada.",
@@ -291,7 +291,9 @@ function bentoGuide() {
     <p>Cada bento soma três partes: o efeito do <b>rank</b> (acima), o bônus da <b>região</b> (cada receita regional tem o seu) e o perfil da <b>carne ou peixe</b> usado:</p>
     <ul class="props">${Object.values(data.perfis_carne).map(text => `<li>${esc(text)}</li>`).join("")}</ul>
     <h2>Um bento serve para o grupo?</h2>
-    <p>Ainda não. Cada bento alimenta 1 viajante, então um grupo de quatro precisa de quatro bentos.</p>`;
+    <p>O bento comum alimenta 1 viajante. Com um cozinheiro, um preparo serve mais gente:</p>
+    <ul class="props"><li><a href="index.html#cozinheiro-aprendiz">Cozinheiro Aprendiz</a> 3: serve 2 pessoas.</li><li><a href="index.html#mestre-dos-temperos">Mestre dos Temperos</a> 3: serve 3 pessoas, o limite atual.</li></ul>
+    <p>A primeira pessoa paga a receita inteira. Cada pessoa a mais paga metade da proteína e do vegetal, com o total arredondado para cima. O complemento e o requisito extra são gastos uma vez só. O cozinheiro pode vender o bento na cena ou na loja, mas precisa estar no mesmo lugar que o grupo na hora da partida.</p>`;
 }
 function rulesTable() {
   const v = data.regras_viagem;

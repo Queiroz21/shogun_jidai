@@ -115,3 +115,11 @@
 - [Catálogo da Wiki](../wiki-skills-caca-sensorial.js) e [resumo dos jogadores](novidades-caca-sensoriamento.md). São 27 nós novos, Olhos de Águia convertido em skill comprável no ramo visual com seu ID anterior e oito fundamentos/skills de sensor revisados. Vestígios Naturais, Passos de Caçador e Rastreador Ávido tiveram os requisitos redefinidos.
 - Cinco estágios de 1 Perk. Sentir Chakra usa provisoriamente 5 CH por busca ou rodada de vigilância, salvo custo próprio do Jutsu usado. As fraquezas por canal afetam somente a resistência inicial ao Genjutsu correspondente.
 - [Sete simulações aprovadas](testes-sentidos-caca.md). A publicação preserva as compras das fichas e a Percepção Absoluta no Rinnegan. Foram verificados os 39 registros de compra contra o catálogo, a hierarquia, combinações válidas e insuficientes e os cinco estágios do pacote.
+
+### Cozinheiro Aprendiz e Mestre dos Temperos
+
+- Slugs `cozinheiro-aprendiz` e `mestre-dos-temperos`; IDs `mm_3868110645` (pai `artes_nobres`) e `mm_3868111044` (pai `mm_3868110645`). Cinco estágios de 1 Perk. Requisitos de compra: Paladar Aguçado 1 e Caçador Amador 1; Cozinheiro Aprendiz 5 e Fundamentos de Oficina 1.
+- Requisitos citados dentro de um estágio são condição de uso daquele efeito, conferida na cena. A regra de compra vale para a Skill inteira.
+- Bento de grupo no mapa: 2 pessoas com Aprendiz 3 e 3 pessoas com Mestre 3. O mapa confere a Skill na ficha do cozinheiro, e a ADM confere a presença dele na partida.
+- Chef dos Cinco Sabores (`mm_3868111135`) fica bloqueado, com `max` 0 e `reviewStatus` `locked`.
+- Gravação: `node tools/fichas/publicar-cozinheiro.mjs` (simulação) e `--aplicar` (backup, gravação e conferência).

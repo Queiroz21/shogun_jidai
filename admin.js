@@ -4596,7 +4596,7 @@ async function loadXPRequests() {
     // Rotas pendentes ligadas às cenas: mostram à ADM qual bento a viagem exigiu e se ele foi preparado na cena.
     const pendingRoutes = await getDocs(query(collection(db, "map_routes"), where("scenePending", "==", true)))
       .then(result => result.docs.map(item => item.data())).catch(error => { console.error("Falha ao carregar as rotas das cenas", error); return []; });
-    const bentoLines = request => pendingRoutes.filter(route => route.sceneId === request.id && route.bentoExigido).map(route => `<p style="padding:8px 10px;border:1px solid #ff6b5e;border-radius:7px;background:#4a1218;color:#ffe3df">🍱 Rota ${escapeHTML(route.name || "sem nome")}: exige Bento ${escapeHTML(route.bentoExigido)}, 1 por viajante. ${route.bentoEmCena
+    const bentoLines = request => pendingRoutes.filter(route => route.sceneId === request.id && route.bentoExigido).map(route => `<p style="padding:8px 10px;border:1px solid #ff6b5e;border-radius:7px;background:#4a1218;color:#ffe3df">🍱 Rota ${escapeHTML(route.name || "sem nome")}: exige Bento ${escapeHTML(route.bentoExigido)}, ${route.bentoPessoas > 1 ? `1 para ${Number(route.bentoPessoas)} pessoas, feito por ${escapeHTML(route.bentoCozinheiroNick)}. Confira se o cozinheiro estava no local da partida` : "1 por viajante"}. ${route.bentoEmCena
       ? "<strong>Preparo na cena: confira se os recursos da receita existem.</strong>"
       : `Usa ${escapeHTML(route.bentoNome || "bento")} do inventário.`}</p>`).join("");
 
