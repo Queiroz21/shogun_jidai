@@ -14,7 +14,6 @@ const source = {
   fireball:["Grande Bola de Fogo", "index.html#acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo"],
   waterWall:["Formação da Parede de Água", "index.html#parede-de-agua"],
   profile:["Simuladores da ficha", "perfil.html#profile-combat"],
-  pilot:["Duelo de teste entre Sora e Nami", "https://github.com/Queiroz21/shogun_jidai/blob/main/docs/duelo-intensivo-nivel-25-sora-nami.md"]
 };
 
 const normalize = value => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -32,7 +31,7 @@ export function fireballQuestion(question) {
   const effect = "Ao lançar a técnica, seu personagem projeta fogo à frente para atingir quem estiver na trajetória. Cobertura física pode interceptar a linha do ataque.";
   const test = `Na versão do duelo de teste, um acerto pleno causa ${damage} HP de dano. O alcance é de ${range}, a execução usa ${seals} selos e custa ${chakra} CH. A recarga dura ${cooldown} rodadas completas.`;
   const timing = /\b(?:dano|hp|custa|custo|chakra|ch|alcance|distancia|selos?|recarga)\b/.test(text);
-  return result("Grande Bola de Fogo", timing ? [test, effect] : [effect, test], [source.fireball, source.pilot], { kind:"technique", ball:true, attack:"fogo" });
+  return result("Grande Bola de Fogo", timing ? [test, effect] : [effect, test], [source.fireball], { kind:"technique", ball:true, attack:"fogo" });
 }
 
 function barrierQuestion(text, earlier) {
