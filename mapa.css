@@ -498,3 +498,47 @@ body.map-page #top-header { position:sticky; }
 .map-marker[data-type="restaurante"]:not(.is-here, :hover, :focus-visible) > span:not(.stop-icon), .map-marker[data-type="casa-de-cha"]:not(.is-here, :hover, :focus-visible) > span:not(.stop-icon) { display:none; }
 .map-marker[data-type="restaurante"]:hover, .map-marker[data-type="casa-de-cha"]:hover { z-index:5; }
 .map-marker[data-type="restaurante"]::after, .map-marker[data-type="casa-de-cha"]::after { top:50%; width:40px; height:36px; }
+/* Balcão dos restaurantes e casas de chá: preparo de bento e missão da casa (cozinha.js). */
+.region-window #open-kitchen { box-sizing:border-box; width:100%; min-height:44px; margin:10px 0 0; padding:9px 14px; border:1px solid #ffcf71; border-radius:9px; background:#a8231d; color:#fff; font-family:inherit; font-size:15px; font-weight:bold; cursor:pointer; }
+.region-window #open-kitchen.is-tea { background:#2f6b3c; }
+.region-window #open-kitchen[hidden], #kitchen-dialog [hidden] { display:none; }
+#kitchen-dialog { --pano:#c9372b; box-sizing:border-box; width:min(640px,calc(100% - 20px)); max-height:calc(100dvh - 20px); padding:0; overflow-y:auto; color:#fdf3df; background:#24140f; border:3px solid #8a5534; border-radius:12px; }
+#kitchen-dialog[data-type="casa-de-cha"] { --pano:#3f8a4e; }
+#kitchen-dialog::backdrop { background:rgba(0,0,0,.78); }
+#kitchen-dialog header { display:flex; align-items:center; justify-content:space-between; padding:8px 14px; background:var(--pano); }
+#kitchen-dialog h2, #kitchen-dialog h3, #kitchen-dialog p { margin:0; }
+#kitchen-dialog h2 { font-size:20px; color:#fff; } #kitchen-dialog h3 { font-size:16px; color:#ffcf71; }
+#kitchen-dialog button, #kitchen-dialog .kitchen-primary { min-height:40px; padding:8px 14px; border:1px solid #b0763f; border-radius:8px; background:#3c2318; color:#fdf3df; font:inherit; font-size:14px; cursor:pointer; }
+#kitchen-dialog .kitchen-primary { box-sizing:border-box; display:inline-block; border-color:#ffcf71; background:var(--pano); color:#fff; font-weight:bold; text-decoration:none; }
+#kitchen-dialog button:disabled { opacity:.5; cursor:not-allowed; }
+#kitchen-dialog button:focus-visible, #kitchen-dialog select:focus-visible, #kitchen-dialog a:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+#kitchen-dialog .kitchen-close { min-width:40px; padding:0; border-color:#ffffff66; background:#0003; font-size:20px; }
+.kitchen-stage { position:relative; }
+.kitchen-scene { display:block; width:100%; image-rendering:pixelated; }
+#kitchen-dialog .kitchen-skip { position:absolute; right:8px; bottom:8px; background:#24140fcc; }
+.kitchen-speech { min-height:42px; padding:10px 14px; background:#f3e3bd; color:#2b1710; font-size:15px; line-height:1.4; }
+#kitchen-dialog section { display:grid; gap:9px; padding:12px 14px; font-size:14px; line-height:1.45; }
+#kitchen-dialog .kitchen-mission { margin:12px 14px 0; border:1px solid #ffcf71; border-radius:10px; background:#38211a; }
+.kitchen-rank { padding:1px 8px; border:1px solid #ffcf71; border-radius:999px; font-size:12px; white-space:nowrap; }
+.kitchen-reward, .kitchen-bento { display:flex; align-items:center; gap:10px; }
+.kitchen-reward img { flex:none; width:40px; height:40px; image-rendering:pixelated; }
+.kitchen-bento img { flex:none; width:64px; height:64px; image-rendering:pixelated; }
+.kitchen-bento p { color:#e2cfae; font-size:13px; }
+.kitchen-actions, .kitchen-choices, .kitchen-ranks { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#kitchen-dialog .kitchen-ranks button[aria-pressed="true"] { border-color:#ffcf71; background:#ffcf71; color:#24140f; font-weight:bold; }
+#kitchen-dialog select { max-width:100%; min-height:38px; padding:5px 8px; border:1px solid #b0763f; border-radius:7px; background:#1b0e0a; color:#fdf3df; font:inherit; font-size:14px; }
+.kitchen-slots { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.kitchen-slots li { display:grid; grid-template-columns:32px minmax(0,1fr) minmax(0,1.2fr); align-items:center; gap:8px; min-height:44px; padding:4px 10px; border-left:3px solid #a0524a; border-radius:7px; background:#30201a; }
+.kitchen-slots li.is-ready { border-color:#7ddc5a; }
+.kitchen-slots img { grid-column:1; width:32px; height:32px; image-rendering:pixelated; }
+.kitchen-slots li > span:nth-child(2) { grid-column:2; } .kitchen-slots li > :last-child { grid-column:3; min-width:0; }
+.kitchen-clock { color:#ffcf71; font-variant-numeric:tabular-nums; }
+.kitchen-shop ul { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+.kitchen-shop li { display:grid; grid-template-columns:32px minmax(0,1fr) 58px minmax(0,1fr); align-items:center; gap:8px; padding:5px 10px; border-radius:7px; background:#30201a; }
+.kitchen-shop img { width:32px; height:32px; image-rendering:pixelated; }
+.kitchen-shop li small { display:block; color:#9fe08a; } .kitchen-shop s { color:#b49a80; }
+#kitchen-dialog input { box-sizing:border-box; width:100%; min-height:38px; padding:5px; border:1px solid #b0763f; border-radius:7px; background:#1b0e0a; color:#fdf3df; font:inherit; font-size:14px; }
+.kitchen-missing { color:#ffb3a8; } .kitchen-message { color:#ffcf71; } .kitchen-message:empty { display:none; } .kitchen-note { color:#cdb894; font-size:13px; }
+#kitchen-dialog a:not(.kitchen-primary) { color:#ffcf71; }
+#kitchen-dialog.is-cooking section { display:none; }
+@media (max-width:760px) { #kitchen-dialog { padding-bottom:64px; } }

@@ -1,0 +1,2666 @@
+{
+ "base-parada-tigela-do-tronco": {
+  "dono": "Mestre Goro",
+  "regiao": "fogo",
+  "missoes": [
+   {
+    "id": "tigela-do-tronco-1",
+    "rank": "D",
+    "titulo": "O caldo que sumiu",
+    "texto": "Mestre Goro perdeu o caderno com a receita do caldo de cogumelos, e um concorrente começou a servir algo muito parecido.",
+    "objetivo": "Descobrir quem está com o caderno e trazê-lo de volta sem quebrar a loja do rival."
+   },
+   {
+    "id": "tigela-do-tronco-2",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto da travessia do rio."
+   },
+   {
+    "id": "tigela-do-tronco-3",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto da travessia do rio.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "tigela-do-tronco-4",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "tigela-do-tronco-5",
+    "rank": "E",
+    "titulo": "Balcão lotado",
+    "texto": "Chegou gente demais de uma vez, e Mestre Goro não dá conta do balcão.",
+    "objetivo": "Servir as mesas até o fim do movimento, sem derrubar nenhuma tigela."
+   },
+   {
+    "id": "tigela-do-tronco-6",
+    "rank": "E",
+    "titulo": "Facas cegas",
+    "texto": "As facas da cozinha não cortam mais nem um rabanete.",
+    "objetivo": "Afiar todas as facas da casa e provar o corte com um prato bem fatiado."
+   },
+   {
+    "id": "tigela-do-tronco-7",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além da travessia do rio.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "tigela-do-tronco-8",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Cobra Anelada.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "tigela-do-tronco-9",
+    "rank": "D",
+    "titulo": "Receita à prova",
+    "texto": "Mestre Goro aposta que ninguém melhora o prato da casa.",
+    "objetivo": "Criar um prato com Raiz-Calmante e convencer três clientes a repetir."
+   },
+   {
+    "id": "tigela-do-tronco-10",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de ladrões de galinha e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "tigela-do-tronco-11",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver a travessia do rio e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "tigela-do-tronco-12",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda no Planalto Central.",
+    "objetivo": "Ir até o Planalto Central, negociar o tempero e voltar com ele seco."
+   },
+   {
+    "id": "tigela-do-tronco-13",
+    "rank": "C",
+    "titulo": "Ingrediente de fora",
+    "texto": "Um cliente antigo volta amanhã e só come um prato feito com carne de Urso Menor.",
+    "objetivo": "Conseguir a carne de Urso Menor e chegar com ela ainda fresca."
+   },
+   {
+    "id": "tigela-do-tronco-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Planalto Central.",
+    "objetivo": "Levar os mantimentos até o Planalto Central e trazer algo de valor em troca."
+   },
+   {
+    "id": "tigela-do-tronco-15",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Mestre Goro não tem notícias da casa Pedra Quente há meses.",
+    "objetivo": "Visitar a casa Pedra Quente, saber se está tudo bem e voltar com notícias."
+   }
+  ]
+ },
+ "base-parada-folha-morna": {
+  "dono": "Dona Hatsue",
+  "regiao": "fogo",
+  "missoes": [
+   {
+    "id": "folha-morna-1",
+    "rank": "E",
+    "titulo": "Folhas do topo",
+    "texto": "O melhor chá da casa leva folhas que só nascem no alto da grande árvore, e as pernas de Dona Hatsue não sobem mais.",
+    "objetivo": "Escalar a grande árvore e colher as folhas novas antes do sol forte."
+   },
+   {
+    "id": "folha-morna-2",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "folha-morna-3",
+    "rank": "E",
+    "titulo": "Ervas da manhã",
+    "texto": "A mistura de hoje pede Raiz-Fibrosa, ainda com o orvalho da manhã.",
+    "objetivo": "Colher Raiz-Fibrosa perto da grande árvore antes de o sol subir."
+   },
+   {
+    "id": "folha-morna-4",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto da grande árvore."
+   },
+   {
+    "id": "folha-morna-5",
+    "rank": "E",
+    "titulo": "Gato no telhado",
+    "texto": "O gato da casa subiu no telhado atrás de um pássaro e não desce.",
+    "objetivo": "Trazer o gato de volta sem quebrar as telhas."
+   },
+   {
+    "id": "folha-morna-6",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto da grande árvore.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "folha-morna-7",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Caranguejo de Rio.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "folha-morna-8",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de galhos podres que despencam e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "folha-morna-9",
+    "rank": "D",
+    "titulo": "A música que faltava",
+    "texto": "Quem tocava na casa adoeceu, e o salão está cheio.",
+    "objetivo": "Entreter os clientes por uma noite com música, história ou truques."
+   },
+   {
+    "id": "folha-morna-10",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à casa Tigela do Tronco.",
+    "objetivo": "Levar a encomenda até a casa Tigela do Tronco sem abrir nem derrubar."
+   },
+   {
+    "id": "folha-morna-11",
+    "rank": "D",
+    "titulo": "Chá para quem não dorme",
+    "texto": "Um viajante não dorme há dias, e o remédio da casa leva Semente-Oleosa.",
+    "objetivo": "Encontrar Semente-Oleosa e descobrir o que tira o sono do viajante."
+   },
+   {
+    "id": "folha-morna-12",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa da Cordilheira Nevada serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá na Cordilheira Nevada e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "folha-morna-13",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Dona Hatsue quer plantar uma muda que só cresce na Cordilheira Nevada.",
+    "objetivo": "Trazer a muda da Cordilheira Nevada viva e com a terra dela."
+   },
+   {
+    "id": "folha-morna-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou na Cordilheira Nevada.",
+    "objetivo": "Levar os mantimentos até a Cordilheira Nevada e trazer algo de valor em troca."
+   },
+   {
+    "id": "folha-morna-15",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Dona Hatsue quer chamar quem cuida da casa Tigela da Nevasca para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Tigela da Nevasca e trazer a resposta."
+   }
+  ]
+ },
+ "base-parada-brasa-do-vulcao": {
+  "dono": "Tio Enji",
+  "regiao": "fogo",
+  "missoes": [
+   {
+    "id": "brasa-do-vulcao-1",
+    "rank": "D",
+    "titulo": "Pedra que não esfria",
+    "texto": "A pedra de assar rachou. Tio Enji só confia nas que saem da encosta do vulcão ainda quentes.",
+    "objetivo": "Trazer uma pedra vulcânica inteira, ainda quente, até a cozinha."
+   },
+   {
+    "id": "brasa-do-vulcao-2",
+    "rank": "E",
+    "titulo": "Balcão lotado",
+    "texto": "Chegou gente demais de uma vez, e Tio Enji não dá conta do balcão.",
+    "objetivo": "Servir as mesas até o fim do movimento, sem derrubar nenhuma tigela."
+   },
+   {
+    "id": "brasa-do-vulcao-3",
+    "rank": "E",
+    "titulo": "Carne para o almoço",
+    "texto": "O caldeirão está no fogo e a carne acabou.",
+    "objetivo": "Trazer carne de Toupeira-Rede para Tio Enji antes do almoço."
+   },
+   {
+    "id": "brasa-do-vulcao-4",
+    "rank": "E",
+    "titulo": "Verdura fresca",
+    "texto": "A sopa de hoje precisa de Fruto-Miúdo, e a despensa está vazia.",
+    "objetivo": "Colher Fruto-Miúdo perto da encosta de lava fria e voltar com o cesto cheio."
+   },
+   {
+    "id": "brasa-do-vulcao-5",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além da encosta de lava fria.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "brasa-do-vulcao-6",
+    "rank": "E",
+    "titulo": "Quem não pagou",
+    "texto": "Um cliente comeu quatro tigelas e saiu correndo.",
+    "objetivo": "Alcançar o cliente e fazê-lo pagar, com dinheiro ou lavando a louça."
+   },
+   {
+    "id": "brasa-do-vulcao-7",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "brasa-do-vulcao-8",
+    "rank": "D",
+    "titulo": "Caça do dia",
+    "texto": "Há um banquete marcado, e Tio Enji prometeu carne de Salamandra Terrestre no cardápio.",
+    "objetivo": "Conseguir Salamandra Terrestre e entregar a carne em bom estado."
+   },
+   {
+    "id": "brasa-do-vulcao-9",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de gases quentes no caminho até a encosta de lava fria.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "brasa-do-vulcao-10",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver a encosta de lava fria e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "brasa-do-vulcao-11",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de gases quentes e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "brasa-do-vulcao-12",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Tio Enji não tem notícias da casa Sombra da Duna há meses.",
+    "objetivo": "Visitar a casa Sombra da Duna, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "brasa-do-vulcao-13",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda no Deserto dos Ventos.",
+    "objetivo": "Ir até o Deserto dos Ventos, negociar o tempero e voltar com ele seco."
+   },
+   {
+    "id": "brasa-do-vulcao-14",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Tio Enji quer chamar quem cuida da casa Sombra da Duna para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Sombra da Duna e trazer a resposta."
+   },
+   {
+    "id": "brasa-do-vulcao-15",
+    "rank": "C",
+    "titulo": "Ingrediente de fora",
+    "texto": "Um cliente antigo volta amanhã e só come um prato feito com carne de Enguia do Rio Frio.",
+    "objetivo": "Conseguir a carne de Enguia do Rio Frio e chegar com ela ainda fresca."
+   }
+  ]
+ },
+ "base-parada-bordo-rubro": {
+  "dono": "Dona Momiji",
+  "regiao": "fogo",
+  "missoes": [
+   {
+    "id": "bordo-rubro-1",
+    "rank": "D",
+    "titulo": "Os bordos marcados",
+    "texto": "Apareceram marcas de machado nos bordos mais antigos da ilha.",
+    "objetivo": "Vigiar o bosque por uma noite e impedir o corte das árvores."
+   },
+   {
+    "id": "bordo-rubro-2",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "bordo-rubro-3",
+    "rank": "E",
+    "titulo": "Mãos firmes",
+    "texto": "Uma visita importante vem para a cerimônia do chá, e falta quem sirva.",
+    "objetivo": "Servir a cerimônia inteira sem derramar uma gota."
+   },
+   {
+    "id": "bordo-rubro-4",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto do bosque de bordos.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "bordo-rubro-5",
+    "rank": "E",
+    "titulo": "Gato no telhado",
+    "texto": "O gato da casa subiu no telhado atrás de um pássaro e não desce.",
+    "objetivo": "Trazer o gato de volta sem quebrar as telhas."
+   },
+   {
+    "id": "bordo-rubro-6",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "bordo-rubro-7",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do bosque de bordos.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "bordo-rubro-8",
+    "rank": "D",
+    "titulo": "A música que faltava",
+    "texto": "Quem tocava na casa adoeceu, e o salão está cheio.",
+    "objetivo": "Entreter os clientes por uma noite com música, história ou truques."
+   },
+   {
+    "id": "bordo-rubro-9",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de contrabandistas de madeira no caminho até o bosque de bordos.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "bordo-rubro-10",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver o bosque de bordos e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "bordo-rubro-11",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de contrabandistas de madeira e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "bordo-rubro-12",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Dona Momiji quer chamar quem cuida da casa Lótus da Neblina para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Lótus da Neblina e trazer a resposta."
+   },
+   {
+    "id": "bordo-rubro-13",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Dona Momiji não tem notícias da casa Lótus da Neblina há meses.",
+    "objetivo": "Visitar a casa Lótus da Neblina, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "bordo-rubro-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou nos Pântanos das Marés.",
+    "objetivo": "Levar os mantimentos até os Pântanos das Marés e trazer algo de valor em troca."
+   },
+   {
+    "id": "bordo-rubro-15",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Dona Momiji quer plantar uma muda que só cresce nos Pântanos das Marés.",
+    "objetivo": "Trazer a muda dos Pântanos das Marés viva e com a terra dela."
+   }
+  ]
+ },
+ "base-parada-panela-da-cascata": {
+  "dono": "Mestre Taki",
+  "regiao": "agua",
+  "missoes": [
+   {
+    "id": "panela-da-cascata-1",
+    "rank": "E",
+    "titulo": "A panela na cachoeira",
+    "texto": "A panela de ferro da família escorregou e caiu no poço da cascata.",
+    "objetivo": "Mergulhar no poço da queda e recuperar a panela."
+   },
+   {
+    "id": "panela-da-cascata-2",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além da queda maior.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "panela-da-cascata-3",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto da queda maior.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "panela-da-cascata-4",
+    "rank": "E",
+    "titulo": "Carne para o almoço",
+    "texto": "O caldeirão está no fogo e a carne acabou.",
+    "objetivo": "Trazer carne de Enguiote de Maré para Mestre Taki antes do almoço."
+   },
+   {
+    "id": "panela-da-cascata-5",
+    "rank": "E",
+    "titulo": "Balcão lotado",
+    "texto": "Chegou gente demais de uma vez, e Mestre Taki não dá conta do balcão.",
+    "objetivo": "Servir as mesas até o fim do movimento, sem derrubar nenhuma tigela."
+   },
+   {
+    "id": "panela-da-cascata-6",
+    "rank": "E",
+    "titulo": "Verdura fresca",
+    "texto": "A sopa de hoje precisa de Cogumelo-Salino-Pálido, e a despensa está vazia.",
+    "objetivo": "Colher Cogumelo-Salino-Pálido perto da queda maior e voltar com o cesto cheio."
+   },
+   {
+    "id": "panela-da-cascata-7",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à queda maior.",
+    "objetivo": "Levar a encomenda até a queda maior sem abrir nem derrubar."
+   },
+   {
+    "id": "panela-da-cascata-8",
+    "rank": "D",
+    "titulo": "Receita à prova",
+    "texto": "Mestre Taki aposta que ninguém melhora o prato da casa.",
+    "objetivo": "Criar um prato com Cogumelo-Doce-da-Maré e convencer três clientes a repetir."
+   },
+   {
+    "id": "panela-da-cascata-9",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de pedras lisas e correnteza no caminho até a queda maior.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "panela-da-cascata-10",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver a queda maior e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "panela-da-cascata-11",
+    "rank": "D",
+    "titulo": "Despensa invadida",
+    "texto": "Toda madrugada alguma coisa entra na despensa e rasga os sacos de arroz.",
+    "objetivo": "Ficar de guarda à noite e resolver o problema, seja bicho ou gente."
+   },
+   {
+    "id": "panela-da-cascata-12",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Mestre Taki quer chamar quem cuida da casa Musgo Sereno para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Musgo Sereno e trazer a resposta."
+   },
+   {
+    "id": "panela-da-cascata-13",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou na Ilha Rochosa do Sul.",
+    "objetivo": "Levar os mantimentos até a Ilha Rochosa do Sul e trazer algo de valor em troca."
+   },
+   {
+    "id": "panela-da-cascata-14",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Mestre Taki não tem notícias da casa Musgo Sereno há meses.",
+    "objetivo": "Visitar a casa Musgo Sereno, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "panela-da-cascata-15",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda na Ilha Rochosa do Sul.",
+    "objetivo": "Ir até a Ilha Rochosa do Sul, negociar o tempero e voltar com ele seco."
+   }
+  ]
+ },
+ "base-parada-lotus-da-neblina": {
+  "dono": "Dona Hasu",
+  "regiao": "agua",
+  "missoes": [
+   {
+    "id": "lotus-da-neblina-1",
+    "rank": "D",
+    "titulo": "O guia que não voltou",
+    "texto": "Um guia do pântano saiu com a maré baixa e a lanterna dele não aparece há duas noites.",
+    "objetivo": "Seguir o canal da neblina, achar o guia e trazê-lo de volta."
+   },
+   {
+    "id": "lotus-da-neblina-2",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do canal da neblina.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "lotus-da-neblina-3",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "lotus-da-neblina-4",
+    "rank": "E",
+    "titulo": "Xícara quebrada",
+    "texto": "A xícara preferida de Dona Hasu se partiu em três.",
+    "objetivo": "Consertar a xícara, ou fazer outra que Dona Hasu aceite."
+   },
+   {
+    "id": "lotus-da-neblina-5",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto do canal da neblina."
+   },
+   {
+    "id": "lotus-da-neblina-6",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto do canal da neblina.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "lotus-da-neblina-7",
+    "rank": "E",
+    "titulo": "Ervas da manhã",
+    "texto": "A mistura de hoje pede Raiz-Úmida, ainda com o orvalho da manhã.",
+    "objetivo": "Colher Raiz-Úmida perto do canal da neblina antes de o sol subir."
+   },
+   {
+    "id": "lotus-da-neblina-8",
+    "rank": "D",
+    "titulo": "Chá para quem não dorme",
+    "texto": "Um viajante não dorme há dias, e o remédio da casa leva Semente-Oleosa Marinha.",
+    "objetivo": "Encontrar Semente-Oleosa Marinha e descobrir o que tira o sono do viajante."
+   },
+   {
+    "id": "lotus-da-neblina-9",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de criaturas do brejo no caminho até o canal da neblina.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "lotus-da-neblina-10",
+    "rank": "D",
+    "titulo": "A música que faltava",
+    "texto": "Quem tocava na casa adoeceu, e o salão está cheio.",
+    "objetivo": "Entreter os clientes por uma noite com música, história ou truques."
+   },
+   {
+    "id": "lotus-da-neblina-11",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Peixe-Dardo Azul.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "lotus-da-neblina-12",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Manguezal do Leste.",
+    "objetivo": "Levar os mantimentos até o Manguezal do Leste e trazer algo de valor em troca."
+   },
+   {
+    "id": "lotus-da-neblina-13",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Dona Hasu não tem notícias da casa Raiz Salgada há meses.",
+    "objetivo": "Visitar a casa Raiz Salgada, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "lotus-da-neblina-14",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Dona Hasu quer plantar uma muda que só cresce no Manguezal do Leste.",
+    "objetivo": "Trazer a muda do Manguezal do Leste viva e com a terra dela."
+   },
+   {
+    "id": "lotus-da-neblina-15",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Dona Hasu quer chamar quem cuida da casa Raiz Salgada para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Raiz Salgada e trazer a resposta."
+   }
+  ]
+ },
+ "base-parada-caldeirao-da-mare": {
+  "dono": "Tia Nami",
+  "regiao": "agua",
+  "missoes": [
+   {
+    "id": "caldeirao-da-mare-1",
+    "rank": "E",
+    "titulo": "Antes da maré",
+    "texto": "Os mariscos só aparecem por poucas horas, e a ajudante de Tia Nami torceu o pé.",
+    "objetivo": "Encher dois cestos de mariscos e voltar antes de a maré subir."
+   },
+   {
+    "id": "caldeirao-da-mare-2",
+    "rank": "E",
+    "titulo": "Quem não pagou",
+    "texto": "Um cliente comeu quatro tigelas e saiu correndo.",
+    "objetivo": "Alcançar o cliente e fazê-lo pagar, com dinheiro ou lavando a louça."
+   },
+   {
+    "id": "caldeirao-da-mare-3",
+    "rank": "E",
+    "titulo": "Verdura fresca",
+    "texto": "A sopa de hoje precisa de Fruto-Aquoso, e a despensa está vazia.",
+    "objetivo": "Colher Fruto-Aquoso perto do banco de lama e voltar com o cesto cheio."
+   },
+   {
+    "id": "caldeirao-da-mare-4",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do banco de lama.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "caldeirao-da-mare-5",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto do banco de lama."
+   },
+   {
+    "id": "caldeirao-da-mare-6",
+    "rank": "E",
+    "titulo": "Carne para o almoço",
+    "texto": "O caldeirão está no fogo e a carne acabou.",
+    "objetivo": "Trazer carne de Caranguejo-Pedra para Tia Nami antes do almoço."
+   },
+   {
+    "id": "caldeirao-da-mare-7",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo da maré que sobe depressa e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "caldeirao-da-mare-8",
+    "rank": "D",
+    "titulo": "Receita à prova",
+    "texto": "Tia Nami aposta que ninguém melhora o prato da casa.",
+    "objetivo": "Criar um prato com Cogumelo-Doce-da-Maré e convencer três clientes a repetir."
+   },
+   {
+    "id": "caldeirao-da-mare-9",
+    "rank": "D",
+    "titulo": "Caça do dia",
+    "texto": "Há um banquete marcado, e Tia Nami prometeu carne de Peixe-Lama Saltador no cardápio.",
+    "objetivo": "Conseguir Peixe-Lama Saltador e entregar a carne em bom estado."
+   },
+   {
+    "id": "caldeirao-da-mare-10",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à casa Lótus da Neblina.",
+    "objetivo": "Levar a encomenda até a casa Lótus da Neblina sem abrir nem derrubar."
+   },
+   {
+    "id": "caldeirao-da-mare-11",
+    "rank": "D",
+    "titulo": "Concurso de tigelas",
+    "texto": "Um viajante enorme desafiou a casa para um concurso de comida.",
+    "objetivo": "Representar Caldeirão da Maré no concurso, ou achar alguém que vença por ela."
+   },
+   {
+    "id": "caldeirao-da-mare-12",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Tia Nami não tem notícias da casa Bordo Rubro há meses.",
+    "objetivo": "Visitar a casa Bordo Rubro, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "caldeirao-da-mare-13",
+    "rank": "C",
+    "titulo": "Ingrediente de fora",
+    "texto": "Um cliente antigo volta amanhã e só come um prato feito com carne de Enguia-Densa.",
+    "objetivo": "Conseguir a carne de Enguia-Densa e chegar com ela ainda fresca."
+   },
+   {
+    "id": "caldeirao-da-mare-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou nas Ilhas Rubras.",
+    "objetivo": "Levar os mantimentos até as Ilhas Rubras e trazer algo de valor em troca."
+   },
+   {
+    "id": "caldeirao-da-mare-15",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda nas Ilhas Rubras.",
+    "objetivo": "Ir até as Ilhas Rubras, negociar o tempero e voltar com ele seco."
+   }
+  ]
+ },
+ "base-parada-raiz-salgada": {
+  "dono": "Mestre Nezu",
+  "regiao": "agua",
+  "missoes": [
+   {
+    "id": "raiz-salgada-1",
+    "rank": "E",
+    "titulo": "Gengibre roubado",
+    "texto": "Todo dia somem raízes de gengibre da horta, e as pegadas entram no mangue.",
+    "objetivo": "Seguir as pegadas e descobrir quem, ou o que, anda comendo o gengibre."
+   },
+   {
+    "id": "raiz-salgada-2",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "raiz-salgada-3",
+    "rank": "E",
+    "titulo": "Ervas da manhã",
+    "texto": "A mistura de hoje pede Fruto-Aquoso, ainda com o orvalho da manhã.",
+    "objetivo": "Colher Fruto-Aquoso perto do labirinto de raízes antes de o sol subir."
+   },
+   {
+    "id": "raiz-salgada-4",
+    "rank": "E",
+    "titulo": "Xícara quebrada",
+    "texto": "A xícara preferida de Mestre Nezu se partiu em três.",
+    "objetivo": "Consertar a xícara, ou fazer outra que Mestre Nezu aceite."
+   },
+   {
+    "id": "raiz-salgada-5",
+    "rank": "E",
+    "titulo": "Gato no telhado",
+    "texto": "O gato da casa subiu no telhado atrás de um pássaro e não desce.",
+    "objetivo": "Trazer o gato de volta sem quebrar as telhas."
+   },
+   {
+    "id": "raiz-salgada-6",
+    "rank": "E",
+    "titulo": "Silêncio, por favor",
+    "texto": "Dois clientes discutem há uma hora e ninguém mais consegue descansar.",
+    "objetivo": "Acabar com a briga sem levantar a voz nem a mão."
+   },
+   {
+    "id": "raiz-salgada-7",
+    "rank": "D",
+    "titulo": "Chá para quem não dorme",
+    "texto": "Um viajante não dorme há dias, e o remédio da casa leva Semente-Oleosa Marinha.",
+    "objetivo": "Encontrar Semente-Oleosa Marinha e descobrir o que tira o sono do viajante."
+   },
+   {
+    "id": "raiz-salgada-8",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro ao labirinto de raízes.",
+    "objetivo": "Levar a encomenda até o labirinto de raízes sem abrir nem derrubar."
+   },
+   {
+    "id": "raiz-salgada-9",
+    "rank": "D",
+    "titulo": "Leitura das folhas",
+    "texto": "As folhas no fundo da xícara mostraram perigo perto do labirinto de raízes.",
+    "objetivo": "Ir até o labirinto de raízes, conferir se há mesmo perigo e contar o que viu."
+   },
+   {
+    "id": "raiz-salgada-10",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de cobras do mangue e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "raiz-salgada-11",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de cobras do mangue no caminho até o labirinto de raízes.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "raiz-salgada-12",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa dos Pântanos das Marés serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá nos Pântanos das Marés e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "raiz-salgada-13",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Mestre Nezu não tem notícias da casa Lótus da Neblina há meses.",
+    "objetivo": "Visitar a casa Lótus da Neblina, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "raiz-salgada-14",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Mestre Nezu quer plantar uma muda que só cresce nos Pântanos das Marés.",
+    "objetivo": "Trazer a muda dos Pântanos das Marés viva e com a terra dela."
+   },
+   {
+    "id": "raiz-salgada-15",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Mestre Nezu quer chamar quem cuida da casa Lótus da Neblina para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Lótus da Neblina e trazer a resposta."
+   }
+  ]
+ },
+ "base-parada-sombra-da-duna": {
+  "dono": "Tio Suna",
+  "regiao": "ventos",
+  "missoes": [
+   {
+    "id": "sombra-da-duna-1",
+    "rank": "D",
+    "titulo": "A caravana atrasada",
+    "texto": "O arroz do mês vem numa caravana que já devia ter chegado.",
+    "objetivo": "Encontrar a caravana no deserto e guiá-la até o restaurante."
+   },
+   {
+    "id": "sombra-da-duna-2",
+    "rank": "E",
+    "titulo": "Balcão lotado",
+    "texto": "Chegou gente demais de uma vez, e Tio Suna não dá conta do balcão.",
+    "objetivo": "Servir as mesas até o fim do movimento, sem derrubar nenhuma tigela."
+   },
+   {
+    "id": "sombra-da-duna-3",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "sombra-da-duna-4",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto da rota das caravanas.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "sombra-da-duna-5",
+    "rank": "E",
+    "titulo": "Facas cegas",
+    "texto": "As facas da cozinha não cortam mais nem um rabanete.",
+    "objetivo": "Afiar todas as facas da casa e provar o corte com um prato bem fatiado."
+   },
+   {
+    "id": "sombra-da-duna-6",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto da rota das caravanas."
+   },
+   {
+    "id": "sombra-da-duna-7",
+    "rank": "E",
+    "titulo": "Verdura fresca",
+    "texto": "A sopa de hoje precisa de Raiz-Rija, e a despensa está vazia.",
+    "objetivo": "Colher Raiz-Rija perto da rota das caravanas e voltar com o cesto cheio."
+   },
+   {
+    "id": "sombra-da-duna-8",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de tempestades de areia no caminho até a rota das caravanas.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "sombra-da-duna-9",
+    "rank": "D",
+    "titulo": "Concurso de tigelas",
+    "texto": "Um viajante enorme desafiou a casa para um concurso de comida.",
+    "objetivo": "Representar Sombra da Duna no concurso, ou achar alguém que vença por ela."
+   },
+   {
+    "id": "sombra-da-duna-10",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de tempestades de areia e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "sombra-da-duna-11",
+    "rank": "D",
+    "titulo": "Caça do dia",
+    "texto": "Há um banquete marcado, e Tio Suna prometeu carne de Lebre-das-Dunas no cardápio.",
+    "objetivo": "Conseguir Lebre-das-Dunas e entregar a carne em bom estado."
+   },
+   {
+    "id": "sombra-da-duna-12",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Tio Suna quer chamar quem cuida da casa Vapor da Tundra para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Vapor da Tundra e trazer a resposta."
+   },
+   {
+    "id": "sombra-da-duna-13",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda na Tundra dos Ventos Gelados.",
+    "objetivo": "Ir até a Tundra dos Ventos Gelados, negociar o tempero e voltar com ele seco."
+   },
+   {
+    "id": "sombra-da-duna-14",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Tio Suna não tem notícias da casa Vapor da Tundra há meses.",
+    "objetivo": "Visitar a casa Vapor da Tundra, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "sombra-da-duna-15",
+    "rank": "C",
+    "titulo": "Ingrediente de fora",
+    "texto": "Um cliente antigo volta amanhã e só come um prato feito com carne de Lagarto-Couraçado.",
+    "objetivo": "Conseguir a carne de Lagarto-Couraçado e chegar com ela ainda fresca."
+   }
+  ]
+ },
+ "base-parada-gota-do-oasis": {
+  "dono": "Dona Izumi",
+  "regiao": "ventos",
+  "missoes": [
+   {
+    "id": "gota-do-oasis-1",
+    "rank": "D",
+    "titulo": "Água turva",
+    "texto": "A água do oásis amanheceu turva, e sem ela não há chá para ninguém.",
+    "objetivo": "Descobrir o que sujou a nascente e resolver o problema."
+   },
+   {
+    "id": "gota-do-oasis-2",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto do oásis."
+   },
+   {
+    "id": "gota-do-oasis-3",
+    "rank": "E",
+    "titulo": "Xícara quebrada",
+    "texto": "A xícara preferida de Dona Izumi se partiu em três.",
+    "objetivo": "Consertar a xícara, ou fazer outra que Dona Izumi aceite."
+   },
+   {
+    "id": "gota-do-oasis-4",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do oásis.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "gota-do-oasis-5",
+    "rank": "E",
+    "titulo": "Silêncio, por favor",
+    "texto": "Dois clientes discutem há uma hora e ninguém mais consegue descansar.",
+    "objetivo": "Acabar com a briga sem levantar a voz nem a mão."
+   },
+   {
+    "id": "gota-do-oasis-6",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "gota-do-oasis-7",
+    "rank": "E",
+    "titulo": "Ervas da manhã",
+    "texto": "A mistura de hoje pede Raiz-Rija, ainda com o orvalho da manhã.",
+    "objetivo": "Colher Raiz-Rija perto do oásis antes de o sol subir."
+   },
+   {
+    "id": "gota-do-oasis-8",
+    "rank": "D",
+    "titulo": "Chá para quem não dorme",
+    "texto": "Um viajante não dorme há dias, e o remédio da casa leva Raiz-Refrescante.",
+    "objetivo": "Encontrar Raiz-Refrescante e descobrir o que tira o sono do viajante."
+   },
+   {
+    "id": "gota-do-oasis-9",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver o oásis e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "gota-do-oasis-10",
+    "rank": "D",
+    "titulo": "Leitura das folhas",
+    "texto": "As folhas no fundo da xícara mostraram perigo perto do oásis.",
+    "objetivo": "Ir até o oásis, conferir se há mesmo perigo e contar o que viu."
+   },
+   {
+    "id": "gota-do-oasis-11",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de saqueadores de água e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "gota-do-oasis-12",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa da Savana dos Sem-Clã serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá na Savana dos Sem-Clã e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "gota-do-oasis-13",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Dona Izumi quer chamar quem cuida da casa Espeto da Savana para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Espeto da Savana e trazer a resposta."
+   },
+   {
+    "id": "gota-do-oasis-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou na Savana dos Sem-Clã.",
+    "objetivo": "Levar os mantimentos até a Savana dos Sem-Clã e trazer algo de valor em troca."
+   },
+   {
+    "id": "gota-do-oasis-15",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Dona Izumi quer plantar uma muda que só cresce na Savana dos Sem-Clã.",
+    "objetivo": "Trazer a muda da Savana dos Sem-Clã viva e com a terra dela."
+   }
+  ]
+ },
+ "base-parada-vapor-da-tundra": {
+  "dono": "Dona Yuki",
+  "regiao": "ventos",
+  "missoes": [
+   {
+    "id": "vapor-da-tundra-1",
+    "rank": "E",
+    "titulo": "Lenha para a noite longa",
+    "texto": "A lenha acabou antes da pior noite do mês, e há viajantes dormindo no salão.",
+    "objetivo": "Trazer lenha seca suficiente para manter o fogo aceso até o amanhecer."
+   },
+   {
+    "id": "vapor-da-tundra-2",
+    "rank": "E",
+    "titulo": "Ervas da manhã",
+    "texto": "A mistura de hoje pede Baga-Mirtilo das Neves, ainda com o orvalho da manhã.",
+    "objetivo": "Colher Baga-Mirtilo das Neves perto da trilha congelada antes de o sol subir."
+   },
+   {
+    "id": "vapor-da-tundra-3",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto da trilha congelada."
+   },
+   {
+    "id": "vapor-da-tundra-4",
+    "rank": "E",
+    "titulo": "Silêncio, por favor",
+    "texto": "Dois clientes discutem há uma hora e ninguém mais consegue descansar.",
+    "objetivo": "Acabar com a briga sem levantar a voz nem a mão."
+   },
+   {
+    "id": "vapor-da-tundra-5",
+    "rank": "E",
+    "titulo": "Xícara quebrada",
+    "texto": "A xícara preferida de Dona Yuki se partiu em três.",
+    "objetivo": "Consertar a xícara, ou fazer outra que Dona Yuki aceite."
+   },
+   {
+    "id": "vapor-da-tundra-6",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "vapor-da-tundra-7",
+    "rank": "D",
+    "titulo": "Chá para quem não dorme",
+    "texto": "Um viajante não dorme há dias, e o remédio da casa leva Baga-Dourada da Tundra.",
+    "objetivo": "Encontrar Baga-Dourada da Tundra e descobrir o que tira o sono do viajante."
+   },
+   {
+    "id": "vapor-da-tundra-8",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à casa Fogareiro Branco.",
+    "objetivo": "Levar a encomenda até a casa Fogareiro Branco sem abrir nem derrubar."
+   },
+   {
+    "id": "vapor-da-tundra-9",
+    "rank": "D",
+    "titulo": "A música que faltava",
+    "texto": "Quem tocava na casa adoeceu, e o salão está cheio.",
+    "objetivo": "Entreter os clientes por uma noite com música, história ou truques."
+   },
+   {
+    "id": "vapor-da-tundra-10",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de nevascas e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "vapor-da-tundra-11",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de nevascas no caminho até a trilha congelada.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "vapor-da-tundra-12",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa do Deserto dos Ventos serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá no Deserto dos Ventos e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "vapor-da-tundra-13",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Deserto dos Ventos.",
+    "objetivo": "Levar os mantimentos até o Deserto dos Ventos e trazer algo de valor em troca."
+   },
+   {
+    "id": "vapor-da-tundra-14",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Dona Yuki não tem notícias da casa Sombra da Duna há meses.",
+    "objetivo": "Visitar a casa Sombra da Duna, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "vapor-da-tundra-15",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Dona Yuki quer chamar quem cuida da casa Sombra da Duna para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Sombra da Duna e trazer a resposta."
+   }
+  ]
+ },
+ "base-parada-fogareiro-branco": {
+  "dono": "Mestre Shiro",
+  "regiao": "ventos",
+  "missoes": [
+   {
+    "id": "fogareiro-branco-1",
+    "rank": "D",
+    "titulo": "Sopa para quem subiu",
+    "texto": "Um grupo subiu os picos sem comida, e o tempo fechou.",
+    "objetivo": "Levar a sopa quente até o grupo e descer com todos."
+   },
+   {
+    "id": "fogareiro-branco-2",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto da subida dos picos.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "fogareiro-branco-3",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além da subida dos picos.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "fogareiro-branco-4",
+    "rank": "E",
+    "titulo": "Verdura fresca",
+    "texto": "A sopa de hoje precisa de Baga-Mirtilo das Neves, e a despensa está vazia.",
+    "objetivo": "Colher Baga-Mirtilo das Neves perto da subida dos picos e voltar com o cesto cheio."
+   },
+   {
+    "id": "fogareiro-branco-5",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "fogareiro-branco-6",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "fogareiro-branco-7",
+    "rank": "E",
+    "titulo": "Quem não pagou",
+    "texto": "Um cliente comeu quatro tigelas e saiu correndo.",
+    "objetivo": "Alcançar o cliente e fazê-lo pagar, com dinheiro ou lavando a louça."
+   },
+   {
+    "id": "fogareiro-branco-8",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Coruja-Nival.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "fogareiro-branco-9",
+    "rank": "D",
+    "titulo": "Despensa invadida",
+    "texto": "Toda madrugada alguma coisa entra na despensa e rasga os sacos de arroz.",
+    "objetivo": "Ficar de guarda à noite e resolver o problema, seja bicho ou gente."
+   },
+   {
+    "id": "fogareiro-branco-10",
+    "rank": "D",
+    "titulo": "Concurso de tigelas",
+    "texto": "Um viajante enorme desafiou a casa para um concurso de comida.",
+    "objetivo": "Representar Fogareiro Branco no concurso, ou achar alguém que vença por ela."
+   },
+   {
+    "id": "fogareiro-branco-11",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à casa Vapor da Tundra.",
+    "objetivo": "Levar a encomenda até a casa Vapor da Tundra sem abrir nem derrubar."
+   },
+   {
+    "id": "fogareiro-branco-12",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Deserto dos Ventos.",
+    "objetivo": "Levar os mantimentos até o Deserto dos Ventos e trazer algo de valor em troca."
+   },
+   {
+    "id": "fogareiro-branco-13",
+    "rank": "C",
+    "titulo": "Ingrediente de fora",
+    "texto": "Um cliente antigo volta amanhã e só come um prato feito com carne de Lobo-da-Nevasca.",
+    "objetivo": "Conseguir a carne de Lobo-da-Nevasca e chegar com ela ainda fresca."
+   },
+   {
+    "id": "fogareiro-branco-14",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Mestre Shiro quer chamar quem cuida da casa Sombra da Duna para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Sombra da Duna e trazer a resposta."
+   },
+   {
+    "id": "fogareiro-branco-15",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda no Deserto dos Ventos.",
+    "objetivo": "Ir até o Deserto dos Ventos, negociar o tempero e voltar com ele seco."
+   }
+  ]
+ },
+ "base-parada-petala-na-xicara": {
+  "dono": "Dona Sakurako",
+  "regiao": "ventos",
+  "missoes": [
+   {
+    "id": "petala-na-xicara-1",
+    "rank": "E",
+    "titulo": "Pétalas sem tocar o chão",
+    "texto": "O chá da casa só aceita pétalas que nunca encostaram no chão.",
+    "objetivo": "Encher um cesto de pétalas apanhadas ainda no ar."
+   },
+   {
+    "id": "petala-na-xicara-2",
+    "rank": "E",
+    "titulo": "Xícara quebrada",
+    "texto": "A xícara preferida de Dona Sakurako se partiu em três.",
+    "objetivo": "Consertar a xícara, ou fazer outra que Dona Sakurako aceite."
+   },
+   {
+    "id": "petala-na-xicara-3",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do pomar de cerejeiras.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "petala-na-xicara-4",
+    "rank": "E",
+    "titulo": "Mãos firmes",
+    "texto": "Uma visita importante vem para a cerimônia do chá, e falta quem sirva.",
+    "objetivo": "Servir a cerimônia inteira sem derramar uma gota."
+   },
+   {
+    "id": "petala-na-xicara-5",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto do pomar de cerejeiras."
+   },
+   {
+    "id": "petala-na-xicara-6",
+    "rank": "E",
+    "titulo": "Gato no telhado",
+    "texto": "O gato da casa subiu no telhado atrás de um pássaro e não desce.",
+    "objetivo": "Trazer o gato de volta sem quebrar as telhas."
+   },
+   {
+    "id": "petala-na-xicara-7",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro ao pomar de cerejeiras.",
+    "objetivo": "Levar a encomenda até o pomar de cerejeiras sem abrir nem derrubar."
+   },
+   {
+    "id": "petala-na-xicara-8",
+    "rank": "D",
+    "titulo": "A música que faltava",
+    "texto": "Quem tocava na casa adoeceu, e o salão está cheio.",
+    "objetivo": "Entreter os clientes por uma noite com música, história ou truques."
+   },
+   {
+    "id": "petala-na-xicara-9",
+    "rank": "D",
+    "titulo": "Leitura das folhas",
+    "texto": "As folhas no fundo da xícara mostraram perigo perto do pomar de cerejeiras.",
+    "objetivo": "Ir até o pomar de cerejeiras, conferir se há mesmo perigo e contar o que viu."
+   },
+   {
+    "id": "petala-na-xicara-10",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de ventos que derrubam as flores e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "petala-na-xicara-11",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Serpente-de-Areia Clara.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "petala-na-xicara-12",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Dona Sakurako quer plantar uma muda que só cresce nas Ilhas Rubras.",
+    "objetivo": "Trazer a muda das Ilhas Rubras viva e com a terra dela."
+   },
+   {
+    "id": "petala-na-xicara-13",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa das Ilhas Rubras serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá nas Ilhas Rubras e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "petala-na-xicara-14",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Dona Sakurako quer chamar quem cuida da casa Bordo Rubro para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Bordo Rubro e trazer a resposta."
+   },
+   {
+    "id": "petala-na-xicara-15",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Dona Sakurako não tem notícias da casa Bordo Rubro há meses.",
+    "objetivo": "Visitar a casa Bordo Rubro, saber se está tudo bem e voltar com notícias."
+   }
+  ]
+ },
+ "base-parada-tigela-da-nevasca": {
+  "dono": "Mestre Raizo",
+  "regiao": "relampago",
+  "missoes": [
+   {
+    "id": "tigela-da-nevasca-1",
+    "rank": "D",
+    "titulo": "Sino no passo",
+    "texto": "O sino que guia os viajantes na nevasca parou de tocar.",
+    "objetivo": "Subir ao passo da cordilheira e consertar o sino."
+   },
+   {
+    "id": "tigela-da-nevasca-2",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do passo da cordilheira.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "tigela-da-nevasca-3",
+    "rank": "E",
+    "titulo": "Facas cegas",
+    "texto": "As facas da cozinha não cortam mais nem um rabanete.",
+    "objetivo": "Afiar todas as facas da casa e provar o corte com um prato bem fatiado."
+   },
+   {
+    "id": "tigela-da-nevasca-4",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "tigela-da-nevasca-5",
+    "rank": "E",
+    "titulo": "Verdura fresca",
+    "texto": "A sopa de hoje precisa de Raiz-Fibra-Fria, e a despensa está vazia.",
+    "objetivo": "Colher Raiz-Fibra-Fria perto do passo da cordilheira e voltar com o cesto cheio."
+   },
+   {
+    "id": "tigela-da-nevasca-6",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "tigela-da-nevasca-7",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto do passo da cordilheira.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "tigela-da-nevasca-8",
+    "rank": "D",
+    "titulo": "Concurso de tigelas",
+    "texto": "Um viajante enorme desafiou a casa para um concurso de comida.",
+    "objetivo": "Representar Tigela da Nevasca no concurso, ou achar alguém que vença por ela."
+   },
+   {
+    "id": "tigela-da-nevasca-9",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Cabra-Lanosa-dos-Picos.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "tigela-da-nevasca-10",
+    "rank": "D",
+    "titulo": "Despensa invadida",
+    "texto": "Toda madrugada alguma coisa entra na despensa e rasga os sacos de arroz.",
+    "objetivo": "Ficar de guarda à noite e resolver o problema, seja bicho ou gente."
+   },
+   {
+    "id": "tigela-da-nevasca-11",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver o passo da cordilheira e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "tigela-da-nevasca-12",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda na Floresta do Fogo.",
+    "objetivo": "Ir até a Floresta do Fogo, negociar o tempero e voltar com ele seco."
+   },
+   {
+    "id": "tigela-da-nevasca-13",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Mestre Raizo não tem notícias da casa Folha Morna há meses.",
+    "objetivo": "Visitar a casa Folha Morna, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "tigela-da-nevasca-14",
+    "rank": "C",
+    "titulo": "Ingrediente de fora",
+    "texto": "Um cliente antigo volta amanhã e só come um prato feito com carne de Águia-Serrana.",
+    "objetivo": "Conseguir a carne de Águia-Serrana e chegar com ela ainda fresca."
+   },
+   {
+    "id": "tigela-da-nevasca-15",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou na Floresta do Fogo.",
+    "objetivo": "Levar os mantimentos até a Floresta do Fogo e trazer algo de valor em troca."
+   }
+  ]
+ },
+ "base-parada-chaleira-do-trovao": {
+  "dono": "Dona Inazuma",
+  "regiao": "relampago",
+  "missoes": [
+   {
+    "id": "chaleira-do-trovao-1",
+    "rank": "C",
+    "titulo": "Chá fervido por um raio",
+    "texto": "Conta-se que a chaleira da casa já foi fervida por um raio. Dona Inazuma quer ver isso de novo.",
+    "objetivo": "Ferver a chaleira com um raio, natural ou de jutsu, sem quebrá-la."
+   },
+   {
+    "id": "chaleira-do-trovao-2",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do mirante dos raios.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "chaleira-do-trovao-3",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "chaleira-do-trovao-4",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto do mirante dos raios."
+   },
+   {
+    "id": "chaleira-do-trovao-5",
+    "rank": "E",
+    "titulo": "Mãos firmes",
+    "texto": "Uma visita importante vem para a cerimônia do chá, e falta quem sirva.",
+    "objetivo": "Servir a cerimônia inteira sem derramar uma gota."
+   },
+   {
+    "id": "chaleira-do-trovao-6",
+    "rank": "E",
+    "titulo": "Silêncio, por favor",
+    "texto": "Dois clientes discutem há uma hora e ninguém mais consegue descansar.",
+    "objetivo": "Acabar com a briga sem levantar a voz nem a mão."
+   },
+   {
+    "id": "chaleira-do-trovao-7",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "chaleira-do-trovao-8",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver o mirante dos raios e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "chaleira-do-trovao-9",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Cabra-Lanosa-dos-Picos.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "chaleira-do-trovao-10",
+    "rank": "D",
+    "titulo": "Conversa de porta fechada",
+    "texto": "Dois líderes rivais vão se encontrar aqui, e Dona Inazuma quer paz.",
+    "objetivo": "Garantir a segurança do encontro sem que ninguém perceba."
+   },
+   {
+    "id": "chaleira-do-trovao-11",
+    "rank": "D",
+    "titulo": "A música que faltava",
+    "texto": "Quem tocava na casa adoeceu, e o salão está cheio.",
+    "objetivo": "Entreter os clientes por uma noite com música, história ou truques."
+   },
+   {
+    "id": "chaleira-do-trovao-12",
+    "rank": "D",
+    "titulo": "Leitura das folhas",
+    "texto": "As folhas no fundo da xícara mostraram perigo perto do mirante dos raios.",
+    "objetivo": "Ir até o mirante dos raios, conferir se há mesmo perigo e contar o que viu."
+   },
+   {
+    "id": "chaleira-do-trovao-13",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou na Floresta do Fogo.",
+    "objetivo": "Levar os mantimentos até a Floresta do Fogo e trazer algo de valor em troca."
+   },
+   {
+    "id": "chaleira-do-trovao-14",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Dona Inazuma não tem notícias da casa Folha Morna há meses.",
+    "objetivo": "Visitar a casa Folha Morna, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "chaleira-do-trovao-15",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Dona Inazuma quer plantar uma muda que só cresce na Floresta do Fogo.",
+    "objetivo": "Trazer a muda da Floresta do Fogo viva e com a terra dela."
+   }
+  ]
+ },
+ "base-parada-pico-do-tempero": {
+  "dono": "Tio Kaen",
+  "regiao": "relampago",
+  "missoes": [
+   {
+    "id": "pico-do-tempero-1",
+    "rank": "E",
+    "titulo": "Desafio da pimenta",
+    "texto": "Tio Kaen procura quem prove o molho novo até o fim, sem cuspir e sem água.",
+    "objetivo": "Provar os cinco molhos na frente dos clientes e dizer qual deve ir para o cardápio."
+   },
+   {
+    "id": "pico-do-tempero-2",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "pico-do-tempero-3",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto do ancoradouro.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "pico-do-tempero-4",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do ancoradouro.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "pico-do-tempero-5",
+    "rank": "E",
+    "titulo": "Balcão lotado",
+    "texto": "Chegou gente demais de uma vez, e Tio Kaen não dá conta do balcão.",
+    "objetivo": "Servir as mesas até o fim do movimento, sem derrubar nenhuma tigela."
+   },
+   {
+    "id": "pico-do-tempero-6",
+    "rank": "E",
+    "titulo": "Verdura fresca",
+    "texto": "A sopa de hoje precisa de Raiz-Fibra-Fria, e a despensa está vazia.",
+    "objetivo": "Colher Raiz-Fibra-Fria perto do ancoradouro e voltar com o cesto cheio."
+   },
+   {
+    "id": "pico-do-tempero-7",
+    "rank": "D",
+    "titulo": "Concurso de tigelas",
+    "texto": "Um viajante enorme desafiou a casa para um concurso de comida.",
+    "objetivo": "Representar Pico do Tempero no concurso, ou achar alguém que vença por ela."
+   },
+   {
+    "id": "pico-do-tempero-8",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro ao ancoradouro.",
+    "objetivo": "Levar a encomenda até o ancoradouro sem abrir nem derrubar."
+   },
+   {
+    "id": "pico-do-tempero-9",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Carcará-das-Alturas.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "pico-do-tempero-10",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de piratas de passagem no caminho até o ancoradouro.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "pico-do-tempero-11",
+    "rank": "D",
+    "titulo": "Receita à prova",
+    "texto": "Tio Kaen aposta que ninguém melhora o prato da casa.",
+    "objetivo": "Criar um prato com Cogumelo-Amargo-de-Névoa e convencer três clientes a repetir."
+   },
+   {
+    "id": "pico-do-tempero-12",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Tio Kaen quer chamar quem cuida da casa Chá Sem Nome para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Chá Sem Nome e trazer a resposta."
+   },
+   {
+    "id": "pico-do-tempero-13",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda no Vale dos Foragidos.",
+    "objetivo": "Ir até o Vale dos Foragidos, negociar o tempero e voltar com ele seco."
+   },
+   {
+    "id": "pico-do-tempero-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Vale dos Foragidos.",
+    "objetivo": "Levar os mantimentos até o Vale dos Foragidos e trazer algo de valor em troca."
+   },
+   {
+    "id": "pico-do-tempero-15",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Tio Kaen não tem notícias da casa Chá Sem Nome há meses.",
+    "objetivo": "Visitar a casa Chá Sem Nome, saber se está tudo bem e voltar com notícias."
+   }
+  ]
+ },
+ "base-parada-xicara-do-penhasco": {
+  "dono": "Mestre Gake",
+  "regiao": "relampago",
+  "missoes": [
+   {
+    "id": "xicara-do-penhasco-1",
+    "rank": "E",
+    "titulo": "A mesa do abismo",
+    "texto": "O vento levou a mesa mais famosa da casa, que ficou presa no meio da falésia.",
+    "objetivo": "Descer a falésia e içar a mesa inteira."
+   },
+   {
+    "id": "xicara-do-penhasco-2",
+    "rank": "E",
+    "titulo": "Mãos firmes",
+    "texto": "Uma visita importante vem para a cerimônia do chá, e falta quem sirva.",
+    "objetivo": "Servir a cerimônia inteira sem derramar uma gota."
+   },
+   {
+    "id": "xicara-do-penhasco-3",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "xicara-do-penhasco-4",
+    "rank": "E",
+    "titulo": "Silêncio, por favor",
+    "texto": "Dois clientes discutem há uma hora e ninguém mais consegue descansar.",
+    "objetivo": "Acabar com a briga sem levantar a voz nem a mão."
+   },
+   {
+    "id": "xicara-do-penhasco-5",
+    "rank": "E",
+    "titulo": "Gato no telhado",
+    "texto": "O gato da casa subiu no telhado atrás de um pássaro e não desce.",
+    "objetivo": "Trazer o gato de volta sem quebrar as telhas."
+   },
+   {
+    "id": "xicara-do-penhasco-6",
+    "rank": "E",
+    "titulo": "Xícara quebrada",
+    "texto": "A xícara preferida de Mestre Gake se partiu em três.",
+    "objetivo": "Consertar a xícara, ou fazer outra que Mestre Gake aceite."
+   },
+   {
+    "id": "xicara-do-penhasco-7",
+    "rank": "D",
+    "titulo": "Conversa de porta fechada",
+    "texto": "Dois líderes rivais vão se encontrar aqui, e Mestre Gake quer paz.",
+    "objetivo": "Garantir a segurança do encontro sem que ninguém perceba."
+   },
+   {
+    "id": "xicara-do-penhasco-8",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à beira da falésia.",
+    "objetivo": "Levar a encomenda até a beira da falésia sem abrir nem derrubar."
+   },
+   {
+    "id": "xicara-do-penhasco-9",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de vento forte e pedra solta no caminho até a beira da falésia.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "xicara-do-penhasco-10",
+    "rank": "D",
+    "titulo": "Leitura das folhas",
+    "texto": "As folhas no fundo da xícara mostraram perigo perto da beira da falésia.",
+    "objetivo": "Ir até a beira da falésia, conferir se há mesmo perigo e contar o que viu."
+   },
+   {
+    "id": "xicara-do-penhasco-11",
+    "rank": "D",
+    "titulo": "Chá para quem não dorme",
+    "texto": "Um viajante não dorme há dias, e o remédio da casa leva Cogumelo-Amargo-de-Névoa.",
+    "objetivo": "Encontrar Cogumelo-Amargo-de-Névoa e descobrir o que tira o sono do viajante."
+   },
+   {
+    "id": "xicara-do-penhasco-12",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Mestre Gake quer plantar uma muda que só cresce no Vale dos Foragidos.",
+    "objetivo": "Trazer a muda do Vale dos Foragidos viva e com a terra dela."
+   },
+   {
+    "id": "xicara-do-penhasco-13",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Vale dos Foragidos.",
+    "objetivo": "Levar os mantimentos até o Vale dos Foragidos e trazer algo de valor em troca."
+   },
+   {
+    "id": "xicara-do-penhasco-14",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa do Vale dos Foragidos serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá no Vale dos Foragidos e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "xicara-do-penhasco-15",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Mestre Gake não tem notícias da casa Chá Sem Nome há meses.",
+    "objetivo": "Visitar a casa Chá Sem Nome, saber se está tudo bem e voltar com notícias."
+   }
+  ]
+ },
+ "base-parada-pedra-quente": {
+  "dono": "Tia Iwa",
+  "regiao": "pedra",
+  "missoes": [
+   {
+    "id": "pedra-quente-1",
+    "rank": "D",
+    "titulo": "Voz na pedreira",
+    "texto": "À noite se ouve alguém cantando dentro da pedreira abandonada, e os clientes pararam de vir.",
+    "objetivo": "Entrar na pedreira e descobrir de quem é a voz."
+   },
+   {
+    "id": "pedra-quente-2",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto da pedreira velha."
+   },
+   {
+    "id": "pedra-quente-3",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além da pedreira velha.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "pedra-quente-4",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "pedra-quente-5",
+    "rank": "E",
+    "titulo": "Balcão lotado",
+    "texto": "Chegou gente demais de uma vez, e Tia Iwa não dá conta do balcão.",
+    "objetivo": "Servir as mesas até o fim do movimento, sem derrubar nenhuma tigela."
+   },
+   {
+    "id": "pedra-quente-6",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto da pedreira velha.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "pedra-quente-7",
+    "rank": "E",
+    "titulo": "Carne para o almoço",
+    "texto": "O caldeirão está no fogo e a carne acabou.",
+    "objetivo": "Trazer carne de Inseto-Pedregoso para Tia Iwa antes do almoço."
+   },
+   {
+    "id": "pedra-quente-8",
+    "rank": "D",
+    "titulo": "Despensa invadida",
+    "texto": "Toda madrugada alguma coisa entra na despensa e rasga os sacos de arroz.",
+    "objetivo": "Ficar de guarda à noite e resolver o problema, seja bicho ou gente."
+   },
+   {
+    "id": "pedra-quente-9",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Canguru-Rochoso.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "pedra-quente-10",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à pedreira velha.",
+    "objetivo": "Levar a encomenda até a pedreira velha sem abrir nem derrubar."
+   },
+   {
+    "id": "pedra-quente-11",
+    "rank": "D",
+    "titulo": "Caça do dia",
+    "texto": "Há um banquete marcado, e Tia Iwa prometeu carne de Canguru-Rochoso no cardápio.",
+    "objetivo": "Conseguir Canguru-Rochoso e entregar a carne em bom estado."
+   },
+   {
+    "id": "pedra-quente-12",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Tia Iwa não tem notícias da casa Último Caldo há meses.",
+    "objetivo": "Visitar a casa Último Caldo, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "pedra-quente-13",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Tia Iwa quer chamar quem cuida da casa Último Caldo para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Último Caldo e trazer a resposta."
+   },
+   {
+    "id": "pedra-quente-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Refúgio do Degelo.",
+    "objetivo": "Levar os mantimentos até o Refúgio do Degelo e trazer algo de valor em troca."
+   },
+   {
+    "id": "pedra-quente-15",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda no Refúgio do Degelo.",
+    "objetivo": "Ir até o Refúgio do Degelo, negociar o tempero e voltar com ele seco."
+   }
+  ]
+ },
+ "base-parada-musgo-sereno": {
+  "dono": "Mestre Koke",
+  "regiao": "pedra",
+  "missoes": [
+   {
+    "id": "musgo-sereno-1",
+    "rank": "E",
+    "titulo": "Um dia sem palavras",
+    "texto": "Mestre Koke só entrega uma carta importante a quem prova que sabe ouvir.",
+    "objetivo": "Trabalhar um dia inteiro na casa sem dizer uma palavra."
+   },
+   {
+    "id": "musgo-sereno-2",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do jardim de musgo.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "musgo-sereno-3",
+    "rank": "E",
+    "titulo": "Gato no telhado",
+    "texto": "O gato da casa subiu no telhado atrás de um pássaro e não desce.",
+    "objetivo": "Trazer o gato de volta sem quebrar as telhas."
+   },
+   {
+    "id": "musgo-sereno-4",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto do jardim de musgo.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "musgo-sereno-5",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto do jardim de musgo."
+   },
+   {
+    "id": "musgo-sereno-6",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "musgo-sereno-7",
+    "rank": "D",
+    "titulo": "Chá para quem não dorme",
+    "texto": "Um viajante não dorme há dias, e o remédio da casa leva Semente-Oleosa Mineral.",
+    "objetivo": "Encontrar Semente-Oleosa Mineral e descobrir o que tira o sono do viajante."
+   },
+   {
+    "id": "musgo-sereno-8",
+    "rank": "D",
+    "titulo": "Conversa de porta fechada",
+    "texto": "Dois líderes rivais vão se encontrar aqui, e Mestre Koke quer paz.",
+    "objetivo": "Garantir a segurança do encontro sem que ninguém perceba."
+   },
+   {
+    "id": "musgo-sereno-9",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro ao jardim de musgo.",
+    "objetivo": "Levar a encomenda até o jardim de musgo sem abrir nem derrubar."
+   },
+   {
+    "id": "musgo-sereno-10",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de javalis e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "musgo-sereno-11",
+    "rank": "D",
+    "titulo": "Leitura das folhas",
+    "texto": "As folhas no fundo da xícara mostraram perigo perto do jardim de musgo.",
+    "objetivo": "Ir até o jardim de musgo, conferir se há mesmo perigo e contar o que viu."
+   },
+   {
+    "id": "musgo-sereno-12",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Mestre Koke quer chamar quem cuida da casa Panela da Cascata para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Panela da Cascata e trazer a resposta."
+   },
+   {
+    "id": "musgo-sereno-13",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa das Cascatas do Oeste serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá nas Cascatas do Oeste e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "musgo-sereno-14",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Mestre Koke não tem notícias da casa Panela da Cascata há meses.",
+    "objetivo": "Visitar a casa Panela da Cascata, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "musgo-sereno-15",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou nas Cascatas do Oeste.",
+    "objetivo": "Levar os mantimentos até as Cascatas do Oeste e trazer algo de valor em troca."
+   }
+  ]
+ },
+ "base-parada-ilhota-do-arroz": {
+  "dono": "Tia Inaho",
+  "regiao": "pedra",
+  "missoes": [
+   {
+    "id": "ilhota-do-arroz-1",
+    "rank": "E",
+    "titulo": "Colheita de barco",
+    "texto": "O arroz está maduro, a chuva vem aí e faltam braços.",
+    "objetivo": "Ajudar a colher e levar o arroz de barco antes da chuva."
+   },
+   {
+    "id": "ilhota-do-arroz-2",
+    "rank": "E",
+    "titulo": "Carne para o almoço",
+    "texto": "O caldeirão está no fogo e a carne acabou.",
+    "objetivo": "Trazer carne de Lagomorfo do Deserto Rochoso para Tia Inaho antes do almoço."
+   },
+   {
+    "id": "ilhota-do-arroz-3",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além dos canais.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "ilhota-do-arroz-4",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "ilhota-do-arroz-5",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto dos canais.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "ilhota-do-arroz-6",
+    "rank": "E",
+    "titulo": "Facas cegas",
+    "texto": "As facas da cozinha não cortam mais nem um rabanete.",
+    "objetivo": "Afiar todas as facas da casa e provar o corte com um prato bem fatiado."
+   },
+   {
+    "id": "ilhota-do-arroz-7",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à casa Junco Dourado.",
+    "objetivo": "Levar a encomenda até a casa Junco Dourado sem abrir nem derrubar."
+   },
+   {
+    "id": "ilhota-do-arroz-8",
+    "rank": "D",
+    "titulo": "Caça do dia",
+    "texto": "Há um banquete marcado, e Tia Inaho prometeu carne de Canguru-Rochoso no cardápio.",
+    "objetivo": "Conseguir Canguru-Rochoso e entregar a carne em bom estado."
+   },
+   {
+    "id": "ilhota-do-arroz-9",
+    "rank": "D",
+    "titulo": "Concurso de tigelas",
+    "texto": "Um viajante enorme desafiou a casa para um concurso de comida.",
+    "objetivo": "Representar Ilhota do Arroz no concurso, ou achar alguém que vença por ela."
+   },
+   {
+    "id": "ilhota-do-arroz-10",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Canguru-Rochoso.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "ilhota-do-arroz-11",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver os canais e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "ilhota-do-arroz-12",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda nas Ilhas Rubras.",
+    "objetivo": "Ir até as Ilhas Rubras, negociar o tempero e voltar com ele seco."
+   },
+   {
+    "id": "ilhota-do-arroz-13",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou nas Ilhas Rubras.",
+    "objetivo": "Levar os mantimentos até as Ilhas Rubras e trazer algo de valor em troca."
+   },
+   {
+    "id": "ilhota-do-arroz-14",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Tia Inaho não tem notícias da casa Bordo Rubro há meses.",
+    "objetivo": "Visitar a casa Bordo Rubro, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "ilhota-do-arroz-15",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Tia Inaho quer chamar quem cuida da casa Bordo Rubro para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Bordo Rubro e trazer a resposta."
+   }
+  ]
+ },
+ "base-parada-junco-dourado": {
+  "dono": "Dona Ashi",
+  "regiao": "pedra",
+  "missoes": [
+   {
+    "id": "junco-dourado-1",
+    "rank": "D",
+    "titulo": "Pedágio que não existe",
+    "texto": "Homens cobram pedágio na estrada em nome de um senhor que ninguém conhece.",
+    "objetivo": "Desmascarar os cobradores e liberar a estrada."
+   },
+   {
+    "id": "junco-dourado-2",
+    "rank": "E",
+    "titulo": "Gato no telhado",
+    "texto": "O gato da casa subiu no telhado atrás de um pássaro e não desce.",
+    "objetivo": "Trazer o gato de volta sem quebrar as telhas."
+   },
+   {
+    "id": "junco-dourado-3",
+    "rank": "E",
+    "titulo": "Ervas da manhã",
+    "texto": "A mistura de hoje pede Cogumelo-Pedra-Pálido, ainda com o orvalho da manhã.",
+    "objetivo": "Colher Cogumelo-Pedra-Pálido perto da estrada dos campos antes de o sol subir."
+   },
+   {
+    "id": "junco-dourado-4",
+    "rank": "E",
+    "titulo": "Silêncio, por favor",
+    "texto": "Dois clientes discutem há uma hora e ninguém mais consegue descansar.",
+    "objetivo": "Acabar com a briga sem levantar a voz nem a mão."
+   },
+   {
+    "id": "junco-dourado-5",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto da estrada dos campos."
+   },
+   {
+    "id": "junco-dourado-6",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além da estrada dos campos.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "junco-dourado-7",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "junco-dourado-8",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de falsos cobradores de pedágio e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "junco-dourado-9",
+    "rank": "D",
+    "titulo": "Conversa de porta fechada",
+    "texto": "Dois líderes rivais vão se encontrar aqui, e Dona Ashi quer paz.",
+    "objetivo": "Garantir a segurança do encontro sem que ninguém perceba."
+   },
+   {
+    "id": "junco-dourado-10",
+    "rank": "D",
+    "titulo": "Leitura das folhas",
+    "texto": "As folhas no fundo da xícara mostraram perigo perto da estrada dos campos.",
+    "objetivo": "Ir até a estrada dos campos, conferir se há mesmo perigo e contar o que viu."
+   },
+   {
+    "id": "junco-dourado-11",
+    "rank": "D",
+    "titulo": "A música que faltava",
+    "texto": "Quem tocava na casa adoeceu, e o salão está cheio.",
+    "objetivo": "Entreter os clientes por uma noite com música, história ou truques."
+   },
+   {
+    "id": "junco-dourado-12",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa da Floresta do Fogo serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá na Floresta do Fogo e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "junco-dourado-13",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Dona Ashi quer chamar quem cuida da casa Tigela do Tronco para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Tigela do Tronco e trazer a resposta."
+   },
+   {
+    "id": "junco-dourado-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou na Floresta do Fogo.",
+    "objetivo": "Levar os mantimentos até a Floresta do Fogo e trazer algo de valor em troca."
+   },
+   {
+    "id": "junco-dourado-15",
+    "rank": "C",
+    "titulo": "Muda rara",
+    "texto": "Dona Ashi quer plantar uma muda que só cresce na Floresta do Fogo.",
+    "objetivo": "Trazer a muda da Floresta do Fogo viva e com a terra dela."
+   }
+  ]
+ },
+ "base-parada-ultimo-caldo": {
+  "dono": "Velho Kan",
+  "regiao": "pedra",
+  "missoes": [
+   {
+    "id": "ultimo-caldo-1",
+    "rank": "D",
+    "titulo": "Nenhuma pergunta",
+    "texto": "Um cliente assustado pede para sair pelos fundos, e há gente armada na porta.",
+    "objetivo": "Levar o cliente até o acampamento dos errantes sem que seja seguido."
+   },
+   {
+    "id": "ultimo-caldo-2",
+    "rank": "E",
+    "titulo": "Quem não pagou",
+    "texto": "Um cliente comeu quatro tigelas e saiu correndo.",
+    "objetivo": "Alcançar o cliente e fazê-lo pagar, com dinheiro ou lavando a louça."
+   },
+   {
+    "id": "ultimo-caldo-3",
+    "rank": "E",
+    "titulo": "Água no balde",
+    "texto": "O poço secou, e a água boa mais próxima fica além do acampamento dos errantes.",
+    "objetivo": "Trazer água limpa para o dia inteiro."
+   },
+   {
+    "id": "ultimo-caldo-4",
+    "rank": "E",
+    "titulo": "Facas cegas",
+    "texto": "As facas da cozinha não cortam mais nem um rabanete.",
+    "objetivo": "Afiar todas as facas da casa e provar o corte com um prato bem fatiado."
+   },
+   {
+    "id": "ultimo-caldo-5",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto do acampamento dos errantes."
+   },
+   {
+    "id": "ultimo-caldo-6",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto do acampamento dos errantes.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "ultimo-caldo-7",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "ultimo-caldo-8",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de caçadores de recompensa no caminho até o acampamento dos errantes.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "ultimo-caldo-9",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver o acampamento dos errantes e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "ultimo-caldo-10",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Galo-Silvestre do Degelo.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "ultimo-caldo-11",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro ao acampamento dos errantes.",
+    "objetivo": "Levar a encomenda até o acampamento dos errantes sem abrir nem derrubar."
+   },
+   {
+    "id": "ultimo-caldo-12",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Velho Kan não tem notícias da casa Pedra Quente há meses.",
+    "objetivo": "Visitar a casa Pedra Quente, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "ultimo-caldo-13",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda no Planalto Central.",
+    "objetivo": "Ir até o Planalto Central, negociar o tempero e voltar com ele seco."
+   },
+   {
+    "id": "ultimo-caldo-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Planalto Central.",
+    "objetivo": "Levar os mantimentos até o Planalto Central e trazer algo de valor em troca."
+   },
+   {
+    "id": "ultimo-caldo-15",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Velho Kan quer chamar quem cuida da casa Pedra Quente para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Pedra Quente e trazer a resposta."
+   }
+  ]
+ },
+ "base-parada-cha-sem-nome": {
+  "dono": "a dona sem nome",
+  "regiao": "relampago",
+  "missoes": [
+   {
+    "id": "cha-sem-nome-1",
+    "rank": "C",
+    "titulo": "Quem fala demais",
+    "texto": "Alguém vende a caçadores as conversas ouvidas nesta casa.",
+    "objetivo": "Descobrir quem é o informante, sem espalhar o pânico entre os foragidos."
+   },
+   {
+    "id": "cha-sem-nome-2",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto da margem do vale."
+   },
+   {
+    "id": "cha-sem-nome-3",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "cha-sem-nome-4",
+    "rank": "E",
+    "titulo": "Mãos firmes",
+    "texto": "Uma visita importante vem para a cerimônia do chá, e falta quem sirva.",
+    "objetivo": "Servir a cerimônia inteira sem derramar uma gota."
+   },
+   {
+    "id": "cha-sem-nome-5",
+    "rank": "E",
+    "titulo": "Ervas da manhã",
+    "texto": "A mistura de hoje pede Baga-Pálida de Encosta, ainda com o orvalho da manhã.",
+    "objetivo": "Colher Baga-Pálida de Encosta perto da margem do vale antes de o sol subir."
+   },
+   {
+    "id": "cha-sem-nome-6",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "cha-sem-nome-7",
+    "rank": "E",
+    "titulo": "Silêncio, por favor",
+    "texto": "Dois clientes discutem há uma hora e ninguém mais consegue descansar.",
+    "objetivo": "Acabar com a briga sem levantar a voz nem a mão."
+   },
+   {
+    "id": "cha-sem-nome-8",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver a margem do vale e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "cha-sem-nome-9",
+    "rank": "D",
+    "titulo": "Bicho no quintal",
+    "texto": "Um bicho anda rondando os fundos e assusta a clientela. Pelo rastro, parece ser Garça-Cinzenta dos Vaus.",
+    "objetivo": "Afastar o bicho, vivo ou não, para longe da casa."
+   },
+   {
+    "id": "cha-sem-nome-10",
+    "rank": "D",
+    "titulo": "Entrega em mãos",
+    "texto": "Um pedido grande precisa chegar inteiro à margem do vale.",
+    "objetivo": "Levar a encomenda até a margem do vale sem abrir nem derrubar."
+   },
+   {
+    "id": "cha-sem-nome-11",
+    "rank": "D",
+    "titulo": "Leitura das folhas",
+    "texto": "As folhas no fundo da xícara mostraram perigo perto da margem do vale.",
+    "objetivo": "Ir até a margem do vale, conferir se há mesmo perigo e contar o que viu."
+   },
+   {
+    "id": "cha-sem-nome-12",
+    "rank": "D",
+    "titulo": "Caminho limpo",
+    "texto": "Os viajantes reclamam de espiões no caminho até a margem do vale.",
+    "objetivo": "Deixar o caminho seguro e acompanhar o próximo grupo que passar."
+   },
+   {
+    "id": "cha-sem-nome-13",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "A dona sem nome não tem notícias da casa Xícara do Penhasco há meses.",
+    "objetivo": "Visitar a casa Xícara do Penhasco, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "cha-sem-nome-14",
+    "rank": "C",
+    "titulo": "Segredo da infusão",
+    "texto": "Uma casa dos Penhascos dos Trovões serve um chá que ninguém consegue copiar.",
+    "objetivo": "Provar o chá nos Penhascos dos Trovões e voltar com a receita, sem roubá-la."
+   },
+   {
+    "id": "cha-sem-nome-15",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou nos Penhascos dos Trovões.",
+    "objetivo": "Levar os mantimentos até os Penhascos dos Trovões e trazer algo de valor em troca."
+   }
+  ]
+ },
+ "base-parada-espeto-da-savana": {
+  "dono": "Tio Hiro",
+  "regiao": "ventos",
+  "missoes": [
+   {
+    "id": "espeto-da-savana-1",
+    "rank": "D",
+    "titulo": "Fogo no capim",
+    "texto": "Alguém tem deixado brasas acesas no capim alto, e a próxima ventania pode queimar tudo.",
+    "objetivo": "Achar quem deixa as brasas e apagar os focos antes da ventania."
+   },
+   {
+    "id": "espeto-da-savana-2",
+    "rank": "E",
+    "titulo": "Balcão lotado",
+    "texto": "Chegou gente demais de uma vez, e Tio Hiro não dá conta do balcão.",
+    "objetivo": "Servir as mesas até o fim do movimento, sem derrubar nenhuma tigela."
+   },
+   {
+    "id": "espeto-da-savana-3",
+    "rank": "E",
+    "titulo": "Telhado furado",
+    "texto": "Choveu dentro do salão a noite toda.",
+    "objetivo": "Consertar o telhado antes da próxima chuva."
+   },
+   {
+    "id": "espeto-da-savana-4",
+    "rank": "E",
+    "titulo": "Criança perdida",
+    "texto": "Uma criança se soltou da família e foi vista perto do capim alto.",
+    "objetivo": "Achar a criança e trazê-la de volta em segurança."
+   },
+   {
+    "id": "espeto-da-savana-5",
+    "rank": "E",
+    "titulo": "Carne para o almoço",
+    "texto": "O caldeirão está no fogo e a carne acabou.",
+    "objetivo": "Trazer carne de Galinha-d'Angola Selvagem para Tio Hiro antes do almoço."
+   },
+   {
+    "id": "espeto-da-savana-6",
+    "rank": "E",
+    "titulo": "Placa nova",
+    "texto": "Ninguém enxerga a casa da estrada, e os clientes passam direto.",
+    "objetivo": "Pintar uma placa nova e colocá-la perto do capim alto."
+   },
+   {
+    "id": "espeto-da-savana-7",
+    "rank": "E",
+    "titulo": "Mensagem esquecida",
+    "texto": "Um cliente saiu sem a carta que carregava, e o lacre parece importante.",
+    "objetivo": "Alcançar o cliente e entregar a carta com o lacre inteiro."
+   },
+   {
+    "id": "espeto-da-savana-8",
+    "rank": "D",
+    "titulo": "Escolta do fornecedor",
+    "texto": "Quem traz os mantimentos tem medo de feras à espreita e não quer mais vir.",
+    "objetivo": "Escoltar o fornecedor na ida e na volta."
+   },
+   {
+    "id": "espeto-da-savana-9",
+    "rank": "D",
+    "titulo": "Sumiço na estrada",
+    "texto": "Um hóspede saiu para ver o capim alto e não voltou.",
+    "objetivo": "Refazer os passos do hóspede e descobrir o que aconteceu."
+   },
+   {
+    "id": "espeto-da-savana-10",
+    "rank": "D",
+    "titulo": "Receita à prova",
+    "texto": "Tio Hiro aposta que ninguém melhora o prato da casa.",
+    "objetivo": "Criar um prato com Raiz-Refrescante e convencer três clientes a repetir."
+   },
+   {
+    "id": "espeto-da-savana-11",
+    "rank": "D",
+    "titulo": "Despensa invadida",
+    "texto": "Toda madrugada alguma coisa entra na despensa e rasga os sacos de arroz.",
+    "objetivo": "Ficar de guarda à noite e resolver o problema, seja bicho ou gente."
+   },
+   {
+    "id": "espeto-da-savana-12",
+    "rank": "C",
+    "titulo": "Convite para a festa",
+    "texto": "Tio Hiro quer chamar quem cuida da casa Gota do Oásis para a festa da casa.",
+    "objetivo": "Levar o convite até a casa Gota do Oásis e trazer a resposta."
+   },
+   {
+    "id": "espeto-da-savana-13",
+    "rank": "C",
+    "titulo": "Amizade antiga",
+    "texto": "Tio Hiro não tem notícias da casa Gota do Oásis há meses.",
+    "objetivo": "Visitar a casa Gota do Oásis, saber se está tudo bem e voltar com notícias."
+   },
+   {
+    "id": "espeto-da-savana-14",
+    "rank": "C",
+    "titulo": "Troca de mercadorias",
+    "texto": "Sobrou mantimento aqui e faltou no Deserto dos Ventos.",
+    "objetivo": "Levar os mantimentos até o Deserto dos Ventos e trazer algo de valor em troca."
+   },
+   {
+    "id": "espeto-da-savana-15",
+    "rank": "C",
+    "titulo": "Tempero da vizinhança",
+    "texto": "O melhor tempero desta semana está à venda no Deserto dos Ventos.",
+    "objetivo": "Ir até o Deserto dos Ventos, negociar o tempero e voltar com ele seco."
+   }
+  ]
+ }
+}

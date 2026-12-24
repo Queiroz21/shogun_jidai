@@ -69,6 +69,7 @@ function applyRequestKind() {
   }
   applySourceRequest();
   renderJutsuLearners();
+  renderMissionField();
 }
 
 function applySourceRequest() {
@@ -135,6 +136,7 @@ async function loadMyRequests() {
     .filter(item => (item.requesterFichaId || item.requesterId) === currentFichaId)
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   myRequests = requests;
+  renderMissionField();
   if (isJutsuOnly()) applyRequestKind();
   const container = document.getElementById("my-requests");
   if (!requests.length) {
@@ -154,6 +156,31 @@ async function loadMyRequests() {
       <small>${formatDate(request.createdAt)}</small>
     </div>`;
   }).join("");
+}
+
+// Missão aceita num restaurante ou casa de chá do mapa (cozinha.js): vai junto com o pedido e se encerra na aprovação.
+// Prazo em horas reais, igual a MISSION_HOURS em cozinha.js.
+const missionDeadline = mission => mission.aceitaEm + { E:2, D:6, C:12 }[mission.rank] * 3600000;
+function openMission() {
+  const mission = currentFicha?.missaoParada?.aberta;
+  const sent = mission && myRequests.some(request => request.missao?.id === mission.id && request.status !== "cancelled");
+  return mission && !sent ? mission : null;
+}
+function renderMissionField() {
+  document.getElementById("stop-mission-field")?.remove();
+  const mission = openMission();
+  if (!mission || isJutsuOnly()) return;
+  const field = document.createElement("div"), label = document.createElement("label"), check = document.createElement("input"), text = document.createElement("span");
+  field.id = "stop-mission-field"; field.className = "request-field";
+  label.className = "pending-route-option";
+  check.type = "checkbox"; check.id = "stop-mission-done";
+  const late = missionDeadline(mission) <= Date.now();
+  check.disabled = late;
+  text.textContent = late ? `O prazo da missão “${mission.titulo}”, da casa ${mission.parada}, acabou.`
+    : `Esta cena cumpre a missão “${mission.titulo}”, da casa ${mission.parada}: ${mission.objetivo} Envie até ${new Date(missionDeadline(mission)).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" })}.`;
+  label.append(check, text);
+  field.append(label);
+  document.getElementById("pending-routes-field").before(field);
 }
 
 async function loadPendingRoutes() {
@@ -269,6 +296,8 @@ document.getElementById("request-form").addEventListener("submit", async event =
       return { id, nick: ficha?.nick || id, status: "pending" };
     });
 
+    const mission = document.getElementById("stop-mission-done")?.checked ? openMission() : null;
+    if (mission && missionDeadline(mission) <= Date.now()) { renderMissionField(); throw new Error(`O prazo da missão “${mission.titulo}” acabou. Envie de novo sem ela.`); }
     const requestRef = doc(collection(db, "xp_requests"));
     const batch = writeBatch(db);
     const sceneUrl = document.getElementById("scene-url").value.trim();
@@ -284,7 +313,8 @@ document.getElementById("request-form").addEventListener("submit", async event =
       ...(sourceRequestId ? { sourceRequestId } : {}),
       createdAt: serverTimestamp(),
       ...(routeIds.length ? { routeIds } : {}),
-      ...(jutsu ? { jutsu } : {})
+      ...(jutsu ? { jutsu } : {}),
+      ...(mission ? { missao:{ id:mission.id, titulo:mission.titulo, objetivo:mission.objetivo, parada:mission.parada, rank:mission.rank, bento:mission.bento, fichaId:currentFichaId } } : {})
     });
     const travelers = [...new Set([currentUser.uid, currentFichaId, ...participants.map(item => item.id)])].slice(0, 30);
     for (const routeId of routeIds) {

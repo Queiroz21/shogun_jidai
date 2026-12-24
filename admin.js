@@ -4618,6 +4618,7 @@ async function loadXPRequests() {
         ${sourceLine(request)}
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         ${bentoLines(request)}
+        ${request.missao ? `<p style="padding:8px 10px;border:1px solid #ffcf71;border-radius:7px;color:#ffe0a3">📜 Missão da casa ${escapeHTML(request.missao.parada)} (rank ${escapeHTML(request.missao.rank)}): ${escapeHTML(request.missao.titulo)}. Objetivo: ${escapeHTML(request.missao.objetivo)} A casa já pagou ${escapeHTML(request.missao.bento)}. Aprovar a cena encerra a missão.</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
         <div class="jutsu-bloco" style="margin:12px 0 0">${resumoJutsu(request)}<div data-jutsu-form></div></div>
         ${pendingRequests.includes(request) && !["completed", "jutsu_done"].includes(request.status) ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}

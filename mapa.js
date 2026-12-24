@@ -9,6 +9,7 @@ import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap,
 import { collectTileFor, drawLocalItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=4";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=2";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
+import { openKitchen } from "./cozinha.js?v=cozinha1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -2142,6 +2143,19 @@ function renderTileVariants() {
   container.innerHTML = items.join("") || `<small>Essa região não tem peças desse tipo.</small>`;
 }
 
+// Botão do balcão, só nos restaurantes e casas de chá do mapa mundi.
+function syncKitchenButton(home) {
+  let button = document.getElementById("open-kitchen");
+  if (!button) {
+    button = document.createElement("button");
+    button.type = "button"; button.id = "open-kitchen";
+    document.getElementById("village-lots").before(button);
+  }
+  button.hidden = !ROAD_STOPS[home.type];
+  button.classList.toggle("is-tea", home.type === "casa-de-cha");
+  button.textContent = `${home.type === "casa-de-cha" ? "🍵" : "🍜"} Sentar no balcão: preparar bento e ouvir a missão da casa`;
+  button.onclick = () => openKitchen({ stop:home, area:worldAreaAt(home), uid:currentUser.uid, fichaId:currentFichaId });
+}
 async function openRegion(location, { exact = false } = {}) {
   const home = homeOf(location);
   if (!location.lot || villageHome?.id !== home.id) await loadVillageLots(home);
@@ -2166,6 +2180,7 @@ async function openRegion(location, { exact = false } = {}) {
   document.getElementById("region-coordinates").textContent = `Posição no mundo: ${formatPoint(location)}`;
   document.getElementById("region-icon").innerHTML = locationIcon(home.type, home);
   syncRegionScale(home);
+  syncKitchenButton(home);
   const deleteButton = document.getElementById("delete-location");
   const canDeleteLocation = isAdmin
     && !String(location.id).startsWith("base-")
