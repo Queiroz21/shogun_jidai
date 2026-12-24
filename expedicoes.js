@@ -34,7 +34,7 @@ function updateSale() {
 for (const field of [quote, conserved, demand]) field.addEventListener("input", updateSale);
 updateSale();
 const objectives = {
-  coleta:"Escolham o item e a quantidade. Negociem com um NPC local ou busquem um ponto de coleta compatível. Na coleta direta, cada ninja traz de 1 a 6 unidades por item, conforme o rank. Registrem o lote obtido.",
+  coleta:"Escolham o item e a quantidade. Negociem com um NPC local ou busquem um ponto de coleta compatível. Se encontrarem um recurso de rank maior no caminho, podem tentar coletá-lo na mesma cena sem gastar outra expedição. Quanto maior o rank do recurso, maior a chance de falhar. Registrem o lote obtido.",
   pesca:"Escolham o habitat e usem utensílios mundanos ou um Jutsu compatível. Registrem o ponto de pesca e o lote transportado.",
   caca:"Rastreiem uma presa do habitat local e registrem a captura, o rendimento e como foi conservado.",
   reconhecimento:"Declarem o Dōjutsu, a Skill ou o Jutsu usado na análise. Registrem o que descobriram e a evidência que conseguiram trazer."

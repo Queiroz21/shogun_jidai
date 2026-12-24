@@ -206,7 +206,11 @@
       </header>
       <div id="village-lots" class="village-lots" hidden></div>
       <div class="region-legend"><div id="region-spawn-list"></div><div class="region-zoom" role="group" aria-label="Zoom do mapa local"><button type="button" id="region-zoom-out" aria-label="Diminuir zoom do mapa local">−</button><button type="button" id="region-zoom-in" aria-label="Aumentar zoom do mapa local">+</button><button type="button" id="toggle-routes" aria-pressed="false" title="Mostrar ou esconder os caminhos">┅ Caminhos</button><button type="button" id="region-go-here" title="Mostrar onde você está">◎ Onde estou</button></div></div>
-      <details id="region-collect" class="region-collect" open hidden><summary><span id="region-collect-title">Coleta</span><button type="button" id="toggle-collect" aria-pressed="true" title="Mostrar ou esconder coleta e perigos">👁 No mapa</button></summary><div id="region-collect-list"></div></details>
+      <details id="region-collect" class="region-collect" open hidden>
+        <summary><span id="region-collect-title">Coleta</span><button type="button" id="toggle-collect" aria-pressed="true" title="Mostrar ou esconder coleta e perigos">👁 No mapa</button></summary>
+        <p>Encontrou um recurso de rank maior que o da expedição? Você pode tentar coletá-lo na mesma cena sem gastar outra expedição. Quanto maior o rank do recurso, maior a chance de falhar. <a href="exploracao.html#coleta-no-caminho">Ver regras de coleta</a></p>
+        <div id="region-collect-list"></div>
+      </details>
       <p id="region-tile-info" class="region-tile-info">Arraste para explorar.</p>
       <div id="region-editor" hidden>
         <strong>Construir:</strong>

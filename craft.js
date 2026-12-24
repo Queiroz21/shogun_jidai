@@ -55,7 +55,7 @@ const gatherText = entry => {
   if (!GATHERED.includes(entry.tipo)) return "";
   const limit = gatherLimit[entry.rank];
   const text = limit ? `${limit === 1 ? "" : "até "}${limit} por ninja, por cena` : "de 1 a 6 por ninja, por cena, conforme o rank do veio";
-  return `<a href="exploracao.html#limite-de-coleta">${text}</a>`;
+  return `<a href="exploracao.html#limite-de-coleta">${text}</a> · <a href="exploracao.html#coleta-no-caminho">Coleta no caminho</a>`;
 };
 const rankTag = rank => rank ? `<span class="rank">${esc(rank)}</span>` : "";
 const pend = text => `<span class="pill pendente">${esc(text)}</span>`;
@@ -342,7 +342,7 @@ function buildingPage(entry) {
 function overview(tab) {
   const intro = {
     regioes:["Regiões do mundo", "A terra é dividida em 6 categorias (Fogo, Água, Vento, Relâmpago, Pedra e Errante), com 3 regiões cada; em volta de tudo fica o Grande Mar, sem região dominante. Toque numa região no mapa."],
-    locais:["Lugares de coleta", "Escolha o que procura e negocie a quantidade com um NPC em troca de ajuda, missão ou outros bens. Na coleta direta, cada ninja traz de 1 a 6 unidades por item em cada cena, conforme o rank."],
+    locais:["Lugares de coleta", "Escolha o que procura e negocie a quantidade com um NPC em troca de ajuda, missão ou outros bens. Na coleta direta, o limite por item depende do rank."],
     itens:[currentItemGroup ? ITEM_GROUPS[currentItemGroup].label : "Itens", "Escolha uma categoria ou busque um item pelo nome."],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
     predios:["Prédios", `${data.predios.length} prédios da vila. Do Povoado em diante, as obras pedem lotes maiores de madeira, minérios e insumos. Divida a coleta em cenas e negocie materiais de outras regiões quando necessário.`]
@@ -350,7 +350,10 @@ function overview(tab) {
   const gallery = tab === "predios" ? `<div class="building-grid">${data.predios.map(e => `<a href="#predio/${e.id}"><img src="${buildingSrc(e.id)}" alt="" loading="lazy" onerror="this.hidden=true"><span>${esc(e.nome)}</span><small>${e.fase ? `fase ${e.fase}` : "livre"}</small></a>`).join("")}</div>`
     : tab === "itens" ? '<div id="item-gallery" class="item-gallery"></div>'
     : ["regioes", "locais"].includes(tab) ? worldMap() : "";
-  return `<p class="category">Craft e coleta</p><h1>${esc(intro[0])}</h1><p class="intro">${esc(intro[1])}</p>${gallery}`;
+  const rule = ["regioes", "locais"].includes(tab)
+    ? '<p><a href="exploracao.html#coleta-no-caminho">Coleta no caminho</a> · Você pode tentar colher um recurso de rank maior na mesma cena sem gastar outra expedição. Quanto maior o rank do recurso, maior a chance de falhar.</p>'
+    : "";
+  return `<p class="category">Craft e coleta</p><h1>${esc(intro[0])}</h1><p class="intro">${esc(intro[1])}</p>${rule}${gallery}`;
 }
 
 // ---------------- Lista lateral ----------------
