@@ -18,6 +18,9 @@ const daSemana = (registro, campo) => registro?.semana === semanaAtual() ? regis
 export const doacoesUsadas = registro => daSemana(registro, "doacoes");
 export const roubosUsados = registro => daSemana(registro, "roubos");
 
+// Quem rouba é banido da vila. Os roubos de antes desta regra, sem o campo, também contam. Igual a estaBanido nas regras.
+export const estaBanido = registro => registro?.banido ?? (registro?.roubos ?? 0) > 0;
+
 const fold = text => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 // Igual a isClanFicha nas regras: ninja ativo do clã que não começou como errante.
@@ -28,19 +31,21 @@ export const apInicial = (ficha, vila) => fichaDoCla(ficha, vila) ? AP.inicialNo
 // Vila criada pela própria ADM (bases de clã, Hinode) não torna a ADM parte dela. Igual a isStockMember nas regras.
 const criadaPelaAdm = vila => vila.creatorId === vila.publishedBy || vila.creatorNick === "Administração";
 
-// Vilas em que a ficha ativa é dona, membro ou ninja do clã.
+// Vilas em que a ficha ativa é dona, membro ou ninja do clã, menos as que a baniram.
 // As regras do estoque olham a ficha da conta e as 3 últimas vinculadas.
-export async function vilasDaFicha(uid, { id, ficha, fichas, ids }) {
+export async function vilasDaFicha(uid, { id, ficha, fichas, ids }, registros = registrosDaFicha(id)) {
   const doCla = ficha.cla && fichaDoCla(ficha, { cla:ficha.cla })
     && [uid, ...ids.filter(linked => linked !== uid).slice(-3)].includes(id);
   const lugares = collection(db, "map_locations");
-  const [criadas, membro, cla] = await Promise.all([
+  const [historia, criadas, membro, cla] = await Promise.all([
+    registros,
     getDocs(query(lugares, where("creatorId", "==", uid))),
     getDocs(query(lugares, where("members", "array-contains", id))),
     doCla ? getDocs(query(lugares, where("cla", "==", ficha.cla))) : { docs:[] }
   ]);
+  const banida = new Set(historia.filter(estaBanido).map(({ vilaId }) => vilaId));
   return new Map([...criadas.docs.filter(lugar => !criadaPelaAdm(lugar.data())
-    && fichaCriadora(lugar.data(), uid, fichas) === id), ...cla.docs, ...membro.docs]
+    && fichaCriadora(lugar.data(), uid, fichas) === id), ...[...cla.docs, ...membro.docs].filter(lugar => !banida.has(lugar.id))]
     .filter(lugar => lugar.data().type === "vila").map(lugar => [lugar.id, lugar.data()]));
 }
 
@@ -75,11 +80,13 @@ export async function historicoAP(vilaId, fichaId, quantos = 10) {
 
 // Linhas da tabela da ficha: vilas de que ela faz parte e as que ainda lembram dela.
 export async function apDaFicha(uid, ativa) {
-  const [vilas, registros] = await Promise.all([vilasDaFicha(uid, ativa), registrosDaFicha(ativa.id)]);
+  const registros = await registrosDaFicha(ativa.id);
+  const vilas = await vilasDaFicha(uid, ativa, registros);
   const linhas = new Map([...vilas].map(([vilaId, vila]) =>
     [vilaId, { vilaId, nome:vila.name ?? vilaId, pontos:apInicial(ativa.ficha, vila) }]));
   for (const registro of registros) {
-    linhas.set(registro.vilaId, { vilaId:registro.vilaId, nome:vilas.get(registro.vilaId)?.name ?? registro.vilaNome, pontos:registro.pontos });
+    linhas.set(registro.vilaId, { vilaId:registro.vilaId, nome:vilas.get(registro.vilaId)?.name ?? registro.vilaNome, pontos:registro.pontos,
+      banido:estaBanido(registro) && !vilas.has(registro.vilaId) });
   }
   return [...linhas.values()].sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome, "pt-BR"));
 }
@@ -118,13 +125,13 @@ export async function mostrarAP(caixa, uid, ativa) {
     if (!linhas.length) linha("Nenhuma vila ainda").cells[0].colSpan = 2;
     const procuram = linhas.filter(({ pontos }) => ehNukenin(pontos)).map(({ nome }) => nome);
     marcarProcurado(caixa, procuram);
-    for (const { nome, pontos } of linhas) {
+    for (const { nome, pontos, banido } of linhas) {
       const tr = linha(nome, pontos);
-      const titulo = faixaAP(pontos);
+      const titulo = [faixaAP(pontos), banido && "banido"].filter(Boolean).join(" · ");
       if (titulo) tr.cells[0].append(Object.assign(document.createElement("small"), { textContent:titulo }));
     }
     return {
-      ap:linhas.map(({ nome, pontos }) => ({ nome, pontos, titulo:faixaAP(pontos) })),
+      ap:linhas.map(({ nome, pontos, banido }) => ({ nome, pontos, banido, titulo:banido ? "Banido" : faixaAP(pontos) })),
       procurado:procuram.length ? { vilas:juntar(procuram), marca:bandanaRiscada } : null
     };
   } catch (error) {
@@ -159,12 +166,12 @@ export async function itensDaBolsa(fichaId, preferido) {
   return [...grupos.values()].sort((a, b) => b.valor - a.valor || a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
-function gravar(transaction, { vilaId, vilaNome, fichaId, nick, ficha, vila, anterior, valor, tipo, motivo, autor, extra, contagem }) {
+function gravar(transaction, { vilaId, vilaNome, fichaId, nick, ficha, vila, anterior, valor, tipo, motivo, autor, extra, contagem, banido = estaBanido(anterior) }) {
   const total = doc(db, "ap_vilas", apId(vilaId, fichaId));
   const movimento = doc(collection(total, "historico"));
   const antes = anterior?.pontos ?? apInicial(ficha, vila);
   if (antes + valor < AP.minimo) throw new RangeError(`A AP não passa de ${AP.minimo}.`);
-  transaction.set(total, { vilaId, vilaNome, fichaId, nick, pontos:antes + valor, movimentoId:movimento.id, ...contagem });
+  transaction.set(total, { vilaId, vilaNome, fichaId, nick, pontos:antes + valor, movimentoId:movimento.id, banido, ...contagem });
   transaction.set(movimento, { tipo, valor, antes, depois:antes + valor, motivo, autor, criadoEm:serverTimestamp(), ...extra });
   return antes + valor;
 }
@@ -186,6 +193,7 @@ export async function depositar(transaction, { vilaId, fichaId, item, parte, qua
     throw new RangeError(`A bolsa não tem mais ${quantidade} de ${item.nome}.`);
   }
   const anterior = totalSnap.data();
+  if (estaBanido(anterior)) throw new RangeError("Você foi banido desta vila e não pode mais depositar.");
   const usadas = doacoesUsadas(anterior);
   const rank = rankAP(item.rank);
   const contadas = rank && ficha.progressionStatus !== "legacy_frozen" ? Math.min(quantidade, AP.doacoesPorSemana - usadas) : 0;
@@ -204,7 +212,7 @@ export async function depositar(transaction, { vilaId, fichaId, item, parte, qua
   return { valor, contadas };
 }
 
-// Roubo: sai do estoque, entra na bolsa e desconta a AP, tudo junto ou nada. Ninguém precisa aprovar.
+// Roubo: sai do estoque, entra na bolsa, desconta a AP e bane a ficha da vila, tudo junto ou nada. Ninguém precisa aprovar.
 export async function roubar(transaction, { vilaId, fichaId, item, quantidade, pontosVistos, autor }) {
   const [vilaSnap, fichaSnap, totalSnap] = await Promise.all([
     transaction.get(doc(db, "map_locations", vilaId)),
@@ -214,6 +222,7 @@ export async function roubar(transaction, { vilaId, fichaId, item, quantidade, p
   const vila = vilaSnap.data(), ficha = fichaSnap.data(), anterior = totalSnap.data();
   if (!vila || !ficha) throw new RangeError("Vila ou ficha não encontrada.");
   if ((anterior?.pontos ?? apInicial(ficha, vila)) !== pontosVistos) throw new RangeError("Sua AP mudou enquanto você decidia. Confira os números e tente de novo.");
+  if (estaBanido(anterior)) throw new RangeError("Você já foi banido desta vila.");
   const usados = roubosUsados(anterior);
   if (usados + quantidade > AP.roubosPorSemana) throw new RangeError("O limite de roubos desta semana já acabou.");
   const valor = valorRoubo(item.rank, quantidade, vila.materialPreferido === item.itemId);
@@ -227,12 +236,18 @@ export async function roubar(transaction, { vilaId, fichaId, item, quantidade, p
   const pontos = gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
     tipo:"roubo", motivo:`Roubou ${quantidade}× ${item.nome} (rank ${item.rank})`.slice(0, 160), autor,
     extra:{ itemId:item.itemId, rank:rankAP(item.rank), unidades:quantidade, obra:false, estoqueId:historyId },
-    contagem:{ semana:semanaAtual(), doacoes:doacoesUsadas(anterior), roubos:usados + quantidade } });
+    contagem:{ semana:semanaAtual(), doacoes:doacoesUsadas(anterior), roubos:usados + quantidade }, banido:true });
+  const lugar = (vila.members ?? []).indexOf(fichaId);
+  if (lugar >= 0) {
+    transaction.update(vilaSnap.ref, { members:vila.members.toSpliced(lugar, 1), memberNicks:(vila.memberNicks ?? []).toSpliced(lugar, 1),
+      ...(vila.vices?.includes(fichaId) ? { vices:vila.vices.filter(id => id !== fichaId) } : {}) });
+  }
   return { valor, pontos };
 }
 
 // Lançamento da ADM: missão, rota, construção, prêmio, correção. Não mexe na contagem de doações.
-export async function lancarAP(transaction, { vilaId, fichaId, valor, motivo, autor }) {
+// Com perdoar, a ficha deixa de ser banida da vila.
+export async function lancarAP(transaction, { vilaId, fichaId, valor, motivo, autor, perdoar }) {
   const [vilaSnap, fichaSnap, totalSnap] = await Promise.all([
     transaction.get(doc(db, "map_locations", vilaId)),
     transaction.get(doc(db, "fichas", fichaId)),
@@ -241,5 +256,6 @@ export async function lancarAP(transaction, { vilaId, fichaId, valor, motivo, au
   const vila = vilaSnap.data(), ficha = fichaSnap.data(), anterior = totalSnap.data();
   if (!vila || !ficha) throw new RangeError("Vila ou ficha não encontrada.");
   return gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
-    tipo:"adm", motivo, autor, extra:{}, contagem:{ semana:anterior?.semana ?? 0, doacoes:anterior?.doacoes ?? 0, roubos:anterior?.roubos ?? 0 } });
+    tipo:"adm", motivo, autor, extra:{}, contagem:{ semana:anterior?.semana ?? 0, doacoes:anterior?.doacoes ?? 0, roubos:anterior?.roubos ?? 0 },
+    ...(perdoar ? { banido:false } : {}) });
 }

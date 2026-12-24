@@ -514,6 +514,15 @@ service cloud.firestore {
 
     // AP (Aprovação Pública) de cada ficha em cada vila. Valores iguais aos de ap.js.
     // O total só muda junto de uma linha nova e imutável do histórico.
+    // Quem rouba é banido da vila. Os roubos de antes desta regra, sem o campo, também contam.
+    function estaBanido(total) {
+      return total.get('banido', total.get('roubos', 0) > 0);
+    }
+    function banidoDaVila(vilaId, fichaId) {
+      let total = /databases/$(database)/documents/ap_vilas/$(vilaId + '__' + fichaId);
+      return exists(total) && estaBanido(get(total).data);
+    }
+
     match /ap_vilas/{apId} {
       // Segunda-feira, 0h de Brasília.
       function semanaAP() {
@@ -530,7 +539,8 @@ service cloud.firestore {
         let caminho = /databases/$(database)/documents/ap_vilas/$(apId)/historico/$(data.movimentoId);
         let mov = getAfter(caminho).data;
         return data.keys().hasAll(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'roubos', 'movimentoId'])
-          && data.keys().hasOnly(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'roubos', 'movimentoId'])
+          && data.keys().hasOnly(['vilaId', 'vilaNome', 'fichaId', 'nick', 'pontos', 'semana', 'doacoes', 'roubos', 'movimentoId', 'banido'])
+          && estaBanido(data) is bool
           && apId == data.vilaId + '__' + data.fichaId
           && data.vilaNome is string && data.vilaNome.size() <= 120
           && data.nick is string && data.nick.size() <= 120
@@ -538,20 +548,20 @@ service cloud.firestore {
           && mov.antes == antes && mov.depois == data.pontos && data.pontos >= -9999;
       }
       // Doações e roubos têm contagens separadas, até 4 unidades de cada por semana. O lançamento da ADM não mexe nelas.
-      function contagemValida(data, semana, doacoes, roubos) {
+      function contagemValida(data, semana, doacoes, roubos, banido) {
         let mov = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)/historico/$(data.movimentoId)).data;
         let atual = semana == semanaAP();
         return mov.tipo == 'adm'
           ? (data.semana == semana && data.doacoes == doacoes && data.roubos == roubos)
-          : (data.semana == semanaAP() && data.doacoes <= 4 && data.roubos <= 4
+          : (!banido && estaBanido(data) == (mov.tipo == 'roubo') && data.semana == semanaAP() && data.doacoes <= 4 && data.roubos <= 4
             && data.doacoes == (atual ? doacoes : 0) + (mov.tipo == 'doacao' ? mov.unidades : 0)
             && data.roubos == (atual ? roubos : 0) + (mov.tipo == 'roubo' ? mov.unidades : 0));
       }
       allow read: if request.auth != null;
       allow create: if request.auth != null && totalValido(request.resource.data, inicialAP(request.resource.data))
-        && contagemValida(request.resource.data, 0, 0, 0);
+        && contagemValida(request.resource.data, 0, 0, 0, false);
       allow update: if request.auth != null && totalValido(request.resource.data, resource.data.pontos)
-        && contagemValida(request.resource.data, resource.data.semana, resource.data.doacoes, resource.data.roubos);
+        && contagemValida(request.resource.data, resource.data.semana, resource.data.doacoes, resource.data.roubos, estaBanido(resource.data));
 
       match /historico/{movimentoId} {
         function valorDoacao(mov, vila) {
@@ -597,7 +607,7 @@ service cloud.firestore {
           let total = getAfter(/databases/$(database)/documents/ap_vilas/$(apId)).data;
           return total.movimentoId == movimentoId
             && mov.keys().hasAll(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm'])
-            && mov.valor is int && mov.valor != 0 && mov.valor >= -10000 && mov.valor <= 10000
+            && mov.valor is int && (mov.valor != 0 || mov.tipo == 'adm') && mov.valor >= -10000 && mov.valor <= 10000
             && mov.depois == mov.antes + mov.valor
             && mov.motivo is string && mov.motivo.size() >= 3 && mov.motivo.size() <= 160
             && mov.autor == request.auth.uid && mov.criadoEm == request.time
@@ -653,7 +663,8 @@ service cloud.firestore {
         let ficha = get(/databases/$(database)/documents/fichas/$(fichaId)).data;
         return ficha.get('cla', '') == cla
           && !isLegacyFrozen(ficha)
-          && ficha.get('origem', {}).get('tipo', '') != 'errante';
+          && ficha.get('origem', {}).get('tipo', '') != 'errante'
+          && !banidoDaVila(villageId, fichaId);
       }
       // Olha a ficha da conta e as 3 últimas vinculadas (o Firestore limita as leituras por pedido).
       function isClanMember(cla) {
@@ -664,15 +675,18 @@ service cloud.firestore {
           || (links.size() > 1 && isClanFicha(links[links.size() - 2], cla))
           || (links.size() > 2 && isClanFicha(links[links.size() - 3], cla)));
       }
+      function isStockLeader(village) {
+        return isStockCreator(village)
+          && village.get('publishedBy', '') != request.auth.uid
+          && village.get('creatorNick', '') != 'Administração';
+      }
       // Quem faz parte: membros, o dono e, no povoado de um clã, os ninjas desse clã. Vila criada pela própria ADM (bases de clã, Hinode)
       // não torna a ADM parte dela; para depositar, a ADM precisa ser membro ou do clã.
       function isStockMember() {
         let village = stockVillage();
         let members = village.get('members', []);
         return village.type == 'vila' && (
-          (isStockCreator(village)
-            && village.get('publishedBy', '') != request.auth.uid
-            && village.get('creatorNick', '') != 'Administração')
+          isStockLeader(village)
           || request.auth.uid in members
           || isLinkedMember(members)
           || isClanMember(village.get('cla', ''))
@@ -693,9 +707,10 @@ service cloud.firestore {
 
       // Ficha da conta logada que é da vila: membro, dono ou ninja do clã.
       function isVillageFicha(fichaId, village) {
-        return isStockMember() && ownsFicha(fichaId)
-          && (fichaId in village.get('members', []) || isStockCreator(village)
-            || (village.get('cla', '') != '' && isClanFicha(fichaId, village.cla)));
+        return village.type == 'vila' && ownsFicha(fichaId)
+          && (fichaId in village.get('members', []) || isStockLeader(village)
+            || (village.get('cla', '') != '' && isClanFicha(fichaId, village.cla)))
+          && !banidoDaVila(villageId, fichaId);
       }
       // Quem não pode gastar só tira do estoque roubando, e o roubo desconta a AP na mesma gravação.
       // O histórico não diz quem foi (actor 'oculto'); o nome fica em roubos_vilas, que só o líder lê.
@@ -963,6 +978,19 @@ service cloud.firestore {
         && !(request.auth.uid in request.resource.data.get('vices', []))
         && resource.data.get('vices', []).hasAll(request.resource.data.get('vices', []))
         && request.resource.data.get('vices', []).size() >= resource.data.get('vices', []).size() - 1;
+      // Quem rouba sai da lista de membros na mesma gravação que o bane.
+      function expulsoPorRoubo() {
+        let antes = resource.data.get('members', []);
+        let depois = request.resource.data.get('members', []);
+        let saiu = antes.removeAll(depois);
+        return locChanged().hasOnly(['members', 'memberNicks', 'vices'])
+          && saiu.size() == 1 && depois == antes.removeAll(saiu) && ownsFicha(saiu[0])
+          && request.resource.data.memberNicks.size() == depois.size()
+          && resource.data.memberNicks.hasAll(request.resource.data.memberNicks)
+          && request.resource.data.get('vices', []) == resource.data.get('vices', []).removeAll(saiu)
+          && estaBanido(getAfter(/databases/$(database)/documents/ap_vilas/$(locationId + '__' + saiu[0])).data);
+      }
+      allow update: if request.auth != null && expulsoPorRoubo();
     }
 
     // Lotes da vila: mapas vizinhos ao mapa central, abertos pelo dono da vila (ou ADM).

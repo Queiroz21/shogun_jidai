@@ -794,12 +794,12 @@ import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.j
 import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
 import { renderCaes } from "./perfil-cao.js?v=3";
 import { renderCombatProfile } from "./perfil-combate.js?v=calculos-v3";
-import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=ap2";
+import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=ap3";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=lideres1";
-import { mostrarAP } from "./ap.js?v=ap2";
+import { mostrarAP } from "./ap.js?v=ap3";
 import { setupCarga } from "./perfil-carga.js?v=bolsa-perfil1";
   import {
     collection,
@@ -1194,14 +1194,16 @@ const catalogos = Promise.all(["data/invocacoes.json?v=lideres1", "data/zonas-mu
 const fichaCompleta = async () => {
   const [invocacoes, zonas, assentamentos] = await catalogos;
   const familias = familiasDeInvocacao(userData, invocacoes);
+  const filiacao = filiacaoDaFicha(userData, zonas, assentamentos), { ap, procurado } = await apDaImagem;
+  const banido = ap.some(vila => vila.banido && vila.nome === filiacao);
   return { ...sheet, familias, specialty: getSheetSpecialty(allSkills, base, familias), doujutsus: doujutsusDaFicha(userData, allSkills),
-    affiliation: filiacaoDaFicha(userData, zonas, assentamentos), caes: extrasDosCaes(userData) };
+    affiliation: banido ? `Banido de ${filiacao}` : filiacao, ap, procurado, caes: extrasDosCaes(userData) };
 };
 catalogos.then(([invocacoes]) => mostrarInvocacoesDoPerfil(invocacoes));
 document.getElementById("btnExportBaseImage").onclick = async () => {
   try {
-    await downloadSheetImage({ ...await fichaCompleta(), avatar: userData.avatar, ...await apDaImagem }, radar);
-    feedback.textContent = "Ficha em PNG pronta para baixar.";
+    await downloadSheetImage({ ...await fichaCompleta(), avatar: userData.avatar }, radar);
+    feedback.textContent = "Imagem da ficha baixada.";
   } catch {
     feedback.textContent = "Não foi possível gerar a imagem da ficha.";
   }

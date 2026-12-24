@@ -429,14 +429,16 @@ export async function downloadSheetImage(sheet, radar) {
     URL.revokeObjectURL(radarUrl);
   }
 
-  const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-  if (!png) throw new Error("Falha ao gerar PNG");
+  // As manchas do pergaminho deixam o PNG umas 8 vezes mais pesado; em JPEG o cartaz fica leve.
+  const [formato, extensao] = sheet.procurado ? ["image/jpeg", "jpg"] : ["image/png", "png"];
+  const arquivo = await new Promise(resolve => canvas.toBlob(resolve, formato, .92));
+  if (!arquivo) throw new Error("Falha ao gerar a imagem");
 
-  const url = URL.createObjectURL(png);
+  const url = URL.createObjectURL(arquivo);
   const link = document.createElement("a");
   link.href = url;
   const filename = sheet.name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-  link.download = `ficha-${filename || "shinobi"}.png`;
+  link.download = `ficha-${filename || "shinobi"}.${extensao}`;
   document.body.append(link);
   link.click();
   link.remove();

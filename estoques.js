@@ -1,7 +1,7 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
-import { apInicial, depositar, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap1";
+import { apInicial, depositar, estaBanido, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap3";
 import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap1";
 import { constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=ap1";
 import {
@@ -14,7 +14,7 @@ const form = byId("stock-form");
 const status = byId("stock-status");
 const save = byId("stock-save");
 let catalog = new Map(), ranks = new Map();
-let session, ativa, villages = new Map(), revision = 0, villageRead = 0;
+let session, ativa, villages = new Map(), banidaDe = [], revision = 0, villageRead = 0;
 
 function showTable(element, labels, rows, empty) {
   element.replaceChildren();
@@ -93,7 +93,7 @@ function abrirRoubo(dados) {
   byId("roubo-quantidade").value = 1;
   byId("roubo-quantidade").max = dados.maximo;
   byId("roubo-pergunta").textContent = `Você quer roubar ${dados.item.nome} (rank ${dados.item.rank}) de ${dados.vilaNome}?`;
-  byId("roubo-limite").textContent = `Máximo agora: ${dados.maximo}. Por semana, dá para roubar até ${AP.roubosPorSemana} unidades de cada vila.`;
+  byId("roubo-limite").textContent = `Máximo agora: ${dados.maximo}. Quem rouba é banido da vila, então este é o único item que você leva.`;
   byId("roubo-passo-1").hidden = false;
   byId("roubo-passo-2").hidden = true;
   dialogo.showModal();
@@ -103,7 +103,7 @@ byId("roubo-sim").addEventListener("click", () => {
   if (!byId("roubo-quantidade").reportValidity() || !Number.isInteger(quantidade)) return;
   const perda = valorRoubo(alvo.item.rank, quantidade, alvo.preferido), depois = alvo.pontos + perda;
   alvo.quantidade = quantidade;
-  byId("roubo-aviso").textContent = `Roubar ${quantidade}× ${alvo.item.nome} vai reduzir sua AP em ${-perda}, de ${alvo.pontos} para ${depois}, e poderá te tornar um criminoso em ${alvo.vilaNome}.`;
+  byId("roubo-aviso").textContent = `Roubar ${quantidade}× ${alvo.item.nome} vai reduzir sua AP em ${-perda}, de ${alvo.pontos} para ${depois}, e poderá te tornar um criminoso em ${alvo.vilaNome}. Você também será banido da vila e não verá mais o estoque dela.`;
   byId("roubo-titulo-novo").textContent = ehNukenin(depois)
     ? `Com ${depois} AP você será ${faixaAP(depois)} e Nukenin: sua ficha vira um cartaz de procurado.`
     : `Com ${depois} AP a vila verá você como ${faixaAP(depois)}.`;
@@ -113,13 +113,18 @@ byId("roubo-sim").addEventListener("click", () => {
 });
 for (const id of ["roubo-nao", "roubo-desistir"]) byId(id).addEventListener("click", () => dialogo.close());
 byId("roubo-confirmar").addEventListener("click", async event => {
-  const botao = event.currentTarget, aviso = byId("ap-status"), autor = session?.uid, { vilaId, item, quantidade, pontos:pontosVistos } = alvo;
+  const botao = event.currentTarget, autor = session?.uid, { vilaId, item, quantidade, vilaNome, pontos:pontosVistos } = alvo;
   if (!autor || botao.disabled) return;
   botao.disabled = true;
   let texto;
   try {
     const { valor, pontos } = await runTransaction(db, transaction => roubar(transaction, { vilaId, fichaId:ativa.id, item, quantidade, pontosVistos, autor }));
-    texto = `${quantidade}× ${item.nome} foi para a sua bolsa: ${valor} AP, agora ${pontos} (${tituloAP(pontos)}).`;
+    texto = `${quantidade}× ${item.nome} foi para a sua bolsa: ${valor} AP, agora ${pontos} (${tituloAP(pontos)}). Você foi banido de ${vilaNome}.`;
+    if (session?.uid === autor) {
+      villages.delete(vilaId);
+      banidaDe.push(vilaNome);
+      if (village.value === vilaId) mostrarVilas();
+    }
   } catch (error) {
     texto = error instanceof RangeError ? error.message : "Não foi possível roubar. Atualize a página e tente de novo.";
     console.error(error);
@@ -127,12 +132,12 @@ byId("roubo-confirmar").addEventListener("click", async event => {
     botao.disabled = false;
     dialogo.close();
   }
-  if (session?.uid !== autor || village.value !== vilaId) return;
+  if (session?.uid !== autor) return;
   await loadGuild();
-  aviso.textContent = texto;
+  status.textContent = texto;
 });
 
-async function loadAP(selected, current, read) {
+async function loadAP(selected, current, read, canWrite) {
   const painel = byId("ap-panel");
   const [registros, historico, itens, predios] = await Promise.all([
     registrosDaVila(selected), historicoAP(selected, ativa.id), itensDaBolsa(ativa.id, current.materialPreferido), carregarObras()
@@ -155,7 +160,8 @@ async function loadAP(selected, current, read) {
     preferido && `Material de preferência: ${catalog.get(preferido) ?? preferido} (+${AP.bonusPreferido} AP por unidade).`,
     obra && `Obra em andamento: ${obra.nome}. Material da receita dela rende 10% a mais.`
   ].filter(Boolean).join(" ") || "A vila ainda não escolheu material de preferência nem obra em andamento.";
-  if (!legado) botoesDeRoubo(current, pontos, AP.roubosPorSemana - roubosUsados(meu), await stockEntries());
+  // O líder gasta o estoque dele; não precisa roubar.
+  if (!legado && !canWrite) botoesDeRoubo(current, pontos, AP.roubosPorSemana - roubosUsados(meu), await stockEntries());
   if (read !== villageRead) return;
   doaveis = itens;
   byId("ap-item").replaceChildren(...itens.map((item, index) => new Option(
@@ -179,6 +185,12 @@ async function loadAP(selected, current, read) {
   painel.hidden = false;
 }
 
+function mostrarVilas() {
+  village.replaceChildren(...[...villages].map(([id, value]) => new Option(value.name ?? id, id)));
+  village.closest("label").hidden = !villages.size;
+  byId("stock-records").hidden = !villages.size;
+}
+
 async function loadGuild() {
   const read = ++villageRead;
   const selected = village.value;
@@ -192,6 +204,7 @@ async function loadGuild() {
   if (!current) {
     status.textContent = villages.size
       ? `${ativa.ficha.nick} não faz parte desta vila. Só quem é da vila ou do clã deposita no estoque; escolha uma das vilas acima.`
+      : banidaDe.length ? `${ativa.ficha.nick} foi banido por roubo e não vê mais o estoque de ${banidaDe.join(", ")}.`
       : `${ativa.ficha.nick} ainda não faz parte de uma vila. Só quem é da vila ou do clã consulta e deposita no estoque.`;
     return;
   }
@@ -218,7 +231,7 @@ async function loadGuild() {
       || (ativa.id === session.uid && (current.vices ?? []).includes(ativa.id));
     form.hidden = !canWrite;
     status.textContent = canWrite ? `${ativa.ficha.nick} pode depositar, gastar e corrigir o saldo.` : `${ativa.ficha.nick} pode consultar o saldo e depositar itens da bolsa.`;
-    await loadAP(selected, current, read).catch(error => {
+    await loadAP(selected, current, read, canWrite).catch(error => {
       if (read !== villageRead) return;
       byId("ap-status").textContent = "Não foi possível carregar a AP desta vila.";
       console.error(error);
@@ -245,17 +258,17 @@ async function start(user) {
     byId("stock-auth").textContent = "Esta conta ainda não tem ficha.";
     return;
   }
-  const minhas = await vilasDaFicha(user.uid, ativa);
+  const registros = await registrosDaFicha(ativa.id);
+  const minhas = await vilasDaFicha(user.uid, ativa, registros);
   if (currentRevision !== revision) return;
   villages = minhas;
-  village.replaceChildren(...[...villages].map(([id, value]) => new Option(value.name ?? id, id)));
+  banidaDe = registros.filter(registro => estaBanido(registro) && !minhas.has(registro.vilaId)).map(({ vilaNome }) => vilaNome);
+  mostrarVilas();
   const requestedVillage = new URLSearchParams(location.search).get("vila");
   if (villages.has(requestedVillage)) village.value = requestedVillage;
   else if (requestedVillage) village.selectedIndex = -1;
   byId("stock-auth").textContent = "";
   byId("guild-stock-title").textContent = `Vilas de ${ficha.nick}`;
-  village.closest("label").hidden = !villages.size;
-  byId("stock-records").hidden = !villages.size;
   byId("guild-stock").hidden = false;
   if (currentRevision === revision) await loadGuild();
 }

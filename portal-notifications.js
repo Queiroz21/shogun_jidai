@@ -1,6 +1,6 @@
 import { auth, db } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
-import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap1";
+import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap3";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { collection, limit, onSnapshot, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -53,7 +53,7 @@ async function ouvirRoubos(uid, ativa, byFicha, dismissed, render) {
       if (!await comAlarme(roubo.vilaId)) continue;
       if (avisos.has(id) && !roubo.nick) continue;
       avisos.set(id, { id, nick:roubo.nick, receiverId:ativa.id, createdAt:roubo.em, title:`Alarme! Roubo em ${roubo.vilaNome}`,
-        message:roubo.nick ? `${roubo.nick} roubou ${roubo.texto} do estoque. Só você, líder da vila, sabe quem foi.` : `Alguém levou ${roubo.texto} do estoque da vila.`,
+        message:roubo.nick ? `${roubo.nick} roubou ${roubo.texto} do estoque e foi banido da vila. Só você, líder, recebe o nome.` : `Alguém levou ${roubo.texto} do estoque da vila.`,
         link:"estoques.html#guild-stock", linkLabel:"Ver o estoque da vila" });
     }
     byFicha.set("roubos", [...avisos.values()]);
