@@ -179,3 +179,90 @@ const chakraSkillArticles = [
     ], related: ["selamento-basico", "selamento-intermediario", "selamento-avancado"]
   }
 ];
+
+const yangASkills = [
+  {
+    id: "controle_de_energia_espiritual_basica", slug: "controle-de-energia-espiritual-basica", name: "Controle de Energia Espiritual Básica",
+    requires: [{ type: "playerLevel", level: 1 }], cost: "Passiva",
+    summary: "Molda e estabiliza Chakra Yang durante o tratamento.",
+    stages: [
+      "Molde Yang no próprio corpo.",
+      "Mantenha o Yang estável na área ferida. Este estágio atende ao requisito de Regeneração Superficial.",
+      "Aplique Yang em outra pessoa por contato, com Fluxo de Chakra 4.",
+      "Uma vez por cena, receba +1 CTR num confronto para manter um tratamento interrompido.",
+      "Aplique o +1 CTR aos confrontos para manter os tratamentos da cena."
+    ],
+    rules: "A passiva modifica o tratamento. Cada procedimento conserva ação, contato e custo próprios."
+  },
+  {
+    id: "regeneracao_superficial", slug: "regeneracao-superficial", name: "Regeneração Superficial",
+    requires: [{ id: "controle_de_energia_espiritual_basica", level: 2 }, { id: "fluxo_chakra", level: 2 }],
+    cost: "8, 10, 12, 14 ou 16 CH",
+    summary: "Recupera HP em ferimentos leves por contato.",
+    stages: ["Cure 5 HP por 8 CH.", "Cure 10 HP por 10 CH.", "Cure 15 HP por 12 CH.", "Cure 20 HP por 14 CH.", "Cure 25 HP por 16 CH."],
+    rules: "Uma ação por aplicação, até duas aplicações por paciente por cena e até o HP máximo. Para tratar outra pessoa, use Fluxo de Chakra 4. Não resolve veneno, doença, maldição, fratura nem lesão de órgão."
+  },
+  {
+    id: "costurar_tecido_basico", slug: "costurar-tecido-basico", name: "Costurar Tecido Básico",
+    requires: [{ id: "canalizacao_fluida", level: 1 }, { id: "controle_de_energia_espiritual_basica", level: 2 }],
+    cost: "10 CH por ação",
+    summary: "Fecha ferimentos para interromper o sangramento.",
+    stages: ["Feche um corte superficial.", "A costura aguenta caminhada.", "Feche um sangramento profundo.", "A costura aguenta corrida e combate.", "Feche dois ferimentos do mesmo paciente na mesma ação."],
+    rules: "Exige contato, custa 10 CH mesmo no estágio 5 e não recupera HP. Para tratar outra pessoa, use Fluxo de Chakra 4."
+  },
+  {
+    id: "emendar_ossos_com_itens", slug: "emendar-ossos-com-itens", name: "Emendar Ossos com Itens",
+    requires: [{ id: "regeneracao_superficial", level: 1 }, { id: "costurar_tecido_basico", level: 1 }],
+    cost: "10 CH e uma tala",
+    summary: "Estabiliza uma fratura e protege o paciente durante o transporte.",
+    stages: ["Imobilize dedo, mão ou pé para transporte.", "Imobilize um braço.", "Imobilize uma perna. O paciente pode andar devagar.", "Estabilize costela ou clavícula.", "O membro tratado volta a ter uso leve na cena seguinte, sem esforço pesado."],
+    rules: "Uma ação por contato, com 10 CH e uma tala. A estabilização não devolve HP. Para tratar outra pessoa, use Fluxo de Chakra 4."
+  },
+  {
+    id: "transferencia_de_chakra", slug: "transferencia-de-chakra", name: "Transferência de Chakra",
+    requires: [{ id: "regeneracao_superficial", level: 2 }, { id: "fluxo_chakra", level: 4 }],
+    cost: "Total entregue com desconto, arredondado para cima",
+    summary: "Distribui Chakra do próprio saldo entre aliados alcançáveis por contato.",
+    stages: [
+      "Entregue até 10 CH para um alvo. O doador paga 90% do valor recebido.",
+      "Entregue até 15 CH para um alvo. O doador paga 90% do valor recebido.",
+      "Divida até 20 CH entre até dois alvos. O doador paga 80% do total recebido.",
+      "Divida até 25 CH entre até dois alvos. O doador paga 80% do total recebido.",
+      "Divida até 30 CH entre até três alvos. O doador paga 75% do total recebido."
+    ],
+    rules: "Uma ação de contato e uma transferência com desconto por rodada, sem acumular descontos. Cada alvo recebe até o espaço livre na reserva. Arredonde o custo para cima após somar o que os alvos receberam. Chakra recebido pode pagar técnicas próprias. Marque o saldo recebido até concluir o próximo descanso completo. Mudança de cena e descanso parcial preservam a marcação. Gaste primeiro o saldo marcado ao usar uma técnica. Só o saldo próprio pode pagar outra transferência. Um descanso completo concluído encerra a marcação. Transferência só recupera Chakra."
+  }
+];
+
+const yangPrerequisites = {
+  fluxo_chakra: ["fluxo-de-chakra", "Fluxo de Chakra"],
+  canalizacao_fluida: ["canalizacao-fluida", "Canalização Fluida"],
+  ...Object.fromEntries(yangASkills.map(skill => [skill.id, [skill.slug, skill.name]]))
+};
+
+for (const skill of yangASkills) {
+  const passive = skill.cost === "Passiva";
+  skillArticleMetadata[skill.slug] = {
+    type: passive ? "Passiva de Yang" : "Técnica de Yang",
+    activation: passive ? "Durante o tratamento" : "Uma ação por contato",
+    cost: skill.cost,
+    prerequisites: skill.requires.map(({ id, level }) => {
+      if (!id) return { name: "Nível de personagem", level, plain: true };
+      const [slug, name] = yangPrerequisites[id];
+      return { id: slug, name, level };
+    })
+  };
+  chakraSkillArticles.push({
+    id: skill.slug, name: skill.name, category: "Skill · Chakra · Yang", status: "Aprovada",
+    summary: skill.summary,
+    facts: { "Estágios": "5", "Compra": "1 Perk por estágio" },
+    sections: [
+      ["Estágios", skill.stages.map((effect, i) => "Nível " + (i + 1) + " — " + effect).join(" ")],
+      ["Regras de uso", skill.rules],
+      ...(skill.id === "transferencia_de_chakra" ? [[
+        "Exemplo", "No estágio 5, distribuir 12, 10 e 8 CH a três aliados custa 23 CH ao doador. Se os aliados mudarem de cena antes de um descanso completo, os saldos recebidos continuam marcados."
+      ]] : [])
+    ],
+    related: skill.requires.filter(({id}) => id).map(({id}) => yangPrerequisites[id][0])
+  });
+}
