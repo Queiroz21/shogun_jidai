@@ -5,6 +5,7 @@ import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { escapar, montarBusca } from "./jutsu-catalogo.js?v=1";
+import { FONTES, faltaParaORank, fillersDoJutsu, lerTreinos, linkValido } from "./jutsu-aprendizado.js?v=1";
 import { missionDeadline, owesBento } from "./missoes-paradas.js?v=1";
 
 requireAuth();
@@ -87,7 +88,36 @@ function applySourceRequest() {
 const jutsuMarcado = document.getElementById("jutsu-aprendido");
 const jutsuBusca = montarBusca(document.getElementById("jutsu-busca"), { onChange:escolhido => {
   document.getElementById("jutsu-descricao-campo").hidden = !escolhido || Boolean(escolhido.articleId);
+  lerRankDoJutsu(escolhido);
 } });
+const jutsuFonte = document.getElementById("jutsu-fonte");
+jutsuFonte.innerHTML = '<option value="">Escolha</option>' + Object.entries(FONTES).map(([id, nome]) => `<option value="${id}">${nome}</option>`).join("");
+let jutsuRank = "";
+let consultaDoRank = 0;
+async function lerRankDoJutsu(escolhido) {
+  const vez = ++consultaDoRank;
+  jutsuRank = "";
+  renderJutsuConta();
+  if (!escolhido?.articleId) return;
+  const rank = await getDoc(doc(db, "wiki_jutsu_ranks", escolhido.articleId)).then(snap => snap.data()?.rank || "").catch(() => "");
+  if (vez !== consultaDoRank) return;
+  jutsuRank = rank;
+  renderJutsuConta();
+}
+// Conta para quem está pedindo. A ADM vê a conta de cada participante.
+function renderJutsuConta() {
+  const fonte = jutsuFonte.value;
+  document.getElementById("jutsu-origem-campo").hidden = !["mestre", "pergaminho"].includes(fonte);
+  document.getElementById("jutsu-origem-titulo").textContent = fonte === "mestre" ? "Quem foi o mestre? *" : "Quem escreveu o pergaminho? *";
+  const feitos = new Set([document.getElementById("scene-url").value.trim(), ...lerTreinos(document.getElementById("jutsu-treinos").value)].filter(Boolean)).size;
+  const total = fillersDoJutsu(currentFicha, jutsuRank, fonte);
+  const falta = jutsuRank ? faltaParaORank(currentFicha, jutsuRank) : [];
+  const conta = document.getElementById("jutsu-conta");
+  conta.classList.toggle("jutsu-aviso", Boolean(falta.length || total && feitos < total));
+  conta.textContent = !jutsuBusca.valor() || !fonte ? "" : !jutsuRank ? "Este jutsu ainda não tem Rank oficial. A ADM define o Rank e confere os fillers."
+    : `Rank ${jutsuRank}: sua ficha precisa de ${total} filler${total > 1 ? "s" : ""}. Você informou ${feitos}.${falta.length ? ` Falta na ficha: ${falta.join(" e ")}.` : ""}`;
+}
+["input", "change"].forEach(tipo => document.getElementById("request-form").addEventListener(tipo, renderJutsuConta));
 let jutsuDesmarcados = new Set();
 
 // Lista quem está na cena. Todos começam marcados; o jogador tira quem não aprendeu.
@@ -116,7 +146,15 @@ function readLearnedJutsu() {
   if (!escolhido.articleId && descricao.length < 20) throw new Error("Descreva o jutsu novo com pelo menos 20 caracteres.");
   const aprendizes = [...document.querySelectorAll("#jutsu-quem input:checked")].map(input => input.value);
   if (!aprendizes.length) throw new Error("Marque quem aprendeu o jutsu.");
-  return { articleId:escolhido.articleId, nome:escolhido.nome, descricao, aprendizes, status:"pending" };
+  const fonte = jutsuFonte.value;
+  if (!fonte) throw new Error("Diga como o jutsu foi aprendido.");
+  const origem = ["mestre", "pergaminho"].includes(fonte) ? document.getElementById("jutsu-origem").value.trim() : "";
+  if (!origem && fonte === "mestre") throw new Error("Escreva o nick do mestre.");
+  if (!origem && fonte === "pergaminho") throw new Error("Escreva quem fez o pergaminho.");
+  const cena = document.getElementById("scene-url").value.trim();
+  const treinos = lerTreinos(document.getElementById("jutsu-treinos").value).filter(link => link !== cena);
+  if (treinos.length > 10 || !treinos.every(linkValido)) throw new Error("Informe até 10 links de fillers, um por linha, começando com http.");
+  return { articleId:escolhido.articleId, nome:escolhido.nome, descricao, aprendizes, fonte, origem, treinos, status:"pending" };
 }
 
 function jutsuStatusLine(jutsu) {
@@ -328,6 +366,7 @@ document.getElementById("request-form").addEventListener("submit", async event =
     form.reset();
     jutsuDesmarcados = new Set();
     jutsuBusca.limpar();
+    renderJutsuConta();
     applyRequestKind();
     await Promise.all([loadMyRequests(), loadPendingRoutes()]);
     message.textContent = "Solicitação enviada para avaliação.";

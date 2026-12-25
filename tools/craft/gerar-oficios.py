@@ -546,6 +546,9 @@ for nome, sp, rank, rec, desc in [
     materiais_oficio.append({"id": slug(nome), "nome": nome, "tipo": "recipiente", "rank": rank, "receita": rec, "descricao": desc,
                              "oficio": "artesanato", "sprite": sp, "status": "proposta"})
 
+# Pergaminho de Técnica: números das Regras (regras.html#pergaminho-de-tecnica).
+TECNICA = {"C": ("3 alunos", "de 5 para 2 fillers", 14), "B": ("2 alunos", "de 6 para 3 fillers", 14),
+           "A": ("1 aluno", "de 7 para 3 fillers", 30), "S": ("1 aluno", "de 8 para 4 fillers", 30)}
 PERG = [
  # id-base, nome, ranks, extra por rank (função), efeito, onde, requisito
  ("pergaminho-em-branco", "Pergaminho em Branco", seis, lambda r: [], "Base de todos os outros. Sem selo, é só papel bom.", "Qualquer mesa de caligrafia", None),
@@ -564,7 +567,8 @@ PERG = [
  ("pergaminho-de-barreira", "Pergaminho de Barreira", ["B", "A", "S"], lambda r: [{"categoria": "minerio", "rank": r, "qtd": 1}],
   "Levanta uma barreira de 1 turno: bloqueia B 200 · A 350 · S 500 de dano.", "Sala de Fuinjutsu", "Fuinjutsu B"),
  ("pergaminho-de-tecnica", "Pergaminho de Técnica", ["C", "B", "A", "S"], lambda r: [{"item": "agua-ritual" if RI[r] >= 4 else "agua-pura", "qtd": 1}],
-  "Registra um jutsu que o autor conhece. Quem estuda o pergaminho ganha desconto no aprendizado (ADM aprova).", "Arquivo da Vila / Biblioteca", "conhecer o jutsu registrado"),
+  lambda r: f"Vem em branco. Depois de escrito, guarda um jutsu de rank {r} e ensina {TECNICA[r][0]}: o treino cai {TECNICA[r][1]}. O uso é gasto ao começar o treino, e a ADM aprova.",
+  "Arquivo da Vila / Biblioteca", lambda r: f"para escrever, ter o jutsu na ficha há {TECNICA[r][2]} dias"),
  ("pergaminho-de-invocacao", "Pergaminho de Contrato de Invocação", ["A", "S"], lambda r: [{"categoria": "proteina", "rank": r, "qtd": 1, "nota": "oferenda (carne ou peixe do rank)"}, {"item": "agua-ritual", "qtd": 1}],
   "Contrato de invocação (ver página Invocações). Precisa do clã/animal do contrato e aprovação da ADM.", "Santuário Espiritual (fase 6)", "aprovação da ADM"),
  ("pergaminho-proibido", "Pergaminho Proibido", ["S"], lambda r: [{"item": "clara-da-aurora", "qtd": 1}, {"categoria": "minerio", "rank": "S", "qtd": 1}],
@@ -580,7 +584,8 @@ for base, nome, ranks, extra, efeito, onde, req in PERG:
         for e in extra(r):
             ing.append({k: v for k, v in e.items() if v is not None})
         pergaminhos.append({"id": f"{base}-{r.lower()}", "familia": base, "nome": f"{nome} {r}", "rank": r,
-                            "ingredientes": ing, "efeito": efeito, "onde": onde, "requisito": req,
+                            "ingredientes": ing, "efeito": efeito(r) if callable(efeito) else efeito, "onde": onde,
+                            "requisito": req(r) if callable(req) else req,
                             "sprite": f"perg-{re.sub(r'^(pergaminho-de-|pergaminho-|etiqueta-)', '', base)}-{r.lower()}",
                             "tile": f"pergaminho-perdido-{r.lower()}", "oficio": "caligrafia", "status": "proposta"})
 
@@ -651,7 +656,8 @@ CATEGORIAS = [
   "como_funciona": ["Papel vem da madeira; tinta vem de carvão, lula ou minério; pincel vem de cauda e penas de animais.",
                     "O rank do pergaminho é o rank do papel e da tinta.",
                     "Do rank B para cima pede conhecimento de Fuinjutsu.",
-                    "Pergaminhos perdidos também aparecem no mapa local (ruínas, santuários) para coletar."]},
+                    "Pergaminhos perdidos também aparecem no mapa local (ruínas, santuários) para coletar.",
+                    "O Pergaminho de Técnica diminui os fillers de quem estuda um jutsu. Veja quem pode escrever e quantos alunos ele ensina em Regras, Aprendizado de Jutsus."]},
 ]
 OFICIOS = [
  {"id": "caca", "nome": "Caça e pesca", "faz": ["carne e peixe", "partes alquímicas", "materiais"], "predios": ["Armazém Pequeno (estoque)"], "status": "proposta"},

@@ -93,10 +93,10 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-fisico-complemento.js?v=fisico-fechado-01");
     }
     if (typeof chakraSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-chakra.js?v=rank-nivel1");
+      await loadScript("wiki-skills-chakra.js?v=treino2");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-elemental.js?v=rank-nivel1");
+      await loadScript("wiki-skills-elemental.js?v=treino2");
     }
     if (typeof elementalExpansionCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-elemental-expansao.js?v=elemental-expansao1");

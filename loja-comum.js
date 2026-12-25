@@ -15,7 +15,7 @@ const comoConseguir = item => [LOJA_VENDE[item.id],
   item.ingredientes ? `Também se faz em ${item.estacao} com ${item.ingredientes.map(i => `${i.qtd}× ${i.nome || i.item}${i.rank ? ` ${i.rank}` : ""}`).join(" e ")}.` : ""
 ].filter(Boolean).join(" ");
 // Básicos E e D (preço fixo em economia-exploracao.js), itens de ofício (crafted) e os que podem cair no carrossel (pool).
-export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=caixas1"), lerJSON("data/oficios.json?v=caixas1")]).then(([craft, oficios]) => {
+export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=caixas1"), lerJSON("data/oficios.json?v=tecnica1")]).then(([craft, oficios]) => {
   const staples = [];
   for (const item of craft.itens) {
     const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E

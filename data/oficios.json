@@ -135,7 +135,8 @@
     "Papel vem da madeira; tinta vem de carvão, lula ou minério; pincel vem de cauda e penas de animais.",
     "O rank do pergaminho é o rank do papel e da tinta.",
     "Do rank B para cima pede conhecimento de Fuinjutsu.",
-    "Pergaminhos perdidos também aparecem no mapa local (ruínas, santuários) para coletar."
+    "Pergaminhos perdidos também aparecem no mapa local (ruínas, santuários) para coletar.",
+    "O Pergaminho de Técnica diminui os fillers de quem estuda um jutsu. Veja quem pode escrever e quantos alunos ele ensina em Regras, Aprendizado de Jutsus."
    ]
   }
  ],
@@ -672,14 +673,21 @@
     "expedicoes": 1,
     "status": "cena aprovada"
    },
-   "bento": { "proteina": false, "motivo": "O recurso aproveitável é o ferrão." },
+   "bento": {
+    "proteina": false,
+    "motivo": "O recurso aproveitável é o ferrão."
+   },
    "pesca": false,
-   "materiais": ["ferrao-de-vespa-da-neve"],
+   "materiais": [
+    "ferrao-de-vespa-da-neve"
+   ],
    "armaduras": [],
    "armas": [],
    "status": "cena aprovada",
    "neve": true,
-   "areas": ["tundra-dos-ventos-gelados"]
+   "areas": [
+    "tundra-dos-ventos-gelados"
+   ]
   },
   {
    "id": "coelho-cinzento",
@@ -13282,7 +13290,9 @@
    "nome": "Ferrão de Vespa da Neve",
    "tipo": "alquimico",
    "rank": "E",
-   "regioes": ["ventos"],
+   "regioes": [
+    "ventos"
+   ],
    "origem": "vespa-da-neve",
    "sprite": "ferrao-de-vespa-da-neve",
    "uso": "Material de uso único para um mecanismo compatível. Cada disparo gasta um ferrão. O mecanismo determina o alcance e o ataque. A toxina exige perfuração da pele.",
@@ -36414,9 +36424,9 @@
      "qtd": 1
     }
    ],
-   "efeito": "Registra um jutsu que o autor conhece. Quem estuda o pergaminho ganha desconto no aprendizado (ADM aprova).",
+   "efeito": "Vem em branco. Depois de escrito, guarda um jutsu de rank C e ensina 3 alunos: o treino cai de 5 para 2 fillers. O uso é gasto ao começar o treino, e a ADM aprova.",
    "onde": "Arquivo da Vila / Biblioteca",
-   "requisito": "conhecer o jutsu registrado",
+   "requisito": "para escrever, ter o jutsu na ficha há 14 dias",
    "sprite": "perg-tecnica-c",
    "tile": "pergaminho-perdido-c",
    "oficio": "caligrafia",
@@ -36446,9 +36456,9 @@
      "qtd": 1
     }
    ],
-   "efeito": "Registra um jutsu que o autor conhece. Quem estuda o pergaminho ganha desconto no aprendizado (ADM aprova).",
+   "efeito": "Vem em branco. Depois de escrito, guarda um jutsu de rank B e ensina 2 alunos: o treino cai de 6 para 3 fillers. O uso é gasto ao começar o treino, e a ADM aprova.",
    "onde": "Arquivo da Vila / Biblioteca",
-   "requisito": "conhecer o jutsu registrado",
+   "requisito": "para escrever, ter o jutsu na ficha há 14 dias",
    "sprite": "perg-tecnica-b",
    "tile": "pergaminho-perdido-b",
    "oficio": "caligrafia",
@@ -36478,9 +36488,9 @@
      "qtd": 1
     }
    ],
-   "efeito": "Registra um jutsu que o autor conhece. Quem estuda o pergaminho ganha desconto no aprendizado (ADM aprova).",
+   "efeito": "Vem em branco. Depois de escrito, guarda um jutsu de rank A e ensina 1 aluno: o treino cai de 7 para 3 fillers. O uso é gasto ao começar o treino, e a ADM aprova.",
    "onde": "Arquivo da Vila / Biblioteca",
-   "requisito": "conhecer o jutsu registrado",
+   "requisito": "para escrever, ter o jutsu na ficha há 30 dias",
    "sprite": "perg-tecnica-a",
    "tile": "pergaminho-perdido-a",
    "oficio": "caligrafia",
@@ -36510,9 +36520,9 @@
      "qtd": 1
     }
    ],
-   "efeito": "Registra um jutsu que o autor conhece. Quem estuda o pergaminho ganha desconto no aprendizado (ADM aprova).",
+   "efeito": "Vem em branco. Depois de escrito, guarda um jutsu de rank S e ensina 1 aluno: o treino cai de 8 para 4 fillers. O uso é gasto ao começar o treino, e a ADM aprova.",
    "onde": "Arquivo da Vila / Biblioteca",
-   "requisito": "conhecer o jutsu registrado",
+   "requisito": "para escrever, ter o jutsu na ficha há 30 dias",
    "sprite": "perg-tecnica-s",
    "tile": "pergaminho-perdido-s",
    "oficio": "caligrafia",

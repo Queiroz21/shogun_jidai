@@ -38,44 +38,44 @@ Regras fixas:
 • A afinidade não ensina Jutsus nem concede Kekkei Genkai sozinha.
 • Rank S exige Domínio elemental 5, Mestre do Molde 5 e nível 35.` });
 const skillPresentationOverrides = {
-  moldar_chakra_1: { desc: `Descrição: O nível do personagem libera o Rank. Moldar Chakra reduz os fillers de treino e define a Complexidade de Molde. Confira os requisitos da técnica.
-lvl 1 → Complexidade 1. Use a contagem base.
+  moldar_chakra_1: { desc: `Descrição: O nível do personagem libera o Rank. O Básico define a Complexidade de Molde e abre o caminho para o Intermediário, onde começa o desconto de fillers. Confira os requisitos da técnica.
+lvl 1 → Complexidade 1.
 lvl 2 → Complexidade 2.
-lvl 3 → Complexidade 3. A partir do nível 3, reduza em 1 filler o treino de Rank D e dos superiores.
+lvl 3 → Complexidade 3.
 lvl 4 → Complexidade 4.
 lvl 5 → Complexidade 5.
 Regras fixas:
-• Base de E a S: 1, 2, 3, 4, 5 e 6 fillers. Com Básico 3, D leva 1 filler e C leva 2 a partir do nível 8.
+• Fillers sozinho, de E a S: 1, 2, 5, 6, 7 e 8. Um mestre ou um pergaminho encurta o treino. Moldar Chakra Básico não dá desconto.
 • Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Níveis mínimos: E 1, D 3, C 8, B 15, A 25 e S 35.` },
   moldar_chakra_2: { desc: `Descrição: O nível do personagem libera o Rank. Moldar Chakra reduz os fillers de treino e define a Complexidade de Molde. Confira os requisitos da técnica.
-lvl 1 → Complexidade 6. A partir do nível 8, reduza em 1 filler o treino de Rank C e dos superiores.
+lvl 1 → Complexidade 6. A partir do nível 8, tire 1 filler do treino de Rank D.
 lvl 2 → Complexidade 7.
 lvl 3 → Complexidade 8.
 lvl 4 → Complexidade 9.
 lvl 5 → Complexidade 10.
 Regras fixas:
-• Com Intermediário 1, E, D e C levam 1 filler cada. B leva 2, A leva 3 e S leva 4 quando o nível permitir.
+• O desconto vale só para Ranks abaixo do patamar, até o menor treino possível das Regras.
 • Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Básico 5.` },
   moldar_chakra_3: { desc: `Descrição: O nível do personagem libera o Rank. Moldar Chakra reduz os fillers de treino e define a Complexidade de Molde. Confira os requisitos da técnica.
-lvl 1 → Complexidade 11. A partir do nível 15, reduza em 1 filler o treino de Rank B e dos superiores.
+lvl 1 → Complexidade 11. A partir do nível 15, tire 1 filler do treino de Rank D e C.
 lvl 2 → Complexidade 12.
 lvl 3 → Complexidade 13.
 lvl 4 → Complexidade 14.
 lvl 5 → Complexidade 15.
 Regras fixas:
-• Com Avançado 1, E a B levam 1 filler cada. A leva 2 e S leva 3 quando o nível permitir.
+• Um Jutsu C treinado sozinho cai de 5 para 4 fillers. O menor treino possível de C é 2.
 • Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Intermediário 5.` },
   moldar_chakra_4: { desc: `Descrição: O nível do personagem libera o Rank. Moldar Chakra reduz os fillers de treino e define a Complexidade de Molde. Confira os requisitos da técnica.
-lvl 1 → Complexidade 16. A partir do nível 25, reduza em 1 filler o treino de Rank A e dos superiores.
+lvl 1 → Complexidade 16. A partir do nível 25, tire 1 filler do treino de Rank D, C e B.
 lvl 2 → Complexidade 17.
 lvl 3 → Complexidade 18.
 lvl 4 → Complexidade 19.
-lvl 5 → Complexidade 20. No nível 35, o treino de Rank S passa de 2 para 1 filler.
+lvl 5 → Complexidade 20. A partir do nível 35, tire mais 1 filler do treino de Rank D a A.
 Regras fixas:
-• Com Mestre 1, E a A levam 1 filler cada. S leva 2 a partir do nível 35, até alcançar Mestre 5.
+• O Rank S não recebe desconto do Molde.
 • Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Avançado 5.` },
   distribuicao_selo_mao: { desc: `Descrição: Reduz a preparação por selos sem remover as demais condições da técnica.

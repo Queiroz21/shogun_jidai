@@ -1,4 +1,5 @@
 import { mod } from "./combate-calculos.js?v=escala1";
+import { fillersDoJutsu } from "./jutsu-aprendizado.js?v=1";
 
 const ranks = [
   ["E", 1, 1, 1], ["D", 3, 1, 3], ["C", 8, 2, 1],
@@ -22,7 +23,7 @@ export function trainingAnswer(text, ficha, technique) {
   const rank = (query.match(/\b(?:rank|ranque|jutsu|tecnica) ([edcbas])\b/)?.[1] ?? technique?.rank)?.toUpperCase();
   const target = ranks.findIndex(row => row[0] === rank);
   const answer = (message, needsDetails = false) => ({ message, needsDetails, links:[ruleLink] });
-  if (creation) return answer("Criar um Jutsu tem base de 5 fillers. Para aprender um Jutsu existente, cada filler ensina uma técnica. Confira a regra de criação na Wiki.");
+  if (creation) return answer("Criar um Jutsu leva 5 fillers nos Ranks E a C, 6 no B, 7 no A e 8 no S. O Molde pode descontar, com mínimo de 5. Confira a regra de criação na Wiki.");
   if (target < 0) return answer("Qual é o rank do Jutsu (E a S)? Para calcular o treino, diga também seu nível e o estágio da Perk de Moldar Chakra. Exemplo: nível 11, Básico 3, rank C.", true);
   const [, requiredLevel] = ranks[target];
   const level = Number(query.match(/\b(?:nivel|lvl|lv|level|nv) ?(\d+)\b/)?.[1] ?? ficha?.nivel);
@@ -41,13 +42,12 @@ export function trainingAnswer(text, ficha, technique) {
     }
   }
   const requirement = "O nível " + requiredLevel + " libera o Rank " + rank + ". ";
-  const base = target + 1;
   if (!level) return answer(requirement + "Qual é o nível do seu personagem?", true);
-  if (level < requiredLevel) return answer(requirement + "Você está no nível " + level + ". Atingindo o nível mínimo, consulte os descontos de Moldar Chakra.");
+  if (level < requiredLevel) return answer(requirement + "Você está no nível " + level + ". Atingindo o nível mínimo, você já pode treinar.");
   const noPerk = !namedBlock && ficha?.skills && !block;
   if (!noPerk && (!block || stage < 1 || stage > 5)) {
-    return answer(requirement + "O treino base leva " + base + (base === 1 ? " filler. " : " fillers. ") +
-      "Para calcular o desconto, informe o estágio de Moldar Chakra, por exemplo Básico 3.", true);
+    return answer(requirement + trainingTotals({ nivel:level }, rank) +
+      " Para calcular o desconto, informe o estágio de Moldar Chakra, por exemplo Avançado 1.", true);
   }
   const limit = block ? (block - 1) * 5 + stage : 0;
   const complexity = Number(query.match(/\bcomplexidade(?: de molde)? (\d+)\b/)?.[1] ?? technique?.facts?.["Complexidade de Molde"]);
@@ -56,13 +56,17 @@ export function trainingAnswer(text, ficha, technique) {
     const needed = blocks[Math.ceil(complexity / 5)] + " " + ((complexity - 1) % 5 + 1);
     return answer(requirement + "A Complexidade específica " + complexity + " pede " + needed + ".");
   }
-  const discounts = ranks.slice(1, target + 1).filter(([, minLevel, minBlock, minStage]) =>
-    level >= minLevel && limit >= (minBlock - 1) * 5 + minStage).length;
-  const total = base - discounts;
-  const context = block ? blocks[block] + " " + stage : "Sem desconto de Molde";
+  const skills = Object.fromEntries(blocks.slice(1).map((_, i) => ["moldar_chakra_" + (i + 1), i + 1 < block ? 5 : i + 1 === block ? stage : 0]));
+  const context = block ? blocks[block] + " " + stage : "Sem Moldar Chakra";
   return answer("Nível " + level + " · Rank " + rank + " liberado. " + context + " · " +
-    (discounts ? base + " fillers de base − " + discounts + " de desconto = " : "Treino base de ") +
-    total + (total === 1 ? " filler. " : " fillers. ") + "Confira os requisitos específicos da técnica.");
+    trainingTotals({ nivel:level, skills }, rank) + " Confira os requisitos específicos da técnica.");
+}
+
+const fillers = total => total + (total === 1 ? " filler" : " fillers");
+function trainingTotals(ficha, rank) {
+  const total = fonte => fillers(fillersDoJutsu(ficha, rank, fonte));
+  return "Sozinho: " + total("sozinho") + (rank === "S" ? ", com autorização da ADM" : "") + ". Com mestre: " + total("mestre") +
+    (rank === "E" || rank === "D" ? "." : ". Com Pergaminho de Técnica: " + total("pergaminho") + ".");
 }
 
 function areaNames(area) {

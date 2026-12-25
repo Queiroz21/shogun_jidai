@@ -70,6 +70,15 @@ for (const [nome, tentativas] of Object.entries(recusas)) {
     for (const [i, tentar] of tentativas.entries()) await t.test(String(i + 1), () => assertFails(tentar()));
   });
 }
+const pedidoJutsu = (n, jutsu) => setDoc(doc(db, `xp_requests/j${n}`), { requesterId:"eu", requesterFichaId:"eu", requesterNick:"eu", sceneUrl:"https://x", summary:"x",
+  participants:[], status:"pending", jutsu:{ articleId:"x", nome:"X", descricao:"", aprendizes:["eu"], status:"pending", ...jutsu } });
+test("pedido de jutsu: aceita a fonte e os fillers, recusa valores fora da lista", async () => {
+  await assertSucceeds(pedidoJutsu(1, {}));
+  await assertSucceeds(pedidoJutsu(2, { fonte:"pergaminho", origem:"Usul", treinos:["https://y"] }));
+  for (const [i, ruim] of [{ fonte:"outra" }, { treinos:Array(11).fill("https://y") }, { origem:"x".repeat(81) }, { status:"approved" }, { extra:1 }].entries()) {
+    await assertFails(pedidoJutsu(10 + i, ruim));
+  }
+});
 test("o jogador continua podendo gastar ryous e usar um item da pilha", async () => {
   await assertSucceeds(minha({ ryous:900 }));
   await assertSucceeds(updateDoc(doc(db, `player_inventory/eu/items/${id("a")}`), { quantidade:2 }));

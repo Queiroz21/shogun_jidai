@@ -1221,12 +1221,15 @@ service cloud.firestore {
     // Jutsu indicado pelo jogador: só entra na ficha depois da avaliação da ADM.
     function validLearnedJutsu(data) {
       return !('jutsu' in data) || (data.jutsu is map
-        && data.jutsu.keys().hasOnly(['articleId', 'nome', 'descricao', 'aprendizes', 'status'])
+        && data.jutsu.keys().hasOnly(['articleId', 'nome', 'descricao', 'aprendizes', 'fonte', 'origem', 'treinos', 'status'])
         && data.jutsu.status == 'pending'
         && data.jutsu.articleId is string && data.jutsu.articleId.size() <= 200
         && data.jutsu.nome is string && data.jutsu.nome.size() > 0 && data.jutsu.nome.size() <= 120
         && data.jutsu.descricao is string && data.jutsu.descricao.size() <= 1500
-        && data.jutsu.aprendizes is list && data.jutsu.aprendizes.size() > 0 && data.jutsu.aprendizes.size() <= 60);
+        && data.jutsu.aprendizes is list && data.jutsu.aprendizes.size() > 0 && data.jutsu.aprendizes.size() <= 60
+        && data.jutsu.get('fonte', 'sozinho') in ['sozinho', 'mestre', 'pergaminho', 'inventado']
+        && data.jutsu.get('origem', '') is string && data.jutsu.get('origem', '').size() <= 80
+        && data.jutsu.get('treinos', []) is list && data.jutsu.get('treinos', []).size() <= 10);
     }
 
     // Pedido retroativo: só o jutsu, sem XP nem rotas, apontando a cena ou uma solicitação própria já aprovada.

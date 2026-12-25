@@ -5,6 +5,7 @@ import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestam
 import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS, gastoDoJutsu, textoGasto } from "./jutsu-custo.js?v=1";
 import { montarFicha360 } from "./jutsu-360.js?v=1";
 import { carregarJutsus, escapar, idDoNovo, montarBusca } from "./jutsu-catalogo.js?v=1";
+import { FONTES, faltaParaORank, fillersDoJutsu, linkValido } from "./jutsu-aprendizado.js?v=1";
 
 // Pedido só de jutsu (retroativo): não tem XP a avaliar e usa estados próprios, que não contam como cena aprovada no mapa.
 export const soJutsu = request => request.tipo === "jutsu";
@@ -61,8 +62,9 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
       <textarea data-descricao maxlength="1500"></textarea></label></div>
     <div data-rank-visivel><label data-rank-campo>Rank<select data-rank><option value="">Escolha</option>${RANKS_JUTSU.map(r => `<option>${r}</option>`).join("")}</select></label></div>
     <div class="jutsu-da-wiki" data-da-wiki hidden></div>
+    <div data-treino></div>
     <div><span class="jutsu-titulo">Quem aprendeu?</span><div class="jutsu-quem" data-quem></div>
-      <p class="jutsu-ajuda">Só quem ficar marcado recebe o jutsu na ficha. Confira também o estágio de Moldar Chakra e os fillers exigidos.</p></div>
+      <p class="jutsu-ajuda">Só quem ficar marcado recebe o jutsu na ficha. Os avisos em amarelo não bloqueiam: a decisão é da ADM. Afinidade, linhagem e pergaminho são conferidos na cena e na bolsa.</p></div>
     <details data-ajustar><summary data-ajustar-titulo></summary>
       <div class="jutsu-corpo"><div data-rank-guardado></div>
       <div class="jutsu-linha">
@@ -84,6 +86,12 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
   motivo.value = atual?.motivo || `Avaliado na cena de ${request.requesterNick || "jogador"}.`;
   el("[data-descricao]").value = atual?.descricao || "";
 
+  const treinos = [...new Set([request.sceneUrl, ...(Array.isArray(atual?.treinos) ? atual.treinos : [])].filter(link => link && linkValido(link)))];
+  const fonte = FONTES[atual?.fonte] ? atual.fonte : "";
+  el("[data-treino]").innerHTML = !fonte ? `<p class="jutsu-ajuda jutsu-aviso">Pedido sem a informação de como o jutsu foi aprendido.</p>`
+    : `<span class="jutsu-titulo">Treino</span><p class="jutsu-ajuda">${escapar(FONTES[fonte])}${atual.origem ? `: <strong>${escapar(atual.origem)}</strong>` : ""}</p>
+      <p class="jutsu-ajuda">Fillers informados: ${treinos.map((link, i) => `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer" style="color:#ffb347">${i + 1}º ↗</a>`).join(" · ")}</p>`;
+
   // Sem indicação do jogador, ninguém vem marcado: o ADM escolhe.
   const indicados = new Set(atual?.aprendizes || []);
   const jutsuAtual = () => ({ rank:rank.value, custo:custo.valueAsNumber, manutencao:manutencao.valueAsNumber || 0,
@@ -99,12 +107,15 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
     quem.innerHTML = fichas.map(f => {
       const inapta = !f.dados?.atributosBase || f.dados.progressionStatus === "legacy_frozen";
       const nivel = Number(f.dados?.nivel) || 1;
-      const minimo = REGUA[rank.value]?.nivel;
       const conhecido = idJutsu && f.dados?.jutsus?.[idJutsu] && f.dados.jutsus[idJutsu].requestId !== request.id;
+      const falta = rank.value && f.dados ? faltaParaORank(f.dados, rank.value) : [];
+      const total = fillersDoJutsu(f.dados, rank.value, fonte);
       const aviso = inapta ? "Ficha legada ou indisponível" : conhecido ? "Já tem este jutsu na ficha"
-        : minimo && nivel < minimo ? `Rank ${rank.value} pede nível ${minimo}` : "";
+        : [falta.length ? `Rank ${rank.value} pede ${falta.join(" e ")}` : "",
+          total && treinos.length < total ? `Precisa de ${total} fillers, informou ${treinos.length}` : ""].filter(Boolean).join(". ");
+      const conta = !inapta && !conhecido && total && treinos.length >= total ? `Fillers: ${treinos.length} de ${total} ✓` : "";
       return `<label><input type="checkbox" value="${escapar(f.id)}" ${!inapta && escolhidos.has(f.id) ? "checked" : ""} ${inapta ? "disabled" : ""}>
-        <span>${escapar(f.nick)}<small>${escapar(f.dados?.cla || "Sem clã")} · nível ${nivel}</small>${inapta ? "" : `<small>${escapar(gastoDe(f.dados))}</small>`}${aviso ? `<small class="jutsu-aviso">${escapar(aviso)}</small>` : ""}</span></label>`;
+        <span>${escapar(f.nick)}<small>${escapar(f.dados?.cla || "Sem clã")} · nível ${nivel}</small>${inapta ? "" : `<small>${escapar(gastoDe(f.dados))}</small>`}${conta ? `<small>${escapar(conta)}</small>` : ""}${aviso ? `<small class="jutsu-aviso">${escapar(aviso)}</small>` : ""}</span></label>`;
     }).join("");
   };
   // Jutsu que já está na Wiki: os dados vêm dela e o ADM só confirma quem aprendeu.
@@ -283,7 +294,8 @@ async function gravar(requestId, d) {
         novo:wikiAntes?.novo ?? d.novo, descricao:d.descricao || wikiAntes?.descricao || "", atualizadoEm:serverTimestamp(), atualizadoPor:uid });
     }
     t.update(requestRef, { jutsu:{ articleId:d.id || "", nome:d.nome, descricao:d.descricao || pedido.jutsu?.descricao || "",
-      aprendizes:d.aprendizes, status:d.status, motivo:d.motivo, avaliadoPor:uid, avaliadoEm:new Date(),
+      aprendizes:d.aprendizes, ...(pedido.jutsu?.fonte ? { fonte:pedido.jutsu.fonte, origem:pedido.jutsu.origem || "", treinos:pedido.jutsu.treinos || [] } : {}),
+      status:d.status, motivo:d.motivo, avaliadoPor:uid, avaliadoEm:new Date(),
       ...(aprovado ? { rank:d.rank, custo:d.custo } : {}) }, ...(soJutsu(pedido) ? { status:"jutsu_done" } : {}), updatedAt:serverTimestamp() });
     const avisar = (receiverId, title, message) => t.set(doc(collection(db, "notifications")), {
       receiverId, requestId, type:"jutsu", title, message, details:{}, createdAt:serverTimestamp(), read:false });
