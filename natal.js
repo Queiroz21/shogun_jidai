@@ -37,7 +37,7 @@ const CSS = `
 .natal-saindo .natal-chamada{opacity:0}
 .natal-botao{padding:13px 26px;border:1px solid #ffd98a;border-radius:4px;background:#a8242f;color:#fff6e2;font:600 17px/1.2 Georgia,serif;cursor:pointer}
 .natal-botao:hover{background:#c23340}.natal-botao:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
-.natal-rolo{display:none;width:min(540px,100%);color:#3b2116}
+.natal-rolo{display:none;width:min(580px,100%);color:#3b2116}
 .natal-aberto .natal-rolo{display:block}
 .natal-vara{position:relative;z-index:1;height:20px;margin:0 -8px;border-radius:10px;background:linear-gradient(#8a3b2c,#5a1f1a 60%,#35110f);box-shadow:0 5px 14px #0009}
 .natal-vara::before,.natal-vara::after{content:"";position:absolute;top:2px;width:12px;height:16px;border-radius:4px;background:linear-gradient(#ffe2a0,#b98436)}
@@ -48,11 +48,21 @@ const CSS = `
 .natal-texto>div{padding:26px clamp(20px,6vw,44px) 28px}
 .natal-rolo h2{color:#8d1f28;font-size:clamp(23px,5.4vw,32px)}
 .natal-rolo p{margin:12px 0 0;font-size:17px;line-height:1.55;text-wrap:pretty}
+.natal-feitos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 24px;margin-top:20px;text-align:left}
+.natal-feitos h3{margin:0;color:#8d1f28;font:600 17px/1.3 Georgia,serif}
+.natal-feitos p{margin:4px 0 0;font-size:16px;line-height:1.45}
 .natal-ganhos{list-style:none;margin:20px 0 22px;padding:0;border-top:1px solid #b88f5b}
 .natal-ganhos li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 2px;border-bottom:1px solid #b88f5b;font-size:17px;text-align:left}
 .natal-ganhos b{font-size:22px;color:#8d1f28;font-variant-numeric:tabular-nums;white-space:nowrap}
 .natal-ganhos span{display:flex;align-items:center;gap:10px}
 .natal-ganhos img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+.natal-assina{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin:0 0 20px;text-align:right}
+.natal-rolo .natal-assina p{margin:0;font-size:17px;line-height:1.35;font-style:italic}
+.natal-carimbo{flex:none;width:84px;transform:rotate(-9deg);mix-blend-mode:multiply}
+.natal-lido .natal-carimbo{animation:natal-carimba .4s cubic-bezier(.5,0,.9,.6) 1.5s both}
+/* Tela larga: ganhos em duas colunas, para o carimbo caber sem rolar. */
+@media (min-width:860px){.natal-rolo{width:min(780px,100%)}.natal-ganhos{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.natal-ganhos li{min-height:42px}.natal-texto>div{padding-block:20px}}
+@keyframes natal-carimba{0%{opacity:0;transform:rotate(-20deg) scale(2.4)}80%{opacity:1;transform:rotate(-9deg) scale(.93)}100%{transform:rotate(-9deg)}}
 @keyframes natal-surge{from{opacity:0}}
 @keyframes natal-cai{0%{transform:translateY(-90vh) rotate(-9deg)}62%{transform:none}76%{transform:translateY(-26px) rotate(2deg)}88%{transform:none}94%{transform:translateY(-6px)}100%{transform:none}}
 @keyframes natal-treme{0%,82%,100%{transform:none}85%{transform:rotate(-3deg)}88%{transform:rotate(3deg)}91%{transform:rotate(-2deg)}95%{transform:rotate(1.5deg)}}
@@ -80,6 +90,7 @@ const EMBRULHO = `<svg viewBox="0 0 300 270" aria-hidden="true">
 </g></svg>`;
 const CHAO = `<svg class="natal-chao" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120C180 60 320 70 520 110S900 150 1200 70V220H0Z" fill="#5a5688"/><path d="M0 170C220 110 420 120 620 150S1000 170 1200 130V220H0Z" fill="#cfd3ec"/><path d="M0 196C260 160 520 176 760 184S1080 184 1200 172V220H0Z" fill="#f3f4ff"/></svg>`;
 
+const CARIMBO = `<svg class="natal-carimbo" viewBox="0 0 100 100" role="img" aria-label="Carimbo da Administração"><g fill="none" stroke="#b3202b"><rect x="5" y="5" width="90" height="90" rx="9" stroke-width="5"/><rect x="12" y="12" width="76" height="76" rx="5" stroke-width="1.6"/></g><g fill="#b3202b" text-anchor="middle" font-family="Georgia,serif" font-weight="700"><text x="50" y="59" font-size="28" textLength="62">ADM</text><text x="50" y="29" font-size="10" textLength="62">SHOGUN</text><text x="50" y="80" font-size="10" textLength="62">JIDAI</text></g></svg>`;
 const el = (tag, props = {}, ...filhos) => { const n = Object.assign(document.createElement(tag), props); n.append(...filhos); return n; };
 const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -165,10 +176,15 @@ export function mostrarPresente(aviso, nick, aoFechar) {
     ganhos.append(el("li", {}, el("span", {}, ...(icone ? [el("img", { src:icone, alt:"" })] : []), item.name || item.itemId), el("b", { textContent:`×${Number(item.quantidade) || 1}` })));
   }
   if (d.levelAfter > d.levelBefore) ganhos.append(el("li", {}, el("span", { textContent:"Subiu de nível" }), el("b", { textContent:`${d.levelBefore} para ${d.levelAfter}` })));
+  // Texto próprio de cada jogador: de um lado os reportes, do outro a evolução.
+  const feitos = [["Seus reportes", d.reportes], ["Sua evolução", d.evolucao]].filter(([, texto]) => texto)
+    .map(([titulo, texto]) => el("div", {}, el("h3", { textContent:titulo }), el("p", { textContent:texto })));
   const guardar = el("button", { type:"button", className:"natal-botao", textContent:"Guardar o presente" });
+  const assinatura = el("div", { className:"natal-assina" }, el("p", {}, "Ass.: Administração", el("br"), "Shogun Jidai"));
+  assinatura.insertAdjacentHTML("beforeend", CARIMBO);
   const rolo = el("section", { className:"natal-rolo" }, el("div", { className:"natal-vara" }),
     el("div", { className:"natal-papel" }, el("div", { className:"natal-texto" }, el("div", {},
-      el("h2", { textContent:aviso.title || "Feliz Natal!" }), el("p", { textContent:aviso.message || "" }), ganhos, guardar))),
+      el("h2", { textContent:aviso.title || "Feliz Natal!" }), el("p", { textContent:aviso.message || "" }), ...(feitos.length ? [el("div", { className:"natal-feitos" }, ...feitos)] : []), ganhos, assinatura, guardar))),
     el("div", { className:"natal-vara" }));
 
   const caixa = el("dialog", { className:"natal" }, el("div", { className:"natal-lua" }));

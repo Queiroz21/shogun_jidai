@@ -1,7 +1,7 @@
 // Presente de Natal: credita ryous, XP e itens e cria o aviso "presente_natal", que abre a animação de natal.js.
 // Uso: node tools/natal/presentear.mjs CAMINHO/presentes.json [--aplicar]
 // Sem --aplicar: só mostra. A lista tem dados de jogadores: guarde fora do repositório.
-// presentes.json: [{ "ficha":"ID", "ryous":0, "xp":0, "itens":{"id-do-catalogo":1}, "titulo":"...", "mensagem":"..." }]
+// presentes.json: [{ "ficha":"ID", "ryous":0, "xp":0, "itens":{"id-do-catalogo":1}, "titulo":"...", "mensagem":"...", "reportes":"opcional", "evolucao":"opcional" }]
 // Cada ficha recebe uma vez só: o registro natal-2026-{ficha} tem ID fixo e o banco recusa o segundo.
 import fs from "node:fs";
 import os from "node:os";
@@ -73,7 +73,7 @@ for (const p of lista) {
         adminNick:"Staff Shogun Jidai", xpComment:"Presente de Natal 2026", itemsAdded:ganhos, itemsRemoved:[], source:"fichas", rewardEvent:EVENTO, dateAdded:agora, date:agora }),
       // read:true evita o aviso comum em aba aberta com o código antigo; a animação olha o campo "aberto".
       criar(`notifications/${chave}`, { receiverId:id, type:"presente_natal", title:p.titulo, message:p.mensagem,
-        details:{ xpAmount:p.xp, ryous:p.ryous, levelBefore:antes, levelAfter:nivel, itemsAdded:ganhos }, read:true, aberto:false, createdAt:agora })
+        details:{ xpAmount:p.xp, ryous:p.ryous, levelBefore:antes, levelAfter:nivel, itemsAdded:ganhos, ...(p.reportes ? { reportes:p.reportes } : {}), ...(p.evolucao ? { evolucao:p.evolucao } : {}) }, read:true, aberto:false, createdAt:agora })
     ] }) });
     feitos++;
   } catch (erro) { falhas++; console.log(`FALHOU | ${p.ficha} | ${erro.message}`); }
