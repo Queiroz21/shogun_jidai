@@ -1,7 +1,7 @@
 import { auth, db } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap3";
-import { ehPresente, mostrarPresente, presenteLiberado } from "./natal.js?v=natal1";
+import { ehPresente, mostrarPresente, presenteLiberado } from "./natal.js?v=natal2";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { collection, doc, limit, onSnapshot, orderBy, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 

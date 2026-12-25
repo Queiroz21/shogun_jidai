@@ -177,10 +177,10 @@ export function mostrarPresente(aviso, nick, aoFechar) {
   }
   if (d.levelAfter > d.levelBefore) ganhos.append(el("li", {}, el("span", { textContent:"Subiu de nível" }), el("b", { textContent:`${d.levelBefore} para ${d.levelAfter}` })));
   // Texto próprio de cada jogador: de um lado os reportes, do outro a evolução.
-  const feitos = [["Seus reportes", d.reportes], ["Sua evolução", d.evolucao]].filter(([, texto]) => texto)
+  const feitos = [["Seus reportes", d.reportes], ["Sua evolução", d.evolucao], ["Seus jutsus", d.jutsus], ["Nosso obrigado", d.obrigado]].filter(([, texto]) => texto)
     .map(([titulo, texto]) => el("div", {}, el("h3", { textContent:titulo }), el("p", { textContent:texto })));
   const guardar = el("button", { type:"button", className:"natal-botao", textContent:"Guardar o presente" });
-  const assinatura = el("div", { className:"natal-assina" }, el("p", {}, "Ass.: Administração", el("br"), "Shogun Jidai"));
+  const assinatura = el("div", { className:"natal-assina" }, el("p", {}, `Ass.: ${d.assinatura || "Administração"}`, el("br"), "Shogun Jidai"));
   assinatura.insertAdjacentHTML("beforeend", CARIMBO);
   const rolo = el("section", { className:"natal-rolo" }, el("div", { className:"natal-vara" }),
     el("div", { className:"natal-papel" }, el("div", { className:"natal-texto" }, el("div", {},
