@@ -1,8 +1,9 @@
 import { auth, db } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap3";
+import { ehPresente, mostrarPresente, presenteLiberado } from "./natal.js?v=natal1";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { collection, limit, onSnapshot, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, doc, limit, onSnapshot, orderBy, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // v2: reapresenta uma vez os avisos que ficavam escondidos ou não apareciam.
 const seenKey = uid => `shogun-jidai:avisos-vistos-v2:${uid}`;
@@ -86,16 +87,37 @@ async function listenForNotices(user) {
   let dialog = null;
   let fresh = [];
 
+  const guardarVistos = () => {
+    try { localStorage.setItem(seenKey(user.uid), JSON.stringify([...new Set([...readSeen(user.uid), ...dismissed])].slice(-300))); } catch {}
+  };
   const dismiss = () => {
     fresh.forEach(notice => dismissed.add(notice.id));
-    try { localStorage.setItem(seenKey(user.uid), JSON.stringify([...new Set([...readSeen(user.uid), ...dismissed])].slice(-300))); } catch {}
+    guardarVistos();
     dialog?.remove();
     dialog = null;
   };
 
+  // O presente de Natal tem tela própria e vem antes dos avisos comuns. O script grava o aviso já como lido,
+  // para uma aba aberta com o código antigo não mostrá-lo como aviso comum; quem controla é o campo "aberto", que vale em todos os aparelhos.
+  let presenteAberto = false;
+  const abrirPresente = presente => {
+    presenteAberto = true;
+    mostrarPresente(presente, nickOf(presente.receiverId), () => {
+      dismissed.add(presente.id);
+      guardarVistos();
+      updateDoc(doc(db, "notifications", presente.id), { aberto:true }).catch(error => console.warn("Presente não marcado como aberto", error));
+      presenteAberto = false;
+      render();
+    });
+  };
+
   const render = () => {
+    if (presenteAberto) return;
     const seen = new Set([...readSeen(user.uid), ...dismissed]);
-    fresh = [...byFicha.values()].flat().filter(notice => notice.read !== true && !seen.has(notice.id))
+    const novos = [...byFicha.values()].flat().filter(notice => !seen.has(notice.id));
+    const presente = presenteLiberado() && novos.find(notice => ehPresente(notice) && notice.aberto !== true);
+    if (presente) { dialog?.remove(); dialog = null; abrirPresente(presente); return; }
+    fresh = novos.filter(notice => notice.read !== true && !ehPresente(notice))
       .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     if (!fresh.length) { dialog?.remove(); dialog = null; return; }
 
@@ -158,7 +180,7 @@ async function listenForNotices(user) {
   stopListening = ids.map(id => onSnapshot(
     query(collection(db, "notifications"), where("receiverId", "==", id), orderBy("createdAt", "desc"), limit(10)),
     snapshot => {
-      byFicha.set(id, snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      byFicha.set(id, snapshot.docs.map(item => ({ id: item.id, ...item.data() })));
       render();
     },
     error => console.warn(`Avisos da ficha ${id} indisponíveis`, error)
