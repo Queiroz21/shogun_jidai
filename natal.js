@@ -1,7 +1,7 @@
 // Presente de Natal: abre uma vez por ficha, na primeira página carregada a partir do dia 25/12 (horário de Brasília).
 // O crédito já foi feito por tools/natal/presentear.mjs; aqui é só a animação do aviso "presente_natal".
 const ABERTURA = Date.parse("2026-12-25T00:00:00-03:00");
-export const ehPresente = aviso => aviso?.type === "presente_natal";
+export const ehPresente = aviso => ["presente_natal", "presente_natal_adm"].includes(aviso?.type);
 export const presenteLiberado = () => Date.now() >= ABERTURA;
 
 const CSS = `
@@ -58,10 +58,18 @@ const CSS = `
 .natal-ganhos img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
 .natal-assina{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin:0 0 20px;text-align:right}
 .natal-rolo .natal-assina p{margin:0;font-size:17px;line-height:1.35;font-style:italic}
-.natal-carimbo{flex:none;width:84px;transform:rotate(-9deg);mix-blend-mode:multiply}
+.natal-carimbo{flex:none;color:#b3202b;width:84px;transform:rotate(-9deg);mix-blend-mode:multiply}
 .natal-lido .natal-carimbo{animation:natal-carimba .4s cubic-bezier(.5,0,.9,.6) 1.5s both}
 /* Tela larga: ganhos em duas colunas, para o carimbo caber sem rolar. */
 @media (min-width:860px){.natal-rolo{width:min(780px,100%)}.natal-ganhos{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.natal-ganhos li{min-height:42px}.natal-texto>div{padding-block:20px}}
+/* Versão da equipe (ADM): pergaminho azul-noite com ouro. */
+.natal-adm .natal-rolo{color:#f1e4c3}
+.natal-adm .natal-papel{background:linear-gradient(90deg,#0d1230,#1b2350 9%,#232c60 50%,#1b2350 91%,#0d1230)}
+.natal-adm .natal-texto>div{border-inline:2px solid #d9ab52}
+.natal-adm .natal-vara{background:linear-gradient(#f3d388,#c08d3a 60%,#805718)}
+.natal-adm :is(.natal-rolo h2,.natal-feitos h3,.natal-ganhos b){color:#f6cf7b}
+.natal-adm :is(.natal-ganhos,.natal-ganhos li){border-color:#a07c3c}
+.natal-adm .natal-carimbo{mix-blend-mode:normal;color:#f3c566}
 @keyframes natal-carimba{0%{opacity:0;transform:rotate(-20deg) scale(2.4)}80%{opacity:1;transform:rotate(-9deg) scale(.93)}100%{transform:rotate(-9deg)}}
 @keyframes natal-surge{from{opacity:0}}
 @keyframes natal-cai{0%{transform:translateY(-90vh) rotate(-9deg)}62%{transform:none}76%{transform:translateY(-26px) rotate(2deg)}88%{transform:none}94%{transform:translateY(-6px)}100%{transform:none}}
@@ -90,7 +98,7 @@ const EMBRULHO = `<svg viewBox="0 0 300 270" aria-hidden="true">
 </g></svg>`;
 const CHAO = `<svg class="natal-chao" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120C180 60 320 70 520 110S900 150 1200 70V220H0Z" fill="#5a5688"/><path d="M0 170C220 110 420 120 620 150S1000 170 1200 130V220H0Z" fill="#cfd3ec"/><path d="M0 196C260 160 520 176 760 184S1080 184 1200 172V220H0Z" fill="#f3f4ff"/></svg>`;
 
-const CARIMBO = `<svg class="natal-carimbo" viewBox="0 0 100 100" role="img" aria-label="Carimbo da Administração"><g fill="none" stroke="#b3202b"><rect x="5" y="5" width="90" height="90" rx="9" stroke-width="5"/><rect x="12" y="12" width="76" height="76" rx="5" stroke-width="1.6"/></g><g fill="#b3202b" text-anchor="middle" font-family="Georgia,serif" font-weight="700"><text x="50" y="59" font-size="28" textLength="62">ADM</text><text x="50" y="29" font-size="10" textLength="62">SHOGUN</text><text x="50" y="80" font-size="10" textLength="62">JIDAI</text></g></svg>`;
+const CARIMBO = `<svg class="natal-carimbo" viewBox="0 0 100 100" role="img" aria-label="Carimbo da Administração"><g fill="none" stroke="currentColor"><rect x="5" y="5" width="90" height="90" rx="9" stroke-width="5"/><rect x="12" y="12" width="76" height="76" rx="5" stroke-width="1.6"/></g><g fill="currentColor" text-anchor="middle" font-family="Georgia,serif" font-weight="700"><text x="50" y="59" font-size="28" textLength="62">ADM</text><text x="50" y="29" font-size="10" textLength="62">SHOGUN</text><text x="50" y="80" font-size="10" textLength="62">JIDAI</text></g></svg>`;
 const el = (tag, props = {}, ...filhos) => { const n = Object.assign(document.createElement(tag), props); n.append(...filhos); return n; };
 const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -187,7 +195,7 @@ export function mostrarPresente(aviso, nick, aoFechar) {
       el("h2", { textContent:aviso.title || "Feliz Natal!" }), el("p", { textContent:aviso.message || "" }), ...(feitos.length ? [el("div", { className:"natal-feitos" }, ...feitos)] : []), ganhos, assinatura, guardar))),
     el("div", { className:"natal-vara" }));
 
-  const caixa = el("dialog", { className:"natal" }, el("div", { className:"natal-lua" }));
+  const caixa = el("dialog", { className:d.estilo === "adm" ? "natal natal-adm" : "natal" }, el("div", { className:"natal-lua" }));
   caixa.insertAdjacentHTML("beforeend", CHAO);
   caixa.append(canvas, el("div", { className:"natal-palco" }, chamada, embrulho, rolo));
   caixa.tabIndex = -1;
