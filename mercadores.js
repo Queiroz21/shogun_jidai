@@ -308,13 +308,14 @@ async function openStall(merchant) {
     const [goods, ficha] = await Promise.all([offerOf(route), getDoc(doc(db, "fichas", fichaId))]);
     if (!live()) return;
     let balance = Number(ficha.data()?.ryous || 0);
+    const frozen = ficha.data()?.progressionStatus === "legacy_frozen";  // o banco recusa compra de ficha legada
     const rows = goods.map(item => {
       let { left } = item, sure = false;
       const stock = el("small"), buy = el("button", { type:"button" });
       const update = () => {
         stock.textContent = item.marcada ? (left ? "Peça única" : "Alguém já levou") : left ? `Restam ${left}` : "Esgotado";
-        buy.disabled = !left || balance < item.preco;
-        buy.textContent = !left ? (item.marcada ? "Levada" : "Esgotado") : balance < item.preco ? ryous(item.preco) : sure ? "Confirmar compra" : `Comprar · ${ryous(item.preco)}`;
+        buy.disabled = frozen || !left || balance < item.preco;
+        buy.textContent = !left ? (item.marcada ? "Levada" : "Esgotado") : frozen || balance < item.preco ? ryous(item.preco) : sure ? "Confirmar compra" : `Comprar · ${ryous(item.preco)}`;
         buy.classList.toggle("certeza", sure && !buy.disabled);
       };
       buy.addEventListener("click", async () => {
@@ -343,7 +344,7 @@ async function openStall(merchant) {
     rows.forEach(row => row.update());
     shelf.replaceChildren(...rows.map(row => row.node));
     purse.textContent = `Você tem ${ryous(balance)}`;
-    message.textContent = goods.length ? "" : "A carroça está vazia agora. Tente de novo mais tarde.";
+    message.textContent = frozen ? "Esta ficha é antiga e está congelada. Para comprar, troque de ficha em “Jogando como”." : goods.length ? "" : "A carroça está vazia agora. Tente de novo mais tarde.";
   } catch (error) {
     console.warn("Mercador indisponível", error);
     if (live()) message.textContent = "Não deu para abrir a banca agora. Feche e toque no mercador de novo.";

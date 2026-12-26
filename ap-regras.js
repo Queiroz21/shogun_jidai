@@ -36,11 +36,7 @@ export const tituloAP = pontos => ehNukenin(pontos) ? `${faixaAP(pontos)} · Nuk
 // O rank SS vale como S. Item sem rank não tem valor.
 export const rankAP = rank => rank === "SS" ? "S" : AP.doacao[rank] ? rank : "";
 export const valorUnitario = (rank, preferido) => rankAP(rank) ? AP.doacao[rankAP(rank)] + (preferido ? AP.bonusPreferido : 0) : 0;
-// +10% quando o material é destinado à obra da vila; meio ponto arredonda para cima.
-export const comBonusDaObra = valor => Math.floor((valor * 11 + 5) / 10);
-export function valorDoacao(rank, unidades, { preferido = false, obra = false } = {}) {
-  const valor = valorUnitario(rank, preferido) * unidades;
-  return obra ? comBonusDaObra(valor) : valor;
-}
+// O bônus vale para o material de preferência e para o que é doado a um prédio prioritário do líder. Os dois não se somam.
+export const valorDoacao = (rank, unidades, { preferido = false, prioridade = false } = {}) => valorUnitario(rank, preferido || prioridade) * unidades;
 // Roubo é a doação ao contrário.
 export const valorRoubo = (rank, unidades, preferido) => -valorDoacao(rank, unidades, { preferido });

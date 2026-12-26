@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css?v=ficha-nome1">
-  <link rel="stylesheet" href="mapa.css?v=mercadores3">
+  <link rel="stylesheet" href="mapa.css?v=espiao1">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=ranka1">
@@ -203,10 +203,15 @@
     </section>
   </dialog>
 
+  <dialog id="closed-village" aria-labelledby="closed-village-name">
+    <header><span id="closed-village-icon"></span><div><h2 id="closed-village-name"></h2><p id="closed-village-facts"></p></div><button type="button" id="close-closed-village" aria-label="Fechar">×</button></header>
+    <div id="closed-village-body" aria-live="polite"></div>
+  </dialog>
+
   <dialog id="region-dialog">
     <section class="region-window">
       <header>
-        <div><span id="region-icon"></span><div><h2 id="region-title">Região</h2><span id="region-biome" class="region-biome"></span><p id="region-description"></p><div id="region-occupants" class="region-occupants"></div><small id="region-coordinates"></small><div id="region-scale" class="region-scale" hidden><span>Escala: <b id="region-scale-label"></b></span><small id="region-territory"></small><small id="region-lots"></small><small id="region-disputes" class="region-disputes"></small><button type="button" id="region-reino-toggle" class="region-reino-toggle" hidden></button><div id="region-colors" class="village-colors" hidden></div><div id="region-members" class="village-members" hidden></div></div></div></div>
+        <div><span id="region-icon"></span><div><h2 id="region-title">Região</h2><span id="region-biome" class="region-biome"></span><p id="region-spying" class="region-spying" hidden></p><p id="region-description"></p><div id="region-occupants" class="region-occupants"></div><small id="region-coordinates"></small><div id="region-scale" class="region-scale" hidden><span>Escala: <b id="region-scale-label"></b></span><small id="region-territory"></small><small id="region-lots"></small><small id="region-disputes" class="region-disputes"></small><button type="button" id="region-reino-toggle" class="region-reino-toggle" hidden></button><div id="region-colors" class="village-colors" hidden></div><div id="region-members" class="village-members" hidden></div><div id="region-guests" class="village-members village-guests" hidden></div></div></div></div>
         <div class="region-header-actions"><button type="button" id="export-region-map">Salvar foto</button><button type="button" id="delete-location" hidden>Excluir local</button><button type="button" id="toggle-region-details" aria-expanded="false">Detalhes</button><button type="button" id="close-region">×</button></div>
       </header>
       <div id="village-lots" class="village-lots" hidden></div>
@@ -267,7 +272,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=mercadores4"></script>
+  <script type="module" src="mapa.js?v=espiao1"></script>
   <script defer src="mapa-zonas.js?v=mercadores2"></script>
   <script type="module" src="origem-ficha.js?v=ficha-ativa1"></script>
 </body>

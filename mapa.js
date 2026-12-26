@@ -10,7 +10,12 @@ import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBento
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=caixas1";
-import { startMerchants } from "./mercadores.js?v=mercadores4";
+import { startMerchants } from "./mercadores.js?v=mercadores5";
+import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap6";
+import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=espiao1";
+import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=espiao1";
+import { scaleByMembers, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
+import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=espiao1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -153,18 +158,6 @@ const occupantList = item => (Array.isArray(item?.occupants) ? item.occupants : 
 const occupantTags = item => occupantList(item).map(key => `<span class="occupant-tag ${key}">${OCCUPANT_LABELS[key]}</span>`).join("");
 const typeLabel = type => TYPE_LABELS[type] || type || "Local";
 function iconType(type) { return ICON_PATHS[type] ? type : "ponto"; }
-// Escalas de evolução das vilas (docs/escalas-de-evolucao-do-mapa.md). A vila cresce conforme os clãs que se juntam nela.
-const VILLAGE_SCALES = [
-  // radiusKm = território no mapa mundi; lots = quantos lotes (mapas locais) a vila pode abrir.
-  // País e Reino não têm raio fixo: partem de 300 km e crescem reivindicando território (que precisam manter).
-  { id:"assentamento", label:"Assentamento", rule:"1 clã solo", radiusKm:5, lots:2 },
-  { id:"povoado", label:"Povoado", rule:"2 clãs", radiusKm:15, lots:4 },
-  { id:"vilarejo", label:"Vilarejo", rule:"2 clãs com mais de 3 players cada, ou 3 clãs", radiusKm:30, lots:8 },
-  { id:"aldeia", label:"Aldeia", rule:"3 clãs com 4 pessoas cada, ou 4 clãs", radiusKm:75, lots:16 },
-  { id:"aldeia-oculta", label:"Aldeia Oculta", rule:"4 clãs com 5 pessoas cada, ou +5 clãs, com prédios avançados", radiusKm:150, lots:32 },
-  { id:"pais", label:"País", rule:"mais de 6 clãs", radiusKm:300, lots:64, claims:true },
-  { id:"reino", label:"Reino", rule:"domina mais da metade de outra região, além da sua", radiusKm:300, lots:128, claims:true }
-];
 const villageScale = item => VILLAGE_SCALES.find(scale => scale.id === item?.scale) || VILLAGE_SCALES[0];
 // Cor da vila (folha de ícones do Sr. Queiroz: 7 escalas x 7 cores). O dono do local escolhe.
 const VILLAGE_COLORS = [
@@ -359,15 +352,37 @@ function lotLocation(home, dx, dy) {
 }
 const isRealVillage = location => location?.type === "vila" && !String(location.id).startsWith("base-") && !String(location.id).startsWith("pending-") && !location.privateSecret;
 // Vila de exemplo (País de Hinode): todos veem, só a ADM mexe (as regras do Firestore também travam).
-const ADMIN_ONLY_VILLAGES = new Set(["pais-exemplo-hinode"]);
+const ADMIN_ONLY_VILLAGES = new Set([VILA_ABERTA]);
 const lockedForPlayers = home => ADMIN_ONLY_VILLAGES.has(home?.id) && !isAdmin;
+// ---------- Vila fechada: quem é de fora vê por dentro só como convidado ou espionando ----------
+let bannedVillages = new Set();   // vilas que baniram a ficha ativa
+let spying = null;                // { homeId, level, until } enquanto o espião olha a vila
+const isGuest = home => (home?.convidados || []).includes(currentFichaId);
+const isSpyingOn = home => spying?.homeId === home?.id && spying.until > new Date();
+function isInsider(home) {
+  if (home?.type !== "vila" || home.errantSettlement || home.id === VILA_ABERTA || isAdmin) return true;
+  if (isVillageOwner(home) || isVillageMember(home) || isGuest(home)) return true;
+  const clan = home.cla || home.clan;
+  return Boolean(clan) && !bannedVillages.has(home.id) && fichaDoCla({ ...currentFicha, cla:clanSlug(currentFicha?.cla) }, { cla:clanSlug(clan) });
+}
+// Rota com cena aprovada, desta ficha, que termina perto da vila.
+const arrivalRoute = home => worldRoutes.find(route => route.sceneApproved === true && route.end
+  && (route.travelers || []).includes(currentFichaId) && pointDistanceKm(route.end, home) <= ALCANCE_KM);
+function openClosedVillage(home) {
+  const scale = villageScale(home);
+  return abrirVilaFechada({
+    vila:home, icone:locationIcon(home.type, home), escala:scale.label, territorio:home.clanBase ? "" : `território de ${scale.radiusKm} km`,
+    uid:currentUser.uid, fichaId:currentFichaId, ficha:currentFicha, rota:arrivalRoute(home),
+    entrar:(level, until) => { spying = { homeId:home.id, level, until }; saveHere(home); openRegion(home); }
+  });
+}
+const spyLevel = home => !isInsider(home) && isSpyingOn(home) ? spying.level : 0;
 const canManageVillage = home => isRealVillage(home) && currentUser && (isAdmin || isVillageOwner(home));
 async function loadVillageLots(home) {
   villageHome = home; villageLots = new Map();
   if (!isRealVillage(home)) return;
   try {
-    const snapshot = await getDocs(query(collection(db, "map_village_lots"), where("locationId", "==", home.id), limit(200)));
-    snapshot.docs.forEach(item => { const data = { id:item.id, ...item.data() }; villageLots.set(lotKey(data.dx, data.dy), data); });
+    (await lotesDaVila(home.id)).forEach(lot => villageLots.set(lotKey(lot.dx, lot.dy), lot));
   } catch (error) { /* sem a coleção ainda (regras não publicadas): fica só o lote central */ }
 }
 const hasLot = (dx, dy) => (!dx && !dy) || villageLots.has(lotKey(dx, dy));
@@ -398,6 +413,7 @@ async function createLot(dx, dy) {
       pieces:[], createdBy:currentUser.uid, createdAt:serverTimestamp()
     };
     await setDoc(doc(db, "map_village_lots", lotDocId(home, dx, dy)), data);
+    await atualizarDefesas([home]);
     villageLots.set(lotKey(dx, dy), { id:lotDocId(home, dx, dy), ...data });
     await openRegion(lotLocation(home, dx, dy), { exact:true });
     document.getElementById("village-lots-message").textContent = model.mine ? `⛏ Sorte! Esse lote tem uma ${model.mine.name.toLowerCase()}.` : "Lote aberto. Ele encaixa nas bordas dos lotes vizinhos.";
@@ -874,7 +890,7 @@ function openClanBase(clan) {
   const base = clanBases.find(item => clanSlug(item.clan) === clanSlug(clan));
   if (!base || !canSeeMapPoint(base) || placing || fogPlacing) return;
   if (routeMode) { addRoutePoint(base); return; }
-  closeSheet(); focusLocation(base); saveHere(base); openRegion(base);
+  closeSheet(); focusLocation(base); if (isInsider(base)) saveHere(base); openRegion(base);
 }
 
 // Amostra pequena da imagem do mapa para saber se um ponto é mar ou terra.
@@ -954,7 +970,7 @@ function renderLocations(filter = "") {
     }
     event.stopPropagation();
     const item = locations.find(location => location.id === button.dataset.id);
-    if (item) { closeSheet(); focusLocation(item); saveHere(item); openRegion(item); }
+    if (item) { closeSheet(); focusLocation(item); if (isInsider(item)) saveHere(item); openRegion(item); }
   }));
   document.getElementById("go-here").hidden = !hereLocation();
   const home = ownStartingPlace();
@@ -1301,6 +1317,8 @@ const myVillages = () => locations.filter(item => item.type === "vila" && !item.
 async function villageHasBuilding(village, buildingId) {
   const has = pieces => (pieces || []).some(piece => String(piece.type || "").replace(/^v:/, "") === buildingId);
   try {
+    const index = await indiceDaVila(village.id);
+    if (index) return index.predios.includes(buildingId);
     const design = await getDoc(doc(db, "map_region_designs", village.id));
     if (design.exists() && has(design.data().pieces)) return true;
     const lots = await getDocs(query(collection(db, "map_village_lots"), where("locationId", "==", village.id), limit(200)));
@@ -2187,6 +2205,7 @@ function syncKitchenButton(home) {
 }
 async function openRegion(location, { exact = false } = {}) {
   const home = homeOf(location);
+  if (!isInsider(home) && !isSpyingOn(home)) return openClosedVillage(home);
   if (!location.lot || villageHome?.id !== home.id) await loadVillageLots(home);
   // Entrando pela vila (mapa mundi), vai direto ao lote central escolhido pelo líder.
   if (!exact && !location.lot && isRealVillage(home)) {
@@ -2456,7 +2475,7 @@ async function refreshVillageStock(home, reset = false) {
   const select = document.getElementById("region-build-mokuton");
   const list = document.getElementById("region-stock-list");
   const message = document.getElementById("region-stock-message");
-  const canRead = isRealVillage(home) && (isAdmin || isVillageOwner(home) || isVillageMember(home));
+  const canRead = isRealVillage(home) && (isAdmin || isVillageOwner(home) || isVillageMember(home) || spyLevel(home) >= 3);
   panel.hidden = !canRead;
   funding.hidden = !canRead || !(isAdmin || isVillageOwner(home) || isVillageVice(home));
   list.replaceChildren();
@@ -2707,6 +2726,7 @@ document.getElementById("save-region").addEventListener("click", async event => 
       if (debited && homeOf(currentRegion)?.id === home.id) refreshVillageStock(home, true);
     } else if (location.lot) await updateDoc(design, fields);
     else await setDoc(design, fields);
+    if (isRealVillage(home)) await atualizarDefesas([home]);
     if (location !== currentRegion) return;
     if (currentRegion.lot) {
       const cached = villageLots.get(lotKey(currentRegion.lot.dx, currentRegion.lot.dy));
@@ -3173,7 +3193,12 @@ function syncRegionScale(location) {
   const current = villageColor(location).id;
   const colors = document.getElementById("region-colors");
   colors.hidden = !canColor;
-  renderVillageMembers(realLocation || location.clanBase ? location : null);
+  const spy = spyLevel(location);
+  const spyNote = document.getElementById("region-spying");
+  spyNote.hidden = !spy;
+  if (spy) spyNote.textContent = `🥷 Espionando até ${spying.until.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" })}. ${spy >= 3 ? "Você também vê o estoque e os moradores." : "O estoque e os moradores continuam escondidos."}`;
+  mostrarConvidados(location, isRealVillage(location) && !location.lot && (isAdmin || isVillageOwner(location)) && !lockedForPlayers(location), findFichaByNick);
+  renderVillageMembers((realLocation || location.clanBase) && (!spy || spy >= 3) ? location : null);
   colors.innerHTML = canColor ? VILLAGE_COLORS.map(color => `<button type="button" class="village-color-swatch${color.id === current ? " active" : ""}" data-village-color="${color.id}" style="--swatch:${color.hex}" title="${color.label}" aria-label="Cor ${color.label}"></button>`).join("") : "";
 }
 document.getElementById("region-colors").addEventListener("click", async event => {
@@ -3209,16 +3234,6 @@ async function fichaOf(uid) {
     catch (error) { memberFichas.set(uid, {}); }
   }
   return memberFichas.get(uid);
-}
-// Escala que os membros já permitem (regras do Sr. Queiroz). Reino não é automático.
-function scaleByMembers(clanSizes) {
-  const sizes = [...clanSizes].sort((a, b) => b - a), n = sizes.length, atLeast = (count, people) => sizes.filter(size => size >= people).length >= count;
-  if (n >= 7) return "pais";
-  if (n >= 5 || atLeast(4, 5)) return "aldeia-oculta";
-  if (n >= 4 || atLeast(3, 4)) return "aldeia";
-  if (n >= 3 || atLeast(2, 4)) return "vilarejo";
-  if (n >= 2) return "povoado";
-  return "assentamento";
 }
 // Pessoas e clãs da vila (dono + membros), lidos das fichas.
 async function villagePeople(home, members = home.members || [], memberNicks = home.memberNicks || []) {
@@ -3356,6 +3371,10 @@ async function renderVillageMembers(home) {
   if (computed !== villageScale(home).id) applyComputedScale(home, computed);
 }
 // Salva membros (e vices, se mudaram) e a escala recalculada quando quem salva pode gravá-la.
+async function findFichaByNick(nick) {
+  const found = (await getDocs(query(collection(db, "fichas"), where("nick", "==", nick), limit(1)))).docs[0];
+  return found ? { id:found.id, nick:found.data().nick || nick } : null;
+}
 async function saveMembers(home, members, memberNicks, done, { vices = null, withScale = true } = {}) {
   const update = { members, memberNicks };
   if (vices) update.vices = vices;
@@ -3734,6 +3753,7 @@ onAuthStateChanged(auth, async user => {
   readHere();
   await Promise.all([loadClanBases().catch(error => console.warn(error)), loadRoadStops()]);
   if (!hereLocationId) hereLocationId = ownStartingPlace()?.id || null;
+  if (!isAdmin) bannedVillages = new Set((await registrosDaFicha(id).catch(() => [])).filter(estaBanido).map(({ vilaId }) => vilaId));
   await loadMyPending();
   await loadAdminSecrets();
   await loadFog();
@@ -3749,6 +3769,8 @@ onAuthStateChanged(auth, async user => {
   syncRouteScenes();
   startMerchants({ routes:() => discoveredRoutes().map(routePoints), seesAll:() => isAdmin && !fogPreview, busy:() => placing || routeMode || fogPlacing, fichaId:() => currentFichaId,
     focus:point => { closeSheet(); focusLocation(point); } }).catch(error => console.warn("Mercadores indisponíveis", error));
+  // Prédio erguido por script ou antes da espionagem: a ADM refaz as defesas ao abrir o mapa.
+  if (isAdmin) atualizarDefesas([...clanBases, ...locations].filter(isRealVillage)).catch(error => console.warn("Defesas das vilas não atualizadas", error));
   requestAnimationFrame(() => {
     const here = hereLocation();
     if (here) focusLocation(here, false); else if (originPoint()) focusLocation(originPoint(), false); else centerMap();

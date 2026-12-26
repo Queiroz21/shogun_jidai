@@ -2,8 +2,10 @@
 // ap_vilas/{vilaId}__{fichaId}: total atual. .../historico/{id}: cada ganho ou perda, imutável.
 import { db } from "./oauth.js";
 import { fichaCriadora } from "./ficha-ativa.js";
+import { prediosDaVila } from "./espionagem.js?v=espiao1";
+import { prioridadesDa } from "./obras-vila.js?v=1";
 import { stageStockChange, stockEntries } from "./estoque-vila.js?v=ap1";
-import { AP, PREDIOS_DE_ALARME, ehNukenin, faixaAP, rankAP, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap1";
+import { AP, PREDIOS_DE_ALARME, ehNukenin, faixaAP, rankAP, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap2";
 import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -29,7 +31,7 @@ export const fichaDoCla = (ficha, vila) => Boolean(vila?.cla) && ficha.cla === v
 export const apInicial = (ficha, vila) => fichaDoCla(ficha, vila) ? AP.inicialNoCla : 0;
 
 // Vila criada pela própria ADM (bases de clã, Hinode) não torna a ADM parte dela. Igual a isStockMember nas regras.
-const criadaPelaAdm = vila => vila.creatorId === vila.publishedBy || vila.creatorNick === "Administração";
+export const criadaPelaAdm = vila => vila.creatorId === vila.publishedBy || vila.creatorNick === "Administração";
 
 // Vilas em que a ficha ativa é dona, membro ou ninja do clã, menos as que a baniram.
 // As regras do estoque olham a ficha da conta e as 3 últimas vinculadas.
@@ -61,12 +63,8 @@ export async function registrosDaVila(vilaId) {
 
 // A vila tem um prédio de alarme construído no mapa central ou em algum lote?
 export async function temAlarme(vilaId) {
-  const [central, lotes] = await Promise.all([
-    getDoc(doc(db, "map_region_designs", vilaId)),
-    getDocs(query(collection(db, "map_village_lots"), where("locationId", "==", vilaId), limit(200)))
-  ]);
-  return [central.data(), ...lotes.docs.map(lote => lote.data())]
-    .some(mapa => (mapa?.pieces ?? []).some(({ type }) => PREDIOS_DE_ALARME.some(id => type === `v:${id}`)));
+  const predios = await prediosDaVila(vilaId);
+  return PREDIOS_DE_ALARME.some(id => predios.includes(id));
 }
 
 export const roubosDoLider = (uid, quantos) => query(collection(db, "roubos_vilas", uid, "registros"), orderBy("criadoEm", "desc"), limit(quantos));
@@ -177,8 +175,8 @@ function gravar(transaction, { vilaId, vilaNome, fichaId, nick, ficha, vila, ant
 }
 
 // Depósito: sai da bolsa e entra no estoque, tudo junto ou nada. Cada unidade é uma doação;
-// as que passam do limite da semana entram no estoque sem render AP.
-export async function depositar(transaction, { vilaId, fichaId, item, parte, quantidade, paraObra, autor }) {
+// as que passam do limite da semana entram no estoque sem render AP. "predio" é a obra que recebe a doação, se houver.
+export async function depositar(transaction, { vilaId, fichaId, item, parte, quantidade, predio = null, autor }) {
   const bolsaRef = doc(db, "player_inventory", fichaId, "items", parte.bolsaId);
   const [vilaSnap, fichaSnap, totalSnap, bolsaSnap] = await Promise.all([
     transaction.get(doc(db, "map_locations", vilaId)),
@@ -197,17 +195,18 @@ export async function depositar(transaction, { vilaId, fichaId, item, parte, qua
   const usadas = doacoesUsadas(anterior);
   const rank = rankAP(item.rank);
   const contadas = rank && ficha.progressionStatus !== "legacy_frozen" ? Math.min(quantidade, AP.doacoesPorSemana - usadas) : 0;
-  const obra = Boolean(paraObra && vila.obraAtual);
+  const obra = Boolean(predio && prioridadesDa(vila).includes(predio.id));
+  const destino = predio ? ` para ${predio.nome}` : "";
   const [{ historyId }] = await stageStockChange(transaction, { villageId:vilaId, itemId:item.itemId, operation:"add", quantity:quantidade,
-    reason:`Depósito de ${ficha.nick}: ${item.nome}${obra ? " (para a obra)" : ""}`.slice(0, 160), actor:autor,
+    reason:`Depósito de ${ficha.nick}: ${item.nome}${destino}`.slice(0, 160), actor:autor,
     bag:{ fichaId, bolsaId:parte.bolsaId } });
   if (naBolsa > quantidade) transaction.update(bolsaRef, { quantidade:naBolsa - quantidade });
   else transaction.delete(bolsaRef);
   if (contadas <= 0) return { valor:0, contadas:0 };
-  const valor = valorDoacao(rank, contadas, { preferido:vila.materialPreferido === item.itemId, obra });
+  const valor = valorDoacao(rank, contadas, { preferido:vila.materialPreferido === item.itemId, prioridade:obra });
   gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
-    tipo:"doacao", motivo:`Doou ${contadas}× ${item.nome} (rank ${item.rank})${obra ? " para a obra" : ""}`.slice(0, 160), autor,
-    extra:{ itemId:item.itemId, rank, unidades:contadas, obra, bolsaId:parte.bolsaId, estoqueId:historyId },
+    tipo:"doacao", motivo:`Doou ${contadas}× ${item.nome} (rank ${item.rank})${destino}`.slice(0, 160), autor,
+    extra:{ itemId:item.itemId, rank, unidades:contadas, obra, predio:predio?.id ?? "", bolsaId:parte.bolsaId, estoqueId:historyId },
     contagem:{ semana:semanaAtual(), doacoes:usadas + contadas, roubos:roubosUsados(anterior) } });
   return { valor, contadas };
 }

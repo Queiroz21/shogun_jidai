@@ -14,7 +14,7 @@
   </script>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <link rel="stylesheet" href="expedicoes.css?v=ap1">
+  <link rel="stylesheet" href="expedicoes.css?v=obras1">
   <script src="portal-theme.js?v=consultas1"></script>
 </head>
 <body>
@@ -45,17 +45,18 @@
       <datalist id="stock-catalog"></datalist>
       <p id="ap-status" role="status"></p>
       <section id="ap-panel" hidden aria-labelledby="ap-titulo">
-        <h3 id="ap-titulo">Depositar da bolsa</h3>
+        <h3 id="ap-titulo">Doar para as obras da vila</h3>
         <p>O item sai da sua bolsa, entra no estoque da vila e rende Aprovação Pública (AP). <a href="aprovacao-publica.html">Como a AP funciona</a></p>
         <p id="ap-total"></p>
         <p id="ap-semana"></p>
         <p id="ap-preferido"></p>
+        <div id="obras"></div>
+        <h3>Doar outro item da bolsa</h3>
         <form id="ap-form">
           <div class="expedition-fields">
             <label>Item da bolsa<select id="ap-item" required></select></label>
             <label>Quantidade<input id="ap-quantidade" type="number" min="1" step="1" value="1" required></label>
           </div>
-          <label class="expedition-check" id="ap-obra-campo" hidden><input id="ap-obra" type="checkbox"> <span id="ap-obra-nome"></span></label>
           <p id="ap-previa" role="status"></p>
           <button id="ap-doar" type="submit">Depositar</button>
         </form>
@@ -64,8 +65,10 @@
           <h3>Pedidos da vila</h3>
           <div class="expedition-fields">
             <label>Material de preferência<input id="ap-preferido-item" list="stock-catalog" maxlength="100" autocomplete="off" placeholder="Escolha na lista"></label>
-            <label>Obra em andamento<select id="ap-obra-atual"></select></label>
+            <label>1ª prioridade de construção<select id="ap-prioridade-1"></select></label>
+            <label>2ª prioridade de construção<select id="ap-prioridade-2"></select></label>
           </div>
+          <label>Recado aos ninjas (opcional)<input id="ap-recado" maxlength="240" autocomplete="off" placeholder="Ex.: Sem hospital não aguentamos outra guerra."></label>
           <button type="submit">Salvar pedidos</button>
         </form>
         <h3>AP dos ninjas nesta vila</h3>
@@ -89,6 +92,16 @@
       </div>
     </section>
   </main>
+  <dialog id="doar-dialogo" class="roubo-dialogo doar-dialogo" aria-labelledby="doar-titulo">
+    <form id="doar-form">
+      <h2 id="doar-titulo"></h2>
+      <p id="doar-falta"></p>
+      <label>Item da sua bolsa<select id="doar-item" required></select></label>
+      <label>Quantidade<input id="doar-quantidade" type="number" min="1" step="1" required></label>
+      <p id="doar-previa" role="status"></p>
+      <div class="roubo-acoes"><button type="button" id="doar-cancelar">Cancelar</button><button type="submit" id="doar-confirmar">Doar</button></div>
+    </form>
+  </dialog>
   <dialog id="roubo-dialogo" class="roubo-dialogo" aria-labelledby="roubo-titulo">
     <div id="roubo-passo-1">
       <h2 id="roubo-titulo">Tem certeza?</h2>
@@ -104,7 +117,7 @@
       <div class="roubo-acoes"><button type="button" id="roubo-desistir">Desistir</button><button type="button" id="roubo-confirmar" class="roubo-perigo">Roubar assim mesmo</button></div>
     </div>
   </dialog>
-  <script type="module" src="estoques.js?v=ap4"></script>
+  <script type="module" src="estoques.js?v=ap6"></script>
   <script type="module" src="clas-links.js?v=links1"></script>
 </body>
 </html>

@@ -74,3 +74,28 @@
 .encounter-scene h3 { margin: 0; }
 .encounter-scene p { margin: .4rem 0; }
 .encounter-track .expedition-check { grid-column: 1 / -1; }
+
+/* Obras da vila (obras-vila.js) */
+#obras { display: grid; gap: .8rem; margin: 1rem 0; }
+#obras :is(h4, p) { margin: 0; }
+#obras small { opacity: .85; }
+.obra-evolucao { display: grid; gap: .4rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--background); }
+.obra-barra { height: .6rem; overflow: hidden; border-radius: 1rem; background: color-mix(in srgb, var(--text) 16%, transparent); }
+.obra-barra i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.obra-fala { margin: 0; padding: .6rem 1rem; border-left: 3px solid var(--accent); font-style: italic; }
+.obra-fala cite { display: block; font-size: .85rem; font-style: normal; font-weight: 700; }
+.obra-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: .75rem; }
+.obra { display: grid; align-content: start; gap: .6rem; padding: .75rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--background); }
+.obra-prioridade { border: 2px solid var(--accent); }
+.obra header { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: .6rem; }
+.obra header img { width: 64px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.obra-selo { display: block; font-size: .8rem; font-weight: 700; color: var(--accent); }
+.obra ul { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.obra li { display: grid; grid-template-columns: 1fr auto minmax(6.2rem, auto); align-items: center; gap: .5rem; font-size: .9rem; }
+.obra li button { padding: .3rem .5rem; font-size: .85rem; }
+.obra li small { text-align: center; }
+.obra-outras summary { padding: .4rem 0; font-weight: 700; cursor: pointer; }
+.obra-outras > p { margin-bottom: .7rem !important; }
+.doar-dialogo { border-color: var(--accent); }
+.doar-dialogo select { display: block; box-sizing: border-box; width: 100%; margin: .35rem 0 .7rem; padding: .55rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--text); background: var(--background); font: inherit; }
+.doar-dialogo #doar-confirmar { border-color: var(--accent); }

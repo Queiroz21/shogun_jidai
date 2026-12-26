@@ -1,7 +1,7 @@
 // Aba "AP nas vilas" da ADM: lança ganho ou perda de Aprovação Pública com motivo.
 import { db, observeSession } from "./oauth.js";
-import { lancarAP } from "./ap.js?v=ap4";
-import { AP, tituloAP } from "./ap-regras.js?v=ap1";
+import { lancarAP } from "./ap.js?v=ap6";
+import { AP, tituloAP } from "./ap-regras.js?v=ap2";
 import {
   collection, getDocs, limit, query, runTransaction, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";

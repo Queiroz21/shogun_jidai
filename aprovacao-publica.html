@@ -47,7 +47,7 @@
         <li>Rendem AP até <span data-ap="limite"></span> doações por semana em cada vila. Cada unidade conta como uma doação. A contagem zera na virada de domingo para segunda, à meia-noite de Brasília.</li>
         <li>Depois do limite, você ainda pode depositar, mas sem ganhar AP.</li>
         <li>O dono da vila escolhe o material de preferência, que rende +<span data-ap="preferido"></span> AP por unidade em qualquer rank.</li>
-        <li>Material da receita da obra em andamento rende 10% a mais quando você o destina à obra. Meio ponto arredonda para cima.</li>
+        <li>O líder escolhe até 2 prédios prioritários. Material da receita deles, doado para o prédio, rende +<span data-ap="preferido"></span> AP por unidade. O bônus não se soma ao do material de preferência.</li>
         <li>O rank SS vale como S. Item sem rank entra no estoque sem render AP.</li>
       </ul>
     </section>
@@ -76,7 +76,7 @@
     </section>
   </main>
   <script type="module">
-    import { AP, heroiLocal, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap1";
+    import { AP, heroiLocal, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap2";
     const texto = { inicial:AP.inicialNoCla, limite:AP.doacoesPorSemana, roubos:AP.roubosPorSemana, preferido:AP.bonusPreferido, nukenin:AP.nukenin };
     for (const alvo of document.querySelectorAll("[data-ap]")) alvo.textContent = texto[alvo.dataset.ap];
     function linhas(id, valores) {
