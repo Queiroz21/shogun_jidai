@@ -59,7 +59,7 @@
   "Guren": "Cultivam cristais roxos que brotam do chão entre os rios. Calmos e perfeccionistas, ergueram defesas de ametista quando os feudos vizinhos começaram a disputar terra, e elas ficaram mais fortes do que o treino deles faria esperar.",
   "Kamikaze Roxo": "As colmeias roxas do clã zumbem no planalto, e o ar em volta cheira a veneno. Num mundo onde qualquer clã pode invadir o vizinho, poucos se arriscam perto delas. Os enxames guardam as toxinas do ambiente para devolvê-las num ataque explosivo.",
   "Tsuchigumo": "Guardam uma biblioteca escavada na rocha da Ilha Rochosa do Sul, cheia de pergaminhos selados. Depois do selo que apagou Uzushiogakure, passaram a estudar cada traço de fuuinjutsu com medo e fascínio. Escritores de selos, ampliam e reforçam técnicas de selamento como ninguém.",
-  "Kamizuru": "Vivem em casas em forma de favo, com mel escorrendo pelas paredes. Já nascem com contrato com as Abelhas Kamizuru, invocação exclusiva do clã, e desde que não existe Daimiyo para julgar disputas, ficam furiosos com quem mexe na colmeia.",
+  "Kamizuru": "Vivem em casas em forma de favo, com mel escorrendo pelas paredes. Já nascem com contrato com as abelhas Abeille Royale, invocação exclusiva do clã, e desde que não existe Daimiyo para julgar disputas, ficam furiosos com quem mexe na colmeia.",
   "Akimichi": "No alto do Planalto Central, os fornos dos Akimichi nunca esfriam e todo dia tem banquete. Em tempos de escassez, a mesa deles virou o lugar onde os clãs da Região da Pedra fazem acordos. Transformam o próprio corpo numa armadura viva e resolvem qualquer briga à mesa.",
   "Amagiri": "Escondidos numa névoa que nunca sai dos morros entre os rios, os Amagiri não mandaram ninguém ao Redemoinho, e por isso ainda existem. Mestres da ocultação, na montanha nem os melhores sensores encontram o grupo deles.",
   "Shimura": "Errantes que treinam num mosteiro em ruínas onde o vento some de repente. O lugar já foi templo de uma pequena nação, antes de ela cair para o crime. Aprendem a respirar o silêncio e a cortar com o vácuo, deixando o Fuuton muito mais letal.",
@@ -352,7 +352,7 @@
   "Kamizuru": [
    [
     "Outros jogadores podem ter as abelhas?",
-    "Não. As Abelhas Kamizuru são exclusivas do clã."
+    "Não. As abelhas Abeille Royale são exclusivas do clã."
    ],
    [
     "Quantas invocações?",
