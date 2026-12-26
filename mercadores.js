@@ -314,7 +314,7 @@ async function openStall(merchant) {
       const update = () => {
         stock.textContent = item.marcada ? (left ? "Peça única" : "Alguém já levou") : left ? `Restam ${left}` : "Esgotado";
         buy.disabled = !left || balance < item.preco;
-        buy.textContent = !left ? (item.marcada ? "Levada" : "Esgotado") : balance < item.preco ? "Ryous insuficientes" : sure ? "Confirmar compra" : `Comprar · ${ryous(item.preco)}`;
+        buy.textContent = !left ? (item.marcada ? "Levada" : "Esgotado") : balance < item.preco ? ryous(item.preco) : sure ? "Confirmar compra" : `Comprar · ${ryous(item.preco)}`;
         buy.classList.toggle("certeza", sure && !buy.disabled);
       };
       buy.addEventListener("click", async () => {
