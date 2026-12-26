@@ -37,41 +37,45 @@ Regras fixas:
 • A afinidade não ensina Jutsus nem concede Kekkei Genkai sozinha.
 • Rank S exige Domínio elemental 5, Mestre do Molde 5 e nível 35.` });
 const skillPresentationOverrides = {
-  moldar_chakra_1: { desc: `Descrição: Aumenta a Complexidade de Molde máxima. Cada Jutsu exige também seu Rank, nível e requisitos próprios.
+  moldar_chakra_1: { desc: `Descrição: O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler.
 lvl 1 → Complexidade 1; autoriza Rank E.
 lvl 2 → Complexidade 2.
 lvl 3 → Complexidade 3; autoriza Rank D a partir do nível 3.
 lvl 4 → Complexidade 4.
 lvl 5 → Complexidade 5.
 Regras fixas:
-• Não ensina Jutsu nem altera custo, dano, alcance ou duração.
-• O aprendizado por filler segue a regra publicada na Wiki.` },
-  moldar_chakra_2: { desc: `Descrição: Amplia o Molde para estruturas intermediárias; Rank, nível e requisitos próprios continuam obrigatórios.
+• No nível 3, Básico 3 libera Rank D até Complexidade 3. Para um D de Complexidade 4, você precisa de Básico 4. O treino leva 1 filler em ambos os casos.
+• Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
+• Rank E exige Básico 1 e nível 1.` },
+  moldar_chakra_2: { desc: `Descrição: O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler.
 lvl 1 → Complexidade 6; autoriza Rank C a partir do nível 8.
 lvl 2 → Complexidade 7.
 lvl 3 → Complexidade 8.
 lvl 4 → Complexidade 9.
 lvl 5 → Complexidade 10.
 Regras fixas:
-• Não ensina Jutsu nem altera custo, dano, alcance ou duração.
+• No nível 8, Intermediário 1 libera Rank C até Complexidade 6. Para um C de Complexidade 9, você precisa de Intermediário 4. O treino leva 1 filler em ambos os casos.
+• Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Básico 5.` },
-  moldar_chakra_3: { desc: `Descrição: Amplia o Molde para estruturas avançadas; Rank, nível e requisitos próprios continuam obrigatórios.
+  moldar_chakra_3: { desc: `Descrição: O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler.
 lvl 1 → Complexidade 11; autoriza Rank B a partir do nível 15.
 lvl 2 → Complexidade 12.
 lvl 3 → Complexidade 13.
 lvl 4 → Complexidade 14.
 lvl 5 → Complexidade 15.
 Regras fixas:
-• Não ensina Jutsu nem altera custo, dano, alcance ou duração.
+• No nível 15, Avançado 1 libera Rank B até Complexidade 11. Para um B de Complexidade 12, você precisa de Avançado 2. O treino leva 1 filler em ambos os casos.
+• Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Intermediário 5.` },
-  moldar_chakra_4: { desc: `Descrição: Conclui a formação geral de Molde; especializações e requisitos da técnica continuam obrigatórios.
+  moldar_chakra_4: { desc: `Descrição: O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler.
 lvl 1 → Complexidade 16; autoriza Rank A a partir do nível 25.
 lvl 2 → Complexidade 17.
 lvl 3 → Complexidade 18.
 lvl 4 → Complexidade 19.
-lvl 5 → Complexidade 20; autoriza Rank S a partir do nível 35.
+lvl 5 → Complexidade 20. No nível 35, libera Rank S. Com os demais requisitos cumpridos, você aprende um Jutsu S em 1 filler.
 Regras fixas:
-• Não concede elemento, Jutsu ou desconto global.
+• No nível 25, Mestre 1 libera Rank A até Complexidade 16. Para um A de Complexidade 18, você precisa de Mestre 3. O treino leva 1 filler em ambos os casos.
+• Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Avançado 5.` },
   distribuicao_selo_mao: { desc: `Descrição: Reduz a preparação por selos sem remover as demais condições da técnica.
 lvl 1 → Reduza 1 selo, até o mínimo de 1.
@@ -115,12 +119,14 @@ Regras fixas:
   canalizacao_fluida: { desc: `Descrição: Amplia as opções de orientação, movimento e duração durante uma manutenção externa.
 lvl 1 → Redirecione a orientação de uma técnica sustentada.
 lvl 2 → Reposicione a aplicação em uma casa válida sem trocar de alvo.
-lvl 3 → Libere a primeira extensão de duração prevista pela técnica.
+lvl 3 → Ao fim da duração normal, use a primeira extensão se a ficha do jutsu permitir.
 lvl 4 → Mova-se normalmente durante a manutenção quando a técnica permitir.
 lvl 5 → Use extensões adicionais de duração ou reposicionamento previstas na ficha.
 Regras fixas:
 • Não concede ataque extra, dano adicional ou troca gratuita de alvo.
-• Custos, concentração e ações da técnica continuam valendo.` },
+• Exemplo hipotético: se a Esfera de Água durar 3 turnos e a ficha permitir mais 1, o estágio 3 libera o 4º turno. Sem essa previsão, a esfera termina no 3º.
+• Pague a manutenção nos turnos indicados na ficha, inclusive durante a duração normal se ela cobrar por turno ativo.
+• Respeite as ações e a concentração exigidas pelo jutsu.` },
   jutsu_continuo: { desc: `Descrição: Permite sustentar uma técnica explicitamente marcada como contínua, pagando sua manutenção.
 lvl 1 → Sustente Jutsu contínuo até Rank E.
 lvl 2 → Sustente Jutsu contínuo até Rank D.

@@ -143,7 +143,9 @@ const articles = [
     facts: { "Estágios": "5", "Pré-requisitos": "Fluxo de Chakra 2 e Canalização Micro 3" },
     sections: [
       ["Estágios 1 e 2", "Redirecione a orientação de uma técnica externa sustentada. No segundo estágio, reposicione a aplicação em uma casa válida sem trocar de alvo."],
-      ["Estágios 3 a 5", "No terceiro estágio, libere a primeira extensão de duração prevista pela técnica. No quarto, mantenha a técnica enquanto se desloca normalmente, dentro dos limites dela. No quinto, use as extensões adicionais que a ficha permitir."],
+      ["Estágios 3 a 5", "No estágio 3, você pode usar a primeira extensão de duração prevista na ficha do jutsu quando a duração normal terminar. No estágio 4, você pode se mover normalmente durante a manutenção se a técnica permitir. No estágio 5, você pode usar as extensões adicionais previstas na ficha."],
+      ["Exemplo hipotético com a Esfera de Água", "Imagine que a ficha diga apenas “duração de 2 a 3 turnos”. A esfera termina no máximo no 3º turno. Se a ficha também permitir uma extensão de 1 turno e a esfera durar 3 turnos, Canalização Fluida 3 libera o 4º. Para chegar ao 5º nesse exemplo, a ficha teria de permitir outra extensão de 1 turno e você precisaria de Canalização Fluida 5."],
+      ["Quando pagar a manutenção?", "Se a ficha cobrar chakra por turno ativo, pague também durante a duração normal. Se cobrar apenas pela extensão, pague ao estender a técnica. O custo e a duração de cada extensão seguem a ficha do jutsu."],
       ["Exemplo de mesa", "Um chicote sustentado permite uma extensão de duração e deslocamento do usuário. Canalização Fluida 3 libera a extensão; no estágio 4, o usuário também pode caminhar normalmente enquanto paga a manutenção. Isso não concede outro ataque com o chicote."],
       ["Manutenção e dano", "A ficha de cada Jutsu registra o custo, o limite de duração e o efeito por turno. Quando uma técnica exige uma ação para atacar, manter a técnica apenas a deixa disponível para esse ataque."]
     ],
