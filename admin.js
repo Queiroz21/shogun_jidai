@@ -1,6 +1,7 @@
 // admin.js — Painel Administrativo para Admins
 
 import { setupCaoAlfa } from "./admin-cao.js?v=2";
+import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { auth, db } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField
@@ -94,9 +95,7 @@ let activeXPRequestContext = null;
 
 const MAX_PLAYER_LEVEL = 100;
 
-function xpTotalForLevel(level) {
-  return 100 * (level - 1) * level / 2;
-}
+const xpTotalForLevel = xpParaNivel;
 
 function progressionAfterXP(currentLevel, currentPoints, totalXP) {
   const oldLevel = Math.max(1, Number(currentLevel) || 1);

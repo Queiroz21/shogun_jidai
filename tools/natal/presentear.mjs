@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { xpParaNivel } from "../../nivel-xp.js";
 
 const EVENTO = "natal-2026", aplicar = process.argv.includes("--aplicar");
 const lista = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -58,7 +59,7 @@ for (const p of lista) {
     });
     const antes = Math.max(1, num("nivel")), xp = num("xp") + p.xp, ryous = num("ryous") + p.ryous;
     let nivel = antes;
-    while (nivel < (antes > 100 ? antes : 100) && xp >= 50 * nivel * (nivel + 1)) nivel++;
+    while (nivel < (antes > 100 ? antes : 100) && xp >= xpParaNivel(nivel + 1)) nivel++;
     const pontos = num("pontos") + (nivel - antes) * 2;
     console.log(`${txt("nick")} (${txt("cla")}) | ryous ${num("ryous")} → ${ryous} | xp ${num("xp")} → ${xp} | nível ${antes} → ${nivel} | ${itens.map(i => `${i.qtd}x ${i.dados.nome}`).join(", ") || "sem itens"}`);
     if (!aplicar) continue;

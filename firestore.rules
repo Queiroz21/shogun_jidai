@@ -307,6 +307,11 @@ service cloud.firestore {
         && next.pontos == old.pontos - 1;
     }
 
+    // Mesma curva de nivel-xp.js: a partir do nível 20, o custo de cada nível sobe 200 XP em vez de 100.
+    function xpParaNivel(nivel) {
+      return 50 * nivel * (nivel - 1) + (nivel > 20 ? 50 * (nivel - 20) * (nivel - 19) : 0);
+    }
+
     function validSkillLevelUp() {
       let old = resource.data;
       let next = request.resource.data;
@@ -314,7 +319,7 @@ service cloud.firestore {
         && next.nivel is int && old.nivel is int
         && next.nivel > old.nivel
         && (old.nivel > 100 || next.nivel <= 100)
-        && old.xp >= 50 * next.nivel * (next.nivel - 1)
+        && old.xp >= xpParaNivel(next.nivel)
         && next.pontos == old.pontos + 2 * (next.nivel - old.nivel);
     }
 

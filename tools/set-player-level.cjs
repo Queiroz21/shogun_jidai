@@ -85,9 +85,10 @@ async function main() {
     throw new Error("A ficha é legado congelado e não pode receber nível, XP ou pontos.");
   }
 
+  const { xpParaNivel } = await import("../nivel-xp.js");
   const target = {
     nivel:targetLevel,
-    xp:100 * (targetLevel - 1) * targetLevel / 2,
+    xp:xpParaNivel(targetLevel),
     pontos:(targetLevel - 1) * 2
   };
   const source = ficha || player;

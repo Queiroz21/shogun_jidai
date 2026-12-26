@@ -1,6 +1,7 @@
 // Loja dinâmica com ciclos de 48 horas.
 
 import { auth, db, requireAuth } from "./oauth.js";
+import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { fichaAtiva } from "./ficha-ativa.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
@@ -370,7 +371,7 @@ function atualizarDisplay() {
   const playerPontosElement = document.getElementById("playerOnlyPontos");
 
   if (playerXpElement && userData.xp !== undefined) {
-    const xpMax = 100 * userData.nivel * (userData.nivel + 1) / 2;
+    const xpMax = xpParaNivel(userData.nivel + 1);
     playerXpElement.textContent = `XP: ${userData.xp} / ${xpMax}`;
   }
   if (playerPontosElement) {

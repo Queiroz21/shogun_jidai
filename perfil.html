@@ -798,6 +798,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
 import { fichaAtiva } from "./ficha-ativa.js";
+import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
 import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
@@ -1019,7 +1020,7 @@ function renderPerfil() {
 // Chama initializeAttributes() pra montar sistema de atributos
 // Usado em: onAuthStateChanged auth listener
 
-const nextLevelXP = 100 * userData.nivel * (userData.nivel + 1) / 2;
+const nextLevelXP = xpParaNivel(userData.nivel + 1);
 document.getElementById("playerOnlyXp").textContent = 
 `XP: ${userData.xp} / ${nextLevelXP}`;
 
