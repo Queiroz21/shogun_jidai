@@ -80,6 +80,10 @@ test("na tela: líder adiciona, promove e tira; primeira lista de uma vila nova"
   await clicar(j);
   const caixa = j.pagina.locator("#region-members");
   await caixa.locator("#member-nick").fill("fora");
+  // A cor nova redesenha a janela: o nick digitado continua lá.
+  await j.pagina.evaluate(() => { document.getElementById("member-nick").dataset.antigo = "1"; document.querySelector("#region-colors button:not(.active)").click(); });
+  await j.pagina.waitForFunction(() => { const campo = document.getElementById("member-nick"); return campo && !campo.dataset.antigo; });
+  assert.equal(await caixa.locator("#member-nick").inputValue(), "fora");
   await caixa.locator("#member-add").click();
   await ate(async () => (await ler("vila_listas/vila")).members.includes(fora), "membro novo");
   await caixa.locator(`[data-toggle-vice="${fora}"]`).click();

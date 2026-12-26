@@ -3363,6 +3363,10 @@ async function renderVillageMembers(home) {
   const scaleSource = current.id === "reino" ? "marcada pela ADM" : isClanVillage(home) ? "fixada pela ADM (povoado do clã)" : home.scaleLocked ? "fixada pela ADM (região de teste)" : "calculada pelos membros";
   const steps = VILLAGE_SCALES.map((scale, i) => `<span class="scale-step${i < index ? " done" : i === index ? " now" : ""}" title="Fase ${i + 1} · ${escapeHtml(scale.label)}"></span>`).join("");
   const slots = (home.members || []).length;
+  // A janela se redesenha sozinha (escala, membros): o nick que o líder está digitando não pode sumir.
+  const oldInput = box.dataset.villageId === home.id ? document.getElementById("member-nick") : null;
+  const typed = oldInput?.value ?? "", typing = Boolean(oldInput) && oldInput === document.activeElement;
+  box.dataset.villageId = home.id;
   box.hidden = false;
   box.innerHTML = `${residentsHTML}<div class="members-head"><b>👥 Membros cadastrados</b><span class="members-pill">${people.length} ${people.length === 1 ? "pessoa" : "pessoas"}</span><span class="members-pill">${clans.size} ${clans.size === 1 ? "clã" : "clãs"}</span><span class="members-pill muted" title="Limite de membros da vila">${slots}/60 vagas</span></div>
     <div class="members-scale"><div class="scale-now"><span class="scale-badge">Fase ${index + 1} · ${current.label}</span><small>${scaleSource}</small></div><div class="scale-steps">${steps}</div><small class="scale-next">${nextScaleHint(current)}</small></div>
@@ -3372,6 +3376,9 @@ async function renderVillageMembers(home) {
     ${canAdd ? `<div class="member-add"><input id="member-nick" placeholder="Nick do jogador para adicionar" maxlength="40" autocomplete="off"><button type="button" id="member-add">+ Adicionar</button></div>` : ""}
     ${isVillageMember(home) && !isVillageOwner(home) && currentFichaId === currentUser.uid ? `<button type="button" id="member-leave" class="member-leave">Sair da vila</button>` : ""}
     <small id="member-message"></small>`;
+  const nickInput = document.getElementById("member-nick");
+  if (nickInput && typed) nickInput.value = typed;
+  if (nickInput && typing) nickInput.focus();
   // Escala gravada diferente da calculada: dono/vice/ADM corrigem ao abrir a vila.
   if (computed !== villageScale(home).id) applyComputedScale(home, computed);
 }
@@ -3431,6 +3438,7 @@ document.getElementById("region-members").addEventListener("click", async rawEve
       if ((uid === home.creatorId && !staffVillage) || members.includes(uid)) { message.textContent = `${nick} já é da vila.`; return; }
       if (members.length >= 60) { message.textContent = "A vila já tem 60 membros (limite)."; return; }
       memberFichas.set(uid, snapshot.docs[0].data());
+      input.value = "";
       members.push(uid); memberNicks.push(snapshot.docs[0].data().nick || nick);
       await saveMembers(home, members, memberNicks, `${nick} agora é da vila e pode construir nos lotes.`);
     } else if (event.target.dataset.toggleVice) {
