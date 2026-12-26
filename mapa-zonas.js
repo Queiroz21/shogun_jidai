@@ -11,7 +11,7 @@
   const CAT_ICON = { fogo:"🔥", agua:"💧", ventos:"🌪", relampago:"⚡", pedra:"🪨", terra:"🌱", errante:"◇", mar:"🌊" };
   const KIND = { ervas:{ icon:"🌿", label:"Ervas" }, mina:{ icon:"⛏", label:"Minas" }, novo:{ icon:"◆", label:"Locais novos" },
     vegetais:{ icon:"🍄", label:"Vegetais e recursos" }, madeira:{ icon:"🪵", label:"Madeiras" } };
-  const LAYERS = ["regioes", "clas", "paradas", ...Object.keys(KIND)];
+  const LAYERS = ["regioes", "clas", "paradas", "mercadores", ...Object.keys(KIND)];
   const allLayers = () => Object.fromEntries(LAYERS.map(key => [key, true]));
   const claSlug = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
@@ -138,6 +138,7 @@
         <label><input type="checkbox" data-f="regioes"> 🗺 Regiões</label>
         <label><input type="checkbox" data-f="clas"> ● Clãs</label>
         <label><input type="checkbox" data-f="paradas"> 🍜 Restaurantes e casas de chá</label>
+        <label><input type="checkbox" data-f="mercadores"> 🐂 Mercadores e rotas deles</label>
         ${Object.entries(KIND).map(([key, k]) => `<label><input type="checkbox" data-f="${key}"> ${k.icon} ${k.label}</label>`).join("")}
         <label>Categoria <select data-f="categoria"><option value="">Todas</option>${zones.categorias.map(c => `<option value="${c.id}">${CAT_ICON[c.id] || ""} ${esc(c.nome)}</option>`).join("")}</select></label>
         <label>Rank <select data-f="rank"><option value="">Todos</option>${RANKS.map(r => `<option>${r}</option>`).join("")}</select></label>
@@ -152,7 +153,7 @@
         saveFilters();
       });
       const legendCount = kind => points.filter(point => point.kind === kind).length;
-      legend.innerHTML = `<strong>Legenda</strong>${[["regioes", "🗺", "Regiões"], ["clas", "🏯", "Clãs"], ["paradas", "🍜", "Restaurantes e casas de chá"], ...Object.entries(KIND).map(([key, k]) => [key, k.icon, `${k.label} (${legendCount(key)})`])]
+      legend.innerHTML = `<strong>Legenda</strong>${[["regioes", "🗺", "Regiões"], ["clas", "🏯", "Clãs"], ["paradas", "🍜", "Restaurantes e casas de chá"], ["mercadores", "🐂", "Mercadores"], ...Object.entries(KIND).map(([key, k]) => [key, k.icon, `${k.label} (${legendCount(key)})`])]
         .map(([key, icon, label]) => `<button type="button" data-layer="${key}" title="Mostrar ou esconder no mapa"><i class="map-legend-icon kind-${key}">${icon}</i>${label}</button>`).join("")}`;
       legend.addEventListener("click", event => {
         const button = event.target.closest("[data-layer]");
@@ -192,6 +193,8 @@
           const area = areaById.get(marker.dataset.area);
           marker.hidden = !filters.paradas || Boolean(filters.categoria && area && area.categoria !== filters.categoria);
         });
+        // Mercadores andam numa camada própria (mercadores.js).
+        for (const id of ["map-merchants", "merchant-routes"]) document.getElementById(id)?.classList.toggle("oculto", !filters.mercadores);
         const active = LAYERS.some(key => !filters[key]) || filters.categoria || filters.rank;
         filterButton.classList.toggle("ativo", !!active);
         layer.classList.toggle("com-filtro", !!filters.categoria);

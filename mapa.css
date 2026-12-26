@@ -610,3 +610,54 @@ body.map-page #top-header { position:sticky; }
   .region-tile-info { -webkit-line-clamp:1; }
 }
 @keyframes gesture-hint-out { to { opacity:0; visibility:hidden; } }
+
+/* ---------- Mercadores das rotas comerciais (mercadores.js) ---------- */
+#merchant-routes { position:absolute; inset:0; z-index:1; width:100%; height:100%; pointer-events:none; }
+#merchant-routes path { fill:none; stroke:#ffdf9a; stroke-width:2.5; stroke-dasharray:2 7; stroke-linecap:round; vector-effect:non-scaling-stroke; opacity:.85; filter:drop-shadow(0 0 1px #000); }
+#merchant-routes path.mar { stroke:#bfe6f5; }
+#map-merchants { position:absolute; inset:0; z-index:3; pointer-events:none; }
+#map-merchants.oculto, #merchant-routes.oculto { display:none; }
+.merchant-pin { position:absolute; transform:translate(-50%,-85%); padding:4px; border:0; background:none; cursor:pointer; pointer-events:auto; filter:drop-shadow(0 2px 2px #0009); }
+.merchant-pin[hidden], .merchant-card[hidden], #merchant-list p[hidden] { display:none; }
+.merchant-pin i, .merchant-cart { display:block; width:72px; height:45px; background-size:400% 100%; image-rendering:pixelated; animation:merchant-walk .8s steps(4) infinite; }
+.merchant-pin.para-esquerda i { transform:scaleX(-1); }
+.merchant-pin.parado i { animation:none; }
+.merchant-pin span { display:none; position:absolute; left:50%; top:100%; transform:translateX(-50%); padding:2px 7px; border-radius:5px; background:#030814e0; color:#fff; font-size:12px; white-space:nowrap; }
+.merchant-pin:hover span, .merchant-pin:focus-visible span { display:block; }
+.merchant-card small { display:block; }
+.merchant-pin:focus-visible { outline:2px solid #ffdf9a; border-radius:6px; }
+#map-stage.zoom-far .merchant-pin i { width:48px; height:30px; }
+#map-viewport.dragging .merchant-pin { filter:none; }
+@keyframes merchant-walk { to { background-position-x:calc(400% / 3); } }
+#merchant-dialog { box-sizing:border-box; width:min(600px,calc(100% - 20px)); max-height:calc(100dvh - 20px); padding:0 0 12px; overflow-y:auto; color:#fdf3df; background:#24140f; border:3px solid #8a5534; border-radius:12px; font-size:14px; line-height:1.4; }
+#merchant-dialog::backdrop { background:rgba(0,0,0,.7); }
+#merchant-dialog header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 14px; background:#8a3a24; }
+#merchant-dialog h2, #merchant-dialog h3, #merchant-dialog p, #merchant-dialog ul { margin:0; }
+#merchant-dialog h2 { font-size:20px; color:#fff; }
+#merchant-dialog h3 { padding:10px 14px 0; font-size:17px; color:#ffcf71; }
+#merchant-dialog > p { padding:6px 14px 0; }
+#merchant-dialog button { min-height:40px; padding:8px 12px; border:1px solid #b0763f; border-radius:8px; background:#3c2318; color:#fdf3df; font:inherit; cursor:pointer; }
+#merchant-dialog button:disabled { opacity:.55; cursor:not-allowed; }
+#merchant-dialog button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+#merchant-dialog button.certeza { border-color:#ffcf71; background:#ffcf71; color:#24140f; font-weight:bold; }
+#merchant-dialog .merchant-close { min-width:40px; padding:0; background:#0003; border-color:#fff6; font-size:20px; }
+.merchant-road { display:flex; align-items:flex-end; justify-content:center; height:112px; padding-bottom:9px; overflow:hidden; box-sizing:border-box; background:linear-gradient(#e9b872 0 48%,#7c8a4a 48% 72%,#b08a56 72%); }
+.merchant-road.mar { background:linear-gradient(#e9b872 0 52%,#2f6f8a 52%); }
+.merchant-cart { width:144px; height:90px; }
+.merchant-speech { font-style:italic; color:#f3dcb4; }
+.merchant-purse { font-weight:bold; }
+.merchant-message { min-height:20px; color:#ffcf71; }
+.merchant-note { font-size:12px; color:#d3b893; }
+#merchant-dialog ul { display:grid; gap:8px; padding:8px 14px 0; list-style:none; }
+#merchant-dialog li { display:grid; grid-template-columns:52px 1fr auto; gap:10px; align-items:center; padding:8px; border:1px solid #6b4228; border-radius:9px; background:#38211a; }
+#merchant-dialog li img { width:52px; height:52px; object-fit:contain; }
+#merchant-dialog li strong, #merchant-dialog li small { display:block; }
+#merchant-dialog li p { font-size:12px; color:#e2ccab; }
+#merchant-dialog li small { font-size:12px; color:#d3b893; }
+#merchant-dialog .merchant-rank { color:#ffcf71; }
+@media (max-width:520px) {
+  #merchant-dialog li { grid-template-columns:44px 1fr; }
+  #merchant-dialog li img { width:44px; height:44px; }
+  #merchant-dialog li button { grid-column:1 / -1; }
+}
+@media (prefers-reduced-motion:reduce) { .merchant-pin i, .merchant-cart { animation:none; } }

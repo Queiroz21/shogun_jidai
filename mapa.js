@@ -10,6 +10,7 @@ import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBento
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=caixas1";
+import { startMerchants } from "./mercadores.js?v=mercadores1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -3746,6 +3747,8 @@ onAuthStateChanged(auth, async user => {
   setZoom(initialZoom());
   renderLocations(document.getElementById("map-search").value);
   syncRouteScenes();
+  startMerchants({ canSee:canSeeMapPoint, busy:() => placing || routeMode || fogPlacing, fichaId:() => currentFichaId,
+    focus:point => { closeSheet(); focusLocation(point); } }).catch(error => console.warn("Mercadores indisponíveis", error));
   requestAnimationFrame(() => {
     const here = hereLocation();
     if (here) focusLocation(here, false); else if (originPoint()) focusLocation(originPoint(), false); else centerMap();
