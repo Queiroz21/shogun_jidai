@@ -2,7 +2,8 @@
 
 O site manda a pergunta para um serviço pequeno na Cloudflare. O serviço separa os trechos da Wiki, pede a resposta ao modelo e devolve o texto com os links. Se algo falhar ou a cota acabar, o chat segue com a busca de sempre.
 
-- `gerar-indice.mjs` transforma a Wiki em trechos. Rode de novo quando mudar regra, verbete ou catálogo. Jutsus criados pelos jogadores ficam no Firestore e não entram.
+- `gerar-indice.mjs` transforma a Wiki em trechos. O arquivo gerado não vai para o repositório: os comandos do `worker/` geram a cópia na hora.
+- `worker/src/ao-vivo.js` lê no Firestore o que a ADM salva direto no banco: Rank, gasto e Ficha 360° dos jutsus citados e jutsus criados em cena. No máximo 9 leituras por pergunta, guardadas por 10 minutos.
 - `worker/` é o serviço. `testes/` sobe o serviço no PC com um modelo de mentira, sem conta e sem gastar cota.
 - `guia-ia.js`, na raiz, guarda o endereço do serviço. Vazio, a IA fica desligada.
 
@@ -27,4 +28,5 @@ Use uma conta no plano Workers Free, sem cartão. Nesse plano o Workers AI dá 1
 1. Em `worker/`: `npm install`, `npx wrangler login`, `npm test`, `npm run deploy`.
 2. Copie o endereço `https://shogunito.<conta>.workers.dev` para `endpoint` em `guia-ia.js`.
 3. Troque o `?v=` de `guia.js`, `guia.css` e `guia-flutuante.js` nas páginas.
-4. Para desligar, deixe `endpoint` vazio.
+4. Atualização sozinha: na Cloudflare, abra o serviço `shogunito` > Settings > Builds e conecte este repositório. Branch `main`, pasta raiz `tools/shogunito-ia/worker`, comando de build `npm run indice`, comando de deploy `npx wrangler deploy`, sem build de outras branches. Cada envio para a `main` refaz a cópia da Wiki, sem chave no GitHub.
+5. Para desligar, deixe `endpoint` vazio.

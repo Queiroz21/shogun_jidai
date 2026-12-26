@@ -15,6 +15,7 @@ const compact = text => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 
 const complaint = /^(?:(?:nao|mas|shogunito|cara|mano|po)\W+)*(?:(?:isso(?: ai)?|ess[ae](?: resposta)?|(?:a |sua )?resposta)\s+)?(?:(?:ta|esta|veio|saiu)\s+(?:tudo\s+)?(?:errad|incorret)[oa]|errad[oa]\b|(?:voce|vc)\s+errou|nada a ver|nao e (?:isso|ess[ae])\b)/;
 const records = new Map();
 let techniqueIndex = [];
+let officialRanks = new Map();
 let catalog = {};
 let activeUser;
 let readFicha;
@@ -152,13 +153,17 @@ function find(query) {
 
 let resourceJob;
 let wikiJob;
+let ranksJob;
 let resourcesReady = false;
 let wikiReady = false;
 
 function loadGuideData() {
   if (!resourcesReady) resourceJob ??= importCatalogs().then(ready => { resourcesReady = ready; }).finally(() => { resourceJob = null; });
   if (!wikiReady) wikiJob ??= loadWikiCatalog().then(data => { importWiki(data); wikiReady = true; }).finally(() => { wikiJob = null; });
-  return Promise.allSettled([resourceJob, wikiJob]).then(() => resourcesReady && wikiReady);
+  // O Rank definido pela staff vale mais que o da obra. A lista fica uma hora guardada no navegador.
+  ranksJob ??= import("./wiki-ranks.js?v=jutsus1").then(({ listClassifiedJutsus }) => listClassifiedJutsus()).then(ranks => { officialRanks = ranks; })
+    .catch(error => { console.warn("Ranks da staff indisponíveis.", error); });
+  return Promise.allSettled([resourceJob, wikiJob, ranksJob]).then(() => resourcesReady && wikiReady);
 }
 
 async function waitForGuideData() {
@@ -435,6 +440,8 @@ export function mountGuide(root, { embedded = false } = {}) {
     const analysis = knownMatch ? analyzeCombatQuestion(`Bola de Fogo contra Parede de Água. ${request.text}`)
       : second ? compareTechniques(first, second, request.text)
         : first.id === fireballId ? fireballQuestion(request.text) : describeTechnique(first, request.text);
+    const official = !second && officialRanks.get(first.id);
+    if (official) analysis.steps = [`Rank no Shogun Jidai · ${official}`, ...analysis.steps.filter(step => !step.startsWith("Rank na fonte"))];
     combatContext = analysis.context ?? null;
     renderAnalysis(response, analysis);
   }

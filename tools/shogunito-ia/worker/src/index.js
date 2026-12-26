@@ -2,6 +2,7 @@
 // Não existe chave neste código: o acesso ao modelo vem do vínculo "AI" da própria conta.
 import { DurableObject } from "cloudflare:workers";
 import { criarBusca } from "./busca.js";
+import { atualizar } from "./ao-vivo.js";
 import indice from "./indice.json";
 
 const buscar = criarBusca(indice);
@@ -168,8 +169,9 @@ export default {
     const consulta = [pergunta, continua && anterior, falaDoCla && ficha && clas.has(dados.ficha.cla) && `clã ${dados.ficha.cla}`].filter(Boolean).join(" ");
     const listaDoCla = jutsuDoCla && indice.trechos.find(([titulo]) => titulo === `Jutsus do clã ${claCitado}`);
     const achados = buscar(consulta);
-    const trechos = !listaDoCla || achados.some(({ titulo }) => titulo === listaDoCla[0]) ? achados
+    const daWiki = !listaDoCla || achados.some(({ titulo }) => titulo === listaDoCla[0]) ? achados
       : [{ titulo:listaDoCla[0], url:listaDoCla[1], texto:listaDoCla[2] }, ...achados.slice(0, 6)];
+    const trechos = await atualizar(daWiki, pergunta);
     const mensagens = montarMensagens(pergunta, conversa, ficha, trechos);
 
     const [custoEntrada, custoSaida] = [Number(env.NEURONIOS_ENTRADA), Number(env.NEURONIOS_SAIDA)];

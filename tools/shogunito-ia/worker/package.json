@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "indice": "node ../gerar-indice.mjs",
-    "test": "node --test ../testes/servico.test.mjs",
-    "conversar": "node ../testes/conversar.mjs",
-    "teste-real": "node ../testes/real.mjs",
+    "test": "npm run indice && node --test ../testes/servico.test.mjs",
+    "conversar": "npm run indice && node ../testes/conversar.mjs",
+    "teste-real": "npm run indice && node ../testes/real.mjs",
     "deploy": "npm run indice && wrangler deploy"
   },
   "devDependencies": { "wrangler": "^4.36.0" }

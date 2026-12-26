@@ -122,3 +122,10 @@ test("continuação com \"deles\" leva a lista de jutsus do clã citado antes", 
   await perguntar("e como eu posso fazer o jutsu de cachorro gigante deles?", { cota:"conversa", extra:{ conversa:[{ pergunta:"qual a história do clã Inuzuka?", resposta:"Uma matilha." }] } });
   assert.match(await fetch(`${base}/ultima`).then(r => r.text()), /Jutsus do clã Inuzuka[\s\S]*Lobo de Duas Cabeças/);
 });
+test("dado da staff no banco entra no texto do jutsu", async () => {
+  const { descrever } = await import("../worker/src/ao-vivo.js");
+  assert.equal(descrever({}), "");
+  assert.equal(descrever({ rank:"", detalhe:{ combat:["Dano · 40"] } }), "");
+  assert.equal(descrever({ rank:"B", detalhe:{ activation:["Chakra de conjuração · 50 CH"] } }), "Definido pela staff do Shogun Jidai: Rank no Shogun Jidai: B. Chakra de conjuração · 50 CH");
+  assert.match(descrever({ ficha:{ custo:24, custoRank:"C", manutencao:5, naturezas:["Fogo"], descricao:"Cospe  fogo." } }), /Gasto: 24 CH no Rank C e 5 CH por turno de manutenção\. Natureza: Fogo\. Cospe fogo\./);
+});
