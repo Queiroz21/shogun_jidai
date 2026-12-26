@@ -4,28 +4,30 @@ import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.j
 import { avisosDaVila, nomeDoEspiao, temSensor } from "./espionagem.js?v=espiao1";
 import { ehPresente, mostrarPresente, presenteLiberado } from "./natal.js?v=natal3";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { collection, doc, limit, onSnapshot, orderBy, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // v2: reapresenta uma vez os avisos que ficavam escondidos ou não apareciam.
 const seenKey = uid => `shogun-jidai:avisos-vistos-v2:${uid}`;
 let stopListening = [];
 let sessionUid = "";
 const style = document.createElement("style");
-style.textContent = `.portal-notice-dialog{width:min(460px,calc(100% - 32px));max-width:none;padding:0;border:0;background:transparent}.portal-notice-dialog::backdrop{background:rgba(3,4,12,.74)}.portal-notice-card{box-sizing:border-box;width:100%;max-height:min(80vh,620px);overflow:auto;padding:24px;border:1px solid #c99075;border-radius:15px;background:linear-gradient(155deg,#261522,#10182e);color:#fff4ed;box-shadow:0 20px 70px #000b;font-family:Arial,sans-serif}.portal-notice-card h2{margin:0 0 14px;color:#ffd49e;font-size:22px}.portal-notice-entry{padding:12px 0;border-top:1px solid #ffffff29}.portal-notice-entry strong{display:block;margin-bottom:5px;color:#ffe4bd}.portal-notice-entry p{margin:0;line-height:1.5}.portal-notice-link{display:inline-block;margin-top:10px;padding:9px 12px;border-radius:8px;background:#a34c3e;color:white;text-decoration:none}.portal-notice-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}.portal-notice-actions button,.portal-notice-actions a{padding:9px 12px;border:1px solid #c99075;border-radius:8px;background:#392038;color:white;font:inherit;text-decoration:none;cursor:pointer}.portal-notice-actions a{background:#a34c3e}`;
+style.textContent = `.portal-notice-dialog{width:min(460px,calc(100% - 32px));max-width:none;padding:0;border:0;background:transparent}.portal-notice-dialog::backdrop{background:rgba(3,4,12,.74)}.portal-notice-card{box-sizing:border-box;width:100%;max-height:min(80vh,620px);display:flex;flex-direction:column;padding:24px;border:1px solid #c99075;border-radius:15px;background:linear-gradient(155deg,#261522,#10182e);color:#fff4ed;box-shadow:0 20px 70px #000b;font-family:Arial,sans-serif}.portal-notice-card h2{margin:0 0 14px;color:#ffd49e;font-size:22px}.portal-notice-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-width:thin;scrollbar-color:#c99075 transparent}.portal-notice-list:focus-visible{outline:2px solid #ffd49e;outline-offset:2px}.portal-notice-entry{padding:12px 0;border-top:1px solid #ffffff29}.portal-notice-entry strong{display:block;margin-bottom:5px;color:#ffe4bd}.portal-notice-entry p{margin:0;line-height:1.5}.portal-notice-link{display:inline-block;margin-top:10px;padding:9px 12px;border-radius:8px;background:#a34c3e;color:white;text-decoration:none}.portal-notice-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}.portal-notice-actions button,.portal-notice-actions a{padding:9px 12px;border:1px solid #c99075;border-radius:8px;background:#392038;color:white;font:inherit;text-decoration:none;cursor:pointer}.portal-notice-actions a{background:#a34c3e}`;
 document.head.append(style);
 
 // Aviso com destino próprio: só aceita página do próprio site, como "clas.html#shirogane".
-const paginaDoAviso = link => /^[a-z0-9_-]+\.html(#[a-z0-9_/-]+)?$/i.test(link || "") ? link : "";
+export const paginaDoAviso = link => /^[a-z0-9_-]+\.html(#[a-z0-9_/-]+)?$/i.test(link || "") ? link : "";
 
 const quantidade = item => `${item.name || item.itemId} ×${Number(item.quantidade) || 1}`;
 
-function detailLines({ xpAmount, ryous, levelBefore, levelAfter, itemsAdded, itemsRemoved } = {}) {
+export function detailLines({ xpAmount, ryous, levelBefore, levelAfter, itemsAdded, itemsRemoved, invocations, treeBonus } = {}) {
   return [
     levelAfter > levelBefore ? `Subiu de nível: ${levelBefore} para ${levelAfter}` : "",
     Number(xpAmount) ? `XP recebido: +${Number(xpAmount)}` : "",
     Number(ryous) ? `Ryous recebidos: +${Number(ryous).toLocaleString("pt-BR")}` : "",
     itemsAdded?.length ? `Itens recebidos: ${itemsAdded.map(quantidade).join(", ")}` : "",
-    itemsRemoved?.length ? `Itens gastos: ${itemsRemoved.map(quantidade).join(", ")}` : ""
+    itemsRemoved?.length ? `Itens gastos: ${itemsRemoved.map(quantidade).join(", ")}` : "",
+    invocations?.length ? `Invocações: ${invocations.map(item => `${item.name}: +${Number(item.xp) || 0} de afinidade`).join(", ")}` : "",
+    treeBonus?.points ? `Bônus de árvore: +${Number(treeBonus.points)} em ${treeBonus.treeId}` : ""
   ].filter(Boolean);
 }
 
@@ -37,9 +39,15 @@ function readSeen(uid) {
   } catch { return []; }
 }
 
+// A aba Notificações do perfil acompanha os mesmos avisos da janela, inclusive os já vistos.
+let ouvinte = null, publicar = () => {}, marcarVistos = () => {}, avisosAntigos = async () => [];
+export function acompanharAvisos(funcao) { ouvinte = funcao; publicar(); }
+const abaAberta = () => document.getElementById("profile-panel-notificacoes")?.hidden === false;
+export { avisosAntigos, marcarVistos };
+
 // Alarme de roubo: os moradores da vila com prédio de alarme são avisados; o líder também vê quem foi.
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
-async function ouvirRoubos(uid, ativa, byFicha, dismissed, render) {
+async function ouvirRoubos(uid, ativa, byFicha, render) {
   const alarmes = new Map();
   const comAlarme = vilaId => {
     if (!alarmes.has(vilaId)) alarmes.set(vilaId, temAlarme(vilaId));
@@ -47,14 +55,13 @@ async function ouvirRoubos(uid, ativa, byFicha, dismissed, render) {
   };
   const avisos = new Map();
   async function juntar(roubos) {
-    const vistos = new Set([...readSeen(uid), ...dismissed]);
     for (const roubo of roubos) {
       const id = `roubo-${roubo.id}`;
       // A gravação ainda sem hora do servidor volta em seguida com a hora certa.
-      if (!roubo.em || Date.now() - roubo.em.toMillis() > SETE_DIAS || vistos.has(id) || avisos.get(id)?.nick) continue;
+      if (!roubo.em || Date.now() - roubo.em.toMillis() > SETE_DIAS || avisos.get(id)?.nick) continue;
       if (!await comAlarme(roubo.vilaId)) continue;
       if (avisos.has(id) && !roubo.nick) continue;
-      avisos.set(id, { id, nick:roubo.nick, receiverId:ativa.id, createdAt:roubo.em, title:`Alarme! Roubo em ${roubo.vilaNome}`,
+      avisos.set(id, { id, daVila:true, nick:roubo.nick, receiverId:ativa.id, createdAt:roubo.em, title:`Alarme! Roubo em ${roubo.vilaNome}`,
         message:roubo.nick ? `${roubo.nick} roubou ${roubo.texto} do estoque e foi banido da vila. Só você, líder, recebe o nome.` : `Alguém levou ${roubo.texto} do estoque da vila.`,
         link:"estoques.html#guild-stock", linkLabel:"Ver o estoque da vila" });
     }
@@ -78,19 +85,18 @@ async function ouvirRoubos(uid, ativa, byFicha, dismissed, render) {
 }
 
 // Sensor: os moradores sabem que alguém vigiou a vila; o líder também vê se foi pessoa ou animal e, se o espião falhou, quem foi.
-async function ouvirEspioes(uid, ativa, byFicha, dismissed, render) {
+async function ouvirEspioes(uid, ativa, byFicha, render) {
   const avisos = new Map();
   const vilas = await vilasDaFicha(uid, ativa);
   for (const [vilaId, vila] of vilas) {
     if (!await temSensor(vilaId) || sessionUid !== uid) continue;
     const nome = vila.name ?? vilaId, lider = vila.creatorId === uid;
     stopListening.push(onSnapshot(avisosDaVila(vilaId), async snapshot => {
-      const vistos = new Set([...readSeen(uid), ...dismissed]);
       for (const item of snapshot.docs) {
         const id = `espiao-${item.id}`, { meio, criadoEm } = item.data();
-        if (!criadoEm || Date.now() - criadoEm.toMillis() > SETE_DIAS || vistos.has(id) || avisos.has(id)) continue;
+        if (!criadoEm || Date.now() - criadoEm.toMillis() > SETE_DIAS || avisos.has(id)) continue;
         const nick = lider ? await nomeDoEspiao(vilaId, item.id).catch(() => "") : "";
-        avisos.set(id, { id, receiverId:ativa.id, createdAt:criadoEm, title:`O sensor de ${nome} disparou`,
+        avisos.set(id, { id, daVila:true, receiverId:ativa.id, createdAt:criadoEm, title:`O sensor de ${nome} disparou`,
           message:!lider ? "Algo ou alguém que não é daqui vigiou a vila."
             : nick ? `${nick} tentou espionar a vila${meio === "animal" ? " com um animal" : ""} e falhou. Só você, líder, recebe o nome.`
             : `${meio === "animal" ? "Um animal" : "Uma pessoa"} de fora vigiou a vila. Não deu para saber quem foi.`,
@@ -121,6 +127,7 @@ async function listenForNotices(user) {
     guardarVistos();
     dialog?.remove();
     dialog = null;
+    publicar();
   };
 
   // O presente de Natal tem tela própria e vem antes dos avisos comuns. O script grava o aviso já como lido,
@@ -137,7 +144,23 @@ async function listenForNotices(user) {
     });
   };
 
+  // O presente de Natal só entra na aba depois de aberto na tela dele.
+  const naAba = notice => !ehPresente(notice) || notice.aberto === true;
+  publicar = () => {
+    const seen = new Set([...readSeen(user.uid), ...dismissed]);
+    ouvinte?.({ avisos:[...byFicha.values()].flat().filter(naAba), varias:fichas.length > 1, nickOf,
+      ehNovo:notice => notice.read !== true && !ehPresente(notice) && !seen.has(notice.id) });
+  };
+  marcarVistos = lista => {
+    lista.forEach(id => dismissed.add(id));
+    guardarVistos();
+    render();
+  };
+  avisosAntigos = async () => (await Promise.all(ids.map(id => getDocs(query(collection(db, "notifications"), where("receiverId", "==", id), orderBy("createdAt", "desc"), limit(50))))))
+    .flatMap(snapshot => snapshot.docs.map(item => ({ id:item.id, ...item.data() }))).filter(naAba);
+
   const render = () => {
+    publicar();
     if (presenteAberto) return;
     const seen = new Set([...readSeen(user.uid), ...dismissed]);
     const novos = [...byFicha.values()].flat().filter(notice => !seen.has(notice.id));
@@ -145,14 +168,19 @@ async function listenForNotices(user) {
     if (presente) { dialog?.remove(); dialog = null; abrirPresente(presente); return; }
     fresh = novos.filter(notice => notice.read !== true && !ehPresente(notice))
       .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-    if (!fresh.length) { dialog?.remove(); dialog = null; return; }
+    if (!fresh.length || abaAberta()) { dialog?.remove(); dialog = null; return; }
 
     const card = document.createElement("section");
     card.className = "portal-notice-card";
     const heading = document.createElement("h2");
     heading.textContent = fresh.length === 1 ? "Você recebeu uma notificação" : `Você recebeu ${fresh.length} notificações`;
-    card.append(heading);
-    for (const notice of fresh.slice(0, 3)) {
+    const lista = document.createElement("div");
+    lista.className = "portal-notice-list";
+    lista.tabIndex = 0;
+    lista.setAttribute("role", "region");
+    lista.setAttribute("aria-label", "Avisos novos");
+    card.append(heading, lista);
+    for (const notice of fresh) {
       const entry = document.createElement("div");
       entry.className = "portal-notice-entry";
       const title = document.createElement("strong");
@@ -170,22 +198,15 @@ async function listenForNotices(user) {
         ir.addEventListener("click", dismiss);
         entry.append(ir);
       }
-      card.append(entry);
-    }
-    if (fresh.length > 3) {
-      const more = document.createElement("p");
-      more.textContent = `E mais ${fresh.length - 3} aviso(s) em Solicitar XP.`;
-      card.append(more);
+      lista.append(entry);
     }
     const actions = document.createElement("div");
     actions.className = "portal-notice-actions";
     const close = Object.assign(document.createElement("button"), { type: "button", textContent: "Entendi" });
-    const link = Object.assign(document.createElement("a"), { href: "solicitar_xp.html", textContent: "Ver notificações" });
+    const link = Object.assign(document.createElement("a"), { href: "perfil.html#profile-panel-notificacoes", textContent: "Ver notificações" });
     close.addEventListener("click", dismiss);
-    link.addEventListener("click", () => {
-      try { localStorage.setItem("selectedFichaUID", fresh[0].receiverId); } catch {}
-      dismiss();
-    });
+    // Sem dar baixa nos avisos: a aba marca quais são novos ao abrir.
+    link.addEventListener("click", () => { dialog?.remove(); dialog = null; });
     actions.append(close, link);
     card.append(actions);
 
@@ -211,8 +232,8 @@ async function listenForNotices(user) {
     },
     error => console.warn(`Avisos da ficha ${id} indisponíveis`, error)
   ));
-  if (ativa.ficha) ouvirEspioes(user.uid, ativa, byFicha, dismissed, render).catch(error => console.warn("Avisos do sensor indisponíveis", error));
-  if (ativa.ficha) ouvirRoubos(user.uid, ativa, byFicha, dismissed, render).catch(error => console.warn("Alarme de roubo indisponível", error));
+  if (ativa.ficha) ouvirEspioes(user.uid, ativa, byFicha, render).catch(error => console.warn("Avisos do sensor indisponíveis", error));
+  if (ativa.ficha) ouvirRoubos(user.uid, ativa, byFicha, render).catch(error => console.warn("Alarme de roubo indisponível", error));
 }
 
 onAuthStateChanged(auth, user => {

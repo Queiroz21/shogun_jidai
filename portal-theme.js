@@ -20,7 +20,7 @@
     ] },
     { id:"cenas", label:"Cenas", links:[
       ["Solicitar XP e Jutsus", "solicitar_xp.html"], ["Minhas solicitações", "solicitar_xp.html#my-requests"],
-      ["Notificações", "solicitar_xp.html#notifications-list"]
+      ["Notificações", "perfil.html#profile-panel-notificacoes"]
     ] },
     { id:"mercado", label:"Mercado", links:[["Loja e comércio", "loja.html"]] },
     { id:"oficios", label:"Ofícios", pages:["craft.html", "oficios.html"], links:[["Catálogo de ofícios", "catalogo.html"]] },

@@ -21,7 +21,7 @@
 @media (max-width: 600px) {
   .profile-tablist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-tablist button { padding: 8px 5px; font-size: .88rem; }
-  .profile-tablist button:first-child { grid-column: 1 / -1; }
+  .profile-tablist button:is(:first-child, :last-child) { grid-column: 1 / -1; }
   .profile-tab-heading h2 { flex-basis: 100%; }
 }
 
@@ -226,3 +226,17 @@
 .nukenin-marca small { line-height: 1.3; }
 @media (max-width: 900px) { .nukenin-marca { position: static; width: auto; margin-bottom: 1rem; } }
 @media (max-width: 600px) { .ficha-header.procurado::after { font-size: 26cqi; transform: rotate(-62deg); } }
+
+/* Aba Notificações (perfil-notificacoes.js) */
+.aviso-contador { display: inline-block; min-width: 20px; box-sizing: border-box; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #c2432f; color: #fff; font-size: .8rem; text-align: center; }
+.aviso-contador[hidden] { display: none; }
+.avisos-lista { display: grid; gap: 10px; max-height: min(70vh, 640px); margin: 0 0 12px; padding: 0 8px 0 0; overflow-y: auto; list-style: none; text-align: left; scrollbar-width: thin; }
+.aviso-item { padding: 12px 14px; border: 1px solid #6d5180; border-radius: 9px; background: #21172e; color: #f3e8f7; }
+.aviso-item.aviso-novo { border-color: #ffc07d; background: #33223e; }
+.aviso-topo { display: flex; align-items: center; gap: 8px; }
+.aviso-topo strong { color: #ffe4bd; }
+.aviso-selo { padding: 1px 8px; border-radius: 999px; background: #ffc07d; color: #26140a; font-size: .78rem; font-weight: 700; }
+.aviso-item small { color: #c9b4d4; }
+.aviso-item p { margin: 6px 0; line-height: 1.5; }
+.aviso-detalhes { margin: 6px 0; padding: 8px 10px 8px 26px; border-radius: 7px; background: #0000002e; }
+.aviso-vazio { padding: 14px; text-align: center; }

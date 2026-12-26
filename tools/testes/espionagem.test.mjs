@@ -158,7 +158,7 @@ const foto = (j, nome) => process.env.FOTOS ? j.pagina.screenshot({ path:`${proc
 
 test("na tela: vila fechada, espionagem e visão por dentro", async () => {
   await gravar(`espionagens/vila__${espiao}`, { vilaId:"outra", fichaId:espiao, forca:0, criadoEm:new Date(0) });
-  await defesas({ vigilancia:1, sensor:true, externas:["posto-de-sentinelas", "barreiras-sensoriais"] });
+  await defesas({ vigilancia:2, sensor:true, externas:["posto-de-sentinelas", "barreiras-sensoriais"] });
   const de_fora = await entrar("fraco");
   await clicar(de_fora);
   await de_fora.pagina.locator("#closed-village .closed-village-warning").waitFor();
@@ -172,7 +172,7 @@ test("na tela: vila fechada, espionagem e visão por dentro", async () => {
   await foto(j, "2-metodos");
   await j.pagina.click("[data-metodo=infiltrado]");
   await j.pagina.locator(".spy-enter").waitFor();
-  assert.match(await j.pagina.locator("#closed-village-body").textContent(), /Vigilância 1/);
+  assert.match(await j.pagina.locator("#closed-village-body").textContent(), /Vigilância 2/);
   await foto(j, "3-resultado");
   await j.pagina.click(".spy-enter");
   await j.pagina.locator("#region-spying").waitFor();
@@ -206,6 +206,39 @@ test("na tela: o líder convida e recebe o aviso do sensor", async () => {
   const visita = await entrar("fraco");
   await clicar(visita);
   await visita.pagina.locator("canvas.region-base").waitFor();
+});
+test("na tela: janela de avisos com rolagem e aba Notificações no perfil", async () => {
+  for (let i = 1; i <= 14; i++) await gravar(`notifications/n${i}`, { receiverId:lider, title:`Cena ${i}`, message:`Texto da cena ${i}.`, read:false, createdAt:new Date(Date.now() - i * 36e5),
+    details:{ xpAmount:i, ryous:1000, itemsAdded:[{ name:"Kunai", quantidade:2 }] } });
+  const j = await janela("lider");
+  await j.abrir("perfil.html");
+  // Sem locator, para o ajudante dos testes não fechar a janela.
+  await j.pagina.waitForFunction(() => document.querySelectorAll(".portal-notice-entry").length > 10);
+  assert.ok(await j.pagina.evaluate(() => { const lista = document.querySelector(".portal-notice-list"); return lista.scrollHeight > lista.clientHeight + 50; }));
+  assert.ok(await j.pagina.evaluate(() => document.querySelector(".portal-notice-actions").getBoundingClientRect().bottom < innerHeight));
+  await foto(j, "8-janela-avisos");
+  assert.ok(await j.pagina.evaluate(() => Number(document.getElementById("perfil-avisos-novos").textContent)) > 10);
+  await j.pagina.evaluate(() => [...document.querySelectorAll(".portal-notice-actions a")][0].click());
+  await j.pagina.locator("#perfil-avisos .aviso-novo").first().waitFor();
+  assert.equal(await j.pagina.locator("#perfil-avisos-novos:visible").count(), 0);
+  assert.equal(await j.pagina.locator("dialog.portal-notice-dialog[open]").count(), 0);
+  await ate(async () => /Cena 14/.test(await j.pagina.locator("#perfil-avisos").textContent()) || (await j.pagina.locator("#perfil-avisos-mais").isVisible() && (await j.pagina.click("#perfil-avisos-mais"), false)), "avisos antigos");
+  assert.match(await j.pagina.locator("#perfil-avisos").textContent(), /XP recebido: \+1.*Kunai ×2/s);
+  await foto(j, "9-aba-notificacoes");
+  await j.pagina.selectOption("#perfil-avisos-filtro", "vila");
+  assert.doesNotMatch(await j.pagina.locator("#perfil-avisos").textContent(), /Cena/);
+  assert.match(await j.pagina.locator("#perfil-avisos").textContent(), /O sensor de Vila do Teste disparou/);
+  await j.pagina.selectOption("#perfil-avisos-filtro", "");
+  await j.pagina.setViewportSize({ width:390, height:844 });
+  await j.pagina.locator("#profile-tab-notificacoes").evaluate(aba => aba.closest(".profile-tablist").scrollIntoView());
+  await foto(j, "10-aba-celular");
+  // Ao vivo com a aba aberta: entra na lista, sem janela por cima. Depois de vistos, nada volta.
+  await gravar("notifications/agora", { receiverId:lider, title:"Chegou agora", message:"x", read:false, createdAt:new Date() });
+  await j.pagina.locator("#perfil-avisos .aviso-novo", { hasText:"Chegou agora" }).waitFor();
+  await j.abrir("perfil.html?de-novo");
+  await j.pagina.waitForFunction(() => document.getElementById("perfil-avisos").childElementCount > 0 && !document.querySelector(".aviso-contador:not([hidden])"));
+  await j.pagina.waitForTimeout(1500);
+  assert.equal(await j.pagina.evaluate(() => document.querySelectorAll(".portal-notice-entry").length), 0);
 });
 test("ADM ao abrir o mapa refaz as defesas pelos prédios construídos", async () => {
   await entrar("chefe");

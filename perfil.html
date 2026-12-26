@@ -496,7 +496,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=ap1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=avisos1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=consultas1"></script>
@@ -563,6 +563,7 @@ height: auto;
     <button type="button" role="tab" id="profile-tab-jutsus" data-profile-tab="jutsus" aria-controls="profile-panel-jutsus" aria-selected="false" tabindex="-1">Jutsus</button>
     <button type="button" role="tab" id="profile-tab-invocacoes" data-profile-tab="invocacoes" aria-controls="profile-panel-invocacoes" aria-selected="false" tabindex="-1">Invocações</button>
     <button type="button" role="tab" id="profile-tab-bolsa" data-profile-tab="bolsa" aria-controls="profile-panel-bolsa" aria-selected="false" tabindex="-1">Bolsa</button>
+    <button type="button" role="tab" id="profile-tab-notificacoes" data-profile-tab="notificacoes" aria-controls="profile-panel-notificacoes" aria-selected="false" tabindex="-1">Notificações <span id="perfil-avisos-novos" class="aviso-contador" hidden></span></button>
   </div>
   <section class="profile-tabpanel" id="profile-panel-ficha" role="tabpanel" data-profile-panel="ficha" aria-labelledby="profile-tab-ficha">
 <section id="new-attributes" aria-label="Atributos e exportação da ficha" hidden>
@@ -769,6 +770,11 @@ height: auto;
     <p class="carga-ajuda" role="status">Carregando a bolsa…</p>
   </details>
   </section>
+  <section class="profile-tabpanel" id="profile-panel-notificacoes" role="tabpanel" data-profile-panel="notificacoes" aria-labelledby="profile-tab-notificacoes" hidden>
+<section class="attributes-section" aria-label="Notificações"><div class="profile-tab-heading"><h2>Notificações</h2><label>Mostrar <select id="perfil-avisos-filtro" class="profile-action"><option value="">Todas</option><option value="ficha">Da ficha</option><option value="vila">Da vila</option></select></label></div>
+  <ul id="perfil-avisos" class="avisos-lista"><li class="aviso-vazio">Carregando notificações…</li></ul>
+  <button type="button" id="perfil-avisos-mais" class="profile-action" hidden>Ver mais antigas</button></section>
+  </section>
 </section>
 
 <section style="margin:18px 0 28px;padding:16px;background:rgba(177,138,187,.08);border:1px solid rgba(177,138,187,.35);border-radius:10px;text-align:left">
@@ -810,6 +816,7 @@ import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jut
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=lideres1";
 import { mostrarAP } from "./ap.js?v=ap5";
+import { setupNotificacoes } from "./perfil-notificacoes.js?v=1";
 import { setupCarga } from "./perfil-carga.js?v=mercadores2";
   import {
     collection,
@@ -825,6 +832,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/f
 // ======== PROTEÇÃO: Verificar se usuário está logado ========
 requireAuth();
 setupProfileTabs();
+setupNotificacoes();
 
 let currentUID = null;
 let apDaImagem = null; // promessa: AP de cada vila e dados do cartaz de Nukenin, para a imagem
