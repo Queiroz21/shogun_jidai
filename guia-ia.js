@@ -20,16 +20,25 @@ function nextReset() {
   return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
 }
 
+// Clã, nível e atributos ajudam nas contas. O nome do personagem e a conta ficam de fora.
+const personal = /\b(?:eu|meu|minha|meus|minhas|sou|tenho|posso|consigo|estou|preciso|comigo)\b/i;
+function sheetSummary(ficha) {
+  if (!ficha) return undefined;
+  const atributos = Object.fromEntries(Object.entries(ficha.atributosBase ?? {}).map(([key, value]) => [key, Number(value)]).filter(([, value]) => Number.isInteger(value)));
+  return { cla:ficha.cla, nivel:Number(ficha.nivel) || 1, atributos };
+}
+
 // Devolve { text, sources } ou null. Com null, quem chamou segue com a busca comum.
-export async function askAi(question, previous = "") {
+export async function askAi(question, conversation = [], readFicha = async () => null) {
   if (!aiEnabled || pausedUntil() > Date.now()) return null;
   try {
+    const ficha = personal.test(question) ? sheetSummary(await readFicha()) : undefined;
     const response = await fetch(endpoint, {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
       credentials:"omit",
       referrerPolicy:"origin",
-      body:JSON.stringify({ pergunta:question, anterior:previous }),
+      body:JSON.stringify({ pergunta:question, conversa:conversation, ficha }),
       signal:AbortSignal.timeout(waitLimit)
     });
     const data = await response.json();

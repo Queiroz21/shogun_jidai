@@ -2,14 +2,19 @@
 import worker, { Cota } from "../worker/src/index.js";
 export { Cota };
 let chamadas = 0;
+let ultima = "";
 export default {
   async fetch(request, env, ctx) {
     if (new URL(request.url).pathname === "/chamadas") return new Response(String(chamadas));
+    if (new URL(request.url).pathname === "/ultima") return new Response(ultima);
     const AI = {
       async run(modelo, { messages }) {
         chamadas++;
+        ultima = messages.at(-1).content;
         const pergunta = messages.at(-1).content.split("PERGUNTA: ").at(-1);
         const responde = content => ({ choices:[{ message:{ content } }], usage:{ prompt_tokens:2000, completion_tokens:100 } });
+        if (/^oi/.test(pergunta)) return responde("Saudações, viajante!\n\nFONTES: 0");
+        if (/textao/.test(pergunta)) return responde(`${"palavra ".repeat(60)}\n\nFONTES: 0`);
         if (/copa/.test(pergunta)) return responde("FORA_DO_JIDAI");
         if (/desconhecida/.test(pergunta)) return responde("NAO_ESTA_NA_WIKI");
         if (/semfonte/.test(pergunta)) return responde("Uma resposta sem dizer de onde veio.");

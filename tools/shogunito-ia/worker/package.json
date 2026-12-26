@@ -5,6 +5,7 @@
   "scripts": {
     "indice": "node ../gerar-indice.mjs",
     "test": "node --test ../testes/servico.test.mjs",
+    "conversar": "node ../testes/conversar.mjs",
     "teste-real": "node ../testes/real.mjs",
     "deploy": "npm run indice && wrangler deploy"
   },

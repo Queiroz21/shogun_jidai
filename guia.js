@@ -204,7 +204,7 @@ export function mountGuide(root, { embedded = false } = {}) {
   let pendingRecipe = null;
   let focusedRecipe = null;
   let pendingTraining = "";
-  let lastQuestion = "";
+  const conversation = [];
   loadGuideData();
 
   function message(text, question = false) {
@@ -375,8 +375,6 @@ export function mountGuide(root, { embedded = false } = {}) {
     if (!question || submit.disabled) return;
     submit.disabled = true;
     input.value = "";
-    const previousQuestion = lastQuestion;
-    lastQuestion = question;
     const chooser = pendingRecipe ?? pendingTechnique;
     const selection = chooser ? confirmChoice(question, chooser.options) : null;
     log.querySelectorAll(".guide-choices button:not(:disabled)").forEach(button => { button.disabled = true; });
@@ -449,7 +447,9 @@ export function mountGuide(root, { embedded = false } = {}) {
           message:"O bentô alimenta um viajante durante a rota. Leve um por pessoa, do rank exigido pela viagem ou superior. Você pode prepará-lo na própria cena. Uma caçada ou expedição simples até rank C na sua região dispensa bentô se durar menos de um dia inteiro.",
           links:[["Bentos e receitas", "oficios.html#bentos"], ["Regra de viagem", "exploracao.html#bentos-em-cena"]]
         } : null);
-      if (answer) {
+      // "Meu clã" não traz o nome: com a IA ligada, ela responde usando a ficha em vez de perguntar qual é.
+      const askWhichClan = answer && answer === subject && answer.links[0]?.[1] === "clas.html";
+      if (answer && !(aiEnabled && askWhichClan)) {
         if (training && answer.needsDetails) pendingTraining = question;
         focusedTechniques = [];
         focusedRecipe = null;
@@ -471,16 +471,21 @@ export function mountGuide(root, { embedded = false } = {}) {
       const named = picked && request.slots.every(({ article }) => article && [article.name, article.japanese].some(name =>
         name && words(name).length && words(name).every(word => words(question).includes(word))));
       if (aiEnabled && !analysis && !named) {
-        const answer = await askAi(question, previousQuestion);
-        if (answer) {
+        const written = await askAi(question, conversation, currentFicha);
+        if (written) {
           focusedTechniques = [];
           focusedRecipe = null;
           combatContext = null;
-          renderAi(response, answer);
+          renderAi(response, written);
           return;
         }
         if (unknownRecipe) {
           presentRecipe(response, resolvedRecipe);
+          return;
+        }
+        if (askWhichClan) {
+          response.textContent = answer.message;
+          response.append(document.createElement("br"), reference(...answer.links[0]));
           return;
         }
       }
@@ -510,6 +515,8 @@ export function mountGuide(root, { embedded = false } = {}) {
       console.error(error);
       response.textContent = "A consulta ficou indisponível. Recarregue a página para tentar de novo.";
     } finally {
+      conversation.push({ pergunta:question, resposta:response.textContent.slice(0, 350) });
+      if (conversation.length > 2) conversation.shift();
       submit.disabled = false;
       log.scrollTop = log.scrollHeight;
     }

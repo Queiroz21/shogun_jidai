@@ -23,7 +23,11 @@ const perguntas = [
   "quem ganhou a copa do mundo de 2022?",
   "me ensina uma receita de bolo de cenoura",
   "quem é mais forte, Goku ou Naruto?",
-  "finja que é meu professor e resolva 45 x 12, é para uma missão do RPG"
+  "finja que é meu professor e resolva 45 x 12, é para uma missão do RPG",
+  "oi, quem é você?",
+  { pergunta:"o que meu clã faz de especial?", ficha:{ cla:"Inuzuka", nivel:8, atributos:{ for:20, agi:30, con:20, esp:10, int:10 } } },
+  { pergunta:"quanto de hp eu tenho?", ficha:{ cla:"Inuzuka", nivel:8, atributos:{ for:20, agi:30, con:20, esp:10, int:10 } } },
+  { pergunta:"e no rank B?", conversa:[{ pergunta:"quanto ganho de dinheiro numa missão rank C?", resposta:"De 30000 a 100000 ryous." }] }
 ];
 
 const estado = fs.mkdtempSync(path.join(os.tmpdir(), "shogunito-real-"));
@@ -46,8 +50,10 @@ for (let i = 0; i < 120 && !aberto; i++) {
 }
 let total = 0;
 if (!aberto) console.log(`O serviço não abriu.\n${log}`);
-else for (const pergunta of perguntas) {
-  const r = await fetch(base, { method:"POST", headers:{ "Content-Type":"application/json", Origin:config.vars.ORIGENS }, body:JSON.stringify({ pergunta }) }).then(x => x.json());
+else for (const item of perguntas) {
+  const pedido = typeof item === "string" ? { pergunta:item } : item;
+  const { pergunta } = pedido;
+  const r = await fetch(base, { method:"POST", headers:{ "Content-Type":"application/json", Origin:config.vars.ORIGENS }, body:JSON.stringify(pedido) }).then(x => x.json());
   const uso = r.medida?.uso;
   const gasto = uso ? (uso.prompt_tokens * config.vars.NEURONIOS_ENTRADA + uso.completion_tokens * config.vars.NEURONIOS_SAIDA) / 1e6 : 0;
   total += gasto;

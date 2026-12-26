@@ -6,6 +6,12 @@ O site manda a pergunta para um serviço pequeno na Cloudflare. O serviço separ
 - `worker/` é o serviço. `testes/` sobe o serviço no PC com um modelo de mentira, sem conta e sem gastar cota.
 - `guia-ia.js`, na raiz, guarda o endereço do serviço. Vazio, a IA fica desligada.
 
+## Testar sem publicar
+Em `worker/`, depois de `npm install` e `npx wrangler login`: `npm run conversar` abre o chat em http://localhost:8123/guia.html e `npm run teste-real` faz perguntas prontas e mostra o consumo.
+
+## O que a IA recebe
+A pergunta, as duas últimas trocas da conversa e, quando a pergunta é pessoal ("meu", "tenho"), clã, nível e atributos da ficha ativa. Nome do personagem, e-mail e conta não são enviados.
+
 ## Custo
 Use uma conta no plano Workers Free, sem cartão. Nesse plano o Workers AI dá 10.000 neurônios por dia e recusa o que passar. O serviço para antes, em 9.500 (95%). Não ative Workers Paid nem créditos do AI Gateway: só com eles existe cobrança.
 
