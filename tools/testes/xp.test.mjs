@@ -1,0 +1,125 @@
+// Solicitar XP e avaliação pela ADM, pelas páginas reais: solicitar_xp.html e admin.html.
+import test, { after, before } from "node:test";
+import assert from "node:assert/strict";
+import { ate, criarConta, encerrar, gravar, janela, ler, limpar, listar } from "./base.mjs";
+
+let ana, bia, J, A;
+const CENA = "https://www.facebook.com/groups/teste/posts/1";
+const RESUMO = "Ana e Bia protegeram a caravana na estrada do norte durante a noite.";
+const bolsa = async uid => (await listar(`player_inventory/${uid}/items`)).filter(i => !i.vendido);
+const pedido = async status => (await listar("xp_requests")).find(p => p.status === status);
+
+before(async () => {
+  await limpar();
+  ana = await criarConta("ana", { missaoParada:{ aberta:{ id:"tigela-do-tronco-2", titulo:"Placa nova", texto:"x", objetivo:"Pintar a placa", rank:"E",
+    paradaId:"base-parada-tigela-do-tronco", parada:"Tigela do Tronco", bento:"Bento de Patrulha da Floresta", bentoId:"bento-de-patrulha-fogo", aceitaEm:Date.now() }, feitas:[], livreEm:0 } });
+  bia = await criarConta("bia");
+  await criarConta("chefe", { admin:true });
+  await gravar(`player_inventory/${ana}/items/${"a".repeat(20)}`, { nome:"Kunai", ranking:"E", type:"Arma", quantidade:5 });
+  await gravar("map_routes/rota", { name:"Rota do norte", createdBy:ana, routeFichaId:ana, travelers:[ana], scenePending:true, sceneApproved:false,
+    type:"trail", distanceKm:200, start:{ x:30, y:40 }, end:{ x:35, y:45 }, points:[{ x:30, y:40 }, { x:35, y:45 }] });
+  [J, A] = await Promise.all(["ana", "chefe"].map(janela));
+});
+after(encerrar);
+
+async function pedir({ comBia = false, comMissao = false, comRota = false, url = CENA } = {}) {
+  await J.abrir("solicitar_xp.html");
+  const p = J.pagina;
+  await p.locator("#request-form").waitFor();
+  await p.locator(`#participants-list input[value="${bia}"]`).waitFor({ state:"attached" });
+  await p.fill("#scene-url", url);
+  await p.fill("#scene-summary", RESUMO);
+  if (comBia) await p.locator(`#participants-list input[value="${bia}"]`).check();
+  if (comMissao) await p.locator("#stop-mission-done").check();
+  if (comRota) await p.locator('[data-pending-route][value="rota"]').check();
+  await p.click("#request-form button[type=submit]");
+  await ate(async () => /enviada|Erro/.test(await p.textContent("#request-message")), "envio do pedido");
+  assert.match(await p.textContent("#request-message"), /enviada/);
+}
+async function abrirPedidos() {
+  await A.abrir("admin.html");
+  await A.pagina.locator("[data-xp-request]").first().waitFor({ state:"attached" });
+  // As abas só respondem depois que o painel termina de carregar.
+  await ate(async () => { await A.pagina.locator('[data-tab="xp-requests"]').click(); return A.pagina.locator("#xp-requests-list").isVisible(); }, "aba Solicitações XP");
+}
+async function abrirAvaliacao(uid) {
+  await abrirPedidos();
+  await A.pagina.locator(`.btn-evaluate-xp[data-player-id="${uid}"]:not([disabled])`).click();
+  assert.equal(await A.pagina.inputValue("#xp-player"), uid);
+}
+async function confirmar() {
+  await A.pagina.locator("#xp-submit:not([disabled])").click();
+  await ate(async () => (await A.pagina.textContent("#xp-message")).trim() || (await A.pagina.textContent("#xp-error")).trim() || A.avisos.length, "resposta da avaliação");
+  assert.equal((await A.pagina.textContent("#xp-error")).trim(), "");
+}
+
+test("jogadora pede XP com outra participante, missão e rota", async () => {
+  await pedir({ comBia:true, comMissao:true, comRota:true });
+  const p = await pedido("pending");
+  assert.deepEqual(p.participants.map(x => x.id), [ana, bia]);
+  assert.equal(p.missao.id, "tigela-do-tronco-2");
+  assert.equal((await ler("map_routes/rota")).sceneId, p.id);
+});
+
+test("ADM aprova: XP, ryous, nível, itens recebidos e gastos, bento da missão", async () => {
+  await abrirAvaliacao(ana);
+  const p = A.pagina;
+  assert.equal(await p.getAttribute("#xp-request-context-link", "href"), CENA);
+  await p.fill("#xp-amount", "320");
+  await p.fill("#xp-ryous", "700");
+  await p.locator("#xp-conseguiu-item").check();
+  await p.fill("#xp-item-search", "Medalha da caravana");
+  await p.selectOption("#xp-item-select", { index:await p.locator("#xp-item-select option").count() - 1 });
+  await p.fill("#xp-item-qty", "2");
+  await p.locator("#xp-gastou-item").check();
+  await p.locator(`#xp-item-remove-select option[value="${"a".repeat(20)}"]`).waitFor({ state:"attached" });
+  await p.selectOption("#xp-item-remove-select", "a".repeat(20));
+  await p.fill("#xp-item-remove-qty", "3");
+  await p.evaluate(() => window.removerItemDoFormXP());
+  await p.locator("#xp-mission-done").check();
+  await confirmar();
+  const f = await ate(async () => { const d = await ler(`fichas/${ana}`); return d.xp === 320 && d; }, "XP na ficha");
+  assert.deepEqual([f.ryous, f.nivel, f.pontos], [50700, 3, 6]);
+  assert.equal(f.missaoParada.aberta, null);
+  assert.ok(f.missaoParada.feitas.includes("tigela-do-tronco-2"));
+  const itens = await bolsa(ana);
+  assert.equal(itens.find(i => i.nome === "Kunai").quantidade, 2);
+  assert.equal(itens.find(i => i.nome === "Medalha da caravana").quantidade, 2);
+  assert.equal(itens.filter(i => i.type === "Bento").length, 1);
+  assert.ok(await pedido("in_review"), "falta avaliar a outra participante");
+  assert.equal((await ler("map_routes/rota")).sceneApproved, false);
+});
+
+test("ADM avalia a última participante: pedido concluído e rota liberada", async () => {
+  await abrirAvaliacao(bia);
+  await A.pagina.fill("#xp-amount", "100");
+  await confirmar();
+  await ate(() => pedido("completed"), "pedido concluído");
+  assert.equal((await ler(`fichas/${bia}`)).xp, 100);
+  assert.equal((await ler("map_routes/rota")).sceneApproved, true);
+  assert.deepEqual((await listar("xp_logs")).map(l => l.xpAmount).sort(), [100, 320]);
+  await ate(async () => (await listar("notifications")).filter(n => [ana, bia].includes(n.receiverId)).length >= 2, "avisos às duas");
+});
+
+test("a jogadora vê o resultado e o bento não é entregue de novo", async () => {
+  await J.abrir("solicitar_xp.html");
+  await ate(async () => /320/.test(await J.pagina.textContent("#notifications-list")), "aviso com o XP");
+  assert.equal((await bolsa(ana)).filter(i => i.type === "Bento").length, 1);
+});
+
+test("ADM cancela um pedido: ninguém recebe XP", async () => {
+  await pedir();
+  await abrirPedidos();
+  await A.pagina.locator(".btn-cancel-xp").first().click();
+  await ate(() => pedido("cancelled"), "pedido cancelado");
+  assert.equal((await ler(`fichas/${ana}`)).xp, 320);
+});
+
+test("link que não é de página não abre no painel, e o pedido pode ser avaliado", async () => {
+  await pedir({ url:"javascript:alert(1)" });
+  await abrirAvaliacao(ana);
+  assert.equal(await A.pagina.getAttribute("#xp-request-context-link", "href"), "#");
+  await A.pagina.fill("#xp-amount", "10");
+  await confirmar();
+  await ate(async () => (await ler(`fichas/${ana}`)).xp === 330, "XP somado");
+});
