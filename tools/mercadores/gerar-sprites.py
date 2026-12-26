@@ -1,4 +1,5 @@
 """Sprites dos mercadores do mapa mundi: carroça puxada por boi (e barco), 4 quadros de 48x30 lado a lado, virados para a direita.
+O mercado negro tem quadros de 72x36.
 Uso: python tools/mercadores/gerar-sprites.py  ->  assets/map-icons/mercadores/<cor>.png"""
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -137,6 +138,101 @@ def boat(color, frame):
     return img
 
 
+def bony_horse(d, x, y, frame):
+    """Cavalo de ossos com crina e olho verdes; (x, y) é o canto de cima à esquerda do corpo."""
+    bone, bone_d, glow = "#d8d4c0", "#8f8b78", "#6dff9a"
+    s = STEP[frame]
+    for lx, off in ((x + 1, s - 1), (x + 3, 1 - s), (x + 12, 1 - s), (x + 14, s - 1)):
+        d.line([lx, y + 7, lx + off, y + 14], fill=bone_d)
+    d.rectangle([x, y, x + 15, y + 2], fill=bone)
+    for rib in range(x + 3, x + 13, 2):
+        d.line([rib, y + 3, rib, y + 7], fill=bone)
+    d.rectangle([x, y + 3, x + 2, y + 7], fill=bone_d)
+    d.rectangle([x + 13, y + 3, x + 15, y + 7], fill=bone_d)
+    d.polygon([(x + 13, y + 2), (x + 17, y - 4), (x + 19, y - 3), (x + 16, y + 3)], fill=bone)
+    d.polygon([(x + 16, y - 6), (x + 20, y - 5), (x + 23, y), (x + 21, y + 1), (x + 17, y - 1)], fill=bone)
+    d.point([x + 19, y - 4], fill=glow)
+    d.line([x + 12, y - 1, x + 15, y - 6], fill="#2f8f55")
+    d.line([x + 13, y - 1, x + 16, y - 7], fill=glow)
+    d.line([x - 1, y + 1, x - 3, y + 6], fill="#2f8f55")
+
+
+def guard(d, x, y, frame):
+    """Guarda encapuzado de máscara branca, com lança."""
+    d.line([x + 6, y - 5, x + 6, y + 13], fill="#5a4a3a")
+    d.polygon([(x + 5, y - 5), (x + 6, y - 9), (x + 7, y - 5)], fill="#b8c0c4")
+    d.polygon([(x + 2, y - 2), (x, y + 2), (x - 1, y + 11), (x + 5, y + 11), (x + 5, y + 2)], fill="#1d2430")
+    d.line([x, y + 3, x - 1, y + 11], fill="#2f3a4a")
+    d.rectangle([x + 2, y, x + 4, y + 2], fill="#e6e2d4")
+    d.point([x + 3, y + 1], fill="#6dff9a")
+    step = STEP[frame]
+    d.point([x + step, y + 12], fill="#3a3a44")
+    d.point([x + 4 - step, y + 12], fill="#3a3a44")
+
+
+def black_wagon(frame):
+    """Carroça do mercado negro: cofre de ferro com espinhos, correntes, caveira e lanternas verdes."""
+    img = Image.new("RGBA", (72, 36))
+    d = ImageDraw.Draw(img)
+    bob = frame % 2
+    iron, iron_l, iron_d, glow = "#2b2a33", "#4b4a58", "#191820", "#6dff9a"
+    # teto em pagode com espinhos
+    for x in range(12, 40, 5):
+        d.polygon([(x - 1, 6 + bob), (x, 1 + bob), (x + 1, 6 + bob)], fill="#8b93a0")
+    d.polygon([(6, 10 + bob), (12, 5 + bob), (38, 5 + bob), (44, 10 + bob)], fill="#3d1418")
+    d.line([6, 10 + bob, 44, 10 + bob], fill="#7a2a2e")
+    # cofre com rebites
+    d.rectangle([9, 11 + bob, 41, 26 + bob], fill=iron)
+    d.line([9, 11 + bob, 41, 11 + bob], fill=iron_l)
+    d.rectangle([9, 24 + bob, 41, 26 + bob], fill=iron_d)
+    for x in (10, 20, 30, 40):
+        d.line([x, 12 + bob, x, 24 + bob], fill=iron_l)
+        for y in (13, 18, 23):
+            d.point([x, y + bob], fill="#9aa0ac")
+    # janela gradeada com dois olhos
+    d.rectangle([12, 14 + bob, 18, 19 + bob], fill="#07100a")
+    if frame != 3:
+        d.point([14, 16 + bob], fill=glow)
+        d.point([16, 16 + bob], fill=glow)
+    for x in (13, 15, 17):
+        d.line([x, 14 + bob, x, 15 + bob], fill="#70727e")
+        d.line([x, 18 + bob, x, 19 + bob], fill="#70727e")
+    # caveira na porta e correntes cruzadas
+    for i in range(0, 9, 2):
+        d.point([21 + i, 13 + i + bob], fill="#9aa0ac")
+        d.point([29 - i, 13 + i + bob], fill="#9aa0ac")
+    d.rectangle([23, 15 + bob, 27, 18 + bob], fill="#e6e2d4")
+    d.rectangle([24, 19 + bob, 26, 20 + bob], fill="#e6e2d4")
+    d.point([24, 17 + bob], fill=iron_d)
+    d.point([26, 17 + bob], fill=iron_d)
+    # selos de papel
+    for x in (33, 37):
+        d.rectangle([x, 13 + bob, x + 2, 20 + bob], fill="#d9cfa8")
+        d.line([x + 1, 14 + bob, x + 1, 19 + bob], fill="#8c1f1f")
+    # espinhos nas pontas
+    d.polygon([(42, 20 + bob), (46, 22 + bob), (42, 24 + bob)], fill="#8b93a0")
+    d.polygon([(8, 20 + bob), (4, 22 + bob), (8, 24 + bob)], fill="#8b93a0")
+    # lanternas verdes
+    for x in (6, 43):
+        d.line([x, 10 + bob, x, 12 + bob], fill="#70727e")
+        d.rectangle([x - 1, 13 + bob, x + 1, 16 + bob], fill=glow)
+        d.point([x, 14 + bob], fill="#e9fff0")
+    d.line([42, 26 + bob, 47, 22], fill="#70727e")
+    bony_horse(d, 46, 18, frame)
+    for cx in (15, 34):
+        d.ellipse([cx - 5, 24, cx + 5, 34], fill=iron_d)
+        d.ellipse([cx - 4, 25, cx + 4, 33], outline="#70727e")
+        if frame % 2:
+            d.line([cx - 3, 26, cx + 3, 32], fill="#70727e")
+            d.line([cx - 3, 32, cx + 3, 26], fill="#70727e")
+        else:
+            d.line([cx - 4, 29, cx + 4, 29], fill="#70727e")
+            d.line([cx, 25, cx, 33], fill="#70727e")
+        d.point([cx, 29], fill=glow)
+    guard(d, 23, 21, frame)
+    return outline(img)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, draw, color in [(c, cart, c) for c in ("vermelho", "verde", "dourado", "azul")] + [("barco", boat, "roxo")]:
@@ -144,6 +240,10 @@ def main():
         for frame in range(FRAMES):
             sheet.paste(draw(color, frame), (W * frame, 0))
         sheet.save(OUT / f"{name}.png")
+    sheet = Image.new("RGBA", (72 * FRAMES, 36))
+    for frame in range(FRAMES):
+        sheet.paste(black_wagon(frame), (72 * frame, 0))
+    sheet.save(OUT / "mercado-negro.png")
 
 
 if __name__ == "__main__":

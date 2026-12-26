@@ -16,14 +16,15 @@ function carregar(db, fichaId) {
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))),
     fetch("data/oficios.json?v=caixas1").then(r => r.json()).catch(() => ({})),
     fetch("data/kit-inicial.json?v=tarja2").then(r => r.json()).catch(() => ({})),
-    fetch("data/craft.json?v=caixas1").then(r => r.json()).catch(() => ({}))
-  ]).then(([itens, oficios, kit, craft]) => {
+    fetch("data/craft.json?v=caixas1").then(r => r.json()).catch(() => ({})),
+    fetch("data/mercado-negro.json?v=1").then(r => r.json()).catch(() => ({}))
+  ]).then(([itens, oficios, kit, craft, negro]) => {
     const pesos = new Map();
     const catalogo = new Map();
     const consumiveis = new Map((craft.itens || []).filter(item => item.tipo === "consumivel")
       .flatMap(item => [[fold(item.id), item], [fold(item.nome), item]]));
     // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
-    for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
+    for (const e of [...(negro.itens || []), ...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
       for (const key of [e.nome, e.id, e.nome_planilha].filter(Boolean)) {
         // O kit repete itens do catálogo; a ficha do catálogo (família, efeito) prevalece.
         catalogo.set(fold(key), { ...e, ...catalogo.get(fold(key)) });

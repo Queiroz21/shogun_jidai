@@ -138,7 +138,7 @@
         <label><input type="checkbox" data-f="regioes"> 🗺 Regiões</label>
         <label><input type="checkbox" data-f="clas"> ● Clãs</label>
         <label><input type="checkbox" data-f="paradas"> 🍜 Restaurantes e casas de chá</label>
-        <label><input type="checkbox" data-f="mercadores"> 🐂 Mercadores e rotas deles</label>
+        <label><input type="checkbox" data-f="mercadores"> 🐂 Mercadores</label>
         ${Object.entries(KIND).map(([key, k]) => `<label><input type="checkbox" data-f="${key}"> ${k.icon} ${k.label}</label>`).join("")}
         <label>Categoria <select data-f="categoria"><option value="">Todas</option>${zones.categorias.map(c => `<option value="${c.id}">${CAT_ICON[c.id] || ""} ${esc(c.nome)}</option>`).join("")}</select></label>
         <label>Rank <select data-f="rank"><option value="">Todos</option>${RANKS.map(r => `<option>${r}</option>`).join("")}</select></label>

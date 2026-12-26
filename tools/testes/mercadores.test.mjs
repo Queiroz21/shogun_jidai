@@ -1,33 +1,81 @@
 // Mercadores do mapa mundi: andam pelas rotas, abrem a banca do dia e vendem pelo estoque da loja.
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
-import { ate, criarConta, encerrar, gravar, janela, ler, limpar, listar } from "./base.mjs";
+import fs from "node:fs";
+import { deleteDoc, doc, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
+import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { ate, banco, comoConta, criarConta, encerrar, gravar, janela, ler, limpar, listar } from "./base.mjs";
 
 let uid, j;
+const ROTAS = JSON.parse(fs.readFileSync(new URL("../../data/mercadores.json", import.meta.url), "utf8"));
+const NEGRO = JSON.parse(fs.readFileSync(new URL("../../data/mercado-negro.json", import.meta.url), "utf8")).itens;
+const CICLO = String(Math.floor((Date.now() + 7200000) / 172800000));
+const limparVendas = () => banco.withSecurityRulesDisabled(async contexto => {
+  const db = contexto.firestore();
+  for (const { id } of NEGRO) for (const venda of ["unico", CICLO]) await deleteDoc(doc(db, `mercado_negro/${venda}/itens/${id}`));
+});
+const passarPor = (id, pontos) => gravar(`map_routes/${id}`, { name:id, type:"trail", createdBy:uid, routeFichaId:uid, travelers:[uid], sceneId:"cena", sceneApproved:true,
+  points:pontos.map(([x, y]) => ({ x, y })) });
+const nova = () => j.abrir("mapa.html").then(() => j.pagina.locator(".merchant-pin").first().waitFor({ state:"attached" })).then(() => j.pagina.waitForTimeout(500));
+async function visitar(id) {
+  await j.pagina.locator(".merchant-card").nth(ROTAS.findIndex(rota => rota.id === id)).click();
+  await j.pagina.waitForTimeout(900);
+  await j.pagina.click(`[data-merchant=${id}]`);
+  const linhas = j.pagina.locator("#merchant-dialog li");
+  await linhas.first().waitFor();
+  return linhas;
+}
 before(async () => {
   await limpar();
   uid = await criarConta("viajante", { ryous:5000000 });
   j = await janela("viajante");
-  await j.abrir("mapa.html");
-  await j.pagina.locator(".merchant-card").first().waitFor();
+  await nova();
 });
 after(encerrar);
 
+test("sem rota por perto não há mercador nem rumor; rota longe dele dá só parte do nome", async () => {
+  assert.equal(await j.pagina.locator(".merchant-pin:not([hidden])").count(), 0);
+  assert.equal(await j.pagina.locator(".merchant-card:not([hidden])").count(), 0);
+  // Cruza a Rota da Neve num ponto só; o relógio é ajustado para o mercador estar longe e depois em cima dela.
+  await passarPor("cruza-neve", [[41.4, 19.5], [41.4, 17.5]]);
+  await nova();
+  const estado = quando => j.pagina.evaluate(async alvo => {
+    const { journeyAt } = await import("./mercadores.js?v=mercadores2");
+    const rota = (await (await fetch("data/mercadores.json")).json()).find(r => r.id === "neve"), km = document.querySelectorAll("#merchant-routes path")[3].getTotalLength() * 40, real = Date.now.bind(Date), agora = real();
+    let salto = 0;
+    while (Math.abs(journeyAt(rota, km, agora + salto).fraction - alvo) > .01) salto += 2000;
+    Date.now = () => real() + salto;
+    await new Promise(ok => setTimeout(ok, 600));
+    Date.now = real;
+    const pino = document.querySelector("[data-merchant=neve]"), cartao = document.querySelectorAll(".merchant-card")[3];
+    return { visto:!pino.hidden, posicao:pino.style.left, texto:cartao.textContent, some:cartao.hidden, trava:cartao.disabled };
+  }, quando);
+  const longe = await estado(.95);
+  assert.deepEqual([longe.visto, longe.posicao, longe.some, longe.trava], [false, "", false, true]);
+  assert.match(longe.texto, /Rota da N…/);
+  assert.doesNotMatch(longe.texto, /Neve|Yukio|Fogareiro/);
+  await nova();
+  const perto = await estado(.52);
+  assert.ok(perto.visto && !perto.trava && /Yukio/.test(perto.texto), JSON.stringify(perto));
+});
+
 test("cinco mercadores andam, param nas pontas e voltam", async () => {
-  assert.equal(await j.pagina.locator(".merchant-pin").count(), 5);
+  for (const rota of ROTAS) await passarPor(rota.id, rota.pontos);
+  await nova();
+  assert.equal(await j.pagina.locator(".merchant-pin:not([hidden])").count(), 5);
   const viagem = await j.pagina.evaluate(async () => {
-    const { journeyAt } = await import("./mercadores.js?v=mercadores1");
-    const inicio = Date.now(), minutos = Array.from({ length:120 }, (_, m) => journeyAt({ id:"mata" }, 1000, inicio + m * 60000));
+    const { journeyAt } = await import("./mercadores.js?v=mercadores2");
+    const inicio = Date.now(), minutos = Array.from({ length:180 }, (_, m) => journeyAt({ id:"mata" }, 1000, inicio + m * 60000));
     return { paradas:minutos.filter(m => m.resting).length, idas:minutos.filter(m => !m.back).length, foraDaRota:minutos.some(m => m.fraction < 0 || m.fraction > 1),
       salto:Math.max(...minutos.slice(1).map((m, i) => Math.abs(m.fraction - minutos[i].fraction))) };
   });
-  assert.ok(viagem.paradas > 0 && viagem.idas > 0 && viagem.idas < 120 && !viagem.foraDaRota);
+  assert.ok(viagem.paradas > 0 && viagem.idas > 0 && viagem.idas < 180 && !viagem.foraDaRota);
   assert.ok(viagem.salto < .16, `a carroça não pula: ${viagem.salto}`);
 });
 
 test("todo dia cada mercador tem uma banca diferente, dentro das faixas de preço", async () => {
   const dias = await j.pagina.evaluate(async () => {
-    const m = await import("./mercadores.js?v=mercadores1"), loja = await import("./loja-comum.js?v=mercadores1");
+    const m = await import("./mercadores.js?v=mercadores2"), loja = await import("./loja-comum.js?v=mercadores1");
     const { priceBand } = await import("./economia-exploracao.js?v=caixas1");
     const rotas = await (await fetch("data/mercadores.json")).json();
     const catalogo = [...(await loja.readCatalogs).staples, ...await loja.readKitStaples, ...(await loja.readCatalogs).crafted];
@@ -50,13 +98,8 @@ test("todo dia cada mercador tem uma banca diferente, dentro das faixas de preç
 });
 
 test("tocar no mercador abre a banca e a compra cai na bolsa", async () => {
-  for (const nome of ["mata", "ilhas"]) {
-    const cartao = j.pagina.locator(".merchant-card").nth(nome === "mata" ? 1 : 4);
-    await cartao.click();
-    await j.pagina.waitForTimeout(900);
-    await j.pagina.click(`[data-merchant=${nome}]`);
-    const linhas = j.pagina.locator("#merchant-dialog li");
-    await linhas.first().waitFor();
+  for (const nome of ["planalto", "ilhas"]) {
+    const linhas = await visitar(nome);
     for (let i = 0; i < await linhas.count(); i++) {
       const antes = (await ler(`fichas/${uid}`)).ryous, itens = (await listar(`player_inventory/${uid}/items`)).length;
       const botao = linhas.nth(i).getByRole("button");
@@ -73,10 +116,7 @@ test("tocar no mercador abre a banca e a compra cai na bolsa", async () => {
 
 test("sem ryous não compra, e o filtro esconde os mercadores", async () => {
   await gravar(`fichas/${uid}`, { ...await ler(`fichas/${uid}`), ryous:10 });
-  await j.pagina.locator(".merchant-card").nth(1).click();
-  await j.pagina.waitForTimeout(900);
-  await j.pagina.click("[data-merchant=mata]");
-  await j.pagina.locator("#merchant-dialog li").first().waitFor();
+  await visitar("planalto");
   assert.equal(await j.pagina.locator("#merchant-dialog li button:enabled").count(), 0);
   await j.pagina.click(".merchant-close");
   await j.pagina.click("#map-legend [data-layer=mercadores]");
@@ -85,12 +125,63 @@ test("sem ryous não compra, e o filtro esconde os mercadores", async () => {
   assert.equal(await j.pagina.locator(".merchant-pin:visible").count(), 5);
 });
 
-test("com a nuvem ligada, só aparece quem está em área descoberta", async () => {
-  await gravar("game_data/mapa_nuvem", { ativa:true });
-  await j.abrir("mapa.html");
-  await j.pagina.locator(".merchant-pin").first().waitFor({ state:"attached" });
-  await j.pagina.waitForTimeout(500);
-  const visiveis = await j.pagina.locator(".merchant-pin:not([hidden])").count();
-  assert.ok(visiveis < 5, `${visiveis} à vista`);
-  assert.equal(await j.pagina.locator(".merchant-card:not([hidden])").count(), visiveis);
+test("mercado negro: peça única some para todos, e o Sharingan se vende uma vez só", async () => {
+  await gravar(`fichas/${uid}`, { ...await ler(`fichas/${uid}`), ryous:30000000 });
+  const linhas = await visitar("lua");
+  assert.ok(await linhas.count() >= 6);
+  assert.match(await linhas.last().textContent(), /Par de Sharingan.*8\.340\.000/);
+  for (let i = 0; i < await linhas.count(); i++) {
+    const antes = (await ler(`fichas/${uid}`)).ryous, nome = await linhas.nth(i).locator("strong").textContent();
+    const botao = linhas.nth(i).getByRole("button");
+    await botao.click(); await botao.click();
+    const peca = await ate(async () => (await listar(`player_inventory/${uid}/items`)).find(item => item.nome === nome), `compra de ${nome}: ${await j.pagina.locator(".merchant-message").textContent()}`);
+    const catalogo = NEGRO.find(item => item.nome === nome);
+    assert.equal(antes - (await ler(`fichas/${uid}`)).ryous, catalogo.preco);
+    assert.ok(peca.descricao.includes(catalogo.maldicao) && /aura esverdeada/.test(peca.descricao));
+  }
+  await j.pagina.click(".merchant-close");
+  await visitar("lua");
+  assert.equal(await j.pagina.locator("#merchant-dialog li button:enabled").count(), 0);
+  assert.equal((await listar("mercado_negro/unico/itens")).length, 1);
+  await j.pagina.click(".merchant-close");
+});
+
+test("o banco recusa preço, rank e repetição falsos no mercado negro, e aceita todas as peças do catálogo", async () => {
+  const ladrao = await criarConta("ladrao", { ryous:50000000 }), db = comoConta(ladrao);
+  let numero = 0;
+  const comprar = async (id, preco, { venda = CICLO, rank = id.split("-")[1].toUpperCase(), pago = preco } = {}) => {
+    const lote = writeBatch(db), item = `${"x".repeat(16)}${String(++numero).padStart(4, "0")}`, saldo = (await ler(`fichas/${ladrao}`)).ryous;
+    lote.update(doc(db, `fichas/${ladrao}`), { ryous:saldo - pago, ultimaCompra:item });
+    lote.set(doc(db, `mercado_negro/${venda}/itens/${id}`), { fichaId:ladrao, purchaseId:item, price:preco, soldAt:serverTimestamp() });
+    lote.set(doc(db, `player_inventory/${ladrao}/items/${item}`), { nome:id, ranking:rank, preco, type:"x", catalogId:id, mercadoNegro:venda, adquiridoEm:serverTimestamp() });
+    return lote.commit();
+  };
+  const sharingan = "maldito-s-par-de-sharingan", caro = 8340000;
+  await gravar(`mercado_negro/unico/itens/${sharingan}`, { fichaId:uid });
+  await assertFails(comprar(sharingan, caro, { venda:"unico" }));  // já vendido
+  await assertFails(comprar(sharingan, caro));                     // não existe um por ciclo
+  await limparVendas();
+  await assertFails(comprar(sharingan, 1, { venda:"unico" }));
+  await assertFails(comprar(sharingan, caro, { venda:"unico", pago:1 }));
+  await assertFails(comprar("maldito-e-kunai-do-setimo-dono", 150, { rank:"S" }));
+  await assertFails(comprar("maldito-e-inventado", 1));
+  await assertFails(comprar("maldito-e-kunai-do-setimo-dono", 150, { venda:"1" }));
+  await assertFails(setDoc(doc(db, `player_inventory/${ladrao}/items/${"z".repeat(20)}`), { nome:"x", ranking:"S", preco:0, type:"x", catalogId:sharingan, mercadoNegro:"unico" }));
+  for (const item of NEGRO) await assertSucceeds(comprar(item.id, item.preco, item.unico ? { venda:"unico" } : {}));
+  await assertFails(comprar("maldito-e-kunai-do-setimo-dono", 150));
+});
+
+test("a carga do mercado negro muda a cada ciclo e só a ADM vê tudo sem rota", async () => {
+  const cargas = await j.pagina.evaluate(async pecas => {
+    const { blackGoodsFor } = await import("./mercadores.js?v=mercadores2");
+    return Array.from({ length:60 }, (_, c) => blackGoodsFor(pecas, 10400 + c).map(item => item.id));
+  }, NEGRO);
+  assert.ok(cargas.every(c => new Set(c).size === c.length && c.at(-1).endsWith("sharingan") && c.length >= 6 && c.length <= 7));
+  assert.equal(new Set(cargas.flat()).size, NEGRO.length, "todas as peças aparecem um dia");
+  await criarConta("chefe", { admin:true });
+  const adm = await janela("chefe");
+  await adm.abrir("mapa.html");
+  await adm.pagina.locator(".merchant-card:not([hidden])").first().waitFor();
+  assert.equal(await adm.pagina.locator(".merchant-pin:not([hidden])").count(), 5);
+  await adm.fechar();
 });

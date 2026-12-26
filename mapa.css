@@ -661,3 +661,25 @@ body.map-page #top-header { position:sticky; }
   #merchant-dialog li button { grid-column:1 / -1; }
 }
 @media (prefers-reduced-motion:reduce) { .merchant-pin i, .merchant-cart { animation:none; } }
+.merchant-card:disabled { opacity:.8; cursor:default; }
+/* Mercado negro */
+#merchant-routes path.negro { stroke:#6dff9a; }
+.merchant-pin.negro i { width:108px; height:54px; }
+#map-stage.zoom-far .merchant-pin.negro i { width:72px; height:36px; }
+.merchant-pin.negro { animation:merchant-aura 2.6s ease-in-out infinite alternate; }
+.merchant-pin.negro span { color:#a9ffc3; }
+@keyframes merchant-aura { from { filter:drop-shadow(0 0 2px #2fbf62); } to { filter:drop-shadow(0 0 9px #5dff94); } }
+#merchant-dialog.negro { color:#d9eadd; background:#0b100d; border-color:#2c5a3b; }
+#merchant-dialog.negro header { background:#10261a; }
+#merchant-dialog.negro h3, #merchant-dialog.negro .merchant-rank, #merchant-dialog.negro .merchant-message { color:#7dffa6; }
+#merchant-dialog.negro .merchant-speech { color:#b9d6c1; }
+#merchant-dialog.negro .merchant-note, #merchant-dialog.negro li small { color:#8fae98; }
+#merchant-dialog.negro li { border-color:#244a32; background:#111a14; }
+#merchant-dialog.negro li p { color:#c4d6c9; }
+#merchant-dialog.negro li .merchant-curse { color:#ff9d8f; }
+#merchant-dialog.negro button { border-color:#2f7247; background:#14251a; }
+#merchant-dialog.negro button.certeza { border-color:#7dffa6; background:#7dffa6; color:#07100a; }
+#merchant-dialog.negro li img { animation:merchant-aura 2.6s ease-in-out infinite alternate; }
+#merchant-dialog.negro .merchant-road { height:132px; background:radial-gradient(circle at 82% 26%,#b9ffd0 0 15px,#4fd07f66 16px,transparent 60px),linear-gradient(#0a1a14 0 60%,#101a12 60% 76%,#1a1712 76%); }
+#merchant-dialog.negro .merchant-cart { width:216px; height:108px; }
+@media (prefers-reduced-motion:reduce) { .merchant-pin.negro, #merchant-dialog.negro li img { animation:none; filter:drop-shadow(0 0 5px #5dff94); } }

@@ -600,6 +600,12 @@ service cloud.firestore {
         return venda.purchaseId == itemId && venda.fichaId == userId
           && (!('quantidade' in data) || (data.catalogId == 'basico-farinha' && data.quantidade == 2));
       }
+      // Peça única do mercado negro: a venda nasce junto e confere preço e rank.
+      function doMercadoNegro(data) {
+        let venda = getAfter(/databases/$(database)/documents/mercado_negro/$(data.mercadoNegro)/itens/$(data.catalogId)).data;
+        return venda.purchaseId == itemId && venda.fichaId == userId && !('quantidade' in data)
+          && !exists(/databases/$(database)/documents/mercado_negro/$(data.mercadoNegro)/itens/$(data.catalogId));
+      }
       // Despensa e bentos prontos dos restaurantes: o preço mínimo segue a loja (cozinha.js).
       function doBalcao(data) {
         let minimo = data.type == 'Bento' ? {'E': 1875, 'D': 7500, 'C': 43125, 'B': 115000} : {'E': data.catalogId == 'farinha' ? 531 : 850, 'D': 5100};
@@ -651,7 +657,8 @@ service cloud.firestore {
               || ('missaoId' in data && daMissao(data))
               || ('preparadoEm' in data && daCozinha(data))
               || ('compradoEm' in data && doBalcao(data))
-              || (!data.keys().hasAny(['kitInicial', 'vilaRoubada', 'missaoId', 'preparadoEm', 'compradoEm']) && daLoja(data)))));
+              || ('mercadoNegro' in data && doMercadoNegro(data))
+              || (!data.keys().hasAny(['kitInicial', 'vilaRoubada', 'missaoId', 'preparadoEm', 'compradoEm', 'mercadoNegro']) && daLoja(data)))));
       }
 
       function anuncio(id) {
@@ -995,6 +1002,50 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null && validStoreCount() && request.resource.data.sold == 1;
       allow update: if request.auth != null && validStoreCount() && request.resource.data.sold == resource.data.sold + 1;
+    }
+
+    // Mercado negro do mapa (mercadores.js): uma unidade de cada peça por ciclo; o par de Sharingan, uma para sempre.
+    // Preços iguais aos de data/mercado-negro.json. O rank vem no próprio id (maldito-RANK-nome).
+    match /mercado_negro/{cycleId}/itens/{itemId} {
+      function precoMaldito() {
+        return {
+          'maldito-e-kunai-do-setimo-dono': 150,
+          'maldito-e-boneca-sem-boca': 9000,
+          'maldito-e-sal-da-casa-vazia': 200,
+          'maldito-d-mascara-do-templo-afogado': 1900,
+          'maldito-d-tanto-da-ultima-costureira': 3300,
+          'maldito-d-unguento-da-viuva': 96000,
+          'maldito-c-odachi-do-carrasco-vendado': 12000,
+          'maldito-c-haori-dos-naufragos': 240000,
+          'maldito-c-lanterna-que-chama': 15000,
+          'maldito-c-saque-do-ultimo-brinde': 6500,
+          'maldito-b-kusarigama-do-coveiro': 38000,
+          'maldito-b-tekko-das-maos-emprestadas': 610000,
+          'maldito-b-pergaminho-de-pele-escrita': 29000,
+          'maldito-a-naginata-da-noiva': 74000,
+          'maldito-a-do-do-general-ausente': 2650000,
+          'maldito-a-pilula-do-coracao-alheio': 58000,
+          'maldito-s-katana-da-lua-verde': 5900000,
+          'maldito-s-sino-de-quem-nao-voltou': 690000,
+          'maldito-s-par-de-sharingan': 8340000
+        }[itemId];
+      }
+      function validBlackSale() {
+        let data = request.resource.data;
+        let buyer = /databases/$(database)/documents/fichas/$(data.fichaId);
+        let purchase = getAfter(/databases/$(database)/documents/player_inventory/$(data.fichaId)/items/$(data.purchaseId)).data;
+        return data.keys().hasOnly(['fichaId', 'purchaseId', 'price', 'soldAt'])
+          && cycleId == (itemId == 'maldito-s-par-de-sharingan' ? 'unico' : storeCycleId())
+          && data.price == precoMaldito() && data.soldAt == request.time
+          && ownsFicha(data.fichaId)
+          && purchase.catalogId == itemId && purchase.mercadoNegro == cycleId && purchase.preco == data.price
+          && purchase.ranking == itemId.split('-')[1].upper()
+          && get(buyer).data.ryous - getAfter(buyer).data.ryous == data.price
+          && getAfter(buyer).data.ryous >= 0
+          && getAfter(buyer).data.ultimaCompra == data.purchaseId;
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && validBlackSale();
     }
 
     match /{collection}/{document=**} {
