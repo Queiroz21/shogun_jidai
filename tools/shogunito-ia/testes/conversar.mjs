@@ -13,7 +13,8 @@ const pasta = path.resolve(aqui, "../worker");
 const raiz = path.resolve(aqui, "../../..");
 const site = "https://queiroz21.github.io/shogun_jidai";
 const servico = "http://127.0.0.1:8797";
-const locais = { "/guia.js":"text/javascript", "/guia-ia.js":"text/javascript", "/guia.css":"text/css" };
+const locais = { "/guia.js":"text/javascript", "/guia-ia.js":"text/javascript", "/guia-jutsus.js":"text/javascript", "/guia-avisos.js":"text/javascript", "/guia.css":"text/css",
+  "/admin.html":"text/html", "/admin-shogunito.js":"text/javascript" };
 
 const estado = path.join(os.tmpdir(), "shogunito-conversa");
 fs.mkdirSync(estado, { recursive:true });

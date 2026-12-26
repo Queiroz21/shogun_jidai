@@ -334,6 +334,7 @@
         <button type="button" class="tab-btn" data-tab="create-invocation">Criar Invocação</button>
         <button type="button" class="tab-btn" data-tab="edit-invocation">Editar Invocações</button>
         <button type="button" class="tab-btn" data-tab="wiki-priority">Prioridades da Wiki</button>
+        <button type="button" class="tab-btn" data-tab="shogunito-avisos">Avisos do Shogunito <span id="shogunito-avisos-count" class="admin-group-count">(0)</span></button>
       </div>
       <div class="admin-subtabs" id="admin-group-economia" data-admin-panel="economia" hidden>
         <button type="button" class="tab-btn" data-tab="create-item-loja">Criar Item Loja</button>
@@ -370,6 +371,14 @@
           <p class="jutsu-ajuda" id="publicar-360-status" role="status"></p>
         </div>
         <div id="wiki-priority-list"><p style="color:#888;">Carregando pedidos…</p></div>
+      </div>
+    </div>
+
+    <div id="shogunito-avisos-tab" class="tab-content">
+      <div class="form-container">
+        <h2 style="margin-top:0; color:#ffb347;">Avisos do Shogunito</h2>
+        <p style="color:#9fb4ce;">Respostas que os jogadores apontaram como erradas. Confira com a Wiki e diga quem estava certo.</p>
+        <div id="shogunito-avisos-lista"><p style="color:#888;">Carregando avisos…</p></div>
       </div>
     </div>
 
@@ -1127,5 +1136,6 @@
   <script src="site-header.js?v=menu-fixo1"></script>
   <script type="module" src="admin.js?v=rota-cena1"></script>
   <script type="module" src="admin-ap.js?v=ap3"></script>
+  <script type="module" src="admin-shogunito.js?v=avisos1"></script>
 </body>
 </html>

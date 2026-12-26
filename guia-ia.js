@@ -28,7 +28,8 @@ function sheetSummary(ficha) {
   return { cla:ficha.cla, nivel:Number(ficha.nivel) || 1, atributos };
 }
 
-// Devolve { text, sources } ou null. Com null, quem chamou segue com a busca comum.
+// Devolve { text, sources }, { missing:true } quando a Wiki não traz a resposta, ou null quando a IA não respondeu.
+// Com null, quem chamou segue com a busca comum.
 export async function askAi(question, conversation = [], readFicha = async () => null) {
   if (!aiEnabled || pausedUntil() > Date.now()) return null;
   try {
@@ -43,6 +44,7 @@ export async function askAi(question, conversation = [], readFicha = async () =>
     });
     const data = await response.json();
     if (data.motivo === "cota" || data.motivo === "limite-pessoa") pause(nextReset());
+    if (data.tipo === "sem-resposta") return { missing:true };
     if (!["resposta", "fora"].includes(data.tipo) || typeof data.texto !== "string") return null;
     // Só aceita links para páginas da própria Wiki.
     const sources = (Array.isArray(data.fontes) ? data.fontes : []).filter(source =>

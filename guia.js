@@ -1,6 +1,6 @@
 import { areaQuery, clanQuery, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=consultas1";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=shogunito";
-import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
+import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=2";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
 import { aiEnabled, askAi } from "./guia-ia.js?v=ia1";
@@ -11,6 +11,8 @@ const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];
 const stopWords = new Set("a as o os um uma de da das do dos em na nas no nos e ou se para por pra q que quem qual quais quando quanto onde como acho achar encontro encontrar consigo conseguir pegar funciona posso pode quero saber voce eu meu minha esse essa mais tem sobre preciso uso usar fazer favor ajuda ajude diz diga fala fale explica explique melhor seria queria gostaria alguem pessoal me algum alguma oi ola tudo bem".split(" "));
 const words = value => [...new Set(tokenize(value).filter(word => !stopWords.has(word)))];
 const compact = text => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 260);
+// "Tá errado", "não é isso", "você errou": o jogador está contestando a última resposta.
+const complaint = /^(?:(?:nao|mas|shogunito|cara|mano|po)\W+)*(?:(?:isso(?: ai)?|ess[ae](?: resposta)?|(?:a |sua )?resposta)\s+)?(?:(?:ta|esta|veio|saiu)\s+(?:tudo\s+)?(?:errad|incorret)[oa]|errad[oa]\b|(?:voce|vc)\s+errou|nada a ver|nao e (?:isso|ess[ae])\b)/;
 const records = new Map();
 let techniqueIndex = [];
 let catalog = {};
@@ -205,6 +207,7 @@ export function mountGuide(root, { embedded = false } = {}) {
   let focusedRecipe = null;
   let pendingTraining = "";
   const conversation = [];
+  let lastAnswer = null;
   loadGuideData();
 
   function message(text, question = false) {
@@ -281,6 +284,73 @@ export function mountGuide(root, { embedded = false } = {}) {
     response.append(sources, notice);
   }
 
+  // A Wiki não traz a resposta: diz isso e mostra os verbetes próximos só como pista.
+  function renderMissing(response, question, request, matches) {
+    response.textContent = "Não achei uma resposta certa para isso na Wiki, então prefiro não chutar. Tente com outras palavras ou diga o nome do jutsu, clã ou item.";
+    const asked = words(question);
+    const near = (request?.slots.flatMap(slot => slot.article ?? slot.options).map(article => [article.name, `index.html#${encodeURIComponent(article.id)}`])
+      ?? matches.map(match => [match.title, match.url])).filter(([title]) => words(title).some(word => word.length >= 4 && asked.includes(word)));
+    if (!near.length) return;
+    const label = document.createElement("p");
+    label.textContent = "Verbetes com nome parecido, sem garantia de ser o que você procura:";
+    const links = document.createElement("div");
+    links.className = "guide-sources";
+    links.append(...near.slice(0, 3).map(([title, url]) => reference(title, url)));
+    response.append(label, links);
+  }
+
+  function showReport(response, answer, comment = "") {
+    const report = document.createElement("form");
+    report.className = "guide-report";
+    const label = document.createElement("label");
+    label.textContent = "O que está errado? A staff vai conferir.";
+    const text = document.createElement("textarea");
+    text.maxLength = 500;
+    text.rows = 2;
+    text.value = comment;
+    label.append(text);
+    const send = document.createElement("button");
+    send.textContent = "Enviar para a staff";
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    report.append(label, send, status);
+    report.addEventListener("submit", async event => {
+      event.preventDefault();
+      const uid = activeUser;
+      if (!uid) {
+        status.replaceChildren("Para enviar, ", reference("entre na sua conta", "login.html"), ".");
+        return;
+      }
+      send.disabled = true;
+      status.textContent = "Enviando…";
+      try {
+        const { enviarAviso } = await import("./guia-avisos.js?v=avisos1");
+        await enviarAviso({ ...answer, uid, fichaId:(await currentFicha())?.id ?? uid, comentario:text.value });
+        answer.reported = true;
+        report.replaceChildren("Aviso enviado. A resposta ficou pendente para a staff validar.");
+      } catch (error) {
+        console.error(error);
+        send.disabled = false;
+        status.textContent = error instanceof RangeError ? error.message : "Não consegui enviar o aviso. Tente de novo daqui a pouco.";
+      }
+    });
+    response.append(report);
+    text.focus({ preventScroll:true });
+  }
+
+  function offerReport(response, answer) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "guide-report-open";
+    button.textContent = "Resposta errada?";
+    button.onclick = () => {
+      button.remove();
+      showReport(response, answer);
+      log.scrollTop = log.scrollHeight;
+    };
+    response.append(button);
+  }
+
   function submitChoice(number) {
     if ((!pendingTechnique && !pendingRecipe) || submit.disabled) return;
     input.value = String(number);
@@ -353,8 +423,8 @@ export function mountGuide(root, { embedded = false } = {}) {
       const options = request.slots[slot].options;
       pendingTechnique = { request, slot, options };
       combatContext = null;
-      response.textContent = options.length === 1 ? "Encontrei uma possibilidade. É esta a técnica?"
-        : `Qual destas técnicas você quis dizer${request.slots.length > 1 ? slot === 0 ? " para o primeiro jutsu" : " para o segundo jutsu" : ""}?`;
+      response.textContent = options.length === 1 ? "Não achei com certeza o que você pediu. É esta a técnica?"
+        : `Não achei com certeza o que você pediu. É alguma destas técnicas${request.slots.length > 1 ? slot === 0 ? " para o primeiro jutsu" : " para o segundo jutsu" : ""}? Se não for, responda "nenhuma".`;
       showChoices(response, options);
       return;
     }
@@ -380,6 +450,8 @@ export function mountGuide(root, { embedded = false } = {}) {
     log.querySelectorAll(".guide-choices button:not(:disabled)").forEach(button => { button.disabled = true; });
     message(selection?.name ?? question, true);
     const response = message("Consultando a Wiki…");
+    let origin = "busca";
+    let contested = false;
     try {
       if (pendingRecipe) {
         if (selection) {
@@ -409,6 +481,16 @@ export function mountGuide(root, { embedded = false } = {}) {
           response.textContent = "Me dê outro detalhe da técnica, como o elemento, o nome em japonês ou o que ela faz, para eu buscar de novo.";
           return;
         }
+      }
+      if (lastAnswer && complaint.test(normalize(question).trim())) {
+        contested = true;
+        if (lastAnswer.reported) {
+          response.textContent = "Esse aviso já está com a staff.";
+          return;
+        }
+        response.textContent = "Posso ter errado. Se quiser, mando minha última resposta para a staff validar.";
+        showReport(response, lastAnswer, question);
+        return;
       }
       if (pendingTraining && /\b(?:nivel|lvl|lv|level|nv|basico|intermediario|avancado|mestre|rank|complexidade)\b|^[edcbas]$/i.test(normalize(question))) {
         const reply = /^[edcbas]$/i.test(question) ? "rank " + question : question;
@@ -473,10 +555,12 @@ export function mountGuide(root, { embedded = false } = {}) {
       if (aiEnabled && !analysis && !named) {
         const written = await askAi(question, conversation, currentFicha);
         if (written) {
+          origin = "ia";
           focusedTechniques = [];
           focusedRecipe = null;
           combatContext = null;
-          renderAi(response, written);
+          if (written.missing) renderMissing(response, question, request, matches);
+          else renderAi(response, written);
           return;
         }
         if (unknownRecipe) {
@@ -500,9 +584,13 @@ export function mountGuide(root, { embedded = false } = {}) {
         return;
       }
       focusedTechniques = [];
-      response.textContent = matches.length ? "Encontrei estas referências na Wiki."
+      const asked = words(question).filter(word => !/^(?:jutsu|tecnica|cla|item)s?$/.test(word));
+      const covered = matches.some(match => match.titleWords.every(word => asked.includes(word))
+        || asked.every(word => [...match.titleWords, ...match.keys].some(key => key.startsWith(word)) || match.text.includes(word)));
+      response.textContent = matches.length ? covered ? "Encontrei estas referências na Wiki."
+        : "Não achei exatamente o que você pediu. Estes verbetes são parecidos, mas podem não ser o que você procura:"
         : !complete ? "Ainda não consegui carregar todo o acervo. Envie a pergunta de novo para tentar outra vez."
-          : "Ainda não localizei o que você descreveu. Se for um jutsu, me diga o elemento, como ele funciona ou parte do nome. Posso mostrar as possibilidades para você confirmar.";
+          : "Não achei o que você descreveu. Se for um jutsu, me diga o elemento, como ele funciona ou parte do nome. Posso mostrar as possibilidades para você confirmar.";
       for (const result of matches) {
         const section = document.createElement("article");
         const link = reference(result.title, result.url);
@@ -515,8 +603,16 @@ export function mountGuide(root, { embedded = false } = {}) {
       console.error(error);
       response.textContent = "A consulta ficou indisponível. Recarregue a página para tentar de novo.";
     } finally {
-      conversation.push({ pergunta:question, resposta:response.textContent.slice(0, 350) });
-      if (conversation.length > 2) conversation.shift();
+      if (!contested) {
+        const answer = response.textContent;
+        conversation.push({ pergunta:question, resposta:answer.slice(0, 350) });
+        if (conversation.length > 2) conversation.shift();
+        // A escolha de uma opção é só um passo da pergunta. O aviso vale para a resposta final.
+        if (!pendingTechnique && !pendingRecipe) {
+          lastAnswer = { pergunta:question, resposta:response.innerText, origem:origin };
+          offerReport(response, lastAnswer);
+        }
+      }
       submit.disabled = false;
       log.scrollTop = log.scrollHeight;
     }

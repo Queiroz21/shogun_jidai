@@ -22,6 +22,7 @@ export function termos(texto) {
 
 // Jeitos comuns de os jogadores perguntarem a mesma coisa.
 const sinonimos = {
+  cachorr:["cao", "cae", "lobo", "canin"], cao:["cachorr", "lobo"], cae:["cachorr", "lobo"],
   marmit:["bento"], bent:["marmit", "viag", "rank"], bicho:["animal"], pres:["animal", "cac"], fauna:["animal"], hp:["vida"], vida:["hp"], mana:["chakr"], ch:["chakr"],
   soco:["punh", "fisic"], grana:["ryou"], dinheir:["ryou"], reputac:["aprovac"], fam:["aprovac"], ap:["aprovac"], filler:["trein", "aprend"], golp:["fisic"],
   summon:["invocac"], kuchiyos:["invocac"], invoc:["invocac"], loot:["colet"], farm:["colet"], ach:["colet", "loc"], encontr:["loc", "colet"], peg:["colet"],

@@ -900,6 +900,28 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Resposta errada do Shogunito, apontada por um jogador. A ADM valida pelo acesso geral dela.
+    match /shogunito_avisos/{avisoId} {
+      function avisoValido() {
+        let data = request.resource.data;
+        return request.auth != null
+          && avisoId.matches('^' + request.auth.uid + '_1?[0-9]$')
+          && data.keys().hasOnly(['uid', 'fichaId', 'origem', 'status', 'criadoEm', 'pergunta', 'resposta', 'comentario'])
+          && data.uid == request.auth.uid
+          && data.fichaId is string && ownsFicha(data.fichaId)
+          && data.origem in ['ia', 'busca']
+          && data.status == 'pendente'
+          && data.criadoEm == request.time
+          && data.pergunta is string && data.pergunta.size() > 0 && data.pergunta.size() <= 400
+          && data.resposta is string && data.resposta.size() <= 1500
+          && data.comentario is string && data.comentario.size() <= 500;
+      }
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if avisoValido();
+      // Só reaproveita a vaga de um aviso que a staff já encerrou.
+      allow update: if avisoValido() && resource.data.status in ['recusado', 'corrigido'];
+    }
+
     match /game_data/{docId} {
       allow read: if request.auth != null;
       allow write: if isAdmin();

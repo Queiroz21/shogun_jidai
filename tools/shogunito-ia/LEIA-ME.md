@@ -12,6 +12,9 @@ Em `worker/`, depois de `npm install` e `npx wrangler login`: `npm run conversar
 ## O que a IA recebe
 A pergunta, as duas últimas trocas da conversa e, quando a pergunta é pessoal ("meu", "tenho"), clã, nível e atributos da ficha ativa. Nome do personagem, e-mail e conta não são enviados.
 
+## Avisos de resposta errada
+O botão "Resposta errada?" e frases como "tá errado" gravam em `shogunito_avisos` (Firestore), com até 20 avisos em aberto por conta. A ADM valida em Habilidades e invocações > Avisos do Shogunito. Precisa das regras novas: `firebase deploy --only firestore:rules`.
+
 ## Custo
 Use uma conta no plano Workers Free, sem cartão. Nesse plano o Workers AI dá 10.000 neurônios por dia e recusa o que passar. O serviço para antes, em 9.500 (95%). Não ative Workers Paid nem créditos do AI Gateway: só com eles existe cobrança.
 
