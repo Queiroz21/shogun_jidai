@@ -41,7 +41,7 @@ panel.append(content);
 const shadow = content.attachShadow({ mode:"open" });
 const chatStyle = document.createElement("link");
 chatStyle.rel = "stylesheet";
-chatStyle.href = new URL("guia.css?v=receitas", import.meta.url).href;
+chatStyle.href = new URL("guia.css?v=ia1", import.meta.url).href;
 const chat = document.createElement("div");
 shadow.append(chatStyle, chat);
 
@@ -61,7 +61,7 @@ function loadGuide() {
   if (question || loadingJob) return;
   retry.hidden = true;
   status.textContent = "Carregando o Shogunito…";
-  const moduleUrl = new URL("guia.js?v=seguranca1", import.meta.url);
+  const moduleUrl = new URL("guia.js?v=ia1", import.meta.url);
   attempts++;
   if (attempts > 1) moduleUrl.searchParams.set("tentativa", String(attempts));
   const timeout = setTimeout(() => { status.textContent = "O chat está demorando para abrir."; }, 5000);

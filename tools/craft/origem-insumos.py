@@ -19,6 +19,9 @@ COLETA = {
     "resina": {"origem": "sangria de Madeira Resinosa (rank B), em qualquer região",
                "coletado_de": ["madeira-resinosa", "madeira-resinosa-das-ilhas", "madeira-resinosa-solar",
                                "madeira-resinosa-condutora", "madeira-resinosa-mineralizada"]},
+    "resina-inferior": {"origem": "sangria de Madeira Âmbar (rank D), em qualquer região",
+                        "coletado_de": ["madeira-ambar", "madeira-ambar-umida", "madeira-ambar-ressecada",
+                                        "madeira-ambar-nebulosa", "madeira-ambar-rochosa"]},
     "semente-fantasma": {"locais": ["cratera-fumegante"], "rank": "SS", "chance": "raríssima", "origem": "coleta raríssima na Cratera Fumegante"},
     "clara-da-aurora": {"locais": ["geleira-da-aurora"], "rank": "SS", "chance": "raríssima, só ao amanhecer",
                         "origem": "coleta raríssima na Geleira da Aurora, só ao amanhecer"},
@@ -40,7 +43,7 @@ luminar = lambda: qualquer("Líquen-Luminar", 1, ["liquen-luminar", "liquen-lumi
 # id: (prédio, ingredientes, rendimento)
 FABRICO = {
     "carvao": (FERREIRO, [qualquer("Madeira", 2, [], tipo="madeira", rank="E")], 1),
-    "farinha": (RESTAURANTE, [qualquer("Raiz", 2, ["raiz-fibrosa", "raiz-umida"], subtipos=["raiz"], rank="E")], 1),
+    "farinha": (RESTAURANTE, [qualquer("Raiz", 2, ["raiz-fibrosa", "raiz-umida"], subtipos=["raiz"], rank="E")], 2),
     "farelo": (RESTAURANTE, [qualquer("Fruto ou Baga (secos)", 2, ["fruto-miudo", "fruto-aquoso"], subtipos=["fruto", "baga"])], 1),
     "agua-pura": (HOSPITAL, [um("agua", 2), um("carvao", 1)], 1),
     "argila-refinada": (HOSPITAL, [um("argila", 2), um("agua-pura", 1)], 1),
@@ -48,7 +51,7 @@ FABRICO = {
     "agua-ritual": (SANTUARIO, [um("agua-pura", 1), um("cristal-de-chakra", 1)], 3),
     "alcool": (LABORATORIO, [qualquer("Fruto", 3, ["fruto-miudo", "fruto-aquoso"], subtipos=["fruto"], rank="E"), um("agua", 1)], 1),
     "solvente": (LABORATORIO, [um("alcool", 1), liquen_c()], 1),
-    "oleo": (LABORATORIO, [qualquer("Semente-Oleosa", 2, ["semente-oleosa", "semente-oleosa-marinha"], prefixo="semente-oleosa", rank="D")], 1),
+    "oleo": (RESTAURANTE, [qualquer("Semente-Oleosa", 2, ["semente-oleosa", "semente-oleosa-marinha"], prefixo="semente-oleosa", rank="D")], 1),
     "oleo-frio": (LABORATORIO, [um("semente-oleosa-serrana", 2), um("agua-mineral", 1)], 1),
     "oleo-raro": (LABORATORIO, [um("oleo", 2), luminar()], 1),
     "resina-pura": (LABORATORIO, [um("resina", 2), liquen_c()], 1),
@@ -56,14 +59,18 @@ FABRICO = {
     "base": (LABORATORIO, [luminar()], 1),
     "fluido": (LABORATORIO, [qualquer("Raiz-Primordial", 1, ["raiz-primordial", "raiz-primordial-das-mares"], prefixo="raiz-primordial", rank="S"), um("agua-ritual", 1)], 1),
 }
-# Prédio não é o único lugar: o Carvão também sai de qualquer fogo.
-ALTERNATIVA = {"carvao": "qualquer fogo (fogueira ou jutsu Katon)"}
+# Prédio não é o único lugar: o Carvão também sai de qualquer fogo, e o Óleo, da Pousada e do Laboratório.
+ALTERNATIVA = {"carvao": "qualquer fogo (fogueira ou jutsu Katon)", "oleo": "Pousada, Laboratório Científico Ninja"}
 
 itens = {i["id"]: i for i in craft["itens"]}
 if "carvao" not in itens:
     itens["carvao"] = {"id": "carvao", "nome": "Carvão", "aliases": [], "regioes": [], "locais": [], "usado_em": [], "tipo": "insumo", "rank": "E",
                        "funcao": "madeira queimada; ferve e filtra a água", "loja": {"preco": None, "icone": "assets/itens/carvao.png"}}
     craft["itens"].append(itens["carvao"])
+if "resina-inferior" not in itens:
+    itens["resina-inferior"] = {"id": "resina-inferior", "nome": "Resina Inferior", "aliases": [], "regioes": [], "locais": [], "usado_em": [], "tipo": "insumo", "rank": None,
+                                "funcao": "laca caixas de bento, papéis e pergaminhos até o rank C", "loja": {"preco": None, "icone": "assets/itens/resina-inferior.png"}}
+    craft["itens"].insert(craft["itens"].index(itens["resina"]) + 1, itens["resina-inferior"])
 predios = {p["id"]: p["nome"] for p in craft["predios"]}
 locais_craft = {l["id"]: l for l in craft["locais"]}
 locais_novos = {l["id"]: l for l in coleta["locais_novos"]}

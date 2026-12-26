@@ -7,7 +7,8 @@ import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, staplePrices, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=carrossel2";
+import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=caixas1";
+import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=mercadores1";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -46,45 +47,6 @@ function safeImageUrl(value) {
     : "assets/icons/kuchiyose.png";
 }
 
-const storefrontRank = item => String(item.ranking || item.rank || "E").toUpperCase();
-const lerJSON = url => fetch(url).then(response => {
-  if (!response.ok) throw new Error(`Catálogo indisponível: ${url}`);
-  return response.json();
-});
-// Básicos E e D (preço fixo em economia-exploracao.js) e itens de ofício que podem cair no carrossel.
-const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis3"), lerJSON("data/oficios.json?v=tarja2")]).then(([craft, oficios]) => {
-  const staples = [];
-  for (const item of craft.itens) {
-    const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E
-    const price = staplePrices[rank]?.[item.id];
-    if (price) staples.push({ id:`basico-${item.id}`, nome:item.nome, descricao:item.funcao || "", icone:item.loja?.icone,
-      preco:price, ranking:rank, type:item.tipo === "consumivel" ? "Consumível" : "Material" });
-  }
-  for (const bento of oficios.bentos || []) {
-    const price = staplePrices[bento.rank]?.bento;
-    if (price) staples.push({ id:`basico-${bento.id}`, nome:bento.nome, descricao:bento.alcance || "",
-      icone:`assets/itens/${bento.sprite || bento.id}.png`, preco:price, ranking:bento.rank, type:"Bento", regiao:bento.regiao });
-  }
-  const tipos = { armas:"Armas", armaduras:"Armaduras", pergaminhos:"Pergaminhos", pocoes:"Poção" };
-  const pool = Object.entries(tipos).flatMap(([lista, type]) => (oficios[lista] || [])
-    .filter(item => Object.hasOwn(carouselMix, item.rank))
-    .map(item => ({ id:`oficio-${item.id}`, nome:item.nome, ranking:item.rank, type, regiao:item.regiao,
-      icone:`assets/itens/${item.sprite || item.id}.png`,
-      descricao:item.efeito || item.funcao || item.descricao || [item.tipo, item.atk && `ATK ${item.atk}`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
-  const consumables = new Map([
-    ...craft.itens.filter(item => item.tipo === "consumivel"),
-    ...(oficios.bentos || []).map(bento => ({ ...bento, funcao:bento.alcance })),
-    ...(oficios.pergaminhos || []).filter(item => item.familia === "etiqueta-explosiva").map(item => ({ ...item, funcao:item.efeito }))
-  ].map(item => [item.id, item]));
-  return { staples, pool, consumables };
-}).catch(error => { console.warn(error); return { staples:[], pool:[], consumables:new Map() }; });
-// Kunai, shuriken e bomba de fumaça comuns (rank E): sempre na prateleira básica. Lista em data/kit-inicial.json.
-const readKitStaples = fetch("data/kit-inicial.json?v=tarja2").then(response => {
-  if (!response.ok) throw new Error("Itens comuns indisponíveis.");
-  return response.json();
-}).then(data => (data.loja_basica || []).map(item => ({ ...item, id:`basico-${item.id}`, ranking:"E" })))
-  .catch(error => { console.warn(error); return []; });
-
 const quantidadeItem = item => item.quantidade == null ? 1 : (Number.isSafeInteger(item.quantidade) && item.quantidade > 0 ? item.quantidade : 0);
 const disponivel = item => !item.vendido && !item.forSale && !item.consumido && quantidadeItem(item) > 0;
 const nomeNormalizado = nome => String(nome || "").trim().normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -94,7 +56,7 @@ function valorMercado(item) {
   const nome = nomeNormalizado(item.nome || item.itemName);
   const match = catalog.find(i => id && (i.id === id || i.id === "basico-" + id))
     || catalog.find(i => nome && nomeNormalizado(i.nome) === nome);
-  if (match && Number(match.preco) > 0) return storefrontRank(match) === "E" ? basicPrice(Number(match.preco)) : Number(match.preco);
+  if (match && Number(match.preco) > 0) return (storefrontRank(match) === "E" ? basicPrice(Number(match.preco)) : Number(match.preco)) / (match.pacote || 1);
   const saved = Number(item.marketPrice || item.preco);
   return saved > 0 ? saved : itemReferencePrice(String(item.ranking || item.rank || "").toUpperCase());
 }
@@ -524,29 +486,7 @@ window.confirmarCompra = async function() {
 
   try {
     if (!isListing) {
-      const selected = itemSelecionado;
-      const cycle = stockCycle();
-      if (selected.cycle !== cycle) throw new Error("O estoque foi renovado. Abra o item novamente.");
-      if (!Number.isInteger(preco) || preco < 0) throw new Error("Preço inválido.");
-      const ficha = doc(db, "fichas", fichaACarregar);
-      const owned = doc(collection(db, "player_inventory", fichaACarregar, "items"));
-      const rank = storefrontRank(selected);
-      const total = stockLimits[rank];
-      if (!total) throw new Error("Este item não está à venda na loja.");
-      const balance = doc(db, "store_stock", String(cycle), "items", selected.id);
-      await runTransaction(db, async transaction => {
-        const player = await transaction.get(ficha);
-        const stock = await transaction.get(balance);
-        const available = player.data()?.ryous ?? 0;
-        const sold = stock.data()?.sold ?? 0;
-        if (!player.exists() || available < preco) throw new Error("Você não tem Ryous suficientes.");
-        if (sold >= total) throw new Error("Este item esgotou no ciclo atual.");
-        transaction.update(ficha, { ryous:available - preco, ultimaCompra:owned.id });
-        transaction.set(balance, { sold:sold + 1, fichaId:ficha.id, purchaseId:owned.id, price:preco });
-        transaction.set(owned, { nome:selected.nome, descricao:selected.descricao || "", icone:selected.icone || "",
-          preco, ranking:rank, regiao:selected.regiao || "Geral", type:selected.type || "",
-          catalogId:selected.id, adquiridoEm:serverTimestamp() });
-      });
+      await comprarDaLoja(fichaACarregar, itemSelecionado);
     } else {
       const listing = itemSelecionado;
       const buyerId = fichaACarregar;

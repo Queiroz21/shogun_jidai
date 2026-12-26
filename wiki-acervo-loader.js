@@ -93,10 +93,10 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-fisico-complemento.js?v=fisico-fechado-01");
     }
     if (typeof chakraSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-chakra.js?v=molde-fluida1");
+      await loadScript("wiki-skills-chakra.js?v=rank-nivel1");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-elemental.js?v=paridade30");
+      await loadScript("wiki-skills-elemental.js?v=rank-nivel1");
     }
     if (typeof elementalExpansionCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-elemental-expansao.js?v=elemental-expansao1");
@@ -105,7 +105,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-doujutsu.js?v=sharingan-lote2-01");
     }
     if (typeof mentalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-mental.js?v=cozinheiro1");
+      await loadScript("wiki-skills-mental.js?v=caixas1");
     }
     if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=origem1");

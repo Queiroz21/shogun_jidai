@@ -21,9 +21,8 @@ export function trainingAnswer(text, ficha, technique) {
   const target = ranks.findIndex(row => row[0] === rank);
   const answer = (message, needsDetails = false) => ({ message, needsDetails, links:[ruleLink] });
   if (creation) return answer("Criar um Jutsu tem base de 5 fillers. Para aprender um Jutsu existente, cada filler ensina uma técnica. Confira a regra de criação na Wiki.");
-  if (target < 0) return answer("Qual é o rank do Jutsu (E a S)? Para calcular o treino, diga também seu nível e o estágio da Perk de Moldar Chakra. Exemplo: nível 8, Intermediário 1, rank C.", true);
-  const [, requiredLevel, requiredBlock, requiredStage] = ranks[target];
-  const minimum = blocks[requiredBlock] + " " + requiredStage;
+  if (target < 0) return answer("Qual é o rank do Jutsu (E a S)? Para calcular o treino, diga também seu nível e o estágio da Perk de Moldar Chakra. Exemplo: nível 11, Básico 3, rank C.", true);
+  const [, requiredLevel] = ranks[target];
   const level = Number(query.match(/\b(?:nivel|lvl|lv|level|nv) ?(\d+)\b/)?.[1] ?? ficha?.nivel);
   const perk = query.match(/\b(basico|intermediario|avancado|mestre)(?: do molde)?(?: (?:estagio|nivel|lvl|lv|nv))? ?(\d+)\b/);
   const namedBlock = query.match(/\b(basico|intermediario|avancado|mestre)\b/);
@@ -39,31 +38,29 @@ export function trainingAnswer(text, ficha, technique) {
       if (value > 0) { block = i; stage = value; }
     }
   }
-  const requirement = "Rank " + rank + " exige nível " + requiredLevel + " e " + minimum + ".";
-  if (level && !namedBlock && ficha?.skills && !block) {
-    return answer("Sua ficha ainda não tem uma Perk de Moldar Chakra. " + requirement + " Depois de cumprir os requisitos, o treino leva 1 filler.");
+  const requirement = "O nível " + requiredLevel + " libera o Rank " + rank + ". ";
+  const base = target + 1;
+  if (!level) return answer(requirement + "Qual é o nível do seu personagem?", true);
+  if (level < requiredLevel) return answer(requirement + "Você está no nível " + level + ". Atingindo o nível mínimo, consulte os descontos de Moldar Chakra.");
+  const noPerk = !namedBlock && ficha?.skills && !block;
+  if (!noPerk && (!block || stage < 1 || stage > 5)) {
+    return answer(requirement + "O treino base leva " + base + (base === 1 ? " filler. " : " fillers. ") +
+      "Para calcular o desconto, informe o estágio de Moldar Chakra, por exemplo Básico 3.", true);
   }
-  if (!level || !block || stage < 1 || stage > 5) {
-    return answer(requirement + " Com os requisitos cumpridos, o treino leva 1 filler. Para conferir seu caso, informe " +
-      (!level ? "o nível do personagem" : "") + (!level && (!block || stage < 1 || stage > 5) ? " e " : "") +
-      (!block || stage < 1 || stage > 5 ? "a Perk de Molde e seu estágio de 1 a 5" : "") + ".", true);
-  }
-  const limit = (block - 1) * 5 + stage;
+  const limit = block ? (block - 1) * 5 + stage : 0;
   const complexity = Number(query.match(/\bcomplexidade(?: de molde)? (\d+)\b/)?.[1] ?? technique?.facts?.["Complexidade de Molde"]);
-  const context = "Nível " + level + " · " + blocks[block] + " " + stage + " · Complexidade até " + limit + ". ";
-  const missing = [];
-  if (level < requiredLevel) missing.push("chegar ao nível " + requiredLevel);
-  if (limit < (requiredBlock - 1) * 5 + requiredStage) missing.push("alcançar " + minimum);
   if (complexity > 20) return answer("O limite geral de Complexidade de Molde é 20. Confira o valor na ficha da técnica.");
   if (complexity > limit) {
     const needed = blocks[Math.ceil(complexity / 5)] + " " + ((complexity - 1) % 5 + 1);
-    missing.push("atingir Complexidade " + complexity + " com " + needed);
+    return answer(requirement + "A Complexidade específica " + complexity + " pede " + needed + ".");
   }
-  if (missing.length) return answer(context + "Você ainda precisa " + missing.join(" e ") + ". Depois de cumprir os requisitos, o treino de um Jutsu " + rank + " leva 1 filler.");
-  const base = target + 1;
-  return answer(context + "Para aprender um Jutsu " + rank + ", faça 1 filler. " +
-    (base > 1 ? "O treino base de " + base + " fillers cai para 1 com os descontos de Molde. " : "") +
-    "Confira a Complexidade e os demais requisitos da técnica. Cada filler ensina um único Jutsu.");
+  const discounts = ranks.slice(1, target + 1).filter(([, minLevel, minBlock, minStage]) =>
+    level >= minLevel && limit >= (minBlock - 1) * 5 + minStage).length;
+  const total = base - discounts;
+  const context = block ? blocks[block] + " " + stage : "Sem desconto de Molde";
+  return answer("Nível " + level + " · Rank " + rank + " liberado. " + context + " · " +
+    (discounts ? base + " fillers de base − " + discounts + " de desconto = " : "Treino base de ") +
+    total + (total === 1 ? " filler. " : " fillers. ") + "Confira os requisitos específicos da técnica.");
 }
 
 function areaNames(area) {

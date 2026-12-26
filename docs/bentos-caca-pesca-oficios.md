@@ -68,7 +68,9 @@ A wiki mostra quantas carnes, peixes e vegetais cada região tem por rank.
 ### Regras da rota
 - **Sem bento:** ao concluir a rota, o mapa confere o inventário da ficha. Sem bento do rank exigido (ou maior), a rota não é salva e aparece o aviso. ADM passa direto.
 - **Viagem por fora:** se a cena ligada à rota já estava aprovada antes de a rota existir, o mapa avisa e marca `rotaDepoisDaCena` na rota. A ADM aplica **Fadiga de Viagem**: −25% do XP da cena e −15% de Stamina e Chakra na próxima cena; reincidência dobra.
-- **Consumo:** quando a ADM aprova a cena, o bento é dado como comido (1 por viajante). (Ainda manual.)
+- **Consumo:** quando a ADM aprova a cena, o bento é dado como comido (1 por viajante). A ADM dá baixa em "Gastou Item?".
+- **Caixa:** ao gastar o bento, a caixa vazia volta para a bolsa (simples 3 usos, laqueada 5, térmica 10), também no bento comprado. B e S usam pergaminho, que é gasto. Código em `caixas-bento.js`.
+- **Rank do material:** cada bento só pede material do rank dele ou menor.
 - O mapa reconhece bento no inventário pelo tipo "Bento" do cadastro da ADM (a loja agora grava o tipo na compra) ou pelo nome começando com "Bento".
 
 ## 4. Pergaminhos (proposta, não havia criação definida)

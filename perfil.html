@@ -799,18 +799,18 @@ height: auto;
 import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
-import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
-import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
+import { atributosBase, distribuicaoInicialValida, dobraChakra, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=uzumaki1";
+import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=2";
 import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
 import { renderCaes } from "./perfil-cao.js?v=3";
-import { renderCombatProfile } from "./perfil-combate.js?v=portoes1";
+import { renderCombatProfile } from "./perfil-combate.js?v=escala1";
 import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=ap3";
-import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
+import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=rank-nivel1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=lideres1";
 import { mostrarAP } from "./ap.js?v=ap4";
-import { setupCarga } from "./perfil-carga.js?v=tarja2";
+import { setupCarga } from "./perfil-carga.js?v=mercadores2";
   import {
     collection,
     doc,
@@ -1150,7 +1150,7 @@ function mostrarInvocacoesDoPerfil(catalogo) {
 function renderAttributeSheet() {
 // Mesmas fórmulas de recursosDaFicha (ficha-base.js), para exibição nos cartões.
 const formulasDosRecursos = {
-  HP: "3 × (FOR + CON)", Chakra: "2 × (ESP + INT)", Vigor: "2 × (ESP + CON)", TEC: "PER + AGI"
+  HP: "3 × (FOR + CON)", Chakra: dobraChakra(userData.cla) ? "2 × (ESP + INT) × 2 · Distorção Ruiva" : "2 × (ESP + INT)", Vigor: "2 × (ESP + CON)", TEC: "PER + AGI"
 };
 const base = userData.atributosBase;
 renderCombatProfile(userData, allSkills);
@@ -1160,7 +1160,8 @@ const attributes = Object.entries(base ? atributosBase : legacyLabels).map(([id,
   code: id.toUpperCase(), name, value: Number(values[id]) || 0
 }));
 const resources = base ? Object.entries(recursosDaFicha(
-  Object.fromEntries(attributes.map(({ code, value }) => [code.toLowerCase(), value]))
+  Object.fromEntries(attributes.map(({ code, value }) => [code.toLowerCase(), value])),
+  userData.cla
 )) : [];
 const sheet = {
   name: userData.nick,

@@ -49,10 +49,10 @@ function lerFicha(dados) {
   if (!dados || typeof dados !== "object") return "";
   const inteiro = (valor, maximo) => Number.isInteger(valor) && valor >= 0 && valor <= maximo;
   const atributos = siglas.filter(sigla => inteiro(dados.atributos?.[sigla], 2000)).map(sigla => `${sigla.toUpperCase()} ${dados.atributos[sigla]}`);
-  // Mesmas fórmulas de recursosDaFicha em ficha-base.js. A conta pronta evita erro da IA.
+  // Mesmas fórmulas de recursosDaFicha em ficha-base.js (os Uzumaki têm o dobro de Chakra). A conta pronta evita erro da IA.
   const a = dados.atributos;
   const recursos = siglas.every(sigla => inteiro(a?.[sigla], 2000))
-    && `HP máximo ${3 * (a.for + a.con)}, Chakra máximo ${2 * (a.esp + a.int)}, Vigor máximo ${2 * (a.esp + a.con)}, TEC ${a.per + a.agi} (só atributos-base, sem bônus)`;
+    && `HP máximo ${3 * (a.for + a.con)}, Chakra máximo ${(dados.cla === "Uzumaki" ? 4 : 2) * (a.esp + a.int)}, Vigor máximo ${2 * (a.esp + a.con)}, TEC ${a.per + a.agi} (só atributos-base, sem bônus)`;
   return [clas.has(dados.cla) && `Clã ${dados.cla}`, inteiro(dados.nivel, 200) && `Nível ${dados.nivel}`, atributos.join(", "), recursos].filter(Boolean).join(" · ");
 }
 

@@ -16,6 +16,12 @@ before(async () => {
   bia = await criarConta("bia");
   await criarConta("chefe", { admin:true });
   await gravar(`player_inventory/${ana}/items/${"a".repeat(20)}`, { nome:"Kunai", ranking:"E", type:"Arma", quantidade:5 });
+  // Bento feito numa caixa simples (2º uso), bento comprado, bento na última caixa e bento B, que vai em pergaminho.
+  const bento = (id, dados) => gravar(`player_inventory/${ana}/items/${id.repeat(20)}`, { nome:"Bento", type:"Bento", quantidade:1, ...dados });
+  await bento("b", { ranking:"E", caixa:{ id:"caixa-de-bento-simples", usados:2 } });
+  await bento("c", { ranking:"D" });
+  await bento("d", { ranking:"E", caixa:{ id:"caixa-de-bento-simples", usados:3 } });
+  await bento("e", { ranking:"B" });
   await gravar("map_routes/rota", { name:"Rota do norte", createdBy:ana, routeFichaId:ana, travelers:[ana], scenePending:true, sceneApproved:false,
     type:"trail", distanceKm:200, start:{ x:30, y:40 }, end:{ x:35, y:45 }, points:[{ x:30, y:40 }, { x:35, y:45 }] });
   [J, A] = await Promise.all(["ana", "chefe"].map(janela));
@@ -76,6 +82,10 @@ test("ADM aprova: XP, ryous, nível, itens recebidos e gastos, bento da missão"
   await p.selectOption("#xp-item-remove-select", "a".repeat(20));
   await p.fill("#xp-item-remove-qty", "3");
   await p.evaluate(() => window.removerItemDoFormXP());
+  for (const id of ["b", "c", "d", "e"]) {
+    await p.selectOption("#xp-item-remove-select", id.repeat(20));
+    await p.evaluate(() => window.removerItemDoFormXP());
+  }
   await p.locator("#xp-mission-done").check();
   await confirmar();
   const f = await ate(async () => { const d = await ler(`fichas/${ana}`); return d.xp === 320 && d; }, "XP na ficha");
@@ -86,6 +96,8 @@ test("ADM aprova: XP, ryous, nível, itens recebidos e gastos, bento da missão"
   assert.equal(itens.find(i => i.nome === "Kunai").quantidade, 2);
   assert.equal(itens.find(i => i.nome === "Medalha da caravana").quantidade, 2);
   assert.equal(itens.filter(i => i.type === "Bento").length, 1);
+  assert.deepEqual(itens.filter(i => /^Caixa/.test(i.nome)).map(i => [i.nome, i.usados, i.quantidade]).sort(),
+    [["Caixa de Bento Laqueada", 1, 1], ["Caixa de Bento Simples", 2, 1]], "a caixa volta vazia até acabar os usos");
   assert.ok(await pedido("in_review"), "falta avaliar a outra participante");
   assert.equal((await ler("map_routes/rota")).sceneApproved, false);
 });

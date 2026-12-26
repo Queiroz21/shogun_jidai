@@ -11,6 +11,9 @@ export const staplePrices = Object.freeze({
   E: { agua:1000, farinha:1250, argila:1250, "folha-clara":1500, "pomada-simples":2000, "antidoto-leve":2500, bento:1500 },
   D: { "antidoto-denso":6000, "pilula-menor-de-chakra":7500, "pomada-avancada":8000, bento:6000 }
 });
+// Unidades que vêm em cada compra de um básico: um saco de farinha dá para dois bentos.
+// Mudou aqui? Mude também daLoja e doBalcao em firestore.rules.
+export const staplePacks = Object.freeze({ farinha:2 });
 // Carrossel: quantos itens de cada rank entram a cada ciclo (12 no total).
 export const carouselMix = Object.freeze({ C: 7, B: 4, A: 1 });
 // Faixa de preço dos itens por rank: 115% da faixa de pagamento de missão, arredondada.

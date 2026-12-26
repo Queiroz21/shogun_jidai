@@ -4,8 +4,9 @@ import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestam
 import { db } from "./oauth.js";
 import { bentoRecipeId } from "./mapa-provisoes.js?v=cozinheiro1";
 import { isBentoVegetable, RANK_ORDER } from "./coleta-regioes.js?v=4";
-import { cyclePrice, ryous, staplePrices, stockCycle } from "./economia-exploracao.js?v=carrossel2";
+import { cyclePrice, ryous, staplePacks, staplePrices, stockCycle } from "./economia-exploracao.js?v=caixas1";
 import { bentoItem, endMission, GIVE_UP_DAYS, MISSION_HOURS, missionDeadline, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
+import { BOXES, boxUses } from "./caixas-bento.js?v=caixas1";
 import { createStall } from "./cozinha-cena.js?v=cozinha1";
 
 // O que o balcão prepara. Do rank B em diante a receita pede outros prédios (campo "onde" de data/oficios.json).
@@ -42,7 +43,7 @@ const loadJson = async url => {
   return response.json();
 };
 const loadCatalog = () => catalogPromise ||= Promise.all([
-  loadJson("data/oficios.json?v=animais2"), loadJson("data/craft.json?v=consumiveis3"),
+  loadJson("data/oficios.json?v=caixas1"), loadJson("data/craft.json?v=caixas1"),
   loadJson("data/missoes-paradas.json?v=1"), loadJson("data/zonas-mundo.json?v=clas3")
 ]).then(([oficios, craft, missions, zones]) => {
   const byId = new Map(), byName = new Map(), profiles = new Map();
@@ -121,6 +122,7 @@ async function cook({ fichaId, stop, bento, lines, pantry, catalog }) {
   const bonus = catalog.profiles.get(pantry.get(protein?.chosen)?.origem);
   await runTransaction(db, async transaction => {
     const spends = [];
+    let box = null;
     for (const [id, amount] of chosenAmounts(lines)) {
       let missing = amount;
       for (const docId of pantry.get(id).docs) {
@@ -128,6 +130,8 @@ async function cook({ fichaId, stop, bento, lines, pantry, catalog }) {
         const ref = doc(items, docId), snapshot = await transaction.get(ref);
         const have = snapshot.exists() ? available(snapshot.data()) : 0, take = Math.min(have, missing);
         if (take) spends.push({ ref, remaining:have - take });
+        // A caixa vai com o bento e volta vazia quando ele for gasto (caixas-bento.js).
+        if (take && Object.hasOwn(BOXES, id)) box = { id, usados:boxUses(snapshot.data()) + 1 };
         missing -= take;
       }
       if (missing) throw new Error(`Faltou ${pantry.get(id).nome} no inventário. Confira os ingredientes e tente de novo.`);
@@ -137,7 +141,7 @@ async function cook({ fichaId, stop, bento, lines, pantry, catalog }) {
     for (const { ref, remaining } of spends) {
       transaction.update(ref, { usadoEm:cooked.id, ...(remaining ? { quantidade:remaining } : { vendido:true, vendidoEm:serverTimestamp() }) });
     }
-    transaction.set(cooked, { ...bentoItem(bento, { bonus, preparadoEm:stop.name }), ingredientes:spends.map(({ ref }) => ref.id), adquiridoEm:serverTimestamp() });
+    transaction.set(cooked, { ...bentoItem(bento, { bonus, preparadoEm:stop.name, ...(box ? { caixa:box } : {}) }), ingredientes:spends.map(({ ref }) => ref.id), adquiridoEm:serverTimestamp() });
   });
 }
 
@@ -147,7 +151,10 @@ function pantryGoods(catalog) {
   const used = new Set(catalog.bentos.filter(bento => COOK_RANKS.includes(bento.rank)).flatMap(bento => bento.receita)
     .flatMap(slot => slot.itens || []).map(entry => typeof entry === "string" ? entry : entry.novo || entry.item));
   return Object.entries(staplePrices).flatMap(([rank, prices]) => Object.entries(prices).filter(([id]) => used.has(id))
-    .map(([id, price]) => ({ ...catalog.byId.get(id), rank, full:price, price:Math.round(price * (1 - PANTRY_DISCOUNT)) })));
+    .map(([id, price]) => {
+      const pack = staplePacks[id] || 1, unit = Math.round(price / pack * (1 - PANTRY_DISCOUNT));
+      return { ...catalog.byId.get(id), rank, full:price, pack, unit, price:unit * pack };
+    }));
 }
 // Bentos prontos da região. E e D partem do preço fixo da loja; C e B, do preço sorteado na faixa da loja, que muda a cada ciclo dela.
 const READY_RANKS = ["E", "D", "C", "B"];
@@ -170,8 +177,8 @@ async function buyGood({ fichaId, stop, good, amount }) {
     transaction.update(ref, { ryous:left, ultimaCompra:bought.id });
     transaction.set(bought, good.bento
       ? { ...bentoItem(good.bento, { bonus:`Serve ${READY_PEOPLE} pessoas.`, compradoEm:stop.name }), preco:good.price, pessoas:READY_PEOPLE, quantidade:amount, adquiridoEm:serverTimestamp() }
-      : { nome:good.nome, descricao:good.funcao || "", icone:good.icon || "", preco:good.price, ranking:good.rank, type:"Material",
-      catalogId:good.id, quantidade:amount, adquiridoEm:serverTimestamp(), compradoEm:stop.name });
+      : { nome:good.nome, descricao:good.funcao || "", icone:good.icon || "", preco:good.unit, ranking:good.rank, type:"Material",
+      catalogId:good.id, quantidade:amount * good.pack, adquiridoEm:serverTimestamp(), compradoEm:stop.name });
     return left;
   });
 }
@@ -399,7 +406,7 @@ async function renderShop(context) {
         balance = await buyGood({ fichaId, stop, good, amount:count });
         if (!live()) return;
         purse.textContent = ryous(balance);
-        message.textContent = `${count}× ${good.nome} no seu inventário.`;
+        message.textContent = `${count * (good.pack || 1)}× ${good.nome} no seu inventário.`;
         context.pantry = await loadPantry(fichaId, catalog);
         if (live()) renderCook(context);
       } catch (error) { message.textContent = error.message; }
@@ -408,14 +415,14 @@ async function renderShop(context) {
     update();
     rows.push({ update });
     return el("li", {}, el("img", { src:good.icon, alt:"" }),
-      el("span", {}, good.nome, el("small", {}, good.full ? el("s", {}, ryous(good.full)) : `Rank ${good.rank} ·`, ` ${ryous(good.price)}`)), amount, buy);
+      el("span", {}, good.nome + (good.pack > 1 ? ` (${good.pack} unidades)` : ""), el("small", {}, good.full ? el("s", {}, ryous(good.full)) : `Rank ${good.rank} ·`, ` ${ryous(good.price)}`)), amount, buy);
   }));
   part("shop").replaceChildren(
     el("p", {}, "Você tem ", purse, "."), message,
     el("h3", {}, `🍱 Bento pronto: serve ${READY_PEOPLE} pessoas`), shelf(readyBentos(catalog, context.region)),
     el("small", { className:"kitchen-note" }, "Ao traçar a rota, escolha “2 pessoas (bento comprado em restaurante ou casa de chá)”. O preço dos ranks C e B muda junto com a loja, a cada 48 horas."),
     el("h3", {}, `🌾 Ingredientes: ${Math.round(PANTRY_DISCOUNT * 100)}% mais barato que na loja`), shelf(pantryGoods(catalog)),
-    el("small", { className:"kitchen-note" }, "Carne, peixe e vegetais vêm da caça, da pesca e da coleta."));
+    el("small", { className:"kitchen-note" }, "Carne, peixe e vegetais vêm da caça, da pesca e da coleta. Quando o bento é gasto, a caixa vazia volta para a sua bolsa."));
 }
 
 function renderCook(context) {

@@ -11,7 +11,7 @@
   </script>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <link rel="stylesheet" href="guia.css?v=receitas">
+  <link rel="stylesheet" href="guia.css?v=ia1">
   <script src="portal-theme.js?v=consultas1"></script>
 </head>
 <body>
@@ -33,7 +33,7 @@
     <div id="guide-root"><p role="status">Carregando o Shogunito…</p></div>
   </main>
   <script type="module">
-    import("./guia.js?v=seguranca1").catch(error => {
+    import("./guia.js?v=ia1").catch(error => {
       console.error(error);
       document.getElementById("guide-root").textContent = "Não foi possível abrir o chat. Recarregue a página para tentar novamente.";
     });

@@ -2,6 +2,7 @@
 // e o "Copiar ficha em texto" sai com a lista e o peso. Seleção e peso corporal ficam neste navegador (localStorage).
 // Peso oficial: armas e armaduras de data/oficios.json e itens comuns de data/kit-inicial.json (peso_kg), achados pelo nome. Bento: 0,6 kg por unidade.
 // Os outros itens não têm peso oficial ainda: o jogador informa e o texto copiado avisa.
+import { boxId, boxLeft } from "./caixas-bento.js?v=caixas1";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const fold = text => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -13,16 +14,17 @@ function carregar(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))),
-    fetch("data/oficios.json?v=tarja2").then(r => r.json()).catch(() => ({})),
+    fetch("data/oficios.json?v=caixas1").then(r => r.json()).catch(() => ({})),
     fetch("data/kit-inicial.json?v=tarja2").then(r => r.json()).catch(() => ({})),
-    fetch("data/craft.json?v=bolsa-perfil1").then(r => r.json()).catch(() => ({}))
-  ]).then(([itens, oficios, kit, craft]) => {
+    fetch("data/craft.json?v=caixas1").then(r => r.json()).catch(() => ({})),
+    fetch("data/mercado-negro.json?v=1").then(r => r.json()).catch(() => ({}))
+  ]).then(([itens, oficios, kit, craft, negro]) => {
     const pesos = new Map();
     const catalogo = new Map();
     const consumiveis = new Map((craft.itens || []).filter(item => item.tipo === "consumivel")
       .flatMap(item => [[fold(item.id), item], [fold(item.nome), item]]));
     // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
-    for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
+    for (const e of [...(negro.itens || []), ...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
       for (const key of [e.nome, e.id, e.nome_planilha].filter(Boolean)) {
         // O kit repete itens do catálogo; a ficha do catálogo (família, efeito) prevalece.
         catalogo.set(fold(key), { ...e, ...catalogo.get(fold(key)) });
@@ -42,9 +44,11 @@ function carregar(db, fichaId) {
         anunciados.set(key, anunciado);
         continue;
       }
-      const g = grupos.get(nome) || { nome, qtd: 0, tipo: item.type || "", rank: item.ranking || item.rank || "", catalogId: item.catalogId || "", descricao: item.descricao || item.description || "", propriedade: item.propriedade || "", atk: item.atk, def: item.def };
+      // Caixa de bento já usada fica em linha própria, porque aguenta menos usos.
+      const chave = boxId(item) ? `${nome}\n${boxLeft(item)}` : nome;
+      const g = grupos.get(chave) || { nome: boxId(item) ? `${nome} (${boxLeft(item)} uso${boxLeft(item) > 1 ? "s" : ""})` : nome, qtd: 0, tipo: item.type || "", rank: item.ranking || item.rank || "", catalogId: item.catalogId || "", descricao: item.descricao || item.description || "", propriedade: item.propriedade || "", atk: item.atk, def: item.def };
       g.qtd += Math.max(1, Number(item.quantidade ?? item.quantity) || 1);
-      grupos.set(nome, g);
+      grupos.set(chave, g);
     }
     for (const g of grupos.values()) {
       const catalogId = fold(g.catalogId).replace(/^(basico-|oficio-)/, "");

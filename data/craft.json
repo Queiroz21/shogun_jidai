@@ -733,7 +733,9 @@
   {
    "id": "compartimento-cabeca-de-martelo",
    "nome": "Compartimento Interno da Cabeça de Martelo",
-   "aliases": ["Compartimento da Princesa da Aurora Prateada"],
+   "aliases": [
+    "Compartimento da Princesa da Aurora Prateada"
+   ],
    "regioes": [],
    "locais": [],
    "usado_em": [],
@@ -745,7 +747,10 @@
    "descricao": "Shimoni Shirogane talhou este recipiente no Ateliê dos Espíritos para a Princesa da Aurora Prateada, aproveitando os encaixes que seu pai deixou na estrutura.",
    "visual": "Recipiente de madeira com encaixes sob os dentes e passagem de ar junto à garganta.",
    "receita": "receita-compartimento-cabeca-de-martelo",
-   "loja": { "preco": null, "icone": "" }
+   "loja": {
+    "preco": null,
+    "icone": ""
+   }
   },
   {
    "id": "antidoto-leve",
@@ -2597,8 +2602,8 @@
    "estacao": "Restaurante e Casa de Chá",
    "produz": {
     "item": "farinha",
-    "qtd": 1,
-    "unidade": "unidade"
+    "qtd": 2,
+    "unidade": "unidades"
    }
   },
   {
@@ -2747,6 +2752,29 @@
     "madeira-resinosa-solar",
     "madeira-resinosa-condutora",
     "madeira-resinosa-mineralizada"
+   ]
+  },
+  {
+   "id": "resina-inferior",
+   "nome": "Resina Inferior",
+   "aliases": [],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "insumo",
+   "rank": null,
+   "funcao": "laca caixas de bento, papéis e pergaminhos até o rank C",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/resina-inferior.png"
+   },
+   "origem": "sangria de Madeira Âmbar (rank D), em qualquer região",
+   "coletado_de": [
+    "madeira-ambar",
+    "madeira-ambar-umida",
+    "madeira-ambar-ressecada",
+    "madeira-ambar-nebulosa",
+    "madeira-ambar-rochosa"
    ]
   },
   {
@@ -3056,8 +3084,9 @@
      ]
     }
    ],
-   "predio": "laboratorio-cientifico-ninja",
-   "estacao": "Laboratório Científico Ninja",
+   "predio": "restaurante-e-casa-de-cha",
+   "fogo": "Pousada, Laboratório Científico Ninja",
+   "estacao": "Pousada, Laboratório Científico Ninja ou Restaurante e Casa de Chá",
    "produz": {
     "item": "oleo",
     "qtd": 1,

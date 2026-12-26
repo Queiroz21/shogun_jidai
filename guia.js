@@ -1,10 +1,10 @@
-import { areaQuery, clanQuery, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=consultas1";
-import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=semgithub1";
+import { areaQuery, clanQuery, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=rank-nivel1";
+import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=escala1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=2";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
 import { aiEnabled, askAi } from "./guia-ia.js?v=ia1";
-import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=origem1";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=rank-nivel1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];
@@ -34,9 +34,10 @@ add("Guarda e HP de barreira", `${common}guarda-barreira`, "Uma guarda válida r
 add("Receitas de construção da vila", "craft.html#predios", "Uma obra padrão de Povoado usa 55 madeiras de rank E ou maior, 30 minérios de rank D ou maior e 20 insumos. Uma contribuição de Senjutsu com Mokuton libera a madeira se o membro tiver a técnica.", "guilda assentamento povoado materiais predio construir construcao mokuton madeira senjutsu vila", "", 4);
 add("Limite da coleta", `${common}limite-de-coleta`, "Na coleta direta, cada ninja traz por cena até 6 unidades de um item E, 5 de D, 4 de C, 3 de B, 2 de A e 1 de S. O lote negociado com um NPC não entra nesse limite.", "quantidade quantos coletar colher recurso madeira erva minerio maximo cena", "", 4);
 add("Bento em cena e rotas locais", `${common}bentos-em-cena`, "Caçada ou expedição simples até C na própria região dispensa bento quando dura menos de um dia. Para preparar um bento durante a viagem, vincule a cena no mapa.", "dispensa rota casa bento cozinhar provisoes", "", 4);
+add("Caixa de bento e custo do bento", "oficios.html#bentos", "Quando o bento é gasto, a caixa vazia volta para a sua bolsa. A simples aguenta 3 usos, a laqueada 5 e a térmica 10. Cada bento só pede material do rank dele ou menor. A água é de graça em rio, lago ou poço, e a farinha da loja vem em saco de 2.", "caixa vazia volta reutilizar usos bento laqueada simples termica farinha agua custo caro barato cozinhar", "", 4);
 add("Minha bolsa e estoque da vila", "perfil.html#profile-carga", "Abra Minha bolsa e carga na ficha do personagem para consultar os itens. No Mundo, abra Estoque da vila. Membros consultam e depositam itens da própria bolsa. Líder e vice podem debitar materiais para uma obra.", "acessar ver inventario bolsa bag mochila itens estoque deposito clã guilda aldeia saldos", "", 4);
 add("Aprovação Pública (AP)", "aprovacao-publica.html", "É a reputação do ninja em cada vila. Doar rende de +1 (E) a +50 (S), até 4 doações por semana em cada vila. Missões, rotas e construções também rendem. Roubar do estoque tira o mesmo que a doação daria e bane o ninja da vila. Vila com Centro de Alarme Ninja ou Barreiras Sensoriais avisa os moradores, e o líder vê quem foi. Com 401 você é Herói local e com -51 vira Nukenin.", "ap reputacao doar doacao roubar roubo nukenin heroi vila titulo fama", "", 4);
-add("Roleta de encontros", "expedicoes.html", "Escolha a região, o rank e o número de jogadores. Saem de 1 a 5 inimigos por jogador, até 30, com fichas de E a B e intervalo de 10 minutos entre sorteios.", "sortear adversarios inimigos roleta encontro batalha", "", 4);
+add("Roleta de encontros", "expedicoes.html", "Escolha a região, o rank e o número de jogadores. Saem ninjas, animais da região ou os dois. O animal pode estar ferido, doente, faminto ou com outro problema. São até 5 ninjas por jogador, no máximo 30, com fichas de E a B e intervalo de 10 minutos entre sorteios.", "sortear adversarios inimigos roleta encontro batalha animal animais bicho fera ferido doente", "", 4);
 add("Atributos de combate", `${common}atributos-em-cena`, "A disputa depende do que o personagem tenta fazer. Um Jutsu guiado pode comparar CTR com AGI. A intensidade dele contra uma guarda firme pode comparar POT com FOR.", "agi per for con int esp ctr pot combate atributos sigla funcao calculo", "", 4);
 add("Kawarimi, Shunshin e Bunshin", "perfil.html#profile-combat", "A ficha simula os três. No piloto, Kawarimi compara CTR com a execução do ataque. Shunshin disputa o tempo com AGI. Bunshin físico divide o saldo após conjurar pelo original e os clones.", "kawarini sunshin bushin substituicao clone clones chakras", "", 4);
 add("Custos de Chakra e Vigor", "perfil.html#profile-combat", "Quando falta Chakra para conjurar, pague o custo inteiro em Vigor, multiplicado por 2,5 e arredondado para cima. Uma técnica de 40 CH passa a 100 VIG.", "CH VIG gastar conjurar pagamento custo fallback", "", 4);
@@ -55,7 +56,7 @@ function importWiki({ articles:entries, styleGuides:styles }) {
 }
 
 const get = async name => {
-  const res = await fetch(new URL(`data/${name}.json${name === "oficios" ? "?v=tarja2" : name === "craft" ? "?v=travessias1" : ""}`, import.meta.url));
+  const res = await fetch(new URL(`data/${name}.json${name === "oficios" ? "?v=caixas1" : name === "craft" ? "?v=caixas1" : ""}`, import.meta.url));
   if (!res.ok) throw new Error(`Catálogo ${name} indisponível.`);
   return res.json();
 };

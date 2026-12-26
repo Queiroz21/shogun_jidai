@@ -300,7 +300,7 @@
   ],
   "bloqueio": "Ao concluir uma rota, o mapa confere o inventário da ficha: sem bento do rank exigido (ou maior), a rota não é salva e aparece o aviso.",
   "penalidade": "Viagem feita por fora (cena de viagem enviada antes de traçar a rota): o mapa avisa e marca a rota como 'feita depois da cena'. A ADM aplica Fadiga de Viagem: −25% do XP da cena e −15% de Stamina e Chakra na próxima cena. Reincidência dobra.",
-  "consumo": "Quando a ADM aprova a cena, o bento é dado como comido (1 por viajante)."
+  "consumo": "Quando a ADM aprova a cena, o bento é dado como comido (1 por viajante) e a caixa vazia volta para a bolsa."
  },
  "neve": {
   "nome": "Neve",
@@ -23819,7 +23819,7 @@
      "qtd": 2
     },
     {
-     "item": "resina",
+     "item": "resina-inferior",
      "qtd": 1
     }
    ],
@@ -23839,7 +23839,7 @@
      "qtd": 1
     },
     {
-     "item": "resina",
+     "item": "resina-inferior",
      "qtd": 1
     }
    ],
@@ -24102,7 +24102,7 @@
      "qtd": 1
     }
    ],
-   "descricao": "Caixinha de madeira com tampa. Reutilizável 3 vezes.",
+   "descricao": "Caixinha de madeira com tampa. Volta para a bolsa quando o bento é gasto: aguenta 3 usos.",
    "oficio": "artesanato",
    "sprite": "caixa-bento-e",
    "status": "proposta"
@@ -24119,11 +24119,11 @@
      "qtd": 1
     },
     {
-     "item": "resina",
+     "item": "resina-inferior",
      "qtd": 1
     }
    ],
-   "descricao": "Laqueada com resina, não deixa a comida estragar por 3 dias. Reutilizável.",
+   "descricao": "Laqueada com resina inferior, não deixa a comida estragar por 3 dias. Volta para a bolsa quando o bento é gasto: aguenta 5 usos.",
    "oficio": "artesanato",
    "sprite": "caixa-bento-d",
    "status": "proposta"
@@ -24149,7 +24149,7 @@
      "qtd": 1
     }
    ],
-   "descricao": "Tecnologia do Laboratório: um selo de chakra mantém o bento fresco por 7 dias.",
+   "descricao": "Tecnologia do Laboratório: um selo de chakra mantém o bento fresco por 7 dias. Volta para a bolsa quando o bento é gasto: aguenta 10 usos.",
    "oficio": "artesanato",
    "sprite": "caixa-bento-a",
    "status": "proposta"
@@ -26016,7 +26016,7 @@
     {
      "papel": "complemento",
      "itens": [
-      "clara-da-aurora",
+      "semente-do-degelo-eterno",
       "agua-ritual"
      ],
      "qtd": 1,
@@ -26084,7 +26084,7 @@
     {
      "papel": "complemento",
      "itens": [
-      "clara-da-aurora",
+      "semente-do-degelo-eterno",
       "agua-ritual"
      ],
      "qtd": 1,
@@ -26150,7 +26150,7 @@
     {
      "papel": "complemento",
      "itens": [
-      "clara-da-aurora",
+      "semente-do-degelo-eterno",
       "agua-ritual"
      ],
      "qtd": 1,
@@ -26219,7 +26219,7 @@
     {
      "papel": "complemento",
      "itens": [
-      "clara-da-aurora",
+      "semente-do-degelo-eterno",
       "agua-ritual"
      ],
      "qtd": 1,
@@ -26285,7 +26285,7 @@
     {
      "papel": "complemento",
      "itens": [
-      "clara-da-aurora",
+      "semente-do-degelo-eterno",
       "agua-ritual"
      ],
      "qtd": 1,
@@ -30852,7 +30852,7 @@
      "papel": "hastes e pontas"
     },
     {
-     "item": "resina",
+     "item": "resina-inferior",
      "qtd": 1,
      "papel": "reforço da haste, com palha"
     },
@@ -35851,7 +35851,7 @@
      "nota": "ferramenta, não gasta"
     },
     {
-     "item": "resina",
+     "item": "resina-inferior",
      "qtd": 1
     }
    ],
@@ -35883,7 +35883,7 @@
      "nota": "ferramenta, não gasta"
     },
     {
-     "item": "resina",
+     "item": "resina-inferior",
      "qtd": 1
     }
    ],
@@ -35915,7 +35915,7 @@
      "nota": "ferramenta, não gasta"
     },
     {
-     "item": "resina",
+     "item": "resina-inferior",
      "qtd": 1
     }
    ],

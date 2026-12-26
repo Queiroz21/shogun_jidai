@@ -4,7 +4,7 @@ import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { pontosPorAvanco } from "./ficha-base.js";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
-import { avisarSubidaDeNivel } from "./subida-nivel.js?v=1";
+import { avisarSubidaDeNivel } from "./subida-nivel.js?v=2";
 import { wikiSkillSlug } from "./skill-wiki.js?v=elemental25";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=sem-extras1";
 import {
@@ -28,7 +28,7 @@ let highlightedSkillId = null;
 
 // Textos aprovados que precisam aparecer de forma idêntica na árvore e na Wiki.
 // O cadastro remoto continua responsável por posição, custo e requisitos.
-const afinidadeElementalDesc = nome => ({ desc: `Descrição: Autoriza o aprendizado progressivo de ${nome}; o Rank geral de Molde, nível e demais requisitos da ficha continuam obrigatórios.
+const afinidadeElementalDesc = nome => ({ desc: `Descrição: Autoriza o aprendizado progressivo de ${nome}. O nível do personagem libera o Rank geral, a afinidade define o acesso elemental e Moldar Chakra reduz os fillers.
 lvl 1 → Aprenda ${nome} Rank E em Jutsus compatíveis.
 lvl 2 → Aprenda ${nome} Rank D, cumpridos os requisitos gerais.
 lvl 3 → Aprenda ${nome} Rank C, cumpridos os requisitos gerais.
@@ -38,44 +38,44 @@ Regras fixas:
 • A afinidade não ensina Jutsus nem concede Kekkei Genkai sozinha.
 • Rank S exige Domínio elemental 5, Mestre do Molde 5 e nível 35.` });
 const skillPresentationOverrides = {
-  moldar_chakra_1: { desc: `Descrição: O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler.
-lvl 1 → Complexidade 1; autoriza Rank E.
+  moldar_chakra_1: { desc: `Descrição: O nível do personagem libera o Rank. Moldar Chakra reduz os fillers de treino e define a Complexidade de Molde. Confira os requisitos da técnica.
+lvl 1 → Complexidade 1. Use a contagem base.
 lvl 2 → Complexidade 2.
-lvl 3 → Complexidade 3; autoriza Rank D a partir do nível 3.
+lvl 3 → Complexidade 3. A partir do nível 3, reduza em 1 filler o treino de Rank D e dos superiores.
 lvl 4 → Complexidade 4.
 lvl 5 → Complexidade 5.
 Regras fixas:
-• No nível 3, Básico 3 libera Rank D até Complexidade 3. Para um D de Complexidade 4, você precisa de Básico 4. O treino leva 1 filler em ambos os casos.
+• Base de E a S: 1, 2, 3, 4, 5 e 6 fillers. Com Básico 3, D leva 1 filler e C leva 2 a partir do nível 8.
 • Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
-• Rank E exige Básico 1 e nível 1.` },
-  moldar_chakra_2: { desc: `Descrição: O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler.
-lvl 1 → Complexidade 6; autoriza Rank C a partir do nível 8.
+• Níveis mínimos: E 1, D 3, C 8, B 15, A 25 e S 35.` },
+  moldar_chakra_2: { desc: `Descrição: O nível do personagem libera o Rank. Moldar Chakra reduz os fillers de treino e define a Complexidade de Molde. Confira os requisitos da técnica.
+lvl 1 → Complexidade 6. A partir do nível 8, reduza em 1 filler o treino de Rank C e dos superiores.
 lvl 2 → Complexidade 7.
 lvl 3 → Complexidade 8.
 lvl 4 → Complexidade 9.
 lvl 5 → Complexidade 10.
 Regras fixas:
-• No nível 8, Intermediário 1 libera Rank C até Complexidade 6. Para um C de Complexidade 9, você precisa de Intermediário 4. O treino leva 1 filler em ambos os casos.
+• Com Intermediário 1, E, D e C levam 1 filler cada. B leva 2, A leva 3 e S leva 4 quando o nível permitir.
 • Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Básico 5.` },
-  moldar_chakra_3: { desc: `Descrição: O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler.
-lvl 1 → Complexidade 11; autoriza Rank B a partir do nível 15.
+  moldar_chakra_3: { desc: `Descrição: O nível do personagem libera o Rank. Moldar Chakra reduz os fillers de treino e define a Complexidade de Molde. Confira os requisitos da técnica.
+lvl 1 → Complexidade 11. A partir do nível 15, reduza em 1 filler o treino de Rank B e dos superiores.
 lvl 2 → Complexidade 12.
 lvl 3 → Complexidade 13.
 lvl 4 → Complexidade 14.
 lvl 5 → Complexidade 15.
 Regras fixas:
-• No nível 15, Avançado 1 libera Rank B até Complexidade 11. Para um B de Complexidade 12, você precisa de Avançado 2. O treino leva 1 filler em ambos os casos.
+• Com Avançado 1, E a B levam 1 filler cada. A leva 2 e S leva 3 quando o nível permitir.
 • Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Intermediário 5.` },
-  moldar_chakra_4: { desc: `Descrição: O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler.
-lvl 1 → Complexidade 16; autoriza Rank A a partir do nível 25.
+  moldar_chakra_4: { desc: `Descrição: O nível do personagem libera o Rank. Moldar Chakra reduz os fillers de treino e define a Complexidade de Molde. Confira os requisitos da técnica.
+lvl 1 → Complexidade 16. A partir do nível 25, reduza em 1 filler o treino de Rank A e dos superiores.
 lvl 2 → Complexidade 17.
 lvl 3 → Complexidade 18.
 lvl 4 → Complexidade 19.
-lvl 5 → Complexidade 20. No nível 35, libera Rank S. Com os demais requisitos cumpridos, você aprende um Jutsu S em 1 filler.
+lvl 5 → Complexidade 20. No nível 35, o treino de Rank S passa de 2 para 1 filler.
 Regras fixas:
-• No nível 25, Mestre 1 libera Rank A até Complexidade 16. Para um A de Complexidade 18, você precisa de Mestre 3. O treino leva 1 filler em ambos os casos.
+• Com Mestre 1, E a A levam 1 filler cada. S leva 2 a partir do nível 35, até alcançar Mestre 5.
 • Cada filler ensina um único Jutsu. O Molde não altera o gasto de chakra, dano, alcance ou duração.
 • Exige Moldar Chakra Avançado 5.` },
   distribuicao_selo_mao: { desc: `Descrição: Reduz a preparação por selos sem remover as demais condições da técnica.
