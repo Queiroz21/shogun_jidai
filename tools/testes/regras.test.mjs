@@ -18,14 +18,21 @@ before(async () => {
   await gravar(`player_inventory/eu/items/${id("v")}`, { ...espada, forSale:true, listingId:id("L") });
   await gravar(`market_listings/${id("L")}`, { sellerId:"eu", itemName:"Espada", status:"active", precoVenda:10, quantidade:3, inventoryItemIds:[id("v")] });
   await gravar(`market_listings/${id("O")}`, { sellerId:"outro", itemName:"Espada", status:"active", precoVenda:10, quantidade:3, inventoryItemIds:[id("a")] });
+  await vila();
   db = comoConta("eu");
 });
+const vila = () => gravar("map_locations/vila", { type:"vila", name:"Vila", creatorId:"outro", members:["ana", "eu", "bia"], memberNicks:["Ana", "Eu", "Bia"], vices:["ana", "eu"] });
 after(encerrar);
 
 const minha = dados => updateDoc(doc(db, "fichas/eu"), dados);
 const item = (letra, dados) => setDoc(doc(db, `player_inventory/eu/items/${id(letra)}`), dados);
 const lote = async montar => { const b = writeBatch(db); montar(b); await b.commit(); };
+const sair = dados => updateDoc(doc(db, "map_locations/vila"), dados);
 const recusas = {
+  "sair da vila mexendo nos outros membros":[() => sair({ members:["ana", "bia"], memberNicks:["X", "Y"], vices:["ana"] }),
+    () => sair({ members:["ana", "bia"], memberNicks:["Bia", "Ana"], vices:["ana"] }), () => sair({ members:["ana", "chefe"], memberNicks:["Ana", "Bia"], vices:["ana"] }),
+    () => sair({ members:["bia", "ana"], memberNicks:["Bia", "Ana"], vices:["ana"] }), () => sair({ members:["ana", "bia"], memberNicks:["Ana", "Bia"], vices:[] })],
+  "gravar na lista antiga de ofertas":[() => setDoc(doc(db, "market_offers/x"), { sellerId:"eu", status:"pending" })],
   "dar XP, ryous, nível ou pontos a si mesmo":[() => minha({ xp:99999 }), () => minha({ ryous:99999 }), () => minha({ nivel:50 }),
     () => minha({ pontos:99 }), () => minha({ nivel:5, pontos:10 })],
   "virar ADM, trocar clã, nick, invocações ou skills":[() => minha({ admin:true }), () => minha({ cla:"Uchiha" }), () => minha({ nick:"<img>" }),
@@ -65,4 +72,11 @@ for (const [nome, tentativas] of Object.entries(recusas)) {
 test("o jogador continua podendo gastar ryous e usar um item da pilha", async () => {
   await assertSucceeds(minha({ ryous:900 }));
   await assertSucceeds(updateDoc(doc(db, `player_inventory/eu/items/${id("a")}`), { quantidade:2 }));
+});
+test("o membro sai da vila de qualquer lugar da lista", async () => {
+  for (const lista of [["ana", "eu", "bia"], ["eu", "ana"], ["ana", "eu"], ["eu"]]) {
+    await gravar("map_locations/vila", { type:"vila", creatorId:"outro", members:lista, memberNicks:lista.map(n => `${n} N`), vices:["eu"] });
+    const resto = lista.filter(n => n !== "eu");
+    await assertSucceeds(sair({ members:resto, memberNicks:resto.map(n => `${n} N`), vices:[] }));
+  }
 });
