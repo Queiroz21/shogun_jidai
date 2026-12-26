@@ -1425,8 +1425,9 @@ async function loadLeaderboard() {
 
       // Cria o item da lista com as informações do jogador
       const listItem = document.createElement("li");
-      listItem.innerHTML = `
-        <span>${rank}° ${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"} ... ${player.xp || 0} XP</span>`;
+      const linha = document.createElement("span");
+      linha.textContent = `${rank}° ${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"} ... ${player.xp || 0} XP`;
+      listItem.append(linha);
       leaderboard.appendChild(listItem);
 
       rank++;

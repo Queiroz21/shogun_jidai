@@ -9,7 +9,7 @@ import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap,
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
-import { openKitchen } from "./cozinha.js?v=cozinha3";
+import { openKitchen } from "./cozinha.js?v=cozinha4";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");

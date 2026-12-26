@@ -111,21 +111,57 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Vínculos: ownsFicha() confia nesta lista, então só entra nela ficha criada pela própria conta
+    // (linkedTo) ou conta que apresentou o código da principal (account_invites).
     match /user_account_links/{uid} {
+      function fichaDaConta(fichaId) {
+        return fichaId == uid
+          || getAfter(/databases/$(database)/documents/fichas/$(fichaId)).data.get('linkedTo', '') == uid;
+      }
+      function fichasNovasDaConta(novas) {
+        return novas.size() <= 2
+          && (novas.size() < 1 || fichaDaConta(novas[0]))
+          && (novas.size() < 2 || fichaDaConta(novas[1]));
+      }
+      function convidadaPor(principal) {
+        return existsAfter(/databases/$(database)/documents/account_invites/$(principal)/usos/$(request.auth.uid));
+      }
+      function vinculoNovo(data) {
+        return data.keys().hasOnly(['primaryUID', 'fichas', 'criadoEm'])
+          && data.fichas is list && fichasNovasDaConta(data.fichas)
+          && (data.get('primaryUID', uid) == uid || convidadaPor(data.primaryUID));
+      }
+      function fichasAcrescentadas() {
+        return request.resource.data.fichas.removeAll(resource.data.get('fichas', []));
+      }
+      function soAcrescenta() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fichas'])
+          && request.resource.data.fichas is list
+          && request.resource.data.fichas.hasAll(resource.data.get('fichas', []))
+          && request.resource.data.fichas.size() == resource.data.get('fichas', []).size() + fichasAcrescentadas().size();
+      }
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && vinculoNovo(request.resource.data);
       allow update: if request.auth != null && (
-        request.auth.uid == uid ||
         isAdmin() ||
-        (
-          request.auth.uid != uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fichas'])
-          && request.resource.data.fichas.size() == resource.data.fichas.size() + 1
-          && request.resource.data.fichas.hasAll(resource.data.fichas)
-          && request.resource.data.fichas.hasAny([request.auth.uid])
-        )
+        (soAcrescenta() && (request.auth.uid == uid
+          ? fichasNovasDaConta(fichasAcrescentadas())
+          : (fichasAcrescentadas() == [request.auth.uid] && convidadaPor(uid))))
       );
       allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Código do "ID de vínculo": só quem já joga com a conta principal lê. Quem cria a conta secundária prova que o recebeu.
+    match /account_invites/{uid} {
+      allow get: if request.auth != null && ownsFicha(uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['codigo'])
+        && request.resource.data.codigo is string && request.resource.data.codigo.matches('^[a-f0-9]{32}$');
+      match /usos/{convidado} {
+        allow create: if request.auth != null && request.auth.uid == convidado && convidado != uid
+          && request.resource.data.keys().hasOnly(['codigo'])
+          && request.resource.data.codigo == get(/databases/$(database)/documents/account_invites/$(uid)).data.codigo;
+      }
     }
 
     function isWithinActiveBijuuRadius(endX, endY) {
@@ -323,6 +359,27 @@ service cloud.firestore {
         && next.pontos == old.pontos + 2 * (next.nivel - old.nivel);
     }
 
+    // Missão de restaurante ou casa de chá: uma aberta por vez, e a encerrada nunca volta.
+    function validStopMission() {
+      let old = resource.data.get('missaoParada', {});
+      let next = request.resource.data.missaoParada;
+      let aberta = old.get('aberta', null);
+      return next.keys().hasOnly(['aberta', 'feitas', 'livreEm'])
+        && next.feitas is list && next.feitas.hasAll(old.get('feitas', []))
+        && (aberta == null
+          ? (next.aberta == null || (!(next.aberta.id in old.get('feitas', []))
+              && old.get('livreEm', 0) <= request.time.toMillis()))
+          : (next.aberta == aberta || (next.aberta == null && aberta.id in next.feitas)));
+    }
+
+    // Dōjutsu de linhagem que faltava na ficha: só os que o clã dela concede.
+    function validClanDoujutsus() {
+      let clan = get(/databases/$(database)/documents/clas/$(resource.data.cla)).data;
+      let next = request.resource.data.doujutsus;
+      return next is list && next.hasAll(resource.data.get('doujutsus', []))
+        && clan.get('doujutsus', []).hasAll(next.removeAll(resource.data.get('doujutsus', [])));
+    }
+
     match /skill_purchase_rules/{skillId} {
       allow read: if request.auth != null;
       allow write: if false;
@@ -366,8 +423,17 @@ service cloud.firestore {
           isAdmin() ||
           (
             ownsFicha(userId)
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'mokutonObraLiberado', 'jutsus', 'caoInuzuka', 'caoInuzuka2'])
-            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pontos']) || validSkillLevelUp())
+            // Lista fechada: XP, clã, nome, invocações e o que não está aqui só a ADM muda. Os cães têm regra própria.
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ryous', 'ultimaCompra', 'nivel', 'pontos', 'avatar',
+              'origem', 'elementoCla', 'kitInicial', 'especialidadeHaruno', 'biju', 'bijuuEncounterId', 'missaoParada', 'doujutsus'])
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['nivel', 'pontos']) || validSkillLevelUp())
+            // Ryous: o jogador só gasta. O que entra vem da ADM ou do kit inicial.
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['ryous'])
+              || request.resource.data.diff(resource.data).affectedKeys().hasAny(['kitInicial'])
+              || (request.resource.data.ryous is int && request.resource.data.ryous >= 0
+                && request.resource.data.ryous < resource.data.get('ryous', 0)))
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['missaoParada']) || validStopMission())
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['doujutsus']) || validClanDoujutsus())
             // origem (base do clã ou zona errante): o jogador escolhe uma vez; depois só a ADM muda.
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['origem'])
               || (!('origem' in resource.data)
@@ -411,7 +477,9 @@ service cloud.firestore {
         let data = request.resource.data;
         return data.precoVenda is int && data.precoVenda > 0
           && data.quantidade is int && data.quantidade > 0
-          && data.inventoryItemIds is list && data.inventoryItemIds.size() > 0;
+          && data.inventoryItemIds is list && data.inventoryItemIds.size() > 0
+          // O item anunciado existe na bolsa de quem vende e fica reservado para este anúncio.
+          && getAfter(/databases/$(database)/documents/player_inventory/$(data.sellerId)/items/$(data.inventoryItemIds[0])).data.listingId == listingId;
       }
       function validReservation() {
         let data = request.resource.data;
@@ -428,6 +496,7 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null
         && ownsFicha(request.resource.data.sellerId)
+        && listingId.matches('^[A-Za-z0-9]{20}$')
         && request.resource.data.status == 'active' && validListing();
       allow update: if request.auth != null && (
         isAdmin() ||
@@ -436,7 +505,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'removedDate'])) ||
         validReservation()
       );
-      allow delete: if request.auth != null && resource.data.sellerId == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.sellerId == request.auth.uid && resource.data.status == 'removed';
     }
 
     match /market_offers/{offerId} {
@@ -462,10 +531,12 @@ service cloud.firestore {
           && tx.unitPrice == listing.precoVenda && tx.price is int && tx.price > 0
           && tx.price == tx.unitPrice * tx.quantidade
           && get(buyerPath).data.ryous >= tx.price
-          && getAfter(buyerPath).data.ryous == get(buyerPath).data.ryous - tx.price;
+          && getAfter(buyerPath).data.ryous == get(buyerPath).data.ryous - tx.price
+          && getAfter(buyerPath).data.ultimaCompra == txId;
       }
       allow read, update, delete: if isAdmin();
       allow create: if request.auth != null
+        && txId.matches('^[A-Za-z0-9]{20}$')
         && ownsFicha(request.resource.data.buyerId) && validPurchase();
     }
 
@@ -503,18 +574,115 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Inventário: o jogador não fabrica nem melhora item. Cada item novo aponta de onde veio, e a origem
+    // é conferida na mesma gravação: kit, divisão de pilha, loja, balcão, cozinha, missão ou roubo.
     match /player_inventory/{userId}/items/{itemId} {
-      allow read, create: if ownsFicha(userId) || isAdmin();
-      allow update: if ownsFicha(userId) || isAdmin() || (
-        request.auth != null
-        && request.auth.uid != userId
-        && request.resource.data.vendido == true
-        && resource.data.vendido != true
-        && request.resource.data.soldTo == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['vendido', 'soldTo', 'vendidoEm'])
-      );
-      allow delete: if ownsFicha(userId) || isAdmin();
+      function bolsa(id) {
+        return /databases/$(database)/documents/player_inventory/$(userId)/items/$(id);
+      }
+      function ficha() {
+        return /databases/$(database)/documents/fichas/$(userId);
+      }
+      function livre(item) {
+        return item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true;
+      }
+      function doKit(data) {
+        return data.ranking in ['E', 'D', 'C'] && data.quantidade <= 10
+          && !('kitInicial' in get(ficha()).data) && 'kitInicial' in getAfter(ficha()).data;
+      }
+      // Anunciar parte de uma pilha: o que entra aqui saiu da outra.
+      function daPilha(data) {
+        let antes = get(bolsa(data.divididoDe)).data;
+        let depois = getAfter(bolsa(data.divididoDe)).data;
+        return livre(antes) && depois.divisao == itemId
+          && depois.quantidade == antes.quantidade - data.quantidade
+          && data.diff(antes).affectedKeys().hasOnly(['quantidade', 'listingId', 'forSale', 'divididoDe']);
+      }
+      function daLoja(data) {
+        let venda = getAfter(/databases/$(database)/documents/store_stock/$(storeCycleId())/items/$(data.catalogId)).data;
+        return venda.purchaseId == itemId && venda.fichaId == userId && !('quantidade' in data);
+      }
+      // Despensa e bentos prontos dos restaurantes: o preço mínimo segue a loja (cozinha.js).
+      function doBalcao(data) {
+        let minimo = data.type == 'Bento' ? {'E': 1875, 'D': 7500, 'C': 43125, 'B': 115000} : {'E': 850, 'D': 5100};
+        return data.preco is int && data.preco >= minimo[data.ranking]
+          && data.get('pessoas', 1) <= 2
+          && getAfter(ficha()).data.ultimaCompra == itemId
+          && get(ficha()).data.ryous - getAfter(ficha()).data.ryous == data.preco * data.quantidade;
+      }
+      // Todo bento leva pelo menos dois ingredientes diferentes, gastos neste preparo.
+      function gastoAqui(id) {
+        let antes = get(bolsa(id)).data;
+        let depois = getAfter(bolsa(id)).data;
+        return livre(antes) && depois.usadoEm == itemId
+          && (depois.get('vendido', false) == true || depois.quantidade < antes.get('quantidade', 1));
+      }
+      function daCozinha(data) {
+        let usados = data.ingredientes;
+        return data.type == 'Bento' && data.ranking in ['E', 'D', 'C'] && data.quantidade == 1
+          && usados is list && usados.size() >= 2 && usados[0] != usados[1]
+          && gastoAqui(usados[0]) && gastoAqui(usados[1]);
+      }
+      function daMissao(data) {
+        let missao = get(ficha()).data.missaoParada.aberta;
+        let cena = get(/databases/$(database)/documents/xp_requests/$(data.cenaId)).data;
+        let depois = getAfter(ficha()).data.missaoParada;
+        return data.type == 'Bento' && data.quantidade == 1
+          && missao.id == data.missaoId && missao.bentoId == data.catalogId && missao.rank == data.ranking
+          && data.ranking in ['E', 'D', 'C']
+          && depois.aberta == null && data.missaoId in depois.feitas
+          && cena.requesterId == request.auth.uid && cena.status in ['completed', 'approved']
+          && cena.missao.id == data.missaoId && cena.missao.fichaId == userId;
+      }
+      // O item roubado usa o mesmo código da saída do estoque.
+      function doRoubo(data) {
+        let vila = get(/databases/$(database)/documents/map_locations/$(data.vilaRoubada)).data;
+        let registro = /databases/$(database)/documents/roubos_vilas/$(vila.creatorId)/registros/$(itemId);
+        let ap = /databases/$(database)/documents/ap_vilas/$(data.vilaRoubada + '__' + userId);
+        let mov = getAfter(/databases/$(database)/documents/ap_vilas/$(data.vilaRoubada + '__' + userId)/historico/$(getAfter(ap).data.movimentoId)).data;
+        return !exists(registro) && getAfter(registro).data.fichaId == userId
+          && mov.estoqueId == itemId && mov.itemId == data.catalogId && mov.unidades == data.quantidade
+          && (mov.rank == data.ranking || (mov.rank == 'S' && data.ranking == 'SS'));
+      }
+      function origemValida(data) {
+        return data.get('quantidade', 1) is int && data.get('quantidade', 1) >= 1 && data.get('vendido', false) != true
+          && (('divididoDe' in data && daPilha(data))
+            || (!('divididoDe' in data) && data.get('forSale', false) != true && (
+              (data.get('kitInicial', false) == true && doKit(data))
+              || ('vilaRoubada' in data && doRoubo(data))
+              || ('missaoId' in data && daMissao(data))
+              || ('preparadoEm' in data && daCozinha(data))
+              || ('compradoEm' in data && doBalcao(data))
+              || (!data.keys().hasAny(['kitInicial', 'vilaRoubada', 'missaoId', 'preparadoEm', 'compradoEm']) && daLoja(data)))));
+      }
+
+      function anuncio(id) {
+        return /databases/$(database)/documents/market_listings/$(id);
+      }
+      // Reservado no anúncio que nasce junto; volta quando o anúncio é retirado.
+      function reservaValida(antes, depois) {
+        return depois.forSale == true
+          ? (livre(antes) && !exists(anuncio(depois.listingId))
+            && getAfter(anuncio(depois.listingId)).data.sellerId == userId
+            && itemId in getAfter(anuncio(depois.listingId)).data.inventoryItemIds)
+          : (depois.listingId == null && getAfter(anuncio(antes.listingId)).data.status == 'removed'
+            && getAfter(anuncio(antes.listingId)).data.sellerId == userId);
+      }
+      function mudancaValida(antes, depois) {
+        let mudou = depois.diff(antes).affectedKeys();
+        return antes.get('vendido', false) != true
+          && (mudou.hasAny(['forSale', 'listingId'])
+            ? (mudou.hasOnly(['forSale', 'listingId']) && reservaValida(antes, depois))
+            : (mudou.hasOnly(['quantidade', 'vendido', 'vendidoEm', 'divisao', 'usadoEm']) && livre(antes)
+              && (!mudou.hasAny(['quantidade']) || (depois.quantidade is int && depois.quantidade >= 1
+                && depois.quantidade < antes.get('quantidade', 1)))
+              && depois.get('vendido', false) in [false, true]));
+      }
+
+      allow read: if ownsFicha(userId) || isAdmin();
+      allow create: if (itemId.matches('^[A-Za-z0-9]{20}$') && ownsFicha(userId) && origemValida(request.resource.data)) || isAdmin();
+      allow update: if (ownsFicha(userId) && mudancaValida(resource.data, request.resource.data)) || isAdmin();
+      allow delete: if (ownsFicha(userId) && resource.data.get('forSale', false) != true) || isAdmin();
     }
 
     // AP (Aprovação Pública) de cada ficha em cada vila. Valores iguais aos de ap.js.
@@ -823,7 +991,8 @@ service cloud.firestore {
           && getAfter(purchase).data.preco == data.price
           && getAfter(purchase).data.adquiridoEm == request.time
           && getAfter(buyer).data.ryous >= 0
-          && get(buyer).data.ryous - getAfter(buyer).data.ryous == data.price;
+          && get(buyer).data.ryous - getAfter(buyer).data.ryous == data.price
+          && getAfter(buyer).data.ultimaCompra == data.purchaseId;
       }
       allow read: if request.auth != null;
       allow create: if request.auth != null && validStoreCount() && request.resource.data.sold == 1;

@@ -1,0 +1,14 @@
+{
+  "name": "shogun-jidai-testes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only auth,firestore --project demo-shogun \"node --test --test-concurrency=1\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "3.0.4",
+    "firebase": "10.12.0",
+    "firebase-tools": "14.27.0",
+    "playwright": "1.63.0"
+  }
+}

@@ -541,7 +541,7 @@ window.confirmarCompra = async function() {
         const sold = stock.data()?.sold ?? 0;
         if (!player.exists() || available < preco) throw new Error("Você não tem Ryous suficientes.");
         if (sold >= total) throw new Error("Este item esgotou no ciclo atual.");
-        transaction.update(ficha, { ryous:available - preco });
+        transaction.update(ficha, { ryous:available - preco, ultimaCompra:owned.id });
         transaction.set(balance, { sold:sold + 1, fichaId:ficha.id, purchaseId:owned.id, price:preco });
         transaction.set(owned, { nome:selected.nome, descricao:selected.descricao || "", icone:selected.icone || "",
           preco, ranking:rank, regiao:selected.regiao || "Geral", type:selected.type || "",
@@ -563,7 +563,7 @@ window.confirmarCompra = async function() {
         }
         const saldo = Number(buyer?.ryous || 0);
         if (saldo < preco) throw new Error("Você não tem Ryous suficientes.");
-        transaction.update(buyerRef, { ryous: saldo - preco });
+        transaction.update(buyerRef, { ryous: saldo - preco, ultimaCompra: txRef.id });
         transaction.set(txRef, {
           listingId: listing.id, sellerId: fresh.sellerId, sellerNick: fresh.sellerNick || "Vendedor",
           buyerId, buyerNick: buyer.nick || buyer.nome || "Comprador",
@@ -683,8 +683,8 @@ window.confirmarVenda = async function() {
         const count = Math.min(stock, remaining);
         const reserved = count === stock ? snap.ref : doc(inventory);
         if (count < stock) {
-          transaction.update(snap.ref, { quantidade: stock - count });
-          transaction.set(reserved, { ...item, quantidade: count, listingId: listingRef.id, forSale: true });
+          transaction.update(snap.ref, { quantidade: stock - count, divisao: reserved.id });
+          transaction.set(reserved, { ...item, quantidade: count, divididoDe: snap.id, listingId: listingRef.id, forSale: true });
         } else {
           transaction.update(reserved, { listingId: listingRef.id, forSale: true });
         }

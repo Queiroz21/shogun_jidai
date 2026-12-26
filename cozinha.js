@@ -132,10 +132,12 @@ async function cook({ fichaId, stop, bento, lines, pantry, catalog }) {
       }
       if (missing) throw new Error(`Faltou ${pantry.get(id).nome} no inventário. Confira os ingredientes e tente de novo.`);
     }
+    // As regras do banco conferem que os ingredientes foram gastos neste bento.
+    const cooked = doc(items);
     for (const { ref, remaining } of spends) {
-      transaction.update(ref, remaining ? { quantidade:remaining } : { vendido:true, vendidoEm:serverTimestamp() });
+      transaction.update(ref, { usadoEm:cooked.id, ...(remaining ? { quantidade:remaining } : { vendido:true, vendidoEm:serverTimestamp() }) });
     }
-    transaction.set(doc(items), { ...bentoItem(bento, { bonus, preparadoEm:stop.name }), adquiridoEm:serverTimestamp() });
+    transaction.set(cooked, { ...bentoItem(bento, { bonus, preparadoEm:stop.name }), ingredientes:spends.map(({ ref }) => ref.id), adquiridoEm:serverTimestamp() });
   });
 }
 
@@ -164,8 +166,9 @@ async function buyGood({ fichaId, stop, good, amount }) {
     const ref = doc(db, "fichas", fichaId), snapshot = await transaction.get(ref);
     const balance = Number(snapshot.data()?.ryous || 0), left = balance - good.price * amount;
     if (left < 0) throw new Error(`Faltam ${ryous(-left)}.`);
-    transaction.update(ref, { ryous:left });
-    transaction.set(doc(collection(db, "player_inventory", fichaId, "items")), good.bento
+    const bought = doc(collection(db, "player_inventory", fichaId, "items"));
+    transaction.update(ref, { ryous:left, ultimaCompra:bought.id });
+    transaction.set(bought, good.bento
       ? { ...bentoItem(good.bento, { bonus:`Serve ${READY_PEOPLE} pessoas.`, compradoEm:stop.name }), preco:good.price, pessoas:READY_PEOPLE, quantidade:amount, adquiridoEm:serverTimestamp() }
       : { nome:good.nome, descricao:good.funcao || "", icone:good.icon || "", preco:good.price, ranking:good.rank, type:"Material",
       catalogId:good.id, quantidade:amount, adquiridoEm:serverTimestamp(), compradoEm:stop.name });
@@ -194,19 +197,20 @@ const acceptMission = ({ fichaId, stop, mission, bento }) => changeMissions(fich
 });
 // Encerra a missão. Com a lista de bentos, ela foi cumprida; sem ela, o jogador desistiu ou perdeu o prazo.
 // Normalmente é a avaliação da ADM que encerra e entrega o bento; aqui fica a garantia para a cena aprovada sem esse passo.
-const closeMission = (fichaId, id, bentos) => changeMissions(fichaId, (state, transaction) => {
+const closeMission = (fichaId, id, bentos, cenaId) => changeMissions(fichaId, (state, transaction) => {
   if (state.aberta?.id !== id) return state;
   if (bentos && owesBento(state.aberta)) transaction.set(doc(collection(db, "player_inventory", fichaId, "items")),
-    { ...missionReward(state.aberta, bentos), adquiridoEm:serverTimestamp() });
+    { ...missionReward(state.aberta, bentos), cenaId, adquiridoEm:serverTimestamp() });
   return endMission(state, Boolean(bentos));
 });
 
 // Situação da missão aberta conforme o pedido de XP que a cita (campo "missao", gravado por solicitar_xp.js).
 async function missionScene(uid, fichaId, mission) {
   const snapshot = await getDocs(query(collection(db, "xp_requests"), where("requesterId", "==", uid)));
-  const scenes = snapshot.docs.map(entry => entry.data())
+  const scenes = snapshot.docs.map(entry => ({ ...entry.data(), id:entry.id }))
     .filter(scene => scene.missao?.id === mission.id && scene.missao.fichaId === fichaId && scene.status !== "cancelled");
-  return scenes.some(scene => APPROVED.includes(scene.status)) ? "approved" : scenes.length ? "pending" : "none";
+  const approved = scenes.find(scene => APPROVED.includes(scene.status));
+  return { status:approved ? "approved" : scenes.length ? "pending" : "none", cenaId:approved?.id };
 }
 
 // ---------- Janela ----------
@@ -297,11 +301,11 @@ async function renderMission(context) {
   const { stop, uid, fichaId, catalog, house, host, live } = context;
   let state = missionState((await getDoc(doc(db, "fichas", fichaId))).data());
   if (state.aberta) {
-    const status = await missionScene(uid, fichaId, state.aberta);
+    const { status, cenaId } = await missionScene(uid, fichaId, state.aberta);
     if (!live()) return;
     const done = state.aberta, late = status === "none" && missionDeadline(done) <= Date.now();
     if (status !== "approved" && !late) return showOpenMission(context, done, status);
-    state = await closeMission(fichaId, done.id, late ? null : catalog.bentos);
+    state = await closeMission(fichaId, done.id, late ? null : catalog.bentos, cenaId);
     if (!live()) return;
     say(late ? `O prazo da missão “${done.titulo}” (${done.parada}) acabou.` : done.paradaId === stop.id ? `${capital(host)}: “${done.titulo}: missão cumprida! Leve o seu bento.”` : `Missão “${done.titulo}” (${done.parada}) cumprida!`);
   }
