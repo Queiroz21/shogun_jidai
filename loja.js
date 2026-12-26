@@ -51,7 +51,7 @@ const lerJSON = url => fetch(url).then(response => {
   return response.json();
 });
 // Básicos E e D (preço fixo em economia-exploracao.js) e itens de ofício que podem cair no carrossel.
-const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis3"), lerJSON("data/oficios.json?v=travessias1")]).then(([craft, oficios]) => {
+const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis3"), lerJSON("data/oficios.json?v=tarja1")]).then(([craft, oficios]) => {
   const staples = [];
   for (const item of craft.itens) {
     const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E
@@ -72,12 +72,13 @@ const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis3"), ler
       descricao:item.efeito || item.funcao || item.descricao || [item.tipo, item.atk && `ATK ${item.atk}`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
   const consumables = new Map([
     ...craft.itens.filter(item => item.tipo === "consumivel"),
-    ...(oficios.bentos || []).map(bento => ({ ...bento, funcao:bento.alcance }))
+    ...(oficios.bentos || []).map(bento => ({ ...bento, funcao:bento.alcance })),
+    ...(oficios.pergaminhos || []).filter(item => item.familia === "etiqueta-explosiva").map(item => ({ ...item, funcao:item.efeito }))
   ].map(item => [item.id, item]));
   return { staples, pool, consumables };
 }).catch(error => { console.warn(error); return { staples:[], pool:[], consumables:new Map() }; });
 // Kunai, shuriken e bomba de fumaça comuns (rank E): sempre na prateleira básica. Lista em data/kit-inicial.json.
-const readKitStaples = fetch("data/kit-inicial.json?v=travessias1").then(response => {
+const readKitStaples = fetch("data/kit-inicial.json?v=tarja1").then(response => {
   if (!response.ok) throw new Error("Itens comuns indisponíveis.");
   return response.json();
 }).then(data => (data.loja_basica || []).map(item => ({ ...item, id:`basico-${item.id}`, ranking:"E" })))

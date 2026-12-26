@@ -51,7 +51,7 @@
    "type": "Pergaminhos",
    "sprite": "perg-explosiva-e",
    "peso_kg": 0.05,
-   "descricao": "Explode ao comando. Dano: E 60 · D 120 · C 180 · B 260 · A 340 · S 450 (área pequena)."
+   "descricao": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 105 · S 155 (área pequena)."
   },
   {
    "id": "bomba-de-fumaca-simples",

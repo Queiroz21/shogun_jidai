@@ -550,7 +550,7 @@ PERG = [
  # id-base, nome, ranks, extra por rank (função), efeito, onde, requisito
  ("pergaminho-em-branco", "Pergaminho em Branco", seis, lambda r: [], "Base de todos os outros. Sem selo, é só papel bom.", "Qualquer mesa de caligrafia", None),
  ("etiqueta-explosiva", "Etiqueta Explosiva", seis, lambda r: [{"item": "carvao-metal" if RI[r] < 2 else None, "categoria": None if RI[r] < 2 else "minerio", "rank": None if RI[r] < 2 else r, "qtd": 1}, {"item": "semente-oleosa", "qtd": 1}],
-  "Explode ao comando. Dano: E 60 · D 120 · C 180 · B 260 · A 340 · S 450 (área pequena).", "Loja de Armas e Pergaminhos (fase 4)", "Fuinjutsu rank do pergaminho - 1"),
+  "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 105 · S 155 (área pequena).", "Loja de Armas e Pergaminhos (fase 4)", "Fuinjutsu rank do pergaminho - 1"),
  ("pergaminho-de-mensagem", "Pergaminho de Mensagem", ["E", "D"], lambda r: [{"item": "agua", "qtd": 1}],
   "Leva uma mensagem curta até alguém do seu clã ou vila (no jogo: aviso para o nick escolhido).", "Centro de Comunicação Ninja (fase 5) ou corvo/invocação", None),
  ("pergaminho-de-conservacao", "Pergaminho de Conservação", ["B"], lambda r: [{"item": "resina-pura", "qtd": 1}],

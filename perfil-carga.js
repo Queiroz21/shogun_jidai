@@ -13,8 +13,8 @@ function carregar(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))),
-    fetch("data/oficios.json?v=bolsa-perfil1").then(r => r.json()).catch(() => ({})),
-    fetch("data/kit-inicial.json?v=bolsa-perfil1").then(r => r.json()).catch(() => ({})),
+    fetch("data/oficios.json?v=tarja1").then(r => r.json()).catch(() => ({})),
+    fetch("data/kit-inicial.json?v=tarja1").then(r => r.json()).catch(() => ({})),
     fetch("data/craft.json?v=bolsa-perfil1").then(r => r.json()).catch(() => ({}))
   ]).then(([itens, oficios, kit, craft]) => {
     const pesos = new Map();
@@ -24,7 +24,8 @@ function carregar(db, fichaId) {
     // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
     for (const e of [...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
       for (const key of [e.nome, e.id, e.nome_planilha].filter(Boolean)) {
-        catalogo.set(fold(key), e);
+        // O kit repete itens do catálogo; a ficha do catálogo (família, efeito) prevalece.
+        catalogo.set(fold(key), { ...e, ...catalogo.get(fold(key)) });
         if (e.peso_kg) pesos.set(fold(key), e.peso_kg);
       }
     }
@@ -54,6 +55,7 @@ function carregar(db, fichaId) {
       g.descricao ||= entrada?.descricao || "";
       if (entrada?.porcoes != null && entrada.alcance) g.descricao = entrada.alcance;
       if (consumivel) g.descricao = consumivel.funcao;
+      if (entrada?.familia === "etiqueta-explosiva") g.descricao = entrada.efeito;
       g.propriedade ||= entrada?.propriedade || "";
       g.atk ??= entrada?.atk;
       g.def ??= entrada?.def;
