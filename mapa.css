@@ -679,7 +679,33 @@ body.map-page #top-header { position:sticky; }
 #merchant-dialog.negro li .merchant-curse { color:#ff9d8f; }
 #merchant-dialog.negro button { border-color:#2f7247; background:#14251a; }
 #merchant-dialog.negro button.certeza { border-color:#7dffa6; background:#7dffa6; color:#07100a; }
-#merchant-dialog.negro li img { animation:merchant-aura 2.6s ease-in-out infinite alternate; }
+/* Peças marcadas: aura, fumaça verde subindo e um movimento próprio de cada uma (ITEM_FX em mercadores.js). */
+.merchant-image { position:relative; }
+#merchant-dialog.negro li.marcada { border-color:#3f9a5f; background:linear-gradient(100deg,#0f2618,#111a14 55%); animation:merchant-border 2.6s ease-in-out infinite alternate; }
+#merchant-dialog.negro li:not(.marcada) { border-color:#3a3f3b; background:#151816; }
+#merchant-dialog.negro li:not(.marcada) .merchant-rank { color:#c9d2cb; }
+#merchant-dialog.negro li .merchant-effect { color:#9dffbb; font-weight:bold; }
+li.marcada .merchant-image { animation:merchant-aura 2.6s ease-in-out infinite alternate; }
+li.marcada .merchant-image i { position:absolute; left:50%; bottom:20%; width:9px; height:9px; border-radius:50%; background:#6dff9a; filter:blur(3px); opacity:0; animation:merchant-smoke 3s linear infinite; }
+li.marcada .merchant-image i:nth-of-type(2) { left:20%; animation-delay:-1s; }
+li.marcada .merchant-image i:nth-of-type(3) { left:72%; animation-delay:-2s; }
+@keyframes merchant-border { to { box-shadow:0 0 12px #5dff9466; } }
+@keyframes merchant-smoke { 15% { opacity:.75; } to { opacity:0; transform:translate(5px,-46px) scale(1.9); } }
+.fx-flutua img { animation:fx-flutua 2.8s ease-in-out infinite alternate; }
+.fx-bate img { animation:fx-bate 1.1s ease-in-out infinite; }
+.fx-treme img { animation:fx-treme 3.4s linear infinite; }
+.fx-chama img { animation:fx-chama 1.7s linear infinite; }
+.fx-goteja img { animation:fx-flutua 3.6s ease-in-out infinite alternate; }
+.fx-fio img { animation:fx-fio 3s ease-in-out infinite; }
+.fx-olhos img { animation:fx-olhos 2.2s ease-in-out infinite alternate; }
+.fx-goteja .merchant-image i { animation-direction:reverse; }
+#merchant-dialog.negro li.fx-olhos { border-color:#b3323b; background:linear-gradient(100deg,#2c0e12,#111a14 60%); }
+@keyframes fx-flutua { to { transform:translateY(-5px); } }
+@keyframes fx-bate { 0%,40%,100% { transform:none; } 12% { transform:scale(1.14); } 26% { transform:scale(1.07); } }
+@keyframes fx-treme { 0%,78%,100% { transform:none; } 82%,90% { transform:rotate(-7deg); } 86%,94% { transform:rotate(7deg); } }
+@keyframes fx-chama { 0%,100% { filter:brightness(1); } 20% { filter:brightness(1.35); } 38% { filter:brightness(.85); } 60% { filter:brightness(1.45); } 80% { filter:brightness(1.05); } }
+@keyframes fx-fio { 0%,60%,100% { filter:none; } 75% { filter:brightness(1.7) drop-shadow(3px -3px 5px #b9ffd0); } }
+@keyframes fx-olhos { from { filter:drop-shadow(0 0 2px #ff2b3a); } to { filter:drop-shadow(0 0 10px #ff2b3a) brightness(1.25); transform:scale(1.05); } }
 #merchant-dialog.negro .merchant-road { height:132px; background:radial-gradient(circle at 82% 26%,#b9ffd0 0 15px,#4fd07f66 16px,transparent 60px),linear-gradient(#0a1a14 0 60%,#101a12 60% 76%,#1a1712 76%); }
 #merchant-dialog.negro .merchant-cart { width:216px; height:108px; }
-@media (prefers-reduced-motion:reduce) { .merchant-pin.negro, #merchant-dialog.negro li img { animation:none; filter:drop-shadow(0 0 5px #5dff94); } }
+@media (prefers-reduced-motion:reduce) { .merchant-pin.negro, #merchant-dialog.negro li.marcada, #merchant-dialog.negro li.marcada :is(img, i, .merchant-image) { animation:none; } .merchant-pin.negro, li.marcada .merchant-image { filter:drop-shadow(0 0 5px #5dff94); } }

@@ -1,7 +1,8 @@
 // Mercadores que andam pelas rotas comerciais do mapa mundi. A posição sai só do relógio: todos os jogadores veem
 // a mesma carroça no mesmo lugar, sem gravar nada no banco. Rotas e falas em data/mercadores.json.
 // O jogador só vê o mercador que está perto de uma rota dele. Se o caminho dos dois se cruza, mas o mercador está longe,
-// sabe só parte do nome da rota. A ADM vê todos, com o traçado. As peças do mercado negro ficam em data/mercado-negro.json.
+// sabe só parte do nome da rota. A ADM vê todos, com o traçado. O mercado negro não tem rota própria: aparece dois dias
+// por semana na estrada de outro mercador, os dois sorteados. As peças do mercado negro ficam em data/mercado-negro.json.
 import { db } from "./oauth.js";
 import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { cyclePrice, ryous, stockCycle, stockCycleOffsetMs, stockLimits } from "./economia-exploracao.js?v=caixas1";
@@ -57,6 +58,25 @@ export function goodsFor(route, stall, catalog, day = merchantDay(), cycle = sto
       .map(item => ({ ...item, cycle, preco:item.preco || cyclePrice(rank, `${item.id}:${cycle}`) }));
   });
 }
+// Dois dias por semana, nunca seguidos na mesma semana, das 19h às 19h de Brasília, numa das estradas de terra.
+// A semana começa no domingo às 19h. Devolve a estrada do dia, ou null quando ele não está em lugar nenhum.
+export function blackVisit(routes, day = merchantDay()) {
+  const week = Math.floor((day + 3) / 7), weekday = (day + 3) % 7;
+  const pairs = [0, 1, 2, 3, 4, 5, 6].flatMap(a => [0, 1, 2, 3, 4, 5, 6].filter(b => b >= a + 2).map(b => [a, b]));
+  if (!pairs[hash(`semana:${week}`) % pairs.length].includes(weekday)) return null;
+  const roads = routes.filter(route => !route.negro && !route.barco);
+  return roads[hash(`estrada:${day}`) % roads.length];
+}
+// Junto das peças dele vão itens comuns, com preço e estoque da loja. O par de Sharingan fica por último.
+const COMMON_MIX = { E:2, D:1, C:1, B:1 };
+export function commonGoodsFor(catalog, cycle = stockCycle()) {
+  return Object.entries(COMMON_MIX).flatMap(([rank, amount]) => {
+    const names = new Set();
+    return shuffled(catalog.filter(item => !item.criador && storefrontRank(item) === rank), `negro:comum:${cycle}`)
+      .filter(item => !names.has(plain(item.nome)) && names.add(plain(item.nome))).slice(0, amount)
+      .map(item => ({ ...item, cycle, preco:item.preco || cyclePrice(rank, `${item.id}:${cycle}`) }));
+  });
+}
 // Mercado negro: uma peça de cada rank, às vezes uma S, e o par de Sharingan até alguém levar.
 export function blackGoodsFor(pieces, cycle = stockCycle()) {
   const pick = rank => shuffled(pieces.filter(item => item.ranking === rank && !item.unico), `negro:${cycle}`)[0];
@@ -71,6 +91,7 @@ const loadBlackMarket = () => blackMarket ||= fetch("data/mercado-negro.json?v=1
   descricao:[item.historia, item.atk && `ATK ${item.atk}, arma ${item.classe}.`, item.def && `${item.slot}, DEF ${item.def}.`, `Efeito: ${item.efeito}`, `Maldição: ${item.maldicao}`, aura].filter(Boolean).join(" ") })))
   .catch(error => { blackMarket = null; throw error; });
 async function buyBlack(fichaId, item) {
+  if (!blackVisit(routes)) throw new Error("Ele já foi embora, e a carroça com ele.");
   if (!item.unico && item.venda !== String(stockCycle())) throw new Error("A carroça já trocou de carga. Feche e volte.");
   const ficha = doc(db, "fichas", fichaId), owned = doc(collection(db, "player_inventory", fichaId, "items"));
   const sale = doc(db, "mercado_negro", item.venda, "itens", item.id);
@@ -90,15 +111,14 @@ async function buyBlack(fichaId, item) {
 // O que está à venda agora, com o que resta de cada item, e como comprar.
 async function offerOf(route) {
   const day = merchantDay(), cycle = stockCycle(), docsOf = (...path) => getDocs(collection(db, ...path)).then(snapshot => snapshot.docs);
-  if (route.negro) {
-    const [pieces, ...sold] = await Promise.all([loadBlackMarket(), docsOf("mercado_negro", String(cycle), "itens"), docsOf("mercado_negro", "unico", "itens")]);
-    const gone = new Set(sold.flat().map(entry => entry.id));
-    return { goods:blackGoodsFor(pieces, cycle).map(item => ({ ...item, left:gone.has(item.id) ? 0 : 1 })), buy:buyBlack };
-  }
   const [catalog, sold] = await Promise.all([loadCatalog(), docsOf("store_stock", String(cycle), "items")]);
   const counts = new Map(sold.map(entry => [entry.id, entry.data().sold]));
-  return { goods:goodsFor(route, stallFor(routes, route, day), catalog, day, cycle)
-    .map(item => ({ ...item, left:Math.max(0, stockLimits[storefrontRank(item)] - (counts.get(item.id) || 0)) })), buy:comprarDaLoja };
+  const withStock = items => items.map(item => ({ ...item, left:Math.max(0, stockLimits[storefrontRank(item)] - (counts.get(item.id) || 0)), buy:comprarDaLoja }));
+  if (!route.negro) return withStock(goodsFor(route, stallFor(routes, route, day), catalog, day, cycle));
+  const [pieces, ...gone] = await Promise.all([loadBlackMarket(), docsOf("mercado_negro", String(cycle), "itens"), docsOf("mercado_negro", "unico", "itens")]);
+  const taken = new Set(gone.flat().map(entry => entry.id));
+  const marked = blackGoodsFor(pieces, cycle).map(item => ({ ...item, marcada:true, left:taken.has(item.id) ? 0 : 1, buy:buyBlack }));
+  return [...shuffled([...marked.filter(item => !item.unico), ...withStock(commonGoodsFor(catalog, cycle))], `ordem:${cycle}`), ...marked.filter(item => item.unico)];
 }
 const loadCatalog = async () => {
   const [{ staples, crafted }, kit] = await Promise.all([readCatalogs, readKitStaples]);
@@ -140,19 +160,40 @@ export function distanceToRoutes(point, paths) {
 export const partialName = name => `${name.slice(0, Math.ceil(name.length * .7)).trim()}…`;
 
 let merchants = [], routes = [], options = null, stage = null, list = null, playerPaths = [];
-const whereText = ({ route, now }) => {
-  const minutes = Math.max(1, Math.ceil(now.left / MINUTE)), place = now.back ? route.de : route.para;
+const whereText = ({ road, now }) => {
+  const minutes = Math.max(1, Math.ceil(now.left / MINUTE)), place = now.back ? road.de : road.para;
   return now.resting ? `Parado em ${place}, parte em ${minutes} min` : `A caminho de ${place}, chega em ${minutes} min`;
 };
+// Põe o mercador numa estrada (a dele ou, no mercado negro, a sorteada). Sem estrada, ele não está no mapa.
+function takeRoad(merchant, road) {
+  const { line } = merchant;
+  merchant.road = road;
+  merchant.samples = []; merchant.rumor = false;
+  line.setAttribute("d", road ? curve(road.pontos) : "");
+  if (!road) return;
+  const length = line.getTotalLength();
+  merchant.km = length * KM_PER_UNIT;
+  merchant.samples = Array.from({ length:Math.ceil(length) + 1 }, (_, i) => line.getPointAtLength(Math.min(i, length))).map(point => ({ x:point.x / 1.5, y:point.y }));
+}
+// Só a ADM lê isto: quando e onde o mercado negro volta.
+function nextVisitText() {
+  let day = merchantDay();
+  while (!blackVisit(routes, day)) day++;
+  const date = new Date(day * DAY - stockCycleOffsetMs).toLocaleDateString("pt-BR", { weekday:"long", day:"2-digit", month:"2-digit", timeZone:"America/Sao_Paulo" });
+  return `Volta ${date}, às 19h. Estrada: ${blackVisit(routes, day).nome}.`;
+}
 function learnRoutes() {
   playerPaths = options.routes().filter(path => path.length > 1).map(path => path.map(toKm));
   for (const merchant of merchants) merchant.rumor = merchant.samples.some(point => distanceToRoutes(point, playerPaths) <= SIGHT_KM);
 }
 function step() {
   if (document.hidden) return;
-  const all = options.seesAll();
+  const all = options.seesAll(), visit = blackVisit(routes);
   for (const merchant of merchants) {
-    const { route, line, km, pin } = merchant;
+    const { route, line, pin } = merchant;
+    if (route.negro && merchant.road !== visit) { takeRoad(merchant, visit); learnRoutes(); renderCard(merchant); }
+    if (!merchant.road) { pin.hidden = true; pin.style.left = pin.style.top = ""; merchant.seen = false; continue; }
+    const { km } = merchant;
     const now = merchant.now = journeyAt(route, km), length = line.getTotalLength(), at = now.fraction * length;
     const point = line.getPointAtLength(at);
     merchant.x = point.x / 1.5; merchant.y = point.y;
@@ -171,11 +212,13 @@ function step() {
 // À vista: nome e destino, e o toque leva até ele. Só rumor: parte do nome da rota, sem dizer onde.
 function renderCard(merchant) {
   const { route, card, title, trail, status, seen, rumor } = merchant;
-  card.hidden = !seen && !rumor;
+  const away = !merchant.road && options.seesAll();
+  card.hidden = !seen && !rumor && !away;
   card.disabled = !seen;
   title.textContent = seen ? `${route.negro ? "🎭" : route.barco ? "⛵" : "🐂"} ${route.mercador}` : `❔ ${partialName(route.nome)}`;
   trail.textContent = seen ? route.nome : "Um mercador cruza uma rota sua.";
   status.textContent = seen ? whereText(merchant) : "Ninguém sabe onde ele está agora.";
+  if (away) { title.textContent = `🎭 ${route.mercador}`; trail.textContent = "Fora do mapa (só a ADM lê isto)."; status.textContent = nextVisitText(); }
   list.querySelector("p").hidden = merchants.some(entry => !entry.card.hidden);
 }
 function refresh() {
@@ -187,7 +230,7 @@ function refresh() {
 // view: routes() com os pontos das rotas descobertas pelo jogador, seesAll() para a ADM, busy() enquanto se traça rota
 // ou posiciona algo, fichaId() e focus(ponto).
 export async function startMerchants(view) {
-  const response = await fetch("data/mercadores.json?v=mercadores2");
+  const response = await fetch("data/mercadores.json?v=mercadores3");
   if (!response.ok) throw new Error("Rotas dos mercadores indisponíveis.");
   routes = await response.json();
   options = view;
@@ -201,7 +244,6 @@ export async function startMerchants(view) {
   document.getElementById("map-markers").before(pins);
   merchants = routes.map(route => {
     const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    line.setAttribute("d", curve(route.pontos));
     line.style.display = "none";
     if (route.barco) line.classList.add("mar");
     if (route.negro) line.classList.add("negro");
@@ -212,9 +254,8 @@ export async function startMerchants(view) {
     pin.dataset.merchant = route.id;
     const title = el("strong"), trail = el("small"), status = el("small");
     const card = el("button", { type:"button", hidden:true, className:"location-card merchant-card" }, el("span", {}, title, trail, status));
-    const length = line.getTotalLength();
-    const samples = Array.from({ length:Math.ceil(length) + 1 }, (_, i) => line.getPointAtLength(Math.min(i, length))).map(point => ({ x:point.x / 1.5, y:point.y }));
-    const merchant = { route, line, pin, card, title, trail, status, sprite, samples, km:length * KM_PER_UNIT };
+    const merchant = { route, line, pin, card, title, trail, status, sprite };
+    takeRoad(merchant, route.negro ? blackVisit(routes) : route);
     pin.addEventListener("click", event => {
       if (options.busy()) return;  // o toque segue para o mapa e marca o ponto
       event.stopPropagation();
@@ -233,6 +274,9 @@ export async function startMerchants(view) {
 }
 
 // ---------- Banca ----------
+// Movimento de cada peça marcada (mapa.css).
+const ITEM_FX = { pilula:"bate", sino:"treme", boneca:"treme", manoplas:"treme", lanterna:"chama", pote:"chama", saque:"chama", haori:"goteja", mascara:"goteja",
+  kunai:"fio", tanto:"fio", odachi:"fio", kusarigama:"fio", naginata:"fio", katana:"fio", sharingan:"olhos" };
 let dialog = null, visit = 0;
 function buildDialog() {
   dialog = el("dialog", { id:"merchant-dialog" });
@@ -242,7 +286,7 @@ function buildDialog() {
 }
 async function openStall(merchant) {
   if (!dialog) buildDialog();
-  const { route, sprite } = merchant, turn = ++visit, live = () => turn === visit && dialog.open;
+  const { route, road, sprite } = merchant, turn = ++visit, live = () => turn === visit && dialog.open;
   const cart = el("i", { className:"merchant-cart" }); cart.style.backgroundImage = sprite;
   const close = el("button", { type:"button", className:"merchant-close", textContent:"×", onclick:() => dialog.close() });
   close.setAttribute("aria-label", "Fechar");
@@ -250,27 +294,27 @@ async function openStall(merchant) {
   message.setAttribute("role", "status");
   dialog.classList.toggle("negro", Boolean(route.negro));
   dialog.replaceChildren(
-    el("header", {}, el("div", {}, el("h2", { id:"merchant-title", textContent:route.mercador }), el("small", { textContent:`${route.nome}: ${route.de} ↔ ${route.para}` })), close),
+    el("header", {}, el("div", {}, el("h2", { id:"merchant-title", textContent:route.mercador }), el("small", { textContent:`${route.nome}: ${road.de} ↔ ${road.para}` })), close),
     el("div", { className:`merchant-road${route.barco ? " mar" : ""}` }, cart),
     el("p", { className:"merchant-speech", textContent:`“${route.fala}”` }),
     el("h3", { textContent:route.negro ? "Peças que ninguém reclamou" : stallFor(routes, route).nome }),
-    ...(route.negro ? [el("p", { textContent:"Uma aura esverdeada envolve cada peça. Nenhum ninja sensorial soube dizer que chakra é esse." })] : []), purse, shelf, message,
-    el("p", { className:"merchant-note", textContent:route.negro ? "Só existe uma de cada. A carga muda a cada 2 dias, às 19h (Brasília)."
+    ...(route.negro ? [el("p", { textContent:"Uma aura esverdeada envolve algumas peças. Nenhum ninja sensorial soube dizer que chakra é esse." })] : []), purse, shelf, message,
+    el("p", { className:"merchant-note", textContent:route.negro ? "Das peças marcadas, só existe uma de cada. Ele parte às 19h (Brasília), e ninguém sabe quando volta."
       : "A mercadoria muda todo dia às 19h (Brasília). O estoque é o mesmo da loja." }));
   message.textContent = route.negro ? "As trancas se abrem sozinhas…" : "Abrindo a lona…";
   if (!dialog.open) dialog.showModal();
   try {
     const fichaId = options.fichaId();
-    const [{ goods, buy:purchase }, ficha] = await Promise.all([offerOf(route), getDoc(doc(db, "fichas", fichaId))]);
+    const [goods, ficha] = await Promise.all([offerOf(route), getDoc(doc(db, "fichas", fichaId))]);
     if (!live()) return;
     let balance = Number(ficha.data()?.ryous || 0);
     const rows = goods.map(item => {
       let { left } = item, sure = false;
       const stock = el("small"), buy = el("button", { type:"button" });
       const update = () => {
-        stock.textContent = route.negro ? (left ? "Peça única" : "Alguém já levou") : left ? `Restam ${left}` : "Esgotado";
+        stock.textContent = item.marcada ? (left ? "Peça única" : "Alguém já levou") : left ? `Restam ${left}` : "Esgotado";
         buy.disabled = !left || balance < item.preco;
-        buy.textContent = !left ? (route.negro ? "Levada" : "Esgotado") : balance < item.preco ? "Ryous insuficientes" : sure ? "Confirmar compra" : `Comprar · ${ryous(item.preco)}`;
+        buy.textContent = !left ? (item.marcada ? "Levada" : "Esgotado") : balance < item.preco ? "Ryous insuficientes" : sure ? "Confirmar compra" : `Comprar · ${ryous(item.preco)}`;
         buy.classList.toggle("certeza", sure && !buy.disabled);
       };
       buy.addEventListener("click", async () => {
@@ -279,7 +323,7 @@ async function openStall(merchant) {
         rows.forEach(row => row.lock());
         message.textContent = "Fechando negócio…";
         try {
-          ({ ryous:balance, restam:left } = await purchase(fichaId, item));
+          ({ ryous:balance, restam:left } = await item.buy(fichaId, item));
           message.textContent = `${item.nome} foi para a sua bolsa.`;
         } catch (error) {
           message.textContent = error.code === "permission-denied" ? "O banco recusou a compra. Nenhum ryou foi gasto." : error.message;
@@ -288,10 +332,11 @@ async function openStall(merchant) {
         rows.forEach(row => row.update());
       });
       const image = el("img", { src:item.icone || "assets/icons/kuchiyose.png", alt:"", loading:"lazy" });
-      const node = el("li", {}, image, el("div", {}, el("strong", { textContent:item.nome + (item.pacote > 1 ? ` (${item.pacote} unidades)` : "") }),
-        el("small", { className:"merchant-rank", textContent:`Rank ${storefrontRank(item)} · ${ryous(item.preco)}` }), ...(route.negro
+      const frame = el("div", { className:"merchant-image" }, image, ...(item.marcada ? [el("i"), el("i"), el("i")] : []));
+      const node = el("li", { className:item.marcada ? `marcada rank-${item.ranking.toLowerCase()} fx-${ITEM_FX[item.forma] || "flutua"}` : "" }, frame, el("div", {}, el("strong", { textContent:item.nome + (item.pacote > 1 ? ` (${item.pacote} unidades)` : "") }),
+        el("small", { className:"merchant-rank", textContent:`Rank ${storefrontRank(item)} · ${ryous(item.preco)}` }), ...(item.marcada
           ? [el("p", { textContent:item.historia }), item.atk || item.def ? el("p", { textContent:item.atk ? `ATK ${item.atk} · arma ${item.classe}` : `${item.slot} · DEF ${item.def}` }) : null,
-            el("p", { textContent:`Efeito: ${item.efeito}` }), el("p", { className:"merchant-curse", textContent:`Maldição: ${item.maldicao}` })]
+            el("p", { className:"merchant-effect", textContent:`✦ Efeito especial: ${item.efeito}` }), el("p", { className:"merchant-curse", textContent:`Maldição: ${item.maldicao}` })]
           : [el("p", { textContent:item.descricao || "" })]), stock), buy);
       return { node, update, lock:() => { buy.disabled = true; }, reset:() => { sure = false; update(); } };
     });
