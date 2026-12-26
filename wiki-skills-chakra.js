@@ -24,49 +24,46 @@ Object.assign(skillArticleMetadata, {
 const chakraSkillArticles = [
   {
     id: "moldar-chakra-basico", name: "Moldar Chakra Básico", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Autoriza estruturas de Complexidade 1–5 e inicia a permissão de Ranks E e D.",
-    facts: { "Estágios": "5", "Complexidade": "1 / 2 / 3 / 4 / 5", "Ranks": "E no estágio 1; D no estágio 3 e nível 3", "Aprendizado":"Reduz fillers, mínimo de 1" },
+    summary: "Complexidade 1–5. Básico 3 reduz o treino de D e dos ranks superiores em um filler, a partir do nível 3.",
+    facts: { "Estágios": "5", "Complexidade": "1 / 2 / 3 / 4 / 5", "Aprendizado": "D em 1 filler e C em 2 com Básico 3" },
     sections: [
-      ["Perks e fillers", "O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler. Cada filler ensina um único Jutsu."],
-      ["Estágios", "Cada estágio aumenta em um a Complexidade de Molde máxima: 1, 2, 3, 4 ou 5. Rank E abre no estágio 1. Rank D exige estágio 3 e personagem nível 3."],
-      ["Como ler uma ficha", "Um Jutsu informa Rank e Complexidade. Para aprender um Rank D de Complexidade 4, o personagem precisa estar no nível 3, possuir Moldar Chakra Básico 4 e cumprir os demais requisitos."],
-      ["Exemplo", "No nível 3, Básico 3 libera Rank D até Complexidade 3. Para um D de Complexidade 4, você precisa de Básico 4. O treino leva 1 filler em ambos os casos."],
-      ["Aprendizado por filler", "A base é: Rank E, 1 filler; D, 2; C, 3; B, 4; A ou criação de Jutsu, 5; S, 6. Cada patamar que libera D, C, B, A ou S reduz em um o treino daquele rank e dos superiores, até o mínimo de um filler. Cada filler ensina somente um Jutsu, mesmo quando haveria redução excedente."],
-      ["Exemplo de aprendizado", "Ao liberar D, o treino de D cai para um filler e o de C para dois. Ao liberar C, o treino de C cai para um. Esse filler é dedicado a um único Jutsu; não é possível aprender dois Rank E ou D no mesmo texto."],
+      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
+      ["Estágios", "A Complexidade de Molde vai de 1–5. Básico 3 reduz o treino de D e dos ranks superiores em um filler, a partir do nível 3."],
+      ["Exemplo", "Um personagem de nível 11 com Básico 3 pode aprender um Jutsu C em dois fillers. O Rank C abre no nível 8."],
+      ["Contagem base", "E pede 1 filler, D pede 2, C pede 3, B pede 4, A pede 5 e S pede 6. A criação de Jutsu tem base de 5 fillers. Consulte a tabela de aprendizado para os descontos."],
       ["Limites", "O Molde reduz o tempo de treino. O gasto de chakra, dano, alcance, duração e número de alvos seguem a ficha do Jutsu."]
     ], related: ["moldar-chakra-intermediario", "selos-de-mao"]
   },
   {
     id: "moldar-chakra-intermediario", name: "Moldar Chakra Intermediário", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Autoriza estruturas de Complexidade 6–10 e técnicas Rank C a partir do nível 8.",
-    facts: { "Estágios": "5", "Complexidade": "6 / 7 / 8 / 9 / 10", "Rank C": "Estágio 1 e personagem nível 8" },
+    summary: "Complexidade 6–10. Intermediário 1 reduz o treino de C e dos ranks superiores em mais um filler, a partir do nível 8.",
+    facts: { "Estágios": "5", "Complexidade": "6 / 7 / 8 / 9 / 10", "Aprendizado": "C em 1 filler com Intermediário 1" },
     sections: [
-      ["Perks e fillers", "O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler. Cada filler ensina um único Jutsu."],
-      ["Estágios", "Os cinco estágios elevam a Complexidade máxima para 6, 7, 8, 9 ou 10. Rank C exige pelo menos o estágio 1 e nível de personagem 8."],
-      ["Exemplo", "No nível 8, Intermediário 1 libera Rank C até Complexidade 6. Para um C de Complexidade 9, você precisa de Intermediário 4. O treino leva 1 filler em ambos os casos."],
+      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
+      ["Estágios", "A Complexidade de Molde vai de 6–10. Intermediário 1 reduz o treino de C e dos ranks superiores em mais um filler, a partir do nível 8."],
+      ["Exemplo", "No nível 8, um Jutsu C leva dois fillers com Básico 3 ou um com Intermediário 1."],
       ["Limites", "Não libera automaticamente múltiplos alvos, barreira, sustentação ou alteração de forma; essas propriedades vêm da ficha e das especializações."]
     ], related: ["moldar-chakra-basico", "moldar-chakra-avancado", "manipulacao-refinada"]
   },
   {
     id: "moldar-chakra-avancado", name: "Moldar Chakra Avançado", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Autoriza estruturas de Complexidade 11–15 e técnicas Rank B a partir do nível 15.",
-    facts: { "Estágios": "5", "Complexidade": "11 / 12 / 13 / 14 / 15", "Rank B": "Estágio 1 e personagem nível 15" },
+    summary: "Complexidade 11–15. Avançado 1 reduz o treino de B e dos ranks superiores em mais um filler, a partir do nível 15.",
+    facts: { "Estágios": "5", "Complexidade": "11 / 12 / 13 / 14 / 15", "Aprendizado": "B em 1 filler com Avançado 1" },
     sections: [
-      ["Perks e fillers", "O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler. Cada filler ensina um único Jutsu."],
-      ["Estágios", "Os cinco estágios elevam a Complexidade máxima para 11, 12, 13, 14 ou 15. Rank B exige estágio 1 e personagem nível 15."],
-      ["Exemplo", "No nível 15, Avançado 1 libera Rank B até Complexidade 11. Para um B de Complexidade 12, você precisa de Avançado 2. O treino leva 1 filler em ambos os casos."],
+      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
+      ["Estágios", "A Complexidade de Molde vai de 11–15. Avançado 1 reduz o treino de B e dos ranks superiores em mais um filler, a partir do nível 15."],
+      ["Exemplo", "No nível 15, um Jutsu B leva dois fillers com Intermediário 1 ou um com Avançado 1."],
       ["Limites", "Complexidade representa estrutura, não potência. Um Jutsu simples pode ser poderoso por sua ficha sem exigir Complexidade 15."]
     ], related: ["moldar-chakra-intermediario", "mestre-do-molde"]
   },
   {
     id: "mestre-do-molde", name: "Mestre do Molde", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Conclui a formação geral com Complexidade 16–20, Rank A no nível 25 e Rank S no nível 35.",
-    facts: { "Estágios": "5", "Complexidade": "16 / 17 / 18 / 19 / 20", "Ranks": "A no estágio 1 e nível 25; S no estágio 5 e nível 35" },
+    summary: "Complexidade 16–20. Mestre do Molde 1 reduz o treino de A e S em mais um filler a partir do nível 25. O estágio 5 reduz o treino de S a um filler no nível 35.",
+    facts: { "Estágios": "5", "Complexidade": "16 / 17 / 18 / 19 / 20", "Aprendizado": "A em 1 filler com Mestre 1 e S em 1 com Mestre 5" },
     sections: [
-      ["Perks e fillers", "O estágio da Perk define o limite de Complexidade. Com o rank liberado e os requisitos da técnica cumpridos, você aprende cada Jutsu existente em 1 filler. Cada filler ensina um único Jutsu."],
-      ["Estágios", "Os estágios elevam a Complexidade máxima para 16, 17, 18, 19 ou 20. Rank A exige estágio 1 e nível 25. Rank S exige estágio 5 e nível 35."],
-      ["Treino de Rank A", "No nível 25, Mestre 1 libera Rank A até Complexidade 16. Para um A de Complexidade 18, você precisa de Mestre 3. O treino leva 1 filler em ambos os casos."],
-      ["Exemplo", "No nível 30, Mestre do Molde 5 permite Complexidade 20 e Rank A, mas Rank S continua bloqueado até o nível 35."],
+      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
+      ["Estágios", "A Complexidade de Molde vai de 16–20. Mestre do Molde 1 reduz o treino de A e S em mais um filler a partir do nível 25. O estágio 5 reduz o treino de S a um filler no nível 35."],
+      ["Exemplo", "No nível 35, um Jutsu S leva dois fillers com Mestre 1 ou um com Mestre 5."],
       ["Limites", "Ao liberar Rank S, o treino de cada Jutsu S passa a 1 filler. O Molde não altera o gasto de chakra nem concede elementos ou efeitos compostos. Especializações continuam obrigatórias."]
     ], related: ["moldar-chakra-avancado"]
   },
@@ -145,7 +142,7 @@ const chakraSkillArticles = [
   {
     id: "selamento-basico", name: "Selamento Básico", category: "Skill · Chakra · Espaço-Tempo · Fūinjutsu", status: "Aprovada",
     summary: "Autoriza selos de Complexidade 1–5 para armazenamento e marcações simples.",
-    facts: { "Estágios": "5", "Complexidade de Selo": "1 / 2 / 3 / 4 / 5", "Rank": "Segue Molde geral e ficha" },
+    facts: { "Estágios": "5", "Complexidade de Selo": "1 / 2 / 3 / 4 / 5", "Rank": "Segue o nível do personagem e a ficha" },
     sections: [
       ["Funcionamento", "Cada estágio autoriza Complexidade de Selo 1–5. A ficha informa o que pode ser selado, capacidade, preparação, superfície, duração e condição de abertura."],
       ["Exemplo", "Um selo de inventário Rank D e Complexidade 4 exige Selamento Básico 4, Rank D liberado e material de inscrição indicado."],

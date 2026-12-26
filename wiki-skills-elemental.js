@@ -32,7 +32,7 @@ const elementalSkillArticles = [
     facts: { "Estágios": "5", "Rank Suiton máximo": "E / D / C / B / A", "Rank S": "Exige estágio 5, Domínio Suiton 5 e requisitos gerais", "Chave de KKG": "Estágio 5" },
     sections: [
       ["Estágios", "Nível 1 autoriza Suiton Rank E; nível 2, Rank D; nível 3, Rank C; nível 4, Rank B; nível 5, Rank A e a Chave Suiton. Rank S exige também Domínio Suiton 5, Mestre do Molde 5 e personagem nível 35."],
-      ["Dupla verificação", "O personagem precisa cumprir simultaneamente o Rank geral de Molde e o Rank da Afinidade. Afinidade Suiton 4 não libera Rank B se Moldar Chakra Avançado ainda estiver bloqueado."],
+      ["Dupla verificação", "O nível do personagem libera o Rank geral. A Afinidade precisa permitir o mesmo Rank para o elemento escolhido. Moldar Chakra reduz a quantidade de fillers."],
       ["Exemplo", "No nível de personagem 10, Afinidade Suiton 3 e Molde Intermediário 2 permitem aprender Suiton Rank C dentro da Complexidade 7, desde que os demais requisitos sejam cumpridos."],
       ["Chave Suiton", "A Chave pode cumprir a parcela Suiton de uma KKG compatível, como Hyōton, Mokuton, Ranton ou Futton. A outra Chave, a origem válida e o ramo próprio continuam obrigatórios."],
       ["Limites", "Não cria água, não ensina Jutsu, não concede KKG e não aumenta dano ou Chakra."]
@@ -153,7 +153,7 @@ function elementalAffinityArticle({ id, name, element, keyExamples, foundation }
     facts: { "Estágios": "5", [`Rank ${element} máximo`]: "E / D / C / B / A", "Rank S": `Exige estágio 5, Domínio ${element} 5 e requisitos gerais`, "Chave de KKG": "Estágio 5" },
     sections: [
       ["Estágios", `Nível 1 autoriza ${element} Rank E; nível 2, Rank D; nível 3, Rank C; nível 4, Rank B; nível 5, Rank A e a Chave ${element}. Rank S exige também Domínio ${element} 5, Mestre do Molde 5 e personagem nível 35.`],
-      ["Dupla verificação", `O personagem precisa cumprir o Rank geral de Molde e o Rank da Afinidade. Afinidade ${element} 4 não libera Rank B se Moldar Chakra Avançado estiver bloqueado.`],
+      ["Dupla verificação", "O nível do personagem libera o Rank geral. A Afinidade precisa permitir o mesmo Rank para o elemento escolhido. Moldar Chakra reduz a quantidade de fillers."],
       ["Exemplo", `Afinidade ${element} 3 e Molde Intermediário permitem aprender ${element} Rank C dentro da Complexidade disponível, cumpridos os demais requisitos.`],
       ["Chave de Natureza", `${keyExamples} As Chaves apenas cumprem a parcela elemental: linhagem, acesso válido e ramo da KKG continuam obrigatórios.`],
       ["Limites", `Não ensina Jutsu, não concede KKG e não aumenta dano, alcance ou reserva de Chakra.`]
