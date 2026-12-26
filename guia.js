@@ -51,7 +51,7 @@ function importWiki({ articles:entries, styleGuides:styles }) {
 }
 
 const get = async name => {
-  const res = await fetch(new URL(`data/${name}.json${name === "oficios" ? "?v=tarja1" : name === "craft" ? "?v=travessias1" : ""}`, import.meta.url));
+  const res = await fetch(new URL(`data/${name}.json${name === "oficios" ? "?v=tarja2" : name === "craft" ? "?v=travessias1" : ""}`, import.meta.url));
   if (!res.ok) throw new Error(`Catálogo ${name} indisponível.`);
   return res.json();
 };

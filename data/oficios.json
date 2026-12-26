@@ -35543,7 +35543,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 105 · S 155 (área pequena).",
+   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 110 · S 160 (área pequena).",
    "onde": "Loja de Armas e Pergaminhos (fase 4)",
    "requisito": "Fuinjutsu rank do pergaminho - 1",
    "sprite": "perg-explosiva-e",
@@ -35579,7 +35579,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 105 · S 155 (área pequena).",
+   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 110 · S 160 (área pequena).",
    "onde": "Loja de Armas e Pergaminhos (fase 4)",
    "requisito": "Fuinjutsu rank do pergaminho - 1",
    "sprite": "perg-explosiva-d",
@@ -35616,7 +35616,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 105 · S 155 (área pequena).",
+   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 110 · S 160 (área pequena).",
    "onde": "Loja de Armas e Pergaminhos (fase 4)",
    "requisito": "Fuinjutsu rank do pergaminho - 1",
    "sprite": "perg-explosiva-c",
@@ -35653,7 +35653,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 105 · S 155 (área pequena).",
+   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 110 · S 160 (área pequena).",
    "onde": "Loja de Armas e Pergaminhos (fase 4)",
    "requisito": "Fuinjutsu rank do pergaminho - 1",
    "sprite": "perg-explosiva-b",
@@ -35690,7 +35690,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 105 · S 155 (área pequena).",
+   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 110 · S 160 (área pequena).",
    "onde": "Loja de Armas e Pergaminhos (fase 4)",
    "requisito": "Fuinjutsu rank do pergaminho - 1",
    "sprite": "perg-explosiva-a",
@@ -35727,7 +35727,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 105 · S 155 (área pequena).",
+   "efeito": "Explode ao comando. Dano: E 20 · D 30 · C 55 · B 80 · A 110 · S 160 (área pequena).",
    "onde": "Loja de Armas e Pergaminhos (fase 4)",
    "requisito": "Fuinjutsu rank do pergaminho - 1",
    "sprite": "perg-explosiva-s",
