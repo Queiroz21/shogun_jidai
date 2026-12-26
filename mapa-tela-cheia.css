@@ -1,0 +1,41 @@
+/* Modo tela cheia do mapa mundi (mapa-tela-cheia.js) */
+.map-tools #toggle-fullscreen { display:flex; align-items:center; gap:7px; border-color:#ffcf71; color:#ffcf71; }
+#toggle-fullscreen svg { flex:0 0 auto; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+#toggle-fullscreen .icon-exit, body.map-full #toggle-fullscreen .icon-enter { display:none; }
+body.map-full #toggle-fullscreen .icon-exit { display:block; }
+
+body.map-full > :is(.masthead,.portal-destinations,#top-header) { display:none !important; }
+body.map-full #map-app { position:fixed; inset:0; z-index:10; background:#020711; }
+body.map-full #map-legend { display:none; } /* os mesmos símbolos estão no painel Filtros */
+
+/* Da barra ficam só os botões úteis com o mapa aberto, soltos sobre ele */
+body.map-full .map-toolbar { position:absolute; top:calc(10px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right)); z-index:25; padding:0; border:0; background:none; }
+body.map-full .map-toolbar > div:first-child,
+body.map-full .map-tools > :is(#toggle-portal-menu,#open-creation,#open-admin-creation,#open-share,#export-world-map) { display:none; }
+body.map-full .map-tools { width:auto; overflow:visible; }
+body.map-full .map-tools > button { min-height:40px; box-shadow:0 3px 10px rgba(0,0,0,.5); }
+body.map-full #map-filter-notice:not([hidden]) { position:absolute; left:50%; top:calc(60px + env(safe-area-inset-top)); z-index:22; width:max-content; max-width:calc(100% - 24px); box-sizing:border-box; transform:translateX(-50%); border:1px solid #ffc46b; border-radius:8px; }
+
+/* Telas pequenas: só o ícone, logo depois do ☰ Menu; o nome continua para leitores de tela */
+@media (max-width:760px), (max-height:480px) and (pointer:coarse) {
+  .map-tools #toggle-fullscreen { justify-content:center; order:-2; min-width:44px; }
+  #toggle-fullscreen span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  body.map-full .map-tools #toggle-fullscreen { order:1; }
+}
+/* Computador: a lista lateral vira gaveta, como já é no celular */
+@media (min-width:761px) and (min-height:481px), (min-width:761px) and (pointer:fine) {
+  body.map-full .map-layout { position:relative; grid-template-columns:minmax(0,1fr); }
+  body.map-full .map-sidebar { position:absolute; left:0; top:0; bottom:0; z-index:30; box-sizing:border-box; width:300px; padding-bottom:76px; visibility:hidden; transform:translateX(-100%); transition:transform .2s ease, visibility .2s; }
+  body.map-full .map-layout.sheet-open .map-sidebar { visibility:visible; transform:none; }
+  body.map-full .map-sheet-toggle { display:block; position:absolute; left:50%; bottom:14px; z-index:40; transform:translateX(-50%); min-height:42px; padding:0 18px; border:1px solid #b18abb; border-radius:999px; background:#7a3566; color:#fff; font-weight:bold; font-size:14px; box-shadow:0 6px 18px rgba(0,0,0,.55); cursor:pointer; }
+  body.map-full .map-gesture-hint { left:76px; }
+}
+@media (max-width:760px) {
+  body.map-full .map-tools:has(#undo-route:not([hidden])) .map-layer-toggle { display:none; } /* traçando rota, o espaço é dos botões dela */
+  body.map-full .map-toolbar { left:8px; right:8px; }
+  body.map-full .map-tools { justify-content:flex-end; gap:5px; margin-left:auto; }
+  body.map-full .map-tools > button { padding:6px 9px; }
+  body.map-full .map-here { top:calc(58px + env(safe-area-inset-top)); }
+  body.map-full #map-filter-notice:not([hidden]) { top:calc(100px + env(safe-area-inset-top)); }
+}
+@media (prefers-reduced-motion:reduce) { body.map-full .map-sidebar { transition:none; } }

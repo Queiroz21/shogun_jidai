@@ -16,6 +16,7 @@ npm test
 - `xp.test.mjs`: pedir XP, ADM avaliar com itens, missão e rota, cancelar.
 - `cozinha.test.mjs`: comprar no balcão, preparar bento e missões das casas.
 - `mercadores.test.mjs`: mercadores andando no mapa, banca do dia e compra.
+- `tela-cheia.test.mjs`: tela cheia do mapa no computador e no celular.
 - `regras.test.mjs`: o que o banco precisa recusar.
 
 Rode antes de publicar qualquer mudança em `firestore.rules`, na loja ou no cadastro.
