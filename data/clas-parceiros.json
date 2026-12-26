@@ -28,8 +28,8 @@
     }
   },
   "Kamizuru": {
-    "parceiro": "Abelhas Kamizuru e invocações contratadas",
-    "nota": "O contrato exclusivo das Abelhas Kamizuru e o desconto de Chakra de invocação já constam da passiva do clã. A ficha da invocação e o Jutsu determinam ações, efeitos e custos; o desconto não altera atributos.",
+    "parceiro": "Abeille Royale e invocações contratadas",
+    "nota": "O contrato exclusivo das abelhas Abeille Royale e o desconto de Chakra de invocação já constam da passiva do clã. A ficha da invocação e o Jutsu determinam ações, efeitos e custos; o desconto não altera atributos.",
     "atributos": {
       "FOR": "Golpes e contenção física do invocador. Não aumenta ferrões, carga ou impacto próprio das abelhas.",
       "AGI": "Esquiva e reposicionamento do shinobi enquanto abre espaço para o enxame. O voo das abelhas segue a técnica ou a ficha da invocação.",

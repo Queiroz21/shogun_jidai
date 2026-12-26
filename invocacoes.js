@@ -16,7 +16,7 @@ onAuthStateChanged(auth, async user => {
     const { id: fichaId } = await fichaAtiva(user.uid);
     const [snap, resp] = await Promise.all([
       getDoc(doc(db, "fichas", fichaId)),
-      fetch("data/invocacoes.json?v=lideres1")
+      fetch("data/invocacoes.json?v=royale1")
     ]);
     if (!snap.exists()) throw new Error("A ficha selecionada não foi encontrada.");
     if (!resp.ok) throw new Error("Catálogo de invocações indisponível.");
