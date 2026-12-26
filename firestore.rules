@@ -597,11 +597,12 @@ service cloud.firestore {
       }
       function daLoja(data) {
         let venda = getAfter(/databases/$(database)/documents/store_stock/$(storeCycleId())/items/$(data.catalogId)).data;
-        return venda.purchaseId == itemId && venda.fichaId == userId && !('quantidade' in data);
+        return venda.purchaseId == itemId && venda.fichaId == userId
+          && (!('quantidade' in data) || (data.catalogId == 'basico-farinha' && data.quantidade == 2));
       }
       // Despensa e bentos prontos dos restaurantes: o preço mínimo segue a loja (cozinha.js).
       function doBalcao(data) {
-        let minimo = data.type == 'Bento' ? {'E': 1875, 'D': 7500, 'C': 43125, 'B': 115000} : {'E': 850, 'D': 5100};
+        let minimo = data.type == 'Bento' ? {'E': 1875, 'D': 7500, 'C': 43125, 'B': 115000} : {'E': data.catalogId == 'farinha' ? 531 : 850, 'D': 5100};
         return data.preco is int && data.preco >= minimo[data.ranking]
           && data.get('pessoas', 1) <= 2
           && getAfter(ficha()).data.ultimaCompra == itemId

@@ -63,6 +63,18 @@ test("compra na loja: desconta os ryous, baixa o estoque e entrega o item", asyn
   assert.equal(await ryous(comprador), antes - novo.preco);
 });
 
+test("a farinha da loja vem em saco de 2, e a água diz onde pegar de graça", async () => {
+  const jogador = await criarConta("padeiro"), j = await janela("padeiro");
+  await abrirLoja(j);
+  assert.match(await j.pagina.textContent("#lojaGeralItens"), /De graça em qualquer rio, lago ou poço/);
+  await j.pagina.evaluate(() => { window.abrirModalCompra("basico-farinha"); return window.confirmarCompra(); });
+  await ate(() => j.avisos.length, "resposta da compra");
+  assert.match(j.avisos[0], /✅/);
+  assert.equal((await bolsa(jogador))[0].quantidade, 2);
+  assert.equal(await ryous(jogador), 48750);
+  await j.fechar();
+});
+
 test("loja recusa quem não tem ryous", async () => {
   const pobre = await criarConta("pobre", { ryous:10 });
   const j = await janela("pobre");

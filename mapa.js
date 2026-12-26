@@ -9,7 +9,7 @@ import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap,
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
-import { openKitchen } from "./cozinha.js?v=cozinha4";
+import { openKitchen } from "./cozinha.js?v=caixas1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -1621,7 +1621,7 @@ async function bentoCheck(need) {
 // Mostra qual bento a rota pede e a receita. Com "blocked", a rota ainda não foi salva e dá para trocar para o preparo na cena.
 const BENTO_SLOTS = { proteina:"carne ou peixe", vegetal:"vegetal" };
 let bentoBook = null;
-const loadBentoBook = () => bentoBook ||= Promise.all(["data/oficios.json?v=animais2", "data/craft.json?v=consumiveis3"].map(url => fetch(url).then(response => {
+const loadBentoBook = () => bentoBook ||= Promise.all(["data/oficios.json?v=caixas1", "data/craft.json?v=caixas1"].map(url => fetch(url).then(response => {
   if (!response.ok) throw new Error(url);
   return response.json();
 }))).then(([oficios, craft]) => ({ bentos:oficios.bentos, names:new Map([...craft.itens, ...oficios.materiais_oficio, ...oficios.pergaminhos].map(entry => [entry.id, entry.nome])) }))
@@ -1919,7 +1919,7 @@ function roadStopModel(location, manifest) {
 // Cada mapa sorteia, entre os itens da região do mapa-mundi, o que aparece nele (coleta-regioes.js); pode não sair nada.
 // O sorteio usa o id do local como semente: não muda ao reabrir, vale para os mapas que já existem e nada é gravado no banco.
 let collectCatalog = null;
-const loadCollectCatalog = () => collectCatalog ||= Promise.all(["data/craft.json?v=consumiveis3", "data/coleta-mundo.json?v=origem1", "data/oficios.json?v=animais2"].map(url => fetch(url).then(response => {
+const loadCollectCatalog = () => collectCatalog ||= Promise.all(["data/craft.json?v=caixas1", "data/coleta-mundo.json?v=origem1", "data/oficios.json?v=caixas1"].map(url => fetch(url).then(response => {
   if (!response.ok) throw new Error(url);
   return response.json();
 }))).then(([craft, coleta, oficios]) => ({ animals:oficios.animais, items:[...craft.itens.filter(entry => !entry.tipo.startsWith("erva-")), ...herbsWithAreas(craft.itens, coleta), ...coleta.minerios.filter(entry => !craft.itens.some(other => other.id === entry.id))], bands:coleta.faixas }))

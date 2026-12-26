@@ -407,7 +407,7 @@ TIERS = [
   "Imune a Fadiga de Viagem e 1 descanso completo fora de casa."),
 ]
 COMPLEMENTO = {"E": ["farinha", "agua"], "D": ["farinha", "oleo"], "C": ["farinha-verde", "agua-mineral"],
-               "B": ["farelo", "oleo-frio"], "A": ["farinha-verde", "agua-pura", "oleo-raro"], "S": ["clara-da-aurora", "agua-ritual"]}
+               "B": ["farelo", "oleo-frio"], "A": ["farinha-verde", "agua-pura", "oleo-raro"], "S": ["semente-do-degelo-eterno", "agua-ritual"]}
 VEGETAIS = ("cogumelo", "raiz", "fruto", "baga", "semente")
 REG_BENTO_NOME = {"fogo": "da Floresta", "agua": "das Marés", "ventos": "do Oásis", "relampago": "da Serra", "pedra": "da Pedra Viva"}
 bentos = []
@@ -539,9 +539,9 @@ for lst, tipo in ((PAPEL, "papel"), (TINTA, "tinta"), (PINCEL, "pincel")):
         materiais_oficio.append({"id": mid, "nome": nome, "tipo": tipo, "rank": rank, "receita": rec, "oficio": "caligrafia",
                                  "sprite": f"{tipo}-{rank.lower()}", "status": "proposta"})
 for nome, sp, rank, rec, desc in [
-    ("Caixa de Bento Simples", "caixa-bento-e", "E", [{"categoria": "madeira", "rank": "E", "qtd": 1}], "Caixinha de madeira com tampa. Reutilizável 3 vezes."),
-    ("Caixa de Bento Laqueada", "caixa-bento-d", "D", [{"categoria": "madeira", "rank": "D", "qtd": 1}, {"item": "resina", "qtd": 1}], "Laqueada com resina, não deixa a comida estragar por 3 dias. Reutilizável."),
-    ("Caixa Térmica de Chakra", "caixa-bento-a", "A", [{"categoria": "madeira", "rank": "A", "qtd": 1}, {"item": "barra-b", "qtd": 1}, {"categoria": "minerio", "rank": "B", "qtd": 1}], "Tecnologia do Laboratório: um selo de chakra mantém o bento fresco por 7 dias."),
+    ("Caixa de Bento Simples", "caixa-bento-e", "E", [{"categoria": "madeira", "rank": "E", "qtd": 1}], "Caixinha de madeira com tampa. Volta para a bolsa quando o bento é gasto: aguenta 3 usos."),
+    ("Caixa de Bento Laqueada", "caixa-bento-d", "D", [{"categoria": "madeira", "rank": "D", "qtd": 1}, {"item": "resina-inferior", "qtd": 1}], "Laqueada com resina inferior, não deixa a comida estragar por 3 dias. Volta para a bolsa quando o bento é gasto: aguenta 5 usos."),
+    ("Caixa Térmica de Chakra", "caixa-bento-a", "A", [{"categoria": "madeira", "rank": "A", "qtd": 1}, {"item": "barra-b", "qtd": 1}, {"categoria": "minerio", "rank": "B", "qtd": 1}], "Tecnologia do Laboratório: um selo de chakra mantém o bento fresco por 7 dias. Volta para a bolsa quando o bento é gasto: aguenta 10 usos."),
 ]:
     materiais_oficio.append({"id": slug(nome), "nome": nome, "tipo": "recipiente", "rank": rank, "receita": rec, "descricao": desc,
                              "oficio": "artesanato", "sprite": sp, "status": "proposta"})
@@ -677,7 +677,7 @@ REGRAS_VIAGEM = {
  ],
  "bloqueio": "Ao concluir uma rota, o mapa confere o inventário da ficha: sem bento do rank exigido (ou maior), a rota não é salva e aparece o aviso.",
  "penalidade": "Viagem feita por fora (cena de viagem enviada antes de traçar a rota): o mapa avisa e marca a rota como 'feita depois da cena'. A ADM aplica Fadiga de Viagem: −25% do XP da cena e −15% de Stamina e Chakra na próxima cena. Reincidência dobra.",
- "consumo": "Quando a ADM aprova a cena, o bento é dado como comido (1 por viajante).",
+ "consumo": "Quando a ADM aprova a cena, o bento é dado como comido (1 por viajante) e a caixa vazia volta para a bolsa.",
 }
 
 for p in peixes:  # sprite do item (gerar-peixes.py desenha com este nome)

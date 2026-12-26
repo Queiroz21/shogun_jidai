@@ -71,7 +71,7 @@ const loadJson = url => fetch(url).then(response => { if (!response.ok) throw ne
 function loadMapData() {
   return mapData ||= Promise.all([
     loadJson("data/zonas-mundo.json?v=clas3"), loadJson("data/paradas.json?v=1"),
-    loadJson("data/coleta-mundo.json?v=origem1"), loadJson("data/craft.json?v=consumiveis3"),
+    loadJson("data/coleta-mundo.json?v=origem1"), loadJson("data/craft.json?v=caixas1"),
     getDocs(query(collection(db, "map_locations"), limit(300))).then(result => result.docs.map(item => item.data()))
       .catch(error => { console.error("Vilas indisponíveis no mapa da rota", error); return []; })
   ]).then(([zones, stops, collect, craft, saved]) => {

@@ -37,12 +37,14 @@ test("compra ingredientes e bento pronto no balcão", async () => {
   }
   assert.equal((await bentos()).length, 1);
   assert.ok((await ler(`fichas/${uid}`)).ryous < antes);
+  const farinha = (await listar(`player_inventory/${uid}/items`)).find(i => i.catalogId === "farinha");
+  assert.deepEqual([farinha.quantidade, farinha.preco], [2, 531], "um saco de farinha dá para dois bentos");
 });
 
 test("prepara o bento e gasta os ingredientes", async () => {
   await gravar(`player_inventory/${uid}/items/${"p".repeat(20)}`, material("Carne de Coelho-Cinzento"));
   await gravar(`player_inventory/${uid}/items/${"q".repeat(20)}`, { ...material("Cogumelo"), catalogId:"cogumelo-palido" });
-  await gravar(`player_inventory/${uid}/items/${"r".repeat(20)}`, material("Caixa de Bento Simples"));
+  await gravar(`player_inventory/${uid}/items/${"r".repeat(20)}`, { ...material("Caixa de Bento Simples"), quantidade:1, usados:1 });
   await balcao();
   const preparar = j.pagina.locator(".kitchen-cook .kitchen-primary");
   const receita = await j.pagina.locator(".kitchen-slots").textContent();
@@ -50,6 +52,8 @@ test("prepara o bento e gasta os ingredientes", async () => {
   await preparar.click();
   await ate(async () => (await bentos()).length === 2, `bento pronto (${await j.pagina.locator(".kitchen-cook .kitchen-message").textContent()})`);
   assert.equal((await ler(`player_inventory/${uid}/items/${"p".repeat(20)}`)).quantidade, 1);
+  assert.equal((await ler(`player_inventory/${uid}/items/${"r".repeat(20)}`)).vendido, true);
+  assert.deepEqual((await bentos()).find(b => b.preparadoEm).caixa, { id:"caixa-de-bento-simples", usados:2 }, "a caixa vai com o bento");
 });
 
 test("missão aceita, aprovada pela ADM, entrega o bento uma vez", async () => {

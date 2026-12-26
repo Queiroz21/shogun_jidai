@@ -3,7 +3,7 @@
 // Arquivo separado do mapa.js: só desenha por cima do #map-stage e liga dois botões na barra do mapa.
 (() => {
   const ZONES_URL = "data/zonas-mundo.json?v=clas3";
-  const CRAFT_URL = "data/craft.json?v=consumiveis3";
+  const CRAFT_URL = "data/craft.json?v=caixas1";
   const COLETA_URL = "data/coleta-mundo.json?v=origem1";
   const RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
   // No mapa mundi as regiões ficam neutras (cor de pergaminho) para não confundir com as 8 cores dos territórios das vilas;

@@ -13,9 +13,9 @@ function carregar(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))),
-    fetch("data/oficios.json?v=tarja2").then(r => r.json()).catch(() => ({})),
+    fetch("data/oficios.json?v=caixas1").then(r => r.json()).catch(() => ({})),
     fetch("data/kit-inicial.json?v=tarja2").then(r => r.json()).catch(() => ({})),
-    fetch("data/craft.json?v=bolsa-perfil1").then(r => r.json()).catch(() => ({}))
+    fetch("data/craft.json?v=caixas1").then(r => r.json()).catch(() => ({}))
   ]).then(([itens, oficios, kit, craft]) => {
     const pesos = new Map();
     const catalogo = new Map();

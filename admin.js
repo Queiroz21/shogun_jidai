@@ -11,6 +11,7 @@ import { onAuthStateChanged } from
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=2";
+import { returnedBox } from "./caixas-bento.js?v=caixas1";
 import { endMission, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
 import { showRoutes } from "./admin-rota.js?v=1";
 
@@ -2960,6 +2961,7 @@ function setupAddDoujutsuForm() {
 /* =========================================================
    ADICIONA XP AO JOGADOR
 ========================================================= */
+const boxAward = box => ({ itemId:box.catalogId, name:`${box.nome} (vazia)`, quantidade:box.quantidade });
 async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = []) {
   let credited = false;
   try {
@@ -2983,7 +2985,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       if (!Number.isSafeInteger(item.quantidade) || item.quantidade < 1) throw new Error("Quantidade de gasto inválida.");
       removalQuantities.set(item.itemId, (removalQuantities.get(item.itemId) || 0) + item.quantidade);
     }
-    const { playerData, progression, spentItems } = await runTransaction(db, async transaction => {
+    const { playerData, progression, spentItems, boxes } = await runTransaction(db, async transaction => {
       const ficha = await transaction.get(doc(db, "fichas", playerId));
       const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));
       if (!player.exists()) throw new Error("Jogador não encontrado.");
@@ -3001,7 +3003,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         const snapshot = await transaction.get(ref);
         const data = snapshot.data();
         if (!snapshot.exists() || xpAvailableQuantity(data) < quantidade) throw new Error(`Saldo insuficiente de ${data?.nome || itemId} no inventário. Recarregue os itens.`);
-        return { ref, itemId, name:data.nome || data.name || itemId, quantidade, remaining:xpAvailableQuantity(data) - quantidade };
+        return { ref, itemId, name:data.nome || data.name || itemId, quantidade, box:returnedBox(data, quantidade), remaining:xpAvailableQuantity(data) - quantidade };
       }));
       if (requestRef) {
         const request = await transaction.get(requestRef);
@@ -3031,6 +3033,9 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       for (const award of inventoryAwards) transaction.set(award.ref, award.data);
       for (const spend of inventorySpends) transaction.update(spend.ref, spend.remaining > 0
         ? { quantidade:spend.remaining } : { vendido:true, vendidoEm:serverTimestamp() });
+      // A caixa do bento gasto volta vazia para a bolsa.
+      const boxes = inventorySpends.flatMap(({ box }) => box || []);
+      for (const box of boxes) transaction.set(doc(collection(db, "player_inventory", playerId, "items")), { ...box, adquiridoEm:serverTimestamp() });
       const spentItems = inventorySpends.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
       transaction.set(logRef, {
         playerId, playerNick:playerData.nick || playerData.nome || playerId,
@@ -3038,13 +3043,14 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         adminId:currentUID, adminNick:currentAdminNick || "Admin", xpComment:comment,
         usedInvocation, invocationsUsed, invocationsCount:invocationsUsed.length,
         invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
-        itemsAdded:awardedItems, itemsRemoved:spentItems,
+        itemsAdded:[...awardedItems, ...boxes.map(boxAward)], itemsRemoved:spentItems,
         dateAdded:serverTimestamp(), date:serverTimestamp(), source:"fichas",
         ...(requestId ? { requestId } : {})
       });
-      return { playerData, progression, spentItems };
+      return { playerData, progression, spentItems, boxes };
     });
     credited = true;
+    awardedItems.push(...boxes.map(boxAward));
 
     // Atualiza invocações com 50% do XP (dividido entre elas, arredondado pra cima)
     if (usedInvocation && invocationsUsed.length > 0) {
@@ -4754,7 +4760,7 @@ async function showRequestMission(request, playerId, context) {
     }
     let reward = null;
     if (owesBento(open)) {
-      const response = await fetch("data/oficios.json?v=animais2");
+      const response = await fetch("data/oficios.json?v=caixas1");
       if (!response.ok) throw new Error("não foi possível carregar os bentos");
       reward = missionReward(open, (await response.json()).bentos);
     }

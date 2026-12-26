@@ -7,7 +7,7 @@ import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, staplePrices, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=carrossel2";
+import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, staplePacks, staplePrices, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=caixas1";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -51,14 +51,20 @@ const lerJSON = url => fetch(url).then(response => {
   if (!response.ok) throw new Error(`Catálogo indisponível: ${url}`);
   return response.json();
 });
+// Básico sem efeito próprio (água, farinha, argila): a loja diz o que vende e onde conseguir sem comprar.
+const LOJA_VENDE = { agua:"Garrafa de água: o preço é do vasilhame.", farinha:"Saco com 2 farinhas: dá para 2 bentos." };
+const comoConseguir = item => [LOJA_VENDE[item.id],
+  item.origem ? `De graça em ${item.origem}.` : "",
+  item.ingredientes ? `Também se faz em ${item.estacao} com ${item.ingredientes.map(i => `${i.qtd}× ${i.nome || i.item}${i.rank ? ` ${i.rank}` : ""}`).join(" e ")}.` : ""
+].filter(Boolean).join(" ");
 // Básicos E e D (preço fixo em economia-exploracao.js) e itens de ofício que podem cair no carrossel.
-const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis3"), lerJSON("data/oficios.json?v=tarja2")]).then(([craft, oficios]) => {
+const readCatalogs = Promise.all([lerJSON("data/craft.json?v=caixas1"), lerJSON("data/oficios.json?v=caixas1")]).then(([craft, oficios]) => {
   const staples = [];
   for (const item of craft.itens) {
     const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E
     const price = staplePrices[rank]?.[item.id];
-    if (price) staples.push({ id:`basico-${item.id}`, nome:item.nome, descricao:item.funcao || "", icone:item.loja?.icone,
-      preco:price, ranking:rank, type:item.tipo === "consumivel" ? "Consumível" : "Material" });
+    if (price) staples.push({ id:`basico-${item.id}`, nome:item.nome, descricao:item.funcao || comoConseguir(item), icone:item.loja?.icone,
+      pacote:staplePacks[item.id] || 1, preco:price, ranking:rank, type:item.tipo === "consumivel" ? "Consumível" : "Material" });
   }
   for (const bento of oficios.bentos || []) {
     const price = staplePrices[bento.rank]?.bento;
@@ -94,7 +100,7 @@ function valorMercado(item) {
   const nome = nomeNormalizado(item.nome || item.itemName);
   const match = catalog.find(i => id && (i.id === id || i.id === "basico-" + id))
     || catalog.find(i => nome && nomeNormalizado(i.nome) === nome);
-  if (match && Number(match.preco) > 0) return storefrontRank(match) === "E" ? basicPrice(Number(match.preco)) : Number(match.preco);
+  if (match && Number(match.preco) > 0) return (storefrontRank(match) === "E" ? basicPrice(Number(match.preco)) : Number(match.preco)) / (match.pacote || 1);
   const saved = Number(item.marketPrice || item.preco);
   return saved > 0 ? saved : itemReferencePrice(String(item.ranking || item.rank || "").toUpperCase());
 }
@@ -545,7 +551,7 @@ window.confirmarCompra = async function() {
         transaction.set(balance, { sold:sold + 1, fichaId:ficha.id, purchaseId:owned.id, price:preco });
         transaction.set(owned, { nome:selected.nome, descricao:selected.descricao || "", icone:selected.icone || "",
           preco, ranking:rank, regiao:selected.regiao || "Geral", type:selected.type || "",
-          catalogId:selected.id, adquiridoEm:serverTimestamp() });
+          catalogId:selected.id, ...(selected.pacote > 1 ? { quantidade:selected.pacote } : {}), adquiridoEm:serverTimestamp() });
       });
     } else {
       const listing = itemSelecionado;

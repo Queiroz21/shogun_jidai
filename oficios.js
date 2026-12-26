@@ -4,8 +4,8 @@ import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=tarja2";
-const CRAFT_URL = "data/craft.json?v=compartimento1";
+const DATA_URL = "data/oficios.json?v=caixas1";
+const CRAFT_URL = "data/craft.json?v=caixas1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
@@ -292,6 +292,8 @@ function bentoGuide() {
     <h2>De onde vêm os bônus</h2>
     <p>Cada bento soma três partes: o efeito do <b>rank</b> (acima), o bônus da <b>região</b> (cada receita regional tem o seu) e o perfil da <b>carne ou peixe</b> usado:</p>
     <ul class="props">${Object.values(data.perfis_carne).map(text => `<li>${esc(text)}</li>`).join("")}</ul>
+    <h2>A receita e a caixa</h2>
+    <p>Cada bento só pede material do rank dele ou menor. Quando o bento é gasto, a caixa vazia volta para a sua bolsa: ${link("caixa-de-bento-simples")} aguenta 3 usos, ${link("caixa-de-bento-laqueada")} 5 e ${link("caixa-termica-de-chakra")} 10. Vale também para o bento comprado pronto. Os bentos B e S vão em pergaminho, que é gasto.</p>
     <h2>Um bento serve para o grupo?</h2>
     <p>O bento comum alimenta 1 viajante. Com um cozinheiro, um preparo serve mais gente:</p>
     <ul class="props"><li><a href="index.html#cozinheiro-aprendiz">Cozinheiro Aprendiz</a> 3: serve 2 pessoas.</li><li><a href="index.html#mestre-dos-temperos">Mestre dos Temperos</a> 3: serve 3 pessoas, o limite atual.</li></ul>
@@ -420,7 +422,7 @@ function route(keep) {
   document.querySelectorAll(".oficio-tabs a").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === currentTab));
   article.innerHTML = puppet ? puppetPage(puppet) : KIND[kind] && entry ? PAGE[entry.kind](entry) : overview(currentTab);
   if (KIND[kind] && entry?.rank && entry.kind !== "animal") {
-    article.insertAdjacentHTML("beforeend", `<p><strong>Preço de referência:</strong> ${ryous(itemReferencePrice(entry.rank))} · <a href="exploracao.html#exploration-pay">Ver cálculo</a></p>`);
+    if (entry.tipo !== "recipiente") article.insertAdjacentHTML("beforeend", `<p><strong>Preço de referência:</strong> ${ryous(itemReferencePrice(entry.rank))} · <a href="exploracao.html#exploration-pay">Ver cálculo</a></p>`);
   }
   renderList();
   if (raw && keep !== true) window.scrollTo({ top:0 });
