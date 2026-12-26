@@ -153,6 +153,7 @@ const articles = [
   },
   ...(typeof chakraSkillArticles === "undefined" ? [] : chakraSkillArticles),
   ...(typeof elementalSkillArticles === "undefined" ? [] : elementalSkillArticles),
+  ...(typeof elementalExpansionSkillArticles === "undefined" ? [] : elementalExpansionSkillArticles),
   ...(typeof doujutsuSkillArticles === "undefined" ? [] : doujutsuSkillArticles),
   ...(typeof mentalSkillArticles === "undefined" ? [] : mentalSkillArticles),
   ...(typeof physicalSkillArticles === "undefined" ? [] : physicalSkillArticles),

@@ -25,6 +25,14 @@
 | Uso | Ativação, custo, atributo, efeitos e limites |
 | Validação | Casos testados, commit e conferência em produção |
 
+### Expansão opcional dos cinco elementos
+
+- Fonte de efeitos e requisitos: `tools/fichas/expansao-elemental-spec.mjs`. Verbetes: `wiki-skills-elemental-expansao.js`. Documento de desenho: [expansão elemental](proposta-arvore-elemental-expandida.md).
+- Lâmina Aquática (`mm_3913687909`) já ocupava a oitava Skill de Suiton. A expansão acrescenta Contenção de Chamas, Turbulência Dirigida, Isolamento de Descarga e Fragmentação Mineral, com cinco estágios cada; três perks de compra única por elemento; quatro perks gerais opcionais.
+- Todos os novos IDs têm pai e requisito cadastrados. Nenhum é requisito de Domínio. Cada compra custa um ponto; efeitos de Jutsu mantêm custo, ação, área, dano e respostas da própria ficha, salvo a permissão explicitamente escrita na Skill.
+- Auditoria anterior: rota mínima até Domínio 5, incluindo Molde Básico 1: Katon 30, Fūton 28, Raiton 25, Doton 29, Suiton 30. Os totais permanecem idênticos após a adição. Cada elemento passa a possuir oito Skills de cinco estágios e três perks opcionais: 43 pontos para comprar tudo no elemento. A desigualdade anterior do Raiton não é causada por esta expansão.
+- Testes locais: `node tools/fichas/testar-expansao-elemental.mjs` verifica compra com requisito, bloqueio sem requisito, sem pontos e no limite para os 23 nós. `node tools/fichas/publicar-expansao-elemental.mjs` confere IDs, pais, requisitos, tamanho do documento e custo das cinco rotas antes de gravar; `--aplicar` faz backup, grava catálogo e regras num único commit Firestore e relê cada entrada.
+
 ### Sensibilidade Aérea
 
 - Wiki `sensibilidade-aerea`. Árvore `sensibilidade_aerea`, em **Chakra → Elemental → Fuuton**.
