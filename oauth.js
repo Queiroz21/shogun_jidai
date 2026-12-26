@@ -1,6 +1,6 @@
 // oauth.js — Firebase v10+ (VERSÃO FINAL CORRETA)
 
-import { ajudaAtributos, atributosBase, categoriasDeBonus, distribuicaoInicialValida, pontosIniciais, recursosDaFicha, totalDistribuido } from "./ficha-base.js?v=ajuda";
+import { ajudaAtributos, atributosBase, categoriasDeBonus, distribuicaoInicialValida, pontosIniciais, recursosDaFicha, totalDistribuido } from "./ficha-base.js?v=uzumaki1";
 import { prepareAvatar } from "./perfil-ficha.js";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, efeitoVisivelDoCla } from "./clan-pontos.js?v=sem-extras1";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -227,10 +227,11 @@ export function setupBaseAttributes() {
       ? spare >= 0 ? `${spare} de ${pontosIniciais} pontos disponíveis.` : `Distribuição excedida em ${-spare} pontos.`
       : "Preencha os oito valores. Use 0 para um atributo sem investimento.";
     document.getElementById("base-recursos").textContent = Number.isFinite(spare) && !invalid.length
-      ? Object.entries(recursosDaFicha(values)).map(([name, value]) => `${name} ${value}`).join(" · ")
+      ? Object.entries(recursosDaFicha(values, document.getElementById("claSelect")?.value)).map(([name, value]) => `${name} ${value}`).join(" · ")
       : "";
   };
   grid.addEventListener("input", refresh);
+  document.getElementById("claSelect")?.addEventListener("change", refresh);
   // Negativo, decimal ou acima do máximo volta para o limite ao sair do campo.
   grid.addEventListener("change", event => {
     const input = event.target;

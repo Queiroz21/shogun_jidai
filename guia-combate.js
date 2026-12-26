@@ -1,5 +1,5 @@
-import { adjustedDamage, barrierImpact, elementalMultiplier, guardReduction, hitDamage, payJutsu, splitBunshin, vigorCost } from "./combate-calculos.js?v=barreira";
-import { ranks } from "./expedicoes-modelo.js";
+import { adjustedDamage, barrierImpact, elementalMultiplier, guardReduction, hitDamage, payJutsu, splitBunshin, vigorCost } from "./combate-calculos.js?v=escala1";
+import { ranks } from "./expedicoes-modelo.js?v=escala1";
 
 const elements = { fogo:"Fogo", vento:"Vento", raio:"Raio", terra:"Terra", agua:"Água" };
 const elementNames = "fogo|vento|raio|terra|agua";

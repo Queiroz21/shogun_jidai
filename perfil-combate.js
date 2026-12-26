@@ -1,6 +1,6 @@
-import { barrierImpact, elementalMultiplier, guardReduction, hitDamage, kawarimiOutcome, mod, opposedChance, payJutsu, roundCombat, splitBunshin, vigorCost } from "./combate-calculos.js?v=barreira";
-import { ranks } from "./expedicoes-modelo.js";
-import { recursosDaFicha } from "./ficha-base.js";
+import { barrierImpact, elementalMultiplier, guardReduction, hitDamage, kawarimiOutcome, mod, opposedChance, payJutsu, roundCombat, splitBunshin, vigorCost } from "./combate-calculos.js?v=escala1";
+import { ranks } from "./expedicoes-modelo.js?v=escala1";
+import { recursosDaFicha } from "./ficha-base.js?v=uzumaki1";
 import { atributosNoPortao, custoNoPortao, danoNoPortao, faltaParaOPortao, portoes, temOitoPortoes } from "./portoes.js?v=1";
 
 const checks = [
@@ -67,7 +67,7 @@ export function renderCombatProfile(ficha, skills = []) {
   const gate = byField("gate");
   const hasGates = temOitoPortoes(ficha);
   byField("gates").hidden = !hasGates;
-  const resources = recursosDaFicha(sheetBase);
+  const resources = recursosDaFicha(sheetBase, ficha.cla);
   chakra.max = resources.Chakra;
   vigor.max = resources.Vigor;
   if (!gate.options.length) gate.append(new Option("Fechado", ""), ...portoes.map(({ nome }, i) => new Option(nome, i)));

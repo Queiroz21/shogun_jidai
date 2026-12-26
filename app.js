@@ -4,7 +4,7 @@ import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { pontosPorAvanco } from "./ficha-base.js";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
-import { avisarSubidaDeNivel } from "./subida-nivel.js?v=1";
+import { avisarSubidaDeNivel } from "./subida-nivel.js?v=2";
 import { wikiSkillSlug } from "./skill-wiki.js?v=elemental25";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=sem-extras1";
 import {

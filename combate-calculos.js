@@ -1,6 +1,7 @@
+// Escala oficial de regras.html#modificadores. Mudou lá? Mude aqui também.
 const bands = [
-  [500, 8], [400, 7], [300, 6], [250, 5], [200, 4], [160, 3],
-  [120, 2], [80, 1], [40, 0], [20, -2], [0, -4]
+  [500, 8], [400, 7], [350, 6], [300, 5], [250, 4], [200, 3], [160, 2],
+  [120, 1], [80, 0], [60, -1], [40, -2], [20, -3], [0, -4]
 ];
 
 export const mod = value => bands.find(([minimum]) => Math.max(0, Number(value) || 0) >= minimum)[1];

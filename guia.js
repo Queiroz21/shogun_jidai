@@ -1,5 +1,5 @@
 import { areaQuery, clanQuery, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=consultas1";
-import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=semgithub1";
+import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=escala1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";

@@ -1,5 +1,5 @@
-import { ranks, encounterRanks, locais, areaRanks, hpRange, buildEnemy, reward, saleValue } from "./expedicoes-modelo.js?v=animais1";
-import { animalsFor, carnes, rollScene } from "./encontros-animais.js?v=animais1";
+import { ranks, encounterRanks, locais, areaRanks, hpRange, buildEnemy, reward, saleValue } from "./expedicoes-modelo.js?v=escala1";
+import { animalsFor, carnes, rollScene } from "./encontros-animais.js?v=escala1";
 import { observeSession, db } from "./oauth.js";
 import { doc, getDoc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { missionPay, ryous } from "./economia-exploracao.js";

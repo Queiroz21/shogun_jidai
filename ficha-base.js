@@ -21,8 +21,11 @@ export function totalDistribuido(atributos) {
   return Object.keys(atributosBase).reduce((total, id) => total + atributos[id], 0);
 }
 
-export function recursosDaFicha({ for: forca, con, int, esp, per, agi }) {
-  return { HP: 3 * (forca + con), Chakra: 2 * (esp + int), Vigor: 2 * (esp + con), TEC: per + agi };
+// Distorção Ruiva, passiva dos Uzumaki: o Chakra total é dobrado.
+export const dobraChakra = cla => String(cla ?? "").trim().toLowerCase() === "uzumaki";
+
+export function recursosDaFicha({ for: forca, con, int, esp, per, agi }, cla) {
+  return { HP: 3 * (forca + con), Chakra: (dobraChakra(cla) ? 4 : 2) * (esp + int), Vigor: 2 * (esp + con), TEC: per + agi };
 }
 
 export function distribuicaoInicialValida(atributos) {

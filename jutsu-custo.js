@@ -1,6 +1,6 @@
 // Gasto dos jutsus: régua por Rank (regras.html#custos-jutsus) e passivas de clã que mudam o custo em Chakra.
 // Os percentuais repetem as passivas de data/clas.json. Custo a pagar arredonda para cima.
-import { vigorCost } from "./combate-calculos.js?v=barreira";
+import { vigorCost } from "./combate-calculos.js?v=escala1";
 
 export const RANKS_JUTSU = ["E", "D", "C", "B", "A", "S"];
 export const REGUA = {

@@ -1,5 +1,5 @@
 import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
-import { hitDamage, roundCombat, mod } from "./combate-calculos.js";
+import { hitDamage, roundCombat, mod } from "./combate-calculos.js?v=escala1";
 import { missionPay } from "./economia-exploracao.js";
 
 // Valores de piloto. "niveis" é a faixa sorteada na roleta; "nivel" é a referência da ficha de exemplo.

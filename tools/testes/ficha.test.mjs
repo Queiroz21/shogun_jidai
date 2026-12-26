@@ -123,3 +123,27 @@ test("Uchiha grava o sorteio de elemento uma vez só", async () => {
   await updateDoc(minha, { elementoCla:{ elemento:"Katon" } });
   await assert.rejects(updateDoc(minha, { elementoCla:{ elemento:"Raiton" } }));
 });
+
+test("Perfil usa a escala oficial de modificadores e dobra o Chakra só dos Uzumaki", async () => {
+  const atributosBase = { for:0, agi:20, per:36, con:20, int:20, esp:40, ctr:20, pot:0 };
+  for (const [nome, cla, chakra] of [["ruiva", "Uzumaki", "240"], ["neve", "Yuki", "120"]]) {
+    await criarConta(nome, { cla, atributosBase, nivel:8, xp:2920 });
+    const j = await janela(nome);
+    await j.abrir("perfil.html");
+    await ate(async () => (await j.pagina.locator("#new-attributes-resources dd").count()) > 0, "reservas no Perfil");
+    const reservas = await j.pagina.locator("#new-attributes-resources dd:not(.resource-formula)").allTextContents();
+    assert.deepEqual(reservas, ["60", chakra, "120", "56"]);
+    assert.equal(await j.pagina.inputValue("#profile-combat-chakra"), chakra);
+    // AGI, CTR, PER, INT, ESP, FOR, CON e POT, na ordem da tabela de disputas.
+    const mods = await j.pagina.locator("#profile-combat-rows tr td:nth-child(3)").allTextContents();
+    assert.deepEqual(mods, ["-3", "-3", "-3", "-3", "-2", "-4", "-3", "-4"]);
+    await j.fechar();
+  }
+});
+
+test("a roleta abre com as fichas de exemplo", async () => {
+  const j = await janela();
+  await j.abrir("expedicoes.html");
+  await ate(async () => (await j.pagina.locator("#encounter-catalog article").count()) === 4, "quatro fichas de exemplo");
+  await j.fechar();
+});
