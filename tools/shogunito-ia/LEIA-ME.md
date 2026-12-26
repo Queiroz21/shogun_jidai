@@ -7,7 +7,7 @@ O site manda a pergunta para um serviço pequeno na Cloudflare. O serviço separ
 - `guia-ia.js`, na raiz, guarda o endereço do serviço. Vazio, a IA fica desligada.
 
 ## Custo
-Use uma conta no plano Workers Free, sem cartão. Nesse plano o Workers AI dá 10.000 neurônios por dia e recusa o que passar. O serviço para antes, em 9.000. Não ative Workers Paid nem créditos do AI Gateway: só com eles existe cobrança.
+Use uma conta no plano Workers Free, sem cartão. Nesse plano o Workers AI dá 10.000 neurônios por dia e recusa o que passar. O serviço para antes, em 9.500 (95%). Não ative Workers Paid nem créditos do AI Gateway: só com eles existe cobrança.
 
 ## Segurança
 - Não há chave no site nem no código. O acesso ao modelo é o vínculo `AI` da conta.
