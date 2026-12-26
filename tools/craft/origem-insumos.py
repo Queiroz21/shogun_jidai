@@ -69,7 +69,7 @@ if "carvao" not in itens:
     craft["itens"].append(itens["carvao"])
 if "resina-inferior" not in itens:
     itens["resina-inferior"] = {"id": "resina-inferior", "nome": "Resina Inferior", "aliases": [], "regioes": [], "locais": [], "usado_em": [], "tipo": "insumo", "rank": None,
-                                "funcao": "laca caixas de bento", "loja": {"preco": None, "icone": "assets/itens/resina-inferior.png"}}
+                                "funcao": "laca caixas de bento, papéis e pergaminhos até o rank C", "loja": {"preco": None, "icone": "assets/itens/resina-inferior.png"}}
     craft["itens"].insert(craft["itens"].index(itens["resina"]) + 1, itens["resina-inferior"])
 predios = {p["id"]: p["nome"] for p in craft["predios"]}
 locais_craft = {l["id"]: l for l in craft["locais"]}

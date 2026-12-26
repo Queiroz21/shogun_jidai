@@ -2763,7 +2763,7 @@
    "usado_em": [],
    "tipo": "insumo",
    "rank": null,
-   "funcao": "laca caixas de bento",
+   "funcao": "laca caixas de bento, papéis e pergaminhos até o rank C",
    "loja": {
     "preco": null,
     "icone": "assets/itens/resina-inferior.png"

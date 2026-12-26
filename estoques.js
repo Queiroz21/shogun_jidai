@@ -48,7 +48,7 @@ async function loadCatalog() {
 
 const escalas = ["assentamento", "povoado", "vilarejo", "aldeia", "aldeia-oculta", "pais", "reino"];
 let obras;
-const carregarObras = () => obras ??= fetch("data/craft.json?v=travessias1").then(resposta => resposta.json())
+const carregarObras = () => obras ??= fetch("data/craft.json?v=caixas1").then(resposta => resposta.json())
   .then(({ predios }) => new Map(predios.map(predio => [predio.id, predio]))).catch(error => { obras = undefined; throw error; });
 
 // AP: total da ficha nesta vila, depósito de item da bolsa e quem mais tem AP aqui.

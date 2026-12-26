@@ -517,8 +517,8 @@ for k in [k for k, m in materiais.items() if m["tipo"] == "insumo-costura" and k
 # ---------------------------------------------------------------- pergaminhos (proposta)
 seis = "E D C B A S".split()
 PAPEL = [("papel-de-fibra", "Papel de Fibra", "E", [{"categoria": "madeira", "rank": "E", "qtd": 1}, {"item": "agua", "qtd": 1}]),
-         ("papel-de-seda-musgo", "Papel de Seda-Musgo", "D", [{"item": "seda-musgo", "qtd": 2}, {"item": "resina", "qtd": 1}]),
-         ("papel-de-casca-antiga", "Papel de Casca Antiga", "C", [{"categoria": "madeira", "rank": "C", "qtd": 1}, {"item": "resina", "qtd": 1}]),
+         ("papel-de-seda-musgo", "Papel de Seda-Musgo", "D", [{"item": "seda-musgo", "qtd": 2}, {"item": "resina-inferior", "qtd": 1}]),
+         ("papel-de-casca-antiga", "Papel de Casca Antiga", "C", [{"categoria": "madeira", "rank": "C", "qtd": 1}, {"item": "resina-inferior", "qtd": 1}]),
          ("papel-de-chakra", "Papel de Chakra", "B", [{"categoria": "madeira", "rank": "B", "qtd": 1}, {"item": "po-estabilizante", "qtd": 1}, {"item": "agua-pura", "qtd": 1}]),
          ("papel-de-raiz-viva", "Papel de Raiz Viva", "A", [{"categoria": "madeira", "rank": "A", "qtd": 1}, {"item": "resina-pura", "qtd": 1}]),
          ("papel-primevo", "Papel Primevo", "S", [{"categoria": "madeira", "rank": "S", "qtd": 1}, {"item": "agua-ritual", "qtd": 1}])]
@@ -555,7 +555,7 @@ PERG = [
   "Leva uma mensagem curta até alguém do seu clã ou vila (no jogo: aviso para o nick escolhido).", "Centro de Comunicação Ninja (fase 5) ou corvo/invocação", None),
  ("pergaminho-de-conservacao", "Pergaminho de Conservação", ["B"], lambda r: [{"item": "resina-pura", "qtd": 1}],
   "Sela comida: o bento não estraga enquanto estiver selado. Requisito do Bento B.", "Sala de Fuinjutsu", "Fuinjutsu C"),
- ("pergaminho-de-armazenamento", "Pergaminho de Armazenamento", seis, lambda r: [{"item": "resina" if RI[r] < 3 else "resina-pura", "qtd": 1}],
+ ("pergaminho-de-armazenamento", "Pergaminho de Armazenamento", seis, lambda r: [{"item": "resina-inferior" if RI[r] < 3 else "resina-pura", "qtd": 1}],
   "Guarda itens dentro do selo: E 3 · D 5 · C 10 · B 20 · A 40 · S 80 itens. A partir do B, pausa a validade da comida.", "Sala de Fuinjutsu", "Fuinjutsu rank do pergaminho - 1"),
  ("pergaminho-de-mapa", "Pergaminho de Mapa", ["D", "C", "B", "A"], lambda r: [{"categoria": "minerio", "rank": "E", "qtd": 1, "nota": "pó para a tinta não borrar"}],
   "Copia as rotas que você descobriu para entregar a outro jogador (é o 'compartilhar mapa' do mapa mundi). D 1 rota · C 3 · B 10 · A todas.", "Arquivo da Vila (fase 2)", None),

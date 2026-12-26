@@ -17,6 +17,9 @@ export const boxId = item => {
   return Object.hasOwn(BOXES, id) ? id : Object.keys(BOXES).find(key => plain(BOXES[key].nome) === plain(item?.nome || item?.name)) || "";
 };
 
+// Quantos usos a caixa ainda aguenta.
+export const boxLeft = item => Math.max(1, (BOXES[boxId(item)]?.usos || 1) - boxUses(item));
+
 // O que volta para a bolsa quando se gastam `amount` unidades de um item: a caixa vazia do bento,
 // ou a própria caixa, se ela foi usada para cozinhar na cena. null = nada volta (não leva caixa ou a caixa acabou).
 export function returnedBox(item, amount = 1) {

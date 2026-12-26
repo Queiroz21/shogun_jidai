@@ -595,7 +595,7 @@ def armas_artesanais():
         "elemento": "sem metal: não herda elemento",
         "ingredientes": [
             {"item": "madeira-jovem-de-ravina", "qtd": 1, "papel": "hastes e pontas"},
-            {"item": "resina", "qtd": 1, "papel": "reforço da haste, com palha"},
+            {"item": "resina-inferior", "qtd": 1, "papel": "reforço da haste, com palha"},
             {"item": "agua", "qtd": 1, "papel": "resfriamento da ponta"}
         ],
         "animais": [],
