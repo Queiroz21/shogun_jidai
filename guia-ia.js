@@ -1,6 +1,6 @@
 // Liga o Shogunito ao serviço de IA. Só o endereço público fica aqui: não existe chave no site.
 // Com o endereço vazio, a IA fica desligada e o chat usa somente a busca da Wiki.
-const endpoint = "";
+const endpoint = "https://shogunito.shogunjidai.workers.dev";
 const waitLimit = 15000;
 const pausedKey = "shogunito-ia-pausa";
 
