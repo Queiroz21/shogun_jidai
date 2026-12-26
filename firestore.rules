@@ -1347,8 +1347,9 @@ service cloud.firestore {
       }
       function listasValidas() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['members', 'memberNicks', 'vices', 'convidados', 'convidadosNicks', 'convidadosPor'])
+        return d.keys().hasOnly(['members', 'memberNicks', 'vices', 'convidados', 'convidadosNicks', 'convidadosPor', 'convidadosPorId'])
           && parValido(d.members, d.memberNicks, 60) && parValido(d.convidados, d.convidadosNicks, 40) && parValido(d.convidados, d.convidadosPor, 40)
+          && parValido(d.convidados, d.get('convidadosPorId', d.convidados), 40)
           && d.vices is list && d.vices.size() <= 60 && d.members.hasAll(d.vices);
       }
       function mudou() {
@@ -1391,6 +1392,38 @@ service cloud.firestore {
         && !(request.auth.uid in request.resource.data.vices)
         && resource.data.vices.hasAll(request.resource.data.vices)
         && request.resource.data.vices.size() >= resource.data.vices.size() - 1;
+      // Qualquer morador (membro ou ninja do clã) convida, com o próprio nome marcado, e tira só os convites dele.
+      function soConvidados() {
+        return mudou().hasOnly(['convidados', 'convidadosNicks', 'convidadosPor', 'convidadosPorId']) && listasValidas();
+      }
+      function nickDe(id) {
+        return get(/databases/$(database)/documents/fichas/$(id)).data.nick;
+      }
+      function convidou() {
+        let antes = resource.data;
+        let depois = request.resource.data;
+        let n = antes.convidados.size();
+        let quem = depois.convidadosPorId[n];
+        return !(depois.convidados[n] in antes.convidados)
+          && depois.convidados == antes.convidados.concat([depois.convidados[n]])
+          && depois.convidadosNicks == antes.convidadosNicks.concat([nickDe(depois.convidados[n])])
+          && depois.convidadosPor == antes.convidadosPor.concat([nickDe(quem)])
+          && depois.convidadosPorId == antes.get('convidadosPorId', []).concat([quem])
+          && ownsFicha(quem)
+          && (quem in antes.members || (lugar().get('cla', '') != '' && isClanFicha(vilaId, quem, lugar().cla)));
+      }
+      function tirouOProprioConvite() {
+        let antes = resource.data;
+        let depois = request.resource.data;
+        let saiu = antes.convidados.removeAll(depois.convidados);
+        let onde = (antes.convidados.join('/').split(saiu[0])[0] + '.').split('/').size() - 1;
+        return saiu.size() == 1 && ownsFicha(antes.convidadosPorId[onde])
+          && semLugar(antes.convidados, depois.convidados, onde)
+          && semLugar(antes.convidadosNicks, depois.convidadosNicks, onde)
+          && semLugar(antes.convidadosPor, depois.convidadosPor, onde)
+          && semLugar(antes.convidadosPorId, depois.convidadosPorId, onde);
+      }
+      allow update: if request.auth != null && !isAdminOnlyVillage(vilaId) && soConvidados() && (convidou() || tirouOProprioConvite());
       // Quem rouba sai da lista de membros na mesma gravação que o bane.
       function expulsoPorRoubo() {
         let saiu = resource.data.members.removeAll(request.resource.data.members);

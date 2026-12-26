@@ -2,8 +2,8 @@
 // ap_vilas/{vilaId}__{fichaId}: total atual. .../historico/{id}: cada ganho ou perda, imutável.
 import { db } from "./oauth.js";
 import { fichaCriadora } from "./ficha-ativa.js";
-import { lerListas, listasDaFicha, listasRef } from "./listas-vila.js?v=1";
-import { prediosDaVila } from "./espionagem.js?v=listas1";
+import { lerListas, listasDaFicha, listasRef } from "./listas-vila.js?v=2";
+import { prediosDaVila } from "./espionagem.js?v=convites1";
 import { prioridadesDa } from "./obras-vila.js?v=1";
 import { stageStockChange, stockEntries } from "./estoque-vila.js?v=ap1";
 import { AP, PREDIOS_DE_ALARME, ehNukenin, faixaAP, rankAP, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap2";

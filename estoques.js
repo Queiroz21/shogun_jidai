@@ -5,7 +5,7 @@ import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsa
 import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap2";
 import { constructionMaterialLabel } from "./construcao-vila.js?v=ap1";
 import { MAX_PRIORIDADES, mostrarObras, prioridadesDa } from "./obras-vila.js?v=1";
-import { prediosDaVila } from "./espionagem.js?v=listas1";
+import { prediosDaVila } from "./espionagem.js?v=convites1";
 import {
   collection, doc, getDoc, getDocs, limit, query, runTransaction, updateDoc, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";

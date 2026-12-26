@@ -12,11 +12,11 @@ import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=caixas1";
 import { startMerchants } from "./mercadores.js?v=mercadores5";
 import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap7";
-import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-vila.js?v=1";
-import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=listas1";
-import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=listas1";
+import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-vila.js?v=2";
+import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=convites1";
+import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=convites1";
 import { scaleByMembers, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
-import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=listas1";
+import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=convites1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -362,7 +362,11 @@ const isGuest = home => (home?.convidados || []).includes(currentFichaId);
 const isSpyingOn = home => spying?.homeId === home?.id && spying.until > new Date();
 function isInsider(home) {
   if (home?.type !== "vila" || home.errantSettlement || home.id === VILA_ABERTA || isAdmin) return true;
-  if (isVillageOwner(home) || isVillageMember(home) || isGuest(home)) return true;
+  return isResident(home) || isGuest(home);
+}
+// Mora na vila: dono, membro ou ninja do clã do povoado.
+function isResident(home) {
+  if (isVillageOwner(home) || isVillageMember(home)) return true;
   const clan = home.cla || home.clan;
   return Boolean(clan) && !bannedVillages.has(home.id) && fichaDoCla({ ...currentFicha, cla:clanSlug(currentFicha?.cla) }, { cla:clanSlug(clan) });
 }
@@ -3202,7 +3206,8 @@ function syncRegionScale(location) {
   const spyNote = document.getElementById("region-spying");
   spyNote.hidden = !spy;
   if (spy) spyNote.textContent = `🥷 Espionando até ${spying.until.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" })}. ${spy >= 3 ? "Você também vê o estoque e os moradores." : "O estoque e os moradores continuam escondidos."}`;
-  mostrarConvidados(location, isRealVillage(location) && !location.lot && (isAdmin || isVillageOwner(location)) && !lockedForPlayers(location), findFichaByNick, currentFicha.nick);
+  const invites = isRealVillage(location) && !location.lot && !lockedForPlayers(location) && (isAdmin || isResident(location));
+  mostrarConvidados(location, invites ? { id:currentFichaId, nick:currentFicha.nick, lider:isAdmin || isVillageOwner(location) } : null, findFichaByNick);
   renderVillageMembers((realLocation || location.clanBase) && (!spy || spy >= 3) ? location : null);
   colors.innerHTML = canColor ? VILLAGE_COLORS.map(color => `<button type="button" class="village-color-swatch${color.id === current ? " active" : ""}" data-village-color="${color.id}" style="--swatch:${color.hex}" title="${color.label}" aria-label="Cor ${color.label}"></button>`).join("") : "";
 }

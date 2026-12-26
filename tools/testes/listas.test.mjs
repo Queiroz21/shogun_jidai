@@ -5,12 +5,12 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 import { ate, comoConta, criarConta, encerrar, ficha, gravar, janela, ler, limpar } from "./base.mjs";
 
-const CAMPOS = ["members", "memberNicks", "vices", "convidados", "convidadosNicks", "convidadosPor"];
+const CAMPOS = ["members", "memberNicks", "vices", "convidados", "convidadosNicks", "convidadosPor", "convidadosPorId"];
 const VILA = { type:"vila", scale:"povoado", x:50, y:50, creatorNick:"lider", color:"azul", visible:true, description:"Vila de teste para as listas." };
 let lider, vice, morador, convidado, fora, adm, contaDupla;
 const segunda = "ficha-segunda";
 const antigas = () => ({ members:[vice, morador, segunda], memberNicks:["vice", "morador"], vices:[vice, "fantasma"], convidados:[convidado], convidadosNicks:["convidado"] });
-const certas = () => ({ members:[vice, morador, segunda], memberNicks:["vice", "morador", "segunda"], vices:[vice], convidados:[convidado], convidadosNicks:["convidado"], convidadosPor:[""] });
+const certas = () => ({ members:[vice, morador, segunda], memberNicks:["vice", "morador", "segunda"], vices:[vice], convidados:[convidado], convidadosNicks:["convidado"], convidadosPor:[""], convidadosPorId:[""] });
 before(async () => {
   await limpar();
   adm = await criarConta("chefe", { admin:true });
@@ -41,7 +41,8 @@ test("a ADM abre o mapa e as listas saem de onde todos liam", async () => {
   for (const campo of CAMPOS) assert.ok(!(campo in lugar), campo);
   assert.equal(lugar.name, "Vila das Listas");
   assert.deepEqual(await ler("vila_listas/vila"), { ...certas(), memberNicks:["vice", "morador", "Jogador"] });
-  assert.equal(await ler("vila_listas/outra"), undefined);
+  await ate(async () => await ler("vila_listas/outra"), "lista vazia da vila nova");
+  assert.deepEqual((await ler("vila_listas/outra")).convidados, []);
   await gravar("vila_listas/vila", certas());
 });
 test("só quem é da vila, convidado e ADM lê as listas", async () => {
@@ -57,13 +58,13 @@ test("só quem é da vila, convidado e ADM lê as listas", async () => {
 test("quem pode mudar as listas", async () => {
   const mudar = (uid, dados) => updateDoc(doc(comoConta(uid), "vila_listas/vila"), dados);
   const mais = { members:[...certas().members, fora], memberNicks:[...certas().memberNicks, "fora"] };
-  for (const [uid, dados] of [[fora, mais], [morador, mais], [convidado, mais], [vice, { convidados:[], convidadosNicks:[], convidadosPor:[] }], [vice, { members:[vice], memberNicks:["vice"] }], [vice, { vices:[vice, morador] }],
-    [lider, { members:[fora] }], [lider, { vices:[fora] }], [lider, { cor:"x" }], [lider, { convidadosPor:[] }]]) await assertFails(mudar(uid, dados));
+  for (const [uid, dados] of [[fora, mais], [morador, mais], [convidado, mais], [vice, { convidados:[], convidadosNicks:[], convidadosPor:[], convidadosPorId:[] }], [vice, { members:[vice], memberNicks:["vice"] }], [vice, { vices:[vice, morador] }],
+    [lider, { members:[fora] }], [lider, { vices:[fora] }], [lider, { cor:"x" }], [lider, { convidadosPor:[], convidadosPorId:[] }]]) await assertFails(mudar(uid, dados));
   await assertFails(updateDoc(doc(comoConta(lider), "map_locations/vila"), { members:[] }));
   await assertFails(updateDoc(doc(comoConta(morador), "map_locations/vila"), { scale:"aldeia" }));
   await assertSucceeds(mudar(vice, mais));
   await assertSucceeds(updateDoc(doc(comoConta(vice), "map_locations/vila"), { scale:"vilarejo" }));
-  await assertSucceeds(mudar(lider, { ...certas(), convidados:[], convidadosNicks:[], convidadosPor:[] }));
+  await assertSucceeds(mudar(lider, { ...certas(), convidados:[], convidadosNicks:[], convidadosPor:[], convidadosPorId:[] }));
   await assertFails(interna(convidado));
   await assertSucceeds(mudar(lider, certas()));
   await assertFails(setDoc(doc(comoConta(fora), "vila_listas/outra"), certas()));
@@ -74,6 +75,58 @@ test("quem pode mudar as listas", async () => {
   b.update(doc(db, "map_locations/vila"), { scale:"povoado" });
   await assertSucceeds(b.commit());
   await gravar("vila_listas/vila", certas());
+});
+test("qualquer morador convida com o próprio nome e só tira os convites dele", async () => {
+  await gravar("map_locations/cla-uzumaki", { ...VILA, name:"Base Uzumaki", x:70, creatorId:adm, publishedBy:adm, cla:"Uzumaki" });
+  const uchiha = await criarConta("uchiha", { cla:"Uchiha" });
+  const vazia = { members:[], memberNicks:[], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[], convidadosPorId:[] };
+  const com = (...convites) => ({ convidados:convites.map(c => c[0]), convidadosNicks:convites.map(c => c[1]), convidadosPor:convites.map(c => c[2]), convidadosPorId:convites.map(c => c[3]) });
+  await gravar("vila_listas/cla-uzumaki", vazia);
+  const mudar = (uid, dados) => updateDoc(doc(comoConta(uid), "vila_listas/cla-uzumaki"), dados);
+  const u = [uchiha, "uchiha"], f = [lider, "lider"];
+  await assertFails(mudar(uchiha, com([...u, "uchiha", uchiha])));                              // de fora
+  await assertFails(mudar(fora, com([...u, "morador", morador])));                             // em nome de outro
+  await assertFails(mudar(fora, com([...u, "morador", fora])));                                // nome falso
+  await assertFails(mudar(fora, com([uchiha, "outro nick", "fora", fora])));                   // convidado com nome falso
+  await assertFails(mudar(fora, { ...com([...u, "fora", fora]), members:[fora], memberNicks:["fora"] }));
+  await assertSucceeds(mudar(fora, com([...u, "fora", fora])));                                 // ninja do clã
+  await assertSucceeds(getDoc(doc(comoConta(uchiha), "vila_listas/cla-uzumaki")));
+  await assertFails(mudar(uchiha, com([...u, "fora", fora], [...f, "uchiha", uchiha])));       // convidado não convida
+  await assertFails(mudar(fora, com([...u, "fora", fora], [...u, "fora", fora])));             // repetido
+  await assertFails(mudar(morador, com([...f, "morador", morador])));                          // trocou o convite de outro
+  await assertSucceeds(mudar(contaDupla, com([...u, "fora", fora], [...f, "segunda", segunda])));
+  await assertFails(mudar(morador, com([...u, "fora", fora])));                                 // tirar o de outro
+  await assertFails(mudar(fora, com([...u, "fora", fora])));
+  await assertFails(mudar(fora, com()));
+  await assertSucceeds(mudar(fora, com([...f, "segunda", segunda])));
+  await assertSucceeds(mudar(contaDupla, com()));
+  await gravar(`ap_vilas/cla-uzumaki__${fora}`, { vilaId:"cla-uzumaki", fichaId:fora, pontos:-10, banido:true });
+  await assertFails(mudar(fora, com([...u, "fora", fora])));                                    // banido
+  await semBanimento();
+  // Conta com quatro fichas: não pode estourar o limite de consultas do banco.
+  await gravar(`user_account_links/${morador}`, { primaryUID:morador, fichas:[morador, "x1", "x2", "x3"] });
+  await assertSucceeds(mudar(morador, com([...u, "morador", morador])));
+  await gravar("vila_listas/cla-uzumaki", vazia);
+});
+const semBanimento = () => gravar(`ap_vilas/cla-uzumaki__${fora}`, { vilaId:"cla-uzumaki", fichaId:fora, pontos:0, banido:false });
+test("na tela: o ninja do clã convida na base com líder NPC", async () => {
+  const j = await janela("fora");
+  await j.abrir("mapa.html");
+  const entrar = async ({ pagina }) => { await pagina.locator("#map-app").waitFor(); await pagina.evaluate(() => window.SHOGUN_MAP_VIEW.openClan("Uzumaki")); };
+  await entrar(j);
+  const caixa = j.pagina.locator("#region-guests");
+  await caixa.locator("input").fill("uchiha");
+  await caixa.locator("form button").click();
+  await caixa.locator("li", { hasText:"convite de fora" }).waitFor();
+  assert.deepEqual((await ler("vila_listas/cla-uzumaki")).convidadosPorId, [fora]);
+  if (process.env.FOTOS) { await caixa.scrollIntoViewIfNeeded(); await j.pagina.screenshot({ path:`${process.env.FOTOS}/convite-morador.png` }); }
+  const m = await janela("morador");
+  await m.abrir("mapa.html");
+  await entrar(m);
+  await m.pagina.locator("#region-guests li", { hasText:"convite de fora" }).waitFor();
+  assert.equal(await m.pagina.locator("#region-guests li button").count(), 0);
+  await caixa.locator("li button").click();
+  await ate(async () => !(await ler("vila_listas/cla-uzumaki")).convidados.length, "convite tirado");
 });
 test("na tela: líder adiciona, promove e tira; primeira lista de uma vila nova", async () => {
   const j = await abrirMapa("lider");
@@ -98,7 +151,7 @@ test("na tela: líder adiciona, promove e tira; primeira lista de uma vila nova"
   await caixa.locator("#member-nick").fill("morador");
   await caixa.locator("#member-add").click();
   await ate(async () => (await ler("vila_listas/outra"))?.members[0] === morador, "primeiro membro");
-  assert.deepEqual(await ler("vila_listas/outra"), { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[] });
+  assert.deepEqual(await ler("vila_listas/outra"), { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[], convidadosPorId:[] });
 });
 test("na tela: a segunda ficha da conta vê a vila e o estoque; quem é de fora acha a vila fechada", async () => {
   const j = await abrirMapa("dupla");

@@ -3,7 +3,7 @@
 // vila_indice/{vila}: lotes e prédios (moradores, ADM e quem venceu).
 // espionagens/{vila}__{conta}: a tentativa. vigia_vilas/{vila}/registros e identidades: o que o sensor pegou.
 import { db } from "./oauth.js";
-import { contratoEspiao, CONTRARRASTREAMENTO, forca, nivelSkill, nivelVisto, PRAZO, resumoDefesas } from "./espionagem-regras.js?v=listas1";
+import { contratoEspiao, CONTRARRASTREAMENTO, forca, nivelSkill, nivelVisto, PRAZO, resumoDefesas } from "./espionagem-regras.js?v=convites1";
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const negado = error => error?.code === "permission-denied";

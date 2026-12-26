@@ -1,7 +1,7 @@
 // Janela da vila alheia: o que se vê de fora e o botão Espionar.
-import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS } from "./espionagem-regras.js?v=listas1";
-import { gravarListas } from "./listas-vila.js?v=1";
-import { lerTentativa, resultado, tentar } from "./espionagem.js?v=listas1";
+import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS } from "./espionagem-regras.js?v=convites1";
+import { convitesDe, mudarConvites } from "./listas-vila.js?v=2";
+import { lerTentativa, resultado, tentar } from "./espionagem.js?v=convites1";
 
 const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent:texto, className:classe });
 const sinal = valor => valor > 0 ? `+${valor}` : String(valor);
@@ -87,39 +87,41 @@ export async function abrirVilaFechada(contexto) {
 }
 document.getElementById("close-closed-village").addEventListener("click", () => document.getElementById("closed-village").close());
 
-// Convidados: quem não é da vila, mas o líder deixa ver por dentro.
-export function mostrarConvidados(vila, podeEditar, acharFicha, meuNick) {
+// Convidados: quem não é da vila, mas um morador deixa ver por dentro.
+// eu: { id, nick, lider } de quem mora na vila ou null. O líder e a ADM tiram qualquer convidado; os outros, só os próprios.
+export function mostrarConvidados(vila, eu, acharFicha) {
   const caixa = document.getElementById("region-guests");
-  const ids = vila?.convidados ?? [], nicks = vila?.convidadosNicks ?? [];
-  // Convites de antes desta marca ficam sem o nome de quem convidou.
-  const por = ids.map((_, i) => vila.convidadosPor?.[i] ?? "");
-  // A janela se redesenha sozinha quando o mapa atualiza: o nick que o líder está digitando não pode sumir.
+  // A janela se redesenha sozinha quando o mapa atualiza: o nick que está sendo digitado não pode sumir.
   const antigo = caixa.dataset.vila === vila?.id ? caixa.querySelector("input") : null;
   const digitado = antigo?.value ?? "", digitando = !!antigo && antigo === document.activeElement;
   caixa.dataset.vila = vila?.id ?? "";
-  caixa.hidden = !podeEditar;
+  caixa.hidden = !eu;
   caixa.replaceChildren();
-  if (!podeEditar) return;
+  if (!eu) return;
   const mensagem = el("small");
-  const salvar = async (novos, novosNicks, novosPor, texto) => {
+  const salvar = async (mudar, texto) => {
     try {
-      await gravarListas(vila, { convidados:novos, convidadosNicks:novosNicks, convidadosPor:novosPor });
-      Object.assign(vila, { convidados:novos, convidadosNicks:novosNicks, convidadosPor:novosPor, listasGravadas:true });
-      mostrarConvidados(vila, podeEditar, acharFicha, meuNick);
+      await mudarConvites(vila, mudar);
+      mostrarConvidados(vila, eu, acharFicha);
       caixa.querySelector(":scope > small:last-child").textContent = texto;
-    } catch (error) { console.error(error); mensagem.textContent = "Não foi possível salvar. Tente de novo."; }
+    } catch (error) {
+      if (!(error instanceof RangeError)) console.error(error);
+      mensagem.textContent = error instanceof RangeError ? error.message : "Não foi possível salvar. Recarregue a página e tente de novo.";
+    }
   };
   const lista = el("ul");
-  ids.forEach((id, i) => {
-    const linha = el("li", nicks[i] || "Jogador");
-    if (por[i]) linha.append(el("small", `convite de ${por[i]}`));
-    const tirar = el("button", "✕");
-    tirar.type = "button";
-    tirar.title = tirar.ariaLabel = `Tirar ${nicks[i] || "convidado"}`;
-    tirar.addEventListener("click", () => salvar(ids.toSpliced(i, 1), nicks.toSpliced(i, 1), por.toSpliced(i, 1), `${nicks[i]} não vê mais a vila.`));
-    linha.append(tirar);
+  for (const { id, nick, por, porId } of convitesDe(vila)) {
+    const linha = el("li", nick);
+    if (por) linha.append(el("small", `convite de ${por}`));
+    if (eu.lider || porId === eu.id) {
+      const tirar = el("button", "✕");
+      tirar.type = "button";
+      tirar.title = tirar.ariaLabel = `Tirar ${nick}`;
+      tirar.addEventListener("click", () => salvar(convites => convites.filter(convite => convite.id !== id), `${nick} não vê mais a vila.`));
+      linha.append(tirar);
+    }
     lista.append(linha);
-  });
+  }
   const forma = el("form", "", "member-add");
   const campo = Object.assign(el("input"), { placeholder:"Nick de quem pode visitar", maxLength:40, autocomplete:"off", value:digitado });
   campo.setAttribute("aria-label", "Nick do convidado");
@@ -130,13 +132,15 @@ export function mostrarConvidados(vila, podeEditar, acharFicha, meuNick) {
     if (!nick) return;
     const achada = await acharFicha(nick).catch(() => null);
     if (!achada) { mensagem.textContent = `Não achei ninguém com o nick “${nick}”.`; return; }
-    if (ids.includes(achada.id)) { mensagem.textContent = `${nick} já é convidado.`; return; }
-    if (ids.length >= 40) { mensagem.textContent = "A vila já tem 40 convidados (limite)."; return; }
     campo.value = "";
     const naTela = caixa.querySelector("input");
     if (naTela) naTela.value = "";
-    await salvar([...ids, achada.id], [...nicks, achada.nick], [...por, meuNick], `${achada.nick} agora pode ver a vila por dentro.`);
+    await salvar(convites => {
+      if (convites.some(convite => convite.id === achada.id)) throw new RangeError(`${achada.nick} já é convidado.`);
+      if (convites.length >= 40) throw new RangeError("A vila já tem 40 convidados (limite).");
+      return [...convites, { id:achada.id, nick:achada.nick, por:eu.nick, porId:eu.id }];
+    }, `${achada.nick} agora pode ver a vila por dentro.`);
   });
-  caixa.append(el("b", "👁 Convidados"), el("small", "Veem a vila por dentro sem fazer parte dela."), lista, forma, mensagem);
+  caixa.append(el("b", "👁 Convidados"), el("small", "Veem a vila por dentro sem fazer parte dela. Qualquer morador convida, e o nome dele fica marcado."), lista, forma, mensagem);
   if (digitando) campo.focus();
 }

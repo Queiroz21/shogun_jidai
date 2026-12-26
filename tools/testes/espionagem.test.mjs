@@ -22,7 +22,7 @@ before(async () => {
   espiao = await criarConta("espiao", { cla:"Uchiha", skills:PERKS, atributosBase:{ ...ATRIBUTOS, per:200 }, Familia_Invocação:{ Errante:[{ id:"sapo", name:"Sapo" }, { id:"corvos", name:"Corvos" }] } });
   fraco = await criarConta("fraco", { cla:"Uchiha" });
   await gravar("map_locations/vila", { ...VILA, creatorId:lider });
-  await gravar("vila_listas/vila", { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[] });
+  await gravar("vila_listas/vila", { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[], convidadosPorId:[] });
   await gravar("map_locations/dojo", { type:"dojo", name:"Dojo", x:10, y:10 });
   const pieces = [{ x:20, y:20, type:"v:posto-de-sentinelas" }, { x:30, y:20, type:"v:residencia-do-lider" }];
   for (const lugar of ["vila", "dojo", "pais-exemplo-hinode"]) await gravar(`map_region_designs/${lugar}`, { locationId:lugar, pieces });
@@ -74,7 +74,7 @@ test("morador ninja do clã do povoado vê por dentro; banido não", async () =>
   await assertFails(ver(fraco));
 });
 test("convidado do líder vê por dentro, sem o estoque", async () => {
-  const convidar = (uid, ids) => setDoc(doc(comoConta(uid), "vila_listas/vila"), { members:[morador], memberNicks:["morador"], vices:[], convidados:ids, convidadosNicks:ids.map(() => "x"), convidadosPor:ids.map(() => "lider") });
+  const convidar = (uid, ids) => setDoc(doc(comoConta(uid), "vila_listas/vila"), { members:[morador], memberNicks:["morador"], vices:[], convidados:ids, convidadosNicks:ids.map(() => "x"), convidadosPor:ids.map(() => "lider"), convidadosPorId:ids.map(() => lider) });
   await assertFails(convidar(fraco, [fraco]));
   await assertFails(convidar(morador, [fraco]));
   await assertSucceeds(convidar(lider, [fraco]));
@@ -195,7 +195,7 @@ test("na tela: o líder convida e recebe o aviso do sensor", async () => {
   await clicar(m);
   await m.pagina.locator("#region-guests input").fill("fraco");
   // A janela se redesenha com o mapa: o nick digitado continua lá.
-  await m.pagina.evaluate(async () => (await import("./vila-fechada.js?v=listas1")).mostrarConvidados({ id:document.getElementById("region-guests").dataset.vila }, true, async () => null));
+  await m.pagina.evaluate(async () => (await import("./vila-fechada.js?v=convites1")).mostrarConvidados({ id:document.getElementById("region-guests").dataset.vila }, { id:"x", nick:"x", lider:true }, async () => null));
   assert.equal(await m.pagina.locator("#region-guests input").inputValue(), "fraco");
   await m.pagina.reload();
   await m.pagina.locator('.map-marker[data-id="vila"]').waitFor({ state:"attached" });
