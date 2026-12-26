@@ -9,6 +9,7 @@ const project = 'shogunjidai-11c32';
 const root = `projects/${project}/databases/(default)/documents`;
 const base = `https://firestore.googleapis.com/v1/${root}`;
 const apply = process.argv.includes('--aplicar');
+const verifyOnly = process.argv.includes('--verificar');
 const config = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config', 'configstore', 'firebase-tools.json'), 'utf8'));
 const refresh = config.tokens?.refresh_token;
 if (!refresh) throw new Error('Firebase CLI sem login.');
@@ -23,6 +24,18 @@ const document = await get(`${base}/game_data/skills_v1`);
 const fieldName = document.fields.Skills ? 'Skills' : document.fields.skills ? 'skills' : null;
 if (!fieldName || !document.fields[fieldName].arrayValue) throw new Error('Formato de catálogo não reconhecido.');
 const skills = decode(document.fields[fieldName]);
+const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).sort(([a],[b])=>a.localeCompare(b)).map(([key,child])=>[key,canonical(child)])) : value;
+if(verifyOnly) {
+  for(const item of expansion) {
+    const stored=skills.find(skill=>skill.id===item.id);
+    if(!stored||stored.max!==item.max||stored.reviewStatus!=='approved'||stored.parent!==item.parent) throw new Error(`Nó divergente: ${item.id}`);
+    const rule=await get(`${base}/skill_purchase_rules/${item.id}`);
+    const actual=decode(rule.fields.requires);
+    if(decode(rule.fields.max)!==item.max||JSON.stringify(canonical(actual))!==JSON.stringify(canonical(item.requires))) throw new Error(`Regra divergente ${item.id}: ${JSON.stringify({actual,expected:item.requires})}`);
+  }
+  console.log(`Verificados ${expansion.length} nós e regras no Firestore.`);
+  process.exit(0);
+}
 const byId = new Map(skills.map(item=>[item.id,item]));
 const newIds = new Set();
 for (const item of expansion) {
@@ -87,6 +100,6 @@ for(const item of expansion) {
   const stored=afterSkills.find(skill=>skill.id===item.id);
   if(!stored||stored.max!==item.max||stored.reviewStatus!=='approved') throw new Error(`Releitura: nó divergente ${item.id}`);
   const rule=await get(`${base}/skill_purchase_rules/${item.id}`);
-  if(decode(rule.fields.max)!==item.max||JSON.stringify(decode(rule.fields.requires))!==JSON.stringify(item.requires)) throw new Error(`Releitura: regra divergente ${item.id}`);
+  if(decode(rule.fields.max)!==item.max||JSON.stringify(canonical(decode(rule.fields.requires)))!==JSON.stringify(canonical(item.requires))) throw new Error(`Releitura: regra divergente ${item.id}`);
 }
 console.log(`Publicação confirmada: ${expansion.length} nós e regras de compra relidos.`);
