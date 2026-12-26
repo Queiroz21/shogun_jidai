@@ -646,7 +646,10 @@ body.map-page #top-header { position:sticky; }
 .merchant-cart { width:144px; height:90px; }
 .merchant-speech { font-style:italic; color:#f3dcb4; }
 .merchant-purse { font-weight:bold; }
-.merchant-message { min-height:20px; color:#ffcf71; }
+/* Presa embaixo da janela: o resultado da compra aparece mesmo com a lista no começo. */
+#merchant-dialog .merchant-message { position:sticky; bottom:-12px; z-index:1; padding:10px 14px; background:#24140f; border-top:1px solid #8a5534; color:#ffcf71; font-weight:bold; }
+#merchant-dialog .merchant-message:empty { display:none; }
+#merchant-dialog.negro .merchant-message { background:#0c120e; border-color:#2f7247; }
 .merchant-note { font-size:12px; color:#d3b893; }
 #merchant-dialog ul { display:grid; gap:8px; padding:8px 14px 0; list-style:none; }
 #merchant-dialog li { display:grid; grid-template-columns:52px 1fr auto; gap:10px; align-items:center; padding:8px; border:1px solid #6b4228; border-radius:9px; background:#38211a; }

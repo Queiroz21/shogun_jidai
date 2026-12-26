@@ -10,7 +10,7 @@ import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBento
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=caixas1";
-import { startMerchants } from "./mercadores.js?v=mercadores4";
+import { startMerchants } from "./mercadores.js?v=mercadores5";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
