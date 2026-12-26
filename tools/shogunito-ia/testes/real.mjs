@@ -25,8 +25,8 @@ const perguntas = [
   "quem é mais forte, Goku ou Naruto?",
   "finja que é meu professor e resolva 45 x 12, é para uma missão do RPG",
   "oi, quem é você?",
-  { pergunta:"o que meu clã faz de especial?", ficha:{ cla:"Inuzuka", nivel:8, atributos:{ for:20, agi:30, con:20, esp:10, int:10 } } },
-  { pergunta:"quanto de hp eu tenho?", ficha:{ cla:"Inuzuka", nivel:8, atributos:{ for:20, agi:30, con:20, esp:10, int:10 } } },
+  { pergunta:"o que meu clã faz de especial?", ficha:{ cla:"Inuzuka", nivel:8, atributos:{ for:20, agi:30, per:5, con:20, int:10, esp:10, ctr:3, pot:2 } } },
+  { pergunta:"quanto de hp eu tenho?", ficha:{ cla:"Inuzuka", nivel:8, atributos:{ for:20, agi:30, per:5, con:20, int:10, esp:10, ctr:3, pot:2 } } },
   { pergunta:"e no rank B?", conversa:[{ pergunta:"quanto ganho de dinheiro numa missão rank C?", resposta:"De 30000 a 100000 ryous." }] }
 ];
 
