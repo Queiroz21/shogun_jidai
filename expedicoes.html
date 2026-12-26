@@ -6,7 +6,7 @@
   <title>Expedições | Shogun Jidai</title>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <link rel="stylesheet" href="expedicoes.css">
+  <link rel="stylesheet" href="expedicoes.css?v=animais1">
   <script src="portal-theme.js?v=consultas1"></script>
 </head>
 <body>
@@ -29,7 +29,7 @@
     <header>
       <p class="category">Piloto de mesa</p>
       <h1>Expedições</h1>
-      <p>Escolha uma área e o tamanho do grupo para sortear um encontro. A roleta monta a cena, sem entregar itens ou pagamento.</p>
+      <p>Escolha uma área e o tamanho do grupo para sortear um encontro com ninjas, animais da região ou os dois. O animal pode estar ferido, doente, faminto ou com outro problema. A roleta monta a cena, sem entregar itens ou pagamento.</p>
       <p><a href="exploracao.html#exploration-pay">Consultar valores e médias das missões por Rank</a></p>
     </header>
     <section class="expedition-panel" aria-label="Preparar missão">
@@ -42,6 +42,12 @@
             <option value="pesca">Pesca</option>
             <option value="caca">Caçada</option>
             <option value="reconhecimento">Reconhecimento</option>
+          </select></label>
+          <label>Quem aparece<select id="expedition-kind">
+            <option value="surpresa">Surpresa</option>
+            <option value="ninjas">Só ninjas</option>
+            <option value="animais">Só animais</option>
+            <option value="ambos">Ninjas e animais</option>
           </select></label>
           <label>Jogadores<input id="expedition-party" type="number" min="1" max="30" step="1" value="3" required></label>
         </div>
@@ -76,6 +82,6 @@
       <div id="expedition-scale" class="expedition-table"></div>
     </details>
   </main>
-  <script type="module" src="expedicoes.js?v=coleta-caminho1"></script>
+  <script type="module" src="expedicoes.js?v=animais1"></script>
 </body>
 </html>

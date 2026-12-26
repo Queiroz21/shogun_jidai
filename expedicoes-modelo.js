@@ -50,7 +50,7 @@ const techniques = {
   B: ["Rajada do posto", "Projeção de rank B em alvo único, até 10 m."]
 };
 
-const points = level => pontosIniciais + (level - 1) * pontosPorAvanco;
+export const points = level => pontosIniciais + (level - 1) * pontosPorAvanco;
 export function hpRange(level) {
   return [0.13, 86 / 292, 0.46].map(share => 3 * Math.round(points(level) * share));
 }
@@ -61,6 +61,17 @@ export function areaRanks(area, bands) {
   return rankOrder.filter(rank => found.has(rank));
 }
 
+// Reparte os pontos do nível pelos atributos, conforme os pesos, sem perder ponto no arredondamento.
+export function distribute(total, weights) {
+  const weightSum = weights.reduce((a, b) => a + b, 0);
+  const shares = weights.map((weight, index) => ({ index, exact:total * weight / weightSum }));
+  const values = shares.map(share => Math.floor(share.exact));
+  const rest = total - values.reduce((a, b) => a + b, 0);
+  shares.sort((a, b) => b.exact % 1 - a.exact % 1 || a.index - b.index)
+    .slice(0, rest).forEach(({ index }) => values[index]++);
+  return Object.fromEntries(Object.keys(atributosBase).map((key, index) => [key, values[index]]));
+}
+
 // Sem "random", devolve a ficha de referência. Com ele, sorteia nível, atributos e força dos golpes.
 export function buildEnemy(rank, roleIndex, random) {
   const rule = ranks[rank];
@@ -68,16 +79,7 @@ export function buildEnemy(rank, roleIndex, random) {
   const [minimum, maximum] = rule.niveis;
   const nivel = random ? minimum + Math.floor(random() * (maximum - minimum + 1)) : rule.nivel;
   const strength = () => random ? Math.floor(random() * 3) : 1;
-  const total = points(nivel);
-  const weights = role.peso.map(weight => random ? weight * (.8 + random() * .4) : weight);
-  const weightSum = weights.reduce((a, b) => a + b, 0);
-  const keys = Object.keys(atributosBase);
-  const shares = weights.map((weight, index) => ({ index, exact:total * weight / weightSum }));
-  const values = shares.map(share => Math.floor(share.exact));
-  const rest = total - values.reduce((a, b) => a + b, 0);
-  shares.sort((a, b) => b.exact % 1 - a.exact % 1 || a.index - b.index)
-    .slice(0, rest).forEach(({ index }) => values[index]++);
-  const atributos = Object.fromEntries(keys.map((key, index) => [key, values[index]]));
+  const atributos = distribute(points(nivel), role.peso.map(weight => random ? weight * (.8 + random() * .4) : weight));
   const physical = hitDamage(rule.fisico[strength()], atributos.for);
   const jutsu = roleIndex === 2 || roleIndex === 3 ? {
     nome:techniques[rank][0], alcance:techniques[rank][1],
