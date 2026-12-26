@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { termos } from "./worker/src/busca.js";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
@@ -182,8 +182,8 @@ trecho("Como o mapa calcula o rank do bento", "oficios.html#bentos", texto(calcu
 trecho("Bento para o grupo", "oficios.html#bentos", texto(fonteOficios.match(/<p>O bento comum alimenta[\s\S]*?hora da partida\.<\/p>/)[0].replace(/\$\{[^}]*\}/g, "")), { peso:1.3, chaves:"bento dividir cozinheiro" });
 
 // Tabelas que as páginas preenchem por código.
-const { AP } = await import(path.join(raiz, "ap-regras.js"));
-const economia = await import(path.join(raiz, "economia-exploracao.js"));
+const { AP } = await import(pathToFileURL(path.join(raiz, "ap-regras.js")));
+const economia = await import(pathToFileURL(path.join(raiz, "economia-exploracao.js")));
 const pares = objeto => Object.entries(objeto).filter(([, v]) => v !== null).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join(" a ") : v}`).join(", ");
 trecho("Tabela de pontos da AP", "aprovacao-publica.html", linhas(`Doação por unidade, por rank: ${pares(AP.doacao)}. Item preferido da vila: +${AP.bonusPreferido}. Até ${AP.doacoesPorSemana} doações por semana. Roubo tira o mesmo valor.`,
   `Missão, por rank: ${pares(AP.missao)}.`, `Rota: ${pares(AP.rota)}. Construção: de ${AP.construcao.minimo} a ${AP.construcao.maximo}.`, `Na vila do próprio clã, começa com ${AP.inicialNoCla}.`), { peso:1.3, chaves:"ap reputacao doar missao ganhar pontos" });
