@@ -39,3 +39,11 @@ body.map-full #map-filter-notice:not([hidden]) { position:absolute; left:50%; to
   body.map-full #map-filter-notice:not([hidden]) { top:calc(100px + env(safe-area-inset-top)); }
 }
 @media (prefers-reduced-motion:reduce) { body.map-full .map-sidebar { transition:none; } }
+
+/* Computador com janela baixa: o topo do site deixava só uma faixa para o mapa.
+   A página ganha barra de rolagem e o mapa fica quase da altura da janela. */
+@media (min-width:761px) and (max-height:760px) and (pointer:fine), (min-width:761px) and (min-height:481px) and (max-height:760px) {
+  html[data-portal-theme] body.map-page:not(.map-full), body.map-page:not(.map-full) { height:auto; overflow:visible; }
+  body.map-page:not(.map-full) #map-app { flex:none; }
+  body.map-page:not(.map-full) .map-layout { flex:none; height:max(380px, calc(100dvh - 72px)); }
+}

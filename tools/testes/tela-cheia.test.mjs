@@ -47,6 +47,23 @@ test("computador: o mapa ocupa a tela, mantém o ponto do meio e volta ao normal
   assert.deepEqual(await area(), antes);
 });
 
+test("computador com janela baixa: a página rola até o mapa e nenhum botão fica coberto", async () => {
+  await abrirMapa(1093, 500);
+  await foto("baixa-topo");
+  const coberto = seletor => pagina.evaluate(s => { const b = document.querySelector(s), r = b.getBoundingClientRect(); return !b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }, seletor);
+  for (const seletor of ["#toggle-fullscreen", ".map-layer-toggle"]) assert.equal(await coberto(seletor), false, seletor);
+  assert.ok((await area())[1] >= 380);
+  await pagina.mouse.move(500, 60); await pagina.mouse.wheel(0, 2000); await pagina.waitForTimeout(500);
+  await foto("baixa-rolada");
+  const caixa = await pagina.locator("#map-viewport").boundingBox();
+  assert.ok(caixa.y >= 0 && caixa.y + caixa.height <= 501, JSON.stringify(caixa));
+  assert.equal(await coberto("#zoom-in"), false);
+  await pagina.evaluate(() => scrollTo(0, 0));
+  await alternar(); ocupaTudo(await area()); await foto("baixa-cheia"); await alternar();
+  // volta para a tela dos testes seguintes
+  await abrirMapa(1366, 768);
+});
+
 test("as janelas abrem por cima e dá para traçar rota em tela cheia", async () => {
   await alternar();
   await pagina.click("#open-route");
