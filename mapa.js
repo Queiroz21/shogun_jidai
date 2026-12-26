@@ -11,11 +11,12 @@ import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDang
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=caixas1";
 import { startMerchants } from "./mercadores.js?v=mercadores5";
-import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap6";
-import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=espiao1";
-import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=espiao1";
+import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap7";
+import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-vila.js?v=1";
+import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=listas1";
+import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=listas1";
 import { scaleByMembers, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
-import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=espiao1";
+import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=listas1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -2700,7 +2701,8 @@ document.getElementById("save-region").addEventListener("click", async event => 
         const previous = await transaction.get(design);
         const added = newConstructionPieces(previous.data()?.pieces ?? [], pieces).map(piece => villageBuildingOf(piece.type)).filter(Boolean);
         if (added.length) {
-          const liveHome = (await transaction.get(doc(db, "map_locations", home.id))).data();
+          const [place, lists] = [await transaction.get(doc(db, "map_locations", home.id)), await transaction.get(listasRef(home.id))];
+          const liveHome = { ...place.data(), ...lists.data() };
           if (!isVillageOwner(liveHome) && !isVillageVice(liveHome)) throw new Error("Apenas líder e vice podem registrar construções com o estoque da vila.");
           if (contributor && liveHome.creatorId !== contributor && !liveHome.members?.includes(contributor)) {
             throw new Error("A contribuição de Mokuton precisa vir de um membro atual da vila.");
@@ -2762,6 +2764,9 @@ async function loadLocations() {
   ]);
   const saved = [...new Map(snapshots.flatMap(snapshot => snapshot.docs)
     .map(item => [item.id, { id:item.id, ...item.data() }])).values()];
+  await juntarListas(saved, { fichaId:currentFichaId, admin:isAdmin,
+    minha:home => home.type === "vila" && (isVillageOwner(home) || Boolean(home.cla) && fichaDoCla({ ...currentFicha, cla:clanSlug(currentFicha?.cla) }, { cla:clanSlug(home.cla) })) })
+    .catch(error => console.warn("Listas das vilas indisponíveis", error));
   mergeClanVillages(saved);
   locations = [
     // 20/12: os 8 locais fixos (BASE_LOCATIONS) saíram do mapa a pedido do usuário; ficam só no código para os mapas locais.
@@ -3221,7 +3226,7 @@ document.getElementById("region-colors").addEventListener("click", async event =
   }
 });
 // ---------- Membros da vila: o dono (quem criou) e os vice-líderes adicionam pessoas pelo nick; membros constroem nos lotes. ----------
-// Dono 👑 (creatorId) · vice-líderes ⚔️ (map_locations.vices, sempre dentro de members) · demais membros.
+// Dono 👑 (creatorId) · vice-líderes ⚔️ (vila_listas.vices, sempre dentro de members) · demais membros.
 const isVillageMember = home => Boolean(currentUser && (home?.members || []).includes(currentFichaId));
 const villageVices = home => (home?.vices || []).filter(uid => (home?.members || []).includes(uid));
 const isVillageOwner = home => Boolean(home?.creatorId) && isOwnLocation(home);
@@ -3381,9 +3386,13 @@ async function saveMembers(home, members, memberNicks, done, { vices = null, wit
   let scale = null;
   if (withScale && canWriteVillageScale(home)) {
     scale = await computedVillageScale(home, members, memberNicks);
-    if (scale !== villageScale(home).id && scale !== "reino") update.scale = scale; else scale = null;
+    if (scale === villageScale(home).id || scale === "reino") scale = null;
   }
-  await updateDoc(doc(db, "map_locations", home.id), update);
+  const batch = writeBatch(db);
+  gravarListas(home, update, batch);
+  if (scale) batch.update(doc(db, "map_locations", home.id), { scale });
+  await batch.commit();
+  home.listasGravadas = true;
   home.members = members; home.memberNicks = memberNicks;
   if (vices) home.vices = vices;
   if (scale) home.scale = scale;
@@ -3431,7 +3440,8 @@ document.getElementById("region-members").addEventListener("click", async rawEve
       const nick = memberNicks[members.indexOf(uid)] || "Jogador";
       const wasVice = vices.includes(uid);
       const next = wasVice ? vices.filter(id => id !== uid) : [...vices, uid];
-      await updateDoc(doc(db, "map_locations", home.id), { vices:next });
+      await gravarListas(home, { vices:next });
+      home.listasGravadas = true;
       home.vices = next; if (currentRegion && currentRegion !== home) currentRegion.vices = next;
       syncRegionScale(home);
       setTimeout(() => { const msg = document.getElementById("member-message"); if (msg) msg.textContent = wasVice ? `${nick} voltou a ser membro.` : `${nick} agora é vice-líder ⚔️.`; }, 300);
@@ -3492,7 +3502,8 @@ document.getElementById("delete-location").addEventListener("click", async event
   try {
     await Promise.all([
       deleteDoc(doc(db, "map_locations", locationId)),
-      deleteDoc(doc(db, "map_region_designs", locationId))
+      deleteDoc(doc(db, "map_region_designs", locationId)),
+      deleteDoc(listasRef(locationId))
     ]);
     if (button.dataset.sourceSecretId) {
       await updateDoc(doc(db, "map_secret_locations", button.dataset.sourceSecretId), {
@@ -3770,6 +3781,8 @@ onAuthStateChanged(auth, async user => {
   startMerchants({ routes:() => discoveredRoutes().map(routePoints), seesAll:() => isAdmin && !fogPreview, busy:() => placing || routeMode || fogPlacing, fichaId:() => currentFichaId,
     focus:point => { closeSheet(); focusLocation(point); } }).catch(error => console.warn("Mercadores indisponíveis", error));
   // Prédio erguido por script ou antes da espionagem: a ADM refaz as defesas ao abrir o mapa.
+  // As listas de membros saem de map_locations, que todos leem, para vila_listas.
+  if (isAdmin) trancarListas(locations.filter(isRealVillage)).catch(error => console.warn("Listas das vilas não trancadas", error));
   if (isAdmin) atualizarDefesas([...clanBases, ...locations].filter(isRealVillage)).catch(error => console.warn("Defesas das vilas não atualizadas", error));
   requestAnimationFrame(() => {
     const here = hereLocation();

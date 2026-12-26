@@ -2,12 +2,12 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, updateDoc, where, writeBatch } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, where, writeBatch } from "firebase/firestore";
 import { forca, nivelVisto } from "../../espionagem-regras.js";
 import { ATRIBUTOS, ate, comoConta, criarConta, encerrar, gravar, janela, ler, limpar } from "./base.mjs";
 
 const PERKS = { mm_3906613667:3, passos_de_cacador:3, camuflagem_de_caca:3 };
-const VILA = { type:"vila", name:"Vila do Teste", scale:"povoado", x:50, y:50, creatorId:"", creatorNick:"lider", color:"azul", members:[], memberNicks:[], vices:[], visible:true, description:"Vila de teste para a espionagem." };
+const VILA = { type:"vila", name:"Vila do Teste", scale:"povoado", x:50, y:50, creatorId:"", creatorNick:"lider", color:"azul", visible:true, description:"Vila de teste para a espionagem." };
 const id = letra => letra.repeat(20);
 let lider, morador, espiao, fraco, adm;
 const defesas = dados => gravar("vila_defesas/vila", { vigilancia:0, barreira:false, sensor:false, externas:[], ...dados });
@@ -21,7 +21,8 @@ before(async () => {
   // Com o bônus de 30 do espião: PER 200 = +3; TEC 220 = +4
   espiao = await criarConta("espiao", { cla:"Uchiha", skills:PERKS, atributosBase:{ ...ATRIBUTOS, per:200 }, Familia_Invocação:{ Errante:[{ id:"sapo", name:"Sapo" }, { id:"corvos", name:"Corvos" }] } });
   fraco = await criarConta("fraco", { cla:"Uchiha" });
-  await gravar("map_locations/vila", { ...VILA, creatorId:lider, members:[morador], memberNicks:["morador"] });
+  await gravar("map_locations/vila", { ...VILA, creatorId:lider });
+  await gravar("vila_listas/vila", { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[] });
   await gravar("map_locations/dojo", { type:"dojo", name:"Dojo", x:10, y:10 });
   const pieces = [{ x:20, y:20, type:"v:posto-de-sentinelas" }, { x:30, y:20, type:"v:residencia-do-lider" }];
   for (const lugar of ["vila", "dojo", "pais-exemplo-hinode"]) await gravar(`map_region_designs/${lugar}`, { locationId:lugar, pieces });
@@ -73,7 +74,7 @@ test("morador ninja do clã do povoado vê por dentro; banido não", async () =>
   await assertFails(ver(fraco));
 });
 test("convidado do líder vê por dentro, sem o estoque", async () => {
-  const convidar = (uid, ids) => updateDoc(doc(comoConta(uid), "map_locations/vila"), { convidados:ids, convidadosNicks:ids.map(() => "x") });
+  const convidar = (uid, ids) => setDoc(doc(comoConta(uid), "vila_listas/vila"), { members:[morador], memberNicks:["morador"], vices:[], convidados:ids, convidadosNicks:ids.map(() => "x") });
   await assertFails(convidar(fraco, [fraco]));
   await assertFails(convidar(morador, [fraco]));
   await assertSucceeds(convidar(lider, [fraco]));
@@ -194,14 +195,14 @@ test("na tela: o líder convida e recebe o aviso do sensor", async () => {
   await clicar(m);
   await m.pagina.locator("#region-guests input").fill("fraco");
   // A janela se redesenha com o mapa: o nick digitado continua lá.
-  await m.pagina.evaluate(async () => (await import("./vila-fechada.js?v=espiao1")).mostrarConvidados({ id:document.getElementById("region-guests").dataset.vila }, true, async () => null));
+  await m.pagina.evaluate(async () => (await import("./vila-fechada.js?v=listas1")).mostrarConvidados({ id:document.getElementById("region-guests").dataset.vila }, true, async () => null));
   assert.equal(await m.pagina.locator("#region-guests input").inputValue(), "fraco");
   await m.pagina.reload();
   await m.pagina.locator('.map-marker[data-id="vila"]').waitFor({ state:"attached" });
   await clicar(m);
   await m.pagina.locator("#region-guests input").fill("fraco");
   await m.pagina.click("#region-guests form button");
-  await ate(async () => (await ler("map_locations/vila")).convidados?.[0] === fraco, "convite");
+  await ate(async () => (await ler("vila_listas/vila"))?.convidados?.[0] === fraco, "convite");
   await foto(m, "5-convidados");
   const visita = await entrar("fraco");
   await clicar(visita);

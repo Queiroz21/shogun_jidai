@@ -1,6 +1,7 @@
 // Janela da vila alheia: o que se vê de fora e o botão Espionar.
-import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS } from "./espionagem-regras.js?v=espiao1";
-import { lerTentativa, resultado, salvarConvidados, tentar } from "./espionagem.js?v=espiao1";
+import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS } from "./espionagem-regras.js?v=listas1";
+import { gravarListas } from "./listas-vila.js?v=1";
+import { lerTentativa, resultado, tentar } from "./espionagem.js?v=listas1";
 
 const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent:texto, className:classe });
 const sinal = valor => valor > 0 ? `+${valor}` : String(valor);
@@ -100,8 +101,8 @@ export function mostrarConvidados(vila, podeEditar, acharFicha) {
   const mensagem = el("small");
   const salvar = async (novos, novosNicks, texto) => {
     try {
-      await salvarConvidados(vila.id, novos, novosNicks);
-      vila.convidados = novos; vila.convidadosNicks = novosNicks;
+      await gravarListas(vila, { convidados:novos, convidadosNicks:novosNicks });
+      Object.assign(vila, { convidados:novos, convidadosNicks:novosNicks, listasGravadas:true });
       mostrarConvidados(vila, podeEditar, acharFicha);
       caixa.querySelector(":scope > small:last-child").textContent = texto;
     } catch (error) { console.error(error); mensagem.textContent = "Não foi possível salvar. Tente de novo."; }

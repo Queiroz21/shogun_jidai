@@ -1,11 +1,11 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
-import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap6";
+import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap7";
 import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap2";
 import { constructionMaterialLabel } from "./construcao-vila.js?v=ap1";
 import { MAX_PRIORIDADES, mostrarObras, prioridadesDa } from "./obras-vila.js?v=1";
-import { prediosDaVila } from "./espionagem.js?v=espiao1";
+import { prediosDaVila } from "./espionagem.js?v=listas1";
 import {
   collection, doc, getDoc, getDocs, limit, query, runTransaction, updateDoc, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";

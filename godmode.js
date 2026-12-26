@@ -23,7 +23,7 @@ const PROJECT_COLLECTIONS = [
   "fichas", "players", "game_data", "user_account_links", "xp_requests",
   "notifications", "xp_logs", "skill_logs", "loja_logs", "market_logs",
   "market_listings", "market_offers", "market_transactions", "player_inventory",
-  "clas", "map_locations", "map_submissions", "map_region_designs", "map_routes",
+  "clas", "map_locations", "vila_listas", "map_submissions", "map_region_designs", "map_routes",
   "map_secret_locations", "map_bijuu_state", "map_bijuu_encounters"
 ];
 

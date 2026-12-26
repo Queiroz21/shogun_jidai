@@ -104,7 +104,7 @@ test("bônus de prioridade falso é recusado", async () => {
   await j.pagina.locator("#obras .obra").first().waitFor();
   const doar = (predio, mentira) => j.pagina.evaluate(async ([predio, mentira, uid]) => {
     const { db } = await import("./oauth.js");
-    const { depositar } = await import("./ap.js?v=ap6");
+    const { depositar } = await import("./ap.js?v=ap7");
     const { runTransaction, doc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
     const item = { itemId:"argila", nome:"Argila", rank:"E" };
     // A página mentirosa acha que o prédio é prioridade.

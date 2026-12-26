@@ -21,17 +21,18 @@ before(async () => {
   await vila();
   db = comoConta("eu");
 });
-const vila = () => gravar("map_locations/vila", { type:"vila", name:"Vila", creatorId:"outro", members:["ana", "eu", "bia"], memberNicks:["Ana", "Eu", "Bia"], vices:["ana", "eu"] });
+const listas = (members, vices) => gravar("vila_listas/vila", { members, memberNicks:members.map(n => `${n} N`), vices, convidados:[], convidadosNicks:[] });
+const vila = async () => { await gravar("map_locations/vila", { type:"vila", name:"Vila", creatorId:"outro" }); await listas(["ana", "eu", "bia"], ["ana", "eu"]); };
 after(encerrar);
 
 const minha = dados => updateDoc(doc(db, "fichas/eu"), dados);
 const item = (letra, dados) => setDoc(doc(db, `player_inventory/eu/items/${id(letra)}`), dados);
 const lote = async montar => { const b = writeBatch(db); montar(b); await b.commit(); };
-const sair = dados => updateDoc(doc(db, "map_locations/vila"), dados);
+const sair = dados => updateDoc(doc(db, "vila_listas/vila"), dados);
 const recusas = {
   "sair da vila mexendo nos outros membros":[() => sair({ members:["ana", "bia"], memberNicks:["X", "Y"], vices:["ana"] }),
-    () => sair({ members:["ana", "bia"], memberNicks:["Bia", "Ana"], vices:["ana"] }), () => sair({ members:["ana", "chefe"], memberNicks:["Ana", "Bia"], vices:["ana"] }),
-    () => sair({ members:["bia", "ana"], memberNicks:["Bia", "Ana"], vices:["ana"] }), () => sair({ members:["ana", "bia"], memberNicks:["Ana", "Bia"], vices:[] })],
+    () => sair({ members:["ana", "bia"], memberNicks:["bia N", "ana N"], vices:["ana"] }), () => sair({ members:["ana", "chefe"], memberNicks:["ana N", "bia N"], vices:["ana"] }),
+    () => sair({ members:["bia", "ana"], memberNicks:["bia N", "ana N"], vices:["ana"] }), () => sair({ members:["ana", "bia"], memberNicks:["ana N", "bia N"], vices:[] })],
   "gravar na lista antiga de ofertas":[() => setDoc(doc(db, "market_offers/x"), { sellerId:"eu", status:"pending" })],
   "dar XP, ryous, nível ou pontos a si mesmo":[() => minha({ xp:99999 }), () => minha({ ryous:99999 }), () => minha({ nivel:50 }),
     () => minha({ pontos:99 }), () => minha({ nivel:5, pontos:10 })],
@@ -75,7 +76,7 @@ test("o jogador continua podendo gastar ryous e usar um item da pilha", async ()
 });
 test("o membro sai da vila de qualquer lugar da lista", async () => {
   for (const lista of [["ana", "eu", "bia"], ["eu", "ana"], ["ana", "eu"], ["eu"]]) {
-    await gravar("map_locations/vila", { type:"vila", creatorId:"outro", members:lista, memberNicks:lista.map(n => `${n} N`), vices:["eu"] });
+    await listas(lista, ["eu"]);
     const resto = lista.filter(n => n !== "eu");
     await assertSucceeds(sair({ members:resto, memberNicks:resto.map(n => `${n} N`), vices:[] }));
   }
