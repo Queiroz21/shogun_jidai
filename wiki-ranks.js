@@ -48,10 +48,11 @@ function appendBlocks(container, blocks, headingTag) {
   }
 }
 
-// Players que têm o jutsu na ficha. A leitura das fichas exige login.
-export async function showJutsuUsers(id, container) {
+// Players que têm o jutsu, ou uma variação dele, na ficha. versions: [{ id, name }], o próprio jutsu primeiro.
+// A leitura das fichas exige login.
+export async function showJutsuUsers(versions, container) {
   const title = document.createElement("h2");
-  title.textContent = "Quem já usa";
+  title.textContent = "Aqui no RPG";
   const message = document.createElement("p");
   container.replaceChildren(title, message);
   await auth.authStateReady();
@@ -64,26 +65,35 @@ export async function showJutsuUsers(id, container) {
   }
   message.textContent = "Consultando fichas…";
   try {
-    const snapshot = await getDocsFromServer(query(collection(db, "fichas"), where(new FieldPath("jutsus", id, "rank"), "in", ranks)));
-    const players = snapshot.docs.map(entry => entry.data()).filter(ficha => ficha.progressionStatus !== "legacy_frozen")
-      .sort((a, b) => (Number(b.nivel) || 1) - (Number(a.nivel) || 1) || String(a.nick).localeCompare(String(b.nick), "pt-BR"));
+    // Jutsu na ficha sempre tem Rank, então variação sem Rank dispensa a consulta.
+    const classified = versions.length > 1 ? await listClassifiedJutsus() : new Map();
+    const consulted = versions.filter(({ id }, index) => index === 0 || classified.has(id));
+    const found = await Promise.all(consulted.map(async version => {
+      const snapshot = await getDocsFromServer(query(collection(db, "fichas"), where(new FieldPath("jutsus", version.id, "rank"), "in", ranks)));
+      return snapshot.docs.map(entry => entry.data()).filter(ficha => ficha.progressionStatus !== "legacy_frozen")
+        .sort((a, b) => (Number(b.nivel) || 1) - (Number(a.nivel) || 1) || String(a.nick).localeCompare(String(b.nick), "pt-BR"))
+        .map(ficha => ({ version, ficha }));
+    }));
+    const players = found.flat();
     if (!players.length) {
-      message.textContent = "Nenhum player aprendeu este jutsu ainda.";
+      message.textContent = versions.length > 1
+        ? "Nenhum player aprendeu este jutsu nem as variações dele ainda." : "Nenhum player aprendeu este jutsu ainda.";
       return;
     }
     const table = document.createElement("table");
     const header = table.createTHead().insertRow();
-    for (const name of ["Player", "Clã", "Nível", "Na ficha desde"]) {
+    for (const name of ["Player", "Clã", "Nível", "Versão", "Na ficha desde"]) {
       const cell = document.createElement("th");
       cell.scope = "col";
       cell.textContent = name;
       header.append(cell);
     }
     const body = table.createTBody();
-    for (const ficha of players) {
-      const learned = ficha.jutsus[id].aprendidoEm?.toDate?.();
+    for (const { version, ficha } of players) {
+      const learned = ficha.jutsus[version.id].aprendidoEm?.toDate?.();
       const row = body.insertRow();
       for (const value of [ficha.nick || "Sem nome", ficha.cla || "Sem clã", Number(ficha.nivel) || 1,
+        version === versions[0] ? "Original" : version.name,
         learned ? learned.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "—"]) row.insertCell().textContent = value;
     }
     message.replaceWith(table);

@@ -182,7 +182,7 @@ if (typeof jutsuOrigem !== "undefined") {
     // Técnica que só existe nos jogos: a fonte nem sempre repete isso ao lado de cada nome.
     if (article.media?.length === 1 && article.media[0] === "Jogo") jogos.unshift(...obra.splice(0));
     const semUso = !dados.basico && !obra.length && !jogos.length;
-    article.origem = { clas, linhagem: dados.linhagem ?? [], obra, jogos, copias, basico: Boolean(dados.basico) };
+    article.origem = { variacoes: dados.variacoes ?? [], clas, linhagem: dados.linhagem ?? [], obra, jogos, copias, basico: Boolean(dados.basico) };
     article.facts = {
       "Clã": clas.join(", ") || (semUso ? "Não informado" : "Nenhum clã específico"),
       ...(dados.linhagem ? { "Linhagem ligada a": dados.linhagem.join(", ") } : {}),

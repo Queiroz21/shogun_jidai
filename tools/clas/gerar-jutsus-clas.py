@@ -170,6 +170,13 @@ def quem_usa(texto):
     return obra, [n for n in jogos if n not in obra], "{{Jutsu Básico" in campo, copias
 
 
+def parentes(texto, campo):
+    """Jutsus citados num campo da ficha técnica: derivados (variações) ou parentes (técnicas de origem)."""
+    trecho = re.search(r"\|\s*" + campo + r"\s*=(.*?)(?=\n\s*\||\n\}\}|\}\}\s*\n|$)", texto, re.S)
+    links = re.findall(r"\[\[([^\]]+)\]\]", trecho[1]) if trecho else []
+    return [x.split("|")[0].split("#")[0].strip() for x in links]
+
+
 def usuarios(texto):
     campo = re.search(r"\|\s*Usuários\s*=(.*?)(?=\n\s*\||\n?\}\}\s*\n|\n\n|$)", texto, re.S)
     if not campo:
@@ -321,6 +328,15 @@ def gravar_origem(acervo, extras, textos, clas_jutsus, citados, cla_da_fonte, cl
         return ""
 
     indice, pessoas, jutsus = {}, [], {}
+    artigos = [*((j["id"], titulo(j["source"])) for j in acervo), *extras.items()]
+    por_titulo = {nome: i for i, nome in artigos}
+    variacoes = defaultdict(set)
+    for i, nome in artigos:
+        texto = (textos.get(nome) or {}).get("text") or ""
+        for derivado in parentes(texto, r"Jutsus?(?:\(s\))? [Dd]erivados?(?:\(s\))?"):
+            variacoes[i].add(por_titulo.get(derivado))
+        for origem in parentes(texto, r"Jutsu [Pp]arente(?:\(s\))?"):
+            variacoes[por_titulo.get(origem)].add(i)
 
     def numero(pessoa):
         if pessoa not in indice:
@@ -328,7 +344,7 @@ def gravar_origem(acervo, extras, textos, clas_jutsus, citados, cla_da_fonte, cl
             pessoas.append([pessoa, cla_exibido(pessoa)])
         return indice[pessoa]
 
-    for i, nome in [*((j["id"], titulo(j["source"])) for j in acervo), *extras.items()]:
+    for i, nome in artigos:
         texto = (textos.get(nome) or {}).get("text") or ""
         obra, jogos, basico, copias = quem_usa(texto)
         # Clã que não existe no RPG (Ootsutsuki, Tenrou...) também é informação da fonte.
@@ -338,7 +354,7 @@ def gravar_origem(acervo, extras, textos, clas_jutsus, citados, cla_da_fonte, cl
             clas = ["Guren"]
         dados = {"clas": clas, "linhagem": [c for c in estilo[i] if c not in clas],
                  "obra": [numero(p) for p in obra], "jogos": [numero(p) for p in jogos], "basico": basico,
-                 "copias": [numero(p) for p in copias]}
+                 "copias": [numero(p) for p in copias], "variacoes": sorted(variacoes[i] - {None, i})}
         dados = {k: v for k, v in dados.items() if v}
         if dados:
             jutsus[i] = dados

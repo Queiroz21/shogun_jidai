@@ -272,6 +272,47 @@ function originSection(origem) {
   return section;
 }
 
+const variationsOf = article => (article.origem?.variacoes ?? [])
+  .map(id => articles.find(entry => entry.id === id)).filter(Boolean)
+  .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+
+// Variações do jutsu e as técnicas de onde ele veio.
+function variationsSection(article) {
+  const variations = variationsOf(article);
+  const parents = articles.filter(entry => entry.origem?.variacoes.includes(article.id));
+  if (!variations.length && !parents.length) return null;
+  const section = element("section", "", "jutsu-users jutsu-variations");
+  section.append(element("h2", "Variações deste jutsu"));
+  if (parents.length) {
+    const origin = element("p", "É variação de: ");
+    parents.forEach((parent, index) => origin.append(index ? ", " : "", articleLink(parent)));
+    section.append(origin);
+  }
+  if (!variations.length) return section;
+  const table = element("table");
+  const header = table.createTHead().insertRow();
+  for (const name of ["Variação", "Quem usa na obra"]) {
+    const cell = element("th", name);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const variation of variations) {
+    const row = body.insertRow();
+    row.insertCell().append(articleLink(variation));
+    const cell = row.insertCell();
+    cell.textContent = variation.facts["Usuários na obra"];
+    cell.dataset.semLinksCla = "";
+  }
+  if (variations.length <= 12) section.append(table);
+  else {
+    const list = element("details");
+    list.append(element("summary", `Ver as ${variations.length} variações`), table);
+    section.append(list);
+  }
+  return section;
+}
+
 function renderNavigation(currentId, matches, currentArticle) {
   navigation.replaceChildren();
   const entries = currentArticle && (!wantsUnranked() || matches.includes(currentArticle))
@@ -469,12 +510,10 @@ function renderPage() {
         if (saved) rankedJutsus?.set(article.id, saved);
         else rankedJutsus?.delete(article.id);
         applyRank(saved, showPublicSheet);
-        if (saved) showJutsuUsers(article.id, jutsuUsers);
-        else jutsuUsers.replaceChildren();
         refreshRankResults();
       }, saved => {
         applyRank(saved, showPublicSheet);
-        if (saved) showJutsuUsers(article.id, jutsuUsers);
+        showJutsuUsers([article, ...variationsOf(article)], jutsuUsers);
       }))
         .catch(error => {
           console.warn("Não foi possível consultar o Rank do jutsu", error);
@@ -515,6 +554,8 @@ function renderPage() {
   if (publicSheet) details.append(publicSheet, jutsuUsers);
   const { origem } = article;
   if (origem && (origem.basico || origem.obra.length || origem.jogos.length)) details.append(originSection(origem));
+  const variations = origem && variationsSection(article);
+  if (variations) details.append(variations);
   for (const [title, description] of article.sections) {
     details.append(element("h2", title), element("p", description));
   }
