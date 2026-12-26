@@ -177,3 +177,7 @@ h1 + .japanese-name { margin: -.45rem 0 .75rem; }
 .jutsu-users table { width: 100%; border-collapse: collapse; }
 .jutsu-users :is(th, td) { padding: .5rem .45rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
 .jutsu-users th { color: var(--muted); font-size: .875rem; }
+.jutsu-origin table + table { margin-top: 1rem; }
+.jutsu-origin caption { padding: .25rem .45rem; color: var(--muted); font-size: .875rem; text-align: left; }
+.jutsu-origin :is(th, td):first-child { width: 32%; }
+.jutsu-variations :is(th, td):first-child { width: 45%; }

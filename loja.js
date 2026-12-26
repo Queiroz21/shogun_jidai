@@ -1,6 +1,7 @@
 // Loja dinâmica com ciclos de 48 horas.
 
 import { auth, db, requireAuth } from "./oauth.js";
+import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { fichaAtiva } from "./ficha-ativa.js";
 import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
@@ -51,7 +52,7 @@ const lerJSON = url => fetch(url).then(response => {
   return response.json();
 });
 // Básicos E e D (preço fixo em economia-exploracao.js) e itens de ofício que podem cair no carrossel.
-const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis3"), lerJSON("data/oficios.json?v=travessias1")]).then(([craft, oficios]) => {
+const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis3"), lerJSON("data/oficios.json?v=tarja2")]).then(([craft, oficios]) => {
   const staples = [];
   for (const item of craft.itens) {
     const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E
@@ -72,12 +73,13 @@ const readCatalogs = Promise.all([lerJSON("data/craft.json?v=consumiveis3"), ler
       descricao:item.efeito || item.funcao || item.descricao || [item.tipo, item.atk && `ATK ${item.atk}`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
   const consumables = new Map([
     ...craft.itens.filter(item => item.tipo === "consumivel"),
-    ...(oficios.bentos || []).map(bento => ({ ...bento, funcao:bento.alcance }))
+    ...(oficios.bentos || []).map(bento => ({ ...bento, funcao:bento.alcance })),
+    ...(oficios.pergaminhos || []).filter(item => item.familia === "etiqueta-explosiva").map(item => ({ ...item, funcao:item.efeito }))
   ].map(item => [item.id, item]));
   return { staples, pool, consumables };
 }).catch(error => { console.warn(error); return { staples:[], pool:[], consumables:new Map() }; });
 // Kunai, shuriken e bomba de fumaça comuns (rank E): sempre na prateleira básica. Lista em data/kit-inicial.json.
-const readKitStaples = fetch("data/kit-inicial.json?v=travessias1").then(response => {
+const readKitStaples = fetch("data/kit-inicial.json?v=tarja2").then(response => {
   if (!response.ok) throw new Error("Itens comuns indisponíveis.");
   return response.json();
 }).then(data => (data.loja_basica || []).map(item => ({ ...item, id:`basico-${item.id}`, ranking:"E" })))
@@ -369,7 +371,7 @@ function atualizarDisplay() {
   const playerPontosElement = document.getElementById("playerOnlyPontos");
 
   if (playerXpElement && userData.xp !== undefined) {
-    const xpMax = 100 * userData.nivel * (userData.nivel + 1) / 2;
+    const xpMax = xpParaNivel(userData.nivel + 1);
     playerXpElement.textContent = `XP: ${userData.xp} / ${xpMax}`;
   }
   if (playerPontosElement) {
@@ -539,7 +541,7 @@ window.confirmarCompra = async function() {
         const sold = stock.data()?.sold ?? 0;
         if (!player.exists() || available < preco) throw new Error("Você não tem Ryous suficientes.");
         if (sold >= total) throw new Error("Este item esgotou no ciclo atual.");
-        transaction.update(ficha, { ryous:available - preco });
+        transaction.update(ficha, { ryous:available - preco, ultimaCompra:owned.id });
         transaction.set(balance, { sold:sold + 1, fichaId:ficha.id, purchaseId:owned.id, price:preco });
         transaction.set(owned, { nome:selected.nome, descricao:selected.descricao || "", icone:selected.icone || "",
           preco, ranking:rank, regiao:selected.regiao || "Geral", type:selected.type || "",
@@ -561,7 +563,7 @@ window.confirmarCompra = async function() {
         }
         const saldo = Number(buyer?.ryous || 0);
         if (saldo < preco) throw new Error("Você não tem Ryous suficientes.");
-        transaction.update(buyerRef, { ryous: saldo - preco });
+        transaction.update(buyerRef, { ryous: saldo - preco, ultimaCompra: txRef.id });
         transaction.set(txRef, {
           listingId: listing.id, sellerId: fresh.sellerId, sellerNick: fresh.sellerNick || "Vendedor",
           buyerId, buyerNick: buyer.nick || buyer.nome || "Comprador",
@@ -681,8 +683,8 @@ window.confirmarVenda = async function() {
         const count = Math.min(stock, remaining);
         const reserved = count === stock ? snap.ref : doc(inventory);
         if (count < stock) {
-          transaction.update(snap.ref, { quantidade: stock - count });
-          transaction.set(reserved, { ...item, quantidade: count, listingId: listingRef.id, forSale: true });
+          transaction.update(snap.ref, { quantidade: stock - count, divisao: reserved.id });
+          transaction.set(reserved, { ...item, quantidade: count, divididoDe: snap.id, listingId: listingRef.id, forSale: true });
         } else {
           transaction.update(reserved, { listingId: listingRef.id, forSale: true });
         }

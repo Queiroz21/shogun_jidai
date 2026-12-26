@@ -3,6 +3,7 @@
 import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { pontosPorAvanco } from "./ficha-base.js";
+import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { avisarSubidaDeNivel } from "./subida-nivel.js?v=1";
 import { wikiSkillSlug } from "./skill-wiki.js?v=elemental25";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=sem-extras1";
@@ -187,12 +188,10 @@ function showLegacyFrozenNotice() {
 }
 
 /* =========================================================
-   XP — PROGRESSÃO REAL (100, 300, 600…)
+   XP — PROGRESSÃO REAL (curva em nivel-xp.js)
    Usado em: render(), checkLevelUp()
 ========================================================= */
-function xpToReachLevel(level) {
-  return 100 * (level - 1) * level / 2;
-}
+const xpToReachLevel = xpParaNivel;
 
 // Calcula o nível atual baseado no XP total
 // Usado em: checkLevelUp()
@@ -459,11 +458,7 @@ skillSearchForm.addEventListener("submit", event => {
 ========================================================= */
 // Cálculo de XP necessário pra atingir um nível
 // Usado em: checkLevelUp()
-function xpTotalForLevel(level) {
-  // progressão: 100, +200, +300, +400...
-  // fórmula: 50 * level * (level - 1)
-  return  100 * (level - 1) * level / 2;
-}
+const xpTotalForLevel = xpParaNivel;
 
 // Detecta level up e distribui rewards (pontos árvore + atributo)
 // Mostra popup com informações dos ganhos
@@ -1430,8 +1425,9 @@ async function loadLeaderboard() {
 
       // Cria o item da lista com as informações do jogador
       const listItem = document.createElement("li");
-      listItem.innerHTML = `
-        <span>${rank}° ${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"} ... ${player.xp || 0} XP</span>`;
+      const linha = document.createElement("span");
+      linha.textContent = `${rank}° ${player.nick || "Desconhecido"} - ${player.cla || "Sem clã"} ... ${player.xp || 0} XP`;
+      listItem.append(linha);
       leaderboard.appendChild(listItem);
 
       rank++;

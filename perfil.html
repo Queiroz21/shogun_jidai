@@ -798,6 +798,7 @@ height: auto;
 <script type="module">
 import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
 import { fichaAtiva } from "./ficha-ativa.js";
+import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { atributosBase, distribuicaoInicialValida, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=1";
 import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
@@ -808,8 +809,8 @@ import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=lideres1";
-import { mostrarAP } from "./ap.js?v=ap3";
-import { setupCarga } from "./perfil-carga.js?v=bolsa-perfil1";
+import { mostrarAP } from "./ap.js?v=ap4";
+import { setupCarga } from "./perfil-carga.js?v=tarja2";
   import {
     collection,
     doc,
@@ -990,7 +991,20 @@ if (primaryUID === currentUID) {
     await setDoc(linksRef, { primaryUID: currentUID, fichas: [currentUID], criadoEm: new Date() });
   }
 }
-document.getElementById("profile-link-id").textContent = primaryUID;
+// O ID de vínculo leva um código que só quem joga com a conta principal lê: sem ele, ninguém se vincula a esta conta.
+const inviteRef = doc(db, "account_invites", primaryUID);
+const linkIdBox = document.getElementById("profile-link-id");
+try {
+  let codigo = (await getDoc(inviteRef)).data()?.codigo;
+  if (!codigo && primaryUID === currentUID) {
+    codigo = crypto.randomUUID().replaceAll("-", "");
+    await setDoc(inviteRef, { codigo });
+  }
+  linkIdBox.textContent = codigo ? `${primaryUID}.${codigo}` : "Abra o Perfil uma vez com a conta principal para gerar o ID.";
+} catch (error) {
+  console.error("ID de vínculo indisponível", error);
+  linkIdBox.textContent = "Não foi possível carregar o ID de vínculo. Recarregue a página.";
+}
 if (principalData.admin) {
   const btnAdmin = document.getElementById("btnAdmin");
   if (btnAdmin) {
@@ -1019,7 +1033,7 @@ function renderPerfil() {
 // Chama initializeAttributes() pra montar sistema de atributos
 // Usado em: onAuthStateChanged auth listener
 
-const nextLevelXP = 100 * userData.nivel * (userData.nivel + 1) / 2;
+const nextLevelXP = xpParaNivel(userData.nivel + 1);
 document.getElementById("playerOnlyXp").textContent = 
 `XP: ${userData.xp} / ${nextLevelXP}`;
 
@@ -1334,6 +1348,7 @@ document.getElementById("btnCopyBuild").addEventListener("click", copyBuild);
 
 document.getElementById("btnCopyLinkId")?.addEventListener("click", async () => {
   const value = document.getElementById("profile-link-id").textContent.trim();
+  if (!/^\w+\.[a-f0-9]{32}$/.test(value)) return;
   await navigator.clipboard.writeText(value);
   alert("ID de vínculo copiado.");
 });

@@ -1,4 +1,5 @@
-"""Gera data/clas-jutsus.json: os jutsus de referência de cada clã do RPG.
+"""Gera data/clas-jutsus.json (os jutsus de referência de cada clã do RPG) e wiki-origem.js
+(o clã de cada jutsu e quem o usa na obra, para os artigos da Wiki).
 
 Lê o acervo (wiki-acervo.js) e, para cada jutsu, a página de origem na Naruto Wiki em português
 (classificação, usuários e primeiro parágrafo). Uso: python3 tools/clas/gerar-jutsus-clas.py [pasta-de-cache]
@@ -57,6 +58,19 @@ FORA = {
     ("Uzumaki", "Arte Eremita: Rasengan do Estilo Magnetismo"), ("Hoshigaki", "Estilo Terra: Deslocamento Subterrâneo"),
     ("Terumi", "Técnica das Forças Aliadas Shinobi"),
 }
+# Personagens que a fonte cita com e sem o sobrenome.
+MESMA_PESSOA = {
+    "Konohamaru": "Konohamaru Sarutobi", "Torune": "Torune Aburame", "Moegi": "Moegi Kazamatsuri", "Udon": "Udon Ise",
+    "Katasuke": "Katasuke Tōno", "Yota": "Yota Otenki", "Yagura": "Yagura Karatachi",
+}
+# Artigos de wiki-fuinjutsu.js, wiki-kekkai.js e wiki-artigos.js cujo nome na fonte é outro.
+TITULOS = {
+    "parede-de-agua": "Estilo Água: Formação da Parede de Água",
+    "selo-das-cem-forcas-selo-yin": "Selo das Cem Forças",
+    "fuuinjutsu-octopus-hold-tinta-selante": "Fuuinjutsu: Octopus Hold",
+    "tecnica-do-selo-do-ceifeiro-da-morte-liberar": "Selo do Ceifeiro da Morte: Liberar",
+    "selamento-do-poder-de-darma-sen-no-rikyuu": "Fuuinjutsu do Poder de Darma: Sen no Rikyuu",
+}
 
 
 def sem_acento(texto):
@@ -108,7 +122,59 @@ def baixar(titulos, prop, arquivo):
 
 
 def titulo(url):
-    return urllib.parse.unquote(url.split("/wiki/", 1)[1]).replace("_", " ").split("#")[0]
+    return urllib.parse.unquote(url.split("/wiki/", 1)[1]).replace("_", " ").split("#")[0].replace("\\", "")
+
+
+def campo_usuarios(texto):
+    """Conteúdo do campo Usuários: vai até a próxima barra ou o fim da ficha, sem invadir o texto do artigo."""
+    inicio = re.search(r"\|\s*Usuários\s*=", texto)
+    if not inicio:
+        return ""
+    nivel, i = 0, inicio.end()
+    while i < len(texto):
+        par = texto[i:i + 2]
+        if par in ("{{", "[["):
+            nivel, i = nivel + 1, i + 2
+        elif par in ("}}", "]]"):
+            if not nivel:
+                break
+            nivel, i = nivel - 1, i + 2
+        elif texto[i] == "|" and not nivel:
+            break
+        else:
+            i += 1
+    return re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<!--.*?-->", "", texto[inicio.end():i], flags=re.S)
+
+
+def quem_usa(texto):
+    """(personagens da obra, personagens só dos jogos, é jutsu básico, quem copia com o Sharingan). Parceiros, invocações e meios ficam de fora."""
+    campo = campo_usuarios(texto)
+    obra, jogos, copias = [], [], []
+    for parte in re.split(r"<br\s*/?>|\n|\*", campo):
+        midia = re.search(r"\{\{Aparição\|([^{}]*)", parte)
+        limpa = re.sub(r"<small>.*?</small>", "", parte)
+        while re.search(r"\{\{[^{}]*\}\}", limpa):
+            limpa = re.sub(r"\{\{[^{}]*\}\}", "", limpa)
+        # Entre parênteses fora do link vêm as invocações usadas: [[Ajisai]] ([[Urso Panda]]).
+        links = []
+        marcada = re.sub(r"\[\[([^\]]+)\]\]", lambda m: links.append(m[1]) or f"\0{len(links) - 1}\0", limpa)
+        fora = re.findall("\0(\\d+)\0", re.sub(r"\([^()]*\)", "", marcada))
+        nomes = [links[int(n)].split("|")[0].split("#")[0].strip() for n in fora]
+        destino = jogos if midia and midia[1].strip() == "Game" else obra
+        for nome in nomes:
+            pessoa = MESMA_PESSOA.get(nome, nome)
+            if nome and ":" not in nome.split(" ")[0] and pessoa not in destino:
+                destino.append(pessoa)
+                if "{{Modo Sharingan" in parte:
+                    copias.append(pessoa)
+    return obra, [n for n in jogos if n not in obra], "{{Jutsu Básico" in campo, copias
+
+
+def parentes(texto, campo):
+    """Jutsus citados num campo da ficha técnica: derivados (variações) ou parentes (técnicas de origem)."""
+    trecho = re.search(r"\|\s*" + campo + r"\s*=(.*?)(?=\n\s*\||\n\}\}|\}\}\s*\n|$)", texto, re.S)
+    links = re.findall(r"\[\[([^\]]+)\]\]", trecho[1]) if trecho else []
+    return [x.split("|")[0].split("#")[0].strip() for x in links]
 
 
 def usuarios(texto):
@@ -133,9 +199,18 @@ def main():
     acervo = json.JSONDecoder().raw_decode(fonte[fonte.index("["):])[0]
     clas = [c["id"] for c in json.loads((ROOT / "data/clas.json").read_text(encoding="utf-8"))["clas"]]
 
-    textos = baixar(sorted({titulo(j["source"]) for j in acervo}),
+    extras = {}
+    for nome in ("wiki-fuinjutsu.js", "wiki-kekkai.js"):
+        artigos = (ROOT / nome).read_text(encoding="utf-8")
+        for artigo in json.JSONDecoder().raw_decode(artigos[artigos.index("["):])[0]:
+            extras[artigo["id"]] = TITULOS.get(artigo["id"], artigo["name"])
+    extras["parede-de-agua"] = TITULOS["parede-de-agua"]
+    extras.pop("formacao-da-parede-de-agua", None)  # entra na Wiki como parede-de-agua
+
+    textos = baixar(sorted({titulo(j["source"]) for j in acervo} | set(extras.values())),
                     {"prop": "revisions", "rvprop": "content", "rvslots": "main"}, cache / "jutsus.json")
-    nomes = sorted({u for p in textos.values() if p and p["text"] for u in usuarios(p["text"])})
+    nomes = sorted({u for p in textos.values() if p and p["text"]
+                    for u in [*usuarios(p["text"]), *sum(quem_usa(p["text"])[:2], [])]})
     fichas = baixar(nomes, {"prop": "categories", "cllimit": "500"}, cache / "usuarios.json")
 
     por_chave = {sem_acento(c): c for c in clas}
@@ -176,6 +251,7 @@ def main():
                      and not cla_da_fonte(p.split(" (")[0].split()[-1])}
     print("clã só pela categoria (conferir casamentos):", por_categoria)
     marca, estilo, usados = defaultdict(set), defaultdict(set), defaultdict(dict)
+    citados_por_jutsu = {}
     sem_pagina = 0
     for jutsu in acervo:
         pagina = textos.get(titulo(jutsu["source"]))
@@ -191,6 +267,7 @@ def main():
         citados = re.findall(r"\{\{Ícone\|((?:Clã|Família) [^}|]*)", ficha)
         frase = abertura(texto)
         citados += re.findall(r"(?:técnica|jutsu|kekkei genkai|hiden|marca|arte|estilo)[^.\[]{0,60}\[\[((?:clã|família) [^\]|#]+)", frase, re.I)
+        citados_por_jutsu[jutsu["id"]] = citados
         donos = {cla_da_fonte(c) for c in citados} - {None}
         mesma = linhagem(jutsu, quem)
         donos |= mesma & set(quem)
@@ -221,11 +298,73 @@ def main():
             }
         print(f"{cla:14} marca {len(marca[cla]):3}  estilo {len(estilo[cla]):3}  usados {len(usados[cla]):3}")
     print("jutsus sem página na fonte:", sem_pagina)
+    gravar_origem(acervo, extras, textos, saida, citados_por_jutsu, cla_da_fonte, cla_do_personagem, fichas)
     citados = {i for c in saida.values() for i in [*c["marca"], *c["estilo"], *(u[0] for u in c["usados"])]}
     jutsus = {j["id"]: [j["name"], ", ".join(j["elements"])] for j in acervo if j["id"] in citados}
     destino = ROOT / "data/clas-jutsus.json"
     destino.write_text(json.dumps({"fonte": "https://naruto.fandom.com/pt-br", "jutsus": jutsus, "clas": saida},
                                   ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def gravar_origem(acervo, extras, textos, clas_jutsus, citados, cla_da_fonte, cla_do_personagem, fichas):
+    """wiki-origem.js: clã do jutsu, linhagem próxima, quem usa na obra e quem só usa nos jogos."""
+    marca, estilo = defaultdict(list), defaultdict(list)
+    for cla, grupos in clas_jutsus.items():
+        for i in grupos["marca"]:
+            marca[i].append(cla)
+        for i in grupos["estilo"]:
+            estilo[i].append(cla)
+
+    def nome_do_cla(cla):
+        nome = re.sub(r"^(?:clã|família)\s+(?:de\s+)?", "", cla, flags=re.I)
+        return re.sub(r"\s*\(.*", "", nome).strip()
+
+    def cla_exibido(pessoa):
+        if pessoa in PERSONAGENS or cla_do_personagem(pessoa):
+            return cla_do_personagem(pessoa) or ""
+        for categoria in (fichas.get(pessoa) or {"cats": []})["cats"]:
+            if re.match(r"Clã (?!d[eoa]s? )\S", categoria):
+                return nome_do_cla(categoria)
+        return ""
+
+    indice, pessoas, jutsus = {}, [], {}
+    artigos = [*((j["id"], titulo(j["source"])) for j in acervo), *extras.items()]
+    por_titulo = {nome: i for i, nome in artigos}
+    variacoes = defaultdict(set)
+    for i, nome in artigos:
+        texto = (textos.get(nome) or {}).get("text") or ""
+        for derivado in parentes(texto, r"Jutsus?(?:\(s\))? [Dd]erivados?(?:\(s\))?"):
+            variacoes[i].add(por_titulo.get(derivado))
+        for origem in parentes(texto, r"Jutsu [Pp]arente(?:\(s\))?"):
+            variacoes[por_titulo.get(origem)].add(i)
+
+    def numero(pessoa):
+        if pessoa not in indice:
+            indice[pessoa] = len(pessoas)
+            pessoas.append([pessoa, cla_exibido(pessoa)])
+        return indice[pessoa]
+
+    for i, nome in artigos:
+        texto = (textos.get(nome) or {}).get("text") or ""
+        obra, jogos, basico, copias = quem_usa(texto)
+        # Clã que não existe no RPG (Ootsutsuki, Tenrou...) também é informação da fonte.
+        ficha = [c for c in citados.get(i, re.findall(r"\{\{Ícone\|((?:Clã|Família) [^}|]*)", texto.split("\n== ")[0]))]
+        clas = marca[i] or list(dict.fromkeys(cla_da_fonte(c) or nome_do_cla(c) for c in ficha))
+        if not clas and nome.startswith("Estilo Cristal"):
+            clas = ["Guren"]
+        dados = {"clas": clas, "linhagem": [c for c in estilo[i] if c not in clas],
+                 "obra": [numero(p) for p in obra], "jogos": [numero(p) for p in jogos], "basico": basico,
+                 "copias": [numero(p) for p in copias], "variacoes": sorted(variacoes[i] - {None, i})}
+        dados = {k: v for k, v in dados.items() if v}
+        if dados:
+            jutsus[i] = dados
+    compacto = json.dumps({"pessoas": pessoas, "jutsus": jutsus}, ensure_ascii=False, separators=(",", ":"))
+    (ROOT / "wiki-origem.js").write_text(
+        "// Gerado por tools/clas/gerar-jutsus-clas.py. Não editar à mão. pessoas: [nome, clã]; obra e jogos: índices.\n"
+        f"const jutsuOrigem = {compacto};\n", encoding="utf-8")
+    com = sum(1 for d in jutsus.values() if d.get("obra") or d.get("jogos") or d.get("basico"))
+    print(f"wiki-origem.js: {com} de {len(acervo) + len(extras)} com usuário, "
+          f"{sum(1 for d in jutsus.values() if d.get('clas'))} com clã, {len(pessoas)} personagens")
 
 
 if __name__ == "__main__":

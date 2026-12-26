@@ -1,6 +1,6 @@
 // Aba "AP nas vilas" da ADM: lança ganho ou perda de Aprovação Pública com motivo.
 import { db, observeSession } from "./oauth.js";
-import { lancarAP } from "./ap.js?v=ap3";
+import { lancarAP } from "./ap.js?v=ap4";
 import { AP, tituloAP } from "./ap-regras.js?v=ap1";
 import {
   collection, getDocs, limit, query, runTransaction, where

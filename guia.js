@@ -1,10 +1,10 @@
 import { areaQuery, clanQuery, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=consultas1";
-import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=shogunito";
+import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=semgithub1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=2";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
 import { aiEnabled, askAi } from "./guia-ia.js?v=ia1";
-import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=jutsus1";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=origem1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];
@@ -55,7 +55,7 @@ function importWiki({ articles:entries, styleGuides:styles }) {
 }
 
 const get = async name => {
-  const res = await fetch(new URL(`data/${name}.json${name === "oficios" ? "?v=flecha-sayuri1" : name === "craft" ? "?v=travessias1" : ""}`, import.meta.url));
+  const res = await fetch(new URL(`data/${name}.json${name === "oficios" ? "?v=tarja2" : name === "craft" ? "?v=travessias1" : ""}`, import.meta.url));
   if (!res.ok) throw new Error(`Catálogo ${name} indisponível.`);
   return res.json();
 };
@@ -161,7 +161,7 @@ function loadGuideData() {
   if (!resourcesReady) resourceJob ??= importCatalogs().then(ready => { resourcesReady = ready; }).finally(() => { resourceJob = null; });
   if (!wikiReady) wikiJob ??= loadWikiCatalog().then(data => { importWiki(data); wikiReady = true; }).finally(() => { wikiJob = null; });
   // O Rank definido pela staff vale mais que o da obra. A lista fica uma hora guardada no navegador.
-  ranksJob ??= import("./wiki-ranks.js?v=jutsus1").then(({ listClassifiedJutsus }) => listClassifiedJutsus()).then(ranks => { officialRanks = ranks; })
+  ranksJob ??= import("./wiki-ranks.js?v=origem1").then(({ listClassifiedJutsus }) => listClassifiedJutsus()).then(ranks => { officialRanks = ranks; })
     .catch(error => { console.warn("Ranks da staff indisponíveis.", error); });
   return Promise.allSettled([resourceJob, wikiJob, ranksJob]).then(() => resourcesReady && wikiReady);
 }

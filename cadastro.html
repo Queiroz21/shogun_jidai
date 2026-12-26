@@ -6,7 +6,7 @@
   <title>Cadastro - Shogun Jidai</title>
   <link rel="stylesheet" href="portal-auth.css?v=folhas2">
   <link rel="stylesheet" href="atributos-ajuda.css">
-  <script type="module" src="guia-flutuante.js?v=7"></script>
+  <script type="module" src="guia-flutuante.js?v=8"></script>
 </head>
 <body class="portal-auth">
 <div class="auth-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -124,7 +124,7 @@
     localLink.textContent = "Abrir cadastro local";
     errorMessage.append(localLink);
   } else {
-    import("./oauth.js?v=ocular-inicial3").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
+    import("./oauth.js?v=seguranca1").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
       console.error("Falha ao iniciar cadastro", error);
       showStartupError("Não foi possível iniciar o cadastro. Confira a conexão e recarregue a página.");
     });

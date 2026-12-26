@@ -231,8 +231,9 @@ export async function roubar(transaction, { vilaId, fichaId, item, quantidade, p
   // Os moradores veem só que houve roubo. Quem foi fica num registro que só o líder da vila (e a ADM) lê.
   transaction.set(doc(db, "roubos_vilas", vila.creatorId, "registros", historyId), { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick,
     nome:item.nome, unidades:quantidade, criadoEm:serverTimestamp() });
-  transaction.set(doc(collection(db, "player_inventory", fichaId, "items")), { nome:item.nome, ranking:item.rank, type:item.tipo,
-    catalogId:item.itemId, quantidade, origem:`Roubado de ${vila.name ?? vilaId}`, adquiridoEm:serverTimestamp() });
+  // Mesmo código da saída do estoque: é assim que as regras do banco reconhecem o item.
+  transaction.set(doc(db, "player_inventory", fichaId, "items", historyId), { nome:item.nome, ranking:item.rank, type:item.tipo,
+    catalogId:item.itemId, quantidade, vilaRoubada:vilaId, origem:`Roubado de ${vila.name ?? vilaId}`, adquiridoEm:serverTimestamp() });
   const pontos = gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
     tipo:"roubo", motivo:`Roubou ${quantidade}× ${item.nome} (rank ${item.rank})`.slice(0, 160), autor,
     extra:{ itemId:item.itemId, rank:rankAP(item.rank), unidades:quantidade, obra:false, estoqueId:historyId },

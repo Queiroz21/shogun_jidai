@@ -1,0 +1,18 @@
+# O Pages publica o repositorio inteiro; estes arquivos sao so do projeto e ficam fora do site.
+exclude:
+  - docs/
+  - tools/
+  - legacy/
+  - SECURITY_AUDIT.md
+  - "revis*fisico.md"
+  - analise-decisoes-skills-b-g.txt
+  - checklist-balanceamento-skills.txt
+  - comparativo-skills-mindmeister-firebase.txt
+  - pauta-decisoes-skills.txt
+  - triagem-balanceamento-jutsus.txt
+  - itens.txt
+  - make_json.py
+  - firestore.rules
+  - firestore.indexes.json
+  - firebase.json
+  - .gitignore.txt

@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { xpParaNivel } from "../../nivel-xp.js";
 
 const args = process.argv.slice(2);
 const arg = key => { const i = args.indexOf(`--${key}`); return i < 0 ? "" : args[i + 1] || ""; };
@@ -56,7 +57,7 @@ const afterXp = beforeXp + xp, afterRyous = beforeRyous + ryous;
 let nivel = Math.max(1, number(field(ficha,"nivel")));
 const oldLevel = nivel;
 const cap = nivel > 100 ? Infinity : 100;
-while (nivel < cap && afterXp >= 100 * nivel * (nivel + 1) / 2) nivel++;
+while (nivel < cap && afterXp >= xpParaNivel(nivel + 1)) nivel++;
 const pontos = number(field(ficha,"pontos")) + (nivel - oldLevel) * 2;
 const resource = `projects/shogunjidai-11c32/databases/(default)/documents`;
 const logName = `${resource}/xp_logs/${evento}`;

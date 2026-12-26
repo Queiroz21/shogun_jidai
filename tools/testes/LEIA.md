@@ -1,0 +1,20 @@
+# Testes automáticos
+
+Abrem as páginas reais do site em um navegador, ligadas a um banco de mentira na própria máquina. Nada chega ao banco de verdade.
+
+Precisa de Node 22 e Java 11 ou mais novo.
+
+```
+cd tools/testes
+npm install
+npx playwright install chromium
+npm test
+```
+
+- `venda.test.mjs`: comprar na loja, anunciar, comprar de outro jogador, modificar (retirar e anunciar de novo), cancelar, ADM aprovar e rejeitar.
+- `ficha.test.mjs`: criar a ficha, origem e kit, segunda ficha, conta secundária, subir de nível, skill, foto e cão.
+- `xp.test.mjs`: pedir XP, ADM avaliar com itens, missão e rota, cancelar.
+- `cozinha.test.mjs`: comprar no balcão, preparar bento e missões das casas.
+- `regras.test.mjs`: o que o banco precisa recusar.
+
+Rode antes de publicar qualquer mudança em `firestore.rules`, na loja ou no cadastro.

@@ -1,6 +1,7 @@
 // admin.js — Painel Administrativo para Admins
 
 import { setupCaoAlfa } from "./admin-cao.js?v=2";
+import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { auth, db } from "./oauth.js";
 import {
   doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField
@@ -94,9 +95,7 @@ let activeXPRequestContext = null;
 
 const MAX_PLAYER_LEVEL = 100;
 
-function xpTotalForLevel(level) {
-  return 100 * (level - 1) * level / 2;
-}
+const xpTotalForLevel = xpParaNivel;
 
 function progressionAfterXP(currentLevel, currentPoints, totalXP) {
   const oldLevel = Math.max(1, Number(currentLevel) || 1);
@@ -2298,11 +2297,11 @@ function renderPlayersGrid() {
     const card = document.createElement("div");
     card.className = "player-card";
     card.innerHTML = `
-      <h3>${player.nick || "Desconhecido"}</h3>
-      <p><strong>Clã:</strong> ${player.cla || "Sem clã"}</p>
-      <p><strong>XP:</strong> ${player.xp || 0}</p>
-      <p><strong>Nível:</strong> ${player.nivel || 1}</p>
-      <p><strong>Pontos:</strong> ${player.pontos || 0}</p>
+      <h3>${escapeHTML(player.nick || "Desconhecido")}</h3>
+      <p><strong>Clã:</strong> ${escapeHTML(player.cla || "Sem clã")}</p>
+      <p><strong>XP:</strong> ${Number(player.xp) || 0}</p>
+      <p><strong>Nível:</strong> ${Number(player.nivel) || 1}</p>
+      <p><strong>Pontos:</strong> ${Number(player.pontos) || 0}</p>
     `;
     container.appendChild(card);
   });
@@ -3462,7 +3461,7 @@ function renderXPLogs() {
 
     html += `
       <tr style="border-bottom: 1px solid rgba(74, 170, 255, 0.1);">
-        <td style="padding: 12px;">${log.playerNick} - ${log.playerClan}</td>
+        <td style="padding: 12px;">${escapeHTML(log.playerNick)} - ${escapeHTML(log.playerClan)}</td>
         <td style="padding: 12px; text-align: center; color: #0f8;">+${log.xpAmount || log.xpAdded || 0}</td>
         <td style="padding: 12px; font-size: 0.9rem; color: #aaa; white-space: pre-wrap; overflow-wrap: anywhere;">${commentText}</td>
         <td style="padding: 12px; font-size: 0.9rem; color: #4af;">${adminNick}</td>
@@ -3528,7 +3527,7 @@ async function renderLogs() {
       if (log.type === 'xp') {
         // XP Log - com detalhes de Ryous e invocação
         const xpAmount = log.xpAmount || 0;
-        const playerName = log.playerNick || log.playerId || "Jogador?";
+        const playerName = escapeHTML(log.playerNick || log.playerId || "Jogador?");
         const comment = escapeHTML(log.xpComment || log.comment || "(sem comentário)");
         const ryous = log.ryous || 0;
 
@@ -3536,7 +3535,7 @@ async function renderLogs() {
         let invocationsDisplay = '';
         if (log.usedInvocation && log.invocationsUsed && log.invocationsUsed.length > 0) {
           const xpPerInv = Math.ceil((xpAmount * 0.5) / log.invocationsUsed.length);
-          invocationsDisplay = `✓ ${log.invocationsUsed.join(', ')} (${xpPerInv} XP cada)`;
+          invocationsDisplay = `✓ ${escapeHTML(log.invocationsUsed.join(', '))} (${xpPerInv} XP cada)`;
         } else {
           invocationsDisplay = '✗ Nenhuma';
         }
@@ -3791,14 +3790,14 @@ async function renderInvocacoesJogador(playerId) {
     let html = `<div style="display: flex; flex-direction: column; gap: 16px;">`;
     Object.entries(familiaInvocacao).forEach(([familia, animais]) => {
       html += `<div style="background: rgba(74, 170, 255, 0.05); border: 1px solid rgba(74, 170, 255, 0.2); border-radius: 6px; padding: 12px;">`;
-      html += `<div style="color: #4af; font-weight: bold; margin-bottom: 8px;">🐾 ${familia}</div>`;
+      html += `<div style="color: #4af; font-weight: bold; margin-bottom: 8px;">🐾 ${escapeHTML(familia)}</div>`;
 
       if (Array.isArray(animais) && animais.length > 0) {
         html += `<div style="display: flex; flex-wrap: wrap; gap: 8px;">`;
         animais.forEach(animal => {
-          const afinidade = animal.afinidade || 0;
+          const afinidade = Number(animal.afinidade) || 0;
           html += `<div style="background: rgba(255, 150, 0, 0.1); border: 1px solid #f80; border-radius: 4px; padding: 6px 12px; font-size: 0.9rem;">
-            <span style="color: #ff8; font-weight: bold;">${animal.name}</span>
+            <span style="color: #ff8; font-weight: bold;">${escapeHTML(animal.name)}</span>
             <span style="color: #faa;">Afinidade: ${afinidade}</span>
             <span style="color: #aac;">${animal.papel === "aluno" ? `Aluno de ${escapeHTML(animal.mestreNick || "?")}` : "Líder"}</span>
           </div>`;
@@ -3930,8 +3929,8 @@ async function renderSkillsJogador(playerId) {
       html += `
         <div style="background: rgba(74, 170, 255, 0.1); border: 1px solid #4af; border-radius: 6px; padding: 12px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <div style="color: #4af; font-weight: bold; font-size: 0.95rem;">⭐ ${skillName}</div>
-            <div style="color: #aaa; font-size: 0.85rem; font-weight: bold;"><span style="color: #0f8;">${level}</span>/${maxLevel}</div>
+            <div style="color: #4af; font-weight: bold; font-size: 0.95rem;">⭐ ${escapeHTML(skillName)}</div>
+            <div style="color: #aaa; font-size: 0.85rem; font-weight: bold;"><span style="color: #0f8;">${Number(level) || 0}</span>/${Number(maxLevel) || 0}</div>
           </div>
           <div style="background: rgba(0, 0, 0, 0.3); border-radius: 4px; height: 6px; overflow: hidden;">
             <div style="background: linear-gradient(to right, #4af, #0f8); height: 100%; width: ${progress}%;"></div>
@@ -4532,6 +4531,9 @@ function escapeHTML(value) {
   })[character]);
 }
 
+// O link da cena é escrito pelo jogador: só abre endereço de site.
+const sceneHref = url => /^https?:\/\//i.test(String(url ?? "")) ? String(url) : "#";
+
 const xpItemsText = items => items.map(item => `${item.name || item.itemId} ×${Number(item.quantidade) || 1}`).join(", ");
 
 // Itens de cada avaliação, lidos do histórico de XP (vale também para cenas antigas e entregas posteriores).
@@ -4627,7 +4629,7 @@ async function loadXPRequests() {
       return `<article style="background:rgba(5,10,25,.72);border:1px solid rgba(74,170,255,.3);border-radius:10px;padding:14px;margin-bottom:12px" data-xp-request="${escapeHTML(request.id)}">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
           <strong style="color:#4af">${escapeHTML(request.requesterNick || request.requesterId)}${soJutsu(request) ? ' <small style="color:#ffca7a">· só jutsu, sem XP</small>' : ""}</strong>
-          <a href="${escapeHTML(request.sceneUrl)}" target="_blank" rel="noopener noreferrer" style="color:#ffb347">Abrir cena ↗</a>
+          <a href="${escapeHTML(sceneHref(request.sceneUrl))}" target="_blank" rel="noopener noreferrer" style="color:#ffb347">Abrir cena ↗</a>
         </div>
         <p style="white-space:pre-wrap;color:#c7d1e2">${escapeHTML(request.summary || (soJutsu(request) ? "" : "Sem resumo"))}</p>
         ${sourceLine(request)}
@@ -4812,7 +4814,7 @@ function prepareXPRequestEvaluation(request, playerId) {
   document.getElementById("xp-request-context").hidden = false;
   document.getElementById("xp-request-context-title").textContent = `Solicitação vinculada · ${option.textContent}`;
   const sceneLink = document.getElementById("xp-request-context-link");
-  sceneLink.href = request.sceneUrl || "#";
+  sceneLink.href = sceneHref(request.sceneUrl);
   document.getElementById("xp-submit").textContent = "Confirmar XP da solicitação";
   document.getElementById("xp-comment").value = `Cena: ${request.sceneUrl}\n\n${request.summary}`;
   document.getElementById("xp-comment").dispatchEvent(new Event("input", { bubbles: true }));

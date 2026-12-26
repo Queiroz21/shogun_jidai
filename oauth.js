@@ -336,7 +336,13 @@ if (document.getElementById("btnCriar")) {
         const cred = await createUserWithEmailAndPassword(auth, email, senha);
         createdUser = cred.user;
         newUID = cred.user.uid;
-        mainUID = uidSecundario;
+        const [principal, codigo] = uidSecundario.split(".");
+        if (!principal || !/^[a-f0-9]{32}$/.test(codigo ?? "")) {
+          await deleteUser(cred.user);
+          alert("❌ Este ID de vínculo é antigo ou está incompleto. Abra o Perfil da conta principal e copie o ID de novo.");
+          return;
+        }
+        mainUID = principal;
 
         const mainFichSnap = await getDoc(doc(db, "fichas", mainUID));
         if (!mainFichSnap.exists()) {
@@ -372,6 +378,7 @@ if (document.getElementById("btnCriar")) {
           createdAt: new Date()
         });
 
+        batch.set(doc(db, "account_invites", mainUID, "usos", newUID), { codigo });
         batch.update(linksRef, { fichas: arrayUnion(newUID) });
         batch.set(doc(db, "user_account_links", newUID), {
           primaryUID: mainUID,

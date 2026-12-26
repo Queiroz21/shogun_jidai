@@ -15,17 +15,20 @@ Estado: regra vigente para fichas novas.
 
 ## Curva de XP
 
-O custo do próximo avanço cresce em 100 XP por nível. O XP acumulado necessário para alcançar o nível `N` é:
+Até o nível 20, o custo do próximo avanço cresce em 100 XP por nível. A partir do nível 20, cresce em 200 XP por nível. O XP acumulado necessário para alcançar o nível `N` é:
 
-`XP(N) = 50 × N × (N − 1)`
+- até o nível 20: `XP(N) = 50 × N × (N − 1)`
+- depois do nível 20: `XP(N) = 50 × N × (N − 1) + 50 × (N − 20) × (N − 19)`
+
+A fórmula do site fica em `nivel-xp.js` e se repete em `xpParaNivel()` no `firestore.rules`. Ninguém perde nível: a ficha só sobe quando o XP alcança o próximo valor da curva.
 
 | Nível | XP acumulado | XP para o próximo | Perks acumulados | Atributos totais da ficha nova |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 | 0 | 100 | 0 | 100 |
 | 10 | 4.500 | 1.000 | 18 | 172 |
-| 25 | 30.000 | 2.500 | 48 | 292 |
-| 50 | 122.500 | 5.000 | 98 | 492 |
-| 100 | 495.000 | — | 198 | 892 |
+| 25 | 31.500 | 3.100 | 48 | 292 |
+| 50 | 169.000 | 8.100 | 98 | 492 |
+| 100 | 819.000 | — | 198 | 892 |
 
 ## Skills e confrontos
 

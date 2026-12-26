@@ -27,3 +27,6 @@ Thumbs.db
 
 # Cópia da Wiki lida pela IA, gerada a cada publicação do serviço
 tools/shogunito-ia/worker/src/indice.json
+
+# Testes automáticos
+tools/testes/*-debug.log
