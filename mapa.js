@@ -3202,7 +3202,7 @@ function syncRegionScale(location) {
   const spyNote = document.getElementById("region-spying");
   spyNote.hidden = !spy;
   if (spy) spyNote.textContent = `🥷 Espionando até ${spying.until.toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" })}. ${spy >= 3 ? "Você também vê o estoque e os moradores." : "O estoque e os moradores continuam escondidos."}`;
-  mostrarConvidados(location, isRealVillage(location) && !location.lot && (isAdmin || isVillageOwner(location)) && !lockedForPlayers(location), findFichaByNick);
+  mostrarConvidados(location, isRealVillage(location) && !location.lot && (isAdmin || isVillageOwner(location)) && !lockedForPlayers(location), findFichaByNick, currentFicha.nick);
   renderVillageMembers((realLocation || location.clanBase) && (!spy || spy >= 3) ? location : null);
   colors.innerHTML = canColor ? VILLAGE_COLORS.map(color => `<button type="button" class="village-color-swatch${color.id === current ? " active" : ""}" data-village-color="${color.id}" style="--swatch:${color.hex}" title="${color.label}" aria-label="Cor ${color.label}"></button>`).join("") : "";
 }

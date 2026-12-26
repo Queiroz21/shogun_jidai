@@ -88,9 +88,11 @@ export async function abrirVilaFechada(contexto) {
 document.getElementById("close-closed-village").addEventListener("click", () => document.getElementById("closed-village").close());
 
 // Convidados: quem não é da vila, mas o líder deixa ver por dentro.
-export function mostrarConvidados(vila, podeEditar, acharFicha) {
+export function mostrarConvidados(vila, podeEditar, acharFicha, meuNick) {
   const caixa = document.getElementById("region-guests");
   const ids = vila?.convidados ?? [], nicks = vila?.convidadosNicks ?? [];
+  // Convites de antes desta marca ficam sem o nome de quem convidou.
+  const por = ids.map((_, i) => vila.convidadosPor?.[i] ?? "");
   // A janela se redesenha sozinha quando o mapa atualiza: o nick que o líder está digitando não pode sumir.
   const antigo = caixa.dataset.vila === vila?.id ? caixa.querySelector("input") : null;
   const digitado = antigo?.value ?? "", digitando = !!antigo && antigo === document.activeElement;
@@ -99,21 +101,22 @@ export function mostrarConvidados(vila, podeEditar, acharFicha) {
   caixa.replaceChildren();
   if (!podeEditar) return;
   const mensagem = el("small");
-  const salvar = async (novos, novosNicks, texto) => {
+  const salvar = async (novos, novosNicks, novosPor, texto) => {
     try {
-      await gravarListas(vila, { convidados:novos, convidadosNicks:novosNicks });
-      Object.assign(vila, { convidados:novos, convidadosNicks:novosNicks, listasGravadas:true });
-      mostrarConvidados(vila, podeEditar, acharFicha);
+      await gravarListas(vila, { convidados:novos, convidadosNicks:novosNicks, convidadosPor:novosPor });
+      Object.assign(vila, { convidados:novos, convidadosNicks:novosNicks, convidadosPor:novosPor, listasGravadas:true });
+      mostrarConvidados(vila, podeEditar, acharFicha, meuNick);
       caixa.querySelector(":scope > small:last-child").textContent = texto;
     } catch (error) { console.error(error); mensagem.textContent = "Não foi possível salvar. Tente de novo."; }
   };
   const lista = el("ul");
   ids.forEach((id, i) => {
     const linha = el("li", nicks[i] || "Jogador");
+    if (por[i]) linha.append(el("small", `convite de ${por[i]}`));
     const tirar = el("button", "✕");
     tirar.type = "button";
     tirar.title = tirar.ariaLabel = `Tirar ${nicks[i] || "convidado"}`;
-    tirar.addEventListener("click", () => salvar(ids.toSpliced(i, 1), nicks.toSpliced(i, 1), `${nicks[i]} não vê mais a vila.`));
+    tirar.addEventListener("click", () => salvar(ids.toSpliced(i, 1), nicks.toSpliced(i, 1), por.toSpliced(i, 1), `${nicks[i]} não vê mais a vila.`));
     linha.append(tirar);
     lista.append(linha);
   });
@@ -132,7 +135,7 @@ export function mostrarConvidados(vila, podeEditar, acharFicha) {
     campo.value = "";
     const naTela = caixa.querySelector("input");
     if (naTela) naTela.value = "";
-    await salvar([...ids, achada.id], [...nicks, achada.nick], `${achada.nick} agora pode ver a vila por dentro.`);
+    await salvar([...ids, achada.id], [...nicks, achada.nick], [...por, meuNick], `${achada.nick} agora pode ver a vila por dentro.`);
   });
   caixa.append(el("b", "👁 Convidados"), el("small", "Veem a vila por dentro sem fazer parte dela."), lista, forma, mensagem);
   if (digitando) campo.focus();

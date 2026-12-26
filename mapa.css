@@ -735,5 +735,6 @@ li.marcada .merchant-image i:nth-of-type(3) { left:72%; animation-delay:-2s; }
 .region-spying { margin:8px 0 0; padding:8px 11px; background:rgba(255,179,71,.14); border-radius:8px; color:#ffd99a; font-size:13px; }
 .village-guests ul { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
 .village-guests li { display:flex; align-items:center; gap:4px; padding:2px 4px 2px 10px; border-radius:999px; background:rgba(255,255,255,.08); }
+.village-guests li small { opacity:.75; }
 .village-guests li button { min-width:26px; min-height:26px; color:#fff; background:none; border:0; cursor:pointer; }
 .village-guests:empty { display:none; }

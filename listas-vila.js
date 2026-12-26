@@ -1,9 +1,9 @@
-// Listas de pessoas da vila: vila_listas/{vila} com members, memberNicks, vices, convidados e convidadosNicks.
+// Listas de pessoas da vila: vila_listas/{vila} com members, memberNicks, vices, convidados, convidadosNicks e convidadosPor (nick de quem convidou).
 // O banco só mostra a quem é da vila, aos convidados e à ADM. Antes ficavam abertas em map_locations.
 import { db } from "./oauth.js";
 import { collection, deleteField, doc, getDoc, getDocs, query, runTransaction, setDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const CAMPOS = ["members", "memberNicks", "vices", "convidados", "convidadosNicks"];
+const CAMPOS = ["members", "memberNicks", "vices", "convidados", "convidadosNicks", "convidadosPor"];
 // O País de Hinode é aberto a todos: as listas dele continuam no próprio lugar.
 const VILA_ABERTA = "pais-exemplo-hinode";
 const negado = error => error?.code === "permission-denied";
@@ -41,7 +41,8 @@ export async function juntarListas(vilas, { fichaId, admin = false, minha = () =
 
 // A primeira gravação cria o documento inteiro; as seguintes só mexem no que mudou.
 export function gravarListas(vila, mudou, lote) {
-  const dados = vila.listasGravadas ? mudou : { ...Object.fromEntries(CAMPOS.map(campo => [campo, lista(vila[campo])])), ...mudou };
+  const dados = vila.listasGravadas ? mudou : { ...Object.fromEntries(CAMPOS.map(campo => [campo, lista(vila[campo])])),
+    convidadosPor:lista(vila.convidados).map((_, i) => vila.convidadosPor?.[i] ?? ""), ...mudou };
   return lote ? lote.set(listasRef(vila.id), dados, { merge:true }) : setDoc(listasRef(vila.id), dados, { merge:true });
 }
 
@@ -58,7 +59,7 @@ export async function trancarListas(vilas) {
         const { members, memberNicks, vices, convidados, convidadosNicks } = lugar.data();
         const nicks = (ids, nomes) => lista(ids).map((_, i) => lista(nomes)[i] ?? "Jogador");
         transaction.set(novas.ref, { members:lista(members), memberNicks:nicks(members, memberNicks), vices:lista(vices).filter(uid => lista(members).includes(uid)),
-          convidados:lista(convidados), convidadosNicks:nicks(convidados, convidadosNicks) });
+          convidados:lista(convidados), convidadosNicks:nicks(convidados, convidadosNicks), convidadosPor:lista(convidados).map(() => "") });
       }
       transaction.update(ref, Object.fromEntries(antigas.map(campo => [campo, deleteField()])));
       return 1;

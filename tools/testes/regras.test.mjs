@@ -21,7 +21,7 @@ before(async () => {
   await vila();
   db = comoConta("eu");
 });
-const listas = (members, vices) => gravar("vila_listas/vila", { members, memberNicks:members.map(n => `${n} N`), vices, convidados:[], convidadosNicks:[] });
+const listas = (members, vices) => gravar("vila_listas/vila", { members, memberNicks:members.map(n => `${n} N`), vices, convidados:[], convidadosNicks:[], convidadosPor:[] });
 const vila = async () => { await gravar("map_locations/vila", { type:"vila", name:"Vila", creatorId:"outro" }); await listas(["ana", "eu", "bia"], ["ana", "eu"]); };
 after(encerrar);
 

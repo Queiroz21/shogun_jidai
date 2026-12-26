@@ -5,12 +5,12 @@ import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
 import { ate, comoConta, criarConta, encerrar, ficha, gravar, janela, ler, limpar } from "./base.mjs";
 
-const CAMPOS = ["members", "memberNicks", "vices", "convidados", "convidadosNicks"];
+const CAMPOS = ["members", "memberNicks", "vices", "convidados", "convidadosNicks", "convidadosPor"];
 const VILA = { type:"vila", scale:"povoado", x:50, y:50, creatorNick:"lider", color:"azul", visible:true, description:"Vila de teste para as listas." };
 let lider, vice, morador, convidado, fora, adm, contaDupla;
 const segunda = "ficha-segunda";
 const antigas = () => ({ members:[vice, morador, segunda], memberNicks:["vice", "morador"], vices:[vice, "fantasma"], convidados:[convidado], convidadosNicks:["convidado"] });
-const certas = () => ({ members:[vice, morador, segunda], memberNicks:["vice", "morador", "segunda"], vices:[vice], convidados:[convidado], convidadosNicks:["convidado"] });
+const certas = () => ({ members:[vice, morador, segunda], memberNicks:["vice", "morador", "segunda"], vices:[vice], convidados:[convidado], convidadosNicks:["convidado"], convidadosPor:[""] });
 before(async () => {
   await limpar();
   adm = await criarConta("chefe", { admin:true });
@@ -57,13 +57,13 @@ test("só quem é da vila, convidado e ADM lê as listas", async () => {
 test("quem pode mudar as listas", async () => {
   const mudar = (uid, dados) => updateDoc(doc(comoConta(uid), "vila_listas/vila"), dados);
   const mais = { members:[...certas().members, fora], memberNicks:[...certas().memberNicks, "fora"] };
-  for (const [uid, dados] of [[fora, mais], [morador, mais], [convidado, mais], [vice, { convidados:[], convidadosNicks:[] }], [vice, { members:[vice], memberNicks:["vice"] }], [vice, { vices:[vice, morador] }],
-    [lider, { members:[fora] }], [lider, { vices:[fora] }], [lider, { cor:"x" }]]) await assertFails(mudar(uid, dados));
+  for (const [uid, dados] of [[fora, mais], [morador, mais], [convidado, mais], [vice, { convidados:[], convidadosNicks:[], convidadosPor:[] }], [vice, { members:[vice], memberNicks:["vice"] }], [vice, { vices:[vice, morador] }],
+    [lider, { members:[fora] }], [lider, { vices:[fora] }], [lider, { cor:"x" }], [lider, { convidadosPor:[] }]]) await assertFails(mudar(uid, dados));
   await assertFails(updateDoc(doc(comoConta(lider), "map_locations/vila"), { members:[] }));
   await assertFails(updateDoc(doc(comoConta(morador), "map_locations/vila"), { scale:"aldeia" }));
   await assertSucceeds(mudar(vice, mais));
   await assertSucceeds(updateDoc(doc(comoConta(vice), "map_locations/vila"), { scale:"vilarejo" }));
-  await assertSucceeds(mudar(lider, { ...certas(), convidados:[], convidadosNicks:[] }));
+  await assertSucceeds(mudar(lider, { ...certas(), convidados:[], convidadosNicks:[], convidadosPor:[] }));
   await assertFails(interna(convidado));
   await assertSucceeds(mudar(lider, certas()));
   await assertFails(setDoc(doc(comoConta(fora), "vila_listas/outra"), certas()));
@@ -94,7 +94,7 @@ test("na tela: líder adiciona, promove e tira; primeira lista de uma vila nova"
   await caixa.locator("#member-nick").fill("morador");
   await caixa.locator("#member-add").click();
   await ate(async () => (await ler("vila_listas/outra"))?.members[0] === morador, "primeiro membro");
-  assert.deepEqual(await ler("vila_listas/outra"), { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[] });
+  assert.deepEqual(await ler("vila_listas/outra"), { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[] });
 });
 test("na tela: a segunda ficha da conta vê a vila e o estoque; quem é de fora acha a vila fechada", async () => {
   const j = await abrirMapa("dupla");

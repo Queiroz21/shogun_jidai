@@ -22,7 +22,7 @@ before(async () => {
   espiao = await criarConta("espiao", { cla:"Uchiha", skills:PERKS, atributosBase:{ ...ATRIBUTOS, per:200 }, Familia_Invocação:{ Errante:[{ id:"sapo", name:"Sapo" }, { id:"corvos", name:"Corvos" }] } });
   fraco = await criarConta("fraco", { cla:"Uchiha" });
   await gravar("map_locations/vila", { ...VILA, creatorId:lider });
-  await gravar("vila_listas/vila", { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[] });
+  await gravar("vila_listas/vila", { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[] });
   await gravar("map_locations/dojo", { type:"dojo", name:"Dojo", x:10, y:10 });
   const pieces = [{ x:20, y:20, type:"v:posto-de-sentinelas" }, { x:30, y:20, type:"v:residencia-do-lider" }];
   for (const lugar of ["vila", "dojo", "pais-exemplo-hinode"]) await gravar(`map_region_designs/${lugar}`, { locationId:lugar, pieces });
@@ -74,7 +74,7 @@ test("morador ninja do clã do povoado vê por dentro; banido não", async () =>
   await assertFails(ver(fraco));
 });
 test("convidado do líder vê por dentro, sem o estoque", async () => {
-  const convidar = (uid, ids) => setDoc(doc(comoConta(uid), "vila_listas/vila"), { members:[morador], memberNicks:["morador"], vices:[], convidados:ids, convidadosNicks:ids.map(() => "x") });
+  const convidar = (uid, ids) => setDoc(doc(comoConta(uid), "vila_listas/vila"), { members:[morador], memberNicks:["morador"], vices:[], convidados:ids, convidadosNicks:ids.map(() => "x"), convidadosPor:ids.map(() => "lider") });
   await assertFails(convidar(fraco, [fraco]));
   await assertFails(convidar(morador, [fraco]));
   await assertSucceeds(convidar(lider, [fraco]));
@@ -203,6 +203,8 @@ test("na tela: o líder convida e recebe o aviso do sensor", async () => {
   await m.pagina.locator("#region-guests input").fill("fraco");
   await m.pagina.click("#region-guests form button");
   await ate(async () => (await ler("vila_listas/vila"))?.convidados?.[0] === fraco, "convite");
+  assert.deepEqual((await ler("vila_listas/vila")).convidadosPor, ["lider"]);
+  await m.pagina.locator("#region-guests li", { hasText:"convite de lider" }).waitFor();
   await foto(m, "5-convidados");
   const visita = await entrar("fraco");
   await clicar(visita);
