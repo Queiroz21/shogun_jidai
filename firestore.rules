@@ -701,6 +701,11 @@ service cloud.firestore {
       return exists(total) && estaBanido(get(total).data);
     }
 
+    // Até 2 prédios escolhidos pelo líder: material doado a eles rende +10 AP por unidade. O campo antigo tinha um só.
+    function prioridadesDaVila(vila) {
+      return vila.get('prioridades', [vila.get('obraAtual', '')]);
+    }
+
     match /ap_vilas/{apId} {
       // Segunda-feira, 0h de Brasília.
       function semanaAP() {
@@ -743,9 +748,8 @@ service cloud.firestore {
 
       match /historico/{movimentoId} {
         function valorDoacao(mov, vila) {
-          let base = mov.unidades * ({ 'E':1, 'D':5, 'C':10, 'B':15, 'A':25, 'S':50 }[mov.rank]
-            + (vila.get('materialPreferido', '') == mov.itemId ? 10 : 0));
-          return mov.obra ? int(math.floor((base * 11 + 5) / 10.0)) : base;
+          return mov.unidades * ({ 'E':1, 'D':5, 'C':10, 'B':15, 'A':25, 'S':50 }[mov.rank]
+            + (mov.obra || vila.get('materialPreferido', '') == mov.itemId ? 10 : 0));
         }
         // O depósito (guild_stock) já confere que a ficha é da vila e que as unidades saíram da bolsa.
         function doacaoValida(mov, total) {
@@ -755,11 +759,12 @@ service cloud.firestore {
           let item = get(/databases/$(database)/documents/player_inventory/$(total.fichaId)/items/$(mov.bolsaId)).data;
           let rank = item.get('ranking', item.get('rank', mov.rank));
           return mov.keys().hasOnly(['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm',
-              'itemId', 'rank', 'unidades', 'obra', 'bolsaId', 'estoqueId'])
+              'itemId', 'rank', 'unidades', 'obra', 'predio', 'bolsaId', 'estoqueId'])
             && mov.rank in ['E', 'D', 'C', 'B', 'A', 'S']
             && (rank in [mov.rank, '', null] || (rank == 'SS' && mov.rank == 'S'))
             && mov.unidades is int && mov.unidades >= 1 && mov.unidades <= 4
-            && mov.obra is bool && (mov.obra == false || vila.get('obraAtual', '') != '')
+            && mov.predio is string && mov.predio.matches('^[a-z0-9-]{0,100}$')
+            && mov.obra == (mov.predio != '' && mov.predio in prioridadesDaVila(vila))
             && mov.valor == valorDoacao(mov, vila)
             && !exists(entrada)
             && deposito.fichaId == total.fichaId && deposito.bolsaId == mov.bolsaId && deposito.itemId == mov.itemId
@@ -1292,6 +1297,13 @@ service cloud.firestore {
           && request.resource.data.convidadosNicks is list
           && request.resource.data.convidadosNicks.size() == request.resource.data.convidados.size());
     }
+    function validPriorities() {
+      let vila = request.resource.data;
+      return !locChanged().hasAny(['prioridades', 'prioridadesFala', 'prioridadesAutor'])
+        || (vila.prioridades is list && vila.prioridades.size() <= 2 && vila.prioridades.join('/').matches('^[a-z0-9/-]{0,200}$')
+          && vila.get('prioridadesFala', '') is string && vila.get('prioridadesFala', '').size() <= 240
+          && vila.get('prioridadesAutor', '') is string && vila.get('prioridadesAutor', '').size() <= 60);
+    }
     function validVices() {
       return !locChanged().hasAny(['vices', 'members'])
         || (request.resource.data.get('vices', []) is list
@@ -1310,12 +1322,11 @@ service cloud.firestore {
       // Dono da vila: cor, lote central (★, "dx,dy"), membros, vice-líderes e escala (calculada; nunca reino).
       allow update: if request.auth != null && !isAdminOnlyVillage(locationId)
         && resource.data.creatorId == request.auth.uid
-        && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale', 'materialPreferido', 'obraAtual', 'convidados', 'convidadosNicks'])
+        && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale', 'materialPreferido', 'prioridades', 'prioridadesFala', 'prioridadesAutor', 'convidados', 'convidadosNicks'])
         && validGuests() && validMemberLists() && validVices() && validPlayerScale()
         && (!locChanged().hasAny(['materialPreferido']) || (request.resource.data.materialPreferido is string
             && request.resource.data.materialPreferido.matches('^[a-z0-9_-]{0,100}$')))
-        && (!locChanged().hasAny(['obraAtual']) || (request.resource.data.obraAtual is string
-            && request.resource.data.obraAtual.matches('^[a-z0-9_-]{0,100}$')))
+        && validPriorities()
         && (!locChanged().hasAny(['color']) || request.resource.data.color in ['vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'preto', 'rosa'])
         && (!locChanged().hasAny(['centerLot']) || (request.resource.data.centerLot is string
             && request.resource.data.centerLot.matches('^-?[0-9]{1,2},-?[0-9]{1,2}$')));

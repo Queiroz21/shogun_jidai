@@ -11,9 +11,10 @@ import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDang
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=caixas1";
 import { startMerchants } from "./mercadores.js?v=mercadores5";
-import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap5";
+import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap6";
 import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=espiao1";
 import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=espiao1";
+import { scaleByMembers, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
 import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=espiao1";
 
 requireAuth();
@@ -157,18 +158,6 @@ const occupantList = item => (Array.isArray(item?.occupants) ? item.occupants : 
 const occupantTags = item => occupantList(item).map(key => `<span class="occupant-tag ${key}">${OCCUPANT_LABELS[key]}</span>`).join("");
 const typeLabel = type => TYPE_LABELS[type] || type || "Local";
 function iconType(type) { return ICON_PATHS[type] ? type : "ponto"; }
-// Escalas de evolução das vilas (docs/escalas-de-evolucao-do-mapa.md). A vila cresce conforme os clãs que se juntam nela.
-const VILLAGE_SCALES = [
-  // radiusKm = território no mapa mundi; lots = quantos lotes (mapas locais) a vila pode abrir.
-  // País e Reino não têm raio fixo: partem de 300 km e crescem reivindicando território (que precisam manter).
-  { id:"assentamento", label:"Assentamento", rule:"1 clã solo", radiusKm:5, lots:2 },
-  { id:"povoado", label:"Povoado", rule:"2 clãs", radiusKm:15, lots:4 },
-  { id:"vilarejo", label:"Vilarejo", rule:"2 clãs com mais de 3 players cada, ou 3 clãs", radiusKm:30, lots:8 },
-  { id:"aldeia", label:"Aldeia", rule:"3 clãs com 4 pessoas cada, ou 4 clãs", radiusKm:75, lots:16 },
-  { id:"aldeia-oculta", label:"Aldeia Oculta", rule:"4 clãs com 5 pessoas cada, ou +5 clãs, com prédios avançados", radiusKm:150, lots:32 },
-  { id:"pais", label:"País", rule:"mais de 6 clãs", radiusKm:300, lots:64, claims:true },
-  { id:"reino", label:"Reino", rule:"domina mais da metade de outra região, além da sua", radiusKm:300, lots:128, claims:true }
-];
 const villageScale = item => VILLAGE_SCALES.find(scale => scale.id === item?.scale) || VILLAGE_SCALES[0];
 // Cor da vila (folha de ícones do Sr. Queiroz: 7 escalas x 7 cores). O dono do local escolhe.
 const VILLAGE_COLORS = [
@@ -3245,16 +3234,6 @@ async function fichaOf(uid) {
     catch (error) { memberFichas.set(uid, {}); }
   }
   return memberFichas.get(uid);
-}
-// Escala que os membros já permitem (regras do Sr. Queiroz). Reino não é automático.
-function scaleByMembers(clanSizes) {
-  const sizes = [...clanSizes].sort((a, b) => b - a), n = sizes.length, atLeast = (count, people) => sizes.filter(size => size >= people).length >= count;
-  if (n >= 7) return "pais";
-  if (n >= 5 || atLeast(4, 5)) return "aldeia-oculta";
-  if (n >= 4 || atLeast(3, 4)) return "aldeia";
-  if (n >= 3 || atLeast(2, 4)) return "vilarejo";
-  if (n >= 2) return "povoado";
-  return "assentamento";
 }
 // Pessoas e clãs da vila (dono + membros), lidos das fichas.
 async function villagePeople(home, members = home.members || [], memberNicks = home.memberNicks || []) {

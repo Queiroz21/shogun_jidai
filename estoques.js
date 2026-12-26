@@ -1,11 +1,13 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
-import { apInicial, depositar, estaBanido, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap5";
-import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap1";
-import { constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=ap1";
+import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap6";
+import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap2";
+import { constructionMaterialLabel } from "./construcao-vila.js?v=ap1";
+import { MAX_PRIORIDADES, mostrarObras, prioridadesDa } from "./obras-vila.js?v=1";
+import { prediosDaVila } from "./espionagem.js?v=espiao1";
 import {
-  doc, getDocs, runTransaction, updateDoc
+  collection, doc, getDoc, getDocs, limit, query, runTransaction, updateDoc, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const byId = id => document.getElementById(id);
@@ -46,30 +48,68 @@ async function loadCatalog() {
     .map(([id, name]) => new Option(name, id)));
 }
 
-const escalas = ["assentamento", "povoado", "vilarejo", "aldeia", "aldeia-oculta", "pais", "reino"];
 let obras;
 const carregarObras = () => obras ??= fetch("data/craft.json?v=caixas1").then(resposta => resposta.json())
   .then(({ predios }) => new Map(predios.map(predio => [predio.id, predio]))).catch(error => { obras = undefined; throw error; });
 
 // AP: total da ficha nesta vila, depósito de item da bolsa e quem mais tem AP aqui.
-let doaveis = [], restam = 0, receitaDaObra = null;
+let doaveis = [], restam = 0;
 const selecionado = () => doaveis[byId("ap-item").value];
+function textoPrevia(item, quantidade, prioridade) {
+  const contadas = rankAP(item.rank) ? Math.min(quantidade || 0, restam) : 0;
+  const valor = valorDoacao(item.rank, contadas, { preferido:item.preferido, prioridade });
+  return !quantidade ? ""
+    : !rankAP(item.rank) ? "Este item não tem rank e entra no estoque sem render AP."
+    : !contadas ? "Entra no estoque sem render AP: as doações desta semana já foram usadas."
+    : `Rende +${valor} AP.${quantidade > contadas ? ` Só ${contadas} de ${quantidade} contam nesta semana; o resto entra sem render AP.` : ""}`;
+}
 function mostrarPrevia() {
   const item = selecionado();
   if (!item) return;
   const campo = byId("ap-quantidade");
   campo.max = item.quantidade;
-  const quantidade = campo.valueAsNumber;
-  const serve = Boolean(receitaDaObra && usefulForConstruction(receitaDaObra, item.entrada));
-  byId("ap-obra-campo").hidden = !serve;
-  if (!serve) byId("ap-obra").checked = false;
-  const contadas = rankAP(item.rank) ? Math.min(quantidade || 0, restam) : 0;
-  const valor = valorDoacao(item.rank, contadas, { preferido:item.preferido, obra:byId("ap-obra").checked });
-  byId("ap-previa").textContent = !quantidade ? ""
-    : !rankAP(item.rank) ? "Este item não tem rank e entra no estoque sem render AP."
-    : !contadas ? "Entra no estoque sem render AP: as doações desta semana já foram usadas."
-    : `Rende +${valor} AP.${quantidade > contadas ? ` Só ${contadas} de ${quantidade} contam nesta semana; o resto entra sem render AP.` : ""}`;
+  byId("ap-previa").textContent = textoPrevia(item, campo.valueAsNumber, false);
 }
+
+// Clãs e pessoas da vila, para mostrar quanto falta para a próxima escala. No povoado de clã, contam os ninjas do clã.
+async function genteDaVila(vila) {
+  const fichas = new Map();
+  if (vila.cla) {
+    const doCla = await getDocs(query(collection(db, "fichas"), where("cla", "==", vila.cla), limit(200)));
+    for (const ficha of doCla.docs) if (fichaDoCla(ficha.data(), vila) && !ficha.data().admin) fichas.set(ficha.id, ficha.data());
+  }
+  const ids = [...(vila.members ?? []), ...(criadaPelaAdm(vila) ? [] : [vila.creatorId])].filter(id => id && !fichas.has(id));
+  for (const ficha of await Promise.all(ids.map(id => getDoc(doc(db, "fichas", id))))) if (ficha.exists()) fichas.set(ficha.id, ficha.data());
+  const clas = new Map();
+  for (const { cla } of fichas.values()) if (cla) clas.set(cla, (clas.get(cla) ?? 0) + 1);
+  return { clas, pessoas:fichas.size };
+}
+
+// Doação direto na obra: a janela já traz só os itens da bolsa que servem para aquele material.
+let doacao = null;
+const janelaDoar = byId("doar-dialogo");
+function abrirDoacao(dados) {
+  doacao = dados;
+  byId("doar-titulo").textContent = `Doar para ${dados.predio.nome}`;
+  byId("doar-falta").textContent = `${constructionMaterialLabel(dados.linha)}: faltam ${dados.falta}.${dados.prioridade ? ` Prioridade do líder: +${AP.bonusPreferido} AP por item.` : ""}`;
+  byId("doar-item").replaceChildren(...dados.itens.map((item, indice) => new Option(`${item.nome} · ${item.rank ? `rank ${item.rank}` : "sem rank"} · tem ${item.quantidade}`, indice)));
+  byId("doar-quantidade").value = Math.min(dados.falta, dados.itens[0].quantidade, Math.max(1, restam));
+  previaDaDoacao();
+  janelaDoar.showModal();
+}
+function previaDaDoacao() {
+  const item = doacao.itens[byId("doar-item").value], campo = byId("doar-quantidade");
+  campo.max = Math.min(item.quantidade, doacao.falta);
+  byId("doar-previa").textContent = textoPrevia(item, campo.valueAsNumber, doacao.prioridade);
+}
+for (const id of ["doar-item", "doar-quantidade"]) byId(id).addEventListener("input", previaDaDoacao);
+byId("doar-cancelar").addEventListener("click", () => janelaDoar.close());
+byId("doar-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const item = doacao.itens[byId("doar-item").value], quantidade = byId("doar-quantidade").valueAsNumber;
+  await entregar(item, quantidade, doacao.predio, byId("doar-confirmar"));
+  janelaDoar.close();
+});
 
 // Roubo: um botão por linha do estoque e duas confirmações. O banco confere e desconta a AP sozinho.
 let saldos = [], alvo = null;
@@ -139,8 +179,9 @@ byId("roubo-confirmar").addEventListener("click", async event => {
 
 async function loadAP(selected, current, read, canWrite) {
   const painel = byId("ap-panel");
-  const [registros, historico, itens, predios] = await Promise.all([
-    registrosDaVila(selected), historicoAP(selected, ativa.id), itensDaBolsa(ativa.id, current.materialPreferido), carregarObras()
+  const [registros, historico, itens, predios, construidos, gente, entradas] = await Promise.all([
+    registrosDaVila(selected), historicoAP(selected, ativa.id), itensDaBolsa(ativa.id, current.materialPreferido), carregarObras(),
+    prediosDaVila(selected), genteDaVila(current), stockEntries()
   ]);
   if (read !== villageRead) return;
   const legado = ativa.ficha.progressionStatus === "legacy_frozen";
@@ -153,30 +194,29 @@ async function loadAP(selected, current, read, canWrite) {
   const virada = viradaDaSemana().toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit", timeZone:"America/Sao_Paulo" });
   byId("ap-semana").textContent = legado ? "Ficha de legado deposita, mas não ganha AP."
     : `Doações que ainda rendem AP nesta semana: ${restam} de ${AP.doacoesPorSemana}. Cada unidade conta como uma. Zera na virada de domingo para segunda, ${virada}.`;
-  const preferido = current.materialPreferido, obra = predios.get(current.obraAtual);
-  receitaDaObra = obra ? constructionRecipe(obra, obra.fase || Math.max(1, escalas.indexOf(current.scale) + 1)) : null;
-  byId("ap-obra-nome").textContent = obra ? `Destinar à obra: ${obra.nome} (+10% de AP)` : "";
-  byId("ap-preferido").textContent = [
-    preferido && `Material de preferência: ${catalog.get(preferido) ?? preferido} (+${AP.bonusPreferido} AP por unidade).`,
-    obra && `Obra em andamento: ${obra.nome}. Material da receita dela rende 10% a mais.`
-  ].filter(Boolean).join(" ") || "A vila ainda não escolheu material de preferência nem obra em andamento.";
+  const preferido = current.materialPreferido;
+  byId("ap-preferido").textContent = preferido ? `Material de preferência: ${catalog.get(preferido) ?? preferido} (+${AP.bonusPreferido} AP por unidade).` : "";
+  const abertos = mostrarObras(byId("obras"), { vila:current, predios:[...predios.values()], construidos, saldos, catalogo:entradas, itens, ...gente, doar:abrirDoacao });
   // O líder gasta o estoque dele; não precisa roubar.
-  if (!legado && !canWrite) botoesDeRoubo(current, pontos, AP.roubosPorSemana - roubosUsados(meu), await stockEntries());
-  if (read !== villageRead) return;
+  if (!legado && !canWrite) botoesDeRoubo(current, pontos, AP.roubosPorSemana - roubosUsados(meu), entradas);
   doaveis = itens;
   byId("ap-item").replaceChildren(...itens.map((item, index) => new Option(
     `${item.nome} · ${item.rank ? `rank ${item.rank}` : "sem rank"} · tem ${item.quantidade}${item.valor ? ` · ${item.valor} AP cada` : ""}`, index)));
   byId("ap-form").hidden = !itens.length;
   byId("ap-sem-item").hidden = itens.length > 0;
   byId("ap-quantidade").value = 1;
-  byId("ap-obra").checked = false;
   mostrarPrevia();
   // As regras do banco só deixam a conta dona da vila (ou a ADM) gravar os pedidos.
   byId("ap-vila-form").hidden = !(fichaCriadora(current, session.uid, ativa.fichas) === ativa.id || ativa.ficha.admin === true);
   byId("ap-preferido-item").value = preferido ?? "";
-  byId("ap-obra-atual").replaceChildren(new Option("Nenhuma", ""), ...[...predios.values()]
-    .sort((x, y) => x.nome.localeCompare(y.nome, "pt-BR")).map(predio => new Option(predio.nome, predio.id)));
-  byId("ap-obra-atual").value = obra?.id ?? "";
+  const escolhidas = prioridadesDa(current).filter(id => abertos.some(predio => predio.id === id));
+  const porNome = abertos.toSorted((x, y) => x.nome.localeCompare(y.nome, "pt-BR"));
+  for (let n = 1; n <= MAX_PRIORIDADES; n++) {
+    const campo = byId(`ap-prioridade-${n}`);
+    campo.replaceChildren(new Option("Nenhuma", ""), ...porNome.map(predio => new Option(predio.nome, predio.id)));
+    campo.value = escolhidas[n - 1] ?? "";
+  }
+  byId("ap-recado").value = current.prioridadesFala ?? "";
   showTable(byId("ap-vila"), ["Ninja", "AP", "Título"], registros.map(registro =>
     [registro.nick, registro.pontos, tituloAP(registro.pontos) || "—"]), "Ninguém ganhou ou perdeu AP nesta vila ainda.");
   showTable(byId("ap-historico"), ["Data", "AP", "Motivo"], historico.map(entrada =>
@@ -319,14 +359,15 @@ form.addEventListener("submit", async event => {
   }
 });
 
-for (const id of ["ap-item", "ap-quantidade", "ap-obra"]) byId(id).addEventListener("input", mostrarPrevia);
+for (const id of ["ap-item", "ap-quantidade"]) byId(id).addEventListener("input", mostrarPrevia);
 
 byId("ap-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const item = selecionado();
-  const quantidade = byId("ap-quantidade").valueAsNumber;
-  const paraObra = byId("ap-obra").checked;
-  const botao = byId("ap-doar");
+  await entregar(selecionado(), byId("ap-quantidade").valueAsNumber, null, byId("ap-doar"));
+});
+
+// Tira da bolsa e põe no estoque; "predio" é a obra que recebe a doação, se houver.
+async function entregar(item, quantidade, predio, botao) {
   const aviso = byId("ap-status");
   if (!item || botao.disabled || !session) return;
   if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > item.quantidade) {
@@ -343,7 +384,7 @@ byId("ap-form").addEventListener("submit", async event => {
       const leva = Math.min(parte.quantidade, quantidade - entregue);
       if (leva <= 0) break;
       const { valor } = await runTransaction(db, transaction =>
-        depositar(transaction, { vilaId, fichaId, item, parte, quantidade:leva, paraObra, autor }));
+        depositar(transaction, { vilaId, fichaId, item, parte, quantidade:leva, predio, autor }));
       entregue += leva;
       ganho += valor;
     }
@@ -355,20 +396,22 @@ byId("ap-form").addEventListener("submit", async event => {
   }
   if (session?.uid !== autor || village.value !== vilaId) return;
   if (entregue) await loadGuild();
-  aviso.textContent = [entregue && `${entregue}× ${item.nome} no estoque da vila${ganho ? `: +${ganho} AP` : ", sem render AP"}.`, falha].filter(Boolean).join(" ");
-});
+  aviso.textContent = [entregue && `${entregue}× ${item.nome} ${predio ? `para ${predio.nome}` : "no estoque da vila"}${ganho ? `: +${ganho} AP` : ", sem render AP"}.`, falha].filter(Boolean).join(" ");
+}
 
 byId("ap-vila-form").addEventListener("submit", async event => {
   event.preventDefault();
-  const vilaId = village.value, materialPreferido = byId("ap-preferido-item").value.trim(), obraAtual = byId("ap-obra-atual").value;
+  const vilaId = village.value, materialPreferido = byId("ap-preferido-item").value.trim();
+  const prioridades = [...new Set([byId("ap-prioridade-1").value, byId("ap-prioridade-2").value].filter(Boolean))];
+  const pedidos = { materialPreferido, prioridades, prioridadesFala:byId("ap-recado").value.trim(), prioridadesAutor:ativa.ficha.nick.slice(0, 60) };
   const aviso = byId("ap-status");
   if (materialPreferido && !catalog.has(materialPreferido)) {
     aviso.textContent = "Escolha um material da lista.";
     return;
   }
   try {
-    await updateDoc(doc(db, "map_locations", vilaId), { materialPreferido, obraAtual });
-    Object.assign(villages.get(vilaId), { materialPreferido, obraAtual });
+    await updateDoc(doc(db, "map_locations", vilaId), pedidos);
+    Object.assign(villages.get(vilaId), pedidos);
     await loadGuild();
     aviso.textContent = "Pedidos da vila salvos.";
   } catch (error) {

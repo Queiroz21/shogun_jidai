@@ -62,8 +62,16 @@ export async function lotesDaVila(vilaId) {
   return lidos.filter(item => item.exists()).map(item => ({ id:item.id, ...item.data() }));
 }
 
-// ADM: refaz defesas e índice a partir dos prédios construídos. Devolve quantas vilas mudaram.
 const prediosDe = mapa => (mapa?.pieces ?? []).map(({ type }) => String(type ?? "")).filter(type => type.startsWith("v:")).map(type => type.slice(2));
+// Prédios de pé na vila, para quem a vê por dentro. Sem índice, sai dos mapas.
+export async function prediosDaVila(vilaId) {
+  const indice = await indiceDaVila(vilaId);
+  if (indice) return indice.predios;
+  const [central, lotes] = await Promise.all([getDoc(doc(db, "map_region_designs", vilaId)), lotesDaVila(vilaId)]);
+  return [...new Set([central.data(), ...lotes].flatMap(prediosDe))];
+}
+
+// ADM: refaz defesas e índice a partir dos prédios construídos. Devolve quantas vilas mudaram.
 export async function atualizarDefesas(vilas) {
   let mudaram = 0;
   for (const { id } of vilas) {
