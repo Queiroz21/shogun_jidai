@@ -1,4 +1,5 @@
 import { estadoDoAnimal, lerContratos, progresso, RANKS } from "./invocacoes-arvore.js?v=lideres1";
+import { enquadrarFoto } from "./foto-enquadramento.js?v=1";
 
 // Ramos da árvore que contam para a Especialidade: [nome do ramo, atributos que mais pesam nele, patentes da menor à maior].
 const RAMOS = {
@@ -159,6 +160,7 @@ export function formatSheetText(sheet) {
   ].join("\n");
 }
 
+// Confere o arquivo e abre o enquadramento. Cancelar também cai no erro, com a mensagem para a tela.
 export async function prepareAvatar(file) {
   if (file.size > 10 * 1024 * 1024) throw new Error("Escolha uma imagem de até 10 MB.");
   const signature = new Uint8Array(await file.slice(0, 8).arrayBuffer());
@@ -171,18 +173,12 @@ export async function prepareAvatar(file) {
   try {
     const image = new Image();
     image.src = url;
-    await image.decode();
-    const size = Math.min(image.naturalWidth, image.naturalHeight);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 192;
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#f2eedc";
-    ctx.fillRect(0, 0, 192, 192);
-    ctx.drawImage(image, (image.naturalWidth - size) / 2, (image.naturalHeight - size) / 2,
-      size, size, 0, 0, 192, 192);
-    return canvas.toDataURL("image/jpeg", .86);
-  } catch {
-    throw new Error("Não foi possível abrir essa imagem. Escolha outro JPG ou PNG.");
+    await image.decode().catch(() => {
+      throw new Error("Não foi possível abrir essa imagem. Escolha outro JPG ou PNG.");
+    });
+    const foto = await enquadrarFoto(image);
+    if (!foto) throw new Error("Foto não alterada.");
+    return foto;
   } finally {
     URL.revokeObjectURL(url);
   }

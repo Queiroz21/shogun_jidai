@@ -1,7 +1,7 @@
 // oauth.js — Firebase v10+ (VERSÃO FINAL CORRETA)
 
 import { ajudaAtributos, atributosBase, categoriasDeBonus, distribuicaoInicialValida, pontosIniciais, recursosDaFicha, totalDistribuido } from "./ficha-base.js?v=uzumaki1";
-import { prepareAvatar } from "./perfil-ficha.js";
+import { prepareAvatar } from "./perfil-ficha.js?v=foto1";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, efeitoVisivelDoCla } from "./clan-pontos.js?v=sem-extras1";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
@@ -267,6 +267,25 @@ if (document.getElementById("btnLogin")) {
 ========================================================= */
 if (document.getElementById("btnCriar")) {
   const createButton = document.getElementById("btnCriar");
+  const photoInput = document.getElementById("registration-avatar");
+  const photoPreview = document.getElementById("registration-avatar-preview");
+  let framedPhoto = null;
+  if (photoInput) photoInput.onchange = async () => {
+    const file = photoInput.files[0];
+    framedPhoto = null;
+    if (photoPreview) photoPreview.hidden = true;
+    if (!file) return;
+    try {
+      framedPhoto = await prepareAvatar(file);
+      if (photoPreview) {
+        photoPreview.src = framedPhoto;
+        photoPreview.hidden = false;
+      }
+    } catch (error) {
+      photoInput.value = "";
+      if (error.message !== "Foto não alterada.") alert(error.message);
+    }
+  };
   createButton.onclick = async () => {
     const additionalFicha = new URLSearchParams(location.search).get("mode") === "additional";
     const sessionUser = additionalFicha ? auth.currentUser : null;
@@ -306,8 +325,10 @@ if (document.getElementById("btnCriar")) {
     let createdUser;
     let fichaSaved = false;
     try {
-      const photo = document.getElementById("registration-avatar")?.files[0];
-      const avatarFields = photo ? { avatar: await prepareAvatar(photo) } : {};
+      // Foto escolhida antes de a página terminar de carregar ainda não passou pelo enquadramento.
+      const photo = photoInput?.files[0];
+      if (photo && !framedPhoto) framedPhoto = await prepareAvatar(photo);
+      const avatarFields = framedPhoto ? { avatar: framedPhoto } : {};
       if (additionalFicha) {
         const fichaRef = doc(collection(db, "fichas"));
         const linksRef = doc(db, "user_account_links", sessionUser.uid);

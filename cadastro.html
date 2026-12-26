@@ -50,6 +50,7 @@
     <label for="registration-avatar">Foto do personagem (opcional)</label>
     <input type="file" id="registration-avatar" accept="image/jpeg,image/png,.jpg,.jpeg,.png" aria-describedby="registration-avatar-hint">
     <small id="registration-avatar-hint">JPG ou PNG, até 10 MB.</small>
+    <img id="registration-avatar-preview" width="96" height="96" alt="Como a foto vai ficar na ficha" hidden>
   </div>
 
   <div class="form-group">
@@ -124,7 +125,7 @@
     localLink.textContent = "Abrir cadastro local";
     errorMessage.append(localLink);
   } else {
-    import("./oauth.js?v=seguranca1").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
+    import("./oauth.js?v=foto1").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
       console.error("Falha ao iniciar cadastro", error);
       showStartupError("Não foi possível iniciar o cadastro. Confira a conexão e recarregue a página.");
     });

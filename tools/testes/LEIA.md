@@ -13,6 +13,7 @@ npm test
 
 - `venda.test.mjs`: comprar na loja, anunciar, comprar de outro jogador, modificar (retirar e anunciar de novo), cancelar, ADM aprovar e rejeitar.
 - `ficha.test.mjs`: criar a ficha, origem e kit, segunda ficha, conta secundária, subir de nível, skill, foto e cão.
+- `foto.test.mjs`: enquadrar a foto na ficha, na imagem baixada e no cadastro.
 - `xp.test.mjs`: pedir XP, ADM avaliar com itens, missão e rota, cancelar.
 - `cozinha.test.mjs`: comprar no balcão, preparar bento e missões das casas.
 - `mercadores.test.mjs`: mercadores andando no mapa, banca do dia e compra.
