@@ -822,36 +822,165 @@ service cloud.firestore {
       allow create: if request.auth != null && registroValido();
     }
 
+    // A lista de membros guarda o id da ficha, que pode ser uma ficha vinculada à conta.
+    function isLinkedMember(members) {
+      let linksPath = /databases/$(database)/documents/user_account_links/$(request.auth.uid);
+      return exists(linksPath)
+        && (get(linksPath).data.get('fichas', []).hasAny(members)
+          || get(linksPath).data.get('primaryUID', '') in members);
+    }
+    // Ficha ativa do mesmo clã do povoado, que não escolheu começar como errante.
+    function isClanFicha(villageId, fichaId, cla) {
+      let ficha = get(/databases/$(database)/documents/fichas/$(fichaId)).data;
+      return ficha.get('cla', '') == cla
+        && !isLegacyFrozen(ficha)
+        && ficha.get('origem', {}).get('tipo', '') != 'errante'
+        && !banidoDaVila(villageId, fichaId);
+    }
+    // Olha a ficha da conta e as 3 últimas vinculadas (o Firestore limita as leituras por pedido).
+    function isClanMember(villageId, cla) {
+      let uid = request.auth.uid;
+      let links = get(/databases/$(database)/documents/user_account_links/$(uid)).data.get('fichas', []);
+      return cla != '' && (isClanFicha(villageId, uid, cla)
+        || (links.size() > 0 && isClanFicha(villageId, links[links.size() - 1], cla))
+        || (links.size() > 1 && isClanFicha(villageId, links[links.size() - 2], cla))
+        || (links.size() > 2 && isClanFicha(villageId, links[links.size() - 3], cla)));
+    }
+
+    // ---------- Vila fechada: quem é de fora só vê por dentro se for convidado ou espionar ----------
+    function moraNaVila(vilaId, vila) {
+      return vila.get('creatorId', '') == request.auth.uid
+        || request.auth.uid in vila.get('members', [])
+        || isLinkedMember(vila.get('members', []))
+        || isClanMember(vilaId, vila.get('cla', ''));
+    }
+    function convidadoDaVila(vila) {
+      return request.auth.uid in vila.get('convidados', []) || isLinkedMember(vila.get('convidados', []));
+    }
+    // A espionagem vale 24h. margem 0 = empate (defesas externas), 1 = mapa de dentro, 3 = estoque.
+    // Vila sem nenhuma Vigilância: o empate já mostra o mapa de dentro.
+    function espiaoVe(vilaId, margem) {
+      let tentativa = /databases/$(database)/documents/espionagens/$(vilaId + '__' + request.auth.uid);
+      let defesas = /databases/$(database)/documents/vila_defesas/$(vilaId);
+      return exists(tentativa)
+        && request.time < get(tentativa).data.criadoEm + duration.value(24, 'h')
+        && get(defesas).data.barreira == false
+        && get(tentativa).data.forca - get(defesas).data.vigilancia >= (margem == 1 && get(defesas).data.vigilancia == 0 ? 0 : margem);
+    }
+    // Lugar que não é vila (dojo, ponto, ruína) e a região de teste continuam abertos.
+    function veVilaPorDentro(vilaId, margem) {
+      let vila = get(/databases/$(database)/documents/map_locations/$(vilaId)).data;
+      return vila.type != 'vila' || vilaId == 'pais-exemplo-hinode'
+        || moraNaVila(vilaId, vila) || convidadoDaVila(vila) || espiaoVe(vilaId, margem);
+    }
+    function moradorDaVila(vilaId) {
+      return moraNaVila(vilaId, get(/databases/$(database)/documents/map_locations/$(vilaId)).data);
+    }
+
+    match /vila_defesas/{vilaId} {
+      allow read: if request.auth != null && (isAdmin() || veVilaPorDentro(vilaId, 0));
+      allow write: if isAdmin();
+    }
+    match /vila_indice/{vilaId} {
+      allow read: if request.auth != null && (isAdmin() || veVilaPorDentro(vilaId, 1));
+      allow write: if isAdmin();
+    }
+
+    match /espionagens/{espiaoId} {
+      function nivelSkill(ficha, id) {
+        let tem = ficha.get('skills', {}).get(id, 0);
+        return tem is map ? tem.get('level', 0) : tem;
+      }
+      // Escala oficial de modificadores (combate-calculos.js).
+      function modificador(valor) {
+        return valor >= 500 ? 8 : valor >= 400 ? 7 : valor >= 350 ? 6 : valor >= 300 ? 5 : valor >= 250 ? 4 : valor >= 200 ? 3
+          : valor >= 160 ? 2 : valor >= 120 ? 1 : valor >= 80 ? 0 : valor >= 60 ? -1 : valor >= 40 ? -2 : valor >= 20 ? -3 : -4;
+      }
+      function metodoValido(data, ficha) {
+        return data.metodo == 'longe' ? nivelSkill(ficha, 'mm_3906613667') >= 3
+          : data.metodo == 'infiltrado' ? nivelSkill(ficha, 'passos_de_cacador') >= 3 && nivelSkill(ficha, 'camuflagem_de_caca') >= 3
+          : data.metodo == 'animal' && ficha['Familia_Invocação'][data.familia][data.indice].id in ['corvos', 'morcego', 'pegasus', 'shenlong',
+              'garuda-fogo', 'rukh', 'tengu', 'abeille-royale', 'lagartos', 'tsuchigumo', 'cobra', 'fuinha'];
+      }
+      // Rota com cena aprovada, feita por esta ficha, que termina a até 50 km da vila (mapa de 6000 x 4000 km).
+      function chegouLa(rotaId, fichaId, vila) {
+        let rota = get(/databases/$(database)/documents/map_routes/$(rotaId)).data;
+        let x = (rota.end.x - vila.x) * 60.0;
+        let y = (rota.end.y - vila.y) * 40.0;
+        return rota.sceneApproved == true && fichaId in rota.get('travelers', []) && x * x + y * y <= 2500;
+      }
+      function avisoJunto(data) {
+        let aviso = /databases/$(database)/documents/vigia_vilas/$(data.vilaId)/registros/$(data.avisoId);
+        return data.avisoId.matches('^[A-Za-z0-9]{20}$') && !exists(aviso) && existsAfter(aviso)
+          && existsAfter(/databases/$(database)/documents/vigia_vilas/$(data.vilaId)/identidades/$(data.avisoId));
+      }
+      function tentativaValida() {
+        let data = request.resource.data;
+        let ficha = get(/databases/$(database)/documents/fichas/$(data.fichaId)).data;
+        let vila = get(/databases/$(database)/documents/map_locations/$(data.vilaId)).data;
+        return data.keys().hasOnly(['vilaId', 'fichaId', 'metodo', 'forca', 'rotaId', 'avisoId', 'familia', 'indice', 'criadoEm'])
+          && espiaoId == data.vilaId + '__' + request.auth.uid
+          && data.criadoEm == request.time
+          && vila.type == 'vila'
+          && ownsFicha(data.fichaId) && !isLegacyFrozen(ficha)
+          && metodoValido(data, ficha)
+          && data.forca == modificador(ficha.atributosBase.per + (data.metodo == 'infiltrado' ? ficha.atributosBase.agi : 0) + 30)   // BONUS_ESPIAO
+          && chegouLa(data.rotaId, data.fichaId, vila)
+          && avisoJunto(data);
+      }
+      allow get: if request.auth != null && (espiaoId.split('__')[1] == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if request.auth != null && tentativaValida();
+      allow update: if request.auth != null && request.time >= resource.data.criadoEm + duration.value(24, 'h') && tentativaValida();
+      allow delete: if isAdmin();
+    }
+
+    // Gravado em toda espionagem; só aparece para os moradores se a vila tiver o prédio de sensor.
+    match /vigia_vilas/{vilaId} {
+      function comSensor() {
+        return get(/databases/$(database)/documents/vila_defesas/$(vilaId)).data.sensor == true;
+      }
+      function tentativaJunto(avisoId) {
+        return getAfter(/databases/$(database)/documents/espionagens/$(vilaId + '__' + request.auth.uid)).data;
+      }
+      match /registros/{avisoId} {
+        allow read: if request.auth != null && (isAdmin() || (comSensor() && moradorDaVila(vilaId)));
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly(['meio', 'criadoEm'])
+          && request.resource.data.criadoEm == request.time
+          && tentativaJunto(avisoId).avisoId == avisoId
+          && request.resource.data.meio == (tentativaJunto(avisoId).metodo == 'animal' ? 'animal' : 'pessoa');
+      }
+      match /identidades/{avisoId} {
+        function escondeRastro(fichaId) {
+          let tem = get(/databases/$(database)/documents/fichas/$(fichaId)).data.get('skills', {}).get('contrarrastreamento', 0);
+          return (tem is map ? tem.get('level', 0) : tem) >= 3;
+        }
+        // O nome só aparece para o líder, com sensor, quando o espião perdeu e não apagou os rastros.
+        function espiaoPego() {
+          let defesas = get(/databases/$(database)/documents/vila_defesas/$(vilaId)).data;
+          return defesas.sensor == true && resource.data.oculto == false
+            && (defesas.barreira == true || resource.data.forca < defesas.vigilancia);
+        }
+        allow get: if request.auth != null && (isAdmin() || (espiaoPego()
+          && get(/databases/$(database)/documents/map_locations/$(vilaId)).data.creatorId == request.auth.uid));
+        allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly(['fichaId', 'nick', 'forca', 'oculto', 'criadoEm'])
+          && request.resource.data.criadoEm == request.time
+          && tentativaJunto(avisoId).avisoId == avisoId
+          && request.resource.data.fichaId == tentativaJunto(avisoId).fichaId
+          && request.resource.data.forca == tentativaJunto(avisoId).forca
+          && request.resource.data.nick == get(/databases/$(database)/documents/fichas/$(request.resource.data.fichaId)).data.nick
+          && request.resource.data.oculto == escondeRastro(request.resource.data.fichaId);
+      }
+    }
+
     match /guild_stock/{villageId} {
       function stockVillage() {
         return get(/databases/$(database)/documents/map_locations/$(villageId)).data;
       }
       function isStockCreator(village) {
         return village.get('creatorId', '') == request.auth.uid;
-      }
-      // A lista de membros guarda o id da ficha, que pode ser uma ficha vinculada à conta.
-      function isLinkedMember(members) {
-        let linksPath = /databases/$(database)/documents/user_account_links/$(request.auth.uid);
-        return exists(linksPath)
-          && (get(linksPath).data.get('fichas', []).hasAny(members)
-            || get(linksPath).data.get('primaryUID', '') in members);
-      }
-      // Ficha ativa do mesmo clã do povoado, que não escolheu começar como errante.
-      function isClanFicha(fichaId, cla) {
-        let ficha = get(/databases/$(database)/documents/fichas/$(fichaId)).data;
-        return ficha.get('cla', '') == cla
-          && !isLegacyFrozen(ficha)
-          && ficha.get('origem', {}).get('tipo', '') != 'errante'
-          && !banidoDaVila(villageId, fichaId);
-      }
-      // Olha a ficha da conta e as 3 últimas vinculadas (o Firestore limita as leituras por pedido).
-      function isClanMember(cla) {
-        let uid = request.auth.uid;
-        let links = get(/databases/$(database)/documents/user_account_links/$(uid)).data.get('fichas', []);
-        return cla != '' && (isClanFicha(uid, cla)
-          || (links.size() > 0 && isClanFicha(links[links.size() - 1], cla))
-          || (links.size() > 1 && isClanFicha(links[links.size() - 2], cla))
-          || (links.size() > 2 && isClanFicha(links[links.size() - 3], cla)));
       }
       function isStockLeader(village) {
         return isStockCreator(village)
@@ -867,13 +996,13 @@ service cloud.firestore {
           isStockLeader(village)
           || request.auth.uid in members
           || isLinkedMember(members)
-          || isClanMember(village.get('cla', ''))
+          || isClanMember(villageId, village.get('cla', ''))
         );
       }
       // Consulta: também quem criou a vila, para a ADM acompanhar as obras no mapa.
       function canReadStock() {
         let village = stockVillage();
-        return (village.type == 'vila' && isStockCreator(village)) || isStockMember();
+        return (village.type == 'vila' && isStockCreator(village)) || isStockMember() || espiaoVe(villageId, 3);
       }
       // Gastos: quem criou a vila e os vice-líderes, como antes.
       function canSpendStock() {
@@ -887,7 +1016,7 @@ service cloud.firestore {
       function isVillageFicha(fichaId, village) {
         return village.type == 'vila' && ownsFicha(fichaId)
           && (fichaId in village.get('members', []) || isStockLeader(village)
-            || (village.get('cla', '') != '' && isClanFicha(fichaId, village.cla)))
+            || (village.get('cla', '') != '' && isClanFicha(villageId, fichaId, village.cla)))
           && !banidoDaVila(villageId, fichaId);
       }
       // Quem não pode gastar só tira do estoque roubando, e o roubo desconta a AP na mesma gravação.
@@ -1156,6 +1285,13 @@ service cloud.firestore {
             && request.resource.data.memberNicks is list
             && request.resource.data.memberNicks.size() == request.resource.data.members.size());
     }
+    // Convidados do líder: veem a vila por dentro sem fazer parte dela.
+    function validGuests() {
+      return !locChanged().hasAny(['convidados', 'convidadosNicks'])
+        || (request.resource.data.convidados is list && request.resource.data.convidados.size() <= 40
+          && request.resource.data.convidadosNicks is list
+          && request.resource.data.convidadosNicks.size() == request.resource.data.convidados.size());
+    }
     function validVices() {
       return !locChanged().hasAny(['vices', 'members'])
         || (request.resource.data.get('vices', []) is list
@@ -1174,8 +1310,8 @@ service cloud.firestore {
       // Dono da vila: cor, lote central (★, "dx,dy"), membros, vice-líderes e escala (calculada; nunca reino).
       allow update: if request.auth != null && !isAdminOnlyVillage(locationId)
         && resource.data.creatorId == request.auth.uid
-        && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale', 'materialPreferido', 'obraAtual'])
-        && validMemberLists() && validVices() && validPlayerScale()
+        && locChanged().hasOnly(['color', 'centerLot', 'members', 'memberNicks', 'vices', 'scale', 'materialPreferido', 'obraAtual', 'convidados', 'convidadosNicks'])
+        && validGuests() && validMemberLists() && validVices() && validPlayerScale()
         && (!locChanged().hasAny(['materialPreferido']) || (request.resource.data.materialPreferido is string
             && request.resource.data.materialPreferido.matches('^[a-z0-9_-]{0,100}$')))
         && (!locChanged().hasAny(['obraAtual']) || (request.resource.data.obraAtual is string
@@ -1224,7 +1360,7 @@ service cloud.firestore {
 
     // Lotes da vila: mapas vizinhos ao mapa central, abertos pelo dono da vila (ou ADM).
     match /map_village_lots/{lotId} {
-      allow read: if request.auth != null;
+      allow read: if request.auth != null && (isAdmin() || veVilaPorDentro(resource.data.locationId, 1));
       allow create, update: if isAdmin();
       allow delete: if isAdmin();
     }
@@ -1287,7 +1423,8 @@ service cloud.firestore {
     }
 
     match /map_region_designs/{locationId} {
-      allow read: if request.auth != null;
+      allow read: if request.auth != null && (isAdmin()
+        || !exists(/databases/$(database)/documents/map_locations/$(locationId)) || veVilaPorDentro(locationId, 1));
       allow create, update: if isAdmin();
       allow delete: if isAdmin();
     }

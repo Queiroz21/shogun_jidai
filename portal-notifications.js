@@ -1,6 +1,7 @@
 import { auth, db } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
-import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap4";
+import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap5";
+import { avisosDaVila, nomeDoEspiao, temSensor } from "./espionagem.js?v=espiao1";
 import { ehPresente, mostrarPresente, presenteLiberado } from "./natal.js?v=natal3";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { collection, doc, limit, onSnapshot, orderBy, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -73,6 +74,31 @@ async function ouvirRoubos(uid, ativa, byFicha, dismissed, render) {
       const dados = item.data();
       return { id:item.id, vilaId, vilaNome:vila.name ?? vilaId, em:dados.createdAt, texto:dados.reason.replace(/^Roubo: /, "") };
     })).catch(falha), falha));
+  }
+}
+
+// Sensor: os moradores sabem que alguém vigiou a vila; o líder também vê se foi pessoa ou animal e, se o espião falhou, quem foi.
+async function ouvirEspioes(uid, ativa, byFicha, dismissed, render) {
+  const avisos = new Map();
+  const vilas = await vilasDaFicha(uid, ativa);
+  for (const [vilaId, vila] of vilas) {
+    if (!await temSensor(vilaId) || sessionUid !== uid) continue;
+    const nome = vila.name ?? vilaId, lider = vila.creatorId === uid;
+    stopListening.push(onSnapshot(avisosDaVila(vilaId), async snapshot => {
+      const vistos = new Set([...readSeen(uid), ...dismissed]);
+      for (const item of snapshot.docs) {
+        const id = `espiao-${item.id}`, { meio, criadoEm } = item.data();
+        if (!criadoEm || Date.now() - criadoEm.toMillis() > SETE_DIAS || vistos.has(id) || avisos.has(id)) continue;
+        const nick = lider ? await nomeDoEspiao(vilaId, item.id).catch(() => "") : "";
+        avisos.set(id, { id, receiverId:ativa.id, createdAt:criadoEm, title:`O sensor de ${nome} disparou`,
+          message:!lider ? "Algo ou alguém que não é daqui vigiou a vila."
+            : nick ? `${nick} tentou espionar a vila${meio === "animal" ? " com um animal" : ""} e falhou. Só você, líder, recebe o nome.`
+            : `${meio === "animal" ? "Um animal" : "Uma pessoa"} de fora vigiou a vila. Não deu para saber quem foi.`,
+          link:"mapa.html", linkLabel:"Abrir o mapa" });
+      }
+      byFicha.set("espioes", [...avisos.values()]);
+      render();
+    }, error => console.warn("Avisos do sensor indisponíveis", error)));
   }
 }
 
@@ -185,6 +211,7 @@ async function listenForNotices(user) {
     },
     error => console.warn(`Avisos da ficha ${id} indisponíveis`, error)
   ));
+  if (ativa.ficha) ouvirEspioes(user.uid, ativa, byFicha, dismissed, render).catch(error => console.warn("Avisos do sensor indisponíveis", error));
   if (ativa.ficha) ouvirRoubos(user.uid, ativa, byFicha, dismissed, render).catch(error => console.warn("Alarme de roubo indisponível", error));
 }
 

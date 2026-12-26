@@ -588,7 +588,7 @@ body.map-page #top-header { position:sticky; }
   .region-window .region-header-actions { flex-wrap:nowrap; }
   .region-window header .region-header-actions button { min-height:40px; font-size:13px; padding:6px 10px; }
   .region-window header #close-region { width:40px; height:40px; padding:0; font-size:20px; }
-  .region-window:not(.show-details) > header > div:first-child > div > :not(h2,.region-biome,#open-kitchen),
+  .region-window:not(.show-details) > header > div:first-child > div > :not(h2,.region-biome,.region-spying,#open-kitchen),
   .region-window:not(.show-details) > header :is(#export-region-map,#delete-location) { display:none; }
   .region-window:not(.show-details) .region-biome { box-sizing:border-box; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .region-window:not(.show-details) > :is(#village-lots,#region-stock) { display:none; }
@@ -712,3 +712,28 @@ li.marcada .merchant-image i:nth-of-type(3) { left:72%; animation-delay:-2s; }
 #merchant-dialog.negro .merchant-road { height:132px; background:radial-gradient(circle at 82% 26%,#b9ffd0 0 15px,#4fd07f66 16px,transparent 60px),linear-gradient(#0a1a14 0 60%,#101a12 60% 76%,#1a1712 76%); }
 #merchant-dialog.negro .merchant-cart { width:216px; height:108px; }
 @media (prefers-reduced-motion:reduce) { .merchant-pin.negro, #merchant-dialog.negro li.marcada, #merchant-dialog.negro li.marcada :is(img, i, .merchant-image) { animation:none; } .merchant-pin.negro, li.marcada .merchant-image { filter:drop-shadow(0 0 5px #5dff94); } }
+/* Vila alheia: janela de fora e espionagem */
+#closed-village { box-sizing:border-box; width:min(440px,calc(100% - 28px)); max-height:calc(100dvh - 28px); overflow-y:auto; color:#fff; background:#1a1226; border:1px solid #b18abb; border-radius:12px; }
+#closed-village::backdrop { background:rgba(0,0,0,.72); }
+#closed-village header { display:flex; align-items:center; gap:12px; }
+#closed-village header > div { flex:1; min-width:0; }
+#closed-village h2 { margin:0; font-size:20px; }
+#closed-village h3 { margin:14px 0 8px; font-size:16px; color:#ffcf71; }
+#closed-village p { margin:6px 0; font-size:14px; line-height:1.5; }
+#closed-village-facts { color:#d9c8e4; }
+#close-closed-village { align-self:flex-start; min-width:40px; min-height:40px; color:#fff; background:none; border:0; font-size:22px; cursor:pointer; }
+#closed-village .closed-village-warning { padding:9px 11px; background:rgba(255,179,71,.12); border-radius:8px; color:#ffd99a; }
+#closed-village .closed-village-error { color:#ff9d9d; }
+.spy-methods { display:grid; gap:8px; }
+.spy-method { display:grid; grid-template-columns:34px 1fr; gap:2px 8px; padding:10px 12px; text-align:left; color:#fff; background:#2c1e3d; border:1px solid #6d5180; border-radius:9px; cursor:pointer; }
+.spy-method:hover:not(:disabled), .spy-method:focus-visible { border-color:#ffcf71; }
+.spy-method:disabled { cursor:not-allowed; background:#211830; border-color:#43334f; }
+.spy-method:disabled b, .spy-method:disabled .spy-icon { opacity:.6; }
+.spy-icon { grid-row:span 2; align-self:center; font-size:22px; }
+.spy-method small { color:#d0bfdc; font-size:13px; }
+.spy-enter { min-height:42px; padding:8px 18px; color:#20120a; background:#ffcf71; border:0; border-radius:8px; font-weight:700; cursor:pointer; }
+.region-spying { margin:8px 0 0; padding:8px 11px; background:rgba(255,179,71,.14); border-radius:8px; color:#ffd99a; font-size:13px; }
+.village-guests ul { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+.village-guests li { display:flex; align-items:center; gap:4px; padding:2px 4px 2px 10px; border-radius:999px; background:rgba(255,255,255,.08); }
+.village-guests li button { min-width:26px; min-height:26px; color:#fff; background:none; border:0; cursor:pointer; }
+.village-guests:empty { display:none; }

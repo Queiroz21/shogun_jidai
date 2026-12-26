@@ -2,6 +2,7 @@
 // ap_vilas/{vilaId}__{fichaId}: total atual. .../historico/{id}: cada ganho ou perda, imutável.
 import { db } from "./oauth.js";
 import { fichaCriadora } from "./ficha-ativa.js";
+import { indiceDaVila } from "./espionagem.js?v=espiao1";
 import { stageStockChange, stockEntries } from "./estoque-vila.js?v=ap1";
 import { AP, PREDIOS_DE_ALARME, ehNukenin, faixaAP, rankAP, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap1";
 import {
@@ -61,6 +62,8 @@ export async function registrosDaVila(vilaId) {
 
 // A vila tem um prédio de alarme construído no mapa central ou em algum lote?
 export async function temAlarme(vilaId) {
+  const indice = await indiceDaVila(vilaId);
+  if (indice) return PREDIOS_DE_ALARME.some(id => indice.predios.includes(id));
   const [central, lotes] = await Promise.all([
     getDoc(doc(db, "map_region_designs", vilaId)),
     getDocs(query(collection(db, "map_village_lots"), where("locationId", "==", vilaId), limit(200)))
