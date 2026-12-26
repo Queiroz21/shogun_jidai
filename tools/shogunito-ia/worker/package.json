@@ -1,0 +1,11 @@
+{
+  "name": "shogunito",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "indice": "node ../gerar-indice.mjs",
+    "test": "node --test ../testes/servico.test.mjs",
+    "deploy": "npm run indice && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4.36.0" }
+}

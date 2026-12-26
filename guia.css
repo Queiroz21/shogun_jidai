@@ -48,3 +48,5 @@ html[data-guide-embedded], [data-guide-embedded] body { height: 100%; background
   .guide-chat--panel { grid-template-rows: minmax(0, 1fr) auto; }
   .guide-chat--panel .guide-questions { display: none; }
 }
+.guide-ai-text { margin:0; white-space:pre-line; }
+.guide-ai-notice { display:block; margin-top:.5rem; opacity:.75; }

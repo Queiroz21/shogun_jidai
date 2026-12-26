@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "shogunito",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "COTA", "class_name": "Cota" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Cota"] }],
+  "vars": {
+    "ORIGENS": "https://queiroz21.github.io",
+    // Só modelos aceitos no plano grátis. Os custos vêm da tabela de preços do Workers AI, em neurônios por milhão de tokens.
+    "MODELO": "@cf/google/gemma-4-26b-a4b-it",
+    "NEURONIOS_ENTRADA": "9091",
+    "NEURONIOS_SAIDA": "27273",
+    "MAX_SAIDA": "300",
+    // A Cloudflare dá 10.000 por dia. Parar em 9.000 deixa folga para diferença de contagem.
+    "TETO_NEURONIOS": "9000",
+    "POR_PESSOA": "30",
+    "INTERVALO_MS": "4000"
+  }
+}

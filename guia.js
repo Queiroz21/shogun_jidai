@@ -3,6 +3,7 @@ import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=sho
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
+import { aiEnabled, askAi } from "./guia-ia.js?v=ia1";
 import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=jutsus1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -203,6 +204,7 @@ export function mountGuide(root, { embedded = false } = {}) {
   let pendingRecipe = null;
   let focusedRecipe = null;
   let pendingTraining = "";
+  let lastQuestion = "";
   loadGuideData();
 
   function message(text, question = false) {
@@ -261,6 +263,22 @@ export function mountGuide(root, { embedded = false } = {}) {
     sources.setAttribute("aria-label", "Referências da Wiki");
     for (const [label, url] of analysis.sources) sources.append(reference(label, url));
     response.append(sources);
+  }
+
+  function renderAi(response, answer) {
+    const text = document.createElement("p");
+    text.className = "guide-ai-text";
+    text.textContent = answer.text;
+    response.replaceChildren(text);
+    if (!answer.sources.length) return;
+    const sources = document.createElement("div");
+    sources.className = "guide-sources";
+    sources.setAttribute("aria-label", "Referências da Wiki");
+    for (const [title, url] of answer.sources) sources.append(reference(title, url));
+    const notice = document.createElement("small");
+    notice.className = "guide-ai-notice";
+    notice.textContent = "Resposta escrita por IA com base na Wiki. Confira os links antes de decidir algo na cena.";
+    response.append(sources, notice);
   }
 
   function submitChoice(number) {
@@ -357,6 +375,8 @@ export function mountGuide(root, { embedded = false } = {}) {
     if (!question || submit.disabled) return;
     submit.disabled = true;
     input.value = "";
+    const previousQuestion = lastQuestion;
+    lastQuestion = question;
     const chooser = pendingRecipe ?? pendingTechnique;
     const selection = chooser ? confirmChoice(question, chooser.options) : null;
     log.querySelectorAll(".guide-choices button:not(:disabled)").forEach(button => { button.disabled = true; });
@@ -414,7 +434,8 @@ export function mountGuide(root, { embedded = false } = {}) {
       }
       const complete = await waitForGuideData();
       const resolvedRecipe = recipeRequest(question, recipeBook, focusedRecipe);
-      if (resolvedRecipe) {
+      const unknownRecipe = resolvedRecipe?.kind === "unknown";
+      if (resolvedRecipe && !(aiEnabled && unknownRecipe)) {
         presentRecipe(response, resolvedRecipe);
         return;
       }
@@ -446,6 +467,23 @@ export function mountGuide(root, { embedded = false } = {}) {
       const firstMatch = matches[0];
       const catalogMatch = firstMatch && !firstMatch.url.startsWith("index.html#") && firstMatch.titleWords.every(word => words(question).includes(word));
       const picked = request?.slots.some(slot => slot.article);
+      // Cálculos e verbetes certos continuam na busca. A IA fica com as perguntas abertas e, se falhar, a busca segue daqui.
+      const named = picked && request.slots.every(({ article }) => article && [article.name, article.japanese].some(name =>
+        name && words(name).length && words(name).every(word => words(question).includes(word))));
+      if (aiEnabled && !analysis && !named) {
+        const answer = await askAi(question, previousQuestion);
+        if (answer) {
+          focusedTechniques = [];
+          focusedRecipe = null;
+          combatContext = null;
+          renderAi(response, answer);
+          return;
+        }
+        if (unknownRecipe) {
+          presentRecipe(response, resolvedRecipe);
+          return;
+        }
+      }
       const strongReference = firstMatch && firstMatch.titleWords.some(word => word.length >= 5 && words(question).includes(word));
       if (request && (picked || (!catalogMatch && !strongReference && !analysis))) {
         presentTechniques(response, request);

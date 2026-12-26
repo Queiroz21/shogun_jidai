@@ -1,0 +1,21 @@
+# Shogunito com IA (Cloudflare Workers AI, plano grátis)
+
+O site manda a pergunta para um serviço pequeno na Cloudflare. O serviço separa os trechos da Wiki, pede a resposta ao modelo e devolve o texto com os links. Se algo falhar ou a cota acabar, o chat segue com a busca de sempre.
+
+- `gerar-indice.mjs` transforma a Wiki em trechos. Rode de novo quando mudar regra, verbete ou catálogo. Jutsus criados pelos jogadores ficam no Firestore e não entram.
+- `worker/` é o serviço. `testes/` sobe o serviço no PC com um modelo de mentira, sem conta e sem gastar cota.
+- `guia-ia.js`, na raiz, guarda o endereço do serviço. Vazio, a IA fica desligada.
+
+## Custo
+Use uma conta no plano Workers Free, sem cartão. Nesse plano o Workers AI dá 10.000 neurônios por dia e recusa o que passar. O serviço para antes, em 9.000. Não ative Workers Paid nem créditos do AI Gateway: só com eles existe cobrança.
+
+## Segurança
+- Não há chave no site nem no código. O acesso ao modelo é o vínculo `AI` da conta.
+- Limites: 30 perguntas por pessoa por dia, 4 segundos entre elas e um teto para o site inteiro. O IP vira um código que muda todo dia.
+- A checagem de origem barra outros sites. Um programa pode falsificar a origem, por isso existem os limites acima.
+
+## Ligar
+1. Em `worker/`: `npm install`, `npx wrangler login`, `npm test`, `npm run deploy`.
+2. Copie o endereço `https://shogunito.<conta>.workers.dev` para `endpoint` em `guia-ia.js`.
+3. Troque o `?v=` de `guia.js`, `guia.css` e `guia-flutuante.js` nas páginas.
+4. Para desligar, deixe `endpoint` vazio.
