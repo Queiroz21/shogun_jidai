@@ -1,3 +1,4 @@
+import { areaQuery, clanQuery, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=consultas1";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=shogunito";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
@@ -11,6 +12,9 @@ const words = value => [...new Set(tokenize(value).filter(word => !stopWords.has
 const compact = text => String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 260);
 const records = new Map();
 let techniqueIndex = [];
+let catalog = {};
+let activeUser;
+let readFicha;
 let recipeBook;
 let recipeBookComplete = false;
 function add(title, url, answer, keywords = "", text = "", priority = 0) {
@@ -53,7 +57,8 @@ const get = async name => {
 };
 
 async function importCatalogs() {
-  const [craft, gathering, trades, zones, skills] = await Promise.all(["craft", "coleta-mundo", "oficios", "zonas-mundo", "skills"].map(name => get(name).catch(() => null)));
+  const [craft, gathering, trades, zones, skills, clans, lore] = await Promise.all(["craft", "coleta-mundo", "oficios", "zonas-mundo", "skills", "clas", "clas-historia"].map(name => get(name).catch(() => null)));
+  catalog = { zones, animals:trades?.animais, clans, lore };
   recipeBook = buildRecipeBook(craft, gathering, trades, zones);
   recipeBookComplete = Boolean(craft && trades);
   const places = [...(craft?.locais ?? []), ...(gathering?.minas ?? []), ...(gathering?.locais_novos ?? [])];
@@ -80,13 +85,14 @@ async function importCatalogs() {
     }
   }
   for (const skill of skills ?? []) add(skill.name, "arvore_habilidade.html", "Abra a árvore para ver os requisitos e os estágios disponíveis.", "skill ramo habilidade");
-  return [craft, gathering, trades, zones, skills].every(Boolean);
+  return [craft, gathering, trades, zones, skills, clans, lore].every(Boolean);
 }
 
 if (location.protocol !== "file:") import("./oauth.js").then(({ observeSession, db }) => {
   if (!db) return;
   let revision = 0;
   observeSession(async user => {
+    activeUser = user?.uid;
     const read = ++revision;
     for (const [key, record] of records) {
       if (record.url.startsWith("arvore_habilidade.html?skill=")) records.delete(key);
@@ -110,6 +116,18 @@ if (location.protocol !== "file:") import("./oauth.js").then(({ observeSession, 
   });
 }).catch(error => console.warn("Consulta de sessão indisponível.", error));
 
+async function currentFicha() {
+  const uid = activeUser;
+  if (!uid) return null;
+  try {
+    readFicha ??= (await import("./ficha-ativa.js")).fichaAtiva;
+    const { ficha } = await readFicha(uid);
+    return uid === activeUser ? ficha : null;
+  } catch {
+    return null;
+  }
+}
+
 function find(query) {
   const terms = words(query);
   if (!terms.length) return [];
@@ -121,8 +139,9 @@ function find(query) {
       : record.text.includes(term) ? 2 : 0);
     const matches = scores.filter(Boolean).length;
     const hasStrongMatch = scores.some(score => score >= 6);
-    const coversTitle = record.titleWords.length > 1 && record.titleWords.every(word => terms.includes(word));
-    return (coversTitle || matches >= Math.ceil(terms.length / 2)) && hasStrongMatch
+    const coversTitle = record.titleWords.length > 0 && record.titleWords.every(word => terms.includes(word));
+    const named = record.titleWords.some(word => word.length >= 5 && terms.includes(word));
+    return (coversTitle || named || matches >= Math.ceil(terms.length / 2)) && hasStrongMatch
       ? [{ ...record, score:scores.reduce((a, b) => a + b, 0) + matches * 5 + record.priority + (coversTitle ? 10 : 0) }]
       : [];
   }).sort((a, b) => b.score - a.score).slice(0, 3);
@@ -158,6 +177,7 @@ export function mountGuide(root, { embedded = false } = {}) {
     root.innerHTML = `<div class="guide-questions" aria-label="Exemplos de perguntas">
       <button type="button">Bola de Fogo contra Parede de Água</button>
       <button type="button">Onde encontro Madeira Densa?</button>
+      <button type="button">Quantos fillers para rank C?</button>
       <button type="button">Como funciona a guarda?</button>
       <button type="button">Como construir no Povoado?</button>
       <button type="button">Receita de Pomada Simples</button>
@@ -165,7 +185,7 @@ export function mountGuide(root, { embedded = false } = {}) {
       <button type="button">Como montar a Guardiã Ancestral?</button>
     </div>
     <div id="guide-log" class="guide-log" role="log" aria-label="Conversa" tabindex="0">
-      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso achar e comparar jutsus, explicar receitas, validar ingredientes e apontar onde consegui-los. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
+      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso calcular fillers, consultar clãs e presas por território, comparar jutsus e verificar receitas e ingredientes. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
     </div>
     <form id="guide-form" class="guide-form">
       <label for="guide-question">Sua pergunta</label>
@@ -182,6 +202,7 @@ export function mountGuide(root, { embedded = false } = {}) {
   let pendingTechnique = null;
   let pendingRecipe = null;
   let focusedRecipe = null;
+  let pendingTraining = "";
   loadGuideData();
 
   function message(text, question = false) {
@@ -371,6 +392,15 @@ export function mountGuide(root, { embedded = false } = {}) {
           return;
         }
       }
+      if (pendingTraining && /\b(?:nivel|lvl|lv|level|nv|basico|intermediario|avancado|mestre|rank|complexidade)\b|^[edcbas]$/i.test(normalize(question))) {
+        const reply = /^[edcbas]$/i.test(question) ? "rank " + question : question;
+        const answer = trainingAnswer(pendingTraining + " " + reply, await currentFicha());
+        pendingTraining = answer.needsDetails ? pendingTraining + " " + reply : "";
+        response.textContent = answer.message;
+        response.append(document.createElement("br"), reference(...answer.links[0]));
+        return;
+      }
+      pendingTraining = "";
       const recipe = recipeRequest(question, recipeBook, focusedRecipe);
       if (recipe && recipe.kind !== "unknown") {
         presentRecipe(response, recipe);
@@ -388,12 +418,36 @@ export function mountGuide(root, { embedded = false } = {}) {
         presentRecipe(response, resolvedRecipe);
         return;
       }
+      const query = normalize(question);
+      const training = trainingQuestion(question);
+      const subject = areaQuery(question, catalog.zones, catalog.animals)
+        ?? clanQuery(question, catalog.clans, catalog.lore);
+      const bento = /\bbentos?\b/.test(query) && !/\b(?:ingredientes?|receitas?|preparo|preparar|fazer|serve|cozinhar|fabricar)\b/.test(query);
+      const answer = training ? trainingAnswer(question, await currentFicha(), techniqueRequest(question, techniqueIndex)?.slots[0]?.article)
+        : subject ?? (bento ? {
+          message:"O bentô alimenta um viajante durante a rota. Leve um por pessoa, do rank exigido pela viagem ou superior. Você pode prepará-lo na própria cena. Uma caçada ou expedição simples até rank C na sua região dispensa bentô se durar menos de um dia inteiro.",
+          links:[["Bentos e receitas", "oficios.html#bentos"], ["Regra de viagem", "exploracao.html#bentos-em-cena"]]
+        } : null);
+      if (answer) {
+        if (training && answer.needsDetails) pendingTraining = question;
+        focusedTechniques = [];
+        focusedRecipe = null;
+        combatContext = null;
+        response.textContent = answer.message;
+        response.style.whiteSpace = "pre-line";
+        const links = document.createElement("div");
+        links.className = "guide-sources";
+        for (const [title, url] of answer.links) links.append(reference(title, url));
+        response.append(links);
+        return;
+      }
       const matches = find(question);
       const request = techniqueRequest(question, techniqueIndex, focusedTechniques);
       const firstMatch = matches[0];
       const catalogMatch = firstMatch && !firstMatch.url.startsWith("index.html#") && firstMatch.titleWords.every(word => words(question).includes(word));
       const picked = request?.slots.some(slot => slot.article);
-      if (request && (picked || (!catalogMatch && !analysis))) {
+      const strongReference = firstMatch && firstMatch.titleWords.some(word => word.length >= 5 && words(question).includes(word));
+      if (request && (picked || (!catalogMatch && !strongReference && !analysis))) {
         presentTechniques(response, request);
         return;
       }

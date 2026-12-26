@@ -185,7 +185,7 @@
     setupPortalNavigation(banner);
     if (location.protocol !== "file:") import("./portal-notifications.js?v=natal3").catch(error => console.warn("Avisos do portal indisponíveis", error));
     if (!document.querySelector(".wiki-guide")) {
-      import("./guia-flutuante.js?v=ap1").catch(error => console.warn("Guia da Wiki indisponível.", error));
+      import("./guia-flutuante.js?v=consultas1").catch(error => console.warn("Guia da Wiki indisponível.", error));
     }
   });
 
