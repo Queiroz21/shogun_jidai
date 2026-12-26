@@ -147,9 +147,9 @@ def campo_usuarios(texto):
 
 
 def quem_usa(texto):
-    """(personagens da obra, personagens só dos jogos, é jutsu básico). Parceiros, invocações e meios ficam de fora."""
+    """(personagens da obra, personagens só dos jogos, é jutsu básico, quem copia com o Sharingan). Parceiros, invocações e meios ficam de fora."""
     campo = campo_usuarios(texto)
-    obra, jogos = [], []
+    obra, jogos, copias = [], [], []
     for parte in re.split(r"<br\s*/?>|\n|\*", campo):
         midia = re.search(r"\{\{Aparição\|([^{}]*)", parte)
         limpa = re.sub(r"<small>.*?</small>", "", parte)
@@ -165,7 +165,9 @@ def quem_usa(texto):
             pessoa = MESMA_PESSOA.get(nome, nome)
             if nome and ":" not in nome.split(" ")[0] and pessoa not in destino:
                 destino.append(pessoa)
-    return obra, [n for n in jogos if n not in obra], "{{Jutsu Básico" in campo
+                if "{{Modo Sharingan" in parte:
+                    copias.append(pessoa)
+    return obra, [n for n in jogos if n not in obra], "{{Jutsu Básico" in campo, copias
 
 
 def usuarios(texto):
@@ -328,14 +330,15 @@ def gravar_origem(acervo, extras, textos, clas_jutsus, citados, cla_da_fonte, cl
 
     for i, nome in [*((j["id"], titulo(j["source"])) for j in acervo), *extras.items()]:
         texto = (textos.get(nome) or {}).get("text") or ""
-        obra, jogos, basico = quem_usa(texto)
+        obra, jogos, basico, copias = quem_usa(texto)
         # Clã que não existe no RPG (Ootsutsuki, Tenrou...) também é informação da fonte.
         ficha = [c for c in citados.get(i, re.findall(r"\{\{Ícone\|((?:Clã|Família) [^}|]*)", texto.split("\n== ")[0]))]
         clas = marca[i] or list(dict.fromkeys(cla_da_fonte(c) or nome_do_cla(c) for c in ficha))
         if not clas and nome.startswith("Estilo Cristal"):
             clas = ["Guren"]
         dados = {"clas": clas, "linhagem": [c for c in estilo[i] if c not in clas],
-                 "obra": [numero(p) for p in obra], "jogos": [numero(p) for p in jogos], "basico": basico}
+                 "obra": [numero(p) for p in obra], "jogos": [numero(p) for p in jogos], "basico": basico,
+                 "copias": [numero(p) for p in copias]}
         dados = {k: v for k, v in dados.items() if v}
         if dados:
             jutsus[i] = dados

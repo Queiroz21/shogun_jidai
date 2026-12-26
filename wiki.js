@@ -241,7 +241,7 @@ function usersTable(origem, people, label) {
   const clans = new Map();
   for (const [name, clan] of people) {
     if (!clans.has(clan)) clans.set(clan, []);
-    clans.get(clan).push(name);
+    clans.get(clan).push(origem.copias.has(name) ? `${name} (cópia com Sharingan)` : name);
   }
   const weight = ([clan, names]) => !clan ? -1 : names.length + (origem.clas.includes(clan) ? 1000 : 0);
   const table = element("table");
