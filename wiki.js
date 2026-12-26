@@ -55,6 +55,7 @@ const affinityGroups = [
 // Jutsu com Rank definido pela staff conta como aprovado.
 const stateOf = article => article.status === "Aprovada" || rankedJutsus?.has(article.id) ? "Aprovada" : "Em revisão";
 const facetValues = {
+  "clan-filter": article => [...(article.origem?.clas ?? []), ...(article.origem?.linhagem ?? [])],
   "style-filter": article => article.styles ?? [],
   "rank-filter": article => article.rank ? [article.rank] : rankedJutsus?.has(article.id) ? [] : [unranked],
   "media-filter": article => article.media ?? [],
@@ -121,6 +122,10 @@ const searchText = new Map(articles.map(article => [
   normalized([article.name, article.japanese, ...(article.aliases ?? []), article.category, article.summary].join(" "))
 ]));
 
+const userText = new Map(articles.filter(article => article.origem).map(article => [
+  article.id, normalized([...article.origem.obra, ...article.origem.jogos].map(([name]) => name).join(" · "))
+]));
+
 function activeFilters() {
   return Object.entries(filters).filter(([, select]) => select.value)
     .map(([id, select]) => [id, select.value]);
@@ -130,11 +135,16 @@ function matchingArticles(section = currentSection, selections = activeFilters()
   if (section === "jutsus" && !rankedJutsus
     && selections.some(([id, value]) => id === "rank-filter" && value === unranked)) return [];
   const query = normalized(queries[section]);
-  return articles.filter(article =>
-    sectionOf(article) === section &&
-    searchText.get(article.id).includes(query) &&
-    (section === "skills" || selections.every(([id, value]) => facetValues[id](article).includes(value)))
-  );
+  const byName = [], byUser = [];
+  for (const article of articles) {
+    if (sectionOf(article) !== section) continue;
+    const named = searchText.get(article.id).includes(query);
+    if (!named && !userText.get(article.id)?.includes(query)) continue;
+    if (section === "jutsus" && !selections.every(([id, value]) => facetValues[id](article).includes(value))) continue;
+    (named ? byName : byUser).push(article);
+  }
+  // Quem busca um personagem vê primeiro os jutsus com o termo no nome e depois os que ele usa.
+  return [...byName, ...byUser];
 }
 
 function wantsUnranked() {
@@ -146,7 +156,7 @@ function loadRankedJutsus() {
   rankListState = "loading";
   rankedJutsus = undefined;
   rankChangesDuringLoad.clear();
-  import("./wiki-ranks.js?v=jutsus1").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
+  import("./wiki-ranks.js?v=origem1").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
     .then(approved => {
       for (const [id, rank] of rankChangesDuringLoad) {
         if (rank) approved.set(id, rank);
@@ -226,6 +236,42 @@ function fillAffinitySelect(select, values, selected) {
   select.value = selected;
 }
 
+// Personagens agrupados pelo clã, com os clãs do próprio jutsu primeiro.
+function usersTable(origem, people, label) {
+  const clans = new Map();
+  for (const [name, clan] of people) {
+    if (!clans.has(clan)) clans.set(clan, []);
+    clans.get(clan).push(name);
+  }
+  const weight = ([clan, names]) => !clan ? -1 : names.length + (origem.clas.includes(clan) ? 1000 : 0);
+  const table = element("table");
+  table.append(element("caption", label));
+  const header = table.createTHead().insertRow();
+  for (const name of ["Clã", "Personagens"]) {
+    const cell = element("th", name);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [clan, names] of [...clans].sort((a, b) => weight(b) - weight(a))) {
+    const row = body.insertRow();
+    row.insertCell().textContent = clan || "Sem clã na fonte";
+    const cell = row.insertCell();
+    cell.textContent = names.join(", ");
+    cell.dataset.semLinksCla = "";
+  }
+  return table;
+}
+
+function originSection(origem) {
+  const section = element("section", "", "jutsu-users jutsu-origin");
+  section.append(element("h2", "Quem usa na obra"));
+  if (origem.basico) section.append(element("p", "É um jutsu básico: qualquer ninja treinado pode conhecê-lo."));
+  if (origem.obra.length) section.append(usersTable(origem, origem.obra, "Mangá, anime, filmes e livros"));
+  if (origem.jogos.length) section.append(usersTable(origem, origem.jogos, "Só nos jogos"));
+  return section;
+}
+
 function renderNavigation(currentId, matches, currentArticle) {
   navigation.replaceChildren();
   const entries = currentArticle && (!wantsUnranked() || matches.includes(currentArticle))
@@ -282,7 +328,7 @@ function renderPage() {
     else link.removeAttribute("aria-current");
   }
   filterPanel.hidden = currentSection === "skills";
-  search.placeholder = currentSection === "skills" ? "Nome da Skill ou área" : "Nome, japonês ou estilo";
+  search.placeholder = currentSection === "skills" ? "Nome da Skill ou área" : "Jutsu, personagem ou estilo";
   const selections = activeFilters();
   if (wantsUnranked() && rankListState === "idle") loadRankedJutsus();
   const matches = matchingArticles(currentSection, selections);
@@ -418,7 +464,7 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=jutsus1").then(({ mountJutsuRank, showPublicSheet, showJutsuUsers }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
+      import("./wiki-ranks.js?v=origem1").then(({ mountJutsuRank, showPublicSheet, showJutsuUsers }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
         if (rankListState === "loading") rankChangesDuringLoad.set(article.id, saved);
         if (saved) rankedJutsus?.set(article.id, saved);
         else rankedJutsus?.delete(article.id);
@@ -461,11 +507,14 @@ function renderPage() {
       if (standardLabels.some(standard => normalized(label).includes(standard))) continue;
     }
     const description = element("dd", value);
+    if (label === "Usuários na obra") description.dataset.semLinksCla = "";
     if (label === "Custo e dano no RPG" && value === "Em revisão") description.dataset.pendingCost = "";
     facts.append(element("dt", label), description);
   }
   const details = element("div");
   if (publicSheet) details.append(publicSheet, jutsuUsers);
+  const { origem } = article;
+  if (origem && (origem.basico || origem.obra.length || origem.jogos.length)) details.append(originSection(origem));
   for (const [title, description] of article.sections) {
     details.append(element("h2", title), element("p", description));
   }

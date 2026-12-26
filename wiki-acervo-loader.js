@@ -2,6 +2,7 @@ const catalogFiles = [
   ["wiki-fuinjutsu.js", () => typeof fuinjutsuArticles !== "undefined"],
   ["wiki-kekkai.js", () => typeof kekkaiArticles !== "undefined"],
   ["wiki-acervo.js?v=afinidades", () => typeof archiveJutsu !== "undefined"],
+  ["wiki-origem.js?v=origem1", () => typeof jutsuOrigem !== "undefined"],
   ["wiki-jutsus-teste.js?v=portoes2", () => typeof jutsuDrafts !== "undefined"],
   ["wiki-estilos.js?v=guias-de-mesa", () => typeof styleGuides !== "undefined"],
   ["wiki-skills-fisico.js?v=defesa-01", () => typeof physicalSkillArticles !== "undefined"]
@@ -68,7 +69,7 @@ async function loadCatalogFile(file, isLoaded, cache) {
 async function addCreatedJutsus() {
   if (location.protocol === "file:") return;
   const limit = new Promise(resolve => setTimeout(resolve, 4000, []));
-  const created = await Promise.race([import("./wiki-ranks.js?v=jutsus1").then(({ listCreatedJutsus }) => listCreatedJutsus()), limit])
+  const created = await Promise.race([import("./wiki-ranks.js?v=origem1").then(({ listCreatedJutsus }) => listCreatedJutsus()), limit])
     .catch(error => { console.warn("Não foi possível carregar os jutsus criados no RPG", error); return []; });
   for (const entry of created) {
     if (articles.some(article => article.id === entry.id)) continue;
@@ -107,7 +108,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-mental.js?v=cozinheiro1");
     }
     if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
-    if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=molde-fluida1-elemental-expansao1");
+    if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=origem1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     await addCreatedJutsus();
     return { articles, styleGuides };

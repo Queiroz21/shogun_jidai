@@ -161,3 +161,33 @@ const articles = [
   ...kekkaiEntries,
   ...sourceArticles
 ];
+
+// Clã do jutsu e quem o usa na obra (wiki-origem.js). Sem o arquivo, os artigos abrem como antes.
+if (typeof jutsuOrigem !== "undefined") {
+  const pessoas = indices => (indices ?? []).map(indice => jutsuOrigem.pessoas[indice]);
+  const resumo = lista => {
+    const nomes = lista.slice(0, 5).map(([nome]) => nome).join(", ");
+    return lista.length > 5 ? `${nomes} e mais ${lista.length - 5}` : nomes;
+  };
+  for (const article of articles) {
+    if (!article.category.startsWith("Jutsu")) continue;
+    const dados = jutsuOrigem.jutsus[article.id] ?? {};
+    const clas = dados.clas ?? [];
+    const [obra, jogos] = [dados.obra, dados.jogos].map(indices => {
+      const lista = pessoas(indices);
+      // Quem é do clã do jutsu vem primeiro.
+      return [...lista.filter(([, cla]) => clas.includes(cla)), ...lista.filter(([, cla]) => !clas.includes(cla))];
+    });
+    // Técnica que só existe nos jogos: a fonte nem sempre repete isso ao lado de cada nome.
+    if (article.media?.length === 1 && article.media[0] === "Jogo") jogos.unshift(...obra.splice(0));
+    const semUso = !dados.basico && !obra.length && !jogos.length;
+    article.origem = { clas, linhagem: dados.linhagem ?? [], obra, jogos, basico: Boolean(dados.basico) };
+    article.facts = {
+      "Clã": clas.join(", ") || (semUso ? "Não informado" : "Nenhum clã específico"),
+      ...(dados.linhagem ? { "Linhagem ligada a": dados.linhagem.join(", ") } : {}),
+      "Usuários na obra": dados.basico ? "Jutsu básico, comum entre os ninjas"
+        : obra.length ? resumo(obra) : jogos.length ? `${resumo(jogos)} (só nos jogos)` : "Não informados",
+      ...article.facts
+    };
+  }
+}

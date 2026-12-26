@@ -1,8 +1,8 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=molde-fluida1-elemental-expansao1")
+  import("./wiki-acervo-loader.js?v=origem1")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
-      await loadScript("wiki.js?v=portoes2");
+      await loadScript("wiki.js?v=origem1");
     })
     .catch(error => {
       console.error(error);

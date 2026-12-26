@@ -93,6 +93,12 @@ export async function showJutsuUsers(id, container) {
   }
 }
 
+// Clã e usuários na obra. Vêm dos artigos da Wiki, por isso valem também para as fichas já publicadas.
+function originLines(id) {
+  const facts = typeof articles === "undefined" ? undefined : articles.find(article => article.id === id)?.facts;
+  return ["Clã", "Linhagem ligada a", "Usuários na obra"].filter(label => facts?.[label]).map(label => `${label} · ${facts[label]}`);
+}
+
 // Detalhamento público: aparece para todos quando a staff define o Rank da técnica.
 export async function showPublicSheet(id, rank, container) {
   container.replaceChildren();
@@ -112,7 +118,7 @@ export async function showPublicSheet(id, rank, container) {
   const isCost = line => /^(Chakra de conjuração|Manutenção) ·/.test(line);
   const natures = sheet?.naturezas?.length ? [`Natureza · ${sheet.naturezas.join(", ")}`] : [];
   const blocks = [
-    ["1. Identificação e elemento", detail?.identity ?? (sheet ? [`Nome · ${sheet.nome}`, ...natures] : [])],
+    ["1. Identificação e elemento", [...(detail?.identity ?? (sheet ? [`Nome · ${sheet.nome}`, ...natures] : [])), ...originLines(id)]],
     ["2. Métricas de nível", [`Rank no Shogun Jidai · ${rank}`]],
     ["3. Custos e ativação", [`Chakra de conjuração · ${cost.custo} CH`,
       ...(cost.manutencao ? [`Manutenção · ${cost.manutencao} CH/turno`] : []),
@@ -255,7 +261,7 @@ async function showPeic(id, panel) {
       title.textContent = "Ficha 360° · revisão da staff";
       draft.append(title);
       const blocks = [
-        ["1. Identificação e elemento", identity],
+        ["1. Identificação e elemento", [...identity, ...originLines(id)]],
         ["2. Métricas de nível", [`Rank na fonte · ${sourceRank || "Não informado"}`, classification, `${points} pontos na matriz`]],
         ["3. Custos e ativação", activation],
         ["4. Combate e efeitos", combat],
