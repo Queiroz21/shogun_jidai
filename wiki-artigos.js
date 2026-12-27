@@ -1,5 +1,14 @@
 const [wallReference, ...kekkaiEntries] = kekkaiArticles;
 
+// Nome japonês de cada jutsu (wiki-nomes.js) e a escrita sem vogal longa, que é a mais usada: "Gatsuuga" também vale como "Gatsuga".
+const nomeCurto = nome => nome.normalize("NFD").replace(/\p{M}/gu, "").replace(/uu/gi, "u").replace(/o[uo]/gi, "o");
+function nomesDoJutsu({ id, name, japanese, aliases = [] }) {
+  const japones = (typeof jutsuNomes !== "undefined" && jutsuNomes[id]) || japanese;
+  if (!japones) return {};
+  const outros = [...aliases, japanese, nomeCurto(japones)];
+  return { japanese:japones === name ? "" : japones, aliases:[...new Set(outros)].filter(nome => nome && nome !== name && nome !== japones) };
+}
+
 const sourceArticles = archiveJutsu.map(entry => {
   const draft = jutsuDrafts[entry.id];
   const sourceFacts = {
@@ -10,6 +19,7 @@ const sourceArticles = archiveJutsu.map(entry => {
   };
   return {
     ...entry,
+    ...nomesDoJutsu(entry),
     ...draft,
     category: ["Jutsu", ...entry.styles].join(" · "),
     status: draft?.status ?? (draft ? "Proposta de teste" : "Referência do acervo"),

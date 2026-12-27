@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { termos } from "./worker/src/busca.js";
+import { nomeExato, termos } from "./worker/src/busca.js";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.resolve(aqui, "../..");
@@ -79,8 +79,24 @@ for (const arquivo of arquivosWiki) vm.runInContext(ler(arquivo), contexto, { fi
 const artigos = vm.runInContext("articles", contexto);
 const estilos = vm.runInContext("styleGuides", contexto);
 
+// Nome completo de cada verbete, em português e japonês, com o número do trecho que será criado a seguir.
+// "Katon: Gōkakyū no Jutsu" também vale sem o estilo, como "gokakyu".
+const verbetes = new Map();
+function nomear({ name, japanese, aliases = [] }) {
+  const inteiros = [name, japanese, ...aliases].filter(Boolean);
+  const semEstilo = inteiros.map(nome => nome.match(/^(?:estilo [^:]+|[a-z]+ton):\s*(.+)$/i)?.[1]).filter(Boolean);
+  // O nome inteiro vem antes do nome sem o estilo: "Rasengan" é primeiro o próprio Rasengan.
+  const anota = (nome, inicio) => {
+    if (nome.length < 5 || !termos(nome).length || verbetes.get(nome)?.includes(trechos.length)) return;
+    const lista = verbetes.get(nome) ?? [];
+    verbetes.set(nome, inicio ? [trechos.length, ...lista] : [...lista, trechos.length]);
+  };
+  inteiros.map(nomeExato).forEach(nome => anota(nome, true));
+  semEstilo.map(nomeExato).forEach(nome => anota(nome, false));
+}
 for (const a of artigos) {
   const url = `index.html#${encodeURIComponent(a.id)}`;
+  nomear(a);
   const chaves = [a.japanese, ...(a.aliases ?? [])].filter(Boolean).join(" ");
   const nome = a.japanese ? `${a.name} (${a.japanese})` : a.name;
   if (a.status === "Referência do acervo") {
@@ -250,10 +266,17 @@ trechos.forEach((t, n) => {
   }
   tamanhos.push(total);
 });
+// "Impacto", "Captura" e "Ruptura" são jutsus, mas também palavras comuns das regras: essas ficam só com a busca normal.
+const comuns = new Map();
+for (const t of trechos.filter(({ u }) => !u.startsWith("index.html#acervo"))) {
+  for (const palavra of new Set(nomeExato(`${t.t} ${t.x}`).split(" "))) comuns.set(palavra, (comuns.get(palavra) ?? 0) + 1);
+}
+for (const nome of verbetes.keys()) if (!nome.includes(" ") && comuns.get(nome) > 3) verbetes.delete(nome);
 const saida = {
   geradoEm:new Date().toISOString().slice(0, 10),
   trechos:trechos.map(t => [t.t, t.u, t.x, t.p]),
   tamanhos,
+  nomes:Object.fromEntries(verbetes),
   postings:Object.fromEntries(postings)
 };
 const destino = path.join(aqui, "worker/src/indice.json");

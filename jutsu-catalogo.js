@@ -1,5 +1,5 @@
 // Busca de jutsus da Wiki para os formulários de XP (jogador e ADM).
-import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=jutsus1";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=nomes1";
 
 export const escapar = text => String(text ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
 const numeros = { 1:"um", 2:"duas", 3:"tres", 4:"quatro", 5:"cinco", 6:"seis", 7:"sete", 8:"oito", 9:"nove" };

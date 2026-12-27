@@ -1,10 +1,10 @@
 import { areaQuery, clanQuery, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=molde3";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=elemento1";
-import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=elemento1";
+import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=nomes1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
 import { aiEnabled, askAi } from "./guia-ia.js?v=ia1";
-import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=molde3";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=nomes1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];
@@ -568,7 +568,9 @@ export function mountGuide(root, { embedded = false } = {}) {
       const catalogMatch = firstMatch && !firstMatch.url.startsWith("index.html#") && firstMatch.titleWords.every(word => words(question).includes(word));
       const picked = request?.slots.some(slot => slot.article);
       // Cálculos e verbetes certos continuam na busca. A IA fica com as perguntas abertas e, se falhar, a busca segue daqui.
-      const named = picked && request.slots.every(({ article }) => article && [article.name, article.japanese].some(name =>
+      // "Como aprender o Gatsuga" junta o verbete com a regra de fillers, então também vai para a IA.
+      const learning = /\b(?:aprend\w+|trein\w+|domin(?:ar|o))\b/.test(query);
+      const named = picked && !learning && request.slots.every(({ article }) => article && [article.name, article.japanese].some(name =>
         name && words(name).length && words(name).every(word => words(question).includes(word))));
       if (aiEnabled && !analysis && !named) {
         const written = await askAi(question, conversation, currentFicha);

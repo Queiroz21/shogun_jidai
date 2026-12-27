@@ -5,7 +5,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/f
 import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { escapar, montarBusca } from "./jutsu-catalogo.js?v=1";
+import { escapar, montarBusca } from "./jutsu-catalogo.js?v=nomes1";
 import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, lerTreinos, linkValido } from "./jutsu-aprendizado.js?v=molde3";
 import { missionDeadline, owesBento } from "./missoes-paradas.js?v=1";
 

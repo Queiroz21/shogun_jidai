@@ -2,9 +2,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import vm from "node:vm";
 import { clanQuery, modifierAnswer } from "../../guia-consultas.js";
 import { adjustedDamage } from "../../combate-calculos.js";
 import { trocarTextos } from "../skills/regra-elemental-unica.mjs";
+import { buildTechniqueIndex, techniqueRequest } from "../../guia-jutsus.js";
 
 const ler = nome => JSON.parse(fs.readFileSync(new URL(`../../data/${nome}`, import.meta.url), "utf8"));
 const clas = ler("clas.json"), historia = ler("clas-historia.json");
@@ -53,4 +55,18 @@ test("skills de arma usam os mesmos ±50% só no bônus de Chakra, e a troca na 
   assert.deepEqual(primeira.faltando, []);
   for (const linha of primeira.trocados) assert.ok(wiki.includes(linha.slice(linha.indexOf(": ") + 2)), linha);
   assert.equal(trocarTextos(skills).prontos.length, 5);
+});
+test("nome japonês acha o jutsu na busca do Shogunito, com ou sem vogal longa", () => {
+  const contexto = vm.createContext({ console });
+  const carregador = fs.readFileSync(new URL("../../wiki-acervo-loader.js", import.meta.url), "utf8");
+  const arquivos = [...new Set([...carregador.matchAll(/"(wiki-[\w-]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]))].filter(nome => nome !== "wiki-ranks.js");
+  arquivos.sort((a, b) => (a === "wiki-artigos.js") - (b === "wiki-artigos.js"));
+  for (const arquivo of arquivos) vm.runInContext(fs.readFileSync(new URL(`../../${arquivo}`, import.meta.url), "utf8"), contexto);
+  const indice = buildTechniqueIndex(vm.runInContext("articles", contexto));
+  const achado = pergunta => techniqueRequest(pergunta, indice)?.slots[0].article?.name;
+  for (const pergunta of ["gatsuga", "Gatsuuga", "e pra mim aprender o gatsuga", "Gatsuga dos inuzukas", "Presa Sobre Presa"]) assert.equal(achado(pergunta), "Presa Sobre Presa", pergunta);
+  assert.equal(achado("o que faz o rasengan"), "Rasengan");
+  assert.equal(achado("kawarimi"), "Técnica de Substituição");
+  // Nomes japoneses curtos que coincidem com palavras comuns ("Tenhō", "Bijuu no O") não podem roubar a pergunta.
+  for (const pergunta of ["quanto de hp eu tenho com 100 de força?", "como caçar bijuu"]) assert.equal(achado(pergunta), undefined, pergunta);
 });

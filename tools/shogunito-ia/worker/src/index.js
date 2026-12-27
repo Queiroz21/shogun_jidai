@@ -18,6 +18,8 @@ Como responder:
 - Português do Brasil, em até 90 palavras, direto ao ponto. Texto simples, sem markdown, sem links.
 - Copie números, ranks e nomes exatamente como estão. Só faça conta quando o trecho der a fórmula.
 - Se dois trechos se contradizem, vale o que tem título "Regras".
+- "Como aprender" um jutsu: junte o Clã e o Rank do verbete do jutsu com o nível mínimo e os fillers base daquele Rank em "Aprendizado e criação de Jutsus". Jutsu de clã é só de quem tem a linhagem. Se o jutsu está sem Rank, diga que falta a staff definir.
+- O nome entre parênteses no título é o nome japonês: "Gatsuga" e "Presa Sobre Presa (Gatsuuga)" são o mesmo jutsu. Escreva os dois nomes.
 - Trecho marcado como proposta, em teste ou em revisão: avise isso na resposta.
 - Termine com uma linha "FONTES:" e os números dos trechos usados, por exemplo "FONTES: 1, 3".
 

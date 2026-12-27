@@ -1,6 +1,6 @@
 // Busca por palavras (BM25) nos trechos da Wiki. O mesmo tratamento de texto vale para o índice e para a pergunta.
 const vazias = new Set(("a as o os um uma uns umas de da das do dos em na nas no nos num numa e ou se para por pra pro pros com sem ao aos que q quem qual quais quando quanto quanta quantos quantas onde como "
-  + "eu tu ele ela meu minha seu sua me te voce vc esse essa este esta isso isto mais muito ja so tambem tem ter ha foi ser sou era sao estou esta posso pode quero queria gostaria saber sobre "
+  + "eu tu ele ela meu minha seu sua me te voce vc esse essa este esta isso isto mais muito ja so tambem tem ter tenho ha foi ser sou era sao estou esta posso pode quero queria gostaria saber sobre "
   + "diz diga fala fale explica explique ajuda ajude favor oi ola tudo bem acho seria algum alguma alguem pessoal existe existem entre ate jogo rpg shogun jidai").split(" "));
 
 const semAcento = texto => String(texto ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -20,8 +20,12 @@ export function termos(texto) {
   return (semAcento(texto).replace(/\br(?:ank|anque)[ :]+(ss|[edcbas])\b/g, "rank rank$1").match(/[a-z0-9]+/g) ?? []).filter(p => !vazias.has(p)).map(raiz);
 }
 
+// Nome de verbete para comparar por inteiro. "Gatsūga", "Gatsuuga" e "Gatsuga" ficam iguais.
+export const nomeExato = texto => (semAcento(texto).match(/[a-z0-9]+/g) ?? []).join(" ").replace(/uu/g, "u").replace(/o[uo]/g, "o").replace(/ no jutsu$/, "");
+
 // Jeitos comuns de os jogadores perguntarem a mesma coisa.
 const sinonimos = {
+  apr:["aprend", "filler"], aprend:["filler"], trein:["filler", "aprend"],
   cachorr:["cao", "cae", "lobo", "canin"], cao:["cachorr", "lobo"], cae:["cachorr", "lobo"],
   marmit:["bento"], bent:["marmit", "viag", "rank"], bicho:["animal"], pres:["animal", "cac"], fauna:["animal"], hp:["vida"], vida:["hp"], mana:["chakr"], ch:["chakr"],
   soco:["punh", "fisic"], grana:["ryou"], dinheir:["ryou"], reputac:["aprovac"], fam:["aprovac"], ap:["aprovac"], filler:["trein", "aprend"], golp:["fisic"],
@@ -45,7 +49,23 @@ export function criarBusca(indice) {
   const media = indice.tamanhos.reduce((a, b) => a + b, 0) / total;
   const { postings } = indice;
   const vocabulario = Object.keys(postings);
+  const maiorNome = Math.max(1, ...Object.keys(indice.nomes ?? {}).map(nome => nome.split(" ").length));
   const tem = termo => Object.hasOwn(postings, termo);
+
+  // Do nome mais longo para o mais curto: em "Raikiri Rasengan", o jutsu "Raikiri" sozinho não conta.
+  function pelosNomes(pergunta) {
+    let palavras = nomeExato(pergunta).split(" ");
+    const achados = [];
+    for (let tamanho = Math.min(maiorNome, palavras.length); tamanho > 0; tamanho--) {
+      for (let i = 0; i + tamanho <= palavras.length; i++) {
+        const nome = palavras.slice(i, i + tamanho).join(" ");
+        if (nome.includes("|") || !Object.hasOwn(indice.nomes ?? {}, nome)) continue;
+        achados.push(...indice.nomes[nome]);
+        palavras = palavras.map((palavra, j) => j >= i && j < i + tamanho ? "|" : palavra);
+      }
+    }
+    return [...new Set(achados)].slice(0, 3);
+  }
 
   return function buscar(pergunta, { limite = 7, porPagina = 2, regras = 3 } = {}) {
     const pesos = new Map();
@@ -74,15 +94,21 @@ export function criarBusca(indice) {
       .sort((a, b) => b[1] - a[1]);
     const usados = new Map();
     const resultado = [];
+    const incluidos = new Set();
     const inclui = ([n, valor]) => {
       const [titulo, url, texto] = indice.trechos[n];
+      if (incluidos.has(n)) return;
       if ((usados.get(url) ?? 0) >= porPagina) return;
       usados.set(url, (usados.get(url) ?? 0) + 1);
+      incluidos.add(n);
       resultado.push({ titulo, url, texto, pontos:valor });
     };
     // Parte das vagas é das páginas de regra, para itens de nome parecido não tomarem o espaço todo.
     const deRegra = ordenados.filter(([n]) => indice.trechos[n][3] >= 1.4).slice(0, regras);
     const reservados = new Set(deRegra.map(([n]) => n));
+    // Verbete chamado pelo nome completo, em português ou japonês, vem antes dos parecidos.
+    const primeiro = ordenados[0]?.[1] ?? 1;
+    pelosNomes(pergunta).forEach((n, i) => inclui([n, primeiro + 3 - i]));
     for (const candidato of ordenados) {
       if (resultado.length >= limite - deRegra.length) break;
       if (!reservados.has(candidato[0])) inclui(candidato);

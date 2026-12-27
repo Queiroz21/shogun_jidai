@@ -131,3 +131,11 @@ test("dado da staff no banco entra no texto do jutsu", async () => {
   assert.equal(descrever({ rank:"B", detalhe:{ activation:["Chakra de conjuração · 50 CH"] } }), "Definido pela staff do Shogun Jidai: Rank no Shogun Jidai: B. Chakra de conjuração · 50 CH");
   assert.match(descrever({ ficha:{ custo:24, custoRank:"C", manutencao:5, naturezas:["Fogo"], descricao:"Cospe  fogo." } }), /Gasto: 24 CH no Rank C e 5 CH por turno de manutenção\. Natureza: Fogo\. Cospe fogo\./);
 });
+test("jutsu chamado pelo nome japonês entra no contexto junto da regra de aprendizado", async () => {
+  for (const [i, pergunta] of ["e pra mim aprender o gatsuga", "como aprender Presa Sobre Presa?", "como aprendo o Gatsuuga"].entries()) {
+    await perguntar(pergunta, { ip:`7.7.7.${i}`, cota:"nomes" });
+    const contexto = await fetch(`${base}/ultima`).then(r => r.text());
+    assert.match(contexto, /Presa Sobre Presa \(Gatsuuga\)\n/, pergunta);
+    assert.match(contexto, /Fillers base por Jutsu/, pergunta);
+  }
+});

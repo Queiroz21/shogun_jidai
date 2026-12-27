@@ -1,4 +1,4 @@
-import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=jutsus1";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=nomes1";
 
 const status = document.getElementById("hunt-status");
 const routes = {

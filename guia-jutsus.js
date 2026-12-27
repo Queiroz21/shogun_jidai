@@ -8,14 +8,16 @@ const aliases = {
 };
 const fold = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokens = text => fold(text).match(/[a-z0-9]+/g) ?? [];
-const common = new Set("a ao as o os de do da dos das no na nos nas um uma em e ou por para que qual quais eu ele ela esse essa minha meu jutsu jutsus tecnica tecnicas ninja estilo golpe ataque usar usou uso lancar lancei contra efeito efeitos dano chakra alcance custa custo funciona como queria quero saber dizer faz pode posso oi ola tudo bem favor quanto quantos quantas se me ajudar calcular calculo oponente".split(" "));
-const generic = new Set("fogo agua terra vento relampago raio chakra energia golpe defesa ataque projecao esfera barreira chama corte selo dragao guarda".split(" "));
+const common = new Set("a ao as o os de do da dos das no na nos nas um uma em e ou por para que qual quais eu ele ela esse essa minha meu jutsu jutsus tecnica tecnicas ninja estilo golpe ataque usar usou uso lancar lancei contra efeito efeitos dano chakra alcance custa custo funciona como queria quero saber dizer faz pode posso oi ola tudo bem favor quanto quantos quantas se me ajudar calcular calculo oponente tenho".split(" "));
+const generic = new Set("fogo agua terra vento relampago raio chakra energia golpe defesa ataque projecao esfera barreira chama corte selo dragao guarda bijuu".split(" "));
 // "Ataque Gigante" perde "ataque" ao virar palavra-chave. Sem essa palavra na pergunta, sobrar só "gigante" não identifica o jutsu.
 const nameParts = new Set("ataque golpe estilo tecnica ninja".split(" "));
 const words = text => tokens(text).filter(word => !common.has(word));
 const link = article => [article.name, `index.html#${encodeURIComponent(article.id)}`];
+// "Raiton: Raiga" vale como "Raiga", com peso menor: "Rasengan" é o próprio Rasengan antes de "Fuuton: Rasengan".
+const romajiStyle = /^\s*[a-z]+ton:\s*/i;
 const namesOf = article => [article.name, ...(aliases[article.id] ?? []), article.japanese, ...(article.aliases ?? [])]
-  .flatMap((name, index) => String(name ?? "").split(/[,;、]/).map(text => ({ words:words(text), dropped:tokens(text).filter(word => nameParts.has(word)), preferred:index <= (aliases[article.id]?.length ?? 0) })));
+  .flatMap((name, index) => String(name ?? "").split(/[,;、]/).map(text => ({ words:words(text.replace(romajiStyle, "")), styled:romajiStyle.test(text), dropped:tokens(text).filter(word => nameParts.has(word)), preferred:index <= (aliases[article.id]?.length ?? 0) })));
 
 export function buildTechniqueIndex(articles) {
   return articles.filter(article => article.category?.startsWith("Jutsu")).map(article => ({
@@ -48,7 +50,7 @@ function findCandidates(text, index) {
       const complete = name.words.length > 1 || name.dropped.every(word => said.has(word));
       const distinctive = complete && (name.words.some(word => !generic.has(word)) || name.preferred && name.words.length >= 2);
       if (distinctive && phrased.includes(` ${name.words.join(" ")} `)) {
-        const full = name.words.length * 30 + (name.preferred ? 14 : 8);
+        const full = name.words.length * (name.styled ? 15 : 30) + (name.preferred ? 14 : 8);
         if (full > score) { score = full; exact = true; }
         continue;
       }
