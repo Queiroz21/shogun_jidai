@@ -137,6 +137,8 @@ test("Perfil usa a escala oficial de modificadores e dobra o Chakra só dos Uzum
     // AGI, CTR, PER, INT, ESP, FOR, CON e POT, na ordem da tabela de disputas.
     const mods = await j.pagina.locator("#profile-combat-rows tr td:nth-child(3)").allTextContents();
     assert.deepEqual(mods, ["-3", "-3", "-3", "-3", "-2", "-4", "-3", "-4"]);
+    const pontos = await j.pagina.locator("#new-attributes-values td").allTextContents();
+    assert.deepEqual(pontos, ["0 (−4)", "20 (−3)", "36 (−3)", "20 (−3)", "20 (−3)", "40 (−2)", "20 (−3)", "0 (−4)"]);
     await j.fechar();
   }
 });

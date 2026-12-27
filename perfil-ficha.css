@@ -99,6 +99,7 @@
 .base-attributes-table thead { font-size: .85rem; }
 .base-attributes-table tbody th { font-weight: 500; }
 .base-attributes-table tr > :last-child { text-align: right; font-weight: 700; }
+.base-attributes-table .attribute-modifier { display: inline-block; min-width: 2.4em; font-weight: 500; }
 .base-attributes-table th span { display: inline-block; min-width: 3em; color: #e9b4d1; font-weight: 750; }
 
 .profile-attribute-layout {

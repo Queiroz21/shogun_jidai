@@ -150,7 +150,7 @@ export function formatSheetText(sheet) {
     ...sheetDetails(sheet).map(([label, value]) => `${label}: ${value}`),
     "",
     attributesLabel,
-    ...attributes.map(({ code, name, value }) => `${code === name ? code : `${code} — ${name}`}: ${value}`),
+    ...attributes.map(({ code, name, value, modifier }) => `${code === name ? code : `${code} — ${name}`}: ${value}${modifier ? ` ${modifier}` : ""}`),
     ...(resources.length ? ["", "Recursos derivados", ...resources.map(([name, value]) => `${name}: ${value}`)] : []),
     ...(sheet.skills ? ["", "Skills", ...(sheet.skills.length
       ? sheet.skills.flatMap(({ name, level, max, linhas }) => [`- ${name} — nível ${level}${max ? `/${max}` : ""}`, ...linhas.map(linha => `  ${linha}`), ""]).slice(0, -1) : ["Nenhuma"])] : []),
@@ -397,7 +397,7 @@ export async function downloadSheetImage(sheet, radar) {
     ctx.font = "bold 30px Georgia";
     const offset = sheet.resources.length ? 160 : 95;
     ctx.fillText(sheet.attributesLabel, 52, 340 + offset);
-    sheet.attributes.forEach(({ code, name, value }, index) => {
+    sheet.attributes.forEach(({ code, name, value, modifier }, index) => {
       const y = 388 + index * 53 + offset;
       ctx.fillStyle = cor.sigla;
       ctx.font = "bold 20px system-ui";
@@ -406,8 +406,12 @@ export async function downloadSheetImage(sheet, radar) {
       ctx.font = "20px system-ui";
       if (code !== name) ctx.fillText(name, 113, y, 300);
       ctx.textAlign = "right";
+      if (modifier) {
+        ctx.font = "20px system-ui";
+        ctx.fillText(modifier, 490, y);
+      }
       ctx.font = "bold 22px system-ui";
-      ctx.fillText(value, 490, y);
+      ctx.fillText(value, modifier ? 440 : 490, y);
       ctx.textAlign = "left";
       ctx.fillStyle = cor.linha;
       ctx.fillRect(52, y + 12, 438, 1);

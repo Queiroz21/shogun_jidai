@@ -496,7 +496,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=avisos1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=modificador1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=modos1"></script>
@@ -577,7 +577,7 @@ height: auto;
     <div class="profile-attribute-layout">
       <table class="base-attributes-table">
         <caption id="base-sheet-attributes-label">Atributos-base</caption>
-        <thead><tr><th scope="col">Atributo</th><th scope="col">Pontos</th></tr></thead>
+        <thead><tr><th scope="col">Atributo</th><th scope="col">Pontos (modificador)</th></tr></thead>
         <tbody id="new-attributes-values"></tbody>
       </table>
       <figure class="profile-attribute-radar">
@@ -810,7 +810,8 @@ import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.j
 import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
 import { renderCaes } from "./perfil-cao.js?v=4";
 import { renderCombatProfile } from "./perfil-combate.js?v=escala1";
-import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=submundo1";
+import { mod } from "./combate-calculos.js?v=escala1";
+import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=modificador1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=molde3";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
@@ -1150,6 +1151,12 @@ function mostrarInvocacoesDoPerfil(catalogo) {
   painel.append(scroll);
 }
 
+// Escrito como nas Regras: (−3), (0) ou (+2).
+function modificadorDaFicha(pontos) {
+  const valor = mod(pontos);
+  return `(${valor > 0 ? `+${valor}` : String(valor).replace("-", "−")})`;
+}
+
 function renderAttributeSheet() {
 // Mesmas fórmulas de recursosDaFicha (ficha-base.js), para exibição nos cartões.
 const formulasDosRecursos = {
@@ -1160,7 +1167,9 @@ renderCombatProfile(userData, allSkills);
 const legacyLabels = { hp: "HP", sta: "STA", ag: "AG", ch: "CH", vl: "VL", pm: "PM", fo: "FO" };
 const values = base ?? userData.atributos ?? {};
 const attributes = Object.entries(base ? atributosBase : legacyLabels).map(([id, name]) => ({
-  code: id.toUpperCase(), name, value: Number(values[id]) || 0
+  code: id.toUpperCase(), name, value: Number(values[id]) || 0,
+  // A escala oficial só vale para os atributos-base, não para os da ficha antiga.
+  modifier: base ? modificadorDaFicha(values[id]) : ""
 }));
 const resources = base ? Object.entries(recursosDaFicha(
   Object.fromEntries(attributes.map(({ code, value }) => [code.toLowerCase(), value])),
@@ -1179,7 +1188,7 @@ document.getElementById("base-sheet-attributes-label").textContent = sheet.attri
 
 const list = document.getElementById("new-attributes-values");
 list.replaceChildren();
-for (const { code, name, value } of attributes) {
+for (const { code, name, value, modifier } of attributes) {
   const row = list.insertRow();
   const label = document.createElement("th");
   label.scope = "row";
@@ -1188,7 +1197,12 @@ for (const { code, name, value } of attributes) {
   label.append(abbreviation);
   if (code !== name) label.append(name);
   row.append(label);
-  row.insertCell().textContent = value;
+  const points = row.insertCell();
+  points.textContent = value;
+  const modifierText = document.createElement("span");
+  modifierText.className = "attribute-modifier";
+  modifierText.textContent = modifier;
+  points.append(" ", modifierText);
 }
 const resourceList = document.getElementById("new-attributes-resources");
 resourceList.replaceChildren();
