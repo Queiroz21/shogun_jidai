@@ -22,13 +22,14 @@ const search = document.getElementById("search");
 const searchStatus = document.getElementById("search-status");
 const filterPanel = document.getElementById("filters");
 const catalogLinks = {
+  inicio: document.getElementById("catalog-inicio"),
   jutsus: document.getElementById("catalog-jutsus"),
   skills: document.getElementById("catalog-skills")
 };
-const queries = { jutsus: "", skills: "" };
+const queries = { inicio: "", jutsus: "", skills: "" };
 const pageSize = 30;
 let currentPage = 0;
-let currentSection = "jutsus";
+let currentSection = "inicio";
 const unranked = "Sem Rank";
 let rankedJutsus;
 let rankListState = "idle";
@@ -137,7 +138,7 @@ function matchingArticles(section = currentSection, selections = activeFilters()
   const query = normalized(queries[section]);
   const byName = [], byUser = [];
   for (const article of articles) {
-    if (sectionOf(article) !== section) continue;
+    if (section !== "inicio" && sectionOf(article) !== section) continue;
     const named = searchText.get(article.id).includes(query);
     if (!named && !userText.get(article.id)?.includes(query)) continue;
     if (section === "jutsus" && !selections.every(([id, value]) => facetValues[id](article).includes(value))) continue;
@@ -337,6 +338,10 @@ function perksSection(article) {
 
 function renderNavigation(currentId, matches, currentArticle) {
   navigation.replaceChildren();
+  if (currentSection === "inicio" && !normalized(queries.inicio)) {
+    searchStatus.textContent = "A busca procura em Jutsus e Skills.";
+    return;
+  }
   const entries = currentArticle && (!wantsUnranked() || matches.includes(currentArticle))
     ? [currentArticle] : matches.slice(0, 7);
   for (const article of entries) {
@@ -377,10 +382,86 @@ function renderPagination(resultCount) {
   articlePanel.append(controls);
 }
 
+function renderResults(matches) {
+  const list = element("ul", "", "index");
+  const offset = currentPage * pageSize;
+  for (const entry of matches.slice(offset, offset + pageSize)) {
+    const item = element("li");
+    item.append(articleLink(entry));
+    if (stateOf(entry) === "Em revisão") item.append(element("span", "Em revisão", "status wiki-review-tag"));
+    if (entry.japanese) item.append(element("div", entry.japanese, "japanese-name"));
+    item.append(element("p", entry.summary));
+    list.append(item);
+  }
+  articlePanel.append(list);
+  renderPagination(matches.length);
+}
+
+// Página inicial: endereço sem "#", com os Primeiros passos e sem catálogo aberto.
+function renderHome(matches) {
+  document.title = "Shogun Jidai | Wiki do RPG";
+  const heading = element("h1", "Bem-vindos ao Shogun Jidai!");
+  heading.tabIndex = -1;
+  if (normalized(queries.inicio)) {
+    heading.textContent = "Resultados na Wiki";
+    articlePanel.append(heading);
+    renderResults(matches);
+    return;
+  }
+  const intro = element("div", "", "home-intro");
+  intro.append(
+    heading,
+    element("p", "Meus amigos, minhas amigas e meus shinobis de gostos questionáveis, sejam bem-vindos!", "intro"),
+    element("p", "O Shogun Jidai nasceu de amigo para amigos. É um RPG de shinobi inspirado em Naruto, feito para a gente disputar boas batalhas, criar histórias juntos e se divertir, com regras claras para todo mundo.", "intro"),
+    element("p", "Fica meu agradecimento a quem jogou, narrou e administrou RPGs comigo ao longo dos anos. Muito do carinho que coloquei aqui veio dessas mesas. E a vocês, que dão vida a esse mundo, obrigado por jogar com a gente.", "intro"),
+    element("p", "Crie seu shinobi, escolha seu clã e explore a Wiki para descobrir as Skills e os Jutsus que vão marcar a sua história.", "intro")
+  );
+  const steps = element("ol", "", "wiki-first-steps");
+  const firstSteps = [
+    ["Conheça o mundo", "Leia o Ramo principal para entender o cenário e abra Brotos para imaginar o lugar do seu personagem nessa história.", [["História", "historia.html"], ["Brotos", "historia.html#e-voce"]]],
+    ["Crie seu shinobi", "Confira as regiões e as passivas dos clãs antes de criar a ficha. Se já tiver personagem, abra o perfil.", [["Clãs", "clas.html"], ["Criar ficha", "cadastro.html"], ["Meu perfil", "perfil.html"]]],
+    ["Comece como errante (opcional)", "Na primeira escolha de origem da ficha, selecione Seguir sem rumo, escolha um assentamento e conte como e por que seu shinobi renegou o clã antes de confirmar. Se a ficha já começa como errante, escolha o assentamento direto na lista. Personagens de clãs globais podem se tornar errantes durante o RPG.", [["Barracas do Degelo", "historia.html#base-errante-barracas-do-degelo"], ["Pouso das Margens", "historia.html#base-errante-pouso-das-margens"], ["Vila da Poeira", "historia.html#base-errante-vila-da-poeira"]]],
+    ["Entenda o básico da ficha", "Veja para que servem os atributos, confira requisitos e aprenda que cada filler de treino ensina somente um Jutsu.", [["Atributos", "regras.html#atributos"], ["Aprender Jutsus", "regras.html#aprendizado-jutsu"], ["Skills", "#skills"], ["Jutsus", "#jutsus"]]],
+    ["Entre na primeira cena", "Localize sua região no mapa. Uma conversa com um NPC ou uma coleta são formas de começar. Depois da cena, envie o link para avaliação de XP.", [["Mapa", "mapa.html"], ["O que fazer em cena", "exploracao.html#exploration-activities"], ["Solicitar XP", "solicitar_xp.html"]]],
+    ["Conquiste a confiança das vilas", "Doar itens e cumprir missões aumenta sua Aprovação Pública (AP) na vila. Roubar diminui, e com -51 você vira Nukenin. Na vila do seu clã você já começa com 25.", [["Como a AP funciona", "aprovacao-publica.html"], ["Doar à vila", "estoques.html#guild-stock"]]],
+    ["Ou faça nome no submundo", "Contratos, entregas e roubos rendem Fama, a reputação que vale fora das vilas. É o caminho dos errantes, mas qualquer ninja pode seguir.", [["Como a Fama funciona", "fama-no-submundo.html"], ["Ver contratos", "submundo.html"]]]
+  ];
+  for (const [title, description, destinations] of firstSteps) {
+    const step = element("li");
+    const links = element("div", "", "wiki-first-step-links");
+    for (const [label, href] of destinations) {
+      const link = element("a", label);
+      link.href = href;
+      links.append(link);
+    }
+    step.append(element("strong", title), element("p", description), links);
+    steps.append(step);
+  }
+  intro.append(element("h2", "Primeiros passos"), steps,
+    element("p", "Se tiver dúvida sobre uma regra, técnica ou material, abra o Shogunito pelo botão ? da Wiki."));
+
+  const explore = element("nav", "", "wiki-topic-grid");
+  explore.setAttribute("aria-label", "Seções da Wiki");
+  for (const [label, description, href] of [
+    ["Jutsus", "Técnicas do acervo, com filtros por clã, estilo e Rank", "#jutsus"],
+    ["Skills", "Habilidades do personagem e seus estágios", "#skills"],
+    ["Regras", "Atributos, Chakra, combate e penalidades", "regras.html"],
+    ["Clãs", "Regiões, passivas e Jutsus de cada clã", "clas.html"],
+    ["História", "O cenário e o lugar do seu personagem", "historia.html"],
+    ["Ofícios", "Craft, coleta, caça, pesca e bentos", "catalogo.html"]
+  ]) {
+    const card = element("a", label, "wiki-topic-link");
+    card.href = href;
+    card.append(element("small", description));
+    explore.append(card);
+  }
+  articlePanel.append(intro, element("h2", "Explore a Wiki"), explore);
+}
+
 function renderPage() {
   const id = location.hash.slice(1) || "inicio";
   const article = articles.find(entry => entry.id === id);
-  const section = article ? sectionOf(article) : id === "skills" ? "skills" : "jutsus";
+  const section = article ? sectionOf(article) : ["inicio", "skills"].includes(id) ? id : "jutsus";
   if (section !== currentSection) {
     currentSection = section;
     search.value = queries[section];
@@ -390,8 +471,9 @@ function renderPage() {
     if (name === currentSection) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  filterPanel.hidden = currentSection === "skills";
-  search.placeholder = currentSection === "skills" ? "Nome da Skill ou área" : "Jutsu, personagem ou estilo";
+  filterPanel.hidden = currentSection !== "jutsus";
+  search.placeholder = { inicio: "Jutsu, Skill ou personagem", skills: "Nome da Skill ou área" }[currentSection]
+    ?? "Jutsu, personagem ou estilo";
   const selections = activeFilters();
   if (wantsUnranked() && rankListState === "idle") loadRankedJutsus();
   const matches = matchingArticles(currentSection, selections);
@@ -399,69 +481,29 @@ function renderPage() {
   renderNavigation(id, matches, article);
   articlePanel.replaceChildren();
 
+  if (section === "inicio") {
+    renderHome(matches);
+    return;
+  }
   if (!article) {
-    const isHome = ["inicio", "jutsus", "skills"].includes(id);
+    const isCatalog = ["jutsus", "skills"].includes(id);
     const selectedStyle = currentSection === "jutsus" ? filters["style-filter"]?.value : "";
-    const guide = isHome && selectedStyle ? styleGuides[selectedStyle] : null;
+    const guide = isCatalog && selectedStyle ? styleGuides[selectedStyle] : null;
     document.title = "Shogun Jidai | Wiki do RPG";
-    const heading = element("h1", !isHome ? "Artigo não encontrado" :
-      currentSection === "skills" ? "Skills" : selectedStyle || (id === "inicio" ? "Bem-vindos ao Shogun Jidai!" : "Jutsus"));
+    const heading = element("h1", !isCatalog ? "Artigo não encontrado" :
+      currentSection === "skills" ? "Skills" : selectedStyle || "Jutsus");
     heading.tabIndex = -1;
     const intro = element("div", "", "home-intro");
-    intro.append(heading, element("p", guide?.[0] ?? (selectedStyle && isHome
+    intro.append(heading, element("p", guide?.[0] ?? (selectedStyle && isCatalog
       ? "Classificação registrada nas fontes do acervo. A ficha de cada técnica descreve seu funcionamento e suas condições."
       : id === "skills"
       ? "Consulte as habilidades do personagem e o que muda em cada estágio de domínio."
       : id === "jutsus"
       ? "Consulte técnicas do acervo e suas propostas de uso no Shogun Jidai."
-      : isHome
-      ? "Meus amigos, minhas amigas e meus shinobis de gostos questionáveis, sejam bem-vindos!"
       : "Consulte os artigos disponíveis abaixo."), "intro"));
-    if (guide) {
-      intro.append(element("h2", "Como usar na mesa"), element("p", guide[1], "intro"));
-    } else if (id === "inicio" && !selectedStyle) {
-      intro.append(
-        element("p", "O Shogun Jidai nasceu de amigo para amigos. É um RPG de shinobi inspirado em Naruto, feito para a gente disputar boas batalhas, criar histórias juntos e se divertir, com regras claras para todo mundo.", "intro"),
-        element("p", "Fica meu agradecimento a quem jogou, narrou e administrou RPGs comigo ao longo dos anos. Muito do carinho que coloquei aqui veio dessas mesas. E a vocês, que dão vida a esse mundo, obrigado por jogar com a gente.", "intro"),
-        element("p", "Crie seu shinobi, escolha seu clã e explore a Wiki para descobrir as Skills e os Jutsus que vão marcar a sua história.", "intro")
-      );
-      const steps = element("ol", "", "wiki-first-steps");
-      const firstSteps = [
-        ["Conheça o mundo", "Leia o Ramo principal para entender o cenário e abra Brotos para imaginar o lugar do seu personagem nessa história.", [["História", "historia.html"], ["Brotos", "historia.html#e-voce"]]],
-        ["Crie seu shinobi", "Confira as regiões e as passivas dos clãs antes de criar a ficha. Se já tiver personagem, abra o perfil.", [["Clãs", "clas.html"], ["Criar ficha", "cadastro.html"], ["Meu perfil", "perfil.html"]]],
-        ["Comece como errante (opcional)", "Na primeira escolha de origem da ficha, selecione Seguir sem rumo, escolha um assentamento e conte como e por que seu shinobi renegou o clã antes de confirmar. Se a ficha já começa como errante, escolha o assentamento direto na lista. Personagens de clãs globais podem se tornar errantes durante o RPG.", [["Barracas do Degelo", "historia.html#base-errante-barracas-do-degelo"], ["Pouso das Margens", "historia.html#base-errante-pouso-das-margens"], ["Vila da Poeira", "historia.html#base-errante-vila-da-poeira"]]],
-        ["Entenda o básico da ficha", "Veja para que servem os atributos, confira requisitos e aprenda que cada filler de treino ensina somente um Jutsu.", [["Atributos", "regras.html#atributos"], ["Aprender Jutsus", "regras.html#aprendizado-jutsu"], ["Skills", "#skills"], ["Jutsus", "#jutsus"]]],
-        ["Entre na primeira cena", "Localize sua região no mapa. Uma conversa com um NPC ou uma coleta são formas de começar. Depois da cena, envie o link para avaliação de XP.", [["Mapa", "mapa.html"], ["O que fazer em cena", "exploracao.html#exploration-activities"], ["Solicitar XP", "solicitar_xp.html"]]],
-        ["Conquiste a confiança das vilas", "Doar itens e cumprir missões aumenta sua Aprovação Pública (AP) na vila. Roubar diminui, e com -51 você vira Nukenin. Na vila do seu clã você já começa com 25.", [["Como a AP funciona", "aprovacao-publica.html"], ["Doar à vila", "estoques.html#guild-stock"]]],
-        ["Ou faça nome no submundo", "Contratos, entregas e roubos rendem Fama, a reputação que vale fora das vilas. É o caminho dos errantes, mas qualquer ninja pode seguir.", [["Como a Fama funciona", "fama-no-submundo.html"], ["Ver contratos", "submundo.html"]]]
-      ];
-      for (const [title, description, destinations] of firstSteps) {
-        const step = element("li");
-        const links = element("div", "", "wiki-first-step-links");
-        for (const [label, href] of destinations) {
-          const link = element("a", label);
-          link.href = href;
-          links.append(link);
-        }
-        step.append(element("strong", title), element("p", description), links);
-        steps.append(step);
-      }
-      intro.append(element("h2", "Primeiros passos"), steps,
-        element("p", "Se tiver dúvida sobre uma regra, técnica ou material, abra o Shogunito pelo botão ? da Wiki."));
-    }
+    if (guide) intro.append(element("h2", "Como usar na mesa"), element("p", guide[1], "intro"));
     articlePanel.append(intro, element("h2", currentSection === "skills" ? "Catálogo de Skills" : "Catálogo de Jutsus"));
-    const list = element("ul", "", "index");
-    const offset = currentPage * pageSize;
-    for (const entry of matches.slice(offset, offset + pageSize)) {
-      const item = element("li");
-      item.append(articleLink(entry));
-      if (stateOf(entry) === "Em revisão") item.append(element("span", "Em revisão", "status wiki-review-tag"));
-      if (entry.japanese) item.append(element("div", entry.japanese, "japanese-name"));
-      item.append(element("p", entry.summary));
-      list.append(item);
-    }
-    articlePanel.append(list);
-    renderPagination(matches.length);
+    renderResults(matches);
     return;
   }
 

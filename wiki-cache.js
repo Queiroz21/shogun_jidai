@@ -2,7 +2,7 @@
   import("./wiki-acervo-loader.js?v=nomes1")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
-      await loadScript("wiki.js?v=pacote3");
+      await loadScript("wiki.js?v=inicio1");
     })
     .catch(error => {
       console.error(error);
