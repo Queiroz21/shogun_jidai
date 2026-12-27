@@ -204,7 +204,7 @@ function howTo(id) {
     recursos: [
       "Escolha o item que procura. Combine com um NPC uma troca, compra, favor, ajuda ou missão por uma quantidade acordada.",
       "Use os locais da Wiki para encontrar os recursos e NPCs da região. A coleta direta pode ser narrada quando o local e as condições permitirem.",
-      "Na coleta direta, cada ninja traz por cena até 6 unidades de um item E, 5 de D, 4 de C, 3 de B, 2 de A e 1 de S.",
+      "Na coleta direta, a ADM sorteia a quantidade por ninja, por item e por cena. Os máximos são 6 unidades de E, 5 de D, 4 de C, 3 de B, 2 de A e 1 de S. Para um lote negociado, informe a troca e o transporte à ADM.",
       "Vegetais servem para bentos. Outros recursos entram em receitas, podem abastecer o estoque ou ser negociados."
     ]
   };

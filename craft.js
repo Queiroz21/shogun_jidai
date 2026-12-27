@@ -341,7 +341,7 @@ function buildingPage(entry) {
 function overview(tab) {
   const intro = {
     regioes:["Regiões do mundo", "A terra é dividida em 6 categorias (Fogo, Água, Vento, Relâmpago, Pedra e Errante), com 3 regiões cada; em volta de tudo fica o Grande Mar, sem região dominante. Toque numa região no mapa."],
-    locais:["Lugares de coleta", "Escolha o que procura e negocie a quantidade com um NPC em troca de ajuda, missão ou outros bens. Na coleta direta, o limite por item depende do rank."],
+    locais:["Lugares de coleta", "Na coleta direta, a ADM sorteia a quantidade dentro do limite por rank. Com um NPC, proponha a quantidade e a troca, favor ou serviço. A ADM avalia o acordo e o transporte do lote."],
     itens:[currentItemGroup ? ITEM_GROUPS[currentItemGroup].label : "Itens", "Escolha uma categoria ou busque um item pelo nome."],
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
     predios:["Prédios", `${data.predios.length} prédios da vila. Do Povoado em diante, as obras pedem lotes maiores de madeira, minérios e insumos. Divida a coleta em cenas e negocie materiais de outras regiões quando necessário.`]
