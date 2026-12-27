@@ -11,6 +11,21 @@ const fold = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").
 const includesName = (text, name) => !!name && (" " + text + " ").includes(" " + fold(name) + " ");
 const ruleLink = ["Aprendizado de Jutsus", "regras.html#aprendizado-jutsu"];
 
+export function weeklyTrainingAnswer(text) {
+  const query = fold(text);
+  const subject = /\b(?:fillers?|pergaminhos? de tecnica|treinos?)\b/.test(query);
+  const weekly = /\b(?:semana|semanal|semanais|domingo|segunda|reset\w*|zera\w*|vira\w*|renova\w*|reinicia\w*)\b/.test(query);
+  const timing = /\b(?:quando|horario|hora|dia|limite)\b/.test(query);
+  const gameWeek = /\b(?:virada semanal|(?:vira|comeca|reseta|zera|reinicia) a semana|semana do rpg|semana de jogo)\b/.test(query);
+  if (!subject && !gameWeek && !(weekly && /\bpergaminhos?\b/.test(query))) return null;
+  if (!weekly && !timing) return null;
+  if (!subject && /\b(?:ap|mercado|mercador|doacoes|loja)\b/.test(query)) return null;
+  return {
+    message:"A semana termina domingo às 23h59. Na segunda-feira, as contagens zeram à meia-noite (00h00) e a nova semana começa às 00h01, no horário de Brasília. Cada ninja pode fazer até 3 fillers e escrever 1 Pergaminho de Técnica por semana. Escrever o pergaminho consome 1 dos 3 fillers. O próximo filler de treino só pode ser feito no dia seguinte ao encerramento do anterior pela ADM.",
+    links:[["Virada semanal", "regras.html#virada-semanal"]]
+  };
+}
+
 export function trainingQuestion(text) {
   const query = fold(text);
   return /\bfillers?\b/.test(query) || /\b(?:aprender|aprendo|aprendizado|treinar|treino|liberar)\b/.test(query)

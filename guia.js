@@ -1,4 +1,4 @@
-import { areaQuery, clanQuery, modifierAnswer, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=treino3";
+import { areaQuery, clanQuery, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=semana1";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=elemento1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=elemento1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
@@ -187,6 +187,7 @@ export function mountGuide(root, { embedded = false } = {}) {
       <button type="button">Bola de Fogo contra Parede de Água</button>
       <button type="button">Onde encontro Madeira Densa?</button>
       <button type="button">Quantos fillers para rank C?</button>
+      <button type="button">Quando vira a semana dos fillers?</button>
       <button type="button">Como funciona a guarda?</button>
       <button type="button">Como construir no Povoado?</button>
       <button type="button">Receita de Pomada Simples</button>
@@ -498,6 +499,12 @@ export function mountGuide(root, { embedded = false } = {}) {
         }
         response.textContent = "Posso ter errado. Se quiser, mando minha última resposta para a staff validar.";
         showReport(response, lastAnswer, question);
+        return;
+      }
+      const weekly = weeklyTrainingAnswer(question);
+      if (weekly) {
+        response.textContent = weekly.message;
+        response.append(document.createElement("br"), reference(...weekly.links[0]));
         return;
       }
       if (pendingTraining && /\b(?:nivel|lvl|lv|level|nv|basico|intermediario|avancado|mestre|rank|complexidade)\b|^[edcbas]$/i.test(normalize(question))) {
