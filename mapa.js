@@ -3,7 +3,7 @@ import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { bentoName, bentoRecipeId, bentosNeeded, bentoWaiver, BENTO_KM, groupAmount, groupCookIssue, pickBentos, routeBentoRank } from "./mapa-provisoes.js?v=rotas1";
-import { drawDay, encounterForecast, encounterText, routeEncounters } from "./rota-encontros.js?v=1";
+import { drawDay, encounterForecast, encounterText, MAX_ROUTE_KM, routeEncounters } from "./rota-encontros.js?v=1";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, newConstructionPieces, planConstruction } from "./construcao-vila.js?v=2";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=paradas1";
@@ -1570,9 +1570,11 @@ async function syncRouteDraft() {
     : points.length === 1 ? "Marque os desvios e o destino."
     : `${points.length} pontos · aproximadamente ${routeDistance(points).toLocaleString("pt-BR")} km. Continue marcando ou conclua.`;
   document.getElementById("undo-route").hidden = !points.length;
-  document.getElementById("finish-route").hidden = points.length < 2;
+  const tooLong = routeTooLong(points);
+  document.getElementById("finish-route").hidden = points.length < 2 || tooLong;
   renderRoutes();
   if (points.length < 2) return;
+  if (tooLong) { help.textContent = `${points.length} pontos · aproximadamente ${routeDistance(points).toLocaleString("pt-BR")} km. ${tooLongText()}`; return; }
   try {
     const need = await routeBentoFor(points);
     if (turn !== routeHelpTurn) return;
@@ -1591,6 +1593,8 @@ const bentoShare = people => people > 1 ? `1 para ${Number(people)} pessoas` : "
 const bentoCountLabel = need => `${need.count > 1 ? `${need.count}× ` : ""}${bentoLabel(need.rank)}`;
 const bentoCountWhy = need => need.count > 1 ? ` Cada um sustenta ${BENTO_KM[need.rank].toLocaleString("pt-BR")} km.` : "";
 // A rota comercial que a ADM desenha para o mundo não é viagem de ninguém.
+const routeTooLong = points => drawsEncounters() && routeDistance(points) > MAX_ROUTE_KM;
+const tooLongText = () => `A rota passa do limite de ${MAX_ROUTE_KM.toLocaleString("pt-BR")} km. Desfaça o último ponto e, se quiser seguir viagem, continue em outra rota.`;
 const drawsEncounters = () => !(isAdmin && routeDraftType === "commercial");
 const bentoHref = (rank, region) => {
   const id = bentoRecipeId(rank, region);
@@ -1707,7 +1711,7 @@ async function showBentoNeed(need, blocked) {
 
 async function finishRoute() {
   const finish = document.getElementById("finish-route");
-  if (routeDraft.length < 2 || finish.disabled) return;
+  if (routeDraft.length < 2 || finish.disabled || routeTooLong(routeDraft)) return;
   finish.disabled = true;
   routeHelpTurn++;
   const points = [...routeDraft];

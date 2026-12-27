@@ -1,8 +1,10 @@
 // Rotas longas: bento por km, encontros marcados no caminho e a lista para a ADM.
+import fs from "node:fs";
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { ate, criarConta, encerrar, gravar, janela, limpar, listar } from "./base.mjs";
 import { bentosNeeded, bentoWaiver, pickBentos } from "../../mapa-provisoes.js";
+import { encounterForecast, routeEncounters } from "../../rota-encontros.js";
 
 const PRINTS = process.env.PRINTS; // pasta para guardar as imagens, se quiser
 let ana, J, A;
@@ -17,7 +19,7 @@ before(async () => {
 });
 after(encerrar);
 
-async function tracar(p, pontos, campos = {}) {
+async function tracar(p, pontos, campos = {}, comBento = true) {
   await p.goto(p.url().replace(/[^/]*$/, "mapa.html"));
   await p.locator(".map-clan-pin").first().waitFor({ state:"attached" });
   await p.waitForTimeout(1200);
@@ -35,7 +37,7 @@ async function tracar(p, pontos, campos = {}) {
       stage.dispatchEvent(new MouseEvent("click", { bubbles:true, clientX:r.left + r.width * px / 100, clientY:r.top + r.height * py / 100 }));
     }, [x, y]);
   }
-  await p.locator(".route-bento-need").first().waitFor();
+  if (comBento) await p.locator(".route-bento-need").first().waitFor();
 }
 const aviso = p => p.textContent("#route-help");
 
@@ -97,6 +99,36 @@ test("zigue-zague de 3.900 km pede 4 bentos D e salva com 4 encontros", async ()
   await A.pagina.locator(".rota-encontros").waitFor();
   assert.deepEqual(await A.pagina.locator(".rota-encontros li").allTextContents(), antes);
   if (PRINTS) await A.pagina.locator(".rota-cena").first().screenshot({ path:`${PRINTS}/adm.png` });
+});
+
+test("rota acima de 4.000 km: um encontro por 1.000 km, chefe rank A no fim e nenhum aviso antes", () => {
+  const ler = arquivo => JSON.parse(fs.readFileSync(new URL(`../../data/${arquivo}.json`, import.meta.url), "utf8"));
+  const areas = ler("zonas-mundo").areas, bands = ler("coleta-mundo").faixas;
+  const sorteio = (km, ficha) => routeEncounters({ routeFichaId:ficha, diaSorteio:"2026-12-27", points:[{ x:10, y:50 }, { x:10 + km / 120, y:50 }, { x:10, y:50 }] }, areas, bands);
+  let fracos = 0;
+  for (let i = 0; i < 300; i++) {
+    for (const [km, total] of [[4001, 5], [6000, 6], [7500, 8]]) {
+      const lista = sorteio(km, `f${i}`);
+      assert.equal(lista.length, total);
+      assert.equal(lista.at(-1).rank, "A");
+      assert.ok(lista.slice(3).every(item => "BA".includes(item.rank)));
+    }
+    if (sorteio(4000, `f${i}`).at(-1).rank === "B") fracos++;
+  }
+  assert.ok(fracos > 250, "até 4.000 km o último quase sempre é B");
+  assert.doesNotMatch(encounterForecast(7500), /chefe|sempre/);
+  assert.equal(encounterForecast(7500).replace(/\d+/, ""), encounterForecast(4000).replace(/\d+/, ""), "o aviso não entrega o chefe");
+});
+
+test("rota acima de 7.500 km não pode ser concluída", async () => {
+  const p = J.pagina;
+  await tracar(p, [[5, 50], [95, 50], [50, 50]], {}, false);
+  assert.match(await aviso(p), /passa do limite de 7\.500 km/);
+  assert.equal(await p.locator("#finish-route").isVisible(), false);
+  await p.click("#undo-route");
+  await p.locator(".route-bento-need").first().waitFor();
+  assert.match(await aviso(p), /Bento S[\s\S]*6 encontros garantidos/);
+  assert.ok(await p.locator("#finish-route").isVisible());
 });
 
 test("rota antiga, sem o dia do sorteio, continua sem encontros", async () => {

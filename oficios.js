@@ -298,8 +298,9 @@ function bentoGuide() {
     <ul class="props">
       <li>Até 150 km, a estrada é tranquila.</li>
       <li>De 151 a 500 km, há 25% de chance de um encontro.</li>
-      <li>Acima de 500 km, há 1 encontro garantido a cada 1.000 km iniciados, até 5 por rota.</li>
-      <li>O 1º segue o rank da região. O 2º é no mínimo D, o 3º no mínimo C, e o 4º e o 5º são B. Do 3º em diante, há 5% de chance de aparecer um rank A.</li>
+      <li>Acima de 500 km, há 1 encontro garantido a cada 1.000 km iniciados.</li>
+      <li>Uma rota tem no máximo 7.500 km. Para ir além, trace outra rota.</li>
+      <li>O 1º segue o rank da região. O 2º é no mínimo D, o 3º no mínimo C, e do 4º em diante, no mínimo B. Do 3º em diante, há 5% de chance de aparecer um rank A.</li>
     </ul>
     <p>Os inimigos aparecem marcados no caminho assim que a rota é salva. Você pode lutar, fugir ou negociar, mas cada encontro precisa estar na cena. Refazer a rota no mesmo dia não muda a sorte.</p>
     <h2>De onde vêm os bônus</h2>

@@ -94,4 +94,4 @@ de madeira da região. ATK base E 50 … S 300 (mesma escala da DEF das armadura
 
 O rank vem das áreas; a quantidade vem da distância (mapa-provisoes.js): E 150, D 1.000, C 1.500, B 2.500, A 3.500 e S 7.500 km por bento. A dispensa de caçada ou expedição simples vale até 500 km.
 
-Encontros (rota-encontros.js): nenhum até 150 km; 25% de chance de 151 a 500; depois 1 a cada 1.000 km iniciados, até 5. Pisos: região, D, C, B, B; do 3º em diante, 5% de rank A. O sorteio sai da ficha e do dia gravados na rota (diaSorteio); rota sem esse campo é anterior à regra.
+Encontros (rota-encontros.js): nenhum até 150 km; 25% de chance de 151 a 500; depois 1 a cada 1.000 km iniciados, até o limite de 7.500 km por rota (8 encontros). Pisos: região, D, C e, do 4º em diante, B; do 3º em diante, 5% de rank A. O sorteio sai da ficha e do dia gravados na rota (diaSorteio); rota sem esse campo é anterior à regra.
