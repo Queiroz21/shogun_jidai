@@ -423,6 +423,24 @@ service cloud.firestore {
         && next.ryous == old.get('ryous', 0) + depois.vendaMercador.valor;
     }
 
+    // ---------- Territórios de bandidos (territorios-regras.js) ----------
+    function territorio(id) {
+      return get(/databases/$(database)/documents/territorios/estado).data[id];
+    }
+    // O dono recolhe uma vez por semana: Fama, item e ryous se conferem por esta mesma mudança.
+    function colheuTerritorio(id, fichaId) {
+      let depois = getAfter(/databases/$(database)/documents/territorios/estado).data[id];
+      return territorio(id).fichaId == fichaId && territorio(id).colheita < depois.colheita && depois.colheita == semanaAP();
+    }
+    function ryousDoTerritorio(userId) {
+      let id = request.resource.data.ultimaCompra;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ryous', 'ultimaCompra'])
+        && id.matches('^territorio-.*') && ownsFicha(userId) && !isLegacyFrozen(resource.data)
+        && colheuTerritorio(id, userId) && territorio(id).rende.ryous > 0
+        && request.resource.data.ryous == resource.data.get('ryous', 0) + territorio(id).rende.ryous
+          + ('deposito' in territorio(id).melhorias ? territorio(id).rende.ryousExtra : 0);
+    }
+
     match /skill_purchase_rules/{skillId} {
       allow read: if request.auth != null;
       allow write: if false;
@@ -512,6 +530,7 @@ service cloud.firestore {
           )
         );
       allow update: if validSkillPurchase(userId);
+      allow update: if request.auth != null && ryousDoTerritorio(userId);
       allow update: if request.auth != null && premioDeContrato(userId);
       allow update: if request.auth != null && vendaAoMercador(userId);
       allow delete: if false;
@@ -693,6 +712,14 @@ service cloud.firestore {
           && mov.estoqueId == itemId && mov.itemId == data.catalogId && mov.unidades == data.quantidade
           && (mov.rank == data.ranking || (mov.rank == 'S' && data.ranking == 'SS'));
       }
+      function doTerritorio(data) {
+        let lugar = territorio(data.territorioId);
+        return colheuTerritorio(data.territorioId, userId)
+          && getAfter(/databases/$(database)/documents/territorios/estado).data[data.territorioId].colheitaItem == itemId
+          && data.nome == lugar.rende.itens[data.catalogId].nome && data.type == lugar.rende.itens[data.catalogId].tipo
+          && data.ranking == lugar.rank && data.preco == 0
+          && data.quantidade == lugar.rende.quantidade + ('deposito' in lugar.melhorias ? lugar.rende.extra : 0);
+      }
       function origemValida(data) {
         return data.get('quantidade', 1) is int && data.get('quantidade', 1) >= 1 && data.get('vendido', false) != true
           && (('divididoDe' in data && daPilha(data))
@@ -700,10 +727,11 @@ service cloud.firestore {
               (data.get('kitInicial', false) == true && doKit(data))
               || ('vilaRoubada' in data && doRoubo(data))
               || ('missaoId' in data && daMissao(data))
+              || ('territorioId' in data && doTerritorio(data))
               || ('preparadoEm' in data && daCozinha(data))
               || ('compradoEm' in data && doBalcao(data))
               || ('mercadoNegro' in data && doMercadoNegro(data))
-              || (!data.keys().hasAny(['kitInicial', 'vilaRoubada', 'missaoId', 'preparadoEm', 'compradoEm', 'mercadoNegro']) && daLoja(data)))));
+              || (!data.keys().hasAny(['kitInicial', 'vilaRoubada', 'missaoId', 'territorioId', 'preparadoEm', 'compradoEm', 'mercadoNegro']) && daLoja(data)))));
       }
 
       function anuncio(id) {
@@ -920,9 +948,14 @@ service cloud.firestore {
               : getAfter(/databases/$(database)/documents/fama_pares/$(fichaId + '__'
                 + get(/databases/$(database)/documents/contratos_sigilo/$(mov.contratoId)).data.clienteId)).data.contratos <= 2 ? valor : 0);
         }
+        // O que um território rende por semana ao dono: a posse e a semana são conferidas em territorios/estado.
+        function semanaDoTerritorio(mov) {
+          return ownsFicha(fichaId) && colheuTerritorio(mov.territorioId, fichaId)
+            && mov.valor == { 'E':1, 'D':3, 'C':5, 'B':8, 'A':12 }[territorio(mov.territorioId).rank];
+        }
         function movimentoFamaValido(mov) {
           let base = ['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm'];
-          return mov.keys().hasAll(base) && mov.keys().hasOnly(base.concat(['bolsaId', 'unidades', 'vilaId', 'contratoId']))
+          return mov.keys().hasAll(base) && mov.keys().hasOnly(base.concat(['bolsaId', 'unidades', 'vilaId', 'contratoId', 'territorioId']))
             && getAfter(/databases/$(database)/documents/fama/$(fichaId)).data.movimentoId == movimentoId
             && mov.valor is int && mov.valor >= -10000 && mov.valor <= 10000 && mov.depois == mov.antes + mov.valor
             && mov.motivo is string && mov.motivo.size() >= 3 && mov.motivo.size() <= 160
@@ -930,6 +963,7 @@ service cloud.firestore {
             && (mov.tipo == 'entrega' ? entregaValida(mov)
               : mov.tipo == 'roubo' ? rouboFamoso(mov)
               : mov.tipo in ['contrato', 'quebra', 'traicao'] ? contratoValido(mov)
+              : mov.tipo == 'territorio' ? semanaDoTerritorio(mov)
               : mov.tipo == 'adm' && isAdmin() && mov.keys().hasOnly(base));
         }
         allow read: if request.auth != null && (ownsFicha(fichaId) || isAdmin());
@@ -1482,6 +1516,65 @@ service cloud.firestore {
       allow create: if request.auth != null && validBlackSale();
     }
 
+    // A posse muda só pela ADM, que julga a cena. O dono adapta o lugar, recolhe o que rendeu ou larga.
+    match /territorios/{docId} {
+      function ataqueAberto(id) {
+        return exists(/databases/$(database)/documents/territorio_ataques/$(id)) && get(/databases/$(database)/documents/territorio_ataques/$(id)).data.aberto == true;
+      }
+      function adaptou(depois) {
+        return depois.nome is string && depois.nome.size() >= 3 && depois.nome.size() <= 60
+          && depois.cor in ['vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'preto', 'rosa']
+          && depois.melhorias is list && depois.melhorias.size() <= 2 && depois.melhorias.toSet().size() == depois.melhorias.size()
+          && depois.melhorias.hasOnly(['cerca', 'torre', 'deposito', 'alojamento']);
+      }
+      function doDono(id) {
+        let antes = resource.data[id];
+        return id.matches('^territorio-.*') && ownsFicha(antes.fichaId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([id, 'ultimo'])
+          && (!(id in request.resource.data) ? !ataqueAberto(id)
+            : request.resource.data[id].diff(antes).affectedKeys().hasOnly(['nome', 'cor', 'melhorias'])
+              ? adaptou(request.resource.data[id]) && (request.resource.data[id].melhorias == antes.melhorias || !ataqueAberto(id))
+              : request.resource.data[id].diff(antes).affectedKeys().hasOnly(['colheita', 'colheitaItem'])
+                && antes.colheita < request.resource.data[id].colheita && request.resource.data[id].colheita == semanaAP());
+      }
+      allow read: if request.auth != null;
+      allow update: if request.auth != null && docId == 'estado' && doDono(request.resource.data.ultimo);
+    }
+
+    // Um ataque aberto por lugar. Quem decide o fim é a ADM.
+    match /territorio_ataques/{id} {
+      function ataqueNovo(data) {
+        let tudo = exists(/databases/$(database)/documents/territorios/estado) ? get(/databases/$(database)/documents/territorios/estado).data : {};
+        let lugar = tudo.get(id, {});
+        let passado = timestamp.date(2020, 1, 1);
+        let rota = get(/databases/$(database)/documents/map_routes/$(data.rotaId)).data;
+        return id.matches('^territorio-[a-z-]+$') && data.territorioId == id
+          && data.keys().hasOnly(['territorioId', 'aberto', 'estado', 'uid', 'fichaId', 'nick', 'grupo', 'rotaId', 'entrada', 'silencioso', 'semente', 'donoId', 'cena', 'criadoEm'])
+          && data.aberto == true && data.estado == 'aberto' && data.cena == '' && data.criadoEm == request.time
+          && data.uid == request.auth.uid && ownsFicha(data.fichaId)
+          && !isLegacyFrozen(get(/databases/$(database)/documents/fichas/$(data.fichaId)).data)
+          && data.nick == get(/databases/$(database)/documents/fichas/$(data.fichaId)).data.nick
+          && data.grupo is list && data.grupo.size() >= 1 && data.grupo.size() <= 6 && data.grupo[0].id == data.fichaId
+          && data.semente.matches('^[A-Za-z0-9]{20}$') && data.silencioso is bool
+          && data.donoId == lugar.get('fichaId', null) && data.donoId != data.fichaId
+          && lugar.get('protegidoAte', passado) <= request.time && lugar.get('limpoAte', passado) <= request.time
+          && tudo.get('recuos', {}).get(id, {}).get(data.fichaId, passado) <= request.time
+          && rota.sceneApproved == true && data.fichaId in rota.get('travelers', [])
+          && (data.entrada in ['forca', 'silencio']
+            || (data.entrada == 'desafio' && get(/databases/$(database)/documents/fama/$(data.fichaId)).data.pontos >= 45));
+      }
+      function mudouSo(campos) {
+        return resource.data.uid == request.auth.uid && resource.data.estado == 'aberto'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && ataqueNovo(request.resource.data);
+      allow update: if request.auth != null && resource.data.aberto == false && ataqueNovo(request.resource.data);
+      allow update: if request.auth != null && mudouSo(['cena']) && request.resource.data.cena is string
+        && request.resource.data.cena.matches('^(https://([a-z0-9-]+[.])?(facebook[.]com|fb[.]com|fb[.]watch)/.*)?$') && request.resource.data.cena.size() <= 500;
+      allow update: if request.auth != null && mudouSo(['aberto', 'estado'])
+        && request.resource.data.aberto == false && request.resource.data.estado == 'cancelado';
+    }
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
       allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'fama', 'fama_pares', 'contratos', 'contratos_sigilo', 'contratos_recibos', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();

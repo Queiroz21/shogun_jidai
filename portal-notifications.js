@@ -3,6 +3,7 @@ import { fichaAtiva } from "./ficha-ativa.js";
 import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap9";
 import { avisosDaVila, nomeDoEspiao, temSensor } from "./espionagem.js?v=convites1";
 import { avisosDosContratos } from "./contratos-avisos.js?v=1";
+import { avisosDosTerritorios } from "./territorios-avisos.js?v=1";
 import { ehPresente, mostrarPresente, presenteLiberado } from "./natal.js?v=natal3";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -262,6 +263,11 @@ async function listenForNotices(user) {
     byFicha.set("contratos", avisos);
     render();
   }).catch(error => console.warn("Avisos dos contratos indisponíveis", error));
+  if (ativa.ficha) avisosDosTerritorios(ativa.id).then(avisos => {
+    if (sessionUid !== user.uid) return;
+    byFicha.set("territorios", avisos);
+    render();
+  }).catch(error => console.warn("Avisos dos territórios indisponíveis", error));
   if (ativa.ficha) ouvirRoubos(user.uid, ativa, byFicha, render).catch(error => console.warn("Alarme de roubo indisponível", error));
 }
 

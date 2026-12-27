@@ -39,7 +39,7 @@
         <li>Entrega: escolha um item da bolsa na página Submundo. Ele some e rende Fama. São até <span data-fama="entregas"></span> unidades por semana, com a virada de domingo para segunda, à meia-noite de Brasília.</li>
         <li>Roubo: quem rouba o estoque de uma vila perde AP e é banido dela, mas ganha Fama aqui.</li>
         <li>Só os <span data-fama="mesmoCliente"></span> primeiros contratos da semana com o mesmo cliente rendem Fama. Os outros rendem só o prêmio.</li>
-        <li>Tomar o território de um grupo de bandidos rende de <span data-fama="territorioMin"></span> a <span data-fama="territorioMax"></span>, que entram junto com o XP da cena.</li>
+        <li>Tomar um território de bandidos rende Fama para cada um do grupo, uma vez por lugar, e o dono ganha mais um pouco por semana. Veja <a href="#territorios">Territórios</a>.</li>
       </ul>
     </section>
     <section class="expedition-panel" id="contratos" aria-labelledby="t-contratos">
@@ -60,6 +60,25 @@
       <ul id="fama-clausulas"></ul>
       <p>O que não estiver marcado não é traição, mesmo que o cliente não goste.</p>
     </section>
+    <section class="expedition-panel" id="territorios" aria-labelledby="t-territorios">
+      <h2 id="t-territorios">Territórios de bandidos</h2>
+      <p>Cada região do <a href="mapa.html">mapa mundi</a> tem um grupo de bandidos com lugar próprio. Qualquer ninja pode atacar.</p>
+      <ul>
+        <li>Chegue por uma rota com a cena aprovada, a até 50 km. De lá dá para espionar, com as mesmas perks das vilas.</li>
+        <li>Monte um grupo de até <span data-territorio="grupo"></span> e escolha a entrada: força, silêncio ou desafio. O desafio pede <span data-territorio="desafioFama"></span> de Fama.</li>
+        <li>O site escreve a abertura da cena, com os guardas. Cada etapa tem até <span data-territorio="turnos"></span> turnos por lado, e a ADM decide o fim.</li>
+        <li>Quem vence escolhe: <strong>tomar</strong> o lugar e ganhar Fama, ou <strong>limpar</strong> e ganhar AP de missão na vila de cada um. Limpo, o lugar fica vazio por <span data-territorio="limpoDias"></span> dias.</li>
+        <li>Quem perde espera <span data-territorio="recuoDias"></span> dias para atacar o mesmo lugar.</li>
+        <li>O dono dá nome e bandeira, escolhe até <span data-territorio="melhorias"></span> melhorias e recolhe o que o lugar rende uma vez por semana, a partir da segunda-feira seguinte.</li>
+        <li>Se outro jogador atacar, o dono tem <span data-territorio="avisoHoras"></span> horas para montar a defesa. Se ele não aparecer, os capangas lutam. Depois do ataque, o lugar fica protegido por <span data-territorio="protecaoDias"></span> dias.</li>
+        <li>Cada ninja segura 1 território, 2 a partir de 121 de Fama e 3 a partir de 401.</li>
+      </ul>
+      <div class="expedition-table"><table>
+        <thead><tr><th>Rank do lugar</th><th>Fama ao tomar</th><th>Fama por semana</th><th>Ryous por semana</th><th>Ou itens por semana</th></tr></thead>
+        <tbody id="territorio-ranks"></tbody>
+      </table></div>
+      <p>Cada lugar rende ryous ou itens, não os dois. As fortalezas rendem 1 arma por semana.</p>
+    </section>
     <section class="expedition-panel" id="titulos" aria-labelledby="t-titulos">
       <h2 id="t-titulos">Títulos</h2>
       <div class="expedition-table"><table>
@@ -71,8 +90,9 @@
   </main>
   <script type="module">
     import { CLAUSULAS, FAMA, RANKS } from "./fama-regras.js?v=1";
+    import { TERRITORIO } from "./territorios-regras.js?v=1";
     const texto = { inicial:FAMA.inicialErrante, traicao:FAMA.traicao, entregas:FAMA.entregasPorSemana, mesmoCliente:FAMA.contratosPorCliente, pagar:FAMA.diasParaPagar,
-      territorioMin:FAMA.territorio.minimo, territorioMax:FAMA.territorio.maximo, marcado:FAMA.marcado };
+      marcado:FAMA.marcado };
     for (const alvo of document.querySelectorAll("[data-fama]")) alvo.textContent = texto[alvo.dataset.fama];
     function linhas(id, valores) {
       const corpo = document.getElementById(id);
@@ -82,6 +102,8 @@
         for (const celula of celulas) linha.insertCell().textContent = celula;
       }
     }
+    for (const alvo of document.querySelectorAll("[data-territorio]")) alvo.textContent = TERRITORIO[alvo.dataset.territorio];
+    linhas("territorio-ranks", Object.keys(TERRITORIO.tomar).map(rank => [rank, `+${TERRITORIO.tomar[rank]}`, `+${TERRITORIO.semana[rank]}`, TERRITORIO.ryous[rank][0].toLocaleString("pt-BR"), TERRITORIO.item[rank][0]]));
     linhas("fama-ranks", RANKS.map(rank => [rank, `+${FAMA.contrato[rank]}`, -FAMA.contrato[rank], `+${FAMA.entrega[rank]}`, `+${FAMA.roubo[rank]}`]));
     linhas("fama-faixas", FAMA.faixas.map(({ de, ate, nome, abre }) => [nome, ate === Infinity ? `${de} ou mais` : ate === FAMA.marcado ? `${ate} ou menos` : de < 0 ? `${ate} a ${de}` : `${de} a ${ate}`, abre]));
     document.getElementById("fama-clausulas").append(...Object.values(CLAUSULAS).map(({ nome, ajuda }) => {

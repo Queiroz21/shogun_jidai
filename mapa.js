@@ -19,6 +19,10 @@ import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=c
 import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=convites1";
 import { scaleByMembers, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
 import { faseDa, liberado, receitaDo } from "./obras-vila.js?v=2";
+import { abrirTerritorio, visao } from "./territorios-janela.js?v=1";
+import { mapaDoTerritorio } from "./territorios-mapa.js?v=1";
+import { CORES, PADROES } from "./territorios-regras.js?v=1";
+import { carregarLugares, lerEstado } from "./territorios.js?v=1";
 import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=convites1";
 
 requireAuth();
@@ -38,6 +42,8 @@ let locations = [];
 let clanBases = [];
 let errantSettlements = [];
 let roadStops = [];  // restaurantes e casas de chá fixos do mundo (data/paradas.json)
+let banditPlaces = [];      // territórios de bandidos (data/territorios.json)
+let banditState = {};       // dono, melhorias e proteção de cada um (territorios/estado)
 let myPending = [];
 let secretLocations = [];
 let activeBijuuState = null;
@@ -579,6 +585,10 @@ function locationIcon(type, item = null) {
     return `<span class="map-location-icon tile-icon village-icon" data-type="vila" data-scale="${scale.id}"><img src="assets/map-icons/vilas/${scale.id}-${villageColor(item).id}.png?v=predios2" alt="" draggable="false"></span>`;
   }
   if (ROAD_STOPS[safeType]) return `<span class="map-location-icon tile-icon village-icon stop-icon" data-type="${safeType}"><img src="assets/map-icons/tipo-${safeType}.png?v=paradas1" alt="" draggable="false"></span>`;
+  if (item?.territorio) {
+    const flag = banditState[item.id]?.fichaId ? `<i class="territory-flag" style="background:${CORES[banditState[item.id].cor]}"></i>` : "";
+    return `<span class="map-location-icon tile-icon territory-icon" data-type="bandidos"><img src="assets/map-icons/tipo-bandidos.png?v=icones1" alt="" draggable="false">${flag}</span>`;
+  }
   if (TILE_ICONS[safeType]) return `<span class="map-location-icon tile-icon" data-type="${safeType}"><img src="assets/map-icons/tipo-${safeType}.png?v=icones1" alt="" draggable="false"></span>`;
   return `<span class="map-location-icon" data-type="${safeType}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[safeType]}</svg></span>`;
 }
@@ -878,6 +888,23 @@ async function loadRoadStops() {
     roadStops = await response.json();
   } catch (error) { console.warn("Restaurantes e casas de chá indisponíveis:", error); }
 }
+// Territórios de bandidos: sem o arquivo ou sem o banco, o mapa abre sem eles.
+async function loadBanditPlaces() {
+  try { [banditPlaces, banditState] = await Promise.all([carregarLugares(), lerEstado()]); }
+  catch (error) { console.warn("Territórios de bandidos indisponíveis:", error); }
+}
+const banditLocations = () => banditPlaces.map(place => ({ id:place.id, type:"bandidos", territorio:place, area:place.area, x:place.x, y:place.y,
+  name:banditState[place.id]?.nome || place.nome, description:PADROES[place.padrao].entrada }));
+async function reloadBanditState() {
+  banditState = await lerEstado();
+  const fresh = new Map(banditLocations().map(item => [item.id, item]));
+  locations = locations.map(item => fresh.get(item.id) || item);
+  renderLocations(document.getElementById("map-search").value);
+  return banditState;
+}
+const banditContext = location => ({ lugar:location.territorio, estado:banditState, icone:() => locationIcon("bandidos", location), ficha:currentFicha, fichaId:currentFichaId,
+  uid:currentUser.uid, admin:isAdmin, rota:arrivalRoute(location), registro:banditState[location.id],
+  entrar:() => openRegion(locations.find(item => item.id === location.id), { inside:true }), mudou:reloadBanditState });
 // Povoado de clã gravado no banco (map_locations com "cla") assume o lugar do ponto fixo do clã.
 function mergeClanVillages(saved) {
   clanBases = clanBases.map(base => {
@@ -965,7 +992,7 @@ function renderLocations(filter = "") {
   const radiusHeight = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.heightKm) * WORLD_MAP.height;
   const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth / WORLD_MAP.width * 100}%;height:${radiusHeight / WORLD_MAP.height * 100}%" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
   const territories = territoryLayer(visible.filter(item => item.type === "vila" && !item.clanBase && !item.errantSettlement));
-  markers.innerHTML = territories + activeRadius + markerLocations.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}"${item.area ? ` data-area="${escapeHtml(item.area)}"` : ""} style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
+  markers.innerHTML = territories + activeRadius + markerLocations.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}"${item.territorio ? " data-territory" : ""}${item.area ? ` data-area="${escapeHtml(item.area)}"` : ""} style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
   document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type, item)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
   document.querySelectorAll("[data-id]").forEach(button => button.addEventListener("click", event => {
     if (placing) return;
@@ -977,7 +1004,7 @@ function renderLocations(filter = "") {
     }
     event.stopPropagation();
     const item = locations.find(location => location.id === button.dataset.id);
-    if (item) { closeSheet(); focusLocation(item); if (isInsider(item)) saveHere(item); openRegion(item); }
+    if (item) { closeSheet(); focusLocation(item); if (isInsider(item) && !item.territorio) saveHere(item); openRegion(item); }
   }));
   document.getElementById("go-here").hidden = !hereLocation();
   const home = ownStartingPlace();
@@ -1971,6 +1998,7 @@ async function buildRegionModel(location, tileset) {
     const data = REGION_ROUTES[base.routes];
     return { ...generateRegionMap(location, tileset.manifest, { zone:zoneById(base.zone), paths:data.paths, spawns:data.spawns }), routePaths:data.paths };
   }
+  if (location.territorio) return mapaDoTerritorio(location.territorio, tileset.manifest, banditState[location.id]);
   if (ROAD_STOPS[location.type]) return roadStopModel(location, tileset.manifest);
   return generateRegionMap({ ...location, id:mapSeed(location) }, tileset.manifest);
 }
@@ -1991,8 +2019,18 @@ const loadCollectCatalog = () => collectCatalog ||= Promise.all(["data/craft.jso
   return response.json();
 }))).then(([craft, coleta, oficios]) => ({ animals:oficios.animais, items:[...craft.itens.filter(entry => !entry.tipo.startsWith("erva-")), ...herbsWithAreas(craft.itens, coleta), ...coleta.minerios.filter(entry => !craft.itens.some(other => other.id === entry.id))], bands:coleta.faixas }))
   .catch(error => { collectCatalog = null; throw error; });
+// Gente do território: bandidos do chefe ou capangas do dono, nos lugares marcados pelo desenho.
+function banditGuards(location, model, tiles) {
+  const owner = banditState[location.id]?.nick, groups = new Map();
+  return model.guardas.map(({ x, y, tile, chefe }) => {
+    const { papel, rank } = tiles[tile], key = `${tile}:${chefe}`;
+    if (!groups.has(key)) groups.set(key, { kind:"perigo", gang:true, tile, tiles:[tile], nome:chefe ? location.territorio.chefe.nome : owner ? `Capanga de ${owner}` : "Bandido", ranks:rank, items:[], origem:chefe ? "chefe do lugar" : "", papeis:[papel] });
+    return { x, y, tile, group:groups.get(key) };
+  });
+}
 async function collectAt(location, model, tileset) {
   const area = editorAreaAt(location);
+  if (model.guardas) return { area, groups:[], spots:banditGuards(location, model, tileset.manifest.tiles) };
   if (!area || area.categoria === "mar") return { groups:[], spots:[] };
   const { items, bands, animals } = await loadCollectCatalog();
   const seed = mapSeed(location), random = seededRandom(`${seed}:coleta`), tiles = tileset.manifest.tiles;
@@ -2250,8 +2288,9 @@ function syncKitchenButton(home) {
   button.textContent = `${home.type === "casa-de-cha" ? "🍵" : "🍜"} Sentar no balcão: preparar bento e ouvir a missão da casa`;
   button.onclick = () => openKitchen({ stop:home, area:worldAreaAt(home), uid:currentUser.uid, fichaId:currentFichaId });
 }
-async function openRegion(location, { exact = false } = {}) {
+async function openRegion(location, { exact = false, inside = false } = {}) {
   const home = homeOf(location);
+  if (location.territorio && !(inside && visao(banditContext(location)) >= 3)) return abrirTerritorio(banditContext(location));
   if (!isInsider(home) && !isSpyingOn(home)) return openClosedVillage(home);
   conferirVila(home);
   if (!location.lot || villageHome?.id !== home.id) await loadVillageLots(home);
@@ -2286,6 +2325,7 @@ async function openRegion(location, { exact = false } = {}) {
     && !String(location.id).startsWith("base-")
     && !String(location.id).startsWith("pending-")
     && !location.privateSecret
+    && !location.territorio
     && !location.lot;
   deleteButton.hidden = !canDeleteLocation;
   deleteButton.dataset.locationId = canDeleteLocation ? location.id : "";
@@ -2821,6 +2861,7 @@ async function loadLocations() {
     ...errantSettlements,
     ...saved.filter(item => !item.cla),
     ...roadStops,
+    ...banditLocations(),
     ...(isAdmin ? secretLocations.filter(item => !item.visible || item.type === "bijuu").map(item => ({
       ...item, id:`secret-${item.id}`, name:`${item.name} (secreto)`, privateSecret:true
     })) : [])
@@ -3831,7 +3872,7 @@ onAuthStateChanged(auth, async user => {
   document.getElementById("open-admin-creation").hidden = !isAdmin;
   document.getElementById("admin-pending-routes").hidden = !isAdmin;
   readHere();
-  await Promise.all([loadClanBases().catch(error => console.warn(error)), loadRoadStops()]);
+  await Promise.all([loadClanBases().catch(error => console.warn(error)), loadRoadStops(), loadBanditPlaces()]);
   if (!hereLocationId) hereLocationId = ownStartingPlace()?.id || null;
   if (!isAdmin) bannedVillages = new Set((await registrosDaFicha(id).catch(() => [])).filter(estaBanido).map(({ vilaId }) => vilaId));
   await loadMyPending();

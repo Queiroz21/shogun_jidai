@@ -319,6 +319,7 @@
         <button type="button" class="tab-btn active" data-tab="xp">Adicionar XP</button>
         <button type="button" class="tab-btn" data-tab="xp-requests">Solicitações XP</button>
         <button type="button" class="tab-btn" data-tab="contratos">Contratos do submundo <span id="contratos-count">(0)</span></button>
+        <button type="button" class="tab-btn" data-tab="territorios">Territórios <span id="territorios-count">(0)</span></button>
       </div>
       <div class="admin-subtabs" id="admin-group-jogadores" data-admin-panel="jogadores" hidden>
         <button type="button" class="tab-btn" data-tab="players">Gerenciar Jogadores</button>
@@ -366,6 +367,15 @@
         <p style="color:#9fb4ce;">Só chegam aqui os contratos que o cliente contestou. Traição é só o que está marcado no contrato. Leia a acusação e a cena, e escolha o fim: o prêmio e a Fama se acertam sozinhos.</p>
         <div id="julgamentos"><p style="color:#888;">Carregando contratos…</p></div>
         <p id="julgamentos-status" role="status"></p>
+      </div>
+    </div>
+
+    <div id="territorios-tab" class="tab-content">
+      <div class="form-container">
+        <h2 style="margin-top:0; color:#ffb347;">Ataques a territórios de bandidos</h2>
+        <p style="color:#9fb4ce;">Leia a cena e escolha o fim. A posse, a Fama e a AP entram sozinhas, então não lance de novo na avaliação do XP. O XP da cena segue pelo pedido normal.</p>
+        <div id="territorios-ataques"><p style="color:#888;">Carregando ataques…</p></div>
+        <p id="territorios-status" role="status"></p>
       </div>
     </div>
 
@@ -577,7 +587,7 @@
             <div id="xp-fama-campos" hidden style="padding: 12px; background: rgba(150, 90, 200, 0.12); border: 1px solid rgba(150, 90, 200, 0.4); border-radius: 6px;">
               <div class="form-group">
                 <label for="xp-fama-valor">Fama (número negativo tira)</label>
-                <input id="xp-fama-valor" type="number" step="1" min="-10000" max="10000" placeholder="Território de bandidos: de 10 a 60">
+                <input id="xp-fama-valor" type="number" step="1" min="-10000" max="10000" placeholder="Prêmio ou correção">
               </div>
               <small style="color:#9fb4ce">Contratos, entregas e roubos já contam sozinhos. Não lance de novo aqui.</small>
             </div>
@@ -1157,6 +1167,7 @@
   <script src="site-header.js?v=menu-fixo1"></script>
   <script type="module" src="admin.js?v=venda1"></script>
   <script type="module" src="admin-submundo.js?v=2"></script>
+  <script type="module" src="admin-territorios.js?v=1"></script>
   <script type="module" src="admin-shogunito.js?v=avisos1"></script>
 </body>
 </html>

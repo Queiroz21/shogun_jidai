@@ -750,3 +750,34 @@ li.marcada .merchant-image i:nth-of-type(3) { left:72%; animation-delay:-2s; }
 .route-encounter.elite circle { fill:#6b1fa8; stroke:#ffcf71; }
 .route-encounters { margin:7px 0; padding:7px 9px; border:1px solid #ff5a4d; border-radius:7px; background:#3a1016; color:#ffe3df; font-size:12px; }
 .route-encounters ol { margin:5px 0; padding-left:20px; }
+
+/* Territórios de bandidos */
+#territory-dialog { box-sizing:border-box; width:min(480px,calc(100% - 28px)); max-height:calc(100dvh - 28px); overflow-y:auto; color:#fff; background:#1b1418; border:1px solid #b0593f; border-radius:12px; }
+#territory-dialog::backdrop { background:rgba(0,0,0,.72); }
+#territory-dialog header { display:flex; align-items:center; gap:12px; }
+#territory-dialog header > div { flex:1; min-width:0; }
+#territory-dialog h2 { margin:0; font-size:20px; overflow-wrap:anywhere; }
+#territory-dialog h3 { margin:16px 0 8px; font-size:16px; color:#ffb07a; }
+#territory-dialog p { margin:6px 0; font-size:14px; line-height:1.5; }
+#territory-dialog a { color:#ffcf71; }
+#territory-dialog dl { display:grid; gap:6px; margin:12px 0; padding:10px 12px; background:#291c20; border-radius:8px; font-size:14px; }
+#territory-dialog dl > div { display:grid; grid-template-columns:118px 1fr; gap:8px; }
+#territory-dialog dt { color:#d8b7a6; }
+#territory-dialog dd { margin:0; }
+#territory-dialog input:not([type=radio]):not([type=checkbox]), #territory-dialog select, #territory-dialog textarea { box-sizing:border-box; min-width:0; min-height:40px; padding:8px 10px; color:#fff; background:#120d10; border:1px solid #7b4a3b; border-radius:8px; font:inherit; font-size:14px; }
+#territory-dialog textarea { width:100%; resize:vertical; }
+.territory-close { align-self:flex-start; min-width:40px; min-height:40px; color:#fff; background:none; border:0; font-size:22px; cursor:pointer; }
+.territory-row { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.territory-row > input, .territory-row > select { flex:1 1 170px; }
+.territory-button { min-height:40px; margin:6px 6px 6px 0; padding:8px 14px; color:#fff; background:#4a2a24; border:1px solid #b0593f; border-radius:8px; font-weight:600; cursor:pointer; }
+.territory-row .territory-button { margin:0; }
+.territory-button.principal { color:#20120a; background:#ffb07a; border-color:#ffb07a; }
+.territory-button:disabled { opacity:.55; cursor:not-allowed; }
+.territory-link { min-height:36px; padding:4px 8px; color:#ffb8a0; background:none; border:0; text-decoration:underline; cursor:pointer; }
+.territory-party { margin:8px 0; padding-left:20px; font-size:14px; }
+.territory-entry { display:grid; grid-template-columns:24px 1fr; gap:2px 8px; padding:9px 12px; background:#2c1f22; border:1px solid #6b4338; border-radius:9px; font-size:14px; cursor:pointer; }
+.territory-entry input { grid-row:span 2; align-self:center; }
+.territory-entry small { color:#dcc4b8; font-size:13px; }
+.territory-attack { margin-top:12px; padding:2px 12px 10px; border:1px solid #b0593f; border-radius:9px; }
+.territory-status:not(:empty) { padding:9px 11px; background:rgba(255,176,122,.14); border-radius:8px; }
+.territory-flag { position:absolute; right:-7px; top:-9px; width:17px; height:12px; border:1px solid #1a0f0c; border-radius:1px 5px 5px 1px; box-shadow:-2px 0 0 #e9dcc4; }

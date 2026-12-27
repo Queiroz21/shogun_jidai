@@ -11,7 +11,6 @@ export const FAMA = {
   contrato:{ E:1, D:3, C:8, B:15, A:25, S:45 },
   entrega:{ E:1, D:5, C:10, B:15, A:25, S:50 },
   roubo:{ E:1, D:3, C:5, B:8, A:12, S:25 },
-  territorio:{ minimo:10, maximo:60 },
   // Fama para aceitar um contrato de cada rank, e o menor prêmio que o cliente pode oferecer.
   aceitar:{ E:-99, D:-99, C:45, B:201, A:201, S:401 },
   // O piso das missões normais (missionPay em economia-exploracao.js). O rank S, sem faixa lá, começa no teto do A.

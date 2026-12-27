@@ -22,6 +22,7 @@ npm test
 - `tela-cheia.test.mjs`: tela cheia do mapa no computador e no celular.
 - `leituras.test.mjs`: quantas leituras cada página gasta, para não estourar a cota grátis.
 - `submundo.test.mjs`: Fama, contratos com prêmio preso, prazo, traição, entrega de item e julgamento da ADM.
+- `territorios.test.mjs`: territórios de bandidos: espionar, atacar, texto da cena, posse, colheita da semana, limpeza e os avisos.
 - `regras.test.mjs`: o que o banco precisa recusar.
 
 Rode antes de publicar qualquer mudança em `firestore.rules`, na loja ou no cadastro.
