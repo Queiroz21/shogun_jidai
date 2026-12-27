@@ -1,6 +1,6 @@
 // Liga o Shogunito ao serviço de IA. Só o endereço público fica aqui: não existe chave no site.
 // Com o endereço vazio, a IA fica desligada e o chat usa somente a busca da Wiki.
-const endpoint = "https://shogunito.shogunjidai.workers.dev";
+export const endpoint = "https://shogunito.shogunjidai.workers.dev";
 const waitLimit = 15000;
 const pausedKey = "shogunito-ia-pausa";
 
@@ -54,4 +54,18 @@ export async function askAi(question, conversation = [], readFicha = async () =>
     console.warn("IA do Shogunito indisponível, usando a busca da Wiki.", error);
     return null;
   }
+}
+
+// Anota a pergunta que a busca comum respondeu, sem nome nem conta, para a staff ver o que o Shogunito não sabe.
+// As respostas da IA já são anotadas pelo próprio serviço.
+export function noteAnswer(question, answer, found) {
+  if (!aiEnabled) return;
+  fetch(`${endpoint}/registro`, {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    credentials:"omit",
+    referrerPolicy:"origin",
+    keepalive:true,
+    body:JSON.stringify({ pergunta:question.slice(0, 400), resposta:answer.slice(0, 1200), tipo:found ? "busca" : "nao-achou" })
+  }).catch(() => { /* O histórico é só apoio da staff: sem ele, o chat segue igual. */ });
 }

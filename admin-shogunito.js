@@ -1,5 +1,6 @@
-// Aba "Avisos do Shogunito" da ADM: respostas que os jogadores apontaram como erradas.
-import { db, observeSession } from "./oauth.js";
+// Aba "Avisos do Shogunito" da ADM: respostas que os jogadores apontaram como erradas e o histórico de perguntas.
+import { auth, db, observeSession } from "./oauth.js";
+import { endpoint } from "./guia-ia.js?v=historico1";
 import { collection, doc, getDoc, getDocs, query, serverTimestamp, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const lista = document.getElementById("shogunito-avisos-lista");
@@ -64,6 +65,64 @@ async function carregar() {
     lista.replaceChildren(elemento("p", { textContent:"Não foi possível carregar os avisos. Abra a aba de novo." }));
   }
 }
+
+// ---------- Histórico de perguntas ----------
+// Fica no serviço da IA, fora do Firestore: abrir a lista gasta no máximo 2 leituras, da conferência da ADM.
+const filtro = document.getElementById("shogunito-historico-filtro");
+const resumo = document.getElementById("shogunito-historico-resumo");
+const historico = document.getElementById("shogunito-historico-lista");
+const mais = document.getElementById("shogunito-historico-mais");
+const rotulos = {
+  "resposta":"Respondeu com a IA", "busca":"Respondeu com a busca comum", "fora":"Assunto fora do RPG",
+  "sem-resposta":"Não achou na Wiki", "nao-achou":"Não achou na busca comum", "sem-regra":"Falta regra escrita"
+};
+const naoSoube = ["sem-resposta", "nao-achou", "sem-regra"];
+let ultimaPergunta = null;
+let pedido = 0;
+
+function cartaoPergunta({ quando, tipo, pergunta, resposta }) {
+  const cartao = elemento("div", { className:"jutsu-bloco" },
+    elemento("strong", { textContent:pergunta }),
+    elemento("p", { className:"jutsu-ajuda", textContent:`${new Date(quando).toLocaleString("pt-BR")} · ${rotulos[tipo] ?? tipo}` }));
+  if (naoSoube.includes(tipo)) cartao.style.borderLeft = "4px solid #ffb347";
+  if (resposta) cartao.append(elemento("p", { textContent:`Shogunito respondeu: ${resposta}`, style:"white-space:pre-line" }));
+  return cartao;
+}
+
+async function carregarHistorico(continuar = false) {
+  const meu = ++pedido;
+  mais.disabled = true;
+  if (!continuar) {
+    ultimaPergunta = null;
+    mais.hidden = true;
+    historico.replaceChildren();
+    resumo.textContent = "Carregando perguntas…";
+  }
+  try {
+    const sessao = await auth.currentUser?.getIdToken();
+    if (!sessao) throw new Error("Sem sessão.");
+    const parametros = new URLSearchParams({ falhas:filtro.value });
+    if (continuar) parametros.set("antes", ultimaPergunta);
+    const resposta = await fetch(`${endpoint}/historico?${parametros}`, { headers:{ Authorization:`Bearer ${sessao}` }, credentials:"omit", signal:AbortSignal.timeout(15000) });
+    if (!resposta.ok) throw new Error(`Histórico ${resposta.status}`);
+    const { perguntas, semana } = await resposta.json();
+    if (meu !== pedido) return;
+    const soma = tipos => tipos.reduce((total, tipo) => total + (semana[tipo] ?? 0), 0);
+    resumo.textContent = `Últimos 7 dias: ${soma(Object.keys(semana))} perguntas, ${soma(naoSoube)} sem resposta.`;
+    historico.append(...perguntas.map(cartaoPergunta));
+    if (!historico.childElementCount) historico.append(elemento("p", { textContent:"Nenhuma pergunta por aqui ainda." }));
+    ultimaPergunta = perguntas.at(-1)?.id ?? ultimaPergunta;
+    mais.hidden = perguntas.length < 50;
+  } catch (error) {
+    console.error(error);
+    if (meu === pedido) resumo.textContent = "Não foi possível carregar as perguntas. Abra a aba de novo.";
+  } finally {
+    if (meu === pedido) mais.disabled = false;
+  }
+}
+filtro.addEventListener("change", () => carregarHistorico());
+mais.addEventListener("click", () => carregarHistorico(true));
+document.querySelector('[data-tab="shogunito-avisos"]').addEventListener("click", () => carregarHistorico());
 
 observeSession(user => {
   autor = user?.uid ?? null;

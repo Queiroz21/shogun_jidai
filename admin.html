@@ -399,6 +399,15 @@
         <p style="color:#9fb4ce;">Respostas que os jogadores apontaram como erradas. Confira com a Wiki e diga quem estava certo.</p>
         <div id="shogunito-avisos-lista"><p style="color:#888;">Carregando avisos…</p></div>
       </div>
+      <div class="form-container">
+        <h2 style="margin-top:0; color:#ffb347;">Perguntas dos jogadores</h2>
+        <p style="color:#9fb4ce;">O que perguntaram ao Shogunito nos últimos 60 dias, sem o nome de quem perguntou.</p>
+        <label for="shogunito-historico-filtro">Mostrar</label>
+        <select id="shogunito-historico-filtro"><option value="1">Só o que ele não soube responder</option><option value="0">Todas as perguntas</option></select>
+        <p id="shogunito-historico-resumo" role="status" style="color:#9fb4ce;"></p>
+        <div id="shogunito-historico-lista"></div>
+        <button type="button" id="shogunito-historico-mais" hidden>Ver mais antigas</button>
+      </div>
     </div>
 
     <!-- Conteúdo Aba 1: Adicionar XP -->
@@ -1168,6 +1177,6 @@
   <script type="module" src="admin.js?v=errantes1"></script>
   <script type="module" src="admin-submundo.js?v=2"></script>
   <script type="module" src="admin-territorios.js?v=2"></script>
-  <script type="module" src="admin-shogunito.js?v=avisos1"></script>
+  <script type="module" src="admin-shogunito.js?v=historico1"></script>
 </body>
 </html>

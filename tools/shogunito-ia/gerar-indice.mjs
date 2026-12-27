@@ -69,6 +69,10 @@ for (const chamada of guia.matchAll(/^add\("([^"]+)", (?:"([^"]+)"|`\$\{common\}
   trecho(titulo, endereco ?? comum + ancora, resposta, { peso:1.5, chaves });
 }
 
+// Dúvidas básicas de jogador: XP, níveis, pontos, ficha, cenas, vilas. A mesma lista serve à busca do chat.
+const { guiaDoJogador } = await import(pathToFileURL(path.join(raiz, "guia-jogador.js")));
+for (const [titulo, url, resposta, chaves] of guiaDoJogador) trecho(titulo, url, resposta, { peso:1.7, chaves });
+
 // ---------- Verbetes: Jutsus, Skills, estilos ----------
 const contexto = vm.createContext({ console });
 const carregador = ler("wiki-acervo-loader.js");

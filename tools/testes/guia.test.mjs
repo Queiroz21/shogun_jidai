@@ -83,3 +83,27 @@ test("XP das expedições é o mesmo na página e no Shogunito", () => {
     assert.ok(message.includes(`${rank} ${xp}`), rank);
   }
 });
+
+test("dúvidas básicas de jogador chegam ao topo da busca da IA, com páginas que existem", async () => {
+  const { guiaDoJogador } = await import("../../guia-jogador.js");
+  const { criarBusca } = await import("../shogunito-ia/worker/src/busca.js");
+  const { execFileSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const raiz = new URL("../../", import.meta.url);
+  execFileSync(process.execPath, [fileURLToPath(new URL("tools/shogunito-ia/gerar-indice.mjs", raiz))]);
+  const buscar = criarBusca(JSON.parse(fs.readFileSync(new URL("tools/shogunito-ia/worker/src/indice.json", raiz), "utf8")));
+  for (const [titulo, url, resposta] of guiaDoJogador) {
+    const [pagina, ancora] = url.split("#");
+    const html = fs.readFileSync(new URL(pagina, raiz), "utf8");
+    if (ancora && pagina !== "oficios.html") assert.ok(html.includes(`id="${ancora}"`), url);
+    assert.ok(resposta.length <= 1250, `${titulo}: ${resposta.length}`);
+  }
+  const esperado = {
+    "como faço para subir de nível?":"Nível: como subir", "quanto xp preciso para o nível 10?":"XP necessário para cada nível", "como ganho xp?":"Como ganhar XP",
+    "quantos pontos ganho por nível?":"Pontos por nível", "como entro em uma vila?":"Vila: como entrar", "como crio uma vila?":"Vila: como criar", "como crio minha ficha?":"Como criar a ficha",
+    "como mudo de clã?":"Trocar de clã ou ter dois clãs", "o que é filler?":"Filler: o que é e quanto vale", "como solicito xp?":"Como solicitar XP", "como viro chunin?":"Genin, Chunin e Jounin",
+    "como faço uma missão?":"Como fazer missões", "como funciona o combate?":"Combate: como funciona", "como calculo o dano?":"Dano: como calcular", "como crio um jutsu?":"Criar um Jutsu próprio", "como ativo o modo sábio?":"Modo Sábio"
+  };
+  for (const [pergunta, titulo] of Object.entries(esperado)) assert.ok(buscar(pergunta).slice(0, 3).some(t => t.titulo === titulo), `${pergunta}: ${buscar(pergunta).map(t => t.titulo).join(" | ")}`);
+  assert.match(guiaDoJogador.find(([titulo]) => titulo === "XP necessário para cada nível")[2], /nível 10 = 4\.500, .*nível 20 = 19\.000, .*nível 100 = 819\.000/);
+});

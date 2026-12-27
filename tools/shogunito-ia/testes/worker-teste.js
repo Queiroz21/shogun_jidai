@@ -3,6 +3,13 @@ import worker, { Cota } from "../worker/src/index.js";
 export { Cota };
 let chamadas = 0;
 let ultima = "";
+// No lugar do banco: a sessão "adm.a.a" pode ler o documento da ADM, "cota.a.a" encontra o banco sem cota e as outras são recusadas.
+const buscarDeVerdade = globalThis.fetch;
+globalThis.fetch = async (endereco, opcoes) => {
+  if (!String(endereco).endsWith("/shogunito_avisos/porta-da-adm")) return buscarDeVerdade(endereco, opcoes);
+  const sessao = opcoes.headers.Authorization;
+  return new Response("{}", { status:sessao === "Bearer adm.a.a" ? 404 : sessao === "Bearer cota.a.a" ? 429 : 403 });
+};
 export default {
   async fetch(request, env, ctx) {
     if (new URL(request.url).pathname === "/chamadas") return new Response(String(chamadas));
@@ -19,6 +26,7 @@ export default {
         if (/desconhecida/.test(pergunta)) return responde("NAO_ESTA_NA_WIKI");
         if (/semfonte/.test(pergunta)) return responde("Uma resposta sem dizer de onde veio.");
         if (/esgotada/.test(pergunta)) throw new Error("3036: You have used up your daily free allocation of 10,000 neurons.");
+        if (/semregra/.test(pergunta)) return responde("Ainda não há regra publicada sobre isso.\n\nFONTES: 1");
         if (/quebrada/.test(pergunta)) throw new Error("3040: Capacity temporarily exceeded");
         return responde(`Resposta de teste https://mau.exemplo **sobre** a Wiki [1].\n\nFONTES: 1, 2`);
       }

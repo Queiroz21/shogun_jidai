@@ -3,7 +3,8 @@ import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=ele
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=nomes1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
-import { aiEnabled, askAi } from "./guia-ia.js?v=ia1";
+import { guiaDoJogador } from "./guia-jogador.js?v=1";
+import { aiEnabled, askAi, noteAnswer } from "./guia-ia.js?v=historico1";
 import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=nomes1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -46,6 +47,11 @@ add("Atributos de combate", `${common}atributos-em-cena`, "A disputa depende do 
 add("Kawarimi, Shunshin e Bunshin", "perfil.html#profile-combat", "A ficha simula os três. No piloto, Kawarimi compara CTR com a execução do ataque. Shunshin disputa o tempo com AGI. Bunshin físico divide o saldo após conjurar pelo original e os clones.", "kawarini sunshin bushin substituicao clone clones chakras", "", 4);
 add("Custos de Chakra e Vigor", "perfil.html#profile-combat", "Quando falta Chakra para conjurar, pague o custo inteiro em Vigor, multiplicado por 2,5 e arredondado para cima. Uma técnica de 40 CH passa a 100 VIG.", "CH VIG gastar conjurar pagamento custo fallback", "", 4);
 add("Vantagem elemental", `${common}vantagem-elemental`, "Fogo vence Vento, Vento vence Raio, Raio vence Terra, Terra vence Água e Água vence Fogo. A vantagem dá +50% e a desvantagem dá −50% ao dano do golpe.", "elemento fraqueza natureza elemental vantagem fogo vento raio terra agua", "", 4);
+// As dúvidas básicas aparecem inteiras, sem o corte do resumo dos verbetes.
+for (const [title, url, answer, keywords] of guiaDoJogador) {
+  add(title, url, answer, keywords, answer, 4);
+  records.get(`${url}\n${title}`).answer = answer;
+}
 
 function importWiki({ articles:entries, styleGuides:styles }) {
   techniqueIndex = buildTechniqueIndex(entries);
@@ -195,11 +201,11 @@ export function mountGuide(root, { embedded = false } = {}) {
       <button type="button">Como funciona a guarda?</button>
       <button type="button">Como construir no Povoado?</button>
       <button type="button">Receita de Pomada Simples</button>
-      <button type="button">Baga-Mirtilo das Neves serve para fazer bento?</button>
-      <button type="button">Como montar a Guardiã Ancestral?</button>
+      <button type="button">Como subo de nível?</button>
+      <button type="button">Como entro em uma vila?</button>
     </div>
     <div id="guide-log" class="guide-log" role="log" aria-label="Conversa" tabindex="0">
-      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso calcular fillers, consultar clãs e presas por território, comparar jutsus e verificar receitas e ingredientes. Se houver mais de uma possibilidade, eu te mostro as opções.</div>
+      <div class="guide-message guide-welcome">Oi! Sou o Shogunito, assistente virtual em treinamento do RPG Shogun Jidai. Posso tirar dúvidas de XP, ficha e vilas, calcular fillers, consultar clãs e presas por território, comparar jutsus e verificar receitas e ingredientes. Se houver mais de uma possibilidade, eu te mostro as opções. As perguntas ficam guardadas sem o seu nome, para a staff melhorar as respostas.</div>
     </div>
     <form id="guide-form" class="guide-form">
       <label for="guide-question">Sua pergunta</label>
@@ -643,6 +649,8 @@ export function mountGuide(root, { embedded = false } = {}) {
         const answer = response.textContent;
         conversation.push({ pergunta:question, resposta:answer.slice(0, 350) });
         if (conversation.length > 2) conversation.shift();
+        // Número solto é só a escolha de uma opção da lista.
+        if (origin === "busca" && !/^\s*\d+\s*$/.test(question)) noteAnswer(question, answer, !/^(?:Não achei|Não encontrei|Ainda não consegui|A consulta ficou)/.test(answer));
         // A escolha de uma opção é só um passo da pergunta. O aviso vale para a resposta final.
         if (!pendingTechnique && !pendingRecipe) {
           lastAnswer = { pergunta:question, resposta:response.innerText, origem:origin };

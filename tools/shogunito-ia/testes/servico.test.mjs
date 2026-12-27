@@ -20,7 +20,7 @@ before(async () => {
   delete config.ai;
   delete config.$schema;
   config.main = path.join(aqui, "worker-teste.js");
-  config.vars = { ...config.vars, INTERVALO_MS:"0", POR_PESSOA:"8", TETO_NEURONIOS:"600" };
+  config.vars = { ...config.vars, INTERVALO_MS:"0", POR_PESSOA:"8", TETO_NEURONIOS:"600", REGISTROS_POR_PESSOA:"5" };
   const arquivo = path.join(estado, "wrangler.json");
   fs.writeFileSync(arquivo, JSON.stringify(config));
   processo = spawn(process.execPath, [path.join(pasta, "node_modules/wrangler/bin/wrangler.js"), "dev", "--config", arquivo, "--port", String(porta), "--persist-to", estado, "--local"],
@@ -138,4 +138,36 @@ test("jutsu chamado pelo nome japonês entra no contexto junto da regra de apren
     assert.match(contexto, /Presa Sobre Presa \(Gatsuuga\)\n/, pergunta);
     assert.match(contexto, /Fillers base por Jutsu/, pergunta);
   }
+});
+
+const historico = async (cota, { sessao = "adm.a.a", busca = "", origem = site } = {}) => {
+  const r = await fetch(`${base}/historico${busca}`, { headers:{ Origin:origem, "X-Cota":cota, ...(sessao && { Authorization:`Bearer ${sessao}` }) } });
+  return { status:r.status, ...await r.json() };
+};
+const registrar = (cota, corpo, ip = "8.8.8.8") => fetch(`${base}/registro`, { method:"POST", headers:{ "Content-Type":"application/json", Origin:site, "CF-Connecting-IP":ip, "X-Cota":cota }, body:JSON.stringify(corpo) }).then(async r => ({ status:r.status, ...await r.json() }));
+test("histórico guarda pergunta e resultado, sem quem perguntou", async () => {
+  const cota = "historico";
+  await perguntar("clã uchiha, meu e-mail é fulano@exemplo.com e o zap (11) 98765-4321", { cota, ip:"9.9.9.1" });
+  await perguntar("regra desconhecida de clã", { cota, ip:"9.9.9.1" });
+  await perguntar("regra semregra de clã", { cota, ip:"9.9.9.1" });
+  const antes = await chamadas();
+  assert.equal((await registrar(cota, { pergunta:"onde acho madeira?", resposta:"No bosque.", tipo:"busca" })).guardado, true);
+  assert.equal((await registrar(cota, { pergunta:"xyz da silva", resposta:"Não achei", tipo:"nao-achou" })).guardado, true);
+  assert.equal(await chamadas(), antes);
+  const { status, perguntas, semana } = await historico(cota);
+  assert.equal(status, 200);
+  assert.deepEqual(perguntas.map(p => p.tipo), ["nao-achou", "busca", "sem-regra", "sem-resposta", "resposta"]);
+  assert.deepEqual(Object.keys(perguntas[0]).sort(), ["id", "pergunta", "quando", "resposta", "tipo"]);
+  assert.doesNotMatch(JSON.stringify(perguntas), /9\.9\.9|8\.8\.8|fulano|98765/);
+  assert.equal(semana["sem-regra"], 1);
+  assert.deepEqual((await historico(cota, { busca:"?falhas=1" })).perguntas.map(p => p.tipo), ["nao-achou", "sem-regra", "sem-resposta"]);
+  assert.equal((await historico(cota, { busca:`?antes=${perguntas[3].id}` })).perguntas.length, 1);
+});
+test("histórico só abre para a ADM e o registro tem formato e limite", async () => {
+  for (const sessao of ["", "jogador.a.a", "adm"]) assert.deepEqual(await historico("historico", { sessao }), { status:403, motivo:"permissao" }, sessao);
+  assert.equal((await historico("historico", { sessao:"cota.a.a" })).status, 503);
+  assert.equal((await historico("historico", { origem:"https://outro.exemplo" })).status, 403);
+  assert.equal((await registrar("limite", { pergunta:"clã", tipo:"resposta" })).status, 400);
+  const guardados = await Promise.all(Array.from({ length:7 }, (_, i) => registrar("limite", { pergunta:`clã ${i}`, tipo:"busca" })));
+  assert.equal(guardados.filter(r => r.guardado).length, 5);
 });

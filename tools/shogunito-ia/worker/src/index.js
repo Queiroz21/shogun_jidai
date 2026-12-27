@@ -2,7 +2,7 @@
 // Não existe chave neste código: o acesso ao modelo vem do vínculo "AI" da própria conta.
 import { DurableObject } from "cloudflare:workers";
 import { criarBusca } from "./busca.js";
-import { atualizar } from "./ao-vivo.js";
+import { atualizar, sessaoDaAdm } from "./ao-vivo.js";
 import indice from "./indice.json";
 
 const buscar = criarBusca(indice);
@@ -20,6 +20,8 @@ Como responder:
 - Se dois trechos se contradizem, vale o que tem título "Regras".
 - "Como aprender" um jutsu: junte o Clã e o Rank do verbete do jutsu com o nível mínimo e os fillers base daquele Rank em "Aprendizado e criação de Jutsus". Jutsu de clã é só de quem tem a linhagem. Se o jutsu está sem Rank, diga que falta a staff definir.
 - O nome entre parênteses no título é o nome japonês: "Gatsuga" e "Presa Sobre Presa (Gatsuuga)" são o mesmo jutsu. Escreva os dois nomes.
+- Se o nome que o jogador escreveu está no título do trecho, responda com certeza, sem "não tenho certeza".
+- Trecho que diz "Ainda não há regra publicada": passe isso ao jogador, sem completar com Naruto, e sugira falar com a ADM.
 - Trecho marcado como proposta, em teste ou em revisão: avise isso na resposta.
 - Termine com uma linha "FONTES:" e os números dos trechos usados, por exemplo "FONTES: 1, 3".
 
@@ -58,6 +60,9 @@ function lerFicha(dados) {
   return [clas.has(dados.cla) && `Clã ${dados.cla}`, inteiro(dados.nivel, 200) && `Nível ${dados.nivel}`, atributos.join(", "), recursos].filter(Boolean).join(" · ");
 }
 
+// O histórico não leva nome nem conta. E-mail e telefone digitados na pergunta também saem.
+const semContato = texto => texto.replace(/\S+@\S+/g, "[e-mail]").replace(/\+?\d[\d\s().-]{7,}\d/g, "[número]");
+
 const lerConversa = dados => (Array.isArray(dados) ? dados.slice(-2) : [])
   .map(troca => ({ pergunta:limpar(troca?.pergunta, 200), resposta:limpar(troca?.resposta, 350) })).filter(troca => troca.pergunta && !tentaBurlar(troca.pergunta));
 
@@ -91,13 +96,17 @@ function lerResposta(bruto, trechos) {
 // ---------- Cota: um único contador para o site inteiro ----------
 const hoje = () => new Date().toISOString().slice(0, 10);
 
+// Tipos do histórico: resposta e fora (IA), busca (busca comum) e as três formas de não saber.
+const tiposDeFalha = ["sem-resposta", "sem-regra", "nao-achou"];
+
 export class Cota extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS gasto (dia TEXT PRIMARY KEY, neuronios REAL NOT NULL);
       CREATE TABLE IF NOT EXISTS pessoa (dia TEXT, quem TEXT, vezes INTEGER NOT NULL, ultimo INTEGER NOT NULL, PRIMARY KEY (dia, quem));
-      CREATE TABLE IF NOT EXISTS pronta (chave TEXT PRIMARY KEY, dia TEXT, corpo TEXT);`);
+      CREATE TABLE IF NOT EXISTS pronta (chave TEXT PRIMARY KEY, dia TEXT, corpo TEXT);
+      CREATE TABLE IF NOT EXISTS historico (id INTEGER PRIMARY KEY AUTOINCREMENT, quando INTEGER NOT NULL, tipo TEXT NOT NULL, pergunta TEXT NOT NULL, resposta TEXT NOT NULL);`);
   }
 
   // Reserva o custo antes de chamar o modelo, para pedidos simultâneos não passarem do teto juntos.
@@ -126,6 +135,25 @@ export class Cota extends DurableObject {
     this.sql.exec("DELETE FROM pronta WHERE chave NOT IN (SELECT chave FROM pronta ORDER BY dia DESC LIMIT 2000)");
   }
 
+  // Guarda a pergunta sem dizer de quem é. O limite por pessoa impede encher o histórico de lixo.
+  registrar(quem, { tipo, pergunta, resposta }, limites) {
+    const dia = hoje(), registro = `registro|${quem}`;
+    const vezes = this.sql.exec("SELECT vezes FROM pessoa WHERE dia = ? AND quem = ?", dia, registro).toArray()[0]?.vezes ?? 0;
+    if (vezes >= limites.porPessoa) return false;
+    this.sql.exec("INSERT INTO pessoa VALUES (?, ?, 1, ?) ON CONFLICT DO UPDATE SET vezes = vezes + 1, ultimo = excluded.ultimo", dia, registro, Date.now());
+    this.sql.exec("INSERT INTO historico (quando, tipo, pergunta, resposta) VALUES (?, ?, ?, ?)", Date.now(), tipo, pergunta, resposta);
+    this.sql.exec("DELETE FROM historico WHERE quando < ? OR id <= (SELECT max(id) FROM historico) - ?", Date.now() - limites.dias * 864e5, limites.linhas);
+    return true;
+  }
+
+  listar({ antes, falhas }) {
+    const filtro = falhas ? `AND tipo IN (${tiposDeFalha.map(tipo => `'${tipo}'`).join(", ")})` : "";
+    return {
+      perguntas:this.sql.exec(`SELECT id, quando, tipo, pergunta, resposta FROM historico WHERE id < ? ${filtro} ORDER BY id DESC LIMIT 50`, antes).toArray(),
+      semana:Object.fromEntries(this.sql.exec("SELECT tipo, count(*) AS total FROM historico WHERE quando > ? GROUP BY tipo", Date.now() - 7 * 864e5).toArray().map(({ tipo, total }) => [tipo, total]))
+    };
+  }
+
   esgotar(dia, teto) {
     this.sql.exec("INSERT INTO gasto VALUES (?, ?) ON CONFLICT DO UPDATE SET neuronios = excluded.neuronios", dia, teto);
   }
@@ -137,7 +165,7 @@ async function resumo(texto) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origem = request.headers.get("Origin") ?? "";
     const permitidas = env.ORIGENS.split(",").map(o => o.trim());
     const cabecalhos = { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store", "Vary":"Origin", "X-Content-Type-Options":"nosniff" };
@@ -145,7 +173,18 @@ export default {
     if (!permitidas.includes(origem)) return responder({ tipo:"indisponivel", motivo:"origem" }, 403);
     cabecalhos["Access-Control-Allow-Origin"] = origem;
     if (request.method === "OPTIONS") {
-      return new Response(null, { status:204, headers:{ ...cabecalhos, "Access-Control-Allow-Methods":"POST", "Access-Control-Allow-Headers":"Content-Type", "Access-Control-Max-Age":"86400" } });
+      return new Response(null, { status:204, headers:{ ...cabecalhos, "Access-Control-Allow-Methods":"GET, POST", "Access-Control-Allow-Headers":"Content-Type, Authorization", "Access-Control-Max-Age":"86400" } });
+    }
+    const cota = env.COTA.get(env.COTA.idFromName("site"));
+    const endereco = new URL(request.url);
+    if (request.method === "GET" && endereco.pathname === "/historico") {
+      try {
+        if (!await sessaoDaAdm((request.headers.get("Authorization") ?? "").replace(/^Bearer /, ""))) return responder({ motivo:"permissao" }, 403);
+      } catch (erro) {
+        console.error("Conferência da ADM:", String(erro?.message ?? erro).slice(0, 200));
+        return responder({ motivo:"banco" }, 503);
+      }
+      return responder(await cota.listar({ antes:Number(endereco.searchParams.get("antes")) || Number.MAX_SAFE_INTEGER, falhas:endereco.searchParams.get("falhas") === "1" }));
     }
     if (request.method !== "POST") return responder({ tipo:"indisponivel", motivo:"metodo" }, 405);
 
@@ -154,6 +193,17 @@ export default {
     let dados;
     try { dados = JSON.parse(cru); } catch { return responder({ tipo:"indisponivel", motivo:"formato" }, 400); }
     const pergunta = limpar(dados?.pergunta, 400);
+    const quem = await resumo(`${hoje()}|${request.headers.get("CF-Connecting-IP") ?? "?"}`);
+    const registrar = (tipo, resposta = "") => cota.registrar(quem, { tipo, pergunta:semContato(pergunta), resposta:semContato(resposta) },
+      { porPessoa:Number(env.REGISTROS_POR_PESSOA), dias:Number(env.HISTORICO_DIAS), linhas:Number(env.HISTORICO_LINHAS) });
+    // A falta do histórico nunca atrapalha a resposta do jogador.
+    const anotar = corpo => ctx.waitUntil(registrar(corpo.tipo === "resposta" && /não há regra publicada|falta a staff definir/i.test(corpo.texto) ? "sem-regra" : corpo.tipo, corpo.texto)
+      .catch(erro => console.error("Histórico:", String(erro?.message ?? erro).slice(0, 200))));
+    // Resposta que saiu da busca comum do site: só anota, sem usar a IA.
+    if (endereco.pathname === "/registro") {
+      if (pergunta.length < 2 || !["busca", "nao-achou"].includes(dados.tipo)) return responder({ motivo:"formato" }, 400);
+      return responder({ guardado:await registrar(dados.tipo, limpar(dados.resposta, 1200)) });
+    }
     const conversa = lerConversa(dados?.conversa);
     const ficha = lerFicha(dados?.ficha);
     if (pergunta.length < 2) return responder({ tipo:"indisponivel", motivo:"formato" }, 400);
@@ -180,12 +230,13 @@ export default {
     const maximo = Number(env.MAX_SAIDA);
     // Estimativa para cima: 1 token a cada 2,5 letras e a resposta no tamanho máximo.
     const reserva = (mensagens.reduce((s, m) => s + m.content.length, 0) / 2.5 * custoEntrada + maximo * custoSaida) / 1e6;
-    const quem = await resumo(`${hoje()}|${request.headers.get("CF-Connecting-IP") ?? "?"}`);
     const chave = await resumo(`${indice.geradoEm}|${env.MODELO}|${INSTRUCOES}|${mensagens[1].content.toLowerCase()}`);
-    const cota = env.COTA.get(env.COTA.idFromName("site"));
     const teto = Number(env.TETO_NEURONIOS);
     const vez = await cota.reservar(quem, chave, reserva, { intervaloMs:Number(env.INTERVALO_MS), porPessoa:Number(env.POR_PESSOA), tetoNeuronios:teto });
-    if (vez.pronta) return responder(vez.pronta);
+    if (vez.pronta) {
+      anotar(vez.pronta);
+      return responder(vez.pronta);
+    }
     if (vez.motivo) return responder({ tipo:"indisponivel", motivo:vez.motivo }, 429);
 
     try {
@@ -194,6 +245,7 @@ export default {
       if (uso) await cota.acertar(vez.dia, (uso.prompt_tokens * custoEntrada + uso.completion_tokens * custoSaida) / 1e6 - reserva);
       const corpo = lerResposta(saida?.choices?.[0]?.message?.content ?? saida?.response, trechos);
       if (corpo.tipo !== "sem-resposta") await cota.guardar(chave, corpo);
+      anotar(corpo);
       return responder(corpo);
     } catch (erro) {
       const texto = String(erro?.message ?? erro);

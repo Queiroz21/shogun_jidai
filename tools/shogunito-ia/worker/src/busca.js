@@ -96,10 +96,12 @@ export function criarBusca(indice) {
     const resultado = [];
     const incluidos = new Set();
     const inclui = ([n, valor]) => {
-      const [titulo, url, texto] = indice.trechos[n];
+      const [titulo, url, texto, peso] = indice.trechos[n];
       if (incluidos.has(n)) return;
-      if ((usados.get(url) ?? 0) >= porPagina) return;
-      usados.set(url, (usados.get(url) ?? 0) + 1);
+      // As dúvidas básicas dividem poucas páginas (perfil, mapa, clãs), mas cada uma é um assunto: contam pelo título.
+      const pagina = peso >= 1.6 ? `${url} ${titulo}` : url;
+      if ((usados.get(pagina) ?? 0) >= porPagina) return;
+      usados.set(pagina, (usados.get(pagina) ?? 0) + 1);
       incluidos.add(n);
       resultado.push({ titulo, url, texto, pontos:valor });
     };

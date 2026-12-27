@@ -20,6 +20,16 @@ function valor(campo) {
 }
 const ler = documento => Object.fromEntries(Object.entries(documento.fields ?? {}).map(([nome, campo]) => [nome, valor(campo)]));
 
+// Quem pede o histórico é da ADM? O próprio banco decide: só ela pode ler este documento, que não existe.
+// Com a permissão, a resposta é 404. Sem ela, é 401 ou 403. A sessão serve só para esta consulta e não é guardada.
+export async function sessaoDaAdm(sessao) {
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(sessao)) return false;
+  const resposta = await fetch(`${api}/shogunito_avisos/porta-da-adm`, { headers:{ Authorization:`Bearer ${sessao}` }, signal:AbortSignal.timeout(5000) });
+  if (resposta.status === 200 || resposta.status === 404) return true;
+  if (resposta.status === 401 || resposta.status === 403) return false;
+  throw new Error(`Firestore ${resposta.status}`);
+}
+
 async function pedir(acao, corpo) {
   const resposta = await fetch(`${api}:${acao}`, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(corpo), signal:AbortSignal.timeout(2000) });
   if (!resposta.ok) throw new Error(`Firestore ${resposta.status}`);
