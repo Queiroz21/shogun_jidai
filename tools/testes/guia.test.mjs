@@ -1,0 +1,30 @@
+// Perguntas do Shogunito que se resolvem por conta ou pela ficha do clã, sem IA. Não usa o emulador.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { clanQuery, modifierAnswer } from "../../guia-consultas.js";
+
+const ler = nome => JSON.parse(fs.readFileSync(new URL(`../../data/${nome}`, import.meta.url), "utf8"));
+const clas = ler("clas.json"), historia = ler("clas-historia.json");
+const cla = pergunta => clanQuery(pergunta, clas, historia);
+
+test("modificador sai da escala, com o ganho dos sentidos aguçados", () => {
+  const { message } = modifierAnswer("qual modificador de uma percepção 20 de um inuzuka com habilidades de rastro e afins?");
+  assert.match(message, /Percepção 20 dá modificador −3\./);
+  assert.match(message, /−2 ou −1 nesse caso/);
+  assert.match(modifierAnswer("qual o modificador de 160 de agilidade?").message, /Agilidade 160 dá modificador \+2\.$/);
+  assert.match(modifierAnswer("modificador de FOR 80 e CON 500").message, /Força 80 dá modificador 0\.\nConstituição 500 dá modificador \+8\./);
+  assert.match(modifierAnswer("qual meu modificador de percepção?", { atributosBase:{ per:250 } }).message, /Percepção 250 dá modificador \+4\./);
+});
+test("pergunta de modificador sem valor, com sinal ou de confronto fica para a Wiki", () => {
+  for (const pergunta of ["como funciona o modificador?", "o que faz um modificador +3 de força?", "modificador de força para o clã Senju", "percepção 160 contra agilidade 200, qual modificador vence?", "quanto de percepção 20 eu uso?"])
+    assert.equal(modifierAnswer(pergunta), null, pergunta);
+});
+test("pergunta sobre o próprio clã usa a ficha dele", () => {
+  for (const pergunta of ["Inuzuka", "qual a passiva do clã Kamizuru?", "me fale sobre os Uchiha", "história do clã Senju", "O cão evolui sozinho? inuzuka", "onde vivem os Hattori?"])
+    assert.ok(cla(pergunta).message && !cla(pergunta).open, pergunta);
+});
+test("pergunta que só cita o clã fica aberta para a IA", () => {
+  for (const pergunta of ["um inuzuka consegue rastrear alguém na chuva?", "quanto de percepção um inuzuka precisa?", "Inuzuka pode usar marionete?"])
+    assert.equal(cla(pergunta).open, true, pergunta);
+});

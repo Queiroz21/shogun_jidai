@@ -13,7 +13,7 @@ const pasta = path.resolve(aqui, "../worker");
 const raiz = path.resolve(aqui, "../../..");
 const site = "https://queiroz21.github.io/shogun_jidai";
 const servico = "http://127.0.0.1:8797";
-const locais = { "/guia.js":"text/javascript", "/guia-ia.js":"text/javascript", "/guia-jutsus.js":"text/javascript", "/guia-avisos.js":"text/javascript", "/guia.css":"text/css",
+const locais = { "/guia.js":"text/javascript", "/guia-ia.js":"text/javascript", "/guia-consultas.js":"text/javascript", "/guia-jutsus.js":"text/javascript", "/guia-avisos.js":"text/javascript", "/guia.css":"text/css",
   "/admin.html":"text/html", "/admin-shogunito.js":"text/javascript" };
 
 const estado = path.join(os.tmpdir(), "shogunito-conversa");
@@ -44,7 +44,7 @@ const servidor = http.createServer(async (pedido, resposta) => {
     if (url.pathname === "/") { resposta.writeHead(302, { Location:"/guia.html" }); return resposta.end(); }
     if (Object.hasOwn(locais, url.pathname)) {
       let corpo = fs.readFileSync(path.join(raiz, url.pathname), "utf8");
-      if (url.pathname === "/guia-ia.js") corpo = corpo.replace('const endpoint = "";', 'const endpoint = "/ia";').replace("waitLimit = 15000", "waitLimit = 40000");
+      if (url.pathname === "/guia-ia.js") corpo = corpo.replace(/const endpoint = "[^"]*";/, 'const endpoint = "/ia";').replace("waitLimit = 15000", "waitLimit = 40000");
       return enviar(200, `${locais[url.pathname]}; charset=utf-8`, corpo);
     }
     const r = await fetch(site + url.pathname + url.search);

@@ -1,3 +1,5 @@
+import { mod } from "./combate-calculos.js?v=escala1";
+
 const ranks = [
   ["E", 1, 1, 1], ["D", 3, 1, 3], ["C", 8, 2, 1],
   ["B", 15, 3, 1], ["A", 25, 4, 1], ["S", 35, 4, 5]
@@ -91,6 +93,41 @@ export function areaQuery(text, zones, animals) {
   };
 }
 
+const attributes = [["for", "Força", "forca"], ["agi", "Agilidade", "agilidade"], ["per", "Percepção", "percepcao"], ["con", "Constituição", "constituicao"],
+  ["int", "Intelecto", "intelecto|inteligencia"], ["esp", "Espírito", "espirito"], ["ctr", "Controle", "controle"], ["pot", "Potência", "potencia"]];
+const signed = value => value > 0 ? "+" + value : String(value).replace("-", "−");
+
+// "Modificador de Percepção 20" é conta fechada: sai da escala oficial, sem passar pela IA.
+export function modifierAnswer(text, ficha) {
+  const query = fold(text);
+  if (!/\bmodificador(?:es)?\b/.test(query) || /[+−-]\s*\d/.test(text) || /\b(?:contra|versus|vs)\b/.test(query)) return null;
+  const own = ficha?.atributosBase && /\b(?:meus?|minhas?|tenho)\b/.test(query);
+  const found = attributes.map(([id, name, long]) => {
+    const names = "(?:" + long + (id === "per" || id === "for" || id === "con" ? "|" + id + "(?= (?:de )?\\d)" : "|" + id) + ")";
+    const value = query.match(new RegExp("\\b" + names + "(?: (?:de|em|com|e|igual|a)){0,2} (\\d{1,4})\\b"))?.[1]
+      ?? query.match(new RegExp("\\b(\\d{1,4})(?: pontos)?(?: (?:de|em))? " + names + "\\b"))?.[1]
+      ?? (own && new RegExp("\\b" + names + "\\b").test(query) ? ficha.atributosBase[id] : undefined);
+    return value === undefined ? null : [id, name, Number(value)];
+  }).filter(Boolean);
+  if (!found.length) return null;
+  const lines = found.map(([, name, value]) => name + " " + value + " dá modificador " + signed(mod(value)) + ".");
+  const links = [["Escala de modificadores", "regras.html#escala"]];
+  const perception = found.find(([id]) => id === "per");
+  if (perception && /\b(?:rastros?|rastre\w*|faro|olfato|audicao|visao|tato|paladar|sentidos?|sensor\w*|caca\w*|skills?|habilidades?|perks?)\b/.test(query)) {
+    const base = mod(perception[2]);
+    lines.push("Um sentido aguçado (olfato, audição, visão, tato ou paladar) soma +1 a partir do estágio 3 e chega a +2 no total com a maestria no estágio 5. Vale só para aquele sentido: "
+      + signed(base + 1) + " ou " + signed(base + 2) + " nesse caso.");
+    links.push(["Sentidos físicos", "caca-sensoriamento.html#sentidos"]);
+  }
+  return { message:lines.join("\n"), links };
+}
+
+// Palavras que pedem a própria ficha do clã. Sobrando outras, a pergunta é sobre outro assunto e só cita o clã.
+const clanWords = new Set(("a as o os e de da das do dos em na no nas nos um uma pra para por com que qual quais quem como onde me se eh ser sao tem ter meu minha seu sua "
+  + "cla clas subcla subclas familia linhagem passiva passivas efeito efeitos bonus arvore historia origem estilo combate luta lutam regiao fica ficam vive vivem mora moram base "
+  + "funciona funcionam faz fazem fale fala falar sobre explica explique mostra mostre conta conte diz diga saber quero queria pode favor oi ola info informacao informacoes resumo "
+  + "vantagem vantagens poder poderes especial especialidade elemento elementos ninja ninjas membro membros diferenca entre melhor").split(" "));
+
 export function clanQuery(text, clans, lore) {
   const query = fold(text);
   const subclan = /\bsub ?clas?\b/.test(query);
@@ -114,5 +151,8 @@ export function clanQuery(text, clans, lore) {
     if (/\b(?:estilo|combate)\b/.test(query) && style) return style;
     return summary;
   });
-  return { message:descriptions.join("\n\n"), links };
+  const names = new Set(found.flatMap(c => [fold(c.id), fold(c.id).replace(/(.)\1/g, "$1")]).flatMap(name => name.split(" ")));
+  const answered = subclan || found.some(c => lore?.faq?.[c.id]?.some(([q]) => includesName(query, q)));
+  const open = !answered && query.split(" ").filter(word => !names.has(word) && !clanWords.has(word)).length > 0;
+  return { message:descriptions.join("\n\n"), links, open };
 }

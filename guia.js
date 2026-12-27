@@ -1,4 +1,4 @@
-import { areaQuery, clanQuery, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=rank-nivel1";
+import { areaQuery, clanQuery, modifierAnswer, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=modificador1";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=escala1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=2";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
@@ -529,7 +529,8 @@ export function mountGuide(root, { embedded = false } = {}) {
       }
       const query = normalize(question);
       const training = trainingQuestion(question);
-      const subject = areaQuery(question, catalog.zones, catalog.animals)
+      const subject = modifierAnswer(question, /\bmodificador/.test(query) ? await currentFicha() : null)
+        ?? areaQuery(question, catalog.zones, catalog.animals)
         ?? clanQuery(question, catalog.clans, catalog.lore);
       const bento = /\bbentos?\b/.test(query) && !/\b(?:ingredientes?|receitas?|preparo|preparar|fazer|serve|cozinhar|fabricar)\b/.test(query);
       const answer = training ? trainingAnswer(question, await currentFicha(), techniqueRequest(question, techniqueIndex)?.slots[0]?.article)
@@ -537,9 +538,9 @@ export function mountGuide(root, { embedded = false } = {}) {
           message:"O bentô alimenta um viajante durante a rota. Leve um por pessoa, do rank exigido pela viagem ou superior. Você pode prepará-lo na própria cena. Uma caçada ou expedição simples até rank C na sua região dispensa bentô se durar menos de um dia inteiro.",
           links:[["Bentos e receitas", "oficios.html#bentos"], ["Regra de viagem", "exploracao.html#bentos-em-cena"]]
         } : null);
-      // "Meu clã" não traz o nome: com a IA ligada, ela responde usando a ficha em vez de perguntar qual é.
-      const askWhichClan = answer && answer === subject && answer.links[0]?.[1] === "clas.html";
-      if (answer && !(aiEnabled && askWhichClan)) {
+      // Com a IA ligada, ela responde quando falta o nome do clã ("meu clã") ou quando a pergunta só cita o clã e é de outro assunto.
+      const leaveToAi = answer && answer === subject && (answer.open || answer.links[0]?.[1] === "clas.html");
+      if (answer && !(aiEnabled && leaveToAi)) {
         if (training && answer.needsDetails) pendingTraining = question;
         focusedTechniques = [];
         focusedRecipe = null;
@@ -575,8 +576,9 @@ export function mountGuide(root, { embedded = false } = {}) {
           presentRecipe(response, resolvedRecipe);
           return;
         }
-        if (askWhichClan) {
-          response.textContent = answer.message;
+        if (leaveToAi) {
+          response.textContent = (answer.open ? "Não achei exatamente o que você perguntou. Esta é a ficha do clã que você citou:\n\n" : "") + answer.message;
+          response.style.whiteSpace = "pre-line";
           response.append(document.createElement("br"), reference(...answer.links[0]));
           return;
         }
