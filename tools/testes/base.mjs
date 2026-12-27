@@ -51,7 +51,8 @@ export async function criarConta(nome, dados) {
 
 const navegador = await chromium.launch({ args:["--disable-web-security"], executablePath:process.env.CHROMIUM });
 // Uma janela separada por jogador. "avisos" junta os alertas do site; confirmações são aceitas.
-export async function janela(nome) {
+// "registro" liga o log do banco no console da página, usado para contar leituras.
+export async function janela(nome, { registro = false } = {}) {
   const contexto = await navegador.newContext({ viewport:{ width:1280, height:900 } });
   const avisos = [];
   await contexto.route("**/*", rota => {
@@ -67,9 +68,10 @@ export async function janela(nome) {
       corpo = corpo.toString().replace(/projectId: "[^"]+"/, 'projectId: "demo-shogun"')
         .replace(/export const db = getFirestore\(app\);/, `$&
 import { connectAuthEmulator } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { connectFirestoreEmulator } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { connectFirestoreEmulator, setLogLevel } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 if (!globalThis.bancoDeTeste) {
   globalThis.bancoDeTeste = true;
+  if (${registro}) setLogLevel("debug");
   connectAuthEmulator(auth, "http://${CONTAS}", { disableWarnings:true });
   connectFirestoreEmulator(db, "${BANCO.split(":")[0]}", ${BANCO.split(":")[1]});
 }`);

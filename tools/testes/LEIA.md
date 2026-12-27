@@ -19,6 +19,7 @@ npm test
 - `mercadores.test.mjs`: mercadores andando no mapa, banca do dia e compra.
 - `rotas.test.mjs`: bentos por km, encontros no caminho e a lista para a ADM.
 - `tela-cheia.test.mjs`: tela cheia do mapa no computador e no celular.
+- `leituras.test.mjs`: quantas leituras cada página gasta, para não estourar a cota grátis.
 - `regras.test.mjs`: o que o banco precisa recusar.
 
 Rode antes de publicar qualquer mudança em `firestore.rules`, na loja ou no cadastro.

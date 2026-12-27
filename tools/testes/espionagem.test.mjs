@@ -243,8 +243,10 @@ test("na tela: janela de avisos com rolagem e aba Notificações no perfil", asy
   await j.pagina.waitForTimeout(1500);
   assert.equal(await j.pagina.evaluate(() => document.querySelectorAll(".portal-notice-entry").length), 0);
 });
-test("ADM ao abrir o mapa refaz as defesas pelos prédios construídos", async () => {
-  await entrar("chefe");
+test("ADM ao abrir a vila refaz as defesas pelos prédios construídos", async () => {
+  const j = await entrar("chefe");
+  await j.pagina.locator('.map-marker[data-id="vila"]').waitFor({ state:"attached" });
+  await j.pagina.evaluate(() => document.querySelector('.map-marker[data-id="vila"]').click());
   await ate(async () => (await ler("vila_defesas/vila")).sensor === false && (await ler("vila_defesas/vila")).vigilancia === 1, "defesas");
   assert.deepEqual((await ler("vila_indice/vila")).lotes, ["vila_1_0"]);
 });
