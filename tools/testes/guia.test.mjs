@@ -45,12 +45,11 @@ test("skills de arma usam os mesmos ±50% só no bônus de Chakra, e a troca na 
   const skill = (name, desc) => ({ mapValue:{ fields:{ name:{ stringValue:name }, desc:{ stringValue:desc } } } });
   const skills = [
     skill("Revestimento de Chakra", "• Relação elemental: somente o bônus é modificado: em desvantagem, 1/2/3/4/5; em relação neutra, 2/4/6/8/10; em vantagem, 4/8/12/16/20.\n• Exemplo: Neutro: 26. Com vantagem elemental: 32. Com desvantagem: 23. O dano físico de 20 nunca é dobrado ou reduzido pela relação do Revestimento."),
-    skill("Atribuição de Característica", "Vantagem dobra somente o bônus energético do Revestimento; desvantagem o reduz à metade, arredondando para baixo. O dano físico da arma não é dobrado nem reduzido.\nEm vantagem, causa 20 + 12; em neutralidade, 20 + 6."),
-    skill("Imbuição de Projétil", "Vantagem e desvantagem modificam somente o componente elemental definido pela propriedade. O dano físico do projétil não é dobrado nem reduzido por essa relação.")
+    skill("Atribuição de Característica", "Vantagem dobra somente o bônus energético do Revestimento; desvantagem o reduz à metade, arredondando para baixo. O dano físico da arma não é dobrado nem reduzido.\nEm vantagem, causa 20 + 12; em neutralidade, 20 + 6.")
   ];
   const primeira = trocarTextos(skills);
-  assert.equal(primeira.trocados.length, 5);
+  assert.equal(primeira.trocados.length, 4);
   assert.deepEqual(primeira.faltando, []);
   for (const linha of primeira.trocados) assert.ok(wiki.includes(linha.slice(linha.indexOf(": ") + 2)), linha);
-  assert.equal(trocarTextos(skills).prontos.length, 5);
+  assert.equal(trocarTextos(skills).prontos.length, 4);
 });

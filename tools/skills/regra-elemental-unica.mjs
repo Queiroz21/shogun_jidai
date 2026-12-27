@@ -13,9 +13,6 @@ const trocas = {
   atribuicao_de_caracteristica: [
     ["Vantagem dobra somente o bônus energético do Revestimento; desvantagem o reduz à metade, arredondando para baixo. O dano físico da arma não é dobrado nem reduzido.", "Vantagem dá +50% e desvantagem dá −50% somente ao bônus energético do Revestimento. O dano físico da arma não muda."],
     ["Em vantagem, causa 20 + 12;", "Em vantagem, causa 20 + 9;"]
-  ],
-  imbuicao_de_projetil: [
-    ["Vantagem e desvantagem modificam somente o componente elemental definido pela propriedade. O dano físico do projétil não é dobrado nem reduzido por essa relação.", "Vantagem dá +50% e desvantagem dá −50% somente ao componente elemental definido pela propriedade. O dano físico do projétil não muda por essa relação."]
   ]
 };
 const normalizar = texto => String(texto ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
