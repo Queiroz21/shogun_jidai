@@ -1,6 +1,6 @@
 // Obras da vila: prédios que ainda dá para construir, quanto falta de cada material e as prioridades do líder.
 import { constructionMaterialLabel, constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=2";
-import { AP } from "./ap-regras.js?v=ap2";
+import { AP } from "./ap-regras.js?v=ap3";
 import { proximaEscala, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
 
 export const MAX_PRIORIDADES = 2;

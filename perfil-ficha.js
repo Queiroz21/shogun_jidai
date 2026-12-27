@@ -240,7 +240,7 @@ async function drawCao(ctx, cao, cor) {
 const coresDaFicha = { borda:"#668572", papel:"#f2eedc", apoio:"#536255", tinta:"#263e34", faixa:"#e1e5d0", fundoFoto:"#dedfc9", selo:"#a33c4e", sigla:"#6f3744", linha:"#bcc6af" };
 const coresDoCartaz = { borda:"#4a2f16", papel:"#d6b985", apoio:"#7a1d12", tinta:"#33210f", faixa:"#8a5a262e", fundoFoto:"#c9a86f", selo:"#7a1d12", sigla:"#7a1d12", linha:"#5b3c1c80" };
 
-function drawAP(ctx, { nome, pontos, titulo }, y, cor) {
+function drawAP(ctx, { nome, pontos, titulo, sigla = "AP" }, y, cor) {
   ctx.fillStyle = cor.faixa;
   ctx.fillRect(800, y, 228, 52);
   ctx.textAlign = "left";
@@ -254,7 +254,7 @@ function drawAP(ctx, { nome, pontos, titulo }, y, cor) {
   ctx.textAlign = "right";
   ctx.fillStyle = cor.sigla;
   ctx.font = "bold 20px system-ui";
-  ctx.fillText(`AP ${pontos}`, 1017, y + 43);
+  ctx.fillText(`${sigla} ${pontos}`, 1017, y + 43);
   ctx.textAlign = "center";
 }
 

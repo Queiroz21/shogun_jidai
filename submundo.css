@@ -1,0 +1,23 @@
+.submundo textarea, .submundo-dialogo :is(textarea, select) {
+  display: block; box-sizing: border-box; width: 100%; margin: .35rem 0 .7rem; padding: .45rem;
+  border: 1px solid var(--line); border-radius: .35rem; color: var(--text); background: var(--background); font: inherit; resize: vertical;
+}
+.submundo [hidden] { display: none; }
+#fama-total { font-size: 1.15rem; }
+.submundo-aviso:not(:empty) { padding: .7rem 1rem; border: 1px solid var(--accent); border-radius: .5rem; background: var(--surface); }
+.contratos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: .85rem; margin: .75rem 0; }
+.contrato { display: grid; align-content: start; gap: .6rem; min-width: 0; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--background); overflow-wrap: anywhere; }
+.contrato :is(h3, p, ul, dl, dd) { margin: 0; }
+.contrato header { display: flex; justify-content: space-between; align-items: start; gap: .7rem; }
+.contrato header span { flex: none; font-weight: 700; color: var(--accent); }
+.contrato dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .8rem; }
+.contrato dt { opacity: .8; }
+.contrato dd { font-weight: 700; }
+.contrato ul { padding-left: 1.1rem; }
+.contrato .acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.contrato .acoes button { padding: .4rem .7rem; }
+.contrato[data-estado="disputa"], .contrato[data-estado="traido"] { border-color: #b5483c; }
+#novo summary { padding: .5rem 0; font-weight: 700; cursor: pointer; }
+#novo-clausulas { display: grid; gap: .55rem; margin: .7rem 0; }
+#novo-clausulas small { display: block; opacity: .8; }
+.submundo-dialogo { border-color: var(--accent); }

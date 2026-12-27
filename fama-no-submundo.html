@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fama no Submundo no Shogun Jidai: contratos, entregas, roubos, traição e o que cada título libera.">
+  <title>Fama no Submundo | Wiki Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=topicos1">
+  <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
+  <link rel="stylesheet" href="expedicoes.css?v=ap1">
+  <script src="portal-theme.js?v=pacote2"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da Wiki">
+    <a href="index.html">Wiki</a>
+    <a href="regras.html">Regras</a>
+    <a href="exploracao.html">Exploração</a>
+    <a href="submundo.html">Contratos</a>
+    <a href="perfil.html">Minha ficha</a>
+  </nav>
+  <main class="expedition-page">
+    <h1>Fama no Submundo</h1>
+    <p>É a reputação do seu ninja fora das vilas, entre errantes, contrabandistas e mercenários. É um número só, que vale no mundo todo. Errante começa com <span data-fama="inicial"></span>; os outros, com 0. Os contratos ficam na página <a href="submundo.html">Submundo</a>.</p>
+    <section class="expedition-panel" id="ganhar" aria-labelledby="t-ganhar">
+      <h2 id="t-ganhar">Como ganhar e perder</h2>
+      <div class="expedition-table"><table>
+        <thead><tr><th>Rank</th><th>Contrato cumprido</th><th>Contrato quebrado</th><th>Entregar 1 item</th><th>Roubar 1 item de uma vila</th></tr></thead>
+        <tbody id="fama-ranks"></tbody>
+      </table></div>
+      <ul>
+        <li>Trair o cliente tira <span data-fama="traicao"></span> de Fama, em qualquer rank.</li>
+        <li>Entrega: escolha um item da bolsa na página Submundo. Ele some e rende Fama. São até <span data-fama="entregas"></span> unidades por semana, com a virada de domingo para segunda, à meia-noite de Brasília.</li>
+        <li>Roubo: quem rouba o estoque de uma vila perde AP e é banido dela, mas ganha Fama aqui.</li>
+        <li>Só os <span data-fama="mesmoCliente"></span> primeiros contratos da semana com o mesmo cliente rendem Fama. Os outros rendem só o prêmio.</li>
+        <li>Tomar o território de um grupo de bandidos rende de <span data-fama="territorioMin"></span> a <span data-fama="territorioMax"></span>, que entram junto com o XP da cena.</li>
+      </ul>
+    </section>
+    <section class="expedition-panel" id="contratos" aria-labelledby="t-contratos">
+      <h2 id="t-contratos">Contratos</h2>
+      <ol>
+        <li>O cliente escreve o serviço, o rank, o prazo e o prêmio, que segue os <a href="exploracao.html#exploration-pay">valores das missões</a>. Os ryous saem da ficha dele e ficam presos no contrato.</li>
+        <li>O contrato vai para o quadro sem o nome do cliente. Se for contra alguém, o alvo aparece.</li>
+        <li>O ninja lê o que será traição e aceita. Aí ele vê quem contratou e as instruções secretas.</li>
+        <li>Depois da cena, o ninja entrega o contrato com o link.</li>
+        <li>O cliente confirma e o prêmio sai na hora. Se ele não responder em <span data-fama="pagar"></span> dias, o prêmio sai quando o ninja abrir a página Submundo.</li>
+      </ol>
+      <p>Perder o prazo ou desistir é contrato quebrado. O prêmio volta para o cliente e o ninja perde a Fama do rank. Se os dois concordarem em cancelar, ninguém perde nada.</p>
+      <p>Se o cliente achar que o serviço não foi feito, ele contesta e a ADM decide. O prêmio fica preso até lá.</p>
+    </section>
+    <section class="expedition-panel" id="traicao" aria-labelledby="t-traicao">
+      <h2 id="t-traicao">O que é traição</h2>
+      <p>Só é traição o que o cliente marcou no contrato, desta lista. Vale do aceite até o pagamento.</p>
+      <ul id="fama-clausulas"></ul>
+      <p>O que não estiver marcado não é traição, mesmo que o cliente não goste.</p>
+    </section>
+    <section class="expedition-panel" id="titulos" aria-labelledby="t-titulos">
+      <h2 id="t-titulos">Títulos</h2>
+      <div class="expedition-table"><table>
+        <thead><tr><th>Título</th><th>Fama</th><th>O que muda</th></tr></thead>
+        <tbody id="fama-faixas"></tbody>
+      </table></div>
+      <p>Quem está Marcado volta a aceitar contratos se a Fama subir acima de <span data-fama="marcado"></span>. Entregar itens ao submundo é o caminho.</p>
+    </section>
+  </main>
+  <script type="module">
+    import { CLAUSULAS, FAMA, RANKS } from "./fama-regras.js?v=1";
+    const texto = { inicial:FAMA.inicialErrante, traicao:FAMA.traicao, entregas:FAMA.entregasPorSemana, mesmoCliente:FAMA.contratosPorCliente, pagar:FAMA.diasParaPagar,
+      territorioMin:FAMA.territorio.minimo, territorioMax:FAMA.territorio.maximo, marcado:FAMA.marcado };
+    for (const alvo of document.querySelectorAll("[data-fama]")) alvo.textContent = texto[alvo.dataset.fama];
+    function linhas(id, valores) {
+      const corpo = document.getElementById(id);
+      for (const [titulo, ...celulas] of valores) {
+        const linha = corpo.insertRow();
+        linha.append(Object.assign(document.createElement("th"), { scope:"row", textContent:titulo }));
+        for (const celula of celulas) linha.insertCell().textContent = celula;
+      }
+    }
+    linhas("fama-ranks", RANKS.map(rank => [rank, `+${FAMA.contrato[rank]}`, -FAMA.contrato[rank], `+${FAMA.entrega[rank]}`, `+${FAMA.roubo[rank]}`]));
+    linhas("fama-faixas", FAMA.faixas.map(({ de, ate, nome, abre }) => [nome, ate === Infinity ? `${de} ou mais` : ate === FAMA.marcado ? `${ate} ou menos` : de < 0 ? `${ate} a ${de}` : `${de} a ${ate}`, abre]));
+    document.getElementById("fama-clausulas").append(...Object.values(CLAUSULAS).map(({ nome, ajuda }) => {
+      const item = document.createElement("li");
+      item.append(Object.assign(document.createElement("strong"), { textContent:`${nome}. ` }), ajuda);
+      return item;
+    }));
+  </script>
+</body>
+</html>

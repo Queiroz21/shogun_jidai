@@ -374,6 +374,19 @@ service cloud.firestore {
         && clan.get('doujutsus', []).hasAll(next.removeAll(resource.data.get('doujutsus', [])));
     }
 
+    // Prêmio preso em um contrato do submundo: entra na ficha só quando o contrato se encerra, na mesma gravação.
+    function premioDeContrato(userId) {
+      let old = resource.data;
+      let next = request.resource.data;
+      let antes = get(/databases/$(database)/documents/contratos/$(next.ultimaCompra)).data;
+      let depois = getAfter(/databases/$(database)/documents/contratos/$(next.ultimaCompra)).data;
+      return next.diff(old).affectedKeys().hasOnly(['ryous', 'ultimaCompra'])
+        && contratoFechado(depois.estado) && !contratoFechado(antes.estado)
+        && next.ryous == old.get('ryous', 0) + depois.premio
+        && userId == (depois.destino == 'ninja' ? depois.ninjaId
+          : get(/databases/$(database)/documents/contratos_sigilo/$(next.ultimaCompra)).data.clienteId);
+    }
+
     match /skill_purchase_rules/{skillId} {
       allow read: if request.auth != null;
       allow write: if false;
@@ -463,6 +476,7 @@ service cloud.firestore {
           )
         );
       allow update: if validSkillPurchase(userId);
+      allow update: if request.auth != null && premioDeContrato(userId);
       allow delete: if false;
     }
 
@@ -700,11 +714,12 @@ service cloud.firestore {
       return vila.get('prioridades', [vila.get('obraAtual', '')]);
     }
 
+    // Semana da AP e da Fama: vira segunda-feira, 0h de Brasília.
+    function semanaAP() {
+      return int(math.floor((request.time.toMillis() - 356400000) / 604800000.0));
+    }
+
     match /ap_vilas/{apId} {
-      // Segunda-feira, 0h de Brasília.
-      function semanaAP() {
-        return int(math.floor((request.time.toMillis() - 356400000) / 604800000.0));
-      }
       // Ninja ativo do clã da vila, que não começou como errante, parte de 25.
       function inicialAP(data) {
         let vila = get(/databases/$(database)/documents/map_locations/$(data.vilaId)).data;
@@ -801,6 +816,240 @@ service cloud.firestore {
         allow read: if request.auth != null && (!exists(/databases/$(database)/documents/ap_vilas/$(apId)) || podeLerHistorico());
         allow create: if request.auth != null && movimentoValido();
       }
+    }
+
+    // ---------- Submundo: Fama e contratos. Valores iguais aos de fama-regras.js ----------
+    function contratoFechado(estado) {
+      return estado in ['cumprido', 'quebrado', 'traido', 'cancelado'];
+    }
+    // Errante já é conhecido por lá: parte de 25. Os outros partem de 0.
+    function famaInicial(fichaId) {
+      return get(/databases/$(database)/documents/fichas/$(fichaId)).data.get('origem', {}).get('tipo', '') == 'errante' ? 25 : 0;
+    }
+
+    // Um número por ficha. O total só muda junto de uma linha nova e imutável do histórico.
+    match /fama/{fichaId} {
+      function totalFamaValido(data, antes, semana, entregas) {
+        let caminho = /databases/$(database)/documents/fama/$(fichaId)/historico/$(data.movimentoId);
+        let mov = getAfter(caminho).data;
+        let campos = ['fichaId', 'nick', 'pontos', 'semana', 'entregas', 'movimentoId'];
+        return data.keys().hasAll(campos) && data.keys().hasOnly(campos)
+          && data.fichaId == fichaId
+          && data.nick == get(/databases/$(database)/documents/fichas/$(fichaId)).data.nick
+          && data.movimentoId.matches('^[A-Za-z0-9]{20}$') && !exists(caminho)
+          && mov.antes == antes && mov.depois == data.pontos && data.pontos >= -9999
+          && (mov.tipo == 'entrega'
+            ? (data.semana == semanaAP() && data.entregas <= 4
+              && data.entregas == (semana == semanaAP() ? entregas : 0) + mov.unidades)
+            : (data.semana == semana && data.entregas == entregas));
+      }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && totalFamaValido(request.resource.data, famaInicial(fichaId), 0, 0);
+      allow update: if request.auth != null
+        && totalFamaValido(request.resource.data, resource.data.pontos, resource.data.semana, resource.data.entregas);
+
+      match /historico/{movimentoId} {
+        // O item entregue ao submundo sai da bolsa na mesma gravação.
+        function entregaValida(mov) {
+          let bolsa = /databases/$(database)/documents/player_inventory/$(fichaId)/items/$(mov.bolsaId);
+          let item = get(bolsa).data;
+          let sobra = item.get('quantidade', 1) - mov.unidades;
+          let rank = item.get('ranking', item.get('rank', ''));
+          return ownsFicha(fichaId)
+            && !isLegacyFrozen(get(/databases/$(database)/documents/fichas/$(fichaId)).data)
+            && mov.unidades is int && mov.unidades >= 1 && mov.unidades <= 4
+            && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
+            && mov.valor == mov.unidades * { 'E':1, 'D':5, 'C':10, 'B':15, 'A':25, 'S':50, 'SS':50 }[rank]
+            && (sobra == 0 ? !existsAfter(bolsa) : sobra > 0 && getAfter(bolsa).data.quantidade == sobra);
+        }
+        // Mesmo código do roubo na AP da vila, por isso cada roubo conta uma vez só.
+        function rouboFamoso(mov) {
+          let roubo = getAfter(/databases/$(database)/documents/ap_vilas/$(mov.vilaId + '__' + fichaId)/historico/$(movimentoId)).data;
+          return ownsFicha(fichaId) && roubo.tipo == 'roubo'
+            && mov.valor == roubo.unidades * { 'E':1, 'D':3, 'C':5, 'B':8, 'A':12, 'S':25 }[roubo.rank];
+        }
+        // O contrato (abaixo) confere quem pode encerrar e por quê. Só 2 contratos por semana com o mesmo cliente rendem Fama.
+        function contratoValido(mov) {
+          let antes = get(/databases/$(database)/documents/contratos/$(mov.contratoId)).data;
+          let depois = getAfter(/databases/$(database)/documents/contratos/$(mov.contratoId)).data;
+          let valor = { 'E':1, 'D':3, 'C':8, 'B':15, 'A':25, 'S':45 }[depois.rank];
+          return !contratoFechado(antes.estado)
+            && depois.estado == { 'contrato':'cumprido', 'quebra':'quebrado', 'traicao':'traido' }[mov.tipo]
+            && depois.ninjaId == fichaId && depois.movimentoId == movimentoId
+            && mov.valor == (mov.tipo == 'traicao' ? -50 : mov.tipo == 'quebra' ? -valor
+              : getAfter(/databases/$(database)/documents/fama_pares/$(fichaId + '__'
+                + get(/databases/$(database)/documents/contratos_sigilo/$(mov.contratoId)).data.clienteId)).data.contratos <= 2 ? valor : 0);
+        }
+        function movimentoFamaValido(mov) {
+          let base = ['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm'];
+          return mov.keys().hasAll(base) && mov.keys().hasOnly(base.concat(['bolsaId', 'unidades', 'vilaId', 'contratoId']))
+            && getAfter(/databases/$(database)/documents/fama/$(fichaId)).data.movimentoId == movimentoId
+            && mov.valor is int && mov.valor >= -10000 && mov.valor <= 10000 && mov.depois == mov.antes + mov.valor
+            && mov.motivo is string && mov.motivo.size() >= 3 && mov.motivo.size() <= 160
+            && mov.autor == request.auth.uid && mov.criadoEm == request.time
+            && (mov.tipo == 'entrega' ? entregaValida(mov)
+              : mov.tipo == 'roubo' ? rouboFamoso(mov)
+              : mov.tipo in ['contrato', 'quebra', 'traicao'] ? contratoValido(mov)
+              : mov.tipo == 'adm' && isAdmin() && mov.keys().hasOnly(base));
+        }
+        allow read: if request.auth != null && (ownsFicha(fichaId) || isAdmin());
+        allow create: if request.auth != null && movimentoFamaValido(request.resource.data);
+      }
+    }
+
+    // Quantos contratos o ninja cumpriu para o mesmo cliente nesta semana. O código é ninja__cliente.
+    match /fama_pares/{parId} {
+      function parValido(data, semana, contratos) {
+        let antes = get(/databases/$(database)/documents/contratos/$(data.contratoId)).data;
+        let depois = getAfter(/databases/$(database)/documents/contratos/$(data.contratoId)).data;
+        return data.keys().hasOnly(['semana', 'contratos', 'contratoId'])
+          && antes.estado != 'cumprido' && depois.estado == 'cumprido'
+          && parId == depois.ninjaId + '__' + get(/databases/$(database)/documents/contratos_sigilo/$(data.contratoId)).data.clienteId
+          && data.semana == semanaAP() && data.contratos == (semana == semanaAP() ? contratos : 0) + 1;
+      }
+      allow get: if request.auth != null && (ownsFicha(parId.split('__')[0]) || ownsFicha(parId.split('__')[1]) || isAdmin());
+      allow create: if request.auth != null && parValido(request.resource.data, 0, 0);
+      allow update: if request.auth != null && parValido(request.resource.data, resource.data.semana, resource.data.contratos);
+    }
+
+    // Quem contratou e as instruções: só o cliente, o ninja que aceitou e a ADM leem.
+    match /contratos_sigilo/{contratoId} {
+      function sigiloValido(data) {
+        let campos = ['clienteId', 'clienteAtivo', 'clienteNick', 'vilaId', 'vilaNome', 'instrucoes'];
+        return data.keys().hasAll(campos) && data.keys().hasOnly(campos)
+          && !exists(/databases/$(database)/documents/contratos/$(contratoId))
+          && getAfter(/databases/$(database)/documents/contratos/$(contratoId)).data.estado == 'aberto'
+          && ownsFicha(data.clienteId) && data.clienteAtivo == data.clienteId
+          && data.clienteNick == get(/databases/$(database)/documents/fichas/$(data.clienteId)).data.nick
+          && data.vilaNome is string && data.vilaNome.size() <= 120
+          && data.instrucoes is string && data.instrucoes.size() <= 600
+          && (data.vilaId == '' || moradorDaVila(data.vilaId));
+      }
+      allow get: if request.auth != null && (ownsFicha(resource.data.clienteId) || isAdmin()
+        || ownsFicha(get(/databases/$(database)/documents/contratos/$(contratoId)).data.ninjaId));
+      allow list: if request.auth != null && ownsFicha(resource.data.clienteAtivo);
+      allow create: if request.auth != null && sigiloValido(request.resource.data);
+      // O cliente tira da lista dele um contrato que já acabou.
+      allow update: if request.auth != null && ownsFicha(resource.data.clienteId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clienteAtivo']) && request.resource.data.clienteAtivo == null
+        && contratoFechado(get(/databases/$(database)/documents/contratos/$(contratoId)).data.estado);
+    }
+
+    // Contratos: o quadro é aberto a todos, sem o nome do cliente.
+    match /contratos/{contratoId} {
+      function sigilo() {
+        return getAfter(/databases/$(database)/documents/contratos_sigilo/$(contratoId)).data;
+      }
+      function fichaDe(id) {
+        return /databases/$(database)/documents/fichas/$(id);
+      }
+      function ehCliente() {
+        return ownsFicha(sigilo().clienteId);
+      }
+      function ehNinja() {
+        return ownsFicha(resource.data.ninjaId);
+      }
+
+      function contratoNovo(d) {
+        let campos = ['titulo', 'resumo', 'rank', 'premio', 'dias', 'clausulas', 'alvoTipo', 'alvoId', 'alvoNome', 'estado', 'criadoEm',
+          'ninjaId', 'ninjaNick', 'ninjaAtivo', 'aceitoEm', 'entregueEm', 'cena', 'cancelar', 'acusacao', 'motivo', 'prova', 'voltaPara',
+          'fechadoEm', 'destino', 'movimentoId'];
+        let cliente = sigilo().clienteId;
+        return d.keys().hasAll(campos) && d.keys().hasOnly(campos)
+          && d.titulo is string && d.titulo.size() >= 3 && d.titulo.size() <= 80
+          && d.resumo is string && d.resumo.size() >= 10 && d.resumo.size() <= 600
+          && d.premio is int && d.premio >= { 'E':1000, 'D':5000, 'C':30000, 'B':80000, 'A':150000, 'S':1000000 }[d.rank]
+          && d.dias is int && d.dias >= 1 && d.dias <= 30
+          && d.clausulas is list && d.clausulas.size() <= 4 && d.clausulas.hasOnly(['roubo', 'contra', 'sigilo', 'entrega'])
+          && d.alvoTipo in ['', 'ninja', 'vila'] && (d.alvoId == '') == (d.alvoTipo == '')
+          && d.alvoId is string && d.alvoId.size() <= 200 && d.alvoNome is string && d.alvoNome.size() <= 120
+          && d.estado == 'aberto' && d.criadoEm == request.time
+          && d.ninjaId == null && d.ninjaAtivo == null && d.aceitoEm == null && d.entregueEm == null && d.fechadoEm == null
+          && d.ninjaNick == '' && d.cena == '' && d.cancelar == '' && d.acusacao == '' && d.motivo == '' && d.prova == ''
+          && d.voltaPara == '' && d.destino == '' && d.movimentoId == ''
+          && !exists(/databases/$(database)/documents/contratos_sigilo/$(contratoId)) && ownsFicha(cliente)
+          // O prêmio sai da ficha agora e fica preso no contrato.
+          && get(fichaDe(cliente)).data.ryous - getAfter(fichaDe(cliente)).data.ryous == d.premio
+          && getAfter(fichaDe(cliente)).data.ultimaCompra == contratoId;
+      }
+
+      function aceite(d) {
+        let ninja = get(fichaDe(d.ninjaId)).data;
+        let total = /databases/$(database)/documents/fama/$(d.ninjaId);
+        let pontos = exists(total) ? get(total).data.pontos : famaInicial(d.ninjaId);
+        return d.ninjaAtivo == d.ninjaId && d.aceitoEm == request.time
+          && ownsFicha(d.ninjaId) && !ehCliente() && d.ninjaId != d.alvoId
+          && !isLegacyFrozen(ninja) && d.ninjaNick == ninja.nick
+          && pontos >= { 'E':-99, 'D':-99, 'C':45, 'B':201, 'A':201, 'S':401 }[d.rank];
+      }
+
+      // Encerrar solta o prêmio para um dos dois e, se havia ninja, mexe na Fama dele, tudo na mesma gravação.
+      function pagou(d, destino) {
+        let quem = destino == 'ninja' ? d.ninjaId : sigilo().clienteId;
+        return d.destino == destino && d.fechadoEm == request.time
+          && getAfter(fichaDe(quem)).data.ultimaCompra == contratoId
+          && getAfter(fichaDe(quem)).data.ryous == get(fichaDe(quem)).data.get('ryous', 0) + d.premio;
+      }
+      function comFama(d) {
+        return getAfter(/databases/$(database)/documents/fama/$(d.ninjaId)/historico/$(d.movimentoId)).data.contratoId == contratoId;
+      }
+      // Provas que o banco confere sozinho: o roubo na vila do cliente e o contrato aceito contra ele, os dois depois do aceite.
+      function provaValida(antes, d) {
+        return d.acusacao in antes.clausulas && (d.acusacao == 'roubo'
+          ? provaDeRoubo(get(/databases/$(database)/documents/ap_vilas/$(sigilo().vilaId + '__' + antes.ninjaId)/historico/$(d.prova)).data, antes)
+          : d.acusacao == 'contra' && provaContra(get(/databases/$(database)/documents/contratos/$(d.prova)).data, antes));
+      }
+      function provaDeRoubo(mov, antes) {
+        return mov.tipo == 'roubo' && mov.criadoEm > antes.aceitoEm;
+      }
+      function provaContra(outro, antes) {
+        return outro.ninjaId == antes.ninjaId && outro.aceitoEm > antes.aceitoEm
+          && ((outro.alvoTipo == 'ninja' && outro.alvoId == sigilo().clienteId) || (outro.alvoTipo == 'vila' && outro.alvoId == sigilo().vilaId));
+      }
+
+      function encerramento(antes, d, mudou) {
+        return mudou.hasOnly(['estado', 'fechadoEm', 'destino', 'movimentoId', 'acusacao', 'prova', 'motivo'])
+          && d.motivo is string && d.motivo.size() <= 600
+          && (antes.estado == 'disputa' ? (isAdmin() || (d.estado == 'cumprido' && ehCliente()))
+            : d.estado == 'cumprido' ? (antes.estado == 'entregue'
+              && (ehCliente() || (ehNinja() && request.time > antes.entregueEm + duration.value(3, 'd'))))
+            : d.estado == 'quebrado' ? (antes.estado == 'aceito'
+              && (ehNinja() || (ehCliente() && request.time > antes.aceitoEm + duration.value(antes.dias, 'd'))))
+            : d.estado == 'traido' ? (antes.estado in ['aceito', 'entregue'] && (ehCliente() || ehNinja()) && provaValida(antes, d))
+            : antes.estado == 'aberto' ? ehCliente()
+            : antes.cancelar == 'cliente' ? ehNinja() : (antes.cancelar == 'ninja' && ehCliente()))
+          && (d.estado == 'cancelado' || comFama(d))
+          && pagou(d, d.estado == 'cumprido' ? 'ninja' : 'cliente');
+      }
+
+      function passoValido(antes, d) {
+        let mudou = d.diff(antes).affectedKeys();
+        return contratoFechado(antes.estado)
+          ? (mudou.hasOnly(['ninjaAtivo']) && d.ninjaAtivo == null && ehNinja())
+          : contratoFechado(d.estado) ? encerramento(antes, d, mudou)
+          : antes.estado == 'aberto' ? (d.estado == 'aceito'
+            && mudou.hasOnly(['estado', 'ninjaId', 'ninjaNick', 'ninjaAtivo', 'aceitoEm']) && aceite(d))
+          : d.estado == antes.estado ? (antes.estado in ['aceito', 'entregue'] && mudou.hasOnly(['cancelar'])
+            && ((d.cancelar == 'cliente' && antes.cancelar == '' && ehCliente()) || (d.cancelar == 'ninja' && antes.cancelar == '' && ehNinja())
+              || (d.cancelar == '' && (antes.cancelar == 'cliente' ? ehCliente() : ehNinja()))))
+          : d.estado == 'entregue' && antes.estado == 'aceito' ? (mudou.hasOnly(['estado', 'entregueEm', 'cena', 'cancelar'])
+            && ehNinja() && d.entregueEm == request.time && d.cancelar == ''
+            && d.cena is string && d.cena.size() <= 500 && d.cena.matches('^https://[^[:space:]]+$')
+            && request.time <= antes.aceitoEm + duration.value(antes.dias, 'd'))
+          : d.estado == 'disputa' ? (mudou.hasOnly(['estado', 'acusacao', 'motivo', 'voltaPara', 'cancelar'])
+            && ehCliente() && d.voltaPara == antes.estado && d.cancelar == ''
+            && d.motivo is string && d.motivo.size() >= 10 && d.motivo.size() <= 600
+            && (d.acusacao in antes.clausulas || (d.acusacao == 'servico' && antes.estado == 'entregue')))
+          // Acusação sem prova: o contrato volta para onde estava e os prazos recomeçam.
+          : antes.estado == 'disputa' && isAdmin() && d.estado == antes.voltaPara
+            && mudou.hasOnly(['estado', 'acusacao', 'motivo', 'voltaPara', 'aceitoEm', 'entregueEm'])
+            && d.acusacao == '' && d.voltaPara == '' && d.aceitoEm == request.time
+            && d.entregueEm == (d.estado == 'entregue' ? request.time : null);
+      }
+
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && contratoNovo(request.resource.data);
+      allow update: if request.auth != null && passoValido(resource.data, request.resource.data);
     }
 
     // Quem roubou cada vila, guardado sob a conta do líder.
@@ -1183,7 +1432,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'fama', 'fama_pares', 'contratos', 'contratos_sigilo', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {

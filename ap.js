@@ -6,15 +6,12 @@ import { lerListas, listasDaFicha, listasRef } from "./listas-vila.js?v=2";
 import { prediosDaVila } from "./espionagem.js?v=convites1";
 import { prioridadesDa } from "./obras-vila.js?v=1";
 import { stageStockChange, stockEntries } from "./estoque-vila.js?v=ap1";
-import { AP, PREDIOS_DE_ALARME, ehNukenin, faixaAP, rankAP, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap2";
+import { AP, PREDIOS_DE_ALARME, ehNukenin, faixaAP, rankAP, semanaAtual, valorDoacao, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap3";
+import { famaPeloRoubo, famaRef, lerFama, pontosDe } from "./fama.js?v=2";
+import { faixaFama, famaInicial } from "./fama-regras.js?v=1";
 import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
-// A semana vira segunda-feira, 0h de Brasília (3h UTC). 05/01/1970 foi uma segunda.
-const SEGUNDA = Date.UTC(1970, 0, 5, 3), SEMANA = 7 * 24 * 60 * 60 * 1000;
-export const semanaAtual = (agora = Date.now()) => Math.floor((agora - SEGUNDA) / SEMANA);
-export const viradaDaSemana = (agora = Date.now()) => new Date(SEGUNDA + (semanaAtual(agora) + 1) * SEMANA);
 
 export const apId = (vilaId, fichaId) => `${vilaId}__${fichaId}`;
 const daSemana = (registro, campo) => registro?.semana === semanaAtual() ? registro[campo] : 0;
@@ -124,8 +121,10 @@ export async function mostrarAP(caixa, uid, ativa) {
   };
   corpo.replaceChildren();
   try {
-    const linhas = ativa.ficha ? await apDaFicha(uid, ativa) : [];
-    if (!linhas.length) linha("Nenhuma vila ainda").cells[0].colSpan = 2;
+    const [linhas, fama] = ativa.ficha ? await Promise.all([apDaFicha(uid, ativa), lerFama(ativa.id)]) : [[], null];
+    // A Fama no Submundo só aparece para quem é errante ou já tem história por lá.
+    const submundo = fama || famaInicial(ativa.ficha) ? { nome:"Fama no submundo", pontos:pontosDe(fama, ativa.ficha), titulo:faixaFama(pontosDe(fama, ativa.ficha)).nome } : null;
+    if (!linhas.length && !submundo) linha("Nenhuma vila ainda").cells[0].colSpan = 2;
     const procuram = linhas.filter(({ pontos }) => ehNukenin(pontos)).map(({ nome }) => nome);
     marcarProcurado(caixa, procuram);
     for (const { nome, pontos, banido } of linhas) {
@@ -133,8 +132,14 @@ export async function mostrarAP(caixa, uid, ativa) {
       const titulo = [faixaAP(pontos), banido && "banido"].filter(Boolean).join(" · ");
       if (titulo) tr.cells[0].append(Object.assign(document.createElement("small"), { textContent:titulo }));
     }
+    if (submundo) {
+      const tr = linha("", submundo.pontos);
+      tr.cells[0].append(Object.assign(document.createElement("a"), { href:"submundo.html", textContent:submundo.nome }),
+        Object.assign(document.createElement("small"), { textContent:submundo.titulo }));
+    }
     return {
-      ap:linhas.map(({ nome, pontos, banido }) => ({ nome, pontos, banido, titulo:banido ? "Banido" : faixaAP(pontos) })),
+      ap:[...linhas.map(({ nome, pontos, banido }) => ({ nome, pontos, banido, titulo:banido ? "Banido" : faixaAP(pontos) })),
+        ...(submundo ? [{ ...submundo, sigla:"Fama" }] : [])],
       procurado:procuram.length ? { vilas:juntar(procuram), marca:bandanaRiscada } : null
     };
   } catch (error) {
@@ -176,7 +181,7 @@ function gravar(transaction, { vilaId, vilaNome, fichaId, nick, ficha, vila, ant
   if (antes + valor < AP.minimo) throw new RangeError(`A AP não passa de ${AP.minimo}.`);
   transaction.set(total, { vilaId, vilaNome, fichaId, nick, pontos:antes + valor, movimentoId:movimento.id, banido, ...contagem });
   transaction.set(movimento, { tipo, valor, antes, depois:antes + valor, motivo, autor, criadoEm:serverTimestamp(), ...extra });
-  return antes + valor;
+  return { pontos:antes + valor, movimentoId:movimento.id };
 }
 
 // Depósito: sai da bolsa e entra no estoque, tudo junto ou nada. Cada unidade é uma doação;
@@ -218,11 +223,12 @@ export async function depositar(transaction, { vilaId, fichaId, item, parte, qua
 
 // Roubo: sai do estoque, entra na bolsa, desconta a AP e bane a ficha da vila, tudo junto ou nada. Ninguém precisa aprovar.
 export async function roubar(transaction, { vilaId, fichaId, item, quantidade, pontosVistos, autor }) {
-  const [vilaSnap, fichaSnap, totalSnap, listasSnap] = await Promise.all([
+  const [vilaSnap, fichaSnap, totalSnap, listasSnap, famaSnap] = await Promise.all([
     transaction.get(doc(db, "map_locations", vilaId)),
     transaction.get(doc(db, "fichas", fichaId)),
     transaction.get(doc(db, "ap_vilas", apId(vilaId, fichaId))),
-    transaction.get(listasRef(vilaId))
+    transaction.get(listasRef(vilaId)),
+    transaction.get(famaRef(fichaId))
   ]);
   const vila = vilaSnap.data(), ficha = fichaSnap.data(), anterior = totalSnap.data(), listas = listasSnap.data() ?? vila;
   if (!vila || !ficha) throw new RangeError("Vila ou ficha não encontrada.");
@@ -239,21 +245,23 @@ export async function roubar(transaction, { vilaId, fichaId, item, quantidade, p
   // Mesmo código da saída do estoque: é assim que as regras do banco reconhecem o item.
   transaction.set(doc(db, "player_inventory", fichaId, "items", historyId), { nome:item.nome, ranking:item.rank, type:item.tipo,
     catalogId:item.itemId, quantidade, vilaRoubada:vilaId, origem:`Roubado de ${vila.name ?? vilaId}`, adquiridoEm:serverTimestamp() });
-  const pontos = gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
+  const { pontos, movimentoId } = gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
     tipo:"roubo", motivo:`Roubou ${quantidade}× ${item.nome} (rank ${item.rank})`.slice(0, 160), autor,
     extra:{ itemId:item.itemId, rank:rankAP(item.rank), unidades:quantidade, obra:false, estoqueId:historyId },
     contagem:{ semana:semanaAtual(), doacoes:doacoesUsadas(anterior), roubos:usados + quantidade }, banido:true });
+  // O submundo admira quem rouba uma vila.
+  famaPeloRoubo(transaction, { vilaId, fichaId, ficha, anterior:famaSnap.data(), item, quantidade, movimentoId, autor });
   const lugar = (listas.members ?? []).indexOf(fichaId);
   if (lugar >= 0) {
     transaction.update(listasSnap.ref, { members:listas.members.toSpliced(lugar, 1), memberNicks:(listas.memberNicks ?? []).toSpliced(lugar, 1),
       ...(listas.vices?.includes(fichaId) ? { vices:listas.vices.filter(id => id !== fichaId) } : {}) });
   }
-  return { valor, pontos };
+  return { valor, pontos, movimentoId };
 }
 
-// Lançamento da ADM: missão, rota, construção, prêmio, correção. Não mexe na contagem de doações.
-// Com perdoar, a ficha deixa de ser banida da vila.
-export async function lancarAP(transaction, { vilaId, fichaId, valor, motivo, autor, perdoar }) {
+// Lançamento da ADM, junto com o XP da cena: missão, rota, construção, prêmio, correção. Não mexe na contagem de doações.
+// Faz as leituras e devolve a função que grava. Com perdoar, a ficha deixa de ser banida da vila.
+export async function prepararAP(transaction, { vilaId, fichaId, valor, motivo, autor, perdoar }) {
   const [vilaSnap, fichaSnap, totalSnap] = await Promise.all([
     transaction.get(doc(db, "map_locations", vilaId)),
     transaction.get(doc(db, "fichas", fichaId)),
@@ -261,7 +269,7 @@ export async function lancarAP(transaction, { vilaId, fichaId, valor, motivo, au
   ]);
   const vila = vilaSnap.data(), ficha = fichaSnap.data(), anterior = totalSnap.data();
   if (!vila || !ficha) throw new RangeError("Vila ou ficha não encontrada.");
-  return gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
+  return () => gravar(transaction, { vilaId, vilaNome:vila.name ?? vilaId, fichaId, nick:ficha.nick, ficha, vila, anterior, valor,
     tipo:"adm", motivo, autor, extra:{}, contagem:{ semana:anterior?.semana ?? 0, doacoes:anterior?.doacoes ?? 0, roubos:anterior?.roubos ?? 0 },
-    ...(perdoar ? { banido:false } : {}) });
+    ...(perdoar ? { banido:false } : {}) }).pontos;
 }

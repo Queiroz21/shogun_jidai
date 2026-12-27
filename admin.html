@@ -284,7 +284,7 @@
     }
   </style>
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
-  <script src="portal-theme.js?v=pacote1"></script>
+  <script src="portal-theme.js?v=pacote2"></script>
   <link rel="stylesheet" href="jutsu-form.css?v=3">
   <link rel="stylesheet" href="admin-rota.css?v=2">
 </head>
@@ -318,6 +318,7 @@
       <div class="admin-subtabs" id="admin-group-cenas" data-admin-panel="cenas">
         <button type="button" class="tab-btn active" data-tab="xp">Adicionar XP</button>
         <button type="button" class="tab-btn" data-tab="xp-requests">Solicitações XP</button>
+        <button type="button" class="tab-btn" data-tab="contratos">Contratos do submundo <span id="contratos-count">(0)</span></button>
       </div>
       <div class="admin-subtabs" id="admin-group-jogadores" data-admin-panel="jogadores" hidden>
         <button type="button" class="tab-btn" data-tab="players">Gerenciar Jogadores</button>
@@ -326,7 +327,6 @@
         <button type="button" class="tab-btn" data-tab="add-inv-player">Adicionar Invocação ao Jogador</button>
         <button type="button" class="tab-btn" data-tab="add-doujutsu">Adicionar Doujutsu</button>
         <button type="button" class="tab-btn" data-tab="cao-alfa">Cão Alfa (Inuzuka)</button>
-        <button type="button" class="tab-btn" data-tab="ap">AP nas vilas</button>
       </div>
       <div class="admin-subtabs" id="admin-group-habilidades" data-admin-panel="habilidades" hidden>
         <button type="button" class="tab-btn" data-tab="skills">Editar Skills</button>
@@ -357,6 +357,15 @@
           <p style="color:#9fb4ce;font-size:.9rem">As avaliações continuam registradas no Histórico.</p>
           <div id="xp-approved-list"></div>
         </details>
+      </div>
+    </div>
+
+    <div id="contratos-tab" class="tab-content">
+      <div class="form-container">
+        <h2 style="margin-top:0; color:#ffb347;">Contratos do submundo</h2>
+        <p style="color:#9fb4ce;">Só chegam aqui os contratos que o cliente contestou. Traição é só o que está marcado no contrato. Leia a acusação e a cena, e escolha o fim: o prêmio e a Fama se acertam sozinhos.</p>
+        <div id="julgamentos"><p style="color:#888;">Carregando contratos…</p></div>
+        <p id="julgamentos-status" role="status"></p>
       </div>
     </div>
 
@@ -407,7 +416,7 @@
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
             <div class="form-group">
               <label for="xp-amount">Quantidade de XP *</label>
-              <input type="number" id="xp-amount" min="1" max="50000" placeholder="Ex: 100" required />
+              <input type="number" id="xp-amount" min="0" max="50000" placeholder="Ex: 100" required />
             </div>
 
             <div class="form-group">
@@ -528,6 +537,46 @@
             </div>
           </div>
 
+          <!-- AP e Fama da cena (admin-reputacao.js) -->
+          <div style="margin-top: 12px;">
+            <div class="form-group">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="xp-valeu-ap" />
+                <span>Valeu AP em uma vila? 🏯</span>
+              </label>
+            </div>
+            <div id="xp-ap-campos" hidden style="padding: 12px; background: rgba(255, 179, 71, 0.08); border: 1px solid rgba(255, 179, 71, 0.35); border-radius: 6px;">
+              <div class="form-group">
+                <label for="xp-ap-vila">Para qual vila?</label>
+                <select id="xp-ap-vila"><option value="">Carregando…</option></select>
+              </div>
+              <div class="form-group">
+                <label for="xp-ap-ato">O que o ninja fez por ela</label>
+                <select id="xp-ap-ato"></select>
+              </div>
+              <div class="form-group">
+                <label for="xp-ap-valor">AP (número negativo tira)</label>
+                <input id="xp-ap-valor" type="number" step="1" min="-10000" max="10000">
+              </div>
+              <label><input id="xp-ap-perdoar" type="checkbox" style="width:auto"> Tirar também o banimento por roubo</label>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <div class="form-group">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="xp-valeu-fama" />
+                <span>Valeu Fama no submundo? 🌑</span>
+              </label>
+            </div>
+            <div id="xp-fama-campos" hidden style="padding: 12px; background: rgba(150, 90, 200, 0.12); border: 1px solid rgba(150, 90, 200, 0.4); border-radius: 6px;">
+              <div class="form-group">
+                <label for="xp-fama-valor">Fama (número negativo tira)</label>
+                <input id="xp-fama-valor" type="number" step="1" min="-10000" max="10000" placeholder="Território de bandidos: de 10 a 60">
+              </div>
+              <small style="color:#9fb4ce">Contratos, entregas e roubos já contam sozinhos. Não lance de novo aqui.</small>
+            </div>
+          </div>
+
           <button id="xp-submit" type="submit" class="btn-submit" style="margin-top: 20px;" disabled>Adicionar XP</button>
         </form>
       </div>
@@ -557,41 +606,6 @@
             <select id="inv-mestre-select"><option value="">Líder: conquistou o contrato em cena</option></select>
           </div>
           <div style="display:flex; gap:8px;"><button type="submit" class="btn-submit">Adicionar Invocação</button></div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Conteúdo Aba: AP (Aprovação Pública) -->
-    <div id="ap-tab" class="tab-content">
-      <div class="form-container">
-        <h2 style="color: #4af; margin-top: 0">Lançar AP (Aprovação Pública)</h2>
-        <p style="color:#9fb4ce;">Escolha o que aconteceu e o valor da tabela entra sozinho. Doações e roubos no estoque da vila já contam sozinhos. Use “Outro” para reduzir ou corrigir.</p>
-        <form id="ap-adm-form">
-          <div class="form-group">
-            <label for="ap-adm-vila">Vila</label>
-            <select id="ap-adm-vila" required><option value="">Carregando...</option></select>
-          </div>
-          <div class="form-group">
-            <label for="ap-adm-nick">Nick do ninja</label>
-            <input id="ap-adm-nick" required maxlength="120" autocomplete="off">
-          </div>
-          <div class="form-group">
-            <label for="ap-adm-ato">O que aconteceu</label>
-            <select id="ap-adm-ato"></select>
-          </div>
-          <div class="form-group">
-            <label for="ap-adm-valor">AP (número negativo tira)</label>
-            <input id="ap-adm-valor" type="number" step="1" min="-10000" max="10000" required>
-          </div>
-          <div class="form-group">
-            <label for="ap-adm-motivo">Motivo</label>
-            <input id="ap-adm-motivo" required minlength="3" maxlength="160" placeholder="Ex.: missão de escolta, link da cena">
-          </div>
-          <div class="form-group">
-            <label><input id="ap-adm-perdoar" type="checkbox" style="width:auto"> Tirar o banimento por roubo (aceita AP 0)</label>
-          </div>
-          <div style="display:flex; gap:8px;"><button type="submit" class="btn-submit">Lançar AP</button></div>
-          <p id="ap-adm-status" role="status"></p>
         </form>
       </div>
     </div>
@@ -1135,8 +1149,8 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=pacote1"></script>
-  <script type="module" src="admin-ap.js?v=ap7"></script>
+  <script type="module" src="admin.js?v=pacote2"></script>
+  <script type="module" src="admin-submundo.js?v=1"></script>
   <script type="module" src="admin-shogunito.js?v=avisos1"></script>
 </body>
 </html>

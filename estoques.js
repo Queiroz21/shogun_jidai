@@ -1,8 +1,10 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
-import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap7";
-import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap2";
+import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, vilasDaFicha } from "./ap.js?v=ap9";
+import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo, viradaDaSemana } from "./ap-regras.js?v=ap3";
+import { FAMA, famaDoRoubo } from "./fama-regras.js?v=1";
+import { aceitos, proibemRoubo, trair } from "./contratos.js?v=1";
 import { constructionMaterialLabel } from "./construcao-vila.js?v=2";
 import { MAX_PRIORIDADES, mostrarObras, prioridadesDa } from "./obras-vila.js?v=2";
 import { prediosDaVila } from "./espionagem.js?v=convites1";
@@ -138,7 +140,7 @@ function abrirRoubo(dados) {
   byId("roubo-passo-2").hidden = true;
   dialogo.showModal();
 }
-byId("roubo-sim").addEventListener("click", () => {
+byId("roubo-sim").addEventListener("click", async () => {
   const quantidade = byId("roubo-quantidade").valueAsNumber;
   if (!byId("roubo-quantidade").reportValidity() || !Number.isInteger(quantidade)) return;
   const perda = valorRoubo(alvo.item.rank, quantidade, alvo.preferido), depois = alvo.pontos + perda;
@@ -147,19 +149,27 @@ byId("roubo-sim").addEventListener("click", () => {
   byId("roubo-titulo-novo").textContent = ehNukenin(depois)
     ? `Com ${depois} AP você será ${faixaAP(depois)} e Nukenin: sua ficha vira um cartaz de procurado.`
     : `Com ${depois} AP a vila verá você como ${faixaAP(depois)}.`;
+  // Contrato em andamento com um cliente desta vila, que proíbe roubar dela: roubar é traição.
+  const roubo = alvo;
+  roubo.traidos = proibemRoubo(await aceitos(ativa.id).catch(error => { console.warn("Contratos indisponíveis", error); return []; }), roubo.vilaId);
+  if (alvo !== roubo || !dialogo.open) return;
+  byId("roubo-fama").textContent = `No submundo, o roubo rende +${famaDoRoubo(alvo.item.rank, quantidade)} de Fama.`
+    + roubo.traidos.map(({ titulo }) => ` Cuidado: você está sob o contrato “${titulo}”, que proíbe roubar daqui. É traição: −${FAMA.traicao} de Fama e o prêmio volta para o cliente.`).join("");
   byId("roubo-passo-1").hidden = true;
   byId("roubo-passo-2").hidden = false;
   byId("roubo-desistir").focus();
 });
 for (const id of ["roubo-nao", "roubo-desistir"]) byId(id).addEventListener("click", () => dialogo.close());
 byId("roubo-confirmar").addEventListener("click", async event => {
-  const botao = event.currentTarget, autor = session?.uid, { vilaId, item, quantidade, vilaNome, pontos:pontosVistos } = alvo;
+  const botao = event.currentTarget, autor = session?.uid, { vilaId, item, quantidade, vilaNome, pontos:pontosVistos, traidos = [] } = alvo;
   if (!autor || botao.disabled) return;
   botao.disabled = true;
   let texto;
   try {
-    const { valor, pontos } = await runTransaction(db, transaction => roubar(transaction, { vilaId, fichaId:ativa.id, item, quantidade, pontosVistos, autor }));
-    texto = `${quantidade}× ${item.nome} foi para a sua bolsa: ${valor} AP, agora ${pontos} (${tituloAP(pontos)}). Você foi banido de ${vilaNome}.`;
+    const { valor, pontos, movimentoId } = await runTransaction(db, transaction => roubar(transaction, { vilaId, fichaId:ativa.id, item, quantidade, pontosVistos, autor }));
+    texto = `${quantidade}× ${item.nome} foi para a sua bolsa: ${valor} AP, agora ${pontos} (${tituloAP(pontos)}). Você foi banido de ${vilaNome}. Fama no Submundo: +${famaDoRoubo(item.rank, quantidade)}.`;
+    await trair(traidos, "roubo", movimentoId, autor);
+    if (traidos.length) texto += ` Você também traiu um contrato: −${FAMA.traicao} de Fama.`;
     if (session?.uid === autor) {
       villages.delete(vilaId);
       banidaDe.push(vilaNome);

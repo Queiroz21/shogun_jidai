@@ -1,7 +1,8 @@
 import { auth, db } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
-import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap7";
+import { movimentosDaVila, roubosDoLider, temAlarme, vilasDaFicha } from "./ap.js?v=ap9";
 import { avisosDaVila, nomeDoEspiao, temSensor } from "./espionagem.js?v=convites1";
+import { avisosDosContratos } from "./contratos-avisos.js?v=1";
 import { ehPresente, mostrarPresente, presenteLiberado } from "./natal.js?v=natal3";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -19,7 +20,7 @@ export const paginaDoAviso = link => /^[a-z0-9_-]+\.html(#[a-z0-9_/-]+)?$/i.test
 
 const quantidade = item => `${item.name || item.itemId} ×${Number(item.quantidade) || 1}`;
 
-export function detailLines({ xpAmount, ryous, levelBefore, levelAfter, itemsAdded, itemsRemoved, invocations, treeBonus } = {}) {
+export function detailLines({ xpAmount, ryous, levelBefore, levelAfter, itemsAdded, itemsRemoved, invocations, treeBonus, reputacao } = {}) {
   return [
     levelAfter > levelBefore ? `Subiu de nível: ${levelBefore} para ${levelAfter}` : "",
     Number(xpAmount) ? `XP recebido: +${Number(xpAmount)}` : "",
@@ -27,7 +28,8 @@ export function detailLines({ xpAmount, ryous, levelBefore, levelAfter, itemsAdd
     itemsAdded?.length ? `Itens recebidos: ${itemsAdded.map(quantidade).join(", ")}` : "",
     itemsRemoved?.length ? `Itens gastos: ${itemsRemoved.map(quantidade).join(", ")}` : "",
     invocations?.length ? `Invocações: ${invocations.map(item => `${item.name}: +${Number(item.xp) || 0} de afinidade`).join(", ")}` : "",
-    treeBonus?.points ? `Bônus de árvore: +${Number(treeBonus.points)} em ${treeBonus.treeId}` : ""
+    treeBonus?.points ? `Bônus de árvore: +${Number(treeBonus.points)} em ${treeBonus.treeId}` : "",
+    reputacao || ""
   ].filter(Boolean);
 }
 
@@ -255,6 +257,11 @@ async function listenForNotices(user) {
     error => console.warn(`Avisos da ficha ${id} indisponíveis`, error)
   ));
   if (ativa.ficha) ouvirEspioes(user.uid, ativa, byFicha, render).catch(error => console.warn("Avisos do sensor indisponíveis", error));
+  if (ativa.ficha) avisosDosContratos(ativa.id).then(avisos => {
+    if (sessionUid !== user.uid) return;
+    byFicha.set("contratos", avisos);
+    render();
+  }).catch(error => console.warn("Avisos dos contratos indisponíveis", error));
   if (ativa.ficha) ouvirRoubos(user.uid, ativa, byFicha, render).catch(error => console.warn("Alarme de roubo indisponível", error));
 }
 

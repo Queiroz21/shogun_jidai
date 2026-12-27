@@ -1,6 +1,6 @@
 import { atributosBase } from "./ficha-base.js";
 import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=4";
-import { prepareAvatar } from "./perfil-ficha.js?v=foto1";
+import { prepareAvatar } from "./perfil-ficha.js?v=submundo1";
 
 const el = (tag, props = {}, ...filhos) => {
   const node = Object.assign(document.createElement(tag), props);

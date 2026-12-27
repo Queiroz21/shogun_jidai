@@ -40,3 +40,8 @@ export const valorUnitario = (rank, preferido) => rankAP(rank) ? AP.doacao[rankA
 export const valorDoacao = (rank, unidades, { preferido = false, prioridade = false } = {}) => valorUnitario(rank, preferido || prioridade) * unidades;
 // Roubo é a doação ao contrário.
 export const valorRoubo = (rank, unidades, preferido) => -valorDoacao(rank, unidades, { preferido });
+
+// A semana vira segunda-feira, 0h de Brasília (3h UTC). 05/01/1970 foi uma segunda. Vale para a AP e para a Fama.
+const SEGUNDA = Date.UTC(1970, 0, 5, 3), SEMANA = 7 * 24 * 60 * 60 * 1000;
+export const semanaAtual = (agora = Date.now()) => Math.floor((agora - SEGUNDA) / SEMANA);
+export const viradaDaSemana = (agora = Date.now()) => new Date(SEGUNDA + (semanaAtual(agora) + 1) * SEMANA);

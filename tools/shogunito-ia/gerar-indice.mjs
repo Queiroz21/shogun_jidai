@@ -57,6 +57,7 @@ function pagina(arquivo, nome, peso) {
 pagina("regras.html", "Regras", 1.5);
 pagina("exploracao.html", "Exploração", 1.4);
 pagina("aprovacao-publica.html", "Aprovação Pública (AP)", 1.3);
+pagina("fama-no-submundo.html", "Fama no Submundo", 1.3);
 pagina("historia.html", "História", 1.1);
 pagina("caca-sensoriamento.html", "Caça e sensoriamento", 1.1);
 
@@ -188,6 +189,10 @@ const pares = objeto => Object.entries(objeto).filter(([, v]) => v !== null).map
 trecho("Tabela de pontos da AP", "aprovacao-publica.html", linhas(`Doação por unidade, por rank: ${pares(AP.doacao)}. Item preferido da vila: +${AP.bonusPreferido}. Até ${AP.doacoesPorSemana} doações por semana. Roubo tira o mesmo valor.`,
   `Missão, por rank: ${pares(AP.missao)}.`, `Rota: ${pares(AP.rota)}. Construção: de ${AP.construcao.minimo} a ${AP.construcao.maximo}.`, `Na vila do próprio clã, começa com ${AP.inicialNoCla}.`), { peso:1.3, chaves:"ap reputacao doar missao ganhar pontos" });
 trecho("Títulos da AP", "aprovacao-publica.html#titulos", linhas(AP.faixas.map(f => `${f.nome}: ${f.ate === Infinity ? `${f.de} ou mais` : `de ${f.de} a ${f.ate}`}`), `Nukenin: ${AP.nukenin} ou menos.`), { peso:1.3, chaves:"ap reputacao titulo nukenin heroi faixa" });
+const { FAMA } = await import(pathToFileURL(path.join(raiz, "fama-regras.js")));
+trecho("Tabela de pontos da Fama", "fama-no-submundo.html", linhas(`Contrato cumprido, por rank: ${pares(FAMA.contrato)}. Contrato quebrado tira o mesmo valor. Traição tira ${FAMA.traicao}.`,
+  `Entregar item ao submundo, por unidade: ${pares(FAMA.entrega)}. Até ${FAMA.entregasPorSemana} por semana.`, `Roubar de uma vila, por unidade: ${pares(FAMA.roubo)}.`, `Errante começa com ${FAMA.inicialErrante}.`), { peso:1.3, chaves:"fama submundo contrato entrega roubo errante pontos" });
+trecho("Títulos da Fama", "fama-no-submundo.html#titulos", linhas(FAMA.faixas.map(f => `${f.nome}: ${f.ate === Infinity ? `${f.de} ou mais` : `de ${f.de} a ${f.ate}`}. ${f.abre}`)), { peso:1.3, chaves:"fama titulo faixa submundo marcado lenda" });
 trecho("Limite de coleta e pagamento de missões", "exploracao.html#limite-de-coleta", linhas(`Coleta direta por ninja, por item, em cada cena: ${pares(economia.gatherLimit)}.`, `Pagamento de missão em ryous, por rank: ${pares(economia.missionPay)}.`), { peso:1.4, chaves:"dinheiro ryous missao ganhar pagar coletar maximo" });
 
 // Listas prontas: respondem "quais são os..." sem depender de vários verbetes.

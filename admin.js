@@ -14,6 +14,7 @@ import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu 
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
 import { endMission, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
 import { showRoutes } from "./admin-rota.js?v=2";
+import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=1";
 
 let currentUID = null;
 let currentAdmin = false;
@@ -2739,8 +2740,11 @@ function setupXPForm() {
       return;
     }
 
-    if (!xpAmount || xpAmount < 1 || xpAmount > 50000) {
-      showXPError("Digite uma quantidade válida de XP (1 a 50000)!");
+    let reputacao;
+    try { reputacao = reputacaoDoFormulario(); } catch (error) { showXPError(error.message); return; }
+    // XP 0 só serve para lançar ou corrigir AP e Fama.
+    if (!(xpAmount >= (reputacao ? 0 : 1) && xpAmount <= 50000)) {
+      showXPError("Digite uma quantidade válida de XP (1 a 50000)! O XP só pode ser 0 quando a cena vale AP ou Fama.");
       return;
     }
 
@@ -2788,7 +2792,7 @@ function setupXPForm() {
     submitting = true;
     updateFormValidity();
     try {
-      await addXPToPlayer(playerId, xpAmount, ryous, comment, usedInvocation, invocationsUsed, invocationRegion, invocationFamily, treeBonus, itemsAdicionados, itemsRemovidos);
+      await addXPToPlayer(playerId, xpAmount, ryous, comment, usedInvocation, invocationsUsed, invocationRegion, invocationFamily, treeBonus, itemsAdicionados, itemsRemovidos, reputacao);
     } finally {
       submitting = false;
       updateFormValidity();
@@ -2987,7 +2991,7 @@ function setupAddDoujutsuForm() {
    ADICIONA XP AO JOGADOR
 ========================================================= */
 const boxAward = box => ({ itemId:box.catalogId, name:`${box.nome} (vazia)`, quantidade:box.quantidade });
-async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = []) {
+async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = [], reputacao = null) {
   let credited = false;
   try {
     let invocationXpPerAnimal = 0;
@@ -3010,7 +3014,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       if (!Number.isSafeInteger(item.quantidade) || item.quantidade < 1) throw new Error("Quantidade de gasto inválida.");
       removalQuantities.set(item.itemId, (removalQuantities.get(item.itemId) || 0) + item.quantidade);
     }
-    const { playerData, progression, spentItems, boxes } = await runTransaction(db, async transaction => {
+    const { playerData, progression, spentItems, boxes, ganhos } = await runTransaction(db, async transaction => {
       const ficha = await transaction.get(doc(db, "fichas", playerId));
       const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));
       if (!player.exists()) throw new Error("Jogador não encontrado.");
@@ -3030,6 +3034,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         if (!snapshot.exists() || xpAvailableQuantity(data) < quantidade) throw new Error(`Saldo insuficiente de ${data?.nome || itemId} no inventário. Recarregue os itens.`);
         return { ref, itemId, name:data.nome || data.name || itemId, quantidade, box:returnedBox(data, quantidade), remaining:xpAvailableQuantity(data) - quantidade };
       }));
+      const gravarReputacao = reputacao ? await prepararReputacao(transaction, reputacao, { fichaId:playerId, comentario:comment, autor:currentUID }) : null;
       if (requestRef) {
         const request = await transaction.get(requestRef);
         if (!request.exists() || !["pending", "in_review"].includes(request.data().status)) throw new Error("Esta solicitação não está mais pendente.");
@@ -3061,6 +3066,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       // A caixa do bento gasto volta vazia para a bolsa.
       const boxes = inventorySpends.flatMap(({ box }) => box || []);
       for (const box of boxes) transaction.set(doc(collection(db, "player_inventory", playerId, "items")), { ...box, adquiridoEm:serverTimestamp() });
+      const ganhos = gravarReputacao?.() ?? {};
       const spentItems = inventorySpends.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
       transaction.set(logRef, {
         playerId, playerNick:playerData.nick || playerData.nome || playerId,
@@ -3070,9 +3076,9 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
         itemsAdded:[...awardedItems, ...boxes.map(boxAward)], itemsRemoved:spentItems,
         dateAdded:serverTimestamp(), date:serverTimestamp(), source:"fichas",
-        ...(requestId ? { requestId } : {})
+        ...ganhos, ...(requestId ? { requestId } : {})
       });
-      return { playerData, progression, spentItems, boxes };
+      return { playerData, progression, spentItems, boxes, ganhos };
     });
     credited = true;
     awardedItems.push(...boxes.map(boxAward));
@@ -3148,12 +3154,14 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         itemsRemoved: spentItems,
         levelBefore: progression.level - progression.gainedLevels,
         levelAfter: progression.level,
+        ganhos,
         requestId
       });
     } catch (notificationError) {
       console.error("Falha ao avisar o jogador", notificationError);
       alert("O XP foi creditado, mas o aviso ao jogador não pôde ser criado. Avise o jogador por fora.");
     }
+    guardarReputacao(requestId);
     try {
       if (requestId) {
         clearXPRequestContext();
@@ -3164,7 +3172,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     }
 
     // Feedback
-    showXPSuccess(`✅ ${amount} XP para ${playerData.nick || playerData.nome || playerId}. Nível ${progression.level} · ${progression.gainedLevels * 2} Perks concedidos. ${awardedItems.length ? `Itens entregues: ${xpItemsText(awardedItems)}.` : "Nenhum item entregue."}`);
+    showXPSuccess(`✅ ${amount} XP para ${playerData.nick || playerData.nome || playerId}. Nível ${progression.level} · ${progression.gainedLevels * 2} Perks concedidos. ${reputacao ? `${textoReputacao(ganhos)}. ` : ""}${awardedItems.length ? `Itens entregues: ${xpItemsText(awardedItems)}.` : "Nenhum item entregue."}`);
 
     // Limpa formulário
     document.getElementById("xp-form").reset();
@@ -4538,7 +4546,7 @@ async function createXPUpdateNotification(playerId, update) {
     requestId: update.requestId || null,
     type: "character_updated",
     title: "Ficha atualizada",
-    message: `${update.xpAmount} XP foram cadastrados na sua ficha.`,
+    message: update.xpAmount ? `${update.xpAmount} XP foram cadastrados na sua ficha.` : "Sua reputação mudou.",
     details: {
       xpAmount: update.xpAmount || 0,
       ryous: update.ryous || 0,
@@ -4547,7 +4555,8 @@ async function createXPUpdateNotification(playerId, update) {
       invocations,
       itemsAdded: (update.itemsAdded || []).map(item => ({ itemId: item.itemId, name: item.name || item.itemId, quantidade: item.quantidade || 1 })),
       itemsRemoved: (update.itemsRemoved || []).map(item => ({ itemId: item.itemId, name: item.name || item.itemId, quantidade: item.quantidade || 1 })),
-      treeBonus: update.treeBonus || null
+      treeBonus: update.treeBonus || null,
+      reputacao: textoReputacao(update.ganhos)
     },
     read: false,
     createdAt: serverTimestamp()
@@ -4579,6 +4588,7 @@ async function loadXPRequestItems(requestIds) {
     const entry = items.get(key) || { added:[], removed:[] };
     entry.added.push(...(log.itemsAdded || []));
     entry.removed.push(...(log.itemsRemoved || []));
+    entry.reputacao = [entry.reputacao, textoReputacao(log)].filter(Boolean).join(". ");
     items.set(key, entry);
   }
   return items;
@@ -4590,7 +4600,8 @@ function xpRequestItemsHTML(items, requestId, playerId) {
   const entry = items.get(`${requestId}/${playerId}`);
   if (!entry) return line("#9fb4ce", "Itens: sem registro no histórico");
   return (entry.added.length ? line("#6fda8a", `Itens entregues: ${xpItemsText(entry.added)}`) : line("#9fb4ce", "Nenhum item entregue"))
-    + (entry.removed.length ? line("#ffb3a7", `Itens gastos: ${xpItemsText(entry.removed)}`) : "");
+    + (entry.removed.length ? line("#ffb3a7", `Itens gastos: ${xpItemsText(entry.removed)}`) : "")
+    + (entry.reputacao ? line("#ffca7a", entry.reputacao) : "");
 }
 
 async function loadXPRequests() {
@@ -4859,6 +4870,7 @@ function prepareXPRequestEvaluation(request, playerId) {
   activeXPRequestContext.mission = showRequestMission(request, playerId, activeXPRequestContext);
   activeXPRequestContext.mission.catch(() => {});  // a falha aparece no quadro e volta ao confirmar
   showRequestRoutes(activeXPRequestContext);
+  repetirReputacao(request.id);
   document.querySelector('[data-tab="xp"]')?.click();
   playerSelect.value = playerId;
   playerSelect.dispatchEvent(new Event("change", { bubbles: true }));

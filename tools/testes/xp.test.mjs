@@ -127,13 +127,49 @@ test("ADM cancela um pedido: ninguém recebe XP", async () => {
   assert.equal((await ler(`fichas/${ana}`)).xp, 320);
 });
 
+test("AP e Fama junto com o XP: a ADM escolhe a vila, e a escolha se repete na próxima participante", async () => {
+  await gravar("map_locations/mel", { type:"vila", name:"Vila do Mel", creatorId:"x" });
+  await gravar(`ap_vilas/mel__${bia}`, { vilaId:"mel", vilaNome:"Vila do Mel", fichaId:bia, nick:"bia", pontos:-1, semana:0, doacoes:0, roubos:1, movimentoId:"x", banido:true });
+  await pedir({ comBia:true });
+  await abrirAvaliacao(ana);
+  const p = A.pagina;
+  await p.fill("#xp-amount", "10");
+  await p.check("#xp-valeu-ap");
+  await p.locator("#xp-submit:not([disabled])").click();
+  await ate(async () => /qual vila/.test(await p.textContent("#xp-error")), "pede a vila");
+  await p.selectOption("#xp-ap-vila", "mel");
+  await p.selectOption("#xp-ap-ato", { label:"Missão pela vila, rank C" });
+  assert.equal(await p.inputValue("#xp-ap-valor"), "8");
+  await p.check("#xp-valeu-fama");
+  await p.fill("#xp-fama-valor", "12");
+  if (process.env.FOTOS) await p.locator("#xp-form").screenshot({ path:`${process.env.FOTOS}/xp-ap.png` });
+  await p.locator("#xp-submit").click();
+  await ate(async () => (await ler(`ap_vilas/mel__${ana}`))?.pontos === 8, "AP da Ana");
+  assert.equal((await ler(`fama/${ana}`)).pontos, 12);
+  assert.equal((await ler(`fichas/${ana}`)).xp, 330);
+  await ate(async () => (await listar("notifications")).some(n => /AP em Vila do Mel: \+8/.test(n.details?.reputacao)), "aviso com a AP");
+  await abrirPedidos();
+  assert.match(await p.textContent("#xp-requests-list"), /AP em Vila do Mel: \+8/);
+  await p.locator(`.btn-evaluate-xp[data-player-id="${bia}"]:not([disabled])`).click();
+  await p.check("#xp-valeu-ap");
+  await p.selectOption("#xp-ap-vila", "mel");
+  await p.selectOption("#xp-ap-ato", { label:"Outro motivo (digite o valor)" });
+  await p.fill("#xp-ap-valor", "3");
+  await p.check("#xp-ap-perdoar");
+  await p.fill("#xp-amount", "0");
+  await p.locator("#xp-submit:not([disabled])").click();
+  const ap = await ate(async () => { const d = await ler(`ap_vilas/mel__${bia}`); return d.pontos === 2 && d; }, "AP da Bia, com XP 0");
+  assert.equal(ap.banido, false);
+  await ate(async () => (await listar("xp_requests")).some(r => r.status === "completed" && r.participants.length === 2), "pedido concluído");
+});
+
 test("link que não é de página não abre no painel, e o pedido pode ser avaliado", async () => {
   await pedir({ url:"javascript:alert(1)" });
   await abrirAvaliacao(ana);
   assert.equal(await A.pagina.getAttribute("#xp-request-context-link", "href"), "#");
   await A.pagina.fill("#xp-amount", "10");
   await confirmar();
-  await ate(async () => (await ler(`fichas/${ana}`)).xp === 330, "XP somado");
+  await ate(async () => (await ler(`fichas/${ana}`)).xp === 340, "XP somado");
 });
 
 test("jutsu aprendido: o pedido leva a fonte e os fillers, a ADM vê a conta e a ficha recebe", async () => {

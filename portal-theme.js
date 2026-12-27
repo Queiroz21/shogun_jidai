@@ -16,7 +16,8 @@
     ] },
     { id:"mundo", label:"Mundo", links:[
       ["Mapa, vilas e rotas", "mapa.html"], ["Valores das missões", "exploracao.html#exploration-pay"],
-      ["Exploração", "exploracao.html"], ["Roleta de encontros", "expedicoes.html"], ["Estoque da vila", "estoques.html#guild-stock"]
+      ["Exploração", "exploracao.html"], ["Roleta de encontros", "expedicoes.html"], ["Estoque da vila", "estoques.html#guild-stock"],
+      ["Submundo e contratos", "submundo.html"]
     ] },
     { id:"cenas", label:"Cenas", links:[
       ["Solicitar XP e Jutsus", "solicitar_xp.html"], ["Minhas solicitações", "solicitar_xp.html#my-requests"],
@@ -26,7 +27,7 @@
     { id:"oficios", label:"Ofícios", pages:["craft.html", "oficios.html"], links:[["Catálogo de ofícios", "catalogo.html"]] },
     { id:"wiki", label:"Wiki", links:[
       ["Jutsus", "index.html#jutsus", "catalog-jutsus"], ["Skills", "index.html#skills", "catalog-skills"],
-      ["Regras", "regras.html"], ["Aprovação Pública (AP)", "aprovacao-publica.html"], ["História", "historia.html"], ["Clãs", "clas.html"],
+      ["Regras", "regras.html"], ["Aprovação Pública (AP)", "aprovacao-publica.html"], ["Fama no Submundo", "fama-no-submundo.html"], ["História", "historia.html"], ["Clãs", "clas.html"],
       ["Caça e sensoriamento", "caca-sensoriamento.html"], ["Shogunito", "guia.html"]
     ] }
   ];
@@ -183,9 +184,9 @@
     banner.append(controls);
     setTheme(root.dataset.portalTheme);
     setupPortalNavigation(banner);
-    if (location.protocol !== "file:") import("./portal-notifications.js?v=economia1").catch(error => console.warn("Avisos do portal indisponíveis", error));
+    if (location.protocol !== "file:") import("./portal-notifications.js?v=pacote2").catch(error => console.warn("Avisos do portal indisponíveis", error));
     if (!document.querySelector(".wiki-guide")) {
-      import("./guia-flutuante.js?v=semana1").catch(error => console.warn("Guia da Wiki indisponível.", error));
+      import("./guia-flutuante.js?v=pacote2").catch(error => console.warn("Guia da Wiki indisponível.", error));
     }
   });
 

@@ -265,7 +265,8 @@ function renderNotifications() {
       invocations ? `<span>Invocações: ${invocations}</span>` : "",
       itemsAdded ? `<span class="notice-positive">Itens recebidos: ${itemsAdded}</span>` : "",
       itemsRemoved ? `<span class="notice-negative">Itens gastos: ${itemsRemoved}</span>` : "",
-      details.treeBonus?.points ? `<span>Bônus de árvore: +${Number(details.treeBonus.points)} em ${escapeHtml(details.treeBonus.treeId)}</span>` : ""
+      details.treeBonus?.points ? `<span>Bônus de árvore: +${Number(details.treeBonus.points)} em ${escapeHtml(details.treeBonus.treeId)}</span>` : "",
+      details.reputacao ? `<span>${escapeHtml(details.reputacao)}</span>` : ""
     ].filter(Boolean).join("");
     return `<div class="notice-item">
     <strong>${escapeHtml(notice.title || "XP atualizado")}</strong>

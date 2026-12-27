@@ -20,6 +20,7 @@ npm test
 - `rotas.test.mjs`: bentos por km, encontros no caminho e a lista para a ADM.
 - `tela-cheia.test.mjs`: tela cheia do mapa no computador e no celular.
 - `leituras.test.mjs`: quantas leituras cada página gasta, para não estourar a cota grátis.
+- `submundo.test.mjs`: Fama, contratos com prêmio preso, prazo, traição, entrega de item e julgamento da ADM.
 - `regras.test.mjs`: o que o banco precisa recusar.
 
 Rode antes de publicar qualquer mudança em `firestore.rules`, na loja ou no cadastro.

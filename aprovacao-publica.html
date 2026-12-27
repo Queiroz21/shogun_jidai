@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="wiki.css?v=topicos1">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
   <link rel="stylesheet" href="expedicoes.css?v=ap1">
-  <script src="portal-theme.js?v=pacote1"></script>
+  <script src="portal-theme.js?v=pacote2"></script>
 </head>
 <body>
   <header class="masthead">
@@ -34,7 +34,7 @@
         <li>Na vila do seu clã você já começa com <span data-ap="inicial"></span> AP. Quem começou como errante parte de 0.</li>
         <li>Para ter AP em outra vila, peça ao dono ou ao vice que adicione seu nick aos membros. Lá você começa com 0.</li>
         <li>Abra o <a href="estoques.html#guild-stock">Estoque da vila</a>, escolha um item da sua bolsa e deposite.</li>
-        <li>As doações contam na hora. Missões, rotas e construções pela vila são lançadas pela ADM depois da cena.</li>
+        <li>As doações contam na hora. Missões, rotas e construções pela vila entram junto com o XP da cena, quando a ADM avalia sua solicitação.</li>
       </ol>
     </section>
     <section class="expedition-panel" id="doacoes" aria-labelledby="t-doacoes">
@@ -62,7 +62,7 @@
       <h2 id="t-roubo">Roubo</h2>
       <p>Quem faz parte da vila pode roubar do estoque dela. No <a href="estoques.html#guild-stock">Estoque da vila</a>, clique em Roubar ao lado do item e confirme duas vezes. O item vai para a sua bolsa e a AP cai na hora, sem esperar a ADM.</p>
       <p>Você perde a mesma AP que ganharia ao doar esse item, incluindo o bônus de preferência. O histórico do estoque mostra que houve um roubo, mas não diz quem foi. Item sem rank não pode ser roubado.</p>
-      <p><strong>Banimento:</strong> quem rouba é banido da vila na hora. O ninja sai da lista de membros, perde o acesso ao estoque e não pode mais doar nem roubar ali. Cada roubo leva um item, até <span data-ap="roubos"></span> unidades. Só a ADM tira o banimento.</p>
+      <p><strong>Banimento:</strong> quem rouba é banido da vila na hora. O ninja sai da lista de membros, perde o acesso ao estoque e não pode mais doar nem roubar ali. Cada roubo leva um item, até <span data-ap="roubos"></span> unidades. Só a ADM tira o banimento. O submundo gosta de quem rouba vilas: o roubo rende <a href="fama-no-submundo.html">Fama</a>.</p>
       <p><strong>Alarme:</strong> se a vila tiver o Centro de Alarme Ninja ou as Barreiras Sensoriais construídos, todos os moradores recebem um aviso na tela quando houver um roubo. O líder também descobre quem roubou.</p>
     </section>
     <section class="expedition-panel" id="titulos" aria-labelledby="t-titulos">
@@ -76,7 +76,7 @@
     </section>
   </main>
   <script type="module">
-    import { AP, heroiLocal, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap2";
+    import { AP, heroiLocal, valorRoubo, valorUnitario } from "./ap-regras.js?v=ap3";
     const texto = { inicial:AP.inicialNoCla, limite:AP.doacoesPorSemana, roubos:AP.roubosPorSemana, preferido:AP.bonusPreferido, nukenin:AP.nukenin };
     for (const alvo of document.querySelectorAll("[data-ap]")) alvo.textContent = texto[alvo.dataset.ap];
     function linhas(id, valores) {

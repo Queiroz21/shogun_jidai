@@ -12,8 +12,8 @@ import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDang
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=rotas1";
 import { startMerchants } from "./mercadores.js?v=mercadores5";
-import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap7";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
+import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap9";
 import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-vila.js?v=2";
 import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=convites1";
 import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=convites1";

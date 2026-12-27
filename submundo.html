@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Submundo | Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=menu-topo">
+  <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
+  <link rel="stylesheet" href="expedicoes.css?v=obras1">
+  <link rel="stylesheet" href="submundo.css?v=1">
+  <script src="portal-theme.js?v=pacote2"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
+        <img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="">
+      </a>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da Wiki">
+    <a href="index.html">Wiki</a>
+    <a href="regras.html">Regras</a>
+    <a href="fama-no-submundo.html">Como a Fama funciona</a>
+    <a href="estoques.html#guild-stock">Estoque da vila</a>
+    <a href="perfil.html">Minha ficha</a>
+  </nav>
+  <main class="expedition-page submundo">
+    <h1>Submundo</h1>
+    <p id="sub-sessao" role="status">Verificando sessão…</p>
+    <p id="sub-login" hidden><a href="login.html">Entre na sua conta para ver os contratos</a></p>
+    <div id="sub-conteudo" hidden>
+      <section class="expedition-panel" aria-labelledby="t-fama">
+        <h2 id="t-fama"></h2>
+        <p id="fama-total"></p>
+        <p id="fama-proxima"></p>
+        <p><a href="fama-no-submundo.html">Como ganhar e perder Fama</a></p>
+      </section>
+      <p id="sub-aviso" class="submundo-aviso" role="status"></p>
+      <section id="meus" class="expedition-panel" aria-labelledby="t-meus">
+        <h2 id="t-meus">Contratos que aceitei</h2>
+        <div id="lista-aceitos" class="contratos"></div>
+      </section>
+      <section id="pedidos" class="expedition-panel" aria-labelledby="t-pedidos">
+        <h2 id="t-pedidos">Contratos que pedi</h2>
+        <div id="lista-pedidos" class="contratos"></div>
+        <details id="novo">
+          <summary>Pedir um contrato</summary>
+          <form id="novo-form">
+            <p>O prêmio sai da sua ficha agora e fica preso até o fim. Ninguém vê o seu nome no quadro; só o ninja que aceitar.</p>
+            <label>Título<input id="novo-titulo" minlength="3" maxlength="80" required autocomplete="off" placeholder="Ex.: Escolta até o Pouso das Margens"></label>
+            <label>O que precisa ser feito (todos leem)<textarea id="novo-resumo" minlength="10" maxlength="600" rows="3" required></textarea></label>
+            <label>Instruções secretas (só quem aceitar lê)<textarea id="novo-instrucoes" maxlength="600" rows="3" placeholder="Opcional"></textarea></label>
+            <div class="expedition-fields">
+              <label>Rank<select id="novo-rank" required></select></label>
+              <label>Prêmio em ryous<input id="novo-premio" type="number" step="1" required></label>
+              <label>Prazo em dias<input id="novo-dias" type="number" min="1" max="30" step="1" value="7" required></label>
+            </div>
+            <p id="novo-dica" role="status"></p>
+            <div class="expedition-fields">
+              <label>É contra alguém?<select id="novo-alvo-tipo"><option value="">Não</option><option value="ninja">Contra um ninja</option><option value="vila">Contra uma vila</option></select></label>
+              <label id="campo-alvo-ninja" hidden>Nick do alvo<input id="novo-alvo-ninja" maxlength="120" autocomplete="off"></label>
+              <label id="campo-alvo-vila" hidden>Vila alvo<select id="novo-alvo-vila"></select></label>
+            </div>
+            <fieldset>
+              <legend>O que será traição</legend>
+              <p>Só o que você marcar aqui conta como traição, do aceite até o pagamento.</p>
+              <div id="novo-clausulas"></div>
+              <label id="campo-minha-vila" hidden>Sua vila<select id="novo-vila"></select></label>
+            </fieldset>
+            <button id="novo-enviar" type="submit">Prender o prêmio e publicar</button>
+          </form>
+        </details>
+      </section>
+      <section class="expedition-panel" aria-labelledby="t-quadro">
+        <h2 id="t-quadro">Quadro de contratos</h2>
+        <div id="lista-quadro" class="contratos"></div>
+      </section>
+      <section id="entrega" class="expedition-panel" aria-labelledby="t-entrega">
+        <h2 id="t-entrega">Entregar item ao submundo</h2>
+        <p id="entrega-semana"></p>
+        <form id="entrega-form" hidden>
+          <div class="expedition-fields">
+            <label>Item da bolsa<select id="entrega-item" required></select></label>
+            <label>Quantidade<input id="entrega-quantidade" type="number" min="1" step="1" value="1" required></label>
+          </div>
+          <p id="entrega-previa" role="status"></p>
+          <button type="submit">Entregar</button>
+        </form>
+      </section>
+      <section class="expedition-panel" aria-labelledby="t-historico">
+        <h2 id="t-historico">Seu histórico de Fama</h2>
+        <div id="fama-historico" class="expedition-table"></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="sub-dialogo" class="roubo-dialogo submundo-dialogo" aria-labelledby="dialogo-titulo">
+    <form id="dialogo-form">
+      <h2 id="dialogo-titulo"></h2>
+      <div id="dialogo-corpo"></div>
+      <div class="roubo-acoes"><button type="button" id="dialogo-nao">Voltar</button><button type="submit" id="dialogo-sim"></button></div>
+    </form>
+  </dialog>
+  <script type="module" src="submundo.js?v=1"></script>
+</body>
+</html>
