@@ -1,5 +1,5 @@
 import { mod } from "./combate-calculos.js?v=escala1";
-import { fillersDoJutsu } from "./jutsu-aprendizado.js?v=1";
+import { fillersDoJutsu } from "./jutsu-aprendizado.js?v=molde3";
 
 const ranks = [
   ["E", 1, 1, 1], ["D", 3, 1, 3], ["C", 8, 2, 1],
@@ -38,7 +38,7 @@ export function trainingAnswer(text, ficha, technique) {
   const rank = (query.match(/\b(?:rank|ranque|jutsu|tecnica) ([edcbas])\b/)?.[1] ?? technique?.rank)?.toUpperCase();
   const target = ranks.findIndex(row => row[0] === rank);
   const answer = (message, needsDetails = false) => ({ message, needsDetails, links:[ruleLink] });
-  if (creation) return answer("Criar um Jutsu leva 5 fillers nos Ranks E a C, 6 no B, 7 no A e 8 no S. O Molde pode descontar, com mínimo de 5. Confira a regra de criação na Wiki.");
+  if (creation) return answer("Criar um Jutsu tem base de 5 fillers. Para aprender uma técnica existente, confira a tabela de Moldar Chakra.");
   if (target < 0) return answer("Qual é o rank do Jutsu (E a S)? Para calcular o treino, diga também seu nível e o estágio da Perk de Moldar Chakra. Exemplo: nível 11, Básico 3, rank C.", true);
   const [, requiredLevel] = ranks[target];
   const level = Number(query.match(/\b(?:nivel|lvl|lv|level|nv) ?(\d+)\b/)?.[1] ?? ficha?.nivel);
@@ -79,9 +79,7 @@ export function trainingAnswer(text, ficha, technique) {
 
 const fillers = total => total + (total === 1 ? " filler" : " fillers");
 function trainingTotals(ficha, rank) {
-  const total = fonte => fillers(fillersDoJutsu(ficha, rank, fonte));
-  return "Sozinho: " + total("sozinho") + (rank === "S" ? ", com autorização da ADM" : "") + ". Com mestre: " + total("mestre") +
-    (rank === "E" || rank === "D" ? "." : ". Com Pergaminho de Técnica: " + total("pergaminho") + ".");
+  return "Treino com o Molde atual: " + fillers(fillersDoJutsu(ficha, rank, "sozinho")) + ".";
 }
 
 function areaNames(area) {

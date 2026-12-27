@@ -1,10 +1,10 @@
-import { areaQuery, clanQuery, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=semana1";
+import { areaQuery, clanQuery, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=molde3";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=elemento1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=elemento1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
 import { aiEnabled, askAi } from "./guia-ia.js?v=ia1";
-import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=treino2";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=molde3";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];

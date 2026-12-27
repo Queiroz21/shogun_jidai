@@ -8,7 +8,7 @@ import {
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=caixas1";
-import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=mercadores1";
+import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=molde3";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 

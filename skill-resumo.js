@@ -1,6 +1,6 @@
 // Texto essencial de cada skill para a ficha copiada: efeito no nível atual, gasto, quando usar, como funciona e limites.
 // A fonte são os artigos da Wiki (wiki-skills-*.js). Skill sem artigo usa a descrição cadastrada na árvore.
-import { loadScript } from "./wiki-acervo-loader.js?v=treino2";
+import { loadScript } from "./wiki-acervo-loader.js?v=molde3";
 import { wikiSkillSlug } from "./skill-wiki.js?v=1";
 
 const slug = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -9,7 +9,7 @@ const slug = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").
 const ARQUIVOS = [
   ["wiki-skills-fisico.js?v=elemento1", () => typeof physicalSkillArticles !== "undefined"],
   ["wiki-skills-fisico-complemento.js?v=elemento1", () => typeof physicalSkillComplementLoaded !== "undefined"],
-  ["wiki-skills-chakra.js?v=treino2", () => typeof chakraSkillCatalogLoaded !== "undefined"],
+  ["wiki-skills-chakra.js?v=molde3", () => typeof chakraSkillCatalogLoaded !== "undefined"],
   ["wiki-skills-elemental.js?v=treino2", () => typeof elementalSkillCatalogLoaded !== "undefined"],
   ["wiki-skills-doujutsu.js?v=sharingan-lote2-01", () => typeof doujutsuSkillCatalogLoaded !== "undefined"],
   ["wiki-skills-mental.js?v=caixas1", () => typeof mentalSkillCatalogLoaded !== "undefined"],

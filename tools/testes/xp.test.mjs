@@ -183,7 +183,7 @@ test("jutsu aprendido: o pedido leva a fonte e os fillers, a ADM vê a conta e a
   await p.fill("#jutsu-busca input", "chicote de agua");
   await p.locator(".jutsu-resultados button", { hasText:/^Chicote do Fluxo de Água/ }).first().click();
   await p.selectOption("#jutsu-fonte", "sozinho");
-  await ate(async () => /precisa de 2 fillers. Você informou 1/.test(await p.textContent("#jutsu-conta")), "conta dos fillers");
+  await ate(async () => /Total: 2 fillers, incluindo a prova final. Links informados: 1 de 2/.test(await p.textContent("#jutsu-conta")), "conta dos fillers");
   await p.selectOption("#jutsu-fonte", "mestre");
   await p.click("#request-form button[type=submit]");
   await ate(async () => /nick do mestre/.test(await p.textContent("#request-message")), "recusa sem o mestre");
@@ -195,7 +195,7 @@ test("jutsu aprendido: o pedido leva a fonte e os fillers, a ADM vê a conta e a
   assert.deepEqual([enviado.jutsu.fonte, enviado.jutsu.origem, enviado.jutsu.treinos], ["mestre", "Bia", [CENA]]);
   await abrirPedidos();
   await A.pagina.locator(`[data-jutsu-request="${enviado.id}"]`).click();
-  await ate(async () => /Fillers: 2 de 1 ✓/.test(await A.pagina.locator("[data-quem]").textContent()), "conta na avaliação");
+  await ate(async () => /Fillers: 2 de 2 ✓/.test(await A.pagina.locator("[data-quem]").textContent()), "conta na avaliação");
   await A.pagina.click("[data-aprovar]");
   await ate(async () => (await ler(`fichas/${ana}`)).jutsus?.["chicote-de-agua"], "jutsu na ficha");
   const jutsu = (await ler(`xp_requests/${enviado.id}`)).jutsu;

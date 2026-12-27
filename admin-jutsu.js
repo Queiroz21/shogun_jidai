@@ -5,7 +5,7 @@ import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestam
 import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS, gastoDoJutsu, textoGasto } from "./jutsu-custo.js?v=1";
 import { montarFicha360 } from "./jutsu-360.js?v=1";
 import { carregarJutsus, escapar, idDoNovo, montarBusca } from "./jutsu-catalogo.js?v=1";
-import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, linkValido } from "./jutsu-aprendizado.js?v=2";
+import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, linkValido } from "./jutsu-aprendizado.js?v=molde3";
 
 // Pedido só de jutsu (retroativo): não tem XP a avaliar e usa estados próprios, que não contam como cena aprovada no mapa.
 export const soJutsu = request => request.tipo === "jutsu";
@@ -90,7 +90,7 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
   const fonte = FONTES[atual?.fonte] ? atual.fonte : "";
   el("[data-treino]").innerHTML = !fonte ? `<p class="jutsu-ajuda jutsu-aviso">Pedido sem a informação de como o jutsu foi aprendido.</p>`
     : `<span class="jutsu-titulo">Treino</span><p class="jutsu-ajuda">${escapar(FONTES[fonte])}${atual.origem ? `: <strong>${escapar(atual.origem)}</strong>` : ""}</p>
-      ${fonte === "mestre" ? '<p class="jutsu-ajuda">Confira a participação do mestre e o jutsu na ficha. Para NPC criado pelo jogador, confirme a aprovação da staff anterior ao treino. Sem esses requisitos, calcule como treino sozinho.</p>' : ""}
+      ${fonte === "mestre" ? '<p class="jutsu-ajuda">Confira a participação do mestre e o jutsu na ficha. Para NPC criado pelo jogador, confirme a aprovação da staff anterior ao treino.</p>' : ""}
       <p class="jutsu-ajuda">Fillers informados: ${treinos.map((link, i) => `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer" style="color:#ffb347">${i + 1}º ↗</a>`).join(" · ")}</p>`;
 
   // Sem indicação do jogador, ninguém vem marcado: o ADM escolhe.
@@ -114,7 +114,7 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
       const aviso = inapta ? "Ficha legada ou indisponível" : conhecido ? "Já tem este jutsu na ficha"
         : [falta.length ? `Rank ${rank.value} pede ${falta.join(" e ")}` : "",
           total && treinos.length < total ? `Precisa de ${total} fillers, informou ${treinos.length}` : ""].filter(Boolean).join(". ");
-      const conta = !inapta && !conhecido && total ? explicarTreino(f.dados, rank.value, fonte) : "";
+      const conta = !inapta && !conhecido && total ? `${explicarTreino(f.dados, rank.value, fonte)} Fillers: ${treinos.length} de ${total}${treinos.length >= total ? " ✓" : ""}` : "";
       return `<label><input type="checkbox" value="${escapar(f.id)}" ${!inapta && escolhidos.has(f.id) ? "checked" : ""} ${inapta ? "disabled" : ""}>
         <span>${escapar(f.nick)}<small>${escapar(f.dados?.cla || "Sem clã")} · nível ${nivel}</small>${inapta ? "" : `<small>${escapar(gastoDe(f.dados))}</small>`}${conta ? `<small>${escapar(conta)}</small>` : ""}${aviso ? `<small class="jutsu-aviso">${escapar(aviso)}</small>` : ""}</span></label>`;
     }).join("");

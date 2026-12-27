@@ -24,47 +24,47 @@ Object.assign(skillArticleMetadata, {
 const chakraSkillArticles = [
   {
     id: "moldar-chakra-basico", name: "Moldar Chakra Básico", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Complexidade 1–5. É a base do Molde e não muda a quantidade de fillers.",
-    facts: { "Estágios": "5", "Complexidade": "1 / 2 / 3 / 4 / 5", "Aprendizado": "Sem desconto de fillers" },
+    summary: "Complexidade 1–5. Básico 3 reduz o treino de D e dos ranks superiores em um filler, a partir do nível 3.",
+    facts: { "Estágios": "5", "Complexidade": "1 / 2 / 3 / 4 / 5", "Aprendizado": "D em 1 filler e C em 2 com Básico 3" },
     sections: [
-      ["Nível e treino", "O nível do personagem libera o Rank. O número de fillers depende de treinar sozinho, com mestre ou com pergaminho. O Molde desconta fillers dos Ranks abaixo do patamar. Cada filler ensina um único Jutsu."],
-      ["Estágios", "A Complexidade de Molde vai de 1–5. O desconto de fillers começa no Intermediário 1."],
-      ["Exemplo", "Um personagem de nível 11 com Básico 3 aprende um Jutsu C em cinco fillers sozinho, ou em dois com mestre ou pergaminho. O Rank C abre no nível 8."],
-      ["Fillers por Rank", "Sozinho: E 1, D 2, C 5, B 6, A 7 e S 8, este com autorização da ADM. Com mestre: E 1, D 1, C 2, B 3, A 4 e S 5. Com pergaminho: C 2, B 3, A 3 e S 4. Criar um Jutsu leva o mesmo que treinar sozinho, com mínimo de 5."],
+      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
+      ["Estágios", "A Complexidade de Molde vai de 1–5. Básico 3 reduz o treino de D e dos ranks superiores em um filler, a partir do nível 3."],
+      ["Exemplo", "Um personagem de nível 11 com Básico 3 pode aprender um Jutsu C em dois fillers. O Rank C abre no nível 8."],
+      ["Contagem base", "E pede 1 filler, D pede 2, C pede 3, B pede 4, A pede 5 e S pede 6. A criação de Jutsu tem base de 5 fillers. Consulte a tabela de aprendizado para os descontos."],
       ["Limites", "O Molde reduz o tempo de treino. O gasto de chakra, dano, alcance, duração e número de alvos seguem a ficha do Jutsu."]
     ], related: ["moldar-chakra-intermediario", "selos-de-mao"]
   },
   {
     id: "moldar-chakra-intermediario", name: "Moldar Chakra Intermediário", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Complexidade 6–10. Intermediário 1 tira um filler do treino de D, a partir do nível 8.",
-    facts: { "Estágios": "5", "Complexidade": "6 / 7 / 8 / 9 / 10", "Aprendizado": "Tira 1 filler de D" },
+    summary: "Complexidade 6–10. Intermediário 1 reduz o treino de C e dos ranks superiores em mais um filler, a partir do nível 8.",
+    facts: { "Estágios": "5", "Complexidade": "6 / 7 / 8 / 9 / 10", "Aprendizado": "C em 1 filler com Intermediário 1" },
     sections: [
-      ["Nível e treino", "O nível do personagem libera o Rank. O número de fillers depende de treinar sozinho, com mestre ou com pergaminho. O Molde desconta fillers dos Ranks abaixo do patamar. Cada filler ensina um único Jutsu."],
-      ["Estágios", "A Complexidade de Molde vai de 6–10. Intermediário 1 tira um filler do treino de D, a partir do nível 8."],
-      ["Exemplo", "No nível 8, com Intermediário 1, um Jutsu D treinado sozinho cai de dois fillers para um. Um Jutsu C continua em cinco."],
+      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
+      ["Estágios", "A Complexidade de Molde vai de 6–10. Intermediário 1 reduz o treino de C e dos ranks superiores em mais um filler, a partir do nível 8."],
+      ["Exemplo", "No nível 8, um Jutsu C leva dois fillers com Básico 3 ou um com Intermediário 1."],
       ["Limites", "Não libera automaticamente múltiplos alvos, barreira, sustentação ou alteração de forma; essas propriedades vêm da ficha e das especializações."]
     ], related: ["moldar-chakra-basico", "moldar-chakra-avancado", "manipulacao-refinada"]
   },
   {
     id: "moldar-chakra-avancado", name: "Moldar Chakra Avançado", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Complexidade 11–15. Avançado 1 tira um filler do treino de D e C, a partir do nível 15.",
-    facts: { "Estágios": "5", "Complexidade": "11 / 12 / 13 / 14 / 15", "Aprendizado": "Tira 1 filler de D e C" },
+    summary: "Complexidade 11–15. Avançado 1 reduz o treino de B e dos ranks superiores em mais um filler, a partir do nível 15.",
+    facts: { "Estágios": "5", "Complexidade": "11 / 12 / 13 / 14 / 15", "Aprendizado": "B em 1 filler com Avançado 1" },
     sections: [
-      ["Nível e treino", "O nível do personagem libera o Rank. O número de fillers depende de treinar sozinho, com mestre ou com pergaminho. O Molde desconta fillers dos Ranks abaixo do patamar. Cada filler ensina um único Jutsu."],
-      ["Estágios", "A Complexidade de Molde vai de 11–15. Avançado 1 tira um filler do treino de D e C, a partir do nível 15."],
-      ["Exemplo", "No nível 15, com Avançado 1, um Jutsu C treinado sozinho cai de cinco fillers para quatro. Um Jutsu B leva seis."],
+      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
+      ["Estágios", "A Complexidade de Molde vai de 11–15. Avançado 1 reduz o treino de B e dos ranks superiores em mais um filler, a partir do nível 15."],
+      ["Exemplo", "No nível 15, um Jutsu B leva dois fillers com Intermediário 1 ou um com Avançado 1."],
       ["Limites", "Complexidade representa estrutura, não potência. Um Jutsu simples pode ser poderoso por sua ficha sem exigir Complexidade 15."]
     ], related: ["moldar-chakra-intermediario", "mestre-do-molde"]
   },
   {
     id: "mestre-do-molde", name: "Mestre do Molde", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Complexidade 16–20. O estágio 1 tira um filler do treino de D, C e B, a partir do nível 25. O estágio 5 tira mais um de D, C, B e A, a partir do nível 35.",
-    facts: { "Estágios": "5", "Complexidade": "16 / 17 / 18 / 19 / 20", "Aprendizado": "Tira 1 filler de D, C e B no estágio 1 e mais 1 de D a A no estágio 5" },
+    summary: "Complexidade 16–20. Mestre do Molde 1 reduz o treino de A e S em mais um filler a partir do nível 25. O estágio 5 reduz o treino de S a um filler no nível 35.",
+    facts: { "Estágios": "5", "Complexidade": "16 / 17 / 18 / 19 / 20", "Aprendizado": "A em 1 filler com Mestre 1 e S em 1 com Mestre 5" },
     sections: [
-      ["Nível e treino", "O nível do personagem libera o Rank. O número de fillers depende de treinar sozinho, com mestre ou com pergaminho. O Molde desconta fillers dos Ranks abaixo do patamar. Cada filler ensina um único Jutsu."],
-      ["Estágios", "A Complexidade de Molde vai de 16–20. O estágio 1 tira um filler do treino de D, C e B, a partir do nível 25. O estágio 5 tira mais um de D, C, B e A, a partir do nível 35."],
-      ["Exemplo", "No nível 35, com Mestre 5, um Jutsu A treinado sozinho cai de sete fillers para seis, e um Jutsu B, de seis para quatro."],
-      ["Limites", "O Rank S não recebe desconto do Molde. O Molde não altera o gasto de chakra nem concede elementos ou efeitos compostos. Especializações continuam obrigatórias."]
+      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
+      ["Estágios", "A Complexidade de Molde vai de 16–20. Mestre do Molde 1 reduz o treino de A e S em mais um filler a partir do nível 25. O estágio 5 reduz o treino de S a um filler no nível 35."],
+      ["Exemplo", "No nível 35, um Jutsu S leva dois fillers com Mestre 1 ou um com Mestre 5."],
+      ["Limites", "Ao liberar Rank S, o treino de cada Jutsu S passa a 1 filler. O Molde não altera o gasto de chakra nem concede elementos ou efeitos compostos. Especializações continuam obrigatórias."]
     ], related: ["moldar-chakra-avancado"]
   },
   {
