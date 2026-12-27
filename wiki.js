@@ -313,6 +313,28 @@ function variationsSection(article) {
   return section;
 }
 
+function perksSection(article) {
+  const perks = (jutsuPerks[article.id] ?? []).map(([id, reason]) => [articles.find(entry => entry.id === id), reason]).filter(([perk]) => perk);
+  if (!perks.length) return null;
+  const section = element("section", "", "jutsu-users jutsu-perks");
+  section.append(element("h2", "Perks que combinam"), element("p", "São perks gerais: qualquer ninja pode comprar na árvore."));
+  const table = element("table");
+  const header = table.createTHead().insertRow();
+  for (const name of ["Perk", "O que faz por este jutsu"]) {
+    const cell = element("th", name);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [perk, reason] of perks) {
+    const row = body.insertRow();
+    row.insertCell().append(articleLink(perk));
+    row.insertCell().textContent = reason;
+  }
+  section.append(table);
+  return section;
+}
+
 function renderNavigation(currentId, matches, currentArticle) {
   navigation.replaceChildren();
   const entries = currentArticle && (!wantsUnranked() || matches.includes(currentArticle))
@@ -470,8 +492,19 @@ function renderPage() {
     japaneseName.lang = "ja-Latn";
     articlePanel.append(japaneseName);
   }
+  articlePanel.append(statusTag);
+  if (article.gameOnly) {
+    const notice = element("p", "", "game-only-notice");
+    notice.append(element("strong", "Jutsu de jogo: pergunte à ADM antes."), " Ele não aparece no mangá nem no anime. Só aprenda ou use com autorização da ADM.");
+    articlePanel.append(notice);
+  }
+  if (article.rankNote) {
+    const notice = element("p", article.rankNote.text, "rank-note");
+    const skill = articles.find(entry => entry.id === article.rankNote.skill);
+    if (skill) notice.append(" ", articleLink(skill));
+    articlePanel.append(notice);
+  }
   articlePanel.append(
-    statusTag,
     element("p", article.summary, "intro")
   );
 
@@ -557,6 +590,8 @@ function renderPage() {
   if (origem && (origem.basico || origem.obra.length || origem.jogos.length)) details.append(originSection(origem));
   const variations = origem && variationsSection(article);
   if (variations) details.append(variations);
+  const perks = section === "jutsus" && perksSection(article);
+  if (perks) details.append(perks);
   for (const [title, description] of article.sections) {
     details.append(element("h2", title), element("p", description));
   }

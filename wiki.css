@@ -170,6 +170,10 @@ h1 + .japanese-name { margin: -.45rem 0 .75rem; }
 @media (max-width: 760px) { .rules-layout { display: block; } .rules-layout aside { position: static; } }
 .status-approved { border-color: #3f7a55; color: #8fe0ab; }
 .wiki-priority-mount[hidden] { display: none; }
+.game-only-notice { max-width: 65ch; margin: .9rem 0; padding: .75rem 1rem; border: 2px solid #ff5a5a; border-radius: .4rem; background: #4a1218; color: #ffd9d9; }
+.game-only-notice strong { color: #ff8f8f; }
+.rank-note { max-width: 65ch; margin: .9rem 0; padding: .75rem 1rem; border: 1px solid var(--accent); border-radius: .4rem; background: var(--surface); }
+.jutsu-perks td:first-child { overflow-wrap: normal; }
 .jutsu-sheet h3 { margin: 1rem 0 .25rem; font-size: 1.05rem; }
 .jutsu-sheet ul { margin: 0; padding-left: 1.2rem; }
 .jutsu-sheet li { overflow-wrap: anywhere; }

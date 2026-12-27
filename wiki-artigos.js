@@ -162,6 +162,24 @@ const articles = [
   ...sourceArticles
 ];
 
+// Jutsu que só existe nos jogos: a página avisa em vermelho que ele depende da ADM.
+for (const article of articles) {
+  if (!article.category.startsWith("Jutsu") || article.media?.length !== 1 || article.media[0] !== "Jogo") continue;
+  article.gameOnly = true;
+  article.facts = { "Autorização": "Só com o ok da ADM (jutsu que só existe nos jogos)", ...article.facts };
+}
+
+// Técnicas que ficam sem Rank por decisão da ADM, com o motivo e a skill que as representa.
+const jutsusWithoutRank = {
+  "acervo-audicao-sobre-humana": { text: "Não tem Rank: no RPG, este sentido é uma skill da árvore.", skill: "audicao-agucada" },
+  "acervo-olfato-agucado": { text: "Não tem Rank: no RPG, este sentido é uma skill da árvore.", skill: "olfato-agucado" },
+  "acervo-tecnica-de-insetos-parasitas-destrutivos": { text: "Não tem Rank: todo Aburame nasce com esta técnica, sem treino, e é ela que permite aprender as outras do clã. O ataque simples custa 16 CH e infesta o alvo: 8 HP por turno, durante 3 turnos. Acerto: CTR contra AGI. Só uma infestação por alvo." }
+};
+for (const [id, rankNote] of Object.entries(jutsusWithoutRank)) {
+  const article = articles.find(entry => entry.id === id);
+  if (article) Object.assign(article, { rankNote, status: "Aprovada", facts: { "Rank no RPG": rankNote.text, ...article.facts } });
+}
+
 // Clã do jutsu e quem o usa na obra (wiki-origem.js). Sem o arquivo, os artigos abrem como antes.
 if (typeof jutsuOrigem !== "undefined") {
   const pessoas = indices => (indices ?? []).map(indice => jutsuOrigem.pessoas[indice]);
@@ -180,7 +198,7 @@ if (typeof jutsuOrigem !== "undefined") {
       return [...lista.filter(([, cla]) => clas.includes(cla)), ...lista.filter(([, cla]) => !clas.includes(cla))];
     });
     // Técnica que só existe nos jogos: a fonte nem sempre repete isso ao lado de cada nome.
-    if (article.media?.length === 1 && article.media[0] === "Jogo") jogos.unshift(...obra.splice(0));
+    if (article.gameOnly) jogos.unshift(...obra.splice(0));
     const semUso = !dados.basico && !obra.length && !jogos.length;
     article.origem = { variacoes: dados.variacoes ?? [], clas, linhagem: dados.linhagem ?? [], obra, jogos, copias, basico: Boolean(dados.basico) };
     article.facts = {

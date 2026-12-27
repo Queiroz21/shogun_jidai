@@ -64,8 +64,15 @@
      "onde": "capturada em região de Vento",
      "ref": "Mariposa-atlas",
      "url": "https://pt.wikipedia.org/wiki/Attacus_atlas"
+    },
+    {
+     "nome": "Rinkaichuu",
+     "imune": "veneno",
+     "fraca": "Katon",
+     "onde": "só para quem é ou já foi líder ou vice-líder do clã, a partir do nível 30. Inseto venenoso, usado na Nuvem de Veneno e nos Insetos Venenosos"
     }
-   ]
+   ],
+   "revisao": "hipótese ainda sem valer: os insetos repassarem a aliados o Chakra que roubam, como no anime."
   },
   {
    "id": "Hyuuga",

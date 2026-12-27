@@ -108,7 +108,8 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-mental.js?v=oficina-marionete1");
     }
     if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
-    if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=origem1");
+    if (typeof jutsuPerks === "undefined") await loadScript("wiki-perks.js?v=pacote3");
+    if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=pacote3");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     await addCreatedJutsus();
     return { articles, styleGuides };
