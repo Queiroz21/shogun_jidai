@@ -5,7 +5,7 @@ const catalogFiles = [
   ["wiki-origem.js?v=origem1", () => typeof jutsuOrigem !== "undefined"],
   ["wiki-jutsus-teste.js?v=portoes2", () => typeof jutsuDrafts !== "undefined"],
   ["wiki-estilos.js?v=guias-de-mesa", () => typeof styleGuides !== "undefined"],
-  ["wiki-skills-fisico.js?v=defesa-01", () => typeof physicalSkillArticles !== "undefined"]
+  ["wiki-skills-fisico.js?v=elemento1", () => typeof physicalSkillArticles !== "undefined"]
 ];
 const cacheName = "shogun-jidai-catalogo";
 const ttl = 60 * 60 * 1000;
@@ -90,7 +90,7 @@ export function loadWikiCatalog() {
     const failure = results.find(result => result.status === "rejected");
     if (failure) throw failure.reason;
     if (typeof physicalSkillComplementLoaded === "undefined") {
-      await loadScript("wiki-skills-fisico-complemento.js?v=fisico-fechado-01");
+      await loadScript("wiki-skills-fisico-complemento.js?v=elemento1");
     }
     if (typeof chakraSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-chakra.js?v=treino2");

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { clanQuery, modifierAnswer } from "../../guia-consultas.js";
 import { adjustedDamage } from "../../combate-calculos.js";
+import { trocarTextos } from "../skills/regra-elemental-unica.mjs";
 
 const ler = nome => JSON.parse(fs.readFileSync(new URL(`../../data/${nome}`, import.meta.url), "utf8"));
 const clas = ler("clas.json"), historia = ler("clas-historia.json");
@@ -37,4 +38,19 @@ test("vantagem elemental é ±50% de dano na conta, nas Regras, na Exploração 
   assert.doesNotMatch(pagina("regras.html"), /\+1 situacional/);
   assert.match(pagina("exploracao.html"), /\+50% a favor ou −50% contra/);
   assert.match(pagina("guia.js"), /vantagem dá \+50% e a desvantagem dá −50%/);
+});
+test("skills de arma usam os mesmos ±50% só no bônus de Chakra, e a troca na árvore acerta o texto antigo", () => {
+  const wiki = ["wiki-skills-fisico.js", "wiki-skills-fisico-complemento.js"].map(nome => fs.readFileSync(new URL(`../../${nome}`, import.meta.url), "utf8")).join("\n");
+  assert.doesNotMatch(wiki, /Vantagem dobra|4\/8\/12\/16\/20|20 \+ 12/);
+  const skill = (name, desc) => ({ mapValue:{ fields:{ name:{ stringValue:name }, desc:{ stringValue:desc } } } });
+  const skills = [
+    skill("Revestimento de Chakra", "• Relação elemental: somente o bônus é modificado: em desvantagem, 1/2/3/4/5; em relação neutra, 2/4/6/8/10; em vantagem, 4/8/12/16/20.\n• Exemplo: Neutro: 26. Com vantagem elemental: 32. Com desvantagem: 23. O dano físico de 20 nunca é dobrado ou reduzido pela relação do Revestimento."),
+    skill("Atribuição de Característica", "Vantagem dobra somente o bônus energético do Revestimento; desvantagem o reduz à metade, arredondando para baixo. O dano físico da arma não é dobrado nem reduzido.\nEm vantagem, causa 20 + 12; em neutralidade, 20 + 6."),
+    skill("Imbuição de Projétil", "Vantagem e desvantagem modificam somente o componente elemental definido pela propriedade. O dano físico do projétil não é dobrado nem reduzido por essa relação.")
+  ];
+  const primeira = trocarTextos(skills);
+  assert.equal(primeira.trocados.length, 5);
+  assert.deepEqual(primeira.faltando, []);
+  for (const linha of primeira.trocados) assert.ok(wiki.includes(linha.slice(linha.indexOf(": ") + 2)), linha);
+  assert.equal(trocarTextos(skills).prontos.length, 5);
 });

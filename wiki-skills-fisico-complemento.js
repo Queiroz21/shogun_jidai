@@ -103,8 +103,8 @@ physicalSkillArticles.push(
     facts: { "Estágios": "5", "Rank máximo": "E / D / C / B / A", "Pré-requisito": "Revestimento de Chakra 3" },
     sections: [
       ["Estágios", "Cada nível permite atribuir uma propriedade conhecida de Rank máximo E, D, C, B ou A. A propriedade precisa declarar que pode ser transmitida a uma arma e conserva seu custo, limites e duração."],
-      ["Relação elemental", "Vantagem dobra somente o bônus energético do Revestimento; desvantagem o reduz à metade, arredondando para baixo. O dano físico da arma não é dobrado nem reduzido."],
-      ["Exemplo", "Uma espada de dano 20 possui Revestimento 3, bônus +6, e recebe uma propriedade elemental compatível. Em vantagem, causa 20 + 12; em neutralidade, 20 + 6; em desvantagem, 20 + 3."],
+      ["Relação elemental", "Vantagem dá +50% e desvantagem dá −50% somente ao bônus energético do Revestimento. O dano físico da arma não muda."],
+      ["Exemplo", "Uma espada de dano 20 possui Revestimento 3, bônus +6, e recebe uma propriedade elemental compatível. Em vantagem, causa 20 + 9; em neutralidade, 20 + 6; em desvantagem, 20 + 3."],
       ["Limites", "Não concede Katon, Raiton ou qualquer natureza. Não cria queimadura, choque, corte adicional ou alcance sem que a propriedade de origem diga isso expressamente."]
     ], related: ["revestimento-de-chakra", "imbuicao-de-projetil"]
   },

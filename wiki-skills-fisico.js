@@ -257,8 +257,8 @@ const physicalSkillArticles = [
     facts: { "Estágios": "5", "Bônus neutro": "+2 / +4 / +6 / +8 / +10", "Ativação": "10 Chakra", "Manutenção": "5 Chakra por turno" },
     sections: [
       ["Funcionamento", "Enquanto sustentar o revestimento, some o bônus do estágio uma vez ao dano de um acerto compatível. A arma passa a interagir como arma revestida de Chakra, mas não se torna indestrutível."],
-      ["Relação elemental", "Quando uma característica elemental for aplicada por uma capacidade compatível, somente o bônus do Revestimento é modificado: em desvantagem, 1/2/3/4/5; em relação neutra, 2/4/6/8/10; em vantagem, 4/8/12/16/20."],
-      ["Exemplo", "Uma espada causa 20 e possui Revestimento 3. Neutro: 26. Com vantagem elemental: 32. Com desvantagem: 23. O dano físico de 20 nunca é dobrado ou reduzido pela relação do Revestimento."],
+      ["Relação elemental", "Quando uma característica elemental for aplicada por uma capacidade compatível, somente o bônus do Revestimento é modificado: em desvantagem, −50% (1/2/3/4/5); em relação neutra, 2/4/6/8/10; em vantagem, +50% (3/6/9/12/15)."],
+      ["Exemplo", "Uma espada causa 20 e possui Revestimento 3. Neutro: 26. Com vantagem elemental: 29. Com desvantagem: 23. O dano físico de 20 nunca muda pela relação do Revestimento."],
       ["Limites", "Não aumenta crítico, não altera sozinho o alcance e não fornece elemento. A aplicação elemental depende de Atribuição de Característica e do domínio real daquela natureza."]
     ],
     related: ["atribuicao-de-caracteristica", "fluxo-de-chakra"]
@@ -302,7 +302,7 @@ const physicalSkillArticles = [
     facts: { "Estágios": "5", "Rank máximo": "E / D / C / B / A", "Concede elemento": "Não" },
     sections: [
       ["Funcionamento", "Cada estágio permite transmitir uma propriedade de até Rank E, D, C, B ou A. A propriedade, seu custo e suas condições vêm da árvore ou técnica que a concedeu."],
-      ["Relação elemental", "Vantagem e desvantagem modificam somente o componente elemental definido pela propriedade. O dano físico do projétil não é dobrado nem reduzido por essa relação."],
+      ["Relação elemental", "Vantagem dá +50% e desvantagem dá −50% somente ao componente elemental definido pela propriedade. O dano físico do projétil não muda por essa relação."],
       ["Exemplo", "No estágio 2, uma kunai revestida pode receber uma propriedade compatível de até Rank D que o usuário já domine. Se ele não conhece uma propriedade transmissível, o estágio não inventa uma para ele."],
       ["Limites", "A Skill não ensina elementos e não cria automaticamente queimadura, paralisia, corte ou outro estado. A quantidade continua limitada pelas demais Skills."]
     ],
