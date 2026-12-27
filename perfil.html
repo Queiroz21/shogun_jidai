@@ -499,7 +499,7 @@ height: auto;
   <link rel="stylesheet" href="perfil-ficha.css?v=avisos1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
-  <script src="portal-theme.js?v=consultas1"></script>
+  <script src="portal-theme.js?v=economia1"></script>
 </head>
 <body class="ficha-look ficha-art">
 <div class="ficha-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -815,14 +815,14 @@ import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=treino2
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=lideres1";
+import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { mostrarAP } from "./ap.js?v=ap7";
-import { setupNotificacoes } from "./perfil-notificacoes.js?v=1";
+import { setupNotificacoes } from "./perfil-notificacoes.js?v=economia1";
 import { setupCarga } from "./perfil-carga.js?v=mercadores2";
   import {
     collection,
     doc,
     getDoc,
-    getDocs,
     serverTimestamp,
     setDoc,
     updateDoc
@@ -888,13 +888,8 @@ max: s.max ?? 0
     emptyState.hidden = false;
 
     try {
-      const playersRef = collection(db, "fichas");
-      const querySnapshot = await getDocs(playersRef);
-      const players = querySnapshot.docs.map(docSnap => ({ ...docSnap.data(), id:docSnap.id }))
-        .filter(player => player.atributosBase && typeof player.atributosBase === "object" && !Array.isArray(player.atributosBase)
-          && player.progressionStatus !== "legacy_frozen" && !player.admin && player.nick)
-        .map(player => ({ ...player, ryous:Number(player.ryous) || 0 }))
-        .filter(player => Number.isFinite(player.ryous) && player.ryous >= 0)
+      const players = (await fichasAtivas())
+        .filter(player => !player.admin && player.nick && player.ryous >= 0)
         .sort((a, b) => b.ryous - a.ryous || a.nick.localeCompare(b.nick, "pt-BR") || a.id.localeCompare(b.id))
         .slice(0, 5);
       players.forEach((player, index) => {

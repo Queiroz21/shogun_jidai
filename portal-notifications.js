@@ -45,10 +45,34 @@ export function acompanharAvisos(funcao) { ouvinte = funcao; publicar(); }
 const abaAberta = () => document.getElementById("profile-panel-notificacoes")?.hidden === false;
 export { avisosAntigos, marcarVistos };
 
+// Vilas da ficha e se cada uma tem alarme e sensor. Esta busca roda em toda página do site,
+// por isso é feita uma vez só e vale 10 minutos neste navegador.
+const PRAZO_VILAS = 10 * 60 * 1000;
+const buscasDeVilas = new Map();
+function vilasParaAvisos(uid, ativa) {
+  const chave = `shogun-jidai:vilas-avisos:${uid}:${ativa.id}`;
+  if (!buscasDeVilas.has(chave)) buscasDeVilas.set(chave, buscarVilas(chave, uid, ativa).catch(error => { buscasDeVilas.delete(chave); throw error; }));
+  return buscasDeVilas.get(chave);
+}
+async function buscarVilas(chave, uid, ativa) {
+  try {
+    const { ate, vilas } = JSON.parse(localStorage.getItem(chave));
+    if (ate > Date.now() && ate <= Date.now() + PRAZO_VILAS) return vilas;
+  } catch { /* nada guardado */ }
+  const vilas = await Promise.all([...await vilasDaFicha(uid, ativa)].map(async ([id, vila]) => {
+    const [alarme, sensor] = await Promise.all([temAlarme(id), temSensor(id)]);
+    return { id, nome:vila.name ?? id, lider:vila.creatorId === uid, alarme, sensor };
+  }));
+  try { localStorage.setItem(chave, JSON.stringify({ ate:Date.now() + PRAZO_VILAS, vilas })); } catch { /* sem espaço */ }
+  return vilas;
+}
+
 // Alarme de roubo: os moradores da vila com prédio de alarme são avisados; o líder também vê quem foi.
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
 async function ouvirRoubos(uid, ativa, byFicha, render) {
-  const alarmes = new Map();
+  const vilas = await vilasParaAvisos(uid, ativa);
+  if (sessionUid !== uid) return;
+  const alarmes = new Map(vilas.map(({ id, alarme }) => [id, alarme]));
   const comAlarme = vilaId => {
     if (!alarmes.has(vilaId)) alarmes.set(vilaId, temAlarme(vilaId));
     return alarmes.get(vilaId);
@@ -69,17 +93,15 @@ async function ouvirRoubos(uid, ativa, byFicha, render) {
     render();
   }
   const falha = error => console.warn("Alarme de roubo indisponível", error);
-  const vilas = await vilasDaFicha(uid, ativa);
-  if (sessionUid !== uid) return;
   stopListening.push(onSnapshot(roubosDoLider(uid, 5), snapshot => juntar(snapshot.docs.map(item => {
     const dados = item.data();
     return { id:item.id, vilaId:dados.vilaId, vilaNome:dados.vilaNome, nick:dados.nick, em:dados.criadoEm, texto:`${dados.unidades}× ${dados.nome}` };
   })).catch(falha), falha));
-  for (const [vilaId, vila] of vilas) {
-    if (vila.creatorId === uid) continue; // o líder já recebe o aviso completo
+  for (const { id:vilaId, nome, lider, alarme } of vilas) {
+    if (lider || !alarme) continue; // o líder já recebe o aviso completo; sem alarme ninguém é avisado
     stopListening.push(onSnapshot(movimentosDaVila(vilaId, 10), snapshot => juntar(snapshot.docs.filter(item => item.data().actor === "oculto").map(item => {
       const dados = item.data();
-      return { id:item.id, vilaId, vilaNome:vila.name ?? vilaId, em:dados.createdAt, texto:dados.reason.replace(/^Roubo: /, "") };
+      return { id:item.id, vilaId, vilaNome:nome, em:dados.createdAt, texto:dados.reason.replace(/^Roubo: /, "") };
     })).catch(falha), falha));
   }
 }
@@ -87,10 +109,10 @@ async function ouvirRoubos(uid, ativa, byFicha, render) {
 // Sensor: os moradores sabem que alguém vigiou a vila; o líder também vê se foi pessoa ou animal e, se o espião falhou, quem foi.
 async function ouvirEspioes(uid, ativa, byFicha, render) {
   const avisos = new Map();
-  const vilas = await vilasDaFicha(uid, ativa);
-  for (const [vilaId, vila] of vilas) {
-    if (!await temSensor(vilaId) || sessionUid !== uid) continue;
-    const nome = vila.name ?? vilaId, lider = vila.creatorId === uid;
+  const vilas = await vilasParaAvisos(uid, ativa);
+  if (sessionUid !== uid) return;
+  for (const { id:vilaId, nome, lider, sensor } of vilas) {
+    if (!sensor) continue;
     stopListening.push(onSnapshot(avisosDaVila(vilaId), async snapshot => {
       for (const item of snapshot.docs) {
         const id = `espiao-${item.id}`, { meio, criadoEm } = item.data();

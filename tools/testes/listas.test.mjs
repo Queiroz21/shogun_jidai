@@ -1,9 +1,9 @@
-// Listas de membros e convidados: só quem é da vila lê; a ADM tranca as antigas ao abrir o mapa.
+// Listas de membros e convidados: só quem é da vila lê; a ADM tranca as antigas ao abrir a vila.
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where, writeBatch } from "firebase/firestore";
-import { ate, comoConta, criarConta, encerrar, ficha, gravar, janela, ler, limpar } from "./base.mjs";
+import { ate, comoConta, criarConta, encerrar, ficha, gravar, janela, ler, limpar, listar } from "./base.mjs";
 
 const CAMPOS = ["members", "memberNicks", "vices", "convidados", "convidadosNicks", "convidadosPor", "convidadosPorId"];
 const VILA = { type:"vila", scale:"povoado", x:50, y:50, creatorNick:"lider", color:"azul", visible:true, description:"Vila de teste para as listas." };
@@ -34,16 +34,33 @@ test("antes de trancar, quem é da vila continua vendo por dentro", async () => 
   for (const uid of [lider, vice, morador, convidado, contaDupla]) await assertSucceeds(interna(uid));
   await assertFails(interna(fora));
 });
-test("a ADM abre o mapa e as listas saem de onde todos liam", async () => {
-  await abrirMapa("chefe");
+test("a ADM abre a vila e as listas saem de onde todos liam", async () => {
+  const j = await abrirMapa("chefe");
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  assert.ok("members" in await ler("map_locations/vila"), "só a vila aberta é conferida");
+  await clicar(j);
   await ate(async () => !("members" in await ler("map_locations/vila")), "listas trancadas");
   const lugar = await ler("map_locations/vila");
   for (const campo of CAMPOS) assert.ok(!(campo in lugar), campo);
   assert.equal(lugar.name, "Vila das Listas");
   assert.deepEqual(await ler("vila_listas/vila"), { ...certas(), memberNicks:["vice", "morador", "Jogador"] });
+  assert.equal(await ler("vila_listas/outra"), undefined);
+  await j.abrir("mapa.html");
+  await j.pagina.locator('.map-marker[data-id="outra"]').waitFor({ state:"attached" });
+  await j.pagina.evaluate(() => document.querySelector('.map-marker[data-id="outra"]').click());
   await ate(async () => await ler("vila_listas/outra"), "lista vazia da vila nova");
   assert.deepEqual((await ler("vila_listas/outra")).convidados, []);
   await gravar("vila_listas/vila", certas());
+});
+test("vila publicada pela ADM já nasce com as listas e as defesas", async () => {
+  await gravar("map_submissions/pedido", { ...VILA, name:"Vila Publicada", x:70, status:"pending", createdBy:lider });
+  const j = await abrirMapa("chefe");
+  const botao = j.pagina.locator('[data-approve="pedido"]:not([data-enemies])');
+  await botao.waitFor({ state:"attached" });
+  await botao.evaluate(alvo => alvo.click());
+  const nova = await ate(async () => (await listar("map_locations")).find(vila => vila.name === "Vila Publicada"), "vila publicada");
+  await ate(async () => await ler(`vila_listas/${nova.id}`) && await ler(`vila_indice/${nova.id}`), "listas e defesas da vila nova");
+  await ate(async () => (await ler("map_submissions/pedido")).status === "approved", "pedido aprovado");
 });
 test("só quem é da vila, convidado e ADM lê as listas", async () => {
   for (const uid of [lider, vice, morador, convidado, contaDupla, adm]) { await assertSucceeds(listas(uid)); await assertSucceeds(interna(uid)); }

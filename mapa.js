@@ -12,6 +12,7 @@ import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
 import { openKitchen } from "./cozinha.js?v=caixas1";
 import { startMerchants } from "./mercadores.js?v=mercadores5";
 import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap7";
+import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-vila.js?v=2";
 import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=convites1";
 import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=convites1";
@@ -2210,6 +2211,7 @@ function syncKitchenButton(home) {
 async function openRegion(location, { exact = false } = {}) {
   const home = homeOf(location);
   if (!isInsider(home) && !isSpyingOn(home)) return openClosedVillage(home);
+  conferirVila(home);
   if (!location.lot || villageHome?.id !== home.id) await loadVillageLots(home);
   // Entrando pela vila (mapa mundi), vai direto ao lote central escolhido pelo líder.
   if (!exact && !location.lot && isRealVillage(home)) {
@@ -2787,6 +2789,17 @@ async function loadLocations() {
   renderLocations(document.getElementById("map-search").value);
 }
 
+// Prédio erguido por script ou antes da espionagem: a ADM refaz as defesas. As listas de membros saem de
+// map_locations, que todos leem, para vila_listas. Só a vila aberta pela ADM ou recém-publicada é conferida,
+// uma vez por visita ao mapa: conferir todas custa centenas de leituras. Construir pelo mapa já atualiza as defesas.
+const vilasConferidas = new Set();
+async function conferirVila(vila) {
+  if (!isAdmin || !isRealVillage(vila) || vilasConferidas.has(vila.id)) return;
+  vilasConferidas.add(vila.id);
+  try { await Promise.all([trancarListas([vila]), atualizarDefesas([vila])]); }
+  catch (error) { vilasConferidas.delete(vila.id); console.warn("Vila não conferida", vila.id, error); }
+}
+
 async function loadMyPending() {
   const snapshot = await getDocs(query(collection(db, "map_submissions"), where("createdBy", "==", currentUser.uid), limit(30)));
   myPending = snapshot.docs.map(item => ({ id:item.id, ...item.data() })).filter(item => item.status === "pending");
@@ -2849,6 +2862,7 @@ async function loadAdminSecrets() {
       creatorId:secret.createdBy, creatorNick:"Administração", sourceSecretId:secret.id,
       publishedBy:currentUser.uid, createdAt:serverTimestamp()
     });
+    await conferirVila({ id:publicRef.id, type:secret.placeType });
     await updateDoc(doc(db, "map_secret_locations", secret.id), {
       visible:true, publishedLocationId:publicRef.id, publishedAt:serverTimestamp()
     });
@@ -2925,7 +2939,8 @@ async function loadAdminReview() {
   document.querySelectorAll("[data-approve]").forEach(button => button.addEventListener("click", async () => {
     const item = pending.find(entry => entry.id === button.dataset.approve);
     button.closest(".pending-actions").querySelectorAll("button").forEach(other => { other.disabled = true; });
-    await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" ? { scale:"assentamento", ...(item.color ? { color:villageColor(item).id } : {}) } : {}), ...(item.bandidoRankA ? { bandidoRankA:true } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, semente:`pending-${item.id}`, ...("enemies" in button.dataset ? { comInimigos:true } : {}), publishedBy:currentUser.uid, createdAt:serverTimestamp() });
+    const novo = await addDoc(collection(db, "map_locations"), { name:item.name, type:item.type, description:item.description, x:item.x, y:item.y, ...(item.type === "vila" ? { scale:"assentamento", ...(item.color ? { color:villageColor(item).id } : {}) } : {}), ...(item.bandidoRankA ? { bandidoRankA:true } : {}), creatorId:item.createdBy, creatorNick:item.creatorNick, semente:`pending-${item.id}`, ...("enemies" in button.dataset ? { comInimigos:true } : {}), publishedBy:currentUser.uid, createdAt:serverTimestamp() });
+    await conferirVila({ id:novo.id, type:item.type });
     await updateDoc(doc(db, "map_submissions", item.id), { status:"approved", reviewedBy:currentUser.uid, reviewedAt:serverTimestamp() });
     await Promise.all([loadAdminReview(), loadLocations()]);
   }));
@@ -3063,9 +3078,8 @@ const syncRouteCook = () => {
 let companions = null;
 async function fillCompanions() {
   if (companions) return;
-  const snapshot = await getDocs(collection(db, "fichas"));
-  companions = new Map(snapshot.docs.map(item => ({ id:item.id, ...item.data() }))
-    .filter(ficha => ficha.nick && ficha.atributosBase && ficha.progressionStatus !== "legacy_frozen" && ficha.id !== currentFichaId)
+  companions = new Map((await fichasAtivas())
+    .filter(ficha => ficha.nick && ficha.id !== currentFichaId)
     .sort((a, b) => a.nick.localeCompare(b.nick, "pt"))
     .map(ficha => [ficha.id, { nick:ficha.nick, cla:ficha.cla || "Sem clã", ids:[...new Set([ficha.id, ficha.linkedTo || ficha.id])] }]));
   document.getElementById("route-companion").append(...[...companions].map(([id, { nick, cla }]) => new Option(`${nick} · ${cla}`, id)));
@@ -3595,9 +3609,10 @@ document.getElementById("creation-form").addEventListener("submit", async event 
         });
         await loadAdminSecrets();
       } else {
-        await addDoc(collection(db, "map_locations"), {
+        const novo = await addDoc(collection(db, "map_locations"), {
           ...base, type, creatorId:currentUser.uid, creatorNick:"Administração", publishedBy:currentUser.uid, createdAt:serverTimestamp()
         });
+        await conferirVila({ id:novo.id, type });
       }
     } else {
       if (!["vila", "dojo", "fogueira", "territorio", "ponto", "evento"].includes(type)) throw new Error("Escolha um tipo de local válido.");
@@ -3792,10 +3807,6 @@ onAuthStateChanged(auth, async user => {
   syncRouteScenes();
   startMerchants({ routes:() => discoveredRoutes().map(routePoints), seesAll:() => isAdmin && !fogPreview, busy:() => placing || routeMode || fogPlacing, fichaId:() => currentFichaId,
     focus:point => { closeSheet(); focusLocation(point); } }).catch(error => console.warn("Mercadores indisponíveis", error));
-  // Prédio erguido por script ou antes da espionagem: a ADM refaz as defesas ao abrir o mapa.
-  // As listas de membros saem de map_locations, que todos leem, para vila_listas.
-  if (isAdmin) trancarListas(locations.filter(isRealVillage)).catch(error => console.warn("Listas das vilas não trancadas", error));
-  if (isAdmin) atualizarDefesas([...clanBases, ...locations].filter(isRealVillage)).catch(error => console.warn("Defesas das vilas não atualizadas", error));
   requestAnimationFrame(() => {
     const here = hereLocation();
     if (here) focusLocation(here, false); else if (originPoint()) focusLocation(originPoint(), false); else centerMap();

@@ -4,7 +4,7 @@ import { setupCaoAlfa } from "./admin-cao.js?v=2";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { auth, db } from "./oauth.js";
 import {
-  doc, getDoc, updateDoc, setDoc, collection, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField
+  doc, getDoc, updateDoc, setDoc, collection, getCountFromServer, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -152,14 +152,11 @@ async function initAdmin() {
   // Carrega jogadores
   await loadPlayers();
 
-  // Carrega histórico de XP
-  await loadXPLogs();
-
   // Carrega solicitações enviadas pelos jogadores
   await loadXPRequests();
 
-  // Carrega os pedidos de prioridade enviados pela Wiki
-  await loadWikiPriorityRequests();
+  // Histórico e prioridades da Wiki só carregam quando a ADM abre a aba; aqui vai só a contagem.
+  countWikiPriorityRequests();
 
   // Carrega skills para edição
   await loadSkillsForEditing();
@@ -192,6 +189,24 @@ async function initAdmin() {
 }
 
 let wikiPriorityGroups = new Map();
+
+async function countWikiPriorityRequests() {
+  const counter = document.getElementById("wiki-priority-count");
+  if (!counter) return;
+  try {
+    const abertos = await getCountFromServer(query(collection(db, "wiki_priority_votes"), where("status", "in", ["pending", "in_progress"])));
+    if (!abasCarregadas.has("wiki-priority")) counter.textContent = `(${abertos.data().count})`;
+  } catch (error) { console.warn("Contagem de prioridades indisponível", error); }
+}
+
+// O que cada aba busca no banco na primeira vez que é aberta.
+const abasCarregadas = new Set();
+const cargaDaAba = { logs:loadXPLogs, "wiki-priority":loadWikiPriorityRequests };
+function carregarAba(nome) {
+  if (!cargaDaAba[nome] || abasCarregadas.has(nome)) return;
+  abasCarregadas.add(nome);
+  cargaDaAba[nome]();
+}
 
 async function loadWikiPriorityRequests() {
   const container = document.getElementById("wiki-priority-list");
@@ -2158,6 +2173,7 @@ function setupTabs() {
   tabBtns.forEach(btn => {
     btn.addEventListener("click", () => {
       const tabName = btn.dataset.tab;
+      carregarAba(tabName);
       const group = btn.closest("[data-admin-panel]")?.dataset.adminPanel;
       if (group) {
         selectGroup(group);
@@ -2180,6 +2196,22 @@ function setupTabs() {
 /* =========================================================
    CARREGA LISTA DE JOGADORES
 ========================================================= */
+function mostrarJogadores() {
+  // Ordena por nome A->Z (nick ou id)
+  players.sort((a, b) => ('' + (a.nick || a.id || '')).localeCompare('' + (b.nick || b.id || ''), 'pt-BR', { sensitivity: 'base' }));
+  loadPlayersSelect();
+  renderPlayersGrid();
+}
+
+// Depois de mexer em um jogador, lê só a ficha dele, em vez de todas de novo.
+async function recarregarJogador(id) {
+  const ficha = await getDoc(doc(db, "fichas", id));
+  if (!ficha.exists()) return;
+  const antes = players.find(player => player.id === id);
+  players = [...players.filter(player => player.id !== id), { ...antes, ...ficha.data(), id }];
+  mostrarJogadores();
+}
+
 async function loadPlayers() {
   try {
 
@@ -2211,14 +2243,7 @@ async function loadPlayers() {
       return ficha ? { ...player, ...ficha, id:player.id } : { ...player, atributosBase:null };
     }), ...fichasSnap.docs.filter(item => !playersById.has(item.id)).map(item => ({ ...item.data(), id:item.id }))];
 
-    // Ordena por nome A->Z (nick ou id)
-    players.sort((a, b) => ('' + (a.nick || a.id || '')).localeCompare('' + (b.nick || b.id || ''), 'pt-BR', { sensitivity: 'base' }));
-
-    // Carrega select de jogadores
-    loadPlayersSelect();
-
-    // Renderiza grid de jogadores
-    renderPlayersGrid();
+    mostrarJogadores();
 
   } catch (error) {
 
@@ -2899,7 +2924,7 @@ function setupAddInvocacaoPlayerForm() {
       await updateDoc(fichRef, { Familia_Invocação: familiaInvocacao });
       document.getElementById('add-inv-player-message').textContent = `✅ ${invocation.name} adicionado à família ${familia}.`;
       setTimeout(() => document.getElementById('add-inv-player-message').textContent = '', 3000);
-      await loadPlayers();
+      await recarregarJogador(playerId);
       refreshMestres();
     } catch (err) {
 
@@ -2950,7 +2975,7 @@ function setupAddDoujutsuForm() {
       await updateDoc(fichRef, { skills });
       document.getElementById('add-doujutsu-message').textContent = '✅ Doujutsu adicionado.';
       setTimeout(() => document.getElementById('add-doujutsu-message').textContent = '', 3000);
-      await loadPlayers();
+      await recarregarJogador(playerId);
     } catch (err) {
 
       alert('Erro: ' + (err.message || err.code || ''));
@@ -3149,8 +3174,9 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     document.getElementById("xp-submit").disabled = true;
 
     // Atualiza lista
-    await loadPlayers();
-    await loadXPLogs();
+    await recarregarJogador(playerId);
+    // O histórico já aberto é relido; o fechado carrega quando a ADM abrir a aba.
+    if (abasCarregadas.has("logs")) await loadXPLogs();
 
   } catch (error) {
     console.error("Falha ao registrar XP", error);
@@ -4596,11 +4622,13 @@ async function loadXPRequests() {
       return;
     }
 
-    const requestItems = await loadXPRequestItems(requests.filter(request =>
+    // Itens das avaliações: os dos pedidos na fila agora; os dos aprovados só quando a ADM abre essa lista.
+    const itensDe = lista => loadXPRequestItems(lista.filter(request =>
       (request.participants || []).some(item => item.status === "evaluated")).map(request => request.id)).catch(error => {
       console.error("Falha ao carregar os itens das avaliações", error);
       return null;
     });
+    const pendingItems = await itensDe(pendingRequests);
 
     // Cena já aprovada que o jogador apontou em um pedido retroativo de jutsu.
     const sourceScenes = new Map(await Promise.all(requests.filter(request => soJutsu(request) && request.sourceRequestId).map(async request => {
@@ -4623,7 +4651,7 @@ async function loadXPRequests() {
       ? "<strong>Preparo na cena: confira se os recursos da receita existem.</strong>"
       : `Usa ${escapeHTML(route.bentoNome || "bento")} do inventário.`}${route.companheiroNick ? ` Viajantes: ${escapeHTML(route.viajanteNick)} e ${escapeHTML(route.companheiroNick)}.` : ""}</p>`).join("");
 
-    const renderRequests = list => list.map(request => {
+    const renderRequests = (list, requestItems) => list.map(request => {
       const participants = soJutsu(request) ? "" : (request.participants || []).map(participant => {
         const evaluated = participant.status === "evaluated";
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;border:1px solid rgba(74,170,255,.18);border-radius:7px">
@@ -4648,8 +4676,7 @@ async function loadXPRequests() {
         ${pendingRequests.includes(request) && !["completed", "jutsu_done"].includes(request.status) ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}
       </article>`;
     }).join("");
-    container.innerHTML = pendingRequests.length ? renderRequests(pendingRequests) : '<p style="color:#888">Nenhuma solicitação pendente.</p>';
-    if (approvedContainer) approvedContainer.innerHTML = approvedRequests.length ? renderRequests(approvedRequests) : '<p style="color:#888">Nenhuma solicitação aprovada.</p>';
+    container.innerHTML = pendingRequests.length ? renderRequests(pendingRequests, pendingItems) : '<p style="color:#888">Nenhuma solicitação pendente.</p>';
 
     container.querySelectorAll(".btn-evaluate-xp:not(:disabled)").forEach(button => {
       button.addEventListener("click", () => prepareXPRequestEvaluation(
@@ -4657,18 +4684,37 @@ async function loadXPRequests() {
         button.dataset.playerId
       ));
     });
-    [container, approvedContainer].forEach(lista => lista?.querySelectorAll("[data-jutsu-request]").forEach(button => {
+    const ligarBotoes = lista => {
+    lista.querySelectorAll("[data-jutsu-request]").forEach(button => {
       button.addEventListener("click", () => {
         button.hidden = true;
         abrirAvaliacao(button.closest(".jutsu-bloco").querySelector("[data-jutsu-form]"),
           requests.find(request => request.id === button.dataset.jutsuRequest), loadXPRequests);
       });
-    }));
+    });
     // O mapa só é montado quando a ADM abre, para a lista continuar leve.
-    [container, approvedContainer].forEach(lista => lista?.querySelectorAll("[data-rota-cena]").forEach(details => {
+    lista.querySelectorAll("[data-rota-cena]").forEach(details => {
       details.addEventListener("toggle", () => showRoutes(details.querySelector("div"),
         pendingRoutes.filter(route => route.sceneId === details.dataset.rotaCena)), { once:true });
-    }));
+    });
+    };
+    ligarBotoes(container);
+    const approvedSection = document.getElementById("xp-approved-section");
+    if (approvedContainer && approvedSection) {
+      let montada = false;
+      const mostrarAprovados = async () => {
+        if (montada || !approvedSection.open) return;
+        montada = true;
+        if (!approvedRequests.length) { approvedContainer.innerHTML = '<p style="color:#888">Nenhuma solicitação aprovada.</p>'; return; }
+        approvedContainer.innerHTML = '<p style="color:#888">Carregando…</p>';
+        const items = await itensDe(approvedRequests);
+        if (approvedSection.ontoggle !== mostrarAprovados) return; // a lista foi recarregada enquanto isso
+        approvedContainer.innerHTML = renderRequests(approvedRequests, items);
+        ligarBotoes(approvedContainer);
+      };
+      approvedSection.ontoggle = mostrarAprovados;
+      mostrarAprovados();
+    }
     container.querySelectorAll(".btn-cancel-xp").forEach(button => {
       button.addEventListener("click", async () => {
         const request = requests.find(item => item.id === button.dataset.requestId);

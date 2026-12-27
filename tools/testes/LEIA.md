@@ -18,6 +18,7 @@ npm test
 - `cozinha.test.mjs`: comprar no balcão, preparar bento e missões das casas.
 - `mercadores.test.mjs`: mercadores andando no mapa, banca do dia e compra.
 - `tela-cheia.test.mjs`: tela cheia do mapa no computador e no celular.
+- `leituras.test.mjs`: quantas leituras cada página gasta, para não estourar a cota grátis.
 - `regras.test.mjs`: o que o banco precisa recusar.
 
 Rode antes de publicar qualquer mudança em `firestore.rules`, na loja ou no cadastro.

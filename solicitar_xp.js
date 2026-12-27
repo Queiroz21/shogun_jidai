@@ -1,3 +1,4 @@
+import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva, trocarFicha } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -32,10 +33,8 @@ function formatDate(timestamp) {
 }
 
 async function loadFichas() {
-  const snapshot = await getDocs(collection(db, "fichas"));
-  fichas = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
-    .filter(isActiveFicha)
-    .sort((a, b) => String(a.nick || a.id).localeCompare(String(b.nick || b.id), "pt-BR"));
+  fichas = (await fichasAtivas({ precisa:currentFichaId }))
+    .toSorted((a, b) => String(a.nick || a.id).localeCompare(String(b.nick || b.id), "pt-BR"));
 
   document.getElementById("participants-list").innerHTML = fichas.map(ficha => {
     const isSelf = ficha.id === currentFichaId;
