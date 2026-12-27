@@ -1,0 +1,137 @@
+[
+  {
+    "id": "base-global-floresta-do-fogo",
+    "area": "floresta-do-fogo",
+    "categoria": "fogo",
+    "name": "Toca dos Viajantes",
+    "description": "Casas pequenas entre as raízes da árvore gigante. Quem chega sem clã na mata encontra teto, sopa e uma tábua com o nome dos que já passaram.",
+    "x": 25.5,
+    "y": 36.9
+  },
+  {
+    "id": "base-global-ilhas-vulcanicas",
+    "area": "ilhas-vulcanicas",
+    "categoria": "fogo",
+    "name": "Rua das Cinzas",
+    "description": "Uma rua só, coberta de cinza fina. Ferreiros de fora vieram pelo calor dos vulcões e nunca foram embora.",
+    "x": 95.2,
+    "y": 59.7
+  },
+  {
+    "id": "base-global-ilhas-rubras",
+    "area": "ilhas-rubras",
+    "categoria": "fogo",
+    "name": "Pouso da Folha Rubra",
+    "description": "Hospedaria antiga cercada de casas novas. No outono sem fim das ilhas, os moradores varrem a rua três vezes por dia.",
+    "x": 63.4,
+    "y": 73.6
+  },
+  {
+    "id": "base-global-cascatas-do-oeste",
+    "area": "cascatas-do-oeste",
+    "categoria": "agua",
+    "name": "Beira da Cascata",
+    "description": "Casas de madeira onde o barulho da água cobre as conversas. Os curandeiros do bairro atendem de graça quem caiu nas pedras.",
+    "x": 7.6,
+    "y": 64.4
+  },
+  {
+    "id": "base-global-pantanos-das-mares",
+    "area": "pantanos-das-mares",
+    "categoria": "agua",
+    "name": "Estacas da Maré",
+    "description": "Casas sobre estacas ligadas por tábuas. Quando a maré sobe, os vizinhos se visitam de barco.",
+    "x": 65.3,
+    "y": 66.3
+  },
+  {
+    "id": "base-global-manguezal-do-leste",
+    "area": "manguezal-do-leste",
+    "categoria": "agua",
+    "name": "Porto das Raízes",
+    "description": "Pequeno porto preso às raízes do mangue. Todo barco que atraca deixa um nó na corda da entrada.",
+    "x": 75.8,
+    "y": 62.3
+  },
+  {
+    "id": "base-global-deserto-dos-ventos",
+    "area": "deserto-dos-ventos",
+    "categoria": "ventos",
+    "name": "Sombra do Poço",
+    "description": "Barracas e casas de barro em volta de um poço. Quem chega bebe primeiro e conta a história depois.",
+    "x": 59.4,
+    "y": 33.0
+  },
+  {
+    "id": "base-global-tundra-dos-ventos-gelados",
+    "area": "tundra-dos-ventos-gelados",
+    "categoria": "ventos",
+    "name": "Rua do Fogo Baixo",
+    "description": "Casas coladas umas nas outras para dividir o calor. O fogo da rua nunca apaga, e cada morador cuida dele uma noite.",
+    "x": 76.3,
+    "y": 27.1
+  },
+  {
+    "id": "base-global-ilha-das-cerejeiras",
+    "area": "ilha-das-cerejeiras",
+    "categoria": "ventos",
+    "name": "Bairro das Pétalas",
+    "description": "Ruas estreitas cobertas de pétalas. Como nenhum clã manda na ilha, gente de toda parte abriu casa e oficina aqui.",
+    "x": 42.4,
+    "y": 86.8
+  },
+  {
+    "id": "base-global-cordilheira-nevada",
+    "area": "cordilheira-nevada",
+    "categoria": "relampago",
+    "name": "Abrigo do Passo Branco",
+    "description": "Casas de pedra num passo da montanha. Um sino toca na nevasca para guiar quem ainda está na trilha.",
+    "x": 21.8,
+    "y": 21.6
+  },
+  {
+    "id": "base-global-picos-do-oeste",
+    "area": "picos-do-oeste",
+    "categoria": "relampago",
+    "name": "Degraus do Raio",
+    "description": "Casas em degraus na encosta, cada uma com sua haste de ferro contra os raios. Os estudiosos anotam cada queda.",
+    "x": 17.1,
+    "y": 24.1
+  },
+  {
+    "id": "base-global-penhascos-dos-trovoes",
+    "area": "penhascos-dos-trovoes",
+    "categoria": "relampago",
+    "name": "Vão do Trovão",
+    "description": "Bairro escondido num vão das falésias. O eco avisa os moradores muito antes de alguém chegar.",
+    "x": 6.1,
+    "y": 52.7
+  },
+  {
+    "id": "base-global-planalto-central",
+    "area": "planalto-central",
+    "categoria": "pedra",
+    "name": "Encruzilhada de Pedra",
+    "description": "Casas em volta do cruzamento mais movimentado do planalto. Aqui se ouve notícia de todas as regiões.",
+    "x": 53.4,
+    "y": 37.0
+  },
+  {
+    "id": "base-global-ilha-rochosa-do-sul",
+    "area": "ilha-rochosa-do-sul",
+    "categoria": "pedra",
+    "name": "Cais da Rocha",
+    "description": "Casas de pedra baixa junto ao cais. Isolados pelo mar, os moradores aprenderam a consertar de tudo.",
+    "x": 19.3,
+    "y": 87.8
+  },
+  {
+    "id": "base-global-campos-dos-rios",
+    "area": "campos-dos-rios",
+    "categoria": "pedra",
+    "name": "Bairro das Três Pontes",
+    "description": "Três pontes de madeira juntam casas de gente que nunca se conhecia. Cada ponte leva o nome de quem a consertou por último.",
+    "x": 38.2,
+    "y": 71.4
+  }
+]

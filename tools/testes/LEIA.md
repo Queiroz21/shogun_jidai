@@ -24,6 +24,7 @@ npm test
 - `submundo.test.mjs`: Fama, contratos com prêmio preso, prazo, traição, entrega de item e julgamento da ADM.
 - `territorios.test.mjs`: territórios de bandidos: espionar, atacar, texto da cena, posse, colheita da semana, limpeza e os avisos.
 - `errantes.test.mjs`: clãs errantes sem base, conselheiros e a casa perdida reaberta como ruína.
+- `bairros.test.mjs`: moradia dos clãs globais no bairro neutro da região.
 - `regras.test.mjs`: o que o banco precisa recusar.
 
 Rode antes de publicar qualquer mudança em `firestore.rules`, na loja ou no cadastro.

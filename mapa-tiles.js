@@ -131,6 +131,7 @@ const SIDE_NAMES = { N:"norte", S:"sul", E:"leste", W:"oeste" };
 function settlementPlan(type, zone, random, isBase) {
   const house = () => pick(random, zone.houses);
   switch (type) {
+    case "bairro-global": return { buildings:[house(), house(), house(), house(), house(), zone.special.includes("loja") ? "loja" : "armazem"], props:["poco", "placa", "lanterna-pedra", "lanterna-pedra", "barril", "caixa"], connect:true };
     case "abrigo-errante": return { buildings:["tenda", "tenda", "casa-2", "casa-2"], props:["fogueira", "poco", "lenha", "sacos"] };
     case "vila": return { buildings:[...Array.from({ length:4 + Math.floor(random() * 3) }, house), zone.special.includes("loja") ? "loja" : "armazem"], props:["poco", "lanterna-pedra", "lanterna-pedra", "barril", "placa"], yard:false };
     case "dojo": return { buildings:["dojo", house()], props:["boneco", "alvo", "boneco", "suporte-armas", "lanterna-pedra", "lanterna-pedra"], yard:true };
@@ -248,7 +249,7 @@ export function generateRegionMap(location, manifest, options = {}) {
   }
 
   // construções em volta do centro
-  const plan = settlementPlan(location.errantSettlement ? "abrigo-errante" : location.type, zone, random, String(location.id).startsWith("base-"));
+  const plan = settlementPlan(location.globalDistrict ? "bairro-global" : location.fixedSettlement ? "abrigo-errante" : location.type, zone, random, String(location.id).startsWith("base-"));
   const free = (x, y, w, h) => {
     for (let yy = y - 1; yy <= y + h; yy++) for (let xx = x - 1; xx <= x + w; xx++) {
       if (!inside(xx, yy) || xx < 2 || yy < 2 || xx > GRID - 3 || yy > GRID - 3) return false;
@@ -281,7 +282,7 @@ export function generateRegionMap(location, manifest, options = {}) {
     const label = manifest.buildings[name].nome;
     spawns.push({ x:door.x, y:Math.min(GRID - 1, door.y), name:`Porta: ${label}` });
   }
-  if (location.errantSettlement) connectSettlementPaths(terrain, hub, spawns);
+  if (location.fixedSettlement) connectSettlementPaths(terrain, hub, spawns);
   if (plan.ring) {  // cerca em volta do acampamento, com abertura nos caminhos
     for (let y = hub.y - 9; y <= hub.y + 9; y++) for (let x = hub.x - 11; x <= hub.x + 11; x++) {
       const edge = y === hub.y - 9 || y === hub.y + 9 || x === hub.x - 11 || x === hub.x + 11;

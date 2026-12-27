@@ -811,7 +811,7 @@ import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
 import { renderCaes } from "./perfil-cao.js?v=4";
 import { renderCombatProfile } from "./perfil-combate.js?v=escala1";
 import { mod } from "./combate-calculos.js?v=escala1";
-import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=modificador1";
+import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=bairros1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=molde3";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
@@ -1230,12 +1230,12 @@ document.getElementById("profile-radar-scale").textContent = sheet.scaleLabel;
 const feedback = document.getElementById("base-sheet-feedback");
 feedback.textContent = "";
 // Se um catálogo não carregar, a ficha sai só com o que está gravado nela.
-const catalogos = Promise.all(["data/invocacoes.json?v=royale1", "data/zonas-mundo.json?v=errantes1", "data/assentamentos-errantes.json?v=1"]
+const catalogos = Promise.all(["data/invocacoes.json?v=royale1", "data/zonas-mundo.json?v=errantes1", "data/assentamentos-errantes.json?v=1", "data/bairros-globais.json?v=1"]
   .map(url => fetch(url).then(resposta => resposta.json()).catch(() => null)));
 const fichaCompleta = async () => {
-  const [invocacoes, zonas, assentamentos] = await catalogos;
+  const [invocacoes, zonas, assentamentos, bairros] = await catalogos;
   const familias = familiasDeInvocacao(userData, invocacoes);
-  const filiacao = filiacaoDaFicha(userData, zonas, assentamentos), { ap, procurado } = await apDaImagem;
+  const filiacao = filiacaoDaFicha(userData, zonas, assentamentos, bairros), { ap, procurado } = await apDaImagem;
   const banido = ap.some(vila => vila.banido && vila.nome === filiacao);
   return { ...sheet, familias, specialty: getSheetSpecialty(allSkills, base, familias), doujutsus: doujutsusDaFicha(userData, allSkills),
     affiliation: banido ? `Banido de ${filiacao}` : filiacao, ap, procurado, caes: extrasDosCaes(userData) };
@@ -1973,6 +1973,6 @@ document.getElementById("btnAdmin")?.addEventListener("click", () => {
 </script>
 
 <script src="folhas.js?v=1"></script>
-<script type="module" src="origem-ficha.js?v=errantes1"></script>
+<script type="module" src="origem-ficha.js?v=bairros1"></script>
 </body>
 </html>

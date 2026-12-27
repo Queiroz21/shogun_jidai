@@ -159,6 +159,13 @@ function marionetesDoCla(blocos) {
   return secao;
 }
 
+function lugarDosGlobais() {
+  const texto = el("p", "Clã global: não tem base própria. O ninja escolhe a região onde nasce e mora no "), link = el("a", "bairro neutro dos clãs globais");
+  link.href = "historia.html#bairros-globais";
+  texto.append(link, document.createTextNode(" dela."));
+  return texto;
+}
+
 function card(clan) {
   const box = el("section", "", "clan-card");
   box.id = slug(clan.id);
@@ -204,7 +211,7 @@ function card(clan) {
     info.append(perdido);
     box.append(section("Onde vive", info));
   } else if (clan.regiao === "Globais") {
-    box.append(section("Onde vive", el("p", "Clã global: não tem base no mapa; seus membros estão espalhados pelo mundo e escolhem onde nascer.")));
+    box.append(section("Onde vive", lugarDosGlobais()));
   }
   const regras = [];
   if (clan.passiva) regras.push(el("p", clan.passiva, "clan-passiva"));
@@ -248,7 +255,7 @@ function card(clan) {
 
 const [data, lore, zonas, partnerRules, jutsusClas, marionetes, assentamentos] = await Promise.all([
   fetch("data/clas.json?v=pacote3").then(r => r.json()),
-  fetch("data/clas-historia.json?v=errantes1").then(r => r.json()).catch(() => ({})),
+  fetch("data/clas-historia.json?v=bairros1").then(r => r.json()).catch(() => ({})),
   fetch("data/zonas-mundo.json?v=errantes1").then(r => r.json()).catch(() => ({})),
   fetch("data/clas-parceiros.json?v=royale1").then(r => r.json()),
   fetch("data/clas-jutsus.json?v=1").then(r => r.ok ? r.json() : null).catch(() => null),

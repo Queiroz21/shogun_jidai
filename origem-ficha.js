@@ -49,13 +49,14 @@ function addStyle() {
   document.head.append(style);
 }
 
-function showChooser({ ficha, clan, zonas, assentamentos, onSave }) {
+function showChooser({ ficha, clan, zonas, assentamentos, bairros, onSave }) {
   addStyle();
   const regiaoCla = norm(clan?.regiao);
   const errantes = assentamentos.map(settlement => {
     const area = zonas.areas.find(entry => entry.id === settlement.area);
     return { id:settlement.area, nome:`${settlement.name} · ${area.nome}`, description:settlement.description };
   });
+  const bairro = area => bairros.find(item => item.area === area);
   const terras = zonas.areas.filter(area => area.categoria !== "errante" && area.categoria !== "mar");
   const ponto = [...(zonas.clas_pontos || []), ...(zonas.clas_errantes || [])].find(item => item.cla === ficha.cla);
   const isErranteDeNascenca = regiaoCla === "zonas errantes" || regiaoCla === "errante";
@@ -101,7 +102,15 @@ function showChooser({ ficha, clan, zonas, assentamentos, onSave }) {
           el("textarea", { id: "origem-historia", maxlength: "1500", placeholder: "Conte em poucas linhas. A ADM pode pedir mais detalhes." }));
       }
     } else if (tipo === "cla" && isGlobal) {
-      extra.append(el("label", { for: "origem-area", text: "Seu clã é global. Em qual região você vai nascer?" }), select(terras, ""));
+      extra.append(el("label", { for: "origem-area", text: "Seu clã é global. Em qual região você vai nascer?" }), select(terras.map(area => ({ id:area.id, nome:bairro(area.id) ? `${area.nome} · ${bairro(area.id).name}` : area.nome })), ""));
+      const casa = el("p", { "aria-live": "polite" }), regiao = extra.querySelector("select");
+      const mostrar = () => {
+        const lugar = bairro(regiao.value);
+        casa.textContent = lugar ? `Sua casa: ${lugar.name}. ${lugar.description}` : "Cada região tem um bairro neutro para os clãs globais. Ele será a sua casa.";
+      };
+      regiao.addEventListener("change", mostrar);
+      mostrar();
+      extra.append(casa);
     }
   }
 
@@ -327,11 +336,12 @@ async function grantKit(db, fichaId, kit, areaId, cla, arma, armadura) {
       const isAdminAccount = ficha.admin === true;
       const clan = (await getDoc(doc(db, "clas", ficha.cla))).data();
       if (!ficha.origem && !isAdminAccount) {
-        const [zonas, assentamentos] = await Promise.all([
+        const [zonas, assentamentos, bairros] = await Promise.all([
           fetch("data/zonas-mundo.json?v=errantes1").then(response => response.json()),
-          fetch("data/assentamentos-errantes.json?v=1").then(response => { if (!response.ok) throw new Error("Assentamentos indisponíveis"); return response.json(); })
+          fetch("data/assentamentos-errantes.json?v=1").then(response => { if (!response.ok) throw new Error("Assentamentos indisponíveis"); return response.json(); }),
+          fetch("data/bairros-globais.json?v=1").then(response => response.ok ? response.json() : []).catch(() => [])
         ]);
-        await new Promise(resolve => showChooser({ ficha, clan, zonas, assentamentos,
+        await new Promise(resolve => showChooser({ ficha, clan, zonas, assentamentos, bairros,
           onSave: async origem => { await updateDoc(doc(db, "fichas", fichaId), { origem }); ficha.origem = origem; resolve(); } }));
       }
       await grantDoujutsu(db, fichaId, ficha, clan).catch(error => console.warn("Dōjutsu do clã não aplicado.", error));

@@ -138,6 +138,8 @@ trecho("Perguntas sobre clãs", "clas.html", linhas(historia.perguntas.map(({ p,
 
 // ---------- Mundo ----------
 const craft = json("craft"), coleta = json("coleta-mundo"), oficios = json("oficios");
+const bairros = json("bairros-globais");
+trecho("Bairros dos clãs globais", "historia.html#bairros-globais", linhas("Ninja de clã global mora no bairro neutro da região em que nasceu. Nenhum clã manda nele.", bairros.map(b => `${area.get(b.area)}: ${b.name}.`)), { peso:1.2, chaves:"onde mora moradia casa cla global haruno houki kajiwara kubisaki kumanoi sem cla" });
 for (const a of zonas.areas) trecho(a.nome, `craft.html#zona/${a.id}`, linhas(`Região do mapa, categoria ${categoria.get(a.categoria)}.`, a.descricao,
   campo("Vizinhas", (a.vizinhas ?? []).map(id => area.get(id)))), { chaves:"territorio regiao zona mapa" });
 trecho("Territórios errantes", "craft.html#locais", linhas(zonas.regras_errantes, coleta.regra_errante), { peso:1.2, chaves:"errante renegado sem cla nukenin" });

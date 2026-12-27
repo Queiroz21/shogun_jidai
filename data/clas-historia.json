@@ -7,7 +7,7 @@
   },
   {
    "p": "Onde meu personagem nasce?",
-   "r": "No primeiro acesso, a ficha escolhe entre ficar na base do clã ou seguir sem rumo, como errante (aí é preciso contar a história). Clãs das Zonas Errantes já nascem sem afiliação, numa zona errante. Clãs globais escolhem em qual região nascer. Depois de confirmar, só a ADM muda."
+   "r": "No primeiro acesso, a ficha escolhe entre ficar na base do clã ou seguir sem rumo, como errante (aí é preciso contar a história). Clãs das Zonas Errantes já nascem sem afiliação, numa zona errante. Clãs globais escolhem a região e ganham casa no bairro neutro dela. Depois de confirmar, só a ADM muda."
   },
   {
    "p": "O que é a base do clã?",
@@ -39,7 +39,7 @@
   },
   {
    "p": "O que são os clãs globais?",
-   "r": "Clãs sem região fixa, espalhados pelo mundo (médicos, ferreiros, assassinos, pesquisadores). Eles não têm base no mapa e não começam como errantes: isso só pode acontecer durante o RPG."
+   "r": "Clãs sem região fixa, espalhados pelo mundo (médicos, ferreiros, assassinos, pesquisadores). Eles não têm base própria: moram nos bairros neutros, um em cada região. Eles não começam como errantes: isso só pode acontecer durante o RPG."
   },
   {
    "p": "E se eu não quiser clã nenhum?",

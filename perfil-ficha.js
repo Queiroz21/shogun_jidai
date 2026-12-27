@@ -88,8 +88,8 @@ export function doujutsusDaFicha(ficha, skills) {
   });
 }
 
-// Lugar escolhido no começo: assentamento do errante, vila do clã ou, em clã global, a região.
-export function filiacaoDaFicha(ficha, zonas, assentamentos) {
+// Lugar escolhido no começo: assentamento do errante, vila do clã ou, em clã global, o bairro da região.
+export function filiacaoDaFicha(ficha, zonas, assentamentos, bairros) {
   const origem = ficha?.origem;
   if (!origem) return "—";
   const regiao = zonas?.areas.find(area => area.id === origem.area)?.nome;
@@ -97,7 +97,10 @@ export function filiacaoDaFicha(ficha, zonas, assentamentos) {
     const lugar = assentamentos?.find(item => item.area === origem.area)?.name || regiao;
     return lugar ? `Errante - ${lugar}` : "Errante";
   }
-  return zonas?.clas_pontos.find(ponto => ponto.cla === ficha.cla)?.nome_local || regiao || "—";
+  const ponto = zonas?.clas_pontos.find(item => item.cla === ficha.cla);
+  if (ponto) return ponto.nome_local;
+  const global = !zonas?.clas_errantes?.some(item => item.cla === ficha.cla);
+  return (global && bairros?.find(item => item.area === origem.area)?.name) || regiao || "—";
 }
 
 function patente(id, niveis, familias) {
