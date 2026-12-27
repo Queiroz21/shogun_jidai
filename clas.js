@@ -1,5 +1,5 @@
 // Página Clãs: lê data/clas.json (só clãs disponíveis; bloqueados não aparecem), data/clas-historia.json
-// (história de cada clã e perguntas e respostas) e data/zonas-mundo.json (base no mapa e líder NPC).
+// (história de cada clã e perguntas e respostas) e data/zonas-mundo.json (base no mapa e líder NPC, ou conselheiro e casa perdida dos clãs errantes).
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, efeitoVisivelDoCla } from "./clan-pontos.js?v=sem-extras1";
 const article = document.getElementById("article");
 const list = document.getElementById("list");
@@ -186,6 +186,23 @@ function card(clan) {
       info.append(leader);
     }
     box.append(section("Onde vive", info));
+  } else if (errantes.has(clan.id)) {
+    const { area, lugar, ruina, conselheiro } = errantes.get(clan.id), info = el("div", "", "clan-base");
+    const refugio = assentamentos.find(item => item.area === area), lar = el("p");
+    const link = el("a", refugio?.name || "assentamento errante");
+    link.href = refugio ? `historia.html#${refugio.id}` : "historia.html";
+    lar.append(document.createTextNode("Clã errante: não tem líder nem base. Os membros vivem espalhados pelos assentamentos errantes, a maioria em "), link, document.createTextNode("."));
+    info.append(lar);
+    if (conselheiro) {
+      const linha = el("p", "", "clan-lider");
+      linha.append(el("b", "Conselheiro (NPC): "), document.createTextNode(`${conselheiro.nome} · nível ${conselheiro.nivel}. ${conselheiro.especializacao} ${conselheiro.jeito} Ajuda quem o procurar, mas não manda em ninguém.`));
+      info.append(linha);
+    }
+    const perdido = el("p"), como = el("a", "Como reencontrar e reerguer");
+    como.href = `#perguntas/${slug("Como reencontro e reergo a casa do meu clã errante?")}`;
+    perdido.append(el("b", `Casa perdida: ${lugar}. `), document.createTextNode(`${ruina} `), como, document.createTextNode("."));
+    info.append(perdido);
+    box.append(section("Onde vive", info));
   } else if (clan.regiao === "Globais") {
     box.append(section("Onde vive", el("p", "Clã global: não tem base no mapa; seus membros estão espalhados pelo mundo e escolhem onde nascer.")));
   }
@@ -229,15 +246,17 @@ function card(clan) {
   return box;
 }
 
-const [data, lore, zonas, partnerRules, jutsusClas, marionetes] = await Promise.all([
+const [data, lore, zonas, partnerRules, jutsusClas, marionetes, assentamentos] = await Promise.all([
   fetch("data/clas.json?v=pacote3").then(r => r.json()),
-  fetch("data/clas-historia.json?v=royale1").then(r => r.json()).catch(() => ({})),
-  fetch("data/zonas-mundo.json?v=royale1").then(r => r.json()).catch(() => ({})),
+  fetch("data/clas-historia.json?v=errantes1").then(r => r.json()).catch(() => ({})),
+  fetch("data/zonas-mundo.json?v=errantes1").then(r => r.json()).catch(() => ({})),
   fetch("data/clas-parceiros.json?v=royale1").then(r => r.json()),
   fetch("data/clas-jutsus.json?v=1").then(r => r.ok ? r.json() : null).catch(() => null),
-  fetch("data/clas-marionetes.json?v=1").then(r => r.ok ? r.json() : {}).catch(() => ({}))
+  fetch("data/clas-marionetes.json?v=1").then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  fetch("data/assentamentos-errantes.json?v=1").then(r => r.ok ? r.json() : []).catch(() => [])
 ]);
 const bases = new Map((zonas.clas_pontos || []).map(point => [point.cla, point]));
+const errantes = new Map((zonas.clas_errantes || []).map(clan => [clan.cla, clan]));
 const areas = new Map((zonas.areas || []).map(area => [area.id, area]));
 regionFilter.append(new Option("Todas", ""));
 data.regioes.forEach(region => regionFilter.append(new Option(region, region)));
@@ -252,7 +271,7 @@ function render() {
   const query = normalize(search.value.trim());
   const region = regionFilter.value;
   const shown = data.clas.filter(clan => (!region || clan.regiao === region) &&
-    (!query || normalize([clan.id, clan.passiva, efeitoVisivelDoCla(clan.efeito), PONTOS_EXTRAS_DE_CLA_ATIVOS ? clan.bonus_arvore : "", lore.clas?.[clan.id], bases.get(clan.id)?.nome_local, bases.get(clan.id)?.lider?.nome].join(" ")).includes(query)));
+    (!query || normalize([clan.id, clan.passiva, efeitoVisivelDoCla(clan.efeito), PONTOS_EXTRAS_DE_CLA_ATIVOS ? clan.bonus_arvore : "", lore.clas?.[clan.id], bases.get(clan.id)?.nome_local, bases.get(clan.id)?.lider?.nome, errantes.get(clan.id)?.lugar, errantes.get(clan.id)?.conselheiro?.nome].join(" ")).includes(query)));
   article.replaceChildren();
   list.replaceChildren();
   const selectedId = location.hash.slice(1);

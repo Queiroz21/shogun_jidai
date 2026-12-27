@@ -69,6 +69,40 @@ export const FORMAS = {
     roads:[[[8,49],[10,43],[20,41],[23,34],[24,26],[24,13]],[[24,26],[36,23]],[[24,27],[12,24]]], lider:[24,11],
     predios:[[13,15],[36,15],[12,30]], plots:[[37,29],[16,37],[33,37],[15,21]], casas:[[19,22],[29,22],[19,29],[29,29],[40,22],[8,23],[29,17],[19,17],[26,42],[31,42]], praca:[27,26], torres:[[4,24],[42,24],[22,3]] }
 };
+// Casa de clã errante destruída no Eclipse Esmeralda: a mesma planta do clã, só com destroços.
+// limpeza = cenas de limpeza aprovadas: 1 libera a entrada, 2 as casas, 3 a sala fechada (o fundo).
+export const LIMPEZAS = ["a entrada", "as casas", "a sala fechada"];
+export function clanRuins(clan, sizes, limpeza = 0) {
+  const vila = clanVillage(clan, sizes), zone = zoneById(vila.zone), random = seededRandom("ruina:" + clan.cla);
+  const parte = y => y >= 32 ? 0 : y >= 17 ? 1 : 2;   // de baixo (entrada) para cima (sala fechada)
+  const entulho = [...zone.rocks, ...zone.rocks, "tronco-caido", "toco", "caixa", "barril", "ossos"];
+  const terrain = vila.terrain.map(row => [...row]), objects = {};
+  const muro = /^(muro|palicada|portao)/;
+  Object.entries(vila.objects).forEach(([key, name]) => {
+    const [, y] = key.split(",").map(Number);
+    if (name === "placa" || name === "fogueira") return;
+    if (!muro.test(name)) { objects[key] = name; return; }
+    const queda = random(), resto = entulho[Math.floor(random() * entulho.length)];
+    if (queda < .45) objects[key] = name;                                  // trecho de muro ainda de pé
+    else if (queda < .8 && parte(y) >= limpeza) objects[key] = resto;
+  });
+  const derrubar = (x, y, w, h, chance = .7) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
+    const cai = random(), resto = entulho[Math.floor(random() * entulho.length)];
+    if (terrain[j]?.[i] === undefined || parte(j) < limpeza) continue;
+    if (cai < chance) objects[`${i},${j}`] = resto;
+  } };
+  vila.buildings.forEach(({ name, x, y }) => derrubar(x, y, sizes.t[name].w, sizes.t[name].h));
+  vila.pieces.forEach(({ type, x, y }) => { const s = sizes[type.slice(2)]; derrubar(x, y, s.cols, s.rows); });
+  vila.plots.forEach(({ x, y, w, h }) => derrubar(x, y, w, h, .35));
+  // Pedaços soltos pelas ruas, poucos para não fechar a passagem.
+  terrain.forEach((row, y) => row.forEach((tile, x) => {
+    const solto = random();
+    if (tile === "p" && solto < .06 && parte(y) >= limpeza) objects[`${x},${y}`] ||= zone.rocks[0];
+  }));
+  const nomes = { "Praça":"Praça em ruínas", "Casa do líder":"Sala fechada" };
+  return { ...vila, terrain:terrain.map(row => row.join("")), objects, buildings:[], pieces:[], plots:[],
+    spawns:vila.spawns.filter(spawn => !spawn.name.startsWith("Terreno livre")).map(spawn => ({ ...spawn, name:nomes[spawn.name] || spawn.name })) };
+}
 export function clanVillage(clan, sizes) {
   const { ordem, predios } = CLAS[clan.cla];
   const zone = zoneById(AREA_ZONE[clan.area] || "floresta"), F = FORMAS[clan.categoria];

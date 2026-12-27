@@ -48,7 +48,7 @@ for x,y in (("Sabaku","Rinha"),("Kidomaru","Clã Ē"),("Terumi","Hoshigaki")):
     for k in ("x","y","area","categoria"): pos[x][k],pos[y][k]=pos[y][k],pos[x][k]
 BLOQ={"Gelel","Rinha","Ranmaru"}
 pts=[p for p in pts if p["cla"] not in ("Amatsukõ","Leilong")]  # fusões de 20/12: Amatsukõ→Hayabusa, Leilong→Kajiwara
-clas=[dict(cla=p["cla"],categoria=p["categoria"],area=p["area"],x=p["x"],y=p["y"],bloqueado=p["cla"] in BLOQ) for p in pts]
+clas=[dict(cla=p["cla"],categoria=p["categoria"],area=p["area"],x=p["x"],y=p["y"],bloqueado=p["cla"] in BLOQ) for p in pts if p["categoria"]!="errante"]  # clã errante não tem ponto: ver clas_errantes (escrito à mão, preservado)
 # mantém o que foi escrito à mão em cada ponto (nome do lugar, descrição, escala, líder NPC)
 old={c["cla"]:c for c in z.get("clas_pontos",[])}
 for c in clas:

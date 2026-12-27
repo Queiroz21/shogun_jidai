@@ -14,9 +14,9 @@ const certas = () => ({ members:[vice, morador, segunda], memberNicks:["vice", "
 before(async () => {
   await limpar();
   adm = await criarConta("chefe", { admin:true });
-  for (const [nome, guarda] of [["lider", v => lider = v], ["vice", v => vice = v], ["morador", v => morador = v], ["convidado", v => convidado = v], ["fora", v => fora = v], ["dupla", v => contaDupla = v]]) guarda(await criarConta(nome));
+  for (const [nome, guarda] of [["lider", v => lider = v], ["vice", v => vice = v], ["morador", v => morador = v], ["convidado", v => convidado = v], ["fora", v => fora = v], ["dupla", v => contaDupla = v]]) guarda(await criarConta(nome, { cla:"Senju" }));
   // Conta com duas fichas: a segunda é a que mora na vila.
-  await gravar(`fichas/${segunda}`, ficha(segunda, { nick:"segunda", linkedTo:contaDupla, isPrimary:false }));
+  await gravar(`fichas/${segunda}`, ficha(segunda, { nick:"segunda", cla:"Senju", linkedTo:contaDupla, isPrimary:false }));
   await gravar(`user_account_links/${contaDupla}`, { primaryUID:contaDupla, fichas:[contaDupla, segunda], fichaAtiva:segunda });
   await gravar("map_locations/vila", { ...VILA, name:"Vila das Listas", creatorId:lider, ...antigas() });
   await gravar("map_locations/outra", { ...VILA, name:"Outra Vila", x:20, creatorId:lider });
@@ -94,12 +94,12 @@ test("quem pode mudar as listas", async () => {
   await gravar("vila_listas/vila", certas());
 });
 test("qualquer morador convida com o próprio nome e só tira os convites dele", async () => {
-  await gravar("map_locations/cla-uzumaki", { ...VILA, name:"Base Uzumaki", x:70, creatorId:adm, publishedBy:adm, cla:"Uzumaki" });
+  await gravar("map_locations/cla-senju", { ...VILA, name:"Base Senju", x:70, creatorId:adm, publishedBy:adm, cla:"Senju" });
   const uchiha = await criarConta("uchiha", { cla:"Uchiha" });
   const vazia = { members:[], memberNicks:[], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[], convidadosPorId:[] };
   const com = (...convites) => ({ convidados:convites.map(c => c[0]), convidadosNicks:convites.map(c => c[1]), convidadosPor:convites.map(c => c[2]), convidadosPorId:convites.map(c => c[3]) });
-  await gravar("vila_listas/cla-uzumaki", vazia);
-  const mudar = (uid, dados) => updateDoc(doc(comoConta(uid), "vila_listas/cla-uzumaki"), dados);
+  await gravar("vila_listas/cla-senju", vazia);
+  const mudar = (uid, dados) => updateDoc(doc(comoConta(uid), "vila_listas/cla-senju"), dados);
   const u = [uchiha, "uchiha"], f = [lider, "lider"];
   await assertFails(mudar(uchiha, com([...u, "uchiha", uchiha])));                              // de fora
   await assertFails(mudar(fora, com([...u, "morador", morador])));                             // em nome de outro
@@ -107,7 +107,7 @@ test("qualquer morador convida com o próprio nome e só tira os convites dele",
   await assertFails(mudar(fora, com([uchiha, "outro nick", "fora", fora])));                   // convidado com nome falso
   await assertFails(mudar(fora, { ...com([...u, "fora", fora]), members:[fora], memberNicks:["fora"] }));
   await assertSucceeds(mudar(fora, com([...u, "fora", fora])));                                 // ninja do clã
-  await assertSucceeds(getDoc(doc(comoConta(uchiha), "vila_listas/cla-uzumaki")));
+  await assertSucceeds(getDoc(doc(comoConta(uchiha), "vila_listas/cla-senju")));
   await assertFails(mudar(uchiha, com([...u, "fora", fora], [...f, "uchiha", uchiha])));       // convidado não convida
   await assertFails(mudar(fora, com([...u, "fora", fora], [...u, "fora", fora])));             // repetido
   await assertFails(mudar(morador, com([...f, "morador", morador])));                          // trocou o convite de outro
@@ -117,25 +117,25 @@ test("qualquer morador convida com o próprio nome e só tira os convites dele",
   await assertFails(mudar(fora, com()));
   await assertSucceeds(mudar(fora, com([...f, "segunda", segunda])));
   await assertSucceeds(mudar(contaDupla, com()));
-  await gravar(`ap_vilas/cla-uzumaki__${fora}`, { vilaId:"cla-uzumaki", fichaId:fora, pontos:-10, banido:true });
+  await gravar(`ap_vilas/cla-senju__${fora}`, { vilaId:"cla-senju", fichaId:fora, pontos:-10, banido:true });
   await assertFails(mudar(fora, com([...u, "fora", fora])));                                    // banido
   await semBanimento();
   // Conta com quatro fichas: não pode estourar o limite de consultas do banco.
   await gravar(`user_account_links/${morador}`, { primaryUID:morador, fichas:[morador, "x1", "x2", "x3"] });
   await assertSucceeds(mudar(morador, com([...u, "morador", morador])));
-  await gravar("vila_listas/cla-uzumaki", vazia);
+  await gravar("vila_listas/cla-senju", vazia);
 });
-const semBanimento = () => gravar(`ap_vilas/cla-uzumaki__${fora}`, { vilaId:"cla-uzumaki", fichaId:fora, pontos:0, banido:false });
+const semBanimento = () => gravar(`ap_vilas/cla-senju__${fora}`, { vilaId:"cla-senju", fichaId:fora, pontos:0, banido:false });
 test("na tela: o ninja do clã convida na base com líder NPC", async () => {
   const j = await janela("fora");
   await j.abrir("mapa.html");
-  const entrar = async ({ pagina }) => { await pagina.locator("#map-app").waitFor(); await pagina.evaluate(() => window.SHOGUN_MAP_VIEW.openClan("Uzumaki")); };
+  const entrar = async ({ pagina }) => { await pagina.locator("#map-app").waitFor(); await pagina.evaluate(() => window.SHOGUN_MAP_VIEW.openClan("Senju")); };
   await entrar(j);
   const caixa = j.pagina.locator("#region-guests");
   await caixa.locator("input").fill("uchiha");
   await caixa.locator("form button").click();
   await caixa.locator("li", { hasText:"convite de fora" }).waitFor();
-  assert.deepEqual((await ler("vila_listas/cla-uzumaki")).convidadosPorId, [fora]);
+  assert.deepEqual((await ler("vila_listas/cla-senju")).convidadosPorId, [fora]);
   if (process.env.FOTOS) { await caixa.scrollIntoViewIfNeeded(); await j.pagina.screenshot({ path:`${process.env.FOTOS}/convite-morador.png` }); }
   const m = await janela("morador");
   await m.abrir("mapa.html");
@@ -143,7 +143,7 @@ test("na tela: o ninja do clã convida na base com líder NPC", async () => {
   await m.pagina.locator("#region-guests li", { hasText:"convite de fora" }).waitFor();
   assert.equal(await m.pagina.locator("#region-guests li button").count(), 0);
   await caixa.locator("li button").click();
-  await ate(async () => !(await ler("vila_listas/cla-uzumaki")).convidados.length, "convite tirado");
+  await ate(async () => !(await ler("vila_listas/cla-senju")).convidados.length, "convite tirado");
 });
 test("na tela: líder adiciona, promove e tira; primeira lista de uma vila nova", async () => {
   const j = await abrirMapa("lider");

@@ -9,8 +9,8 @@ import { constructionMaterialLabel, newConstructionPieces, planConstruction } fr
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=paradas1";
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
-import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
-import { openKitchen } from "./cozinha.js?v=rotas1";
+import { AREA_ZONE, clanRuins, clanVillage, LIMPEZAS } from "./mapa-clas.js?v=ruinas1";
+import { openKitchen } from "./cozinha.js?v=errantes1";
 import { startMerchants } from "./mercadores.js?v=mercadores6";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap9";
@@ -184,7 +184,7 @@ function villageTerritory(item) {
   return `<span class="village-territory" style="left:${Number(item.x)}%;top:${Number(item.y)}%;width:${width}%;height:${height}%;--territory:${villageColor(item).ring || villageColor(item).hex}" title="Território de ${escapeHtml(item.name)}: ${scale.radiusKm} km"></span>`;
 }
 // Fronteiras em disputa: pares de vilas cujos territórios se cruzam. (pedidos "em análise" e locais secretos não contam).
-const countsForBorders = item => !String(item.id).startsWith("pending-") && !item.privateSecret;
+const countsForBorders = item => !isRuin(item) && !String(item.id).startsWith("pending-") && !item.privateSecret;
 function territoryConflicts(villages) {
   const pairs = [];
   for (let i = 0; i < villages.length; i++) for (let j = i + 1; j < villages.length; j++) {
@@ -359,7 +359,9 @@ function lotLocation(home, dx, dy) {
   if (!dx && !dy) return home;
   return { ...home, id:lotDocId(home, dx, dy), lot:{ dx, dy }, home, name:`${home.name} · lote ${lotName(dx, dy)}` };
 }
-const isRealVillage = location => location?.type === "vila" && !String(location.id).startsWith("base-") && !String(location.id).startsWith("pending-") && !location.privateSecret;
+// Casa de clã errante reencontrada: até a terceira limpeza é só ruína, sem membros, estoque, obras nem fronteira.
+const isRuin = location => Boolean(location?.ruinaDoCla) && (Number(location.limpeza) || 0) < LIMPEZAS.length;
+const isRealVillage = location => location?.type === "vila" && !isRuin(location) && !String(location.id).startsWith("base-") && !String(location.id).startsWith("pending-") && !location.privateSecret;
 // Vila de exemplo (País de Hinode): todos veem, só a ADM mexe (as regras do Firestore também travam).
 const ADMIN_ONLY_VILLAGES = new Set([VILA_ABERTA]);
 const lockedForPlayers = home => ADMIN_ONLY_VILLAGES.has(home?.id) && !isAdmin;
@@ -369,7 +371,7 @@ let spying = null;                // { homeId, level, until } enquanto o espião
 const isGuest = home => (home?.convidados || []).includes(currentFichaId);
 const isSpyingOn = home => spying?.homeId === home?.id && spying.until > new Date();
 function isInsider(home) {
-  if (home?.type !== "vila" || home.errantSettlement || home.id === VILA_ABERTA || isAdmin) return true;
+  if (home?.type !== "vila" || home.errantSettlement || isRuin(home) || home.id === VILA_ABERTA || isAdmin) return true;
   return isResident(home) || isGuest(home);
 }
 // Mora na vila: dono, membro ou ninja do clã do povoado.
@@ -516,7 +518,7 @@ function updateLotsInfo() {
   const info = document.getElementById("region-lots");
   const home = homeOf(currentRegion);
   if (!info) return;
-  if (home?.type !== "vila" || home.errantSettlement) { info.textContent = ""; return; }
+  if (home?.type !== "vila" || home.errantSettlement || isRuin(home)) { info.textContent = ""; return; }
   const { lots } = villageScale(home);
   info.textContent = `Lotes abertos: ${openLotCount()} de ${lots}`;
   info.classList.toggle("full", openLotCount() >= lots);
@@ -867,7 +869,7 @@ const ownErrantSettlement = () => currentFicha?.origem?.tipo === "errante"
 const ownStartingPlace = () => ownErrantSettlement() || ownClanBase();
 
 async function loadClanBases() {
-  zonasMundo ||= await fetch("data/zonas-mundo.json?v=clas3").then(response => {
+  zonasMundo ||= await fetch("data/zonas-mundo.json?v=errantes1").then(response => {
     if (!response.ok) throw new Error("Catálogo das bases de clã indisponível.");
     return response.json();
   });
@@ -878,7 +880,8 @@ async function loadClanBases() {
   }));
   const response = await fetch("data/assentamentos-errantes.json?v=1");
   if (!response.ok) throw new Error("Assentamentos errantes indisponíveis.");
-  errantSettlements = (await response.json()).map(item => ({ ...item, type:"vila", errantSettlement:true, scale:"assentamento", categoria:"errante" }));
+  errantSettlements = (await response.json()).map(item => ({ ...item, type:"vila", errantSettlement:true, scale:"assentamento", categoria:"errante",
+    conselheiros:(zonasMundo.clas_errantes || []).filter(clan => clan.area === item.area && clan.conselheiro && !clan.bloqueado).map(clan => ({ ...clan.conselheiro, cla:clan.cla })) }));
 }
 // Sem o arquivo das paradas o mapa continua abrindo, só sem elas.
 async function loadRoadStops() {
@@ -918,6 +921,7 @@ const isClanVillage = home => Boolean(home?.cla) && !String(home.id).startsWith(
 function clanVillageModel(home, manifest) {
   const sizes = Object.fromEntries(VILLAGE_BUILDING_BY_ID);
   sizes.t = manifest.buildings;
+  if (home.ruinaDoCla) return clanRuins({ cla:home.ruinaDoCla, area:home.area, categoria:"errante" }, sizes, Number(home.limpeza) || 0);
   return clanVillage({ cla:home.cla, area:home.area, categoria:home.categoria }, sizes);
 }
 function openClanBase(clan) {
@@ -991,7 +995,7 @@ function renderLocations(filter = "") {
   const radiusWidth = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.widthKm) * WORLD_MAP.width;
   const radiusHeight = (BIJUU_ACTIVATION_RADIUS_KM * 2 / WORLD_MAP.heightKm) * WORLD_MAP.height;
   const activeRadius = isAdmin && activeBijuuState ? `<span class="bijuu-active-radius" style="left:${Number(activeBijuuState.x)}%;top:${Number(activeBijuuState.y)}%;width:${radiusWidth / WORLD_MAP.width * 100}%;height:${radiusHeight / WORLD_MAP.height * 100}%" title="Raio ativo: ${BIJUU_ACTIVATION_RADIUS_KM} km"></span>` : "";
-  const territories = territoryLayer(visible.filter(item => item.type === "vila" && !item.clanBase && !item.errantSettlement));
+  const territories = territoryLayer(visible.filter(item => item.type === "vila" && !item.clanBase && !item.errantSettlement && !isRuin(item)));
   markers.innerHTML = territories + activeRadius + markerLocations.filter(item => !item.clanBase).map(item => `<button class="map-marker${item.id === hereLocationId ? " is-here" : ""}" data-id="${escapeHtml(item.id)}" data-type="${escapeHtml(item.type)}"${item.territorio ? " data-territory" : ""}${item.area ? ` data-area="${escapeHtml(item.area)}"` : ""} style="left:${Number(item.x)}%;top:${Number(item.y)}%" title="${escapeHtml(item.name)} · ${formatPoint(item)}">${locationIcon(item.type, item)}<span>${escapeHtml(item.name)}</span><em class="map-here-badge">Você está aqui</em></button>`).join("");
   document.getElementById("location-list").innerHTML = listed.length ? listed.map(item => `<button class="location-card" data-id="${escapeHtml(item.id)}">${locationIcon(item.type, item)}<span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(placeLabel(item))} · ${escapeHtml(item.creatorNick || "Mundo Ninja")}</small>${occupantList(item).length ? `<small>${occupantList(item).map(key => OCCUPANT_LABELS[key]).join(" · ")}</small>` : ""}<small class="location-coordinates">${formatPoint(item)}${isAdmin && activeBijuuState ? `<br>Distância até a Bijuu ativa: ≈ ${pointDistanceKm(item, activeBijuuState).toLocaleString("pt-BR")} km` : ""}</small></span></button>`).join("") : `<p>Nenhum ${locationListScope === "mine" ? "local seu" : "local global"} encontrado.</p>`;
   document.querySelectorAll("[data-id]").forEach(button => button.addEventListener("click", event => {
@@ -1064,7 +1068,7 @@ function routesInCurrentScope() {
 // Encontros de estrada (rota-encontros.js): marcados no caminho até a cena ser aprovada.
 let encounterBands = null, encounterLoad = null;
 function loadEncounterData() {
-  return encounterLoad ||= Promise.all(["data/zonas-mundo.json?v=clas3", "data/coleta-mundo.json?v=origem1"].map(url => fetch(url).then(response => {
+  return encounterLoad ||= Promise.all(["data/zonas-mundo.json?v=errantes1", "data/coleta-mundo.json?v=origem1"].map(url => fetch(url).then(response => {
     if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
     return response.json();
   }))).then(([zones, collect]) => { zonasMundo ||= zones; encounterBands = collect.faixas; renderRoutes(); })
@@ -1649,7 +1653,7 @@ const pointInRing = (x, y, ring) => {
   return inside;
 };
 async function routeBentoNeed(points, type, checkHome) {
-  zonasMundo ||= await fetch("data/zonas-mundo.json?v=clas3").then(response => response.json());
+  zonasMundo ||= await fetch("data/zonas-mundo.json?v=errantes1").then(response => response.json());
   const samples = [];
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i], b = points[i + 1];
@@ -1958,7 +1962,7 @@ function woodRegionsAt(location) {
 // Região do mapa-mundi de um local: a já gravada nele (povoado de clã, assentamento errante) ou a do ponto X-Y.
 function editorAreaAt(location) {
   const place = location?.home || location;
-  const saved = isClanVillage(place) || place?.errantSettlement;
+  const saved = isClanVillage(place) || place?.errantSettlement || place?.ruinaDoCla;
   return (saved && zonasMundo?.areas.find(entry => entry.id === place.area)) || worldAreaAt(place);
 }
 // Fauna de caça do local pela região do mapa-mundi: a da categoria dela, ou "neve" nas duas regiões geladas.
@@ -1988,7 +1992,7 @@ async function buildRegionModel(location, tileset) {
     const lot = villageLots.get(lotKey(location.lot.dx, location.lot.dy));
     if (lot) return { zone:lot.zone, terrain:lot.terrain, objects:lot.objects || {}, buildings:[], pathRow:lot.pathRow ?? undefined, spawns:lot.spawns || [] };
   }
-  if (isClanVillage(location)) return clanVillageModel(location, tileset.manifest);
+  if (isClanVillage(location) || location.ruinaDoCla) return clanVillageModel(location, tileset.manifest);
   if (location.id === "base-bosque") {
     forestPreset ||= await fetch("assets/map-tiles/forest-preset.json?v=1").then(response => response.json());
     return { ...forestPreset, zone:"floresta", spawns:REGION_ROUTES.forest.spawns, routePaths:REGION_ROUTES.forest.paths };
@@ -2942,10 +2946,11 @@ async function loadAdminSecrets() {
       ...(secret.color && (secret.placeType || "adm") === "vila" ? { color:secret.color } : {}),
       ...(occupantList(secret).length ? { occupants:occupantList(secret) } : {}),
       ...(secret.bandidoRankA ? { bandidoRankA:true } : {}),
+      ...(secret.ruinaDoCla ? { ruinaDoCla:secret.ruinaDoCla, area:secret.area, limpeza:0 } : {}),
       creatorId:secret.createdBy, creatorNick:"Administração", sourceSecretId:secret.id,
       publishedBy:currentUser.uid, createdAt:serverTimestamp()
     });
-    await conferirVila({ id:publicRef.id, type:secret.placeType });
+    if (!secret.ruinaDoCla) await conferirVila({ id:publicRef.id, type:secret.placeType });
     await updateDoc(doc(db, "map_secret_locations", secret.id), {
       visible:true, publishedLocationId:publicRef.id, publishedAt:serverTimestamp()
     });
@@ -3273,12 +3278,23 @@ function syncRegionScale(location) {
   if (!isVillage) { renderVillageMembers(null); return; }
   if (location.errantSettlement) {
     document.getElementById("region-scale-label").textContent = "Assentamento errante";
-    document.getElementById("region-territory").textContent = "Sem liderança · expansão indisponível";
+    document.getElementById("region-territory").textContent = "Sem líder · só conselheiros · expansão indisponível";
     document.getElementById("region-disputes").textContent = "";
     document.getElementById("region-lots").textContent = "";
     reinoButton.hidden = true;
     document.getElementById("region-colors").hidden = true;
     renderVillageMembers(location);
+    return;
+  }
+  if (isRuin(location)) {
+    const feitas = Number(location.limpeza) || 0;
+    document.getElementById("region-scale-label").textContent = `Ruínas do clã ${location.ruinaDoCla} · limpeza ${feitas} de ${LIMPEZAS.length}`;
+    document.getElementById("region-territory").textContent = `Próxima cena: limpar ${LIMPEZAS[feitas]}`;
+    document.getElementById("region-disputes").textContent = "";
+    document.getElementById("region-lots").textContent = "";
+    reinoButton.hidden = true;
+    document.getElementById("region-colors").hidden = true;
+    renderRuinPanel(location);
     return;
   }
   const scale = villageScale(location);
@@ -3369,13 +3385,50 @@ async function villageResidents(home) {
     .sort((a, b) => a.nick.localeCompare(b.nick, "pt-BR"));
 }
 
+// Ruína: o que falta limpar. A ADM registra cada cena aprovada; na última, o ninja do clã que abriu vira guardião.
+function renderRuinPanel(home) {
+  ++membersRenderToken;
+  const box = document.getElementById("region-members"), feitas = Number(home.limpeza) || 0;
+  box.hidden = false;
+  box.innerHTML = `<section class="members-scale"><b>Reerguer este lugar</b>
+    <ul>${LIMPEZAS.map((parte, index) => `<li>${index < feitas ? "✅" : "⬜"} Limpar ${parte}</li>`).join("")}</ul>
+    <small>Cada limpeza é uma cena aprovada. No fim, o lugar vira um Assentamento e quem abriu é o guardião.</small>
+    ${isAdmin ? `${feitas === LIMPEZAS.length - 1 ? `<label>Nick do guardião <input id="ruin-guardian" maxlength="60" autocomplete="off"></label>` : ""}
+      <button type="button" id="ruin-clean" class="member-leave">Registrar cena: limpar ${LIMPEZAS[feitas]}</button><small id="ruin-status" role="status"></small>` : ""}</section>`;
+  document.getElementById("ruin-clean")?.addEventListener("click", async event => {
+    const button = event.currentTarget, status = document.getElementById("ruin-status");
+    button.disabled = true;
+    try {
+      const changes = { limpeza:feitas + 1 };
+      if (feitas === LIMPEZAS.length - 1) {
+        const nick = document.getElementById("ruin-guardian").value.trim();
+        if (!nick) throw new Error("Escreva o nick de quem abriu o lugar.");
+        const found = (await getDocs(query(collection(db, "fichas"), where("nick", "==", nick), limit(1)))).docs[0];
+        if (!found) throw new Error(`Ninguém com o nick "${nick}".`);
+        if (clanSlug(found.data().cla) !== clanSlug(home.ruinaDoCla)) throw new Error(`${nick} não é do clã ${home.ruinaDoCla}.`);
+        const clan = (zonasMundo?.clas_errantes || []).find(item => clanSlug(item.cla) === clanSlug(home.ruinaDoCla));
+        Object.assign(changes, { creatorId:found.data().linkedTo || found.id, creatorNick:found.data().nick, scale:"assentamento", ...(clan ? { name:clan.lugar } : {}) });
+      }
+      await updateDoc(doc(db, "map_locations", home.id), changes);
+      Object.assign(home, changes);
+      await conferirVila(home);
+      await loadLocations();
+      await openRegion(locations.find(item => item.id === home.id) || home);
+    } catch (error) { status.textContent = `Erro: ${error.message}`; button.disabled = false; }
+  });
+}
+
 function villageResidentsHTML(home, residents) {
   const leader = home.lider;
   const npc = leader?.npc && leader.nome ? `<details class="members-scale"><summary>Ficha de NPC · ${escapeHtml(leader.nome)}</summary>
     <small>Liderança do clã ${escapeHtml(home.clan || home.cla || "")}${leader.nivel ? ` · Nível ${escapeHtml(leader.nivel)}` : ""}</small>
     ${leader.especializacao ? `<div>${escapeHtml(leader.especializacao)}</div>` : ""}
     ${leader.jeito ? `<div>${escapeHtml(leader.jeito)}</div>` : ""}</details>` : "";
-  return `${npc}<section class="members-scale"><b>Moradores por origem</b>
+  const counselors = home.conselheiros?.length ? `<section class="members-scale"><b>Conselheiros</b>
+    <small>Ajudam quem os procurar em cena. Não mandam em ninguém.</small>
+    ${home.conselheiros.map(person => `<details><summary>${escapeHtml(person.nome)} · clã ${escapeHtml(person.cla)} · Nível ${escapeHtml(person.nivel)}</summary>
+      <div>${escapeHtml(person.especializacao)}</div><div>${escapeHtml(person.jeito)}</div></details>`).join("")}</section>` : "";
+  return `${npc}${counselors}<section class="members-scale"><b>Moradores por origem</b>
     ${residents === null ? "<small>Não foi possível carregar os moradores.</small>" : residents.length
       ? `<ul>${residents.map(ficha => `<li>${escapeHtml(ficha.nick)} · Nível ${Number(ficha.nivel) || 1}</li>`).join("")}</ul>`
       : "<small>Nenhum jogador com origem registrada neste local.</small>"}</section>`;

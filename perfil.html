@@ -1230,7 +1230,7 @@ document.getElementById("profile-radar-scale").textContent = sheet.scaleLabel;
 const feedback = document.getElementById("base-sheet-feedback");
 feedback.textContent = "";
 // Se um catálogo não carregar, a ficha sai só com o que está gravado nela.
-const catalogos = Promise.all(["data/invocacoes.json?v=royale1", "data/zonas-mundo.json?v=origem1", "data/assentamentos-errantes.json?v=1"]
+const catalogos = Promise.all(["data/invocacoes.json?v=royale1", "data/zonas-mundo.json?v=errantes1", "data/assentamentos-errantes.json?v=1"]
   .map(url => fetch(url).then(resposta => resposta.json()).catch(() => null)));
 const fichaCompleta = async () => {
   const [invocacoes, zonas, assentamentos] = await catalogos;
@@ -1973,6 +1973,6 @@ document.getElementById("btnAdmin")?.addEventListener("click", () => {
 </script>
 
 <script src="folhas.js?v=1"></script>
-<script type="module" src="origem-ficha.js?v=ficha-ativa1"></script>
+<script type="module" src="origem-ficha.js?v=errantes1"></script>
 </body>
 </html>

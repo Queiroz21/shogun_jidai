@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-20",
+ "atualizado": "2026-12-27",
  "perguntas": [
   {
    "p": "Como escolho meu clã?",
@@ -11,11 +11,27 @@
   },
   {
    "p": "O que é a base do clã?",
-   "r": "É o lugar do clã no mapa mundi: um Povoado (um nível acima de Assentamento) dentro da região do clã, com nome próprio, descrição e um líder. Toque no ponto do clã no mapa para ver."
+   "r": "É o lugar do clã no mapa mundi: um Povoado (um nível acima de Assentamento) dentro da região do clã, com nome próprio, descrição e um líder. Toque no ponto do clã no mapa para ver. Clãs errantes não têm base: os membros vivem espalhados pelos três assentamentos errantes."
   },
   {
    "p": "Quem é o líder do clã?",
-   "r": "Cada base tem um líder NPC, conduzido pela ADM, com nível, especialização e um jeito próprio. As fichas dos líderes não mostram os jutsus que eles sabem: isso se descobre em cena."
+   "r": "Cada base tem um líder NPC, conduzido pela ADM, com nível, especialização e um jeito próprio. As fichas dos líderes não mostram os jutsus que eles sabem: isso se descobre em cena. Clãs errantes não têm líder, só conselheiros."
+  },
+  {
+   "p": "O que faz um conselheiro errante?",
+   "r": "É um ninja mais velho que vive num assentamento errante. Ele conversa, ensina e dá pistas a quem o procurar em cena, de qualquer clã. Não manda em ninguém, não escolhe obras e não fala em nome do clã."
+  },
+  {
+   "p": "O que aconteceu com as casas dos clãs errantes?",
+   "r": "Foram destruídas na noite do Eclipse Esmeralda e abandonadas. Ninguém sabe mais onde ficam, por isso não aparecem no mapa. Um ninja do clã pode procurar a do seu clã, abrir e reerguer."
+  },
+  {
+   "p": "Como reencontro e reergo a casa do meu clã errante?",
+   "r": "Peça uma pista ao conselheiro, em cena, e siga a rota até o lugar com a cena da busca. Outros ninjas podem ir junto, mas a entrada só reage ao chakra de alguém do clã. Com a cena aprovada, as ruínas aparecem no mapa. São três cenas de limpeza: a entrada, as casas e a sala fechada. Depois disso o lugar vira um Assentamento e cresce pelas regras comuns."
+  },
+  {
+   "p": "Quem manda na casa reerguida?",
+   "r": "Quem abriu vira guardião: escolhe as obras e quem entra. O guardião não é líder do clã, e nenhum errante é obrigado a morar ali ou a obedecer."
   },
   {
    "p": "Por que alguns clãs não aparecem aqui?",
@@ -62,13 +78,13 @@
   "Kamizuru": "Vivem em casas em forma de favo, com mel escorrendo pelas paredes. Já nascem com contrato com as abelhas Abeille Royale, invocação exclusiva do clã, e desde que não existe Daimiyo para julgar disputas, ficam furiosos com quem mexe na colmeia.",
   "Akimichi": "No alto do Planalto Central, os fornos dos Akimichi nunca esfriam e todo dia tem banquete. Em tempos de escassez, a mesa deles virou o lugar onde os clãs da Região da Pedra fazem acordos. Transformam o próprio corpo numa armadura viva e resolvem qualquer briga à mesa.",
   "Amagiri": "Escondidos numa névoa que nunca sai dos morros entre os rios, os Amagiri não mandaram ninguém ao Redemoinho, e por isso ainda existem. Mestres da ocultação, na montanha nem os melhores sensores encontram o grupo deles.",
-  "Shimura": "Errantes que treinam num mosteiro em ruínas onde o vento some de repente. O lugar já foi templo de uma pequena nação, antes de ela cair para o crime. Aprendem a respirar o silêncio e a cortar com o vácuo, deixando o Fuuton muito mais letal.",
-  "Hoshi": "Ergueram o vilarejo na borda da cratera onde caiu uma estrela, numa terra que hoje pertence às Zonas Errantes. Um fragmento do meteorito dá ao vento deles um poder que fere aos poucos, mas que envenena o ambiente se for usado demais.",
-  "Uzumaki": "Sobreviventes do Redemoinho. Quando Uzushiogakure caiu sob o selo do Profeta de Mura, os poucos Uzumaki que estavam longe da ilha perderam a terra e o nome. Hoje vivem escondidos na savana, em casas em espiral com selos pintados nas portas. Têm reservas de chakra enormes, aprendem selamentos mais rápido e costumam receber bem quem chega perdido. Mas muita gente ainda olha torto para qualquer um que carregue o nome de Reiji.",
-  "Morino": "Guardam os segredos dos outros numa torre de pedra no frio, onde ninguém entra sem ser revistado. Muitos acreditam que eles sabem o que realmente aconteceu em Uzushiogakure, mas nenhum Morino confirmou. Diante deles, mentes fracas acabam dizendo a verdade.",
-  "Juugo": "Vivem numa clareira cercada de árvores retorcidas, perto da natureza, para acalmar a fúria do sangue. Na noite da lua verde, como as bestas com cauda, muitos perderam o controle, e o clã fugiu para as Zonas Errantes. Podem absorver o chakra natural para se curar, mas cada vez ficam um pouco mais selvagens.",
-  "Kaguya": "Moram atrás de muralhas feitas de ossos antigos na Savana dos Sem-Clã. Nas Zonas Errantes não existe lei além da força, e isso nunca foi problema para eles. Moldam armas com os próprios ossos e resolvem qualquer disputa num duelo.",
-  "Hattori": "Foragidos que encontraram abrigo em cavernas aquecidas no meio do gelo do Refúgio do Degelo, quando as pequenas nações caíram para o crime. Nascem com contrato com as Salamandras e conhecem receitas de veneno que poucos sobrevivem para provar.",
+  "Shimura": "Errantes que treinavam num mosteiro onde o vento some de repente. O lugar já foi templo de uma pequena nação, antes de ela cair para o crime. O Eclipse Esmeralda derrubou o teto e a neve escondeu o caminho. Os que sobraram vivem espalhados, ainda respiram o silêncio e cortam com o vácuo, deixando o Fuuton muito mais letal.",
+  "Hoshi": "Ergueram um vilarejo na borda da cratera onde caiu uma estrela, numa terra que hoje pertence às Zonas Errantes. O vilarejo queimou na noite do Eclipse Esmeralda e a cratera se perdeu. Cada família levou lascas do meteorito, que dão ao vento deles um poder que fere aos poucos, mas que envenena o ambiente se for usado demais.",
+  "Uzumaki": "Sobreviventes do Redemoinho. Quando Uzushiogakure caiu sob o selo do Profeta de Mura, os poucos Uzumaki que estavam longe da ilha perderam a terra e o nome. Fizeram uma vila escondida na savana, com casas em espiral e selos nas portas, mas ela foi destruída na mesma noite. Hoje vivem espalhados entre os errantes. Têm reservas de chakra enormes, aprendem selamentos mais rápido e costumam receber bem quem chega perdido. Mas muita gente ainda olha torto para qualquer um que carregue o nome de Reiji.",
+  "Morino": "Guardavam os segredos dos outros numa torre de pedra no frio, onde ninguém entrava sem ser revistado. A torre caiu na noite do Eclipse Esmeralda e eles se espalharam. Muitos acreditam que sabem o que realmente aconteceu em Uzushiogakure, mas nenhum Morino confirmou. Diante deles, mentes fracas acabam dizendo a verdade.",
+  "Juugo": "Viviam numa clareira cercada de árvores retorcidas, perto da natureza, para acalmar a fúria do sangue. Na noite da lua verde, como as bestas com cauda, muitos perderam o controle e destruíram a própria casa. Quem sobrou se espalhou pelas Zonas Errantes. Podem absorver o chakra natural para se curar, mas cada vez ficam um pouco mais selvagens.",
+  "Kaguya": "Moravam atrás de muralhas feitas de ossos antigos na Savana dos Sem-Clã, até elas tombarem na noite do Eclipse Esmeralda. Nas Zonas Errantes não existe lei além da força, e isso nunca foi problema para eles. Moldam armas com os próprios ossos e resolvem qualquer disputa num duelo.",
+  "Hattori": "Foragidos que encontraram abrigo em cavernas aquecidas no meio do gelo do Refúgio do Degelo, quando as pequenas nações caíram para o crime. As galerias desabaram no Eclipse Esmeralda e as famílias se separaram. Nascem com contrato com as Salamandras e conhecem receitas de veneno que poucos sobrevivem para provar.",
   "Houki": "Médicos reconhecidos em todo o mundo ninja, contratados quase como mercenários. Num mundo sem fronteiras de verdade, a bandana médica é o único passe que todo clã respeita, e com ela um Houki entra em qualquer território como andarilho.",
   "Haruno": "Não têm terra própria: estão espalhados pelo mundo, conhecidos pelo controle de chakra impecável. Sem vilas para treiná-los, cada família ensina do seu jeito. Cada Haruno escolhe uma especialidade e fica melhor nela a cada técnica que domina.",
   "Kumanoi": "Os médicos da peste: pesquisadores e extratores que andam onde ninguém quer ir, das Zonas Errantes às terras devastadas pelas bestas com cauda. Tiram o dobro de recursos de cada busca e aguentam venenos que derrubariam outros.",

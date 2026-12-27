@@ -119,11 +119,13 @@ const area = new Map(zonas.areas.map(a => [a.id, a.nome]));
 const categoria = new Map(zonas.categorias.map(c => [c.id, c.nome]));
 for (const c of clas.clas) {
   const url = `clas.html#${ancora(c.id)}`;
-  const ponto = zonas.clas_pontos.find(p => p.cla === c.id);
+  const ponto = zonas.clas_pontos.find(p => p.cla === c.id), errante = zonas.clas_errantes.find(p => p.cla === c.id);
   trecho(`Clã ${c.id}`, url, linhas(campo("Região", c.regiao), campo("Passiva", c.passiva), campo("Efeito", c.efeito), campo("Bônus de árvore", c.bonus_arvore),
     campo("Estilo de combate", historia.estilo[c.id]),
     ponto && `Base no mapa: ${ponto.nome_local}, ${area.get(ponto.area)}. ${ponto.descricao}`,
-    ponto?.lider && `Líder da base: ${ponto.lider.nome}, nível ${ponto.lider.nivel}. ${ponto.lider.especializacao}`), { peso:1.3, chaves:"cla linhagem familia" });
+    ponto?.lider && `Líder da base: ${ponto.lider.nome}, nível ${ponto.lider.nivel}. ${ponto.lider.especializacao}`,
+    errante && `Clã errante: sem líder e sem base; os membros vivem nos assentamentos errantes. Casa perdida: ${errante.lugar}. ${errante.ruina}`,
+    errante?.conselheiro && `Conselheiro (não manda em ninguém): ${errante.conselheiro.nome}, nível ${errante.conselheiro.nivel}, em ${area.get(errante.area)}. ${errante.conselheiro.especializacao}`), { peso:1.3, chaves:"cla linhagem familia" });
   trecho(`História do clã ${c.id}`, url, linhas(historia.clas[c.id], (historia.faq[c.id] ?? []).map(([p, r]) => `${p} ${r}`)), { chaves:"origem lore" });
   const lista = [...new Set(Object.values(clasJutsus.clas[c.id] ?? {}).flat())].map(id => clasJutsus.jutsus[id]?.[0]).filter(Boolean);
   if (lista.length) trecho(`Jutsus do clã ${c.id}`, url, `Jutsus ligados ao clã ${c.id} no acervo (${lista.length}): ${lista.slice(0, 60).join(", ")}${lista.length > 60 ? " e outros na página do clã" : ""}.`);

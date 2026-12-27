@@ -44,7 +44,7 @@ const loadJson = async url => {
 };
 const loadCatalog = () => catalogPromise ||= Promise.all([
   loadJson("data/oficios.json?v=caixas1"), loadJson("data/craft.json?v=caixas1"),
-  loadJson("data/missoes-paradas.json?v=1"), loadJson("data/zonas-mundo.json?v=clas3")
+  loadJson("data/missoes-paradas.json?v=1"), loadJson("data/zonas-mundo.json?v=errantes1")
 ]).then(([oficios, craft, missions, zones]) => {
   const byId = new Map(), byName = new Map(), profiles = new Map();
   const add = (entry, kind, icon) => {

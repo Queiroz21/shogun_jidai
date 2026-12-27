@@ -13,7 +13,7 @@ import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
 import { endMission, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
-import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=3";
+import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=errantes1";
 import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=1";
 
 let currentUID = null;

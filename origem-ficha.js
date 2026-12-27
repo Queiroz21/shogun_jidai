@@ -57,7 +57,7 @@ function showChooser({ ficha, clan, zonas, assentamentos, onSave }) {
     return { id:settlement.area, nome:`${settlement.name} · ${area.nome}`, description:settlement.description };
   });
   const terras = zonas.areas.filter(area => area.categoria !== "errante" && area.categoria !== "mar");
-  const ponto = zonas.clas_pontos?.find(item => item.cla === ficha.cla);
+  const ponto = [...(zonas.clas_pontos || []), ...(zonas.clas_errantes || [])].find(item => item.cla === ficha.cla);
   const isErranteDeNascenca = regiaoCla === "zonas errantes" || regiaoCla === "errante";
   const isGlobal = regiaoCla === "globais" || regiaoCla === "global";
   const categoria = CATEGORIA[regiaoCla];
@@ -328,7 +328,7 @@ async function grantKit(db, fichaId, kit, areaId, cla, arma, armadura) {
       const clan = (await getDoc(doc(db, "clas", ficha.cla))).data();
       if (!ficha.origem && !isAdminAccount) {
         const [zonas, assentamentos] = await Promise.all([
-          fetch("data/zonas-mundo.json?v=origem1").then(response => response.json()),
+          fetch("data/zonas-mundo.json?v=errantes1").then(response => response.json()),
           fetch("data/assentamentos-errantes.json?v=1").then(response => { if (!response.ok) throw new Error("Assentamentos indisponíveis"); return response.json(); })
         ]);
         await new Promise(resolve => showChooser({ ficha, clan, zonas, assentamentos,
