@@ -38,6 +38,32 @@ Regras fixas:
 • A afinidade não ensina Jutsus nem concede Kekkei Genkai sozinha.
 • Rank S exige Domínio elemental 5, Mestre do Molde 5 e nível 35.` });
 const skillPresentationOverrides = {
+  fundamentos_oficina: { desc: `Descrição: Oficina 1 permite avançar até Projeto de Marionete 5 e Corpo Modular 5 com as demais Perks exigidas. Oficina 3 abre o caminho para fabricar peças de precisão e conduzir chakra pela marionete.
+lvl 1 → Reconheça ferramentas, peças e defeitos visíveis.
+lvl 2 → Monte objetos simples de madeira, tecido ou metal.
+lvl 3 → Combine dois tipos de material no mesmo projeto.
+lvl 4 → Desmonte um objeto preservando os componentes que ainda puderem ser usados.
+lvl 5 → Registre um projeto técnico próprio de complexidade básica.
+Regras fixas:
+• Cabeça de Martelo — Com Oficina 1, você identifica uma rachadura na mandíbula da Princesa da Aurora Prateada. Para instalar o compartimento da receita, use também Projeto de Marionete 1, Compartimentos Internos 1 e madeira de pinheiro-anão.
+• Sentinela Modular — Com Oficina 3, você pode combinar madeira e metal. Para fabricar um pino de encaixe, precisa também de Mecanismos Simples 3 e Peças de Precisão 1.
+• Condução de Chakra — Para abrir Condução de Chakra para Marionetes 1 e criar um canal interno, você precisa de Projeto de Marionete 3, Peças de Precisão 2 e Fluxo de Chakra 2. Peças de Precisão exige Oficina 3 e Mecanismos Simples 3.
+• Corpo Modular — Para abrir Corpo Modular 1, adquira Estrutura Articulada 4, Compartimentos Internos 4 e Interfaces de Armamento 3. A troca exige um módulo compatível e tempo de preparação.
+• Use as ferramentas, os materiais e as Perks exigidos pela receita.` },
+  projeto_marionete: { desc: `Descrição: Fundamentos de Oficina 1 basta para chegar a Projeto de Marionete 5. O projeto define o que você pode desenhar. A construção de cada parte exige as Perks da peça e os materiais da receita.
+lvl 1 → Projete uma marionete pequena e simples.
+lvl 2 → Projete um corpo humanoide básico.
+lvl 3 → Distribua membros, compartimentos e mecanismos no projeto.
+lvl 4 → Projete uma anatomia incomum, como quatro braços ou uma cauda articulada.
+lvl 5 → Registre um projeto modular com peças substituíveis.
+Regras fixas:
+• Exemplo com Projeto de Marionete 3 e Fundamentos de Oficina 1:
+• Corpo humanoide articulado: Estrutura Articulada 2.
+• Compartimento no tórax com abertura mecânica: Compartimentos Internos 2.
+• Lâmina pequena no braço: Interfaces de Armamento 1 para o encaixe e Mecanismos de Combate 1 para abrir a lâmina.
+• Para chegar a Mecanismos de Combate 1, obtenha Preparação de Armadilhas 3 e Mecanismos Simples 3. Interfaces de Armamento 1 também exige Compartimentos Internos 2.
+• Se você for fabricar os pinos e as travas de precisão, precisa de Peças de Precisão 1, que exige Fundamentos de Oficina 3 e Mecanismos Simples 3.
+• Registre as peças e os pontos fracos na ficha. Para controlar a marionete, use o Jutsu próprio.` },
   moldar_chakra_1: { desc: `Descrição: O nível do personagem libera o Rank. O Básico define a Complexidade de Molde e abre o caminho para o Intermediário, onde começa o desconto de fillers. Confira os requisitos da técnica.
 lvl 1 → Complexidade 1.
 lvl 2 → Complexidade 2.

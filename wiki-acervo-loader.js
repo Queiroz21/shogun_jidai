@@ -105,7 +105,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-doujutsu.js?v=sharingan-lote2-01");
     }
     if (typeof mentalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-mental.js?v=caixas1");
+      await loadScript("wiki-skills-mental.js?v=oficina-marionete1");
     }
     if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=origem1");
