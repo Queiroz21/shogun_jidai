@@ -6,7 +6,8 @@
 import { db } from "./oauth.js";
 import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { cyclePrice, ryous, stockCycle, stockCycleOffsetMs, stockLimits } from "./economia-exploracao.js?v=caixas1";
-import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=mercadores1";
+import { compraveis, contaDaVenda, venderAoMercador } from "./venda-mercador.js?v=1";
+import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=molde3";
 
 const MINUTE = 60000, DAY = 24 * 60 * MINUTE;
 const KM_PER_MINUTE = 100;   // passo da carroça no mapa, em tempo real
@@ -284,13 +285,60 @@ function buildDialog() {
   dialog.addEventListener("close", () => { visit++; });
   document.body.append(dialog);
 }
+// Aba "Vender da bolsa": os itens que o mercador compra, com o preço de um e do lote inteiro. Dois toques para vender.
+async function fillBag({ list, message, fichaId, live, onSold }) {
+  list.replaceChildren(el("li", { className:"merchant-empty", textContent:"Abrindo a bolsa…" }));
+  let bag;
+  try {
+    bag = (await getDocs(collection(db, "player_inventory", fichaId, "items"))).docs.map(entry => ({ ...entry.data(), id:entry.id }));
+  } catch (error) {
+    console.warn("Bolsa indisponível", error);
+    if (live()) list.replaceChildren(el("li", { className:"merchant-empty", textContent:"Não deu para abrir a bolsa agora. Toque em “Vender da bolsa” de novo." }));
+    return;
+  }
+  if (!live()) return;
+  const free = bag.filter(item => !item.vendido && !item.forSale && !item.consumido && (item.quantidade ?? 1) > 0);
+  const byName = new Map();
+  for (const item of free) { const key = `${item.nome}|${item.ranking}`; byName.set(key, [...(byName.get(key) || []), item]); }
+  const groups = [...byName.values()].map(items => ({ items, amount:compraveis(items) }));
+  const wanted = groups.filter(({ amount }) => amount).sort((a, b) => a.items[0].nome.localeCompare(b.items[0].nome, "pt-BR"));
+  const refused = groups.length - wanted.length;
+  const buttons = [];
+  const reset = () => buttons.forEach(button => button.reset());
+  const sellButton = (items, amount, label) => {
+    const text = `${label} · ${ryous(contaDaVenda(items, amount).total)}`, button = el("button", { type:"button", textContent:text });
+    let sure = false;
+    button.reset = () => { sure = false; button.disabled = false; button.textContent = text; button.classList.remove("certeza"); };
+    button.addEventListener("click", async () => {
+      if (!sure) { reset(); sure = true; button.textContent = "Confirmar venda"; button.classList.add("certeza"); return; }
+      buttons.forEach(other => { other.disabled = true; });
+      message.textContent = "Contando as moedas…";
+      let result;
+      try {
+        const { ryous:balance, total } = await venderAoMercador(fichaId, items, amount);
+        result = `Você vendeu ${amount}× ${items[0].nome} por ${ryous(total)}.`;
+        if (live()) onSold(balance);
+      } catch (error) { result = error.message; }
+      if (!live()) return;
+      await fillBag({ list, message, fichaId, live, onSold });
+      message.textContent = result;
+    });
+    buttons.push(button);
+    return button;
+  };
+  list.replaceChildren(...wanted.map(({ items, amount }) => el("li", {}, el("img", { src:items[0].icone || "assets/icons/kuchiyose.png", alt:"", loading:"lazy" }),
+    el("div", {}, el("strong", { textContent:items[0].nome }), el("small", { className:"merchant-rank", textContent:`Rank ${items[0].ranking}` }), el("small", { textContent:`${amount} na bolsa` })),
+    el("div", { className:"merchant-sell" }, sellButton(items, 1, amount > 1 ? "Vender 1" : "Vender"), amount > 1 && sellButton(items, amount, `Vender ${amount}`)))),
+    ...(refused || !wanted.length ? [el("li", { className:"merchant-empty", textContent:`${wanted.length ? "" : "Nada na sua bolsa interessa a ele agora. "}${refused ? `Ele não compra ${refused} ${refused > 1 ? "itens" : "item"} seu${refused > 1 ? "s" : ""}: matéria-prima, comida caseira, kit inicial, itens roubados, amaldiçoados ou de rank S.` : ""}` })] : []));
+}
 async function openStall(merchant) {
   if (!dialog) buildDialog();
   const { route, road, sprite } = merchant, turn = ++visit, live = () => turn === visit && dialog.open;
   const cart = el("i", { className:"merchant-cart" }); cart.style.backgroundImage = sprite;
   const close = el("button", { type:"button", className:"merchant-close", textContent:"×", onclick:() => dialog.close() });
   close.setAttribute("aria-label", "Fechar");
-  const purse = el("p", { className:"merchant-purse" }), message = el("p", { className:"merchant-message" }), shelf = el("ul");
+  const purse = el("p", { className:"merchant-purse" }), message = el("p", { className:"merchant-message" }), shelf = el("ul"), selling = el("ul", { hidden:true });
+  const tabs = el("div", { className:"merchant-tabs", hidden:true });
   message.setAttribute("role", "status");
   dialog.classList.toggle("negro", Boolean(route.negro));
   dialog.replaceChildren(
@@ -298,9 +346,9 @@ async function openStall(merchant) {
     el("div", { className:`merchant-road${route.barco ? " mar" : ""}` }, cart),
     el("p", { className:"merchant-speech", textContent:`“${route.fala}”` }),
     el("h3", { textContent:route.negro ? "Peças que ninguém reclamou" : stallFor(routes, route).nome }),
-    ...(route.negro ? [el("p", { textContent:"Uma aura esverdeada envolve algumas peças. Nenhum ninja sensorial soube dizer que chakra é esse." })] : []), purse, shelf, message,
+    ...(route.negro ? [el("p", { textContent:"Uma aura esverdeada envolve algumas peças. Nenhum ninja sensorial soube dizer que chakra é esse." })] : []), purse, tabs, shelf, selling, message,
     el("p", { className:"merchant-note", textContent:route.negro ? "Das peças marcadas, só existe uma de cada. Ele parte às 19h (Brasília), e ninguém sabe quando volta."
-      : "A mercadoria muda todo dia às 19h (Brasília). O estoque é o mesmo da loja." }));
+      : "A mercadoria muda todo dia às 19h (Brasília). O estoque é o mesmo da loja. Ele paga 15% abaixo da loja pelo que comprar de você." }));
   message.textContent = route.negro ? "As trancas se abrem sozinhas…" : "Abrindo a lona…";
   if (!dialog.open) dialog.showModal();
   try {
@@ -341,6 +389,24 @@ async function openStall(merchant) {
           : [el("p", { textContent:item.descricao || "" })]), stock), buy);
       return { node, update, lock:() => { buy.disabled = true; }, reset:() => { sure = false; update(); } };
     });
+    // As carroças comuns também compram da bolsa. A bolsa só é lida quando o jogador abre a aba.
+    if (!route.negro && !frozen) {
+      const showBag = () => fillBag({ list:selling, message, fichaId, live, onSold(value) {
+        balance = value;
+        purse.textContent = `Você tem ${ryous(balance)}`;
+        rows.forEach(row => row.update());
+      } });
+      const choose = (chosen, sell) => {
+        for (const tab of tabs.children) tab.setAttribute("aria-pressed", String(tab === chosen));
+        shelf.hidden = sell; selling.hidden = !sell; message.textContent = "";
+        if (sell) showBag();
+      };
+      const buyTab = el("button", { type:"button", textContent:"Comprar", onclick:() => choose(buyTab, false) });
+      const sellTab = el("button", { type:"button", textContent:"Vender da bolsa", onclick:() => choose(sellTab, true) });
+      buyTab.setAttribute("aria-pressed", "true"); sellTab.setAttribute("aria-pressed", "false");
+      tabs.append(buyTab, sellTab);
+      tabs.hidden = false;
+    }
     rows.forEach(row => row.update());
     shelf.replaceChildren(...rows.map(row => row.node));
     purse.textContent = `Você tem ${ryous(balance)}`;

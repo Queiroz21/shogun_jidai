@@ -17,6 +17,7 @@ npm test
 - `xp.test.mjs`: pedir XP, ADM avaliar com itens, missão e rota, cancelar.
 - `cozinha.test.mjs`: comprar no balcão, preparar bento e missões das casas.
 - `mercadores.test.mjs`: mercadores andando no mapa, banca do dia e compra.
+- `venda-mercador.test.mjs`: vender item ao mercador, na loja e nas carroças, e as contas conferidas pelo banco.
 - `rotas.test.mjs`: bentos por km, encontros no caminho e a lista para a ADM.
 - `tela-cheia.test.mjs`: tela cheia do mapa no computador e no celular.
 - `leituras.test.mjs`: quantas leituras cada página gasta, para não estourar a cota grátis.

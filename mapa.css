@@ -646,6 +646,13 @@ body.map-page #top-header { position:sticky; }
 .merchant-cart { width:144px; height:90px; }
 .merchant-speech { font-style:italic; color:#f3dcb4; }
 .merchant-purse { font-weight:bold; }
+.merchant-tabs { display:flex; gap:8px; padding:8px 14px 0; }
+.merchant-tabs[hidden], #merchant-dialog ul[hidden] { display:none; }
+#merchant-dialog .merchant-tabs button { flex:1; }
+#merchant-dialog .merchant-tabs button[aria-pressed=true] { border-color:#ffcf71; background:#5b3522; font-weight:bold; }
+#merchant-dialog li.merchant-empty { display:block; color:#d3b893; }
+.merchant-sell { display:grid; gap:6px; }
+@media (max-width:480px) { .merchant-sell { grid-column:1 / -1; grid-auto-flow:column; } }
 /* Presa embaixo da janela: o resultado da compra aparece mesmo com a lista no começo. */
 #merchant-dialog .merchant-message { position:sticky; bottom:-12px; z-index:1; padding:10px 14px; background:#24140f; border-top:1px solid #8a5534; color:#ffcf71; font-weight:bold; }
 #merchant-dialog .merchant-message:empty { display:none; }

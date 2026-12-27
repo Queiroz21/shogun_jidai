@@ -4443,9 +4443,9 @@ window.approveTransaction = async function(txId) {
           const left = reserved - sold;
           if (stock === sold) transaction.update(snap.ref, { vendido: true, vendidoEm: serverTimestamp(), soldTo: tx.buyerId, forSale: false });
           else transaction.update(snap.ref, { quantidade: stock - sold, forSale: left > 0, listingId: left > 0 ? tx.listingId : null });
-          const { vendido, forSale, soldTo, vendidoEm, listingId, ...details } = item;
+          const { vendido, forSale, soldTo, vendidoEm, listingId, vendaMercador, ...details } = item;
           transaction.set(doc(collection(db, "player_inventory", tx.buyerId, "items")), {
-            ...details, quantidade: sold, preco: tx.marketPrice || item.preco || 0, adquiridoEm: serverTimestamp()
+            ...details, deJogador: true, quantidade: sold, preco: tx.marketPrice || item.preco || 0, adquiridoEm: serverTimestamp()
           });
           remaining -= sold;
         }

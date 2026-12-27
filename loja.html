@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="loja.css?v=carrossel2">
+  <link rel="stylesheet" href="loja.css?v=venda1">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
   <script src="portal-theme.js?v=modos1"></script>
 </head>
@@ -115,26 +115,32 @@
 <!-- MODAL PARA VENDER ITEM -->
 <div id="modalVenda" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalVendaTitulo">
   <div class="modal-content">
-    <h2 class="modal-header" id="modalVendaTitulo">Anunciar no mercado</h2>
+    <h2 class="modal-header" id="modalVendaTitulo">Vender item</h2>
     <div class="modal-item-info">
       <div class="modal-item-icon"><img id="modalVendItemImg" src="" alt=""></div>
       <div id="modalVendItemName" class="modal-item-name"></div>
       <div class="modal-description" id="modalVendItemDesc"></div>
     </div>
-    <label class="campo">Preço por unidade (ryous)<input type="number" id="precoVenda" min="1" placeholder="Quanto você pede"></label>
+    <fieldset class="destino-venda">
+      <legend>Vender para quem?</legend>
+      <label><input type="radio" name="destinoVenda" value="mercador"><span><strong>Mercador</strong><small>Paga na hora, 15% abaixo do preço da loja.</small></span></label>
+      <label><input type="radio" name="destinoVenda" value="jogadores"><span><strong>Jogadores</strong><small>Você põe o preço e espera alguém comprar.</small></span></label>
+    </fieldset>
+    <p id="ofertaMercador" class="oferta-mercador" aria-live="polite"></p>
+    <label class="campo so-jogadores">Preço por unidade (ryous)<input type="number" id="precoVenda" min="1" placeholder="Quanto você pede"></label>
     <label class="campo"><span id="qtyVendaLabel">Quantidade:</span><input type="number" id="qtyVenda" min="1" max="1" value="1"></label>
     <p id="totalVenda" class="campo" aria-live="polite"></p>
-    <label class="campo">Descrição do anúncio<textarea id="descricaoVenda" placeholder="Conte algo sobre o item"></textarea></label>
-    <label class="campo">Valor de mercado por unidade<input type="text" id="valorMercado" readonly></label>
+    <label class="campo so-jogadores">Descrição do anúncio<textarea id="descricaoVenda" placeholder="Conte algo sobre o item"></textarea></label>
+    <label class="campo so-jogadores">Valor de mercado por unidade<input type="text" id="valorMercado" readonly></label>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="fecharModal('modalVenda')">Cancelar</button>
-      <button class="btn-confirm" onclick="confirmarVenda()">Anunciar</button>
+      <button class="btn-confirm" id="confirmarVendaBotao" onclick="confirmarVenda()">Anunciar</button>
     </div>
   </div>
 </div>
 
 <script src="site-header.js?v=menu-fixo1"></script>
-<script type="module" src="loja.js?v=molde3"></script>
+<script type="module" src="loja.js?v=venda1"></script>
 <script src="loja-ui.js?v=carrossel2"></script>
 
 </body>

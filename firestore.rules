@@ -390,6 +390,39 @@ service cloud.firestore {
           : get(/databases/$(database)/documents/contratos_sigilo/$(contratoId)).data.clienteId);
     }
 
+    // Venda ao mercador (venda-mercador.js): 85% do preço da loja. Sem 'quantidade' ou com 'compradoEm', o preço pago
+    // foi conferido na compra, e a conta parte dele; nos outros, parte do preço fixo da loja ou do menor preço dela no rank.
+    function precoDoMercador(item) {
+      let menor = {'E': 1000, 'D': 5800, 'C': 34500, 'B': 92000, 'A': 172500}[item.ranking];
+      let maior = {'E': 2500, 'D': 57500, 'C': 115000, 'B': 230000, 'A': 1150000}[item.ranking];
+      let fixo = item.type == 'Bento' ? {'E': 1500, 'D': 6000}.get(item.ranking, menor)
+        : (item.ranking == 'E' ? {'pomada-simples': 2000, 'antidoto-leve': 2500, 'basico-pomada-simples': 2000, 'basico-antidoto-leve': 2500,
+            'folha-clara': 1500, 'basico-folha-clara': 1500}
+          : {'antidoto-denso': 6000, 'pilula-menor-de-chakra': 7500, 'pomada-avancada': 8000,
+            'basico-antidoto-denso': 6000, 'basico-pilula-menor-de-chakra': 7500, 'basico-pomada-avancada': 8000}).get(item.ranking in ['E', 'D'] ? item.get('catalogId', '') : '', menor);
+      let pago = (!('quantidade' in item) || ('compradoEm' in item && !('deJogador' in item)))
+        && item.get('preco', 0) is int && item.get('preco', 0) > 0;
+      return (item.get('catalogId', '') == 'basico-farinha' ? 625
+        : pago ? (item.preco < maior ? item.preco : maior)
+        : item.type in ['Armas', 'Armaduras', 'Pergaminhos', 'Poção', 'Consumível', 'consumivel', 'Bento'] ? fixo : 0) * 85 / 100;
+    }
+    // Os ryous que entram são os do item que sai da bolsa nesta mesma gravação.
+    function vendaAoMercador(userId) {
+      let old = resource.data;
+      let next = request.resource.data;
+      let bolsa = /databases/$(database)/documents/player_inventory/$(userId)/items/$(next.ultimaCompra);
+      let antes = get(bolsa).data;
+      let depois = getAfter(bolsa).data;
+      let vendidas = antes.get('quantidade', 1) - (depois.get('vendido', false) == true ? 0 : depois.get('quantidade', 1));
+      return next.diff(old).affectedKeys().hasOnly(['ryous', 'ultimaCompra'])
+        && ownsFicha(userId) && !isLegacyFrozen(old)
+        && antes.get('vendido', false) != true && antes.get('forSale', false) != true && antes.get('consumido', false) != true
+        && !antes.keys().hasAny(['mercadoNegro', 'vilaRoubada', 'kitInicial', 'preparadoEm'])
+        && depois.vendaMercador.em == request.time && vendidas >= 1
+        && depois.vendaMercador.valor == vendidas * precoDoMercador(antes) && depois.vendaMercador.valor > 0
+        && next.ryous == old.get('ryous', 0) + depois.vendaMercador.valor;
+    }
+
     match /skill_purchase_rules/{skillId} {
       allow read: if request.auth != null;
       allow write: if false;
@@ -480,6 +513,7 @@ service cloud.firestore {
         );
       allow update: if validSkillPurchase(userId);
       allow update: if request.auth != null && premioDeContrato(userId);
+      allow update: if request.auth != null && vendaAoMercador(userId);
       allow delete: if false;
     }
 
@@ -689,7 +723,9 @@ service cloud.firestore {
         return antes.get('vendido', false) != true
           && (mudou.hasAny(['forSale', 'listingId'])
             ? (mudou.hasOnly(['forSale', 'listingId']) && reservaValida(antes, depois))
-            : (mudou.hasOnly(['quantidade', 'vendido', 'vendidoEm', 'divisao', 'usadoEm']) && livre(antes)
+            // Vendido ao mercador: a mesma saída não serve também para anúncio, cozinha ou doação. O dinheiro é conferido na ficha.
+            : ((mudou.hasAny(['vendaMercador']) ? mudou.hasOnly(['quantidade', 'vendido', 'vendidoEm', 'vendaMercador'])
+                : mudou.hasOnly(['quantidade', 'vendido', 'vendidoEm', 'divisao', 'usadoEm'])) && livre(antes)
               && (!mudou.hasAny(['quantidade']) || (depois.quantidade is int && depois.quantidade >= 1
                 && depois.quantidade < antes.get('quantidade', 1)))
               && depois.get('vendido', false) in [false, true]));
@@ -863,7 +899,8 @@ service cloud.firestore {
             && mov.unidades is int && mov.unidades >= 1 && mov.unidades <= 4
             && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
             && mov.valor == mov.unidades * { 'E':1, 'D':5, 'C':10, 'B':15, 'A':25, 'S':50, 'SS':50 }[rank]
-            && (sobra == 0 ? !existsAfter(bolsa) : sobra > 0 && getAfter(bolsa).data.quantidade == sobra);
+            && (sobra == 0 ? !existsAfter(bolsa) : sobra > 0 && getAfter(bolsa).data.quantidade == sobra
+              && getAfter(bolsa).data.get('vendaMercador', null) == item.get('vendaMercador', null));
         }
         // Mesmo código do roubo na AP da vila, por isso cada roubo conta uma vez só.
         function rouboFamoso(mov) {
@@ -1305,7 +1342,8 @@ service cloud.firestore {
         let left = item.get('quantidade', 1) - (log.after - log.before);
         return isVillageFicha(log.fichaId, village)
           && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
-          && (left == 0 ? !existsAfter(bag) : left > 0 && getAfter(bag).data.quantidade == left);
+          && (left == 0 ? !existsAfter(bag) : left > 0 && getAfter(bag).data.quantidade == left
+            && getAfter(bag).data.get('vendaMercador', null) == item.get('vendaMercador', null));
       }
 
       function validStockChange(itemId, before) {

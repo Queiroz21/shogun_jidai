@@ -9,6 +9,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=caixas1";
 import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=molde3";
+import { compraveis, contaDaVenda, ofertaDoMercador, venderAoMercador } from "./venda-mercador.js?v=1";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -63,6 +64,8 @@ function valorMercado(item) {
 const precoValido = n => Number.isSafeInteger(n) && n > 0;
 const quantidadeValida = (n, max) => Number.isSafeInteger(n) && n > 0 && n <= max;
 const estoqueDoItem = item => (userData.inventario || []).filter(i => i.nome === item.nome && disponivel(i));
+const melhorOferta = item => contaDaVenda(estoqueDoItem(item), 1).total;
+const destinoVenda = () => document.querySelector('[name="destinoVenda"]:checked')?.value;
 const unidadesDoAnuncio = l => Number(l.quantidade ?? 1);
 function atualizarTotalCompra() {
   const listing = itemSelecionado;
@@ -402,7 +405,8 @@ function atualizarDisplay() {
     inventDiv.innerHTML = Object.values(groupedItems).map(item => cartaoHTML({
       tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, qtd: item.quantidade,
       status: item.quantidade > 1 ? `${item.quantidade} na bolsa` : '1 na bolsa',
-      botao: `<button class="item-btn" onclick="abrirModalVenda('${escapeHTML(item.allIds[0])}', ${Number(item.quantidade)})">Vender</button>`
+      meta: melhorOferta(item) ? `Mercador paga ${melhorOferta(item).toLocaleString("pt-BR")} ryous` : "",
+      botao: `<button class="item-btn" onclick="abrirModalVenda('${escapeHTML(item.allIds[0])}')">Vender</button>`
     })).join("");
   }
 }
@@ -558,7 +562,7 @@ window.confirmarCompra = async function() {
 /* =========================================================
    ABRIR MODAL VENDA
 ========================================================= */
-window.abrirModalVenda = function(itemId, maxQuantidade = 1) {
+window.abrirModalVenda = function(itemId) {
   itemSelecionadoParaVenda = userData.inventario.find(i => i.id === itemId && disponivel(i));
   if (!itemSelecionadoParaVenda) return;
 
@@ -568,19 +572,16 @@ window.abrirModalVenda = function(itemId, maxQuantidade = 1) {
   const referencia = valorMercado(itemSelecionadoParaVenda);
   document.getElementById('precoVenda').value = referencia ? Math.floor(referencia * 0.7) : '';
   document.getElementById('valorMercado').value = referencia ?? '?';
-  maxQuantidade = estoqueDoItem(itemSelecionadoParaVenda).reduce((sum, item) => sum + quantidadeItem(item), 0);
   document.getElementById('descricaoVenda').value = '';
+  document.getElementById('qtyVenda').value = 1;
 
-  // configurar selector de quantidade
-  const qtyInput = document.getElementById('qtyVenda');
-  if (qtyInput) {
-    qtyInput.max = maxQuantidade;
-    qtyInput.value = 1;
-    const qtyLabel = document.getElementById('qtyVendaLabel');
-    if (qtyLabel) qtyLabel.textContent = `Quantidade (até ${maxQuantidade})`;
+  // O mercador é o destino principal; quando ele recusa o item, sobra o anúncio.
+  const compra = melhorOferta(itemSelecionadoParaVenda) > 0;
+  for (const opcao of document.querySelectorAll('[name="destinoVenda"]')) {
+    opcao.checked = opcao.value === (compra ? "mercador" : "jogadores");
+    if (opcao.value === "mercador") opcao.disabled = !compra;
   }
-
-  atualizarTotalVenda();
+  trocarDestinoVenda();
   document.getElementById("modalVenda").classList.add("show");
 };
 
@@ -595,9 +596,29 @@ window.confirmarVenda = async function() {
   const descricao = document.getElementById("descricaoVenda").value || "";
   const quantidade = Number(document.getElementById("qtyVenda").value);
   const candidates = estoqueDoItem(selected);
-  const max = candidates.reduce((sum, item) => sum + quantidadeItem(item), 0);
+  const aoMercador = destinoVenda() === "mercador";
+  const max = aoMercador ? compraveis(candidates) : candidates.reduce((sum, item) => sum + quantidadeItem(item), 0);
   if (!quantidadeValida(quantidade, max)) {
-    alert(`Quantidade inválida. Você tem ${max} unidades disponíveis.`);
+    alert(aoMercador ? `Quantidade inválida. O mercador compra até ${max}.` : `Quantidade inválida. Você tem ${max} unidades disponíveis.`);
+    return;
+  }
+  if (aoMercador) {
+    vendendo = true;
+    document.getElementById("confirmarVendaBotao").disabled = true;
+    let aviso;
+    try {
+      const { total } = await venderAoMercador(sellerId, candidates, quantidade);
+      aviso = `✅ Vendido ao mercador: ${quantidade}× ${selected.nome} por ${total.toLocaleString("pt-BR")} ryous.`;
+    } catch (err) {
+      aviso = "Erro ao vender ao mercador: " + err.message;
+    }
+    // Só a ficha e a bolsa mudaram: não precisa ler a loja e os anúncios de novo.
+    userData = (await getDoc(doc(db, "fichas", sellerId))).data() ?? userData;
+    await carregarInventarioJogador();
+    fecharModal("modalVenda");
+    atualizarDisplay();
+    vendendo = false;
+    alert(aviso);
     return;
   }
   if (!precoValido(precoVenda) || !precoValido(precoVenda * quantidade)) {
@@ -651,8 +672,30 @@ window.confirmarVenda = async function() {
   }
 };
 
+function trocarDestinoVenda() {
+  const aoMercador = destinoVenda() === "mercador", itens = estoqueDoItem(itemSelecionadoParaVenda), qty = document.getElementById("qtyVenda");
+  const max = aoMercador ? compraveis(itens) : itens.reduce((sum, item) => sum + quantidadeItem(item), 0);
+  document.querySelectorAll("#modalVenda .so-jogadores").forEach(campo => { campo.hidden = aoMercador; });
+  qty.max = max;
+  qty.value = Math.min(Number(qty.value) || 1, max);
+  document.getElementById("qtyVendaLabel").textContent = `Quantidade (até ${max})`;
+  document.getElementById("confirmarVendaBotao").textContent = aoMercador ? "Vender agora" : "Anunciar";
+  document.getElementById("ofertaMercador").textContent = melhorOferta(itemSelecionadoParaVenda) ? "" : itens.map(item => ofertaDoMercador(item).recusa).find(Boolean) || "";
+  atualizarTotalVenda();
+}
+document.querySelectorAll('[name="destinoVenda"]').forEach(opcao => opcao.addEventListener("change", trocarDestinoVenda));
 function atualizarTotalVenda() {
-  const qty = document.getElementById("qtyVenda");
+  const qty = document.getElementById("qtyVenda"), quantas = Number(qty.value);
+  const botao = document.getElementById("confirmarVendaBotao");
+  if (destinoVenda() === "mercador") {
+    const valida = quantidadeValida(quantas, Number(qty.max)), { partes, total } = contaDaVenda(estoqueDoItem(itemSelecionadoParaVenda), valida ? quantas : 0);
+    const precos = [...new Set(partes.map(parte => parte.preco))].map(preco => preco.toLocaleString("pt-BR"));
+    botao.disabled = !valida;
+    document.getElementById("totalVenda").textContent = !valida ? "Informe uma quantidade válida."
+      : `Você recebe ${total.toLocaleString("pt-BR")} ryous${quantas > 1 ? ` (${precos.join(" ou ")} cada)` : ""}`;
+    return;
+  }
+  botao.disabled = false;
   const preco = Number(document.getElementById("precoVenda").value);
   const total = preco * Number(qty.value);
   document.getElementById("totalVenda").textContent = quantidadeValida(Number(qty.value), Number(qty.max)) && precoValido(preco) && precoValido(total)

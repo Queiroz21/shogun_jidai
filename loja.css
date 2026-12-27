@@ -157,6 +157,19 @@
 .campo input, .campo textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .3rem; padding: .55rem .7rem; border: 1px solid var(--washi-sombra); border-radius: .25rem; background: #fffaf0; color: var(--tinta); font: 1rem var(--corpo); }
 .campo textarea { height: 4.2rem; resize: vertical; }
 .campo input[readonly] { background: #e6dabf; }
+.destino-venda { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .9rem 0 0; padding: 0; border: 0; }
+.destino-venda legend { margin-bottom: .35rem; padding: 0; font-size: .85rem; color: #5a4c3c; }
+.destino-venda label { text-align: left; display: flex; gap: .45rem; align-items: flex-start; padding: .6rem; border: 2px solid var(--washi-sombra); border-radius: .3rem; background: #fffaf0; cursor: pointer; }
+.destino-venda label:has(:checked) { border-color: var(--laca); }
+.destino-venda label:has(:disabled) { opacity: .5; cursor: not-allowed; }
+.destino-venda label:has(:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.destino-venda input { margin: .2rem 0 0; accent-color: var(--laca); }
+.destino-venda strong, .destino-venda small { display: block; }
+.destino-venda small { font-size: .78rem; line-height: 1.35; color: #5a4c3c; }
+.oferta-mercador { margin: .5rem 0 0; font-size: .85rem; color: #5a4c3c; }
+.oferta-mercador:empty, .campo[hidden] { display: none; }
+#totalVenda { font-size: 1rem; font-weight: 700; color: var(--tinta); }
+.btn-confirm:disabled { opacity: .5; cursor: not-allowed; }
 .modal-actions { display: flex; gap: .6rem; margin-top: 1.2rem; }
 .modal-actions button { flex: 1; padding: .7rem; border-radius: .25rem; font: 700 1rem var(--corpo); cursor: pointer; }
 .btn-confirm { border: 0; background: var(--laca); color: #fff3e6; }
