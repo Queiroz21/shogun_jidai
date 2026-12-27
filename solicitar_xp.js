@@ -107,7 +107,10 @@ async function lerRankDoJutsu(escolhido) {
 function renderJutsuConta() {
   const fonte = jutsuFonte.value;
   document.getElementById("jutsu-origem-campo").hidden = !["mestre", "pergaminho"].includes(fonte);
+  document.getElementById("jutsu-mestre-aviso").hidden = fonte !== "mestre";
   document.getElementById("jutsu-origem-titulo").textContent = fonte === "mestre" ? "Quem foi o mestre? *" : "Quem escreveu o pergaminho? *";
+  if (fonte === "mestre") document.getElementById("jutsu-origem").setAttribute("aria-describedby", "jutsu-mestre-aviso");
+  else document.getElementById("jutsu-origem").removeAttribute("aria-describedby");
   const feitos = new Set([document.getElementById("scene-url").value.trim(), ...lerTreinos(document.getElementById("jutsu-treinos").value)].filter(Boolean)).size;
   const total = fillersDoJutsu(currentFicha, jutsuRank, fonte);
   const falta = jutsuRank ? faltaParaORank(currentFicha, jutsuRank) : [];

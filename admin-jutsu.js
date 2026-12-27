@@ -90,6 +90,7 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
   const fonte = FONTES[atual?.fonte] ? atual.fonte : "";
   el("[data-treino]").innerHTML = !fonte ? `<p class="jutsu-ajuda jutsu-aviso">Pedido sem a informação de como o jutsu foi aprendido.</p>`
     : `<span class="jutsu-titulo">Treino</span><p class="jutsu-ajuda">${escapar(FONTES[fonte])}${atual.origem ? `: <strong>${escapar(atual.origem)}</strong>` : ""}</p>
+      ${fonte === "mestre" ? '<p class="jutsu-ajuda">Confira a participação do mestre e o jutsu na ficha. Para NPC criado pelo jogador, confirme a aprovação da staff anterior ao treino. Sem esses requisitos, calcule como treino sozinho.</p>' : ""}
       <p class="jutsu-ajuda">Fillers informados: ${treinos.map((link, i) => `<a href="${escapar(link)}" target="_blank" rel="noopener noreferrer" style="color:#ffb347">${i + 1}º ↗</a>`).join(" · ")}</p>`;
 
   // Sem indicação do jogador, ninguém vem marcado: o ADM escolhe.
