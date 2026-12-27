@@ -2,7 +2,7 @@
 // territorios/estado: um campo por lugar já disputado (dono, melhorias, proteção), mais "recuos" e "tomadas". Uma leitura só serve o mapa todo.
 // territorio_ataques/{lugar}: o ataque mais recente. Só existe um ataque aberto por lugar.
 import { db } from "./oauth.js";
-import { colheitaDe, daqui, limiteDePosse, rendimento, TERRITORIO } from "./territorios-regras.js?v=1";
+import { colheitaDe, daqui, limiteDePosse, rendimento, TERRITORIO } from "./territorios-regras.js?v=2";
 import { gravarFama, famaRef, pontosDe, prepararFama } from "./fama.js?v=2";
 import { AP, semanaAtual } from "./ap-regras.js?v=ap3";
 import { prepararAP } from "./ap.js?v=ap9";

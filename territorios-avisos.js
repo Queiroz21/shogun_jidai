@@ -1,6 +1,6 @@
 // Avisa o dono de um território que ele foi atacado. O banco é consultado no máximo a cada 15 minutos por ficha.
-import { idsDe, lerAtaque, lerEstado } from "./territorios.js?v=1";
-import { inicioDaLuta } from "./territorios-regras.js?v=1";
+import { idsDe, lerAtaque, lerEstado } from "./territorios.js?v=2";
+import { inicioDaLuta } from "./territorios-regras.js?v=2";
 
 const INTERVALO = 15 * 60 * 1000;
 const chave = fichaId => `shogun-jidai:avisos-territorios:${fichaId}`;

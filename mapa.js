@@ -19,10 +19,10 @@ import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=c
 import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=convites1";
 import { scaleByMembers, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
 import { faseDa, liberado, receitaDo } from "./obras-vila.js?v=2";
-import { abrirTerritorio, visao } from "./territorios-janela.js?v=1";
+import { abrirTerritorio, visao } from "./territorios-janela.js?v=2";
 import { mapaDoTerritorio } from "./territorios-mapa.js?v=1";
-import { CORES, PADROES } from "./territorios-regras.js?v=1";
-import { carregarLugares, lerEstado } from "./territorios.js?v=1";
+import { CORES, PADROES } from "./territorios-regras.js?v=2";
+import { carregarLugares, lerEstado } from "./territorios.js?v=2";
 import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=convites1";
 
 requireAuth();

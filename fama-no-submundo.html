@@ -66,7 +66,7 @@
       <ul>
         <li>Chegue por uma rota com a cena aprovada, a até 50 km. De lá dá para espionar, com as mesmas perks das vilas.</li>
         <li>Monte um grupo de até <span data-territorio="grupo"></span> e escolha a entrada: força, silêncio ou desafio. O desafio pede <span data-territorio="desafioFama"></span> de Fama.</li>
-        <li>O site escreve a abertura da cena, com os guardas. Cada etapa tem até <span data-territorio="turnos"></span> turnos por lado, e a ADM decide o fim.</li>
+        <li>O site monta a ficha do ataque, com os guardas, e o grupo escreve a cena. Cada etapa tem até <span data-territorio="turnos"></span> turnos por lado, e a ADM decide o fim.</li>
         <li>Quem vence escolhe: <strong>tomar</strong> o lugar e ganhar Fama, ou <strong>limpar</strong> e ganhar AP de missão na vila de cada um. Limpo, o lugar fica vazio por <span data-territorio="limpoDias"></span> dias.</li>
         <li>Quem perde espera <span data-territorio="recuoDias"></span> dias para atacar o mesmo lugar.</li>
         <li>O dono dá nome e bandeira, escolhe até <span data-territorio="melhorias"></span> melhorias e recolhe o que o lugar rende uma vez por semana, a partir da segunda-feira seguinte.</li>
@@ -90,7 +90,7 @@
   </main>
   <script type="module">
     import { CLAUSULAS, FAMA, RANKS } from "./fama-regras.js?v=1";
-    import { TERRITORIO } from "./territorios-regras.js?v=1";
+    import { TERRITORIO } from "./territorios-regras.js?v=2";
     const texto = { inicial:FAMA.inicialErrante, traicao:FAMA.traicao, entregas:FAMA.entregasPorSemana, mesmoCliente:FAMA.contratosPorCliente, pagar:FAMA.diasParaPagar,
       marcado:FAMA.marcado };
     for (const alvo of document.querySelectorAll("[data-fama]")) alvo.textContent = texto[alvo.dataset.fama];

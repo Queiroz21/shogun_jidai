@@ -96,9 +96,12 @@ export function guardasDaCena(lugar, registro, { semente, grupo, entrada, silenc
     : quantos + (padrao.guardas ?? 0) + (temMelhoria(registro, "cerca") ? 2 : 0);
   const comChefe = entrada === "desafio" ? 0 : Math.floor(quantos / 2) + (temMelhoria(registro, "alojamento") ? 2 : 0);
   const guarda = () => buildEnemy(abaixo(lugar.rank), Math.floor(random() * 4), random);
+  const guardas = Array.from({ length:portao + comChefe }, guarda);
   // Chefe de rank A: a mesa monta os golpes; daqui saem nível e atributos.
-  const papel = lugar.chefe.papel, chefe = lugar.rank === "A" ? { ...buildEnemy("A", 1, random), aMontar:true } : buildEnemy(lugar.rank, papel, random);
-  return { portao:Array.from({ length:portao }, guarda), comChefe:Array.from({ length:comChefe }, guarda), chefe, juntos:entrada === "silencio" && !silencioso };
+  // O chefe sai no topo do rank e aguenta mais que qualquer guarda da cena.
+  const chefe = { ...buildEnemy(lugar.rank, lugar.rank === "A" ? 1 : lugar.chefe.papel, () => .99), aMontar:lugar.rank === "A" };
+  chefe.recursos = { ...chefe.recursos, HP:Math.max(chefe.recursos.HP, ...guardas.map(({ recursos }) => Math.ceil(recursos.HP * 1.2))) };
+  return { portao:guardas.slice(0, portao), comChefe:guardas.slice(portao), chefe, juntos:entrada === "silencio" && !silencioso };
 }
 
 const linhaDoGuarda = guarda => `${guarda.nome} rank ${guarda.rank}, nível ${guarda.nivel}: ${guarda.recursos.HP} HP, AGI ${guarda.atributos.agi}, golpe ${guarda.physical}`

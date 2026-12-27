@@ -1,7 +1,7 @@
 // Aba "Territórios" da ADM: lê a cena do ataque e decide o fim.
 import { observeSession } from "./oauth.js";
-import { carregarLugares, ataquesAbertos, decidir, FINS, lerEstado, pagarGrupo } from "./territorios.js?v=1";
-import { ENTRADAS, inicioDaLuta, situacao, textoDaCena, TERRITORIO } from "./territorios-regras.js?v=1";
+import { carregarLugares, ataquesAbertos, decidir, FINS, lerEstado, pagarGrupo } from "./territorios.js?v=2";
+import { ENTRADAS, inicioDaLuta, situacao, textoDaCena, TERRITORIO } from "./territorios-regras.js?v=2";
 import { AP } from "./ap-regras.js?v=ap3";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { db } from "./oauth.js";

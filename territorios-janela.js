@@ -2,10 +2,10 @@
 import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS, nivelVisto } from "./espionagem-regras.js?v=convites1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { lerFama, pontosDe } from "./fama.js?v=2";
-import { adaptar, atacar, colher, desistir, guardarCena, largar, lerAtaque, podeColher } from "./territorios.js?v=1";
+import { adaptar, atacar, colher, desistir, guardarCena, largar, lerAtaque, podeColher } from "./territorios.js?v=2";
 import {
   chefeDe, colheitaDe, CORES, ENTRADAS, forcaAparente, inicioDaLuta, MELHORIAS, PADROES, passaEmSilencio, protegidoAte, recuoAte, situacao, textoDaCena, TERRITORIO, vigilanciaDe
-} from "./territorios-regras.js?v=1";
+} from "./territorios-regras.js?v=2";
 
 const el = (tag, props = {}, ...filhos) => {
   const no = Object.assign(document.createElement(tag), props);
@@ -157,7 +157,7 @@ export async function abrirTerritorio(contexto) {
       const opcao = el("input", { type:"radio", name:"territory-entry", value:id, disabled:!pode, checked:id === "forca" });
       return el("label", { className:"territory-entry" }, opcao, el("b", { textContent:`${entrada.icone} ${entrada.nome}` }), el("small", { textContent:pode ? entrada.ajuda : `${entrada.ajuda} Você tem ${fama}.` }));
     }));
-    caixa.append(el("p", { textContent:dono ? `O lugar tem dono: ${dono.nick} terá ${TERRITORIO.avisoHoras}h para montar a defesa.` : "Monte o grupo e escolha como entrar. O site escreve a abertura da cena." }),
+    caixa.append(el("p", { textContent:dono ? `O lugar tem dono: ${dono.nick} terá ${TERRITORIO.avisoHoras}h para montar a defesa.` : "Monte o grupo e escolha como entrar. O site monta a ficha do ataque, com os guardas, e o grupo escreve a cena." }),
       membros, el("div", { className:"territory-row" }, campo, opcoes, botao("Juntar ao grupo", somar)), entradas,
       botao("Atacar", evento => {
         const entrada = entradas.querySelector("input:checked").value;

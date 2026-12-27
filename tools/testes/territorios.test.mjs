@@ -82,6 +82,10 @@ test("contas: guardas, silêncio, limite de posse e texto igual para todos", () 
   assert.deepEqual(conta(CAMPOS, null, { entrada:"silencio" }), [4, 2]);
   assert.ok(guardasDaCena(PLANALTO, null, base).portao.every(({ rank }) => rank === "D"));
   assert.equal(guardasDaCena(PLANALTO, null, base).chefe.rank, "C");
+  for (const lugar of LUGARES) for (let i = 0; i < 40; i++) {
+    const { portao, comChefe, chefe } = guardasDaCena(lugar, null, { ...base, semente:`s${i}` });
+    for (const guarda of [...portao, ...comChefe]) assert.ok(chefe.nivel >= guarda.nivel && chefe.recursos.HP > guarda.recursos.HP, `${lugar.id}: chefe mais forte`);
+  }
   assert.equal(textoDaCena(CAMPOS, null, base), textoDaCena(CAMPOS, null, base));
   for (const lugar of LUGARES) assert.ok(!/undefined|NaN|null/.test(textoDaCena(lugar, null, base)), lugar.id);
   assert.deepEqual([0, 120, 121, 400, 401].map(limiteDePosse), [1, 1, 2, 2, 3]);
