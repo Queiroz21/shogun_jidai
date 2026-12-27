@@ -71,7 +71,7 @@ test("nome japonês acha o jutsu na busca do Shogunito, com ou sem vogal longa",
   for (const pergunta of ["quanto de hp eu tenho com 100 de força?", "como caçar bijuu"]) assert.equal(achado(pergunta), undefined, pergunta);
 });
 test("pergunta sobre expedição abre o passo a passo, e a de bento continua nas receitas", () => {
-  for (const pergunta of ["como faço uma expedição?", "o que são expedições?", "quanto xp rende uma expedição D?", "dicas para minha primeira expedição"])
+  for (const pergunta of ["como faço uma expedição?", "o que são expedições?", "quanto xp rende uma expedição D?", "dicas para minha primeira expedição", "quantas expedições posso fazer por semana?"])
     assert.equal(expeditionAnswer(pergunta)?.links[0][1], "exploracao.html#expedicoes", pergunta);
   for (const pergunta of ["como fazer o bento de expedição?", "receita do Bento de Expedição da Serra", "como faço uma pomada?"])
     assert.equal(expeditionAnswer(pergunta), null, pergunta);

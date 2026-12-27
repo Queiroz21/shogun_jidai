@@ -178,9 +178,9 @@ export function clanQuery(text, clans, lore) {
 export function expeditionAnswer(question) {
   const query = String(question ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   if (!/\bexpedic(?:ao|oes)\b/.test(query) || /\b(?:bentos?|receitas?|ingredientes?)\b/.test(query)) return null;
-  if (!/\b(?:como|o que (?:e|sao)|que e|explic\w+|xp|primeira|passo|dicas?|guia|regras?)\b/.test(query)) return null;
+  if (!/\b(?:como|o que (?:e|sao)|que e|explic\w+|xp|primeira|passo|dicas?|guia|regras?|quantas?|limites?|semana\w*)\b/.test(query)) return null;
   return {
-    message:"Expedição é sair para caçar, pescar, coletar ou reconhecer um local.\n1. Escolha o alvo e confira o rank e a região.\n2. Trace a rota no mapa e veja se ela exige bento.\n3. Jogue a cena.\n4. Envie o link em Solicitar XP.\nXP por rank: E 300, D 500, C 750, B 1.000, A 2.000 e S 3.000. Falhar rende metade.",
+    message:"Expedição é sair para caçar, pescar, coletar ou reconhecer um local.\n1. Escolha o alvo e confira o rank e a região.\n2. Trace a rota no mapa e veja se ela exige bento.\n3. Jogue a cena.\n4. Envie o link em Solicitar XP.\nXP por rank: E 300, D 500, C 750, B 1.000, A 2.000 e S 3.000. Falhar rende metade.\nLimite: 4 por semana sozinho, sem limite em grupo com 2 ou mais jogadores escrevendo.",
     links:[["Passo a passo", "exploracao.html#expedicoes"], ["Dicas para ser aprovada", "exploracao.html#dicas-de-expedicao"]]
   };
 }
