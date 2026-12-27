@@ -4,7 +4,7 @@ import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.
 import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, vilasDaFicha } from "./ap.js?v=ap9";
 import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo, viradaDaSemana } from "./ap-regras.js?v=ap3";
 import { FAMA, famaDoRoubo } from "./fama-regras.js?v=1";
-import { aceitos, proibemRoubo, trair } from "./contratos.js?v=1";
+import { aceitos, proibemRoubo, trair } from "./contratos.js?v=2";
 import { constructionMaterialLabel } from "./construcao-vila.js?v=2";
 import { MAX_PRIORIDADES, mostrarObras, prioridadesDa } from "./obras-vila.js?v=2";
 import { prediosDaVila } from "./espionagem.js?v=convites1";

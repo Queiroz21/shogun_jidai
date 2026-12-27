@@ -6,7 +6,7 @@ import { viradaDaSemana } from "./ap-regras.js?v=ap3";
 import { missionPay, ryous } from "./economia-exploracao.js?v=caixas1";
 import { ACUSACOES, CLAUSULAS, ESTADOS, FAMA, RANKS, contratoFechado, faixaFama, pagamentoAutomatico, prazoDe, proximaFaixa, valorEntrega } from "./fama-regras.js?v=1";
 import { entregarAoSubmundo, entregasUsadas, historicoFama, lerFama, pontosDe } from "./fama.js?v=2";
-import { aceitar, aceitos, acusar, conferir, criarContrato, encerrar, entregarContrato, pedidos, pedirCancelamento, proibemContra, quadro, tirarDaLista, trair } from "./contratos.js?v=1";
+import { aceitar, aceitos, acusar, conferir, criarContrato, encerrar, entregarContrato, pedidos, pedirCancelamento, proibemContra, quadro, tirarDaLista, trair } from "./contratos.js?v=2";
 import { collection, getDocs, limit, query, runTransaction, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const byId = id => document.getElementById(id);

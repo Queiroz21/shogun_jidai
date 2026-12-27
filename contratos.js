@@ -1,5 +1,6 @@
 // Contratos do submundo. contratos/{id}: o quadro, aberto a todos, sem o nome do cliente.
 // contratos_sigilo/{id}: quem contratou e as instruções; só o cliente, o ninja que aceitou e a ADM leem.
+// contratos_recibos/{recibo}: de qual contrato é o recibo gravado na ficha do cliente; ninguém lê, senão a ficha, que é aberta, entregaria o cliente.
 // O prêmio sai da ficha do cliente ao criar e só volta a uma ficha quando o contrato se encerra.
 import { db } from "./oauth.js";
 import { CLAUSULAS, FAMA, contraCliente, contratoFechado } from "./fama-regras.js?v=1";
@@ -26,12 +27,13 @@ export async function pedidos(fichaId) {
 }
 
 export async function criarContrato({ clienteId, vila, instrucoes, ...pedido }) {
-  const contrato = doc(collection(db, "contratos"));
+  const contrato = doc(collection(db, "contratos")), recibo = `recibo-${doc(collection(db, "contratos_recibos")).id}`;
   await runTransaction(db, async transaction => {
     const cliente = (await transaction.get(fichaRef(clienteId))).data(), sobra = (cliente.ryous ?? 0) - pedido.premio;
     if (sobra < 0) throw new RangeError("Você não tem ryous suficientes para esse prêmio.");
-    transaction.update(fichaRef(clienteId), { ryous:sobra, ultimaCompra:contrato.id });
-    transaction.set(sigiloRef(contrato.id), { clienteId, clienteAtivo:clienteId, clienteNick:cliente.nick, vilaId:vila?.id ?? "", vilaNome:vila?.nome ?? "", instrucoes });
+    transaction.update(fichaRef(clienteId), { ryous:sobra, ultimaCompra:recibo });
+    transaction.set(doc(db, "contratos_recibos", recibo), { contratoId:contrato.id });
+    transaction.set(sigiloRef(contrato.id), { clienteId, clienteAtivo:clienteId, clienteNick:cliente.nick, vilaId:vila?.id ?? "", vilaNome:vila?.nome ?? "", instrucoes, recibo });
     transaction.set(contrato, { ...pedido, estado:"aberto", criadoEm:serverTimestamp(), ninjaId:null, ninjaNick:"", ninjaAtivo:null, aceitoEm:null,
       entregueEm:null, cena:"", cancelar:"", acusacao:"", motivo:"", prova:"", voltaPara:"", fechadoEm:null, destino:"", movimentoId:"" });
   });
@@ -79,7 +81,7 @@ export async function encerrar(id, estado, { autor, acusacao, prova } = {}) {
         motivo:`${fim.texto} “${contrato.titulo}” (rank ${contrato.rank})`, extra:{ contratoId:id } }));
       if (estado === "cumprido") transaction.set(parRef, { semana, contratos, contratoId:id });
     }
-    transaction.update(fichaRef(recebe), { ryous:(ficha.ryous ?? 0) + contrato.premio, ultimaCompra:id });
+    transaction.update(fichaRef(recebe), { ryous:(ficha.ryous ?? 0) + contrato.premio, ultimaCompra:destino === "ninja" ? id : sigilo.recibo ?? id });
     transaction.update(contratoRef(id), { estado, destino, movimentoId, fechadoEm:serverTimestamp(), ...(prova ? { acusacao, prova } : {}) });
     return { valor, premio:contrato.premio };
   });

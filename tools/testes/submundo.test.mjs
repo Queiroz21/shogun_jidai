@@ -61,6 +61,7 @@ test("na página: pedir, aceitar, entregar e pagar", async () => {
   assert.equal(await ryous(cliente), 45000);
   const [contrato] = await listar("contratos");
   assert.ok(!JSON.stringify(contrato).includes(cliente), "o quadro não conta quem é o cliente");
+  assert.ok(!JSON.stringify(await ler(`fichas/${cliente}`)).includes(contrato.id), "a ficha não conta qual contrato pediu");
 
   await n.abrir("submundo.html");
   await n.pagina.locator("#lista-quadro .contrato").waitFor();
@@ -171,17 +172,19 @@ test("ADM julga: traição e acusação sem prova", async () => {
 });
 
 // ---------- O que o banco recusa ----------
+const recibo = letra => `recibo-${id(letra)}`;
 const lote = async (uid, montar) => { const db = comoConta(uid), b = writeBatch(db); montar(b, caminho => doc(db, caminho)); await b.commit(); };
 const mudar = (uid, contratoId, dados) => updateDoc(doc(comoConta(uid), `contratos/${contratoId}`), dados);
-const criar = (uid, contratoId, { dados, sigilo, pago = 5000 } = {}) => lote(uid, (b, d) => {
-  b.set(d(`contratos_sigilo/${contratoId}`), segredo(sigilo));
+const criar = (uid, contratoId, { dados, sigilo, pago = 5000, compra = recibo("A"), guardar = true } = {}) => lote(uid, (b, d) => {
+  b.set(d(`contratos_sigilo/${contratoId}`), segredo({ recibo:recibo("A"), ...sigilo }));
+  if (guardar) b.set(d(`contratos_recibos/${recibo("A")}`), { contratoId });
   b.set(d(`contratos/${contratoId}`), pedido({ criadoEm:serverTimestamp(), ...dados }));
-  b.update(d(`fichas/${uid}`), { ryous:50000 - pago, ultimaCompra:contratoId });
+  b.update(d(`fichas/${uid}`), { ryous:50000 - pago, ultimaCompra:compra });
 });
-const fechar = (uid, contratoId, estado, { recebe, premio = 5000, valor, tipo, de = ninja, contratos = 1 }) => lote(uid, (b, d) => {
+const fechar = (uid, contratoId, estado, { recebe, premio = 5000, valor, tipo, de = ninja, contratos = 1, compra = contratoId }) => lote(uid, (b, d) => {
   const mov = id("z");
   b.update(d(`contratos/${contratoId}`), { estado, destino:estado === "cumprido" ? "ninja" : "cliente", movimentoId:mov, fechadoEm:serverTimestamp() });
-  b.update(d(`fichas/${recebe}`), { ryous:50000 + premio, ultimaCompra:contratoId });
+  b.update(d(`fichas/${recebe}`), { ryous:50000 + premio, ultimaCompra:compra });
   if (valor === undefined) return;
   b.set(d(`fama/${de}`), { fichaId:de, nick:"ryuga", pontos:25 + valor, semana:0, entregas:0, movimentoId:mov });
   b.set(d(`fama/${de}/historico/${mov}`), { tipo, valor, antes:25, depois:25 + valor, motivo:"teste", autor:uid, criadoEm:serverTimestamp(), contratoId });
@@ -205,7 +208,27 @@ test("banco: criar contrato exige prender o prêmio, na própria ficha e na pró
   await assertFails(criar(cliente, id("A"), { dados:andamento() }));
   await assertFails(criar(rival, id("A")));
   await assertFails(criar(rival, id("A"), { sigilo:{ clienteId:rival, clienteAtivo:rival, clienteNick:"rival" } }));
+  await assertFails(criar(cliente, id("A"), { compra:id("A") }));
+  await assertFails(criar(cliente, id("A"), { guardar:false }));
   await assertSucceeds(criar(cliente, id("A")));
+});
+test("banco: o recibo na ficha não leva ao contrato, não serve para dois e devolve o prêmio uma vez só", async () => {
+  const lerRecibo = uid => getDoc(doc(comoConta(uid), `contratos_recibos/${recibo("A")}`));
+  for (const uid of [rival, ninja, adm]) await assertFails(lerRecibo(uid));
+  await gravar(`fichas/${cliente}`, { ...await ler(`fichas/${cliente}`), ryous:50000 });
+  await assertFails(criar(cliente, id("F")));
+  await assertFails(criar(cliente, id("F"), { guardar:false }));
+  await assertFails(fechar(cliente, id("A"), "cancelado", { recebe:cliente }));
+  await assertFails(fechar(cliente, id("A"), "cancelado", { recebe:cliente, compra:recibo("A"), premio:9000 }));
+  await assertSucceeds(fechar(cliente, id("A"), "cancelado", { recebe:cliente, compra:recibo("A") }));
+  await assertFails(updateDoc(doc(comoConta(cliente), `fichas/${cliente}`), { ryous:60000, ultimaCompra:recibo("A") }));
+  // O ninja devolve o prêmio e perde a Fama sem depender do cliente.
+  await gravar(`fichas/${cliente}`, { ...await ler(`fichas/${cliente}`), ryous:50000 });
+  await gravar(`contratos_recibos/${recibo("G")}`, { contratoId:id("G") });
+  await por(id("G"), andamento(), { recibo:recibo("G") });
+  await assertSucceeds(fechar(ninja, id("G"), "quebrado", { recebe:cliente, valor:-3, tipo:"quebra", compra:recibo("G") }));
+  await zerar();
+  await criar(cliente, id("A"));
 });
 test("banco: só cliente, ninja e ADM leem o sigilo", async () => {
   const sigilo = uid => getDoc(doc(comoConta(uid), `contratos_sigilo/${id("A")}`));

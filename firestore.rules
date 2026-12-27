@@ -378,13 +378,16 @@ service cloud.firestore {
     function premioDeContrato(userId) {
       let old = resource.data;
       let next = request.resource.data;
-      let antes = get(/databases/$(database)/documents/contratos/$(next.ultimaCompra)).data;
-      let depois = getAfter(/databases/$(database)/documents/contratos/$(next.ultimaCompra)).data;
+      // O ninja recebe pelo código do contrato; o cliente, pelo recibo, que ninguém consegue ligar ao contrato.
+      let recibo = /databases/$(database)/documents/contratos_recibos/$(next.ultimaCompra);
+      let contratoId = exists(recibo) ? get(recibo).data.contratoId : next.ultimaCompra;
+      let antes = get(/databases/$(database)/documents/contratos/$(contratoId)).data;
+      let depois = getAfter(/databases/$(database)/documents/contratos/$(contratoId)).data;
       return next.diff(old).affectedKeys().hasOnly(['ryous', 'ultimaCompra'])
         && contratoFechado(depois.estado) && !contratoFechado(antes.estado)
         && next.ryous == old.get('ryous', 0) + depois.premio
         && userId == (depois.destino == 'ninja' ? depois.ninjaId
-          : get(/databases/$(database)/documents/contratos_sigilo/$(next.ultimaCompra)).data.clienteId);
+          : get(/databases/$(database)/documents/contratos_sigilo/$(contratoId)).data.clienteId);
     }
 
     match /skill_purchase_rules/{skillId} {
@@ -915,7 +918,7 @@ service cloud.firestore {
     // Quem contratou e as instruções: só o cliente, o ninja que aceitou e a ADM leem.
     match /contratos_sigilo/{contratoId} {
       function sigiloValido(data) {
-        let campos = ['clienteId', 'clienteAtivo', 'clienteNick', 'vilaId', 'vilaNome', 'instrucoes'];
+        let campos = ['clienteId', 'clienteAtivo', 'clienteNick', 'vilaId', 'vilaNome', 'instrucoes', 'recibo'];
         return data.keys().hasAll(campos) && data.keys().hasOnly(campos)
           && !exists(/databases/$(database)/documents/contratos/$(contratoId))
           && getAfter(/databases/$(database)/documents/contratos/$(contratoId)).data.estado == 'aberto'
@@ -933,6 +936,15 @@ service cloud.firestore {
       allow update: if request.auth != null && ownsFicha(resource.data.clienteId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clienteAtivo']) && request.resource.data.clienteAtivo == null
         && contratoFechado(get(/databases/$(database)/documents/contratos/$(contratoId)).data.estado);
+    }
+
+    // A ficha é aberta a todos, então a do cliente guarda só este recibo. De qual contrato ele é, ninguém lê.
+    match /contratos_recibos/{recibo} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+        && recibo.matches('^recibo-[A-Za-z0-9]{20}$') && request.resource.data.keys().hasOnly(['contratoId'])
+        && !exists(/databases/$(database)/documents/contratos/$(request.resource.data.contratoId))
+        && getAfter(/databases/$(database)/documents/contratos_sigilo/$(request.resource.data.contratoId)).data.recibo == recibo;
     }
 
     // Contratos: o quadro é aberto a todos, sem o nome do cliente.
@@ -970,7 +982,8 @@ service cloud.firestore {
           && !exists(/databases/$(database)/documents/contratos_sigilo/$(contratoId)) && ownsFicha(cliente)
           // O prêmio sai da ficha agora e fica preso no contrato.
           && get(fichaDe(cliente)).data.ryous - getAfter(fichaDe(cliente)).data.ryous == d.premio
-          && getAfter(fichaDe(cliente)).data.ultimaCompra == contratoId;
+          && getAfter(fichaDe(cliente)).data.ultimaCompra == sigilo().recibo
+          && getAfter(/databases/$(database)/documents/contratos_recibos/$(sigilo().recibo)).data.contratoId == contratoId;
       }
 
       function aceite(d) {
@@ -987,7 +1000,8 @@ service cloud.firestore {
       function pagou(d, destino) {
         let quem = destino == 'ninja' ? d.ninjaId : sigilo().clienteId;
         return d.destino == destino && d.fechadoEm == request.time
-          && getAfter(fichaDe(quem)).data.ultimaCompra == contratoId
+          // Contratos de antes do recibo devolvem pelo próprio código.
+          && getAfter(fichaDe(quem)).data.ultimaCompra == (destino == 'ninja' ? contratoId : sigilo().get('recibo', contratoId))
           && getAfter(fichaDe(quem)).data.ryous == get(fichaDe(quem)).data.get('ryous', 0) + d.premio;
       }
       function comFama(d) {
@@ -1432,7 +1446,7 @@ service cloud.firestore {
 
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'fama', 'fama_pares', 'contratos', 'contratos_sigilo', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'fama', 'fama_pares', 'contratos', 'contratos_sigilo', 'contratos_recibos', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {
