@@ -13,7 +13,7 @@ import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
 import { endMission, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
-import { showRoutes } from "./admin-rota.js?v=2";
+import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=3";
 import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=1";
 
 let currentUID = null;
@@ -4658,9 +4658,8 @@ async function loadXPRequests() {
     // Rotas pendentes ligadas às cenas: mostram à ADM qual bento a viagem exigiu e se ele foi preparado na cena.
     const pendingRoutes = await getDocs(query(collection(db, "map_routes"), where("scenePending", "==", true)))
       .then(result => result.docs.map(item => item.data())).catch(error => { console.error("Falha ao carregar as rotas das cenas", error); return []; });
-    const bentoLines = request => pendingRoutes.filter(route => route.sceneId === request.id && route.bentoExigido).map(route => `<p style="padding:8px 10px;border:1px solid #ff6b5e;border-radius:7px;background:#4a1218;color:#ffe3df">🍱 Rota ${escapeHTML(route.name || "sem nome")}: exige ${Number(route.bentoQuantidade) > 1 && route.bentoEmCena ? `${Number(route.bentoQuantidade)} bentos` : "Bento"} ${escapeHTML(route.bentoExigido)}, ${route.bentoPessoas > 1 ? `1 para ${Number(route.bentoPessoas)} pessoas, feito por ${escapeHTML(route.bentoCozinheiroNick)}${route.bentoCozinheiroId ? ". Confira se o cozinheiro estava no local da partida" : ""}` : "1 por viajante"}. ${route.bentoEmCena
-      ? "<strong>Preparo na cena: confira se os recursos da receita existem.</strong>"
-      : `Usa ${escapeHTML(route.bentoNome || "bento")} do inventário.`}${route.companheiroNick ? ` Viajantes: ${escapeHTML(route.viajanteNick)} e ${escapeHTML(route.companheiroNick)}.` : ""}</p>`).join("");
+    const bentoLines = request => pendingRoutes.filter(route => route.sceneId === request.id).map(route =>
+      `<p><strong>🍱 ${escapeHTML(route.name || "Rota")}</strong> · ${escapeHTML(routeBentoSummary(route))}</p>`).join("");
 
     const renderRequests = (list, requestItems) => list.map(request => {
       const participants = soJutsu(request) ? "" : (request.participants || []).map(participant => {
@@ -4844,7 +4843,11 @@ async function showRequestRoutes(context) {
     const snapshot = await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", context.requestId)));
     if (!current() || snapshot.empty) return;
     panel.hidden = false;
-    await showRoutes(document.getElementById("xp-request-routes-list"), snapshot.docs.map(item => item.data()), current);
+    const logs = await getDocs(query(collection(db, "xp_logs"), where("requestId", "==", context.requestId)))
+      .then(result => result.docs.map(item => item.data()))
+      .catch(error => { console.error("Falha ao conferir gastos da cena", error); return null; });
+    if (!current()) return;
+    await showRoutes(document.getElementById("xp-request-routes-list"), snapshot.docs.map(item => item.data()), current, logs);
   } catch (error) {
     console.error("Falha ao carregar as rotas da cena", error);
     if (!current()) return;

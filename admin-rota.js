@@ -2,6 +2,7 @@
 // As rotas vêm de map_routes (gravadas pelo jogador no mapa): todo texto é escapado e todo ponto vira número antes de desenhar.
 import { db } from "./oauth.js";
 import { encounterText, routeEncounters } from "./rota-encontros.js?v=1";
+import { BENTO_KM, bentosNeeded } from "./mapa-provisoes.js?v=rotas1";
 import { collection, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const MAP_IMAGE = "assets/ninja-world-map.png";
@@ -141,7 +142,32 @@ function describe(route, { areas, bands, places }) {
   return { points, near, areas, encounters:routeEncounters(route, areas, bands), crossed:crossedAreas(points, areas), total:points.slice(1).reduce((sum, point, i) => sum + kmBetween(points[i], point), 0) };
 }
 
-function routeCard(route, info, index) {
+export function routeBentoSummary(route, logs = null) {
+  if (route.bentoDispensado) return "Bento dispensado";
+  const rank = route.bentoExigido;
+  if (!BENTO_KM[rank]) return "Provisões sem registro. Confira a viagem e o histórico antes de lançar gastos.";
+  const required = Number(route.bentoNecessarios) || (route.distanceKm > 0 ? bentosNeeded(rank, route.distanceKm) : 0);
+  const minimum = required ? `Exigência: ${required}× Rank ${rank} ou cobertura equivalente de rank superior` : `Rank mínimo: ${rank}. Quantidade a conferir`;
+  const group = route.bentoPessoas > 1 ? ` · preparo para ${route.bentoPessoas} pessoas${route.bentoCozinheiroNick ? ` por ${route.bentoCozinheiroNick}` : ""}` : "";
+  const selected = Array.isArray(route.bentoSelecionados) ? route.bentoSelecionados : [];
+  const selection = selected.length ? selected.map(item => `${item.quantidade}× ${item.nome} (${item.rank})`).join(", ")
+    : route.bentoItens?.length ? route.bentoNome || `${route.bentoItens.length} unidade(s) da bolsa` : "";
+  const relevant = logs?.filter(log => log.playerId === route.routeFichaId) || [];
+  const expenses = relevant.flatMap(log => log.itemsRemoved || []);
+  const ids = new Set(selected.length ? selected.map(item => item.itemId) : route.bentoItens || []);
+  const recorded = expenses.filter(item => ids.has(item.itemId));
+  const names = items => items.map(item => `${item.quantidade}× ${item.name}`).join(", ");
+  const preparation = route.bentoEmCena ? "Preparo informado na cena. Confira os ingredientes"
+    : selection ? `Selecionados: ${selection}`
+    : route.bentoNome ? `Registro antigo: ${route.bentoNome}, quantidade selecionada a conferir` : "Nenhum item da bolsa registrado na rota";
+  const history = logs === null ? "A seleção não é um débito. Confira o histórico antes de lançar"
+    : recorded.length ? `Itens selecionados já debitados nesta cena: ${names(recorded)}. Confira o total antes de lançar novamente`
+    : expenses.length ? `Outros gastos lançados nesta cena para essa ficha: ${names(expenses)}. Confira se incluem a viagem`
+    : "Nenhum gasto registrado para essa ficha nesta cena";
+  return `${minimum}${group}. ${preparation}. ${history}.`;
+}
+
+function routeCard(route, info, index, logs) {
   if (!info) return `<article class="rota-cena"><strong>🗺 ${esc(route.name || "Rota sem nome")}</strong><p>Esta rota não tem pontos válidos para desenhar.</p></article>`;
   const first = info.crossed[0]?.area.nome || "Área sem nome", last = info.crossed.at(-1)?.area.nome || "Área sem nome";
   const activity = [ACTIVITIES[route.atividade], route.rankAtividade ? `rank ${route.rankAtividade}` : "", DURATIONS[route.duracaoCena]].filter(Boolean).join(", ");
@@ -155,6 +181,7 @@ function routeCard(route, info, index) {
       <dt>Distância</dt><dd>≈ ${km(info.total)} · ${TYPES[route.type] || "Trilha"}</dd>
       <dt>Regiões</dt><dd>${info.crossed.map(item => `${esc(item.area.nome)} (${km(item.km)})`).join(", ") || "Sem região definida"}</dd>
       ${activity ? `<dt>Atividade</dt><dd>${esc(activity)}</dd>` : ""}
+      <dt>Bentos</dt><dd>${esc(routeBentoSummary(route, logs))}</dd>
       ${route.companheiroNick ? `<dt>Viajantes</dt><dd>${esc(route.viajanteNick)} e ${esc(route.companheiroNick)}</dd>` : ""}
     </dl>
     ${info.encounters.length ? `<div class="rota-encontros"><b>⚔ Encontros que a cena precisa contar (${info.encounters.length})</b><ol>${info.encounters.map(item => `<li>${esc(encounterText(item))}</li>`).join("")}</ol><small>O jogador pode lutar, fugir ou negociar.</small></div>` : ""}
@@ -175,13 +202,13 @@ function openWorld(route, info) {
 }
 
 // Desenha as rotas dentro de box. stillValid evita que uma cena aberta antes escreva por cima da atual.
-export async function showRoutes(box, routes, stillValid = () => true) {
+export async function showRoutes(box, routes, stillValid = () => true, logs = null) {
   box.innerHTML = '<p class="rota-legenda">Carregando o mapa da rota…</p>';
   try {
     const data = await loadMapData();
     if (!stillValid()) return;
     const infos = routes.map(route => describe(route, data));
-    box.innerHTML = routes.map((route, index) => routeCard(route, infos[index], index)).join("");
+    box.innerHTML = routes.map((route, index) => routeCard(route, infos[index], index, logs)).join("");
     box.querySelectorAll("[data-rota-ampliar]").forEach(button => button.addEventListener("click", () =>
       openWorld(routes[button.dataset.rotaAmpliar], infos[button.dataset.rotaAmpliar])));
   } catch (error) {

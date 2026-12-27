@@ -1721,13 +1721,15 @@ async function finishRoute() {
   help.textContent = "Conferindo o bento da viagem…";
   try {
     const scene = myScenes.find(item => item.id === routeDraftScene);
-    let bentoFields = {}, cookNeed = null;
+    const need = await routeBentoFor(points);
+    let bentoFields = need.waived ? { bentoDispensado:true }
+      : { bentoExigido:need.rank, bentoNecessarios:need.count };
+    let cookNeed = null;
     if (!isAdmin || routeProvisions.cookInScene) {
-      const need = await routeBentoFor(points);
       if (need.waived) {
         bentoFields = { bentoDispensado:true };
       } else if (routeProvisions.cookInScene) {
-        bentoFields = { bentoExigido:need.rank, bentoQuantidade:need.count, bentoEmCena:true };
+        Object.assign(bentoFields, { bentoQuantidade:need.count, bentoEmCena:true });
         cookNeed = need;
       } else {
         const check = await bentoCheck(need);
@@ -1740,10 +1742,16 @@ async function finishRoute() {
           showBentoNeed(need, true);
           return;
         }
-        const names = new Map();
-        check.picked.forEach(item => names.set(item.nome || "bento", (names.get(item.nome || "bento") || 0) + 1));
-        bentoFields = { bentoExigido:check.rank, bentoQuantidade:check.picked.length, bentoItemId:check.bento.id, bentoItens:check.picked.map(item => item.id).slice(0, 60),
-          bentoNome:[...names].map(([name, count]) => count > 1 ? `${count}× ${name}` : name).join(", ").slice(0, 200) };
+        const selected = new Map();
+        for (const item of check.picked) {
+          const entry = selected.get(item.id) || { itemId:item.id, nome:item.nome || "Bento", rank:item.ranking || item.rank || "E", quantidade:0 };
+          entry.quantidade++;
+          selected.set(item.id, entry);
+        }
+        const bentoSelecionados = [...selected.values()];
+        Object.assign(bentoFields, { bentoQuantidade:check.picked.length, bentoItemId:check.bento.id,
+          bentoItens:check.picked.map(item => item.id), bentoSelecionados,
+          bentoNome:bentoSelecionados.map(({ nome, quantidade }) => `${quantidade}× ${nome}`).join(", ").slice(0, 200) });
         if (routeProvisions.house) routeProvisions.cookNick = String(check.bento.compradoEm || "casa do mapa").slice(0, 80);
       }
     }
