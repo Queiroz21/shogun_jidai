@@ -3,6 +3,8 @@ import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, updateDoc } from "firebase/firestore";
+import fs from "node:fs";
+import { liberado, prediosQueFaltam, receitaDo } from "../../obras-vila.js";
 import { proximaEscala, scaleByMembers } from "../../vila-escalas.js";
 import { ate, comoConta, criarConta, encerrar, gravar, janela, ler, limpar, listar } from "./base.mjs";
 
@@ -27,6 +29,48 @@ test("escalas: mesma regra de antes e quanto falta para a próxima", () => {
   assert.equal(proximaEscala("povoado", [4, 2]).pct, 75);
   assert.equal(proximaEscala("pais", [1]).pct, null);
   assert.equal(proximaEscala("reino", [1]), null);
+});
+const catalogo = JSON.parse(fs.readFileSync(new URL("../../data/craft.json", import.meta.url))).predios;
+test("prédios por fase: mapa e catálogo iguais, nenhum livre, Kage no lugar do Prédio do Líder", () => {
+  const doMapa = [...fs.readFileSync(new URL("../../mapa.js", import.meta.url), "utf8").matchAll(/\{ id:"([a-z0-9-]+)", nome:"([^"]+)", fase:(\d), w:\d+, h:\d+, grupo:"([^"]+)"(?:, family:"([a-z0-9-]+)", nivel:(\d))?/g)]
+    .map(([, id, nome, fase, grupo, melhora, nivel]) => [id, nome, Number(fase), grupo, melhora, nivel && Number(nivel)]);
+  assert.deepEqual(doMapa, catalogo.map(({ id, nome, fase, grupo, melhora, nivel }) => [id, nome, fase, grupo, melhora, nivel]));
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(n => catalogo.filter(({ fase, melhora }) => fase === n && !melhora).length), [3, 11, 10, 12, 9, 8, 4]);
+  const nomes = (scale, construidos = [], prioridades) => {
+    const { abertos, proximos } = prediosQueFaltam(catalogo, construidos, { scale, prioridades });
+    return [abertos, proximos].map(lista => lista.map(({ id }) => id));
+  };
+  assert.equal(nomes("povoado")[0].length, 14);
+  for (const escala of ["povoado", "vilarejo"]) assert.ok(!nomes(escala, ["predio-do-lider"])[0].includes("predio-do-kage"), escala);
+  assert.ok(nomes("vilarejo", ["predio-do-lider"])[1].includes("predio-do-kage"));
+  assert.ok(nomes("aldeia", ["predio-do-lider"])[0].includes("predio-do-kage"));
+  assert.ok(!nomes("aldeia", ["predio-do-kage"])[0].some(id => /predio-do/.test(id)));
+  assert.deepEqual(receitaDo(catalogo.find(({ id }) => id === "predio-do-kage"), { scale:"aldeia" }).map(({ quantity }) => quantity), [45, 30, 20]);
+  // Prioridade antiga de fase à frente continua aberta, pelo preço da vila.
+  const sala = catalogo.find(({ id }) => id === "sala-dos-pergaminhos-proibidos"), vila = { scale:"povoado", prioridades:[sala.id] };
+  assert.ok(nomes("povoado", [], vila.prioridades)[0].includes(sala.id));
+  assert.equal(receitaDo(sala, vila)[0].quantity, 55);
+  assert.equal(receitaDo(sala, { scale:"povoado" })[0].quantity, 340);
+  assert.ok(!liberado(sala, { scale:"povoado" }));
+});
+test("no mapa: prédios por fase no editor e o Kage entra no lugar do Prédio do Líder", async () => {
+  await gravar("map_locations/obra", { ...await ler("map_locations/vila"), name:"Vila do Kage", scale:"aldeia", scaleLocked:true, x:20 });
+  await gravar("map_region_designs/obra", { locationId:"obra", pieces:[{ x:5, y:5, type:"v:predio-do-lider" }] });
+  const { pagina, abrir } = await janela("chefe");
+  await abrir("mapa.html");
+  await pagina.locator('.map-marker[data-id="obra"]').waitFor({ state:"attached" });
+  await pagina.evaluate(() => document.querySelector('.map-marker[data-id="obra"]').click());
+  await pagina.locator("#region-editor").waitFor();
+  await pagina.locator('#piece-palette [data-cat="predios"]').click();
+  const grupos = await pagina.locator("#tile-variants .village-group").allTextContents();
+  assert.equal(grupos.length, 8);
+  assert.match(grupos[1], /Fase 2 · Povoado/);
+  assert.match(grupos[7], /Melhorias/);
+  await foto({ pagina }, "obras-4-editor");
+  await pagina.locator('[data-tile-piece="v:predio-do-kage"]').click();
+  await pagina.locator('#region-grid .region-tile[data-x="6"][data-y="6"]').dispatchEvent("pointerdown", { button:0, bubbles:true });
+  await pagina.locator("#region-build-materials", { hasText:"1 obra(s) nova(s) no mapa: Prédio do Kage" }).waitFor({ state:"attached" });
+  await foto({ pagina }, "obras-5-kage");
 });
 test("só o líder escolhe, no máximo 2 prioridades", async () => {
   const salvar = (uid, dados) => updateDoc(doc(comoConta(uid), "map_locations/vila"), dados);

@@ -1,9 +1,9 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
-import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js";
+import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js?v=2";
 import { gatherLimit, itemReferencePrice, ryous } from "./economia-exploracao.js?v=coleta1";
 import { COLLECT_KINDS, collectTileFor as regionalTile, itemAreas as regionalAreas, RANK_ORDER, regionItems, regionPoints } from "./coleta-regioes.js?v=5";
 // Rotas: #regioes, #zona/<id>, (minas e locais novos vêm de data/coleta-mundo.json) #itens, #receitas, #predios, #regiao/<id>, #item/<id>, #local/<id>, #receita/<id>, #predio/<id>.
-const DATA_URL = "data/craft.json?v=caixas1";
+const DATA_URL = "data/craft.json?v=niveis1";
 const ZONES_URL = "data/zonas-mundo.json?v=clas3";  // 3 regiões por categoria em terra + o Grande Mar
 const COLETA_URL = "data/coleta-mundo.json?v=origem1";  // faixas de rank por área, minas, minérios e locais novos
 const claSlug = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -327,16 +327,15 @@ function constructionList(entry, phase) {
 }
 
 function buildingPage(entry) {
-  return `<p class="category">Prédio da vila · ${entry.fase ? `fase ${entry.fase}` : "livre"}${entry.melhora ? ` · melhoria de ${link("predio", entry.melhora, data.predios.find(p => p.id === entry.melhora)?.nome || entry.melhora)}` : ""}</p>
+  return `<p class="category">Prédio da vila · fase ${entry.fase}${entry.melhora ? ` · melhoria de ${link("predio", entry.melhora, data.predios.find(p => p.id === entry.melhora)?.nome || entry.melhora)}` : ""}</p>
     <h1>${esc(entry.nome)}</h1>
     <figure class="building-art"><img id="building-img" src="${buildingSrc(entry.id)}" alt="${esc(entry.nome)}" onerror="this.closest('figure').hidden=true">
       <figcaption>Cor do clã: ${BUILDING_COLORS.map((color, i) => `<button type="button" class="swatch swatch-${color}" data-color="${color}" aria-pressed="${i === 0}" title="${color}"></button>`).join("")}</figcaption></figure>
     <div class="content"><div><h2>Materiais de construção</h2>
-      ${entry.fase ? "" : `<label>Escala atual da vila <select id="building-scale">${villageConstructionScale.map(({ name }, index) => `<option value="${index + 1}">${name}</option>`).join("")}</select></label>`}
-      <ul class="chain" id="building-materials">${constructionList(entry, entry.fase || 1)}</ul>
+      <ul class="chain" id="building-materials">${constructionList(entry, entry.fase)}</ul>
       <p>Qualquer madeira ou minério que alcance o rank indicado serve. Procure na sua região ou negocie o lote com um NPC, que não segue o <a href="exploracao.html#limite-de-coleta">limite da coleta direta</a>. Registre as entradas no estoque da vila antes de construir.</p>
       <p>Se um membro com Senjutsu e Mokuton liberado participar, líder ou vice pode registrar a contribuição no mapa e dispensar a madeira. Os outros materiais continuam exigidos.</p>
-    </div>${facts([["Id", `<code>${esc(entry.id)}</code>`], ["Fase", entry.fase ? String(entry.fase) : "livre"], ["Grupo", esc(entry.grupo)], ["Nível", entry.nivel ? String(entry.nivel) : ""]])}</div>`;
+    </div>${facts([["Id", `<code>${esc(entry.id)}</code>`], ["Fase", String(entry.fase)], ["Grupo", esc(entry.grupo)], ["Nível", entry.nivel ? String(entry.nivel) : ""]])}</div>`;
 }
 
 function overview(tab) {
@@ -347,7 +346,7 @@ function overview(tab) {
     receitas:["Receitas", "Receitas V1 (E a C) e V2 (B a SS), com a cadeia de coleta de cada ingrediente."],
     predios:["Prédios", `${data.predios.length} prédios da vila. Do Povoado em diante, as obras pedem lotes maiores de madeira, minérios e insumos. Divida a coleta em cenas e negocie materiais de outras regiões quando necessário.`]
   }[tab];
-  const gallery = tab === "predios" ? `<div class="building-grid">${data.predios.map(e => `<a href="#predio/${e.id}"><img src="${buildingSrc(e.id)}" alt="" loading="lazy" onerror="this.hidden=true"><span>${esc(e.nome)}</span><small>${e.fase ? `fase ${e.fase}` : "livre"}</small></a>`).join("")}</div>`
+  const gallery = tab === "predios" ? `<div class="building-grid">${data.predios.map(e => `<a href="#predio/${e.id}"><img src="${buildingSrc(e.id)}" alt="" loading="lazy" onerror="this.hidden=true"><span>${esc(e.nome)}</span><small>fase ${e.fase}</small></a>`).join("")}</div>`
     : tab === "itens" ? '<div id="item-gallery" class="item-gallery"></div>'
     : ["regioes", "locais"].includes(tab) ? worldMap() : "";
   const rule = ["regioes", "locais"].includes(tab)
@@ -367,7 +366,7 @@ function entries(tab) {
     text:[e.nome, e.descricao, ...e.recursos.map(r => item.get(r.item)?.nome)].join(" ")
   }));
   if (tab === "receitas") return data.receitas.map(e => ({ href:`#receita/${e.id}`, label:item.get(e.produz.item).nome, sub:`${e.versao} · rank ${e.rank}`, rank:e.rank, text:item.get(e.produz.item).nome }));
-  if (tab === "predios") return data.predios.map(e => ({ thumb:buildingSrc(e.id), href:`#predio/${e.id}`, label:e.nome, sub:e.fase ? `fase ${e.fase}` : `livre · ${e.grupo}`, text:e.nome }));
+  if (tab === "predios") return data.predios.map(e => ({ thumb:buildingSrc(e.id), href:`#predio/${e.id}`, label:e.nome, sub:`fase ${e.fase}`, text:e.nome }));
   const group = ITEM_GROUPS[currentItemGroup];
   return data.itens.filter(e => !group || group.types.includes(e.tipo))
     .map(e => ({ entry:e, thumb:spriteSrc(e), href:`#item/${e.id}`, label:e.nome, sub:`${TYPE_LABEL[e.tipo] || e.tipo}${e.rank ? " · " + e.rank : ""}`, rank:e.rank, type:e.tipo, regions:e.regioes, text:[e.nome, ...e.aliases, e.funcao].join(" ") }));
@@ -421,9 +420,6 @@ function route(keepScroll) {
   article.innerHTML = (currentTab === "itens" ? `<nav class="craft-tabs item-tabs" aria-label="Categorias de itens">
     ${groupLinks.map(([key, label]) => `<a href="#itens${key ? "/" + key : ""}"${key === currentItemGroup ? ' aria-current="page"' : ""}>${esc(label)}</a>`).join("")}
   </nav>` : "") + page;
-  document.getElementById("building-scale")?.addEventListener("change", event => {
-    document.getElementById("building-materials").innerHTML = constructionList(building.get(id), Number(event.target.value));
-  });
   renderList();
   if (raw && keepScroll !== true) window.scrollTo({ top:0 });
   // #zona/<id>/madeira abre a região já na lista dela.

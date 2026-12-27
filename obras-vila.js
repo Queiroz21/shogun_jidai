@@ -1,5 +1,5 @@
 // Obras da vila: prédios que ainda dá para construir, quanto falta de cada material e as prioridades do líder.
-import { constructionMaterialLabel, constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=ap1";
+import { constructionMaterialLabel, constructionRecipe, usefulForConstruction } from "./construcao-vila.js?v=2";
 import { AP } from "./ap-regras.js?v=ap2";
 import { proximaEscala, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
 
@@ -7,18 +7,20 @@ export const MAX_PRIORIDADES = 2;
 // Igual a prioridadesDaVila em firestore.rules. Vila que ainda usa o campo antigo tem uma obra só.
 export const prioridadesDa = vila => vila?.prioridades ?? (vila?.obraAtual ? [vila.obraAtual] : []);
 export const faseDa = vila => Math.max(1, VILLAGE_SCALES.findIndex(({ id }) => id === vila.scale) + 1);
-export const receitaDo = (predio, vila) => constructionRecipe(predio, predio.fase || faseDa(vila));
+// Prioridade já escolhida pelo líder continua valendo mesmo se o prédio for de uma fase à frente, pelo preço da fase da vila.
+export const liberado = (predio, vila) => predio.fase <= faseDa(vila) || prioridadesDa(vila).includes(predio.id);
+export const receitaDo = (predio, vila) => constructionRecipe(predio, liberado(predio, vila) ? Math.min(predio.fase, faseDa(vila)) : predio.fase);
 
 const NOMES_ANTIGOS = { "base-anbu-avancada":"base-anbu" };
 // Separa os prédios que faltam entre os que já dão para construir e os que a próxima fase libera.
 // Um nível novo só aparece quando o anterior está de pé, e some o prédio cuja melhoria já existe.
-export function prediosQueFaltam(predios, construidos, fase) {
+export function prediosQueFaltam(predios, construidos, vila) {
   const feitos = new Set(construidos.map(id => NOMES_ANTIGOS[id] ?? id));
   const familia = predio => predio.melhora ?? predio.id, nivel = predio => predio.nivel ?? 1;
   const niveis = new Map();
   for (const predio of predios) if (feitos.has(predio.id)) niveis.set(familia(predio), Math.max(niveis.get(familia(predio)) ?? 0, nivel(predio)));
   const faltam = predios.filter(predio => nivel(predio) === (niveis.get(familia(predio)) ?? 0) + 1);
-  return { abertos:faltam.filter(predio => predio.fase <= fase), proximos:faltam.filter(predio => predio.fase === fase + 1) };
+  return { abertos:faltam.filter(predio => liberado(predio, vila)), proximos:faltam.filter(predio => predio.fase === faseDa(vila) + 1 && !liberado(predio, vila)) };
 }
 
 // Quanto do estoque já serve para cada linha da receita. 100% só quando não falta nada.
@@ -48,7 +50,7 @@ function barra(pct, rotulo) {
 // { vila, predios, construidos, saldos, catalogo, itens, clas, pessoas, doar({ predio, linha, prioridade, falta, itens }) }
 export function mostrarObras(caixa, { vila, predios, construidos, saldos, catalogo, itens, clas, pessoas, doar }) {
   const fase = faseDa(vila), escala = VILLAGE_SCALES[fase - 1];
-  const { abertos, proximos } = prediosQueFaltam(predios, construidos, fase);
+  const { abertos, proximos } = prediosQueFaltam(predios, construidos, vila);
   const prioridades = prioridadesDa(vila).map(id => abertos.find(predio => predio.id === id)).filter(Boolean);
   const obras = abertos.map(predio => ({ predio, ...andamento(receitaDo(predio, vila), saldos, catalogo) }));
 
@@ -92,8 +94,8 @@ export function mostrarObras(caixa, { vila, predios, construidos, saldos, catalo
     evolucao.append(el("small", `Regra: ${passo.proxima.rule}. Hoje a vila tem ${pessoas} ${pessoas === 1 ? "pessoa" : "pessoas"} de ${clas.size} ${clas.size === 1 ? "clã" : "clãs"}.${
       vila.scaleLocked || passo.pct === null ? " Nesta vila, quem marca a subida é a ADM." : ""}`));
   }
-  const daFase = predios.filter(predio => predio.grupo === "fase" && predio.fase <= fase);
-  const faltamDaFase = abertos.filter(predio => predio.grupo === "fase").length;
+  const daFase = predios.filter(predio => !predio.melhora && predio.fase <= fase);
+  const faltamDaFase = abertos.filter(predio => daFase.includes(predio)).length;
   evolucao.append(el("small", `Prédios até esta fase: ${daFase.length - faltamDaFase} de ${daFase.length} de pé.`));
 
   const partes = [evolucao];
@@ -111,7 +113,7 @@ export function mostrarObras(caixa, { vila, predios, construidos, saldos, catalo
   resto.open = !prioridades.length;
   resto.append(el("summary", `Outros prédios que dá para construir (${outras.length})`), el("p", "Doar para eles não dá o bônus de prioridade, mas rende a AP normal e ajuda a vila."), grade(outras.map(obra => cartao(obra, false))));
   partes.push(resto);
-  if (proximos.length) partes.push(el("p", `A próxima fase libera: ${proximos.map(({ nome }) => nome).join(", ")}.`, "obra-proximos"));
+  if (proximos.length) partes.push(el("p", `A próxima fase libera: ${proximos.map(({ nome, melhora }) => melhora === "predio-do-lider" ? `${nome} (o Prédio do Líder vira ele, no mesmo lugar)` : nome).join(", ")}.`, "obra-proximos"));
   partes.push(el("small", "O estoque é um só: a porcentagem conta tudo o que está nele, e construir um prédio gasta o material dos outros."));
   caixa.replaceChildren(...partes);
   return abertos;

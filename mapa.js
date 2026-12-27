@@ -4,7 +4,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/f
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { bentoName, bentoRecipeId, bentoWaiver, groupAmount, groupCookIssue, routeBentoRank } from "./mapa-provisoes.js?v=cozinheiro1";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
-import { constructionMaterialLabel, constructionRecipe, newConstructionPieces, planConstruction } from "./construcao-vila.js";
+import { constructionMaterialLabel, newConstructionPieces, planConstruction } from "./construcao-vila.js?v=2";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=paradas1";
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
@@ -16,6 +16,7 @@ import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-v
 import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=convites1";
 import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=convites1";
 import { scaleByMembers, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
+import { faseDa, liberado, receitaDo } from "./obras-vila.js?v=2";
 import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=convites1";
 
 requireAuth();
@@ -221,7 +222,8 @@ function villageCovering(point) {
 }
 // ---------- Prédios da vila (sprites do usuário, por fase; o telhado segue a cor da vila) ----------
 // Peça `v:<id>` guardada só no canto de cima, à esquerda; ocupa ceil(w/34) × ceil(h/34) quadrados.
-// fase 0 = livre (qualquer fase). Níveis (`family` + `nivel`) melhoram o prédio no mesmo lugar.
+// Fases da lista do Sr. Queiroz (docs/escalas-de-evolucao-do-mapa.md). Níveis (`family` + `nivel`) melhoram o prédio no mesmo lugar.
+// Mudou aqui, muda também em data/craft.json (predios).
 const VILLAGE_BUILDINGS = [
   { id:"residencia-do-lider", nome:"Residência do Líder", fase:1, w:162, h:102, grupo:"fase" },
   { id:"area-de-treinamento-basica", nome:"Área de Treinamento Básica", fase:1, w:174, h:102, grupo:"fase" },
@@ -232,7 +234,7 @@ const VILLAGE_BUILDINGS = [
   { id:"central-de-missoes", nome:"Central de Missões", fase:2, w:193, h:99, grupo:"fase" },
   { id:"residencias-dos-ninjas", nome:"Residências dos Ninjas", fase:2, w:221, h:87, grupo:"fase" },
   { id:"loja-de-suprimentos", nome:"Loja de Suprimentos", fase:2, w:185, h:104, grupo:"fase" },
-  { id:"predio-do-kage", nome:"Prédio do Kage", fase:3, w:225, h:173, grupo:"fase" },
+  { id:"predio-do-kage", nome:"Prédio do Kage", fase:4, w:225, h:173, grupo:"nivel", family:"predio-do-lider", nivel:2 },
   { id:"departamento-de-inteligencia", nome:"Departamento de Inteligência", fase:3, w:185, h:129, grupo:"fase" },
   { id:"academia-ninja", nome:"Academia Ninja", fase:3, w:237, h:138, grupo:"fase" },
   { id:"campos-de-treino", nome:"Campos de Treino", fase:3, w:258, h:133, grupo:"fase" },
@@ -263,32 +265,32 @@ const VILLAGE_BUILDINGS = [
   { id:"departamento-de-inteligencia-nivel-3", nome:"Departamento de Inteligência · nível 3", fase:5, w:265, h:228, grupo:"nivel", family:"departamento-de-inteligencia", nivel:3 },
   { id:"academia-ninja-nivel-2", nome:"Academia Ninja · nível 2", fase:5, w:264, h:177, grupo:"nivel", family:"academia-ninja", nivel:2 },
   { id:"hospital-ninja-nivel-2", nome:"Hospital Ninja · nível 2", fase:5, w:277, h:225, grupo:"nivel", family:"hospital-ninja", nivel:2 },
-  { id:"campo-de-ninjutsu", nome:"Campo de Ninjutsu", fase:0, w:253, h:129, grupo:"Treino" },
-  { id:"area-de-genjutsu", nome:"Área de Genjutsu", fase:0, w:246, h:199, grupo:"Treino" },
-  { id:"arena-de-combate", nome:"Arena de Combate", fase:0, w:240, h:124, grupo:"Treino" },
-  { id:"zona-de-testes-proibidos", nome:"Zona de Testes Proibidos", fase:0, w:272, h:135, grupo:"Treino" },
-  { id:"floresta-de-treinamento", nome:"Floresta de Treinamento", fase:0, w:278, h:143, grupo:"Treino" },
-  { id:"sala-de-fuinjutsu", nome:"Sala de Fūinjutsu", fase:0, w:228, h:137, grupo:"Pesquisa" },
-  { id:"centro-medico-experimental", nome:"Centro Médico Experimental", fase:0, w:251, h:174, grupo:"Pesquisa" },
-  { id:"departamento-de-armas-ninja", nome:"Departamento de Armas Ninja", fase:0, w:246, h:159, grupo:"Pesquisa" },
-  { id:"centro-de-regeneracao-de-chakra", nome:"Centro de Regeneração de Chakra", fase:0, w:271, h:195, grupo:"Saúde" },
-  { id:"ala-de-cirurgia-avancada", nome:"Ala de Cirurgia Avançada", fase:0, w:275, h:160, grupo:"Saúde" },
-  { id:"casa-de-reabilitacao", nome:"Casa de Reabilitação", fase:0, w:237, h:130, grupo:"Saúde" },
-  { id:"pousada", nome:"Pousada", fase:0, w:259, h:158, grupo:"Vida civil" },
-  { id:"restaurante-e-casa-de-cha", nome:"Restaurante e Casa de Chá", fase:0, w:250, h:163, grupo:"Vida civil" },
-  { id:"oficina-de-ferreiro", nome:"Oficina de Ferreiro", fase:0, w:237, h:165, grupo:"Vida civil" },
-  { id:"banca-de-informacoes", nome:"Banca de Informações", fase:0, w:242, h:159, grupo:"Vida civil" },
-  { id:"biblioteca-ninja", nome:"Biblioteca Ninja", fase:0, w:264, h:202, grupo:"Vida civil" },
-  { id:"portoes-fortificados", nome:"Portões Fortificados", fase:0, w:264, h:114, grupo:"Defesa" },
-  { id:"posto-de-sentinelas", nome:"Posto de Sentinelas", fase:0, w:221, h:124, grupo:"Defesa" },
-  { id:"barreiras-sensoriais", nome:"Barreiras Sensoriais", fase:0, w:252, h:145, grupo:"Defesa" },
-  { id:"sala-de-interrogatorio", nome:"Sala de Interrogatório", fase:0, w:207, h:134, grupo:"Operações" },
-  { id:"base-de-rastreamento", nome:"Base de Rastreamento", fase:0, w:278, h:127, grupo:"Operações" },
-  { id:"departamento-de-criptografia", nome:"Departamento de Criptografia", fase:0, w:251, h:151, grupo:"Operações" },
-  { id:"zona-de-invocacao", nome:"Zona de Invocação", fase:0, w:236, h:222, grupo:"Especiais" },
-  { id:"sala-dos-pergaminhos-proibidos", nome:"Sala dos Pergaminhos Proibidos", fase:0, w:232, h:197, grupo:"Especiais" },
-  { id:"estabulos-ninja", nome:"Estábulos Ninja", fase:0, w:253, h:156, grupo:"Logística" },
-  { id:"centro-de-transporte", nome:"Centro de Transporte", fase:0, w:269, h:141, grupo:"Logística" }
+  { id:"campo-de-ninjutsu", nome:"Campo de Ninjutsu", fase:3, w:253, h:129, grupo:"Treino" },
+  { id:"area-de-genjutsu", nome:"Área de Genjutsu", fase:4, w:246, h:199, grupo:"Treino" },
+  { id:"arena-de-combate", nome:"Arena de Combate", fase:3, w:240, h:124, grupo:"Treino" },
+  { id:"zona-de-testes-proibidos", nome:"Zona de Testes Proibidos", fase:6, w:272, h:135, grupo:"Treino" },
+  { id:"floresta-de-treinamento", nome:"Floresta de Treinamento", fase:2, w:278, h:143, grupo:"Treino" },
+  { id:"sala-de-fuinjutsu", nome:"Sala de Fūinjutsu", fase:4, w:228, h:137, grupo:"Pesquisa" },
+  { id:"centro-medico-experimental", nome:"Centro Médico Experimental", fase:5, w:251, h:174, grupo:"Pesquisa" },
+  { id:"departamento-de-armas-ninja", nome:"Departamento de Armas Ninja", fase:4, w:246, h:159, grupo:"Pesquisa" },
+  { id:"centro-de-regeneracao-de-chakra", nome:"Centro de Regeneração de Chakra", fase:5, w:271, h:195, grupo:"Saúde" },
+  { id:"ala-de-cirurgia-avancada", nome:"Ala de Cirurgia Avançada", fase:5, w:275, h:160, grupo:"Saúde" },
+  { id:"casa-de-reabilitacao", nome:"Casa de Reabilitação", fase:4, w:237, h:130, grupo:"Saúde" },
+  { id:"pousada", nome:"Pousada", fase:2, w:259, h:158, grupo:"Vida civil" },
+  { id:"restaurante-e-casa-de-cha", nome:"Restaurante e Casa de Chá", fase:2, w:250, h:163, grupo:"Vida civil" },
+  { id:"oficina-de-ferreiro", nome:"Oficina de Ferreiro", fase:2, w:237, h:165, grupo:"Vida civil" },
+  { id:"banca-de-informacoes", nome:"Banca de Informações", fase:2, w:242, h:159, grupo:"Vida civil" },
+  { id:"biblioteca-ninja", nome:"Biblioteca Ninja", fase:3, w:264, h:202, grupo:"Vida civil" },
+  { id:"portoes-fortificados", nome:"Portões Fortificados", fase:4, w:264, h:114, grupo:"Defesa" },
+  { id:"posto-de-sentinelas", nome:"Posto de Sentinelas", fase:3, w:221, h:124, grupo:"Defesa" },
+  { id:"barreiras-sensoriais", nome:"Barreiras Sensoriais", fase:5, w:252, h:145, grupo:"Defesa" },
+  { id:"sala-de-interrogatorio", nome:"Sala de Interrogatório", fase:4, w:207, h:134, grupo:"Operações" },
+  { id:"base-de-rastreamento", nome:"Base de Rastreamento", fase:4, w:278, h:127, grupo:"Operações" },
+  { id:"departamento-de-criptografia", nome:"Departamento de Criptografia", fase:5, w:251, h:151, grupo:"Operações" },
+  { id:"zona-de-invocacao", nome:"Zona de Invocação", fase:6, w:236, h:222, grupo:"Especiais" },
+  { id:"sala-dos-pergaminhos-proibidos", nome:"Sala dos Pergaminhos Proibidos", fase:6, w:232, h:197, grupo:"Especiais" },
+  { id:"estabulos-ninja", nome:"Estábulos Ninja", fase:3, w:253, h:156, grupo:"Logística" },
+  { id:"centro-de-transporte", nome:"Centro de Transporte", fase:3, w:269, h:141, grupo:"Logística" }
 ].map(item => ({ ...item, cols:Math.ceil(item.w / 34), rows:Math.ceil(item.h / 34) }));
 const VILLAGE_BUILDING_BY_ID = new Map(VILLAGE_BUILDINGS.map(item => [item.id, item]));
 VILLAGE_BUILDING_BY_ID.set("base-anbu-avancada", VILLAGE_BUILDING_BY_ID.get("base-anbu"));  // nome antigo
@@ -296,9 +298,7 @@ VILLAGE_BUILDING_BY_ID.set("base-anbu-avancada", VILLAGE_BUILDING_BY_ID.get("bas
 const ROAD_STOPS = { restaurante:{ building:"restaurante", color:"laranja" }, "casa-de-cha":{ building:"restaurante-e-casa-de-cha", color:"verde" } };
 VILLAGE_BUILDING_BY_ID.set("restaurante", { ...VILLAGE_BUILDING_BY_ID.get("restaurante-e-casa-de-cha"), id:"restaurante", nome:"Restaurante" });  // fora do catálogo das vilas
 const buildingFamily = info => info.family || info.id;
-const villagePhase = home => VILLAGE_SCALES.indexOf(villageScale(home)) + 1;
 const villageBuildingOf = type => type?.startsWith("v:") ? VILLAGE_BUILDING_BY_ID.get(type.slice(2)) || null : null;
-const recipeForBuilding = (building, home) => constructionRecipe(building, building.fase || villagePhase(home));
 const villageBuildingSrc = (id, home) => `assets/predios/${id}-${ROAD_STOPS[home?.type]?.color || villageColor(home).id}.png?v=predios2`;
 // Prédio da vila que cobre o quadrado (x,y), se houver: { x, y (canto), info }.
 function villageBuildingAt(pieces, x, y) {
@@ -2165,19 +2165,18 @@ function renderTileVariants() {
   const { manifest } = regionTileset;
   let items;
   if (tileCategory === "predios") {
-    const home = homeOf(currentRegion), phase = villagePhase(home);
+    const home = homeOf(currentRegion), phase = faseDa(home);
     const scaleLabel = fase => VILLAGE_SCALES[fase - 1]?.label || "";
     const button = info => {
-      const locked = !isAdmin && info.fase > phase;
-      return `<button type="button" class="tile-variant building-variant village-variant${selectedPiece === `v:${info.id}` ? " active" : ""}" data-tile-piece="v:${info.id}" ${locked ? "disabled" : ""} title="${escapeHtml(info.nome)} · ${info.fase ? `fase ${info.fase} (${scaleLabel(info.fase)})` : "livre"} · ${info.cols}×${info.rows}${locked ? " · bloqueado" : ""}" style="background-image:url('${villageBuildingSrc(info.id, home)}')"><span>${escapeHtml(info.nome)}${locked ? ` 🔒 ${scaleLabel(info.fase)}` : ""}</span></button>`;
+      const locked = !isAdmin && !liberado(info, home);
+      return `<button type="button" class="tile-variant building-variant village-variant${selectedPiece === `v:${info.id}` ? " active" : ""}" data-tile-piece="v:${info.id}" ${locked ? "disabled" : ""} title="${escapeHtml(info.nome)} · fase ${info.fase} (${scaleLabel(info.fase)}) · ${info.cols}×${info.rows}${locked ? " · bloqueado" : ""}" style="background-image:url('${villageBuildingSrc(info.id, home)}')"><span>${escapeHtml(info.nome)}${locked ? ` 🔒 ${scaleLabel(info.fase)}` : ""}</span></button>`;
     };
     const section = (title, list) => list.length ? `<h4 class="village-group">${escapeHtml(title)}</h4>${list.map(button).join("")}` : "";
     items = [
-      ...VILLAGE_SCALES.map((scale, index) => section(`Fase ${index + 1} · ${scale.label}`, VILLAGE_BUILDINGS.filter(info => info.grupo === "fase" && info.fase === index + 1))),
-      section("Melhorias (toque em cima do prédio que já existe)", VILLAGE_BUILDINGS.filter(info => info.grupo === "nivel")),
-      ...[...new Set(VILLAGE_BUILDINGS.filter(info => !info.fase).map(info => info.grupo))].map(group => section(`Livres · ${group}`, VILLAGE_BUILDINGS.filter(info => !info.fase && info.grupo === group)))
+      ...VILLAGE_SCALES.map((scale, index) => section(`Fase ${index + 1} · ${scale.label}`, VILLAGE_BUILDINGS.filter(info => !info.family && info.fase === index + 1))),
+      section("Melhorias (toque em cima do prédio que já existe)", VILLAGE_BUILDINGS.filter(info => info.family))
     ];
-    document.getElementById("tile-zone-note").textContent = `Prédios até a fase ${phase} (${villageScale(home).label}); os das fases seguintes liberam quando a vila sobe. Os livres podem ser feitos em qualquer fase. Toque no mapa onde fica o canto de cima, à esquerda; para melhorar, escolha o nível e toque em cima do prédio.`;
+    document.getElementById("tile-zone-note").textContent = `Prédios até a fase ${phase} (${villageScale(home).label}); os das fases seguintes liberam quando a vila sobe. Toque no mapa onde fica o canto de cima, à esquerda; para melhorar, escolha o nível e toque em cima do prédio.`;
     container.innerHTML = items.join("");
     return;
   }
@@ -2441,7 +2440,7 @@ function renderSelectedConstruction() {
   });
   const added = newConstructionPieces(savedRegionPieces, draft).map(piece => villageBuildingOf(piece.type)).filter(Boolean);
   if (added.length) funding.open = true;
-  const requirements = added.flatMap(building => recipeForBuilding(building, home));
+  const requirements = added.flatMap(building => receitaDo(building, home));
   const mokuton = document.getElementById("region-build-mokuton").value;
   const budget = document.getElementById("region-build-budget");
   const status = document.getElementById("region-build-status");
@@ -2718,7 +2717,7 @@ document.getElementById("save-region").addEventListener("click", async event => 
             }
           }
           const [balances, catalog] = await Promise.all([villageBalances(home.id), stockEntries()]);
-          const requirements = added.flatMap(building => recipeForBuilding(building, liveHome));
+          const requirements = added.flatMap(building => receitaDo(building, liveHome));
           const costs = planConstruction(requirements, balances, catalog, Boolean(contributor));
           const reason = `${contributor ? `Senjutsu com Mokuton de ${contributorName} · ` : ""}Construção: ${added.map(building => building.nome).join(", ")}`.slice(0, 160);
           await stageStockChanges(transaction, [...costs].map(([itemId, quantity]) => ({

@@ -19,7 +19,8 @@ const supplies = [
 export function constructionRecipe(building, phase) {
   const tier = villageConstructionScale[phase - 1];
   const [, itemId, supply] = phase > 1 && supplies.find(([pattern]) => pattern.test(building.id)) || [null, "argila", "Argila"];
-  const multiplier = building.nivel > 1 ? .65 : 1;
+  // Melhoria custa 65% de um prédio novo da fase. O Prédio do Líder virar Prédio do Kage é evolução, com custo baixo (30%).
+  const multiplier = building.id === "predio-do-kage" ? .3 : building.nivel > 1 ? .65 : 1;
   const quantity = value => Math.ceil(value * multiplier / 5) * 5;
   return [
     { kind:"wood", rank:tier.woodRank, quantity:phase === 1 ? tier.wood : quantity(tier.wood) },

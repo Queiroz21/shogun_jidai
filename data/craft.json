@@ -7945,8 +7945,10 @@
   {
    "id": "predio-do-kage",
    "nome": "Prédio do Kage",
-   "fase": 3,
-   "grupo": "fase",
+   "fase": 4,
+   "grupo": "nivel",
+   "melhora": "predio-do-lider",
+   "nivel": 2,
    "construcao": {
     "status": "pendente",
     "materiais": [],
@@ -8302,7 +8304,7 @@
   {
    "id": "campo-de-ninjutsu",
    "nome": "Campo de Ninjutsu",
-   "fase": 0,
+   "fase": 3,
    "grupo": "Treino",
    "construcao": {
     "status": "pendente",
@@ -8313,7 +8315,7 @@
   {
    "id": "area-de-genjutsu",
    "nome": "Área de Genjutsu",
-   "fase": 0,
+   "fase": 4,
    "grupo": "Treino",
    "construcao": {
     "status": "pendente",
@@ -8324,7 +8326,7 @@
   {
    "id": "arena-de-combate",
    "nome": "Arena de Combate",
-   "fase": 0,
+   "fase": 3,
    "grupo": "Treino",
    "construcao": {
     "status": "pendente",
@@ -8335,7 +8337,7 @@
   {
    "id": "zona-de-testes-proibidos",
    "nome": "Zona de Testes Proibidos",
-   "fase": 0,
+   "fase": 6,
    "grupo": "Treino",
    "construcao": {
     "status": "pendente",
@@ -8346,7 +8348,7 @@
   {
    "id": "floresta-de-treinamento",
    "nome": "Floresta de Treinamento",
-   "fase": 0,
+   "fase": 2,
    "grupo": "Treino",
    "construcao": {
     "status": "pendente",
@@ -8357,7 +8359,7 @@
   {
    "id": "sala-de-fuinjutsu",
    "nome": "Sala de Fūinjutsu",
-   "fase": 0,
+   "fase": 4,
    "grupo": "Pesquisa",
    "construcao": {
     "status": "pendente",
@@ -8368,7 +8370,7 @@
   {
    "id": "centro-medico-experimental",
    "nome": "Centro Médico Experimental",
-   "fase": 0,
+   "fase": 5,
    "grupo": "Pesquisa",
    "construcao": {
     "status": "pendente",
@@ -8379,7 +8381,7 @@
   {
    "id": "departamento-de-armas-ninja",
    "nome": "Departamento de Armas Ninja",
-   "fase": 0,
+   "fase": 4,
    "grupo": "Pesquisa",
    "construcao": {
     "status": "pendente",
@@ -8390,7 +8392,7 @@
   {
    "id": "centro-de-regeneracao-de-chakra",
    "nome": "Centro de Regeneração de Chakra",
-   "fase": 0,
+   "fase": 5,
    "grupo": "Saúde",
    "construcao": {
     "status": "pendente",
@@ -8401,7 +8403,7 @@
   {
    "id": "ala-de-cirurgia-avancada",
    "nome": "Ala de Cirurgia Avançada",
-   "fase": 0,
+   "fase": 5,
    "grupo": "Saúde",
    "construcao": {
     "status": "pendente",
@@ -8412,7 +8414,7 @@
   {
    "id": "casa-de-reabilitacao",
    "nome": "Casa de Reabilitação",
-   "fase": 0,
+   "fase": 4,
    "grupo": "Saúde",
    "construcao": {
     "status": "pendente",
@@ -8423,7 +8425,7 @@
   {
    "id": "pousada",
    "nome": "Pousada",
-   "fase": 0,
+   "fase": 2,
    "grupo": "Vida civil",
    "construcao": {
     "status": "pendente",
@@ -8434,7 +8436,7 @@
   {
    "id": "restaurante-e-casa-de-cha",
    "nome": "Restaurante e Casa de Chá",
-   "fase": 0,
+   "fase": 2,
    "grupo": "Vida civil",
    "construcao": {
     "status": "pendente",
@@ -8445,7 +8447,7 @@
   {
    "id": "oficina-de-ferreiro",
    "nome": "Oficina de Ferreiro",
-   "fase": 0,
+   "fase": 2,
    "grupo": "Vida civil",
    "construcao": {
     "status": "pendente",
@@ -8456,7 +8458,7 @@
   {
    "id": "banca-de-informacoes",
    "nome": "Banca de Informações",
-   "fase": 0,
+   "fase": 2,
    "grupo": "Vida civil",
    "construcao": {
     "status": "pendente",
@@ -8467,7 +8469,7 @@
   {
    "id": "biblioteca-ninja",
    "nome": "Biblioteca Ninja",
-   "fase": 0,
+   "fase": 3,
    "grupo": "Vida civil",
    "construcao": {
     "status": "pendente",
@@ -8478,7 +8480,7 @@
   {
    "id": "portoes-fortificados",
    "nome": "Portões Fortificados",
-   "fase": 0,
+   "fase": 4,
    "grupo": "Defesa",
    "construcao": {
     "status": "pendente",
@@ -8489,7 +8491,7 @@
   {
    "id": "posto-de-sentinelas",
    "nome": "Posto de Sentinelas",
-   "fase": 0,
+   "fase": 3,
    "grupo": "Defesa",
    "construcao": {
     "status": "pendente",
@@ -8500,7 +8502,7 @@
   {
    "id": "barreiras-sensoriais",
    "nome": "Barreiras Sensoriais",
-   "fase": 0,
+   "fase": 5,
    "grupo": "Defesa",
    "construcao": {
     "status": "pendente",
@@ -8511,7 +8513,7 @@
   {
    "id": "sala-de-interrogatorio",
    "nome": "Sala de Interrogatório",
-   "fase": 0,
+   "fase": 4,
    "grupo": "Operações",
    "construcao": {
     "status": "pendente",
@@ -8522,7 +8524,7 @@
   {
    "id": "base-de-rastreamento",
    "nome": "Base de Rastreamento",
-   "fase": 0,
+   "fase": 4,
    "grupo": "Operações",
    "construcao": {
     "status": "pendente",
@@ -8533,7 +8535,7 @@
   {
    "id": "departamento-de-criptografia",
    "nome": "Departamento de Criptografia",
-   "fase": 0,
+   "fase": 5,
    "grupo": "Operações",
    "construcao": {
     "status": "pendente",
@@ -8544,7 +8546,7 @@
   {
    "id": "zona-de-invocacao",
    "nome": "Zona de Invocação",
-   "fase": 0,
+   "fase": 6,
    "grupo": "Especiais",
    "construcao": {
     "status": "pendente",
@@ -8555,7 +8557,7 @@
   {
    "id": "sala-dos-pergaminhos-proibidos",
    "nome": "Sala dos Pergaminhos Proibidos",
-   "fase": 0,
+   "fase": 6,
    "grupo": "Especiais",
    "construcao": {
     "status": "pendente",
@@ -8566,7 +8568,7 @@
   {
    "id": "estabulos-ninja",
    "nome": "Estábulos Ninja",
-   "fase": 0,
+   "fase": 3,
    "grupo": "Logística",
    "construcao": {
     "status": "pendente",
@@ -8577,7 +8579,7 @@
   {
    "id": "centro-de-transporte",
    "nome": "Centro de Transporte",
-   "fase": 0,
+   "fase": 3,
    "grupo": "Logística",
    "construcao": {
     "status": "pendente",

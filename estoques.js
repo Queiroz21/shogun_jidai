@@ -3,8 +3,8 @@ import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
 import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, viradaDaSemana, vilasDaFicha } from "./ap.js?v=ap7";
 import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo } from "./ap-regras.js?v=ap2";
-import { constructionMaterialLabel } from "./construcao-vila.js?v=ap1";
-import { MAX_PRIORIDADES, mostrarObras, prioridadesDa } from "./obras-vila.js?v=1";
+import { constructionMaterialLabel } from "./construcao-vila.js?v=2";
+import { MAX_PRIORIDADES, mostrarObras, prioridadesDa } from "./obras-vila.js?v=2";
 import { prediosDaVila } from "./espionagem.js?v=convites1";
 import {
   collection, doc, getDoc, getDocs, limit, query, runTransaction, updateDoc, where
@@ -49,7 +49,7 @@ async function loadCatalog() {
 }
 
 let obras;
-const carregarObras = () => obras ??= fetch("data/craft.json?v=caixas1").then(resposta => resposta.json())
+const carregarObras = () => obras ??= fetch("data/craft.json?v=niveis1").then(resposta => resposta.json())
   .then(({ predios }) => new Map(predios.map(predio => [predio.id, predio]))).catch(error => { obras = undefined; throw error; });
 
 // AP: total da ficha nesta vila, depósito de item da bolsa e quem mais tem AP aqui.
