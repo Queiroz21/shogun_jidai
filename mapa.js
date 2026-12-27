@@ -2,14 +2,15 @@ import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { bentoName, bentoRecipeId, bentoWaiver, groupAmount, groupCookIssue, routeBentoRank } from "./mapa-provisoes.js?v=cozinheiro1";
+import { bentoName, bentoRecipeId, bentosNeeded, bentoWaiver, BENTO_KM, groupAmount, groupCookIssue, pickBentos, routeBentoRank } from "./mapa-provisoes.js?v=rotas1";
+import { drawDay, encounterForecast, encounterText, routeEncounters } from "./rota-encontros.js?v=1";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, newConstructionPieces, planConstruction } from "./construcao-vila.js?v=2";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=paradas1";
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanVillage } from "./mapa-clas.js?v=paradas1";
-import { openKitchen } from "./cozinha.js?v=caixas1";
+import { openKitchen } from "./cozinha.js?v=rotas1";
 import { startMerchants } from "./mercadores.js?v=mercadores5";
 import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap7";
 import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-vila.js?v=2";
@@ -1032,16 +1033,34 @@ function routesInCurrentScope() {
   return worldRoutes.filter(route => route.type === "commercial");
 }
 
+// Encontros de estrada (rota-encontros.js): marcados no caminho até a cena ser aprovada.
+let encounterBands = null, encounterLoad = null;
+function loadEncounterData() {
+  return encounterLoad ||= Promise.all(["data/zonas-mundo.json?v=clas3", "data/coleta-mundo.json?v=origem1"].map(url => fetch(url).then(response => {
+    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+    return response.json();
+  }))).then(([zones, collect]) => { zonasMundo ||= zones; encounterBands = collect.faixas; renderRoutes(); })
+    .catch(error => { encounterLoad = null; console.warn("Encontros da rota indisponíveis", error); });
+}
+const encountersOf = route => encounterBands && zonasMundo ? routeEncounters(route, zonasMundo.areas, encounterBands) : [];
+const encounterPins = route => route.sceneApproved === true ? "" : encountersOf(route).map(item =>
+  `<g class="route-encounter${item.elite ? " elite" : ""}" transform="translate(${item.x} ${item.y}) scale(${WORLD_MAP.height / WORLD_MAP.width} 1)"><circle/><text>${item.rank}</text></g>`).join("");
+const encounterList = route => {
+  const list = encountersOf(route);
+  return list.length ? `<div class="route-encounters"><b>⚔ Encontros no caminho</b><ol>${list.map(item => `<li>${escapeHtml(encounterText(item))}</li>`).join("")}</ol><small>Conte cada um na cena: lutar, fugir ou negociar.</small></div>` : "";
+};
+
 function renderRoutes() {
   const svg = document.getElementById("map-routes");
   const scopedRoutes = routesInCurrentScope();
+  if (!encounterBands && scopedRoutes.some(route => route.diaSorteio)) loadEncounterData();
   svg.innerHTML = scopedRoutes.map(route => {
     const points = route.points?.length >= 2 ? route.points : [route.start, route.end].filter(Boolean);
     if (points.length < 2) return "";
     const path = route.points?.length >= 2 ? routePath(points) : legacyRouteCurve(route.start, route.end);
     const distance = Number(route.distanceKm || routeDistance(points));
     const label = routeLabelPoint(points);
-    return `<path class="world-route ${escapeHtml(route.type || "trail")}${routeHasPendingScene(route) ? " scene-pending" : ""}${route.shared ? " shared" : ""}" data-route-id="${escapeHtml(route.id)}" d="${path}"></path><text class="route-distance" x="${label.x}" y="${label.y-1}">≈ ${distance.toLocaleString("pt-BR")} km</text>`;
+    return `<path class="world-route ${escapeHtml(route.type || "trail")}${routeHasPendingScene(route) ? " scene-pending" : ""}${route.shared ? " shared" : ""}" data-route-id="${escapeHtml(route.id)}" d="${path}"></path><text class="route-distance" x="${label.x}" y="${label.y-1}">≈ ${distance.toLocaleString("pt-BR")} km</text>${encounterPins(route)}`;
   }).join("");
   const tooltip = document.getElementById("route-tooltip");
   const typeNames = { commercial:"Comercial", trail:"Trilha", sea:"Marítima", danger:"Perigosa" };
@@ -1068,7 +1087,7 @@ function renderRoutes() {
     const points = route.points?.length >= 2 ? route.points : [route.start,route.end].filter(Boolean);
     const canDelete = isAdmin || (route.createdBy === currentUser?.uid && !routeHasPendingScene(route));
     const visibility = route.type === "commercial" ? "Pública" : route.shared ? "Compartilhada" : route.createdBy === currentUser?.uid ? "Pessoal" : route.companheiros?.includes(currentFichaId) ? "Você vai junto" : "Você passou por ela";
-    return `<article class="route-card"><strong>${escapeHtml(route.name || "Rota")}</strong><small>${typeNames[route.type] || "Trilha"} · ${visibility}</small><small class="route-coordinates">Início: ${formatPoint(points[0])}<br>Destino: ${formatPoint(points.at(-1))}</small><small>Distância total: ≈ ${Number(route.distanceKm || routeDistance(points)).toLocaleString("pt-BR")} km</small>${routeSceneLine(route)}${bijuuDistanceDetails(points.at(-1))}${!route.shared && route.type !== "commercial" && route.createdBy === currentUser?.uid && !route.commercialRequest ? `<button data-commercial-request="${escapeHtml(route.id)}">Pedir para virar comercial</button>` : ""}${isAdmin && !route.shared && route.type !== "commercial" && route.commercialRequest ? `<button data-commercial-approve="${escapeHtml(route.id)}">Aprovar como comercial</button>` : ""}${canDelete && !route.shared ? `<button data-delete-route="${escapeHtml(route.id)}">Apagar rota</button>` : ""}</article>`;
+    return `<article class="route-card"><strong>${escapeHtml(route.name || "Rota")}</strong><small>${typeNames[route.type] || "Trilha"} · ${visibility}</small><small class="route-coordinates">Início: ${formatPoint(points[0])}<br>Destino: ${formatPoint(points.at(-1))}</small><small>Distância total: ≈ ${Number(route.distanceKm || routeDistance(points)).toLocaleString("pt-BR")} km</small>${routeSceneLine(route)}${encounterList(route)}${bijuuDistanceDetails(points.at(-1))}${!route.shared && route.type !== "commercial" && route.createdBy === currentUser?.uid && !route.commercialRequest ? `<button data-commercial-request="${escapeHtml(route.id)}">Pedir para virar comercial</button>` : ""}${isAdmin && !route.shared && route.type !== "commercial" && route.commercialRequest ? `<button data-commercial-approve="${escapeHtml(route.id)}">Aprovar como comercial</button>` : ""}${canDelete && !route.shared ? `<button data-delete-route="${escapeHtml(route.id)}">Apagar rota</button>` : ""}</article>`;
   }).join("") : `<p>${routeListScope === "pending" ? "Nenhuma pendência de rota." : `Nenhuma ${routeListScope === "mine" ? "rota sua" : "rota global"}.`}</p>`;
   routeList.querySelectorAll("[data-commercial-request],[data-commercial-approve]").forEach(button => button.addEventListener("click", async () => {
     const id = button.dataset.commercialRequest || button.dataset.commercialApprove;
@@ -1202,7 +1221,7 @@ function routeSceneLine(route) {
   const commercialLine = route.type !== "commercial" && route.commercialRequest ? `<small class="route-scene wait">🏪 Pedido para virar comercial em análise pela ADM</small>` : "";
   const groupLine = route.bentoPessoas > 1 && !route.bentoDispensado ? `<small>👨‍🍳 Bento de grupo para ${Number(route.bentoPessoas)} pessoas, feito por ${escapeHtml(route.bentoCozinheiroNick)}${route.companheiroNick ? ` · viajantes: ${escapeHtml(route.viajanteNick)} e ${escapeHtml(route.companheiroNick)}` : ""}</small>` : "";
   const bentoLine = route.bentoDispensado ? '<small>Bento dispensado para esta atividade local.</small>'
-    : route.bentoEmCena ? `<small>🍱 Preparar na cena: ${bentoLabel(route.bentoExigido)}, ${bentoShare(route.bentoPessoas)} · <a href="${bentoHref(route.bentoExigido, worldAreaAt(routePoints(route)[0])?.categoria)}" target="_blank" rel="noopener">ver receita ↗</a></small>` : "";
+    : route.bentoEmCena ? `<small>🍱 Preparar na cena: ${bentoCountLabel({ rank:route.bentoExigido, count:Number(route.bentoQuantidade) || 1 })}, ${bentoShare(route.bentoPessoas)} · <a href="${bentoHref(route.bentoExigido, worldAreaAt(routePoints(route)[0])?.categoria)}" target="_blank" rel="noopener">ver receita ↗</a></small>` : "";
   return routeSceneStatus(route) + bentoLine + groupLine + commercialLine;
 }
 function routeSceneStatus(route) {
@@ -1557,9 +1576,10 @@ async function syncRouteDraft() {
   try {
     const need = await routeBentoFor(points);
     if (turn !== routeHelpTurn) return;
-    help.insertAdjacentHTML("beforeend", need.waived
+    const encounters = drawsEncounters() ? `<span class="route-bento-need">⚔ ${encounterForecast(routeDistance(points))}</span>` : "";
+    help.insertAdjacentHTML("beforeend", (need.waived
       ? `<span class="route-bento-need">🍱 Bento dispensado: atividade simples na sua região, com menos de um dia.</span>`
-      : `<span class="route-bento-need">🍱 Exige <b>${bentoLabel(need.rank)}</b> ou melhor, ${bentoShare(routeProvisions.people)}: ${escapeHtml(need.why)}.</span>`);
+      : `<span class="route-bento-need">🍱 Exige <b>${bentoCountLabel(need)}</b> ou melhor, ${bentoShare(routeProvisions.people)}: ${escapeHtml(need.why)}.${bentoCountWhy(need)}</span>`) + encounters);
   } catch (error) { console.warn("Não foi possível calcular o bento da rota", error); }
 }
 
@@ -1568,6 +1588,10 @@ async function syncRouteDraft() {
 const BENTO_RANKS = ["E", "D", "C", "B", "A", "S", "SS"];
 const bentoLabel = rank => `Bento ${escapeHtml(rank)} (${escapeHtml(bentoName(rank))})`;
 const bentoShare = people => people > 1 ? `1 para ${Number(people)} pessoas` : "1 por viajante";
+const bentoCountLabel = need => `${need.count > 1 ? `${need.count}× ` : ""}${bentoLabel(need.rank)}`;
+const bentoCountWhy = need => need.count > 1 ? ` Cada um sustenta ${BENTO_KM[need.rank].toLocaleString("pt-BR")} km.` : "";
+// A rota comercial que a ADM desenha para o mundo não é viagem de ninguém.
+const drawsEncounters = () => !(isAdmin && routeDraftType === "commercial");
 const bentoHref = (rank, region) => {
   const id = bentoRecipeId(rank, region);
   return `oficios.html#${id ? `bento/${id}` : "bentos"}`;
@@ -1620,12 +1644,13 @@ async function routeBentoNeed(points, type, checkHome) {
       } catch (error) { console.warn("Não foi possível verificar a região do clã.", error); }
     }
   }
-  return { rank, why, staysInHomeArea, region:sampledAreas[0]?.categoria || "" };
+  const distance = routeDistance(points);
+  return { rank, why, staysInHomeArea, distance, count:bentosNeeded(rank, distance), region:sampledAreas[0]?.categoria || "" };
 }
 // Bento do caminho com as escolhas do formulário da rota; waived = atividade local dispensada.
 async function routeBentoFor(points) {
-  const need = await routeBentoNeed(points, routeDraftType, bentoWaiver({ ...routeProvisions, staysInHomeArea:true }));
-  return { ...need, waived:bentoWaiver({ ...routeProvisions, staysInHomeArea:need.staysInHomeArea }) };
+  const need = await routeBentoNeed(points, routeDraftType, bentoWaiver({ ...routeProvisions, staysInHomeArea:true, distance:routeDistance(points) }));
+  return { ...need, waived:bentoWaiver({ ...routeProvisions, staysInHomeArea:need.staysInHomeArea, distance:need.distance }) };
 }
 async function myBentos() {
   const snapshot = await getDocs(collection(db, "player_inventory", currentFichaId, "items"));
@@ -1639,7 +1664,8 @@ async function bentoCheck(need) {
   const serves = item => Number(item.pessoas) || 1;
   const ok = bentos.filter(item => rankOk(item) && (!routeProvisions.house || serves(item) >= routeProvisions.people))
     .sort((a, b) => serves(a) - serves(b) || BENTO_RANKS.indexOf(a.ranking || a.rank || "E") - BENTO_RANKS.indexOf(b.ranking || b.rank || "E"));
-  return { ...need, bento:ok[0] || null, total:bentos.length };
+  const picked = pickBentos(ok, need.distance);
+  return { ...need, bento:picked[0] || null, picked, total:bentos.length };
 }
 
 // Mostra qual bento a rota pede e a receita. Com "blocked", a rota ainda não foi salva e dá para trocar para o preparo na cena.
@@ -1652,12 +1678,12 @@ const loadBentoBook = () => bentoBook ||= Promise.all(["data/oficios.json?v=caix
   .catch(error => { bentoBook = null; throw error; });
 async function showBentoNeed(need, blocked) {
   const dialog = document.getElementById("bento-dialog"), recipe = document.getElementById("bento-recipe");
-  const recipeId = bentoRecipeId(need.rank, need.region), people = routeProvisions.people;
-  document.getElementById("bento-title").textContent = `🍱 ${bentoName(need.rank)} · rank ${need.rank}`;
-  document.getElementById("bento-reason").textContent = `Motivo: ${need.why}.`;
+  const recipeId = bentoRecipeId(need.rank, need.region), people = routeProvisions.people, times = need.count > 1 ? `${need.count}× ` : "";
+  document.getElementById("bento-title").textContent = `🍱 ${times}${bentoName(need.rank)} · rank ${need.rank}`;
+  document.getElementById("bento-reason").textContent = `Motivo: ${need.why}.${bentoCountWhy(need)}`;
   document.getElementById("bento-status").textContent = blocked
-    ? `A rota ainda não foi salva: você não tem Bento ${need.rank} ou melhor no inventário.`
-    : `Rota salva. Descreva o preparo deste bento na cena, ${bentoShare(people)}.${people > 1 ? ` ${routeProvisions.cookNick} precisa estar no mesmo lugar que o grupo na partida.` : ""}`;
+    ? `A rota ainda não foi salva: ${need.count > 1 ? `seus bentos não cobrem os ${need.distance.toLocaleString("pt-BR")} km. Leve ${need.count} de rank ${need.rank} ou melhores` : `você não tem Bento ${need.rank} ou melhor no inventário`}.`
+    : `Rota salva. Descreva o preparo ${need.count > 1 ? `destes ${need.count} bentos` : "deste bento"} na cena, ${bentoShare(people)}.${people > 1 ? ` ${routeProvisions.cookNick} precisa estar no mesmo lugar que o grupo na partida.` : ""}`;
   document.getElementById("bento-link").href = bentoHref(need.rank, need.region);
   document.getElementById("bento-cook").hidden = !blocked;
   const effect = document.getElementById("bento-effect");
@@ -1668,9 +1694,9 @@ async function showBentoNeed(need, blocked) {
     // Sem receita regional, os papéis do rank são os mesmos; só os exemplos da região ficam de fora.
     const bento = bentos.find(entry => entry.id === recipeId) || bentos.find(entry => entry.rank === need.rank);
     if (!bento) return;
-    if (recipeId) document.getElementById("bento-title").textContent = `🍱 ${bento.nome} · rank ${need.rank}`;
+    if (recipeId) document.getElementById("bento-title").textContent = `🍱 ${times}${bento.nome} · rank ${need.rank}`;
     effect.textContent = `O que faz: sustenta ${bento.duracao_dias} dia${bento.duracao_dias > 1 ? "s" : ""} de viagem. ${bento.propriedade}`;
-    recipe.innerHTML = bento.receita.map(slot => `<li><b>${escapeHtml(slot.papel)}</b>: ${escapeHtml(slot.categoria
+    recipe.innerHTML = (need.count > 1 ? `<li><b>Receita de cada um dos ${need.count} bentos</b></li>` : "") + bento.receita.map(slot => `<li><b>${escapeHtml(slot.papel)}</b>: ${escapeHtml(slot.categoria
       ? `${groupAmount(slot.qtd, people)}× ${BENTO_SLOTS[slot.categoria] || slot.categoria} rank ${slot.rank_min} ou maior`
       : (slot.itens || []).map(entry => {
         const id = typeof entry === "string" ? entry : entry.novo || entry.item;
@@ -1696,20 +1722,23 @@ async function finishRoute() {
       if (need.waived) {
         bentoFields = { bentoDispensado:true };
       } else if (routeProvisions.cookInScene) {
-        bentoFields = { bentoExigido:need.rank, bentoEmCena:true };
+        bentoFields = { bentoExigido:need.rank, bentoQuantidade:need.count, bentoEmCena:true };
         cookNeed = need;
       } else {
         const check = await bentoCheck(need);
         if (!check.bento && routeProvisions.house) {
-          help.textContent = `Esta rota exige Bento ${need.rank} (${bentoName(need.rank)}) ou melhor, comprado em restaurante ou casa de chá (serve 2 pessoas), e você não tem um. Compre no balcão ou trace a rota de novo com outra provisão.`;
+          help.textContent = `Esta rota exige ${need.count > 1 ? `${need.count} bentos` : "Bento"} ${need.rank} (${bentoName(need.rank)}) ou melhor, comprado em restaurante ou casa de chá (serve 2 pessoas), e você não tem o bastante. Compre no balcão ou trace a rota de novo com outra provisão.`;
           return;
         }
         if (!check.bento) {
-          help.innerHTML = `Esta rota exige <b>${bentoLabel(need.rank)}</b> ou melhor (${escapeHtml(need.why)}).`;
+          help.innerHTML = `Esta rota exige <b>${bentoCountLabel(need)}</b> ou melhor (${escapeHtml(need.why)}).`;
           showBentoNeed(need, true);
           return;
         }
-        bentoFields = { bentoExigido:check.rank, bentoItemId:check.bento.id, bentoNome:String(check.bento.nome || "").slice(0, 80) };
+        const names = new Map();
+        check.picked.forEach(item => names.set(item.nome || "bento", (names.get(item.nome || "bento") || 0) + 1));
+        bentoFields = { bentoExigido:check.rank, bentoQuantidade:check.picked.length, bentoItemId:check.bento.id, bentoItens:check.picked.map(item => item.id).slice(0, 60),
+          bentoNome:[...names].map(([name, count]) => count > 1 ? `${count}× ${name}` : name).join(", ").slice(0, 200) };
         if (routeProvisions.house) routeProvisions.cookNick = String(check.bento.compradoEm || "casa do mapa").slice(0, 80);
       }
     }
@@ -1733,6 +1762,7 @@ async function finishRoute() {
       name:routeDraftName || `Rota de ${currentFicha.nick || "viajante"}`, type:routeDraftType, points,
       start:points[0], end:points.at(-1), distanceKm, ...sceneFields, ...bentoFields,
       atividade:routeProvisions.mission, rankAtividade:routeProvisions.rank, duracaoCena:routeProvisions.duration,
+      ...(drawsEncounters() ? { diaSorteio:drawDay() } : {}),
       createdBy:currentUser.uid
     };
     const routeDoc = await addDoc(collection(db, "map_routes"), { ...routeData, createdAt:serverTimestamp() });

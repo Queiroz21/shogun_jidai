@@ -1,6 +1,7 @@
 // Mapa da rota ao lado da cena, para a ADM conferir a viagem na avaliação: por onde passou, a distância e o que há por perto.
 // As rotas vêm de map_routes (gravadas pelo jogador no mapa): todo texto é escapado e todo ponto vira número antes de desenhar.
 import { db } from "./oauth.js";
+import { encounterText, routeEncounters } from "./rota-encontros.js?v=1";
 import { collection, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const MAP_IMAGE = "assets/ninja-world-map.png";
@@ -87,7 +88,7 @@ function loadMapData() {
       ...collect.locais_novos.map(place => ({ icon:"ervas", name:place.nome, ...place.posicao, detail:resources(place.recursos) })),
       ...craft.locais.map(place => ({ icon:"ervas", name:place.nome, ...collect.locais_guia[place.id]?.posicao, detail:resources(place.recursos) }))
     ].map(place => ({ ...place, x:Number(place.x), y:Number(place.y) })).filter(place => Number.isFinite(place.x) && Number.isFinite(place.y));
-    return { areas:zones.areas, places };
+    return { areas:zones.areas, bands:collect.faixas, places };
   }).catch(error => { mapData = null; throw error; });
 }
 
@@ -111,7 +112,7 @@ function viewFor(points, whole) {
   return { x:Math.min(150 - w, Math.max(0, (left + right - w) / 2)), y:Math.min(100 - h, Math.max(0, (top + bottom - h) / 2)), w, h };
 }
 
-function drawRoute(route, points, near, areas, whole) {
+function drawRoute(route, points, near, areas, encounters, whole) {
   const view = viewFor(points, whole), unit = view.w / (whole ? 200 : 100);  // traços e letras acompanham o tamanho do quadro
   const color = COLORS[route.type] || COLORS.trail, path = curve(points);
   const text = (x, y, size, content, fill = "#fff") => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" stroke="#0b1020" stroke-width="${size * .22}" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-weight="700">${content}</text>`;
@@ -128,15 +129,16 @@ function drawRoute(route, points, near, areas, whole) {
     <path d="${path}" fill="none" stroke="${color}" stroke-width="${unit * 1.1}" stroke-linecap="round" stroke-linejoin="round"/>
     ${near.map((place, index) => pin(place, "#fff4ce", index + 1, unit * 2)).join("")}
     ${pin(points[0], "#74e59a", "P", unit * 2.7)}${pin(points.at(-1), "#ff9d8f", "C", unit * 2.7)}
+    ${encounters.map((item, index) => pin(item, "#ff5a4d", `<tspan font-size="${unit * 2}">⚔${index + 1}</tspan>`, unit * 2.4)).join("")}
   </svg>`;
 }
 
-function describe(route, { areas, places }) {
+function describe(route, { areas, bands, places }) {
   const points = routePoints(route);
   if (points.length < 2) return null;
   const near = places.map(place => ({ ...place, ...nearRoute(place, points) }))
     .filter(place => place.km <= NEAR_KM).sort((a, b) => a.along - b.along);
-  return { points, near, areas, crossed:crossedAreas(points, areas), total:points.slice(1).reduce((sum, point, i) => sum + kmBetween(points[i], point), 0) };
+  return { points, near, areas, encounters:routeEncounters(route, areas, bands), crossed:crossedAreas(points, areas), total:points.slice(1).reduce((sum, point, i) => sum + kmBetween(points[i], point), 0) };
 }
 
 function routeCard(route, info, index) {
@@ -146,7 +148,7 @@ function routeCard(route, info, index) {
   const places = info.near.map(place => `<li>${ICONS[place.icon]} <b>${esc(place.name)}</b>, a ${km(place.km)} do caminho${place.detail ? `<small>${esc(place.detail)}</small>` : ""}</li>`).join("");
   return `<article class="rota-cena">
     <strong>🗺 ${esc(route.name || "Rota sem nome")}</strong>
-    <button type="button" class="rota-mapa" data-rota-ampliar="${index}" title="Ver no mapa inteiro">${drawRoute(route, info.points, info.near, info.areas, false)}</button>
+    <button type="button" class="rota-mapa" data-rota-ampliar="${index}" title="Ver no mapa inteiro">${drawRoute(route, info.points, info.near, info.areas, info.encounters, false)}</button>
     <p class="rota-legenda"><b class="partida">P</b> partida <b class="chegada">C</b> chegada · toque no mapa para ver o mundo inteiro</p>
     <dl>
       <dt>Trajeto</dt><dd>${esc(first)} até ${esc(last)}</dd>
@@ -155,6 +157,7 @@ function routeCard(route, info, index) {
       ${activity ? `<dt>Atividade</dt><dd>${esc(activity)}</dd>` : ""}
       ${route.companheiroNick ? `<dt>Viajantes</dt><dd>${esc(route.viajanteNick)} e ${esc(route.companheiroNick)}</dd>` : ""}
     </dl>
+    ${info.encounters.length ? `<div class="rota-encontros"><b>⚔ Encontros que a cena precisa contar (${info.encounters.length})</b><ol>${info.encounters.map(item => `<li>${esc(encounterText(item))}</li>`).join("")}</ol><small>O jogador pode lutar, fugir ou negociar.</small></div>` : ""}
     ${places ? `<details open><summary>Lugares a até ${NEAR_KM} km do caminho (${info.near.length})</summary><ol>${places}</ol></details>` : `<p class="rota-legenda">Nenhum lugar marcado a até ${NEAR_KM} km do caminho.</p>`}
   </article>`;
 }
@@ -167,7 +170,7 @@ function openWorld(route, info) {
     dialog.addEventListener("click", event => { if (event.target === dialog || event.target.closest("[data-fechar]")) dialog.close(); });
     document.body.append(dialog);
   }
-  dialog.innerHTML = `<header><strong>🗺 ${esc(route.name || "Rota sem nome")} · ≈ ${km(info.total)}</strong><button type="button" data-fechar>Fechar</button></header>${drawRoute(route, info.points, info.near, info.areas, true)}`;
+  dialog.innerHTML = `<header><strong>🗺 ${esc(route.name || "Rota sem nome")} · ≈ ${km(info.total)}</strong><button type="button" data-fechar>Fechar</button></header>${drawRoute(route, info.points, info.near, info.areas, info.encounters, true)}`;
   dialog.showModal();
 }
 

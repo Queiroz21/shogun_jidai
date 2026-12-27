@@ -633,7 +633,7 @@ CATEGORIAS = [
  {"id": "bento", "nome": "Bento", "icone": "🍱", "oficio": "culinaria", "resumo": "Marmita de viagem. Sem o bento do rank certo, a rota não sai.",
   "como_funciona": ["Bento = proteína + vegetal + complemento + requisito extra (pílula, tecnologia ou selo).",
                     "A mesma progressão vale em terra e nas travessias costeiras: E e D na área de partida, C uma área adicional, B duas, A três ou mais ou mar aberto, S excursão internacional ou mais de 4.000 km.",
-                    "Cada viajante da cena precisa do próprio bento.",
+                    "Cada viajante da cena precisa do próprio bento. Cada bento sustenta um limite de km (E 150, D 1.000, C 1.500, B 2.500, A 3.500, S 7.500): rota mais longa pede mais bentos.",
                     "A carne escolhida dá um bônus (perfil) e a região dela dá outro."]},
  {"id": "pocao", "nome": "Poção", "icone": "🧪", "oficio": "alquimia", "resumo": "Pomadas, pílulas, antídotos, venenos e elixires das receitas V1 e V2 do Guia 3.",
   "como_funciona": ["Receitas V1 (E–C) e V2 (B–SS) usam ervas do rank e insumos (água, óleo, resina…).",
@@ -681,9 +681,9 @@ REGRAS_VIAGEM = {
    {"rank": "A", "regra": "três ou mais áreas terrestres adicionais, partida ou destino em mar aberto, ou travessia marítima acima de 3.000 km"},
    {"rank": "S", "regra": "sai do país, passa por duas ou mais áreas terrestres adicionais e volta à partida, ou percorre mais de 4.000 km"},
  ],
- "bloqueio": "Ao concluir uma rota, o mapa confere o inventário da ficha: sem bento do rank exigido (ou maior), a rota não é salva e aparece o aviso.",
+ "bloqueio": "Ao concluir uma rota, o mapa confere o inventário da ficha: sem bentos do rank exigido (ou maior) que somem a distância, a rota não é salva e aparece o aviso.",
  "penalidade": "Viagem feita por fora (cena de viagem enviada antes de traçar a rota): o mapa avisa e marca a rota como 'feita depois da cena'. A ADM aplica Fadiga de Viagem: −25% do XP da cena e −15% de Stamina e Chakra na próxima cena. Reincidência dobra.",
- "consumo": "Quando a ADM aprova a cena, o bento é dado como comido (1 por viajante) e a caixa vazia volta para a bolsa.",
+ "consumo": "Quando a ADM aprova a cena, os bentos da rota são dados como comidos e as caixas vazias voltam para a bolsa.",
 }
 
 for p in peixes:  # sprite do item (gerar-peixes.py desenha com este nome)

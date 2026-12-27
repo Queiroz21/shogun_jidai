@@ -2,7 +2,7 @@
 // e ouve a missão da casa. Missão cumprida (cena aprovada pela ADM) vale um bento. Missões em data/missoes-paradas.json.
 import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db } from "./oauth.js";
-import { bentoRecipeId } from "./mapa-provisoes.js?v=cozinheiro1";
+import { bentoRecipeId } from "./mapa-provisoes.js?v=rotas1";
 import { isBentoVegetable, RANK_ORDER } from "./coleta-regioes.js?v=4";
 import { cyclePrice, ryous, staplePacks, staplePrices, stockCycle } from "./economia-exploracao.js?v=caixas1";
 import { bentoItem, endMission, GIVE_UP_DAYS, MISSION_HOURS, missionDeadline, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";

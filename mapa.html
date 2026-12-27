@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Mapa do Mundo Ninja - Shogun Jidai</title>
   <link rel="stylesheet" href="style.css?v=ficha-nome1">
-  <link rel="stylesheet" href="mapa.css?v=convites1">
+  <link rel="stylesheet" href="mapa.css?v=rotas1">
   <link rel="stylesheet" href="portal-theme.css?v=ficha-topo1">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <link rel="stylesheet" href="mapa-zonas.css?v=ranka1">
@@ -144,7 +144,7 @@
       <label id="route-cook-field" hidden>Nick do cozinheiro<input id="route-cook" maxlength="40" autocomplete="off"><small>Ele precisa estar no mesmo lugar que o grupo na partida. Se viajar, conta como uma das pessoas.</small></label>
       <label id="route-companion-field" hidden>Quem vai com você<select id="route-companion"><option value="">Escolha a outra pessoa</option></select><small>O bento serve vocês dois, e a rota aparece no mapa dos dois.</small></label>
       <p id="route-cook-message" role="alert"></p>
-      <p class="map-hint">O bento exigido aparece no mapa enquanto você marca o caminho. <strong>Ao preparar na cena, tenha os recursos da receita:</strong> a administração é avisada e pode recusar ou bloquear a cena se eles não existirem.</p>
+      <p class="map-hint">O mapa mostra quantos bentos a rota exige e quantos encontros ela terá enquanto você marca o caminho. <strong>Ao preparar na cena, tenha os recursos da receita:</strong> a administração é avisada e pode recusar ou bloquear a cena se eles não existirem.</p>
       <label>Cena da rota<select id="route-scene"><option value="">Pendente — cena em andamento</option></select></label>
       <p id="route-scene-preview" class="map-hint" hidden></p>
       <p id="route-scene-help" class="map-hint">Vincule um pedido de XP existente ou trace a rota com a cena em andamento. O caminho em andamento será liberado para sua ficha e ficará pendente até a avaliação da cena. Somente a ADM poderá apagar a rota pendente.</p>
@@ -274,7 +274,7 @@
   </dialog>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="mapa.js?v=niveis1"></script>
+  <script type="module" src="mapa.js?v=rotas1"></script>
   <script defer src="mapa-zonas.js?v=mercadores2"></script>
   <script type="module" src="origem-ficha.js?v=ficha-ativa1"></script>
   <script type="module" src="mapa-tela-cheia.js?v=1"></script>

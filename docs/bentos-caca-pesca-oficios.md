@@ -89,3 +89,9 @@ de madeira da região. ATK base E 50 … S 300 (mesma escala da DEF das armadura
   (água doce em todo lugar, mar só na costa e nas ilhas) e 6 `pergaminho-perdido-*`. Anexados no fim do atlas (`?v=3`).
 - Sprites 80px em `assets/itens/`: 30 bentos, 39 pergaminhos, 12 armas, 90 armaduras, papel/tinta/pincel/caixas e 6 barras.
 - Geradores: `tools/craft/gerar-tiles-oficios.py` e `tools/craft/anexar-atlas-oficios.py`.
+
+## Bentos por km e encontros (27/12)
+
+O rank vem das áreas; a quantidade vem da distância (mapa-provisoes.js): E 150, D 1.000, C 1.500, B 2.500, A 3.500 e S 7.500 km por bento. A dispensa de caçada ou expedição simples vale até 500 km.
+
+Encontros (rota-encontros.js): nenhum até 150 km; 25% de chance de 151 a 500; depois 1 a cada 1.000 km iniciados, até 5. Pisos: região, D, C, B, B; do 3º em diante, 5% de rank A. O sorteio sai da ficha e do dia gravados na rota (diaSorteio); rota sem esse campo é anterior à regra.

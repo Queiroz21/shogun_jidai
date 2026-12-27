@@ -1,10 +1,11 @@
 // Wiki de caça, pesca, bentos, poções, armas, armaduras e pergaminhos (data/oficios.json).
 // Gerado por tools/craft/gerar-oficios.py a partir da planilha do bestiário + Guia 3 + propostas.
+import { BENTO_KM } from "./mapa-provisoes.js?v=rotas1";
 import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=tecnica1";
+const DATA_URL = "data/oficios.json?v=rotas1";
 const CRAFT_URL = "data/craft.json?v=niveis1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
@@ -289,6 +290,18 @@ function bentoGuide() {
       <li><b>País e volta.</b> País é o conjunto de áreas da mesma região: a Floresta do Fogo e as Ilhas Rubras são do mesmo país. Sair dele, passar por 2 ou mais áreas e voltar à área de partida exige rank S. Entrar só em território errante não conta como sair do país.</li>
       <li><b>Vale o maior.</b> Se a rota cumpre mais de uma condição, o mapa pede o rank mais alto.</li>
     </ol>
+    <h2>Quantos bentos levar</h2>
+    <p>O caminho define o rank, e a distância define a quantidade. Cada bento sustenta um limite de km por viajante:</p>
+    <table class="craft"><thead><tr><th>Bento</th><th>Sustenta até</th></tr></thead><tbody>${["E", "D", "C", "B", "A", "S"].map(rank => `<tr><td>${rankTag(rank)}</td><td>${BENTO_KM[rank].toLocaleString("pt-BR")} km</td></tr>`).join("")}</tbody></table>
+    <p>Exemplo: 3.900 km sem sair da Floresta do Fogo pedem 4 bentos D. Bentos maiores também contam, cada um com o próprio limite. A dispensa para caçada ou expedição simples perto de casa vale até 500 km.</p>
+    <h2>Encontros na estrada</h2>
+    <ul class="props">
+      <li>Até 150 km, a estrada é tranquila.</li>
+      <li>De 151 a 500 km, há 25% de chance de um encontro.</li>
+      <li>Acima de 500 km, há 1 encontro garantido a cada 1.000 km iniciados, até 5 por rota.</li>
+      <li>O 1º segue o rank da região. O 2º é no mínimo D, o 3º no mínimo C, e o 4º e o 5º são B. Do 3º em diante, há 5% de chance de aparecer um rank A.</li>
+    </ul>
+    <p>Os inimigos aparecem marcados no caminho assim que a rota é salva. Você pode lutar, fugir ou negociar, mas cada encontro precisa estar na cena. Refazer a rota no mesmo dia não muda a sorte.</p>
     <h2>De onde vêm os bônus</h2>
     <p>Cada bento soma três partes: o efeito do <b>rank</b> (acima), o bônus da <b>região</b> (cada receita regional tem o seu) e o perfil da <b>carne ou peixe</b> usado:</p>
     <ul class="props">${Object.values(data.perfis_carne).map(text => `<li>${esc(text)}</li>`).join("")}</ul>

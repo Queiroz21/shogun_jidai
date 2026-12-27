@@ -25,8 +25,25 @@ export function groupCookIssue(ficha, people) {
 // A primeira pessoa paga a receita inteira; cada pessoa a mais, metade da proteína e do vegetal (total arredondado para cima).
 export const groupAmount = (amount, people) => Math.ceil(amount * (people + 1) / 2);
 
-export function bentoWaiver({ mission, rank, wholeDay, staysInHomeArea }) {
-  return simpleMissions.has(mission) && simpleRanks.has(rank) && wholeDay === false && staysInHomeArea;
+// Quantos km cada bento sustenta: 500 km por dia de duração. O E fica nos 150 km da exploração perto de casa.
+export const DAY_KM = 500;
+export const BENTO_KM = { E:150, D:1000, C:1500, B:2500, A:3500, S:7500, SS:7500 };
+export const bentosNeeded = (rank, distance) => Math.max(1, Math.ceil(distance / BENTO_KM[rank]));
+// Escolhe na bolsa os bentos que somam a distância, começando pelos primeiros da lista. Devolve vazio se não bastam.
+export function pickBentos(bentos, distance) {
+  const reach = item => BENTO_KM[item.ranking || item.rank || "E"] || BENTO_KM.E;
+  const picked = [];
+  let covered = 0;
+  for (const item of bentos) for (let i = 0; i < Math.max(1, Number(item.quantidade) || 1) && (covered < distance || !picked.length); i++) { picked.push(item); covered += reach(item); }
+  if (covered < distance) return [];
+  // Um bento maior que entrou no fim pode dispensar os menores.
+  for (let i = 0; i < picked.length; i++) if (picked.length > 1 && covered - reach(picked[i]) >= distance) { covered -= reach(picked[i]); picked.splice(i--, 1); }
+  return picked;
+}
+
+// Menos de um dia de viagem não passa de 500 km, mesmo sem sair da região de casa.
+export function bentoWaiver({ mission, rank, wholeDay, staysInHomeArea, distance = 0 }) {
+  return distance <= DAY_KM && simpleMissions.has(mission) && simpleRanks.has(rank) && wholeDay === false && staysInHomeArea;
 }
 
 export function routeBentoRank(sampledAreas, distance, type) {

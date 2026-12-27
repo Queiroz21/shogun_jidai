@@ -33,3 +33,5 @@
   /* No celular a rota vem antes do formulário, que é longo. */
   #xp-request-routes { order:-1; flex:none; position:static; max-height:none; max-width:none; width:100%; }
 }
+.rota-encontros { margin:10px 0; padding:10px 12px; border:1px solid #ff5a4d; border-radius:8px; background:#3a1016; color:#ffe3df; font-size:.92rem; }
+.rota-encontros small { color:#e9b9b2; }
