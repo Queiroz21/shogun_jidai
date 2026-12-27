@@ -58,7 +58,7 @@ function barrierQuestion(text, earlier) {
   if (attack && guardElement) {
     const multiplier = elementalMultiplier(attack, guardElement);
     const effect = multiplier < 1 ? "desvantagem, −50%" : multiplier > 1 ? "vantagem, +50%" : "relação neutra";
-    steps.push(`Na roda do piloto, ${elements[attack]} contra ${elements[guardElement]} tem ${effect}. Arredonde o dano ajustado ao múltiplo de 5 mais próximo.`);
+    steps.push(`Na roda elemental, ${elements[attack]} contra ${elements[guardElement]} tem ${effect}. Arredonde o dano ajustado ao múltiplo de 5 mais próximo.`);
   }
   if (before != null && integrity != null) {
     const hasPower = damage == null && power != null;
@@ -135,7 +135,7 @@ export function analyzeCombatQuestion(question, previous) {
     const [, attack, defense] = firstPair;
     const multiplier = elementalMultiplier(attack, defense);
     return result(`${elements[attack]} contra ${elements[defense]}`, [
-      `Na roda do piloto, um ataque de ${elements[attack]} contra ${elements[defense]} usa ×${multiplier.toLocaleString("pt-BR")}.`,
+      `Na roda elemental, um ataque de ${elements[attack]} contra ${elements[defense]} usa ×${multiplier.toLocaleString("pt-BR")}.`,
       `Um golpe de 40 viraria ${adjustedDamage(40, attack, defense)} depois de aplicar a afinidade e arredondar.`
     ], [source.elements]);
   }

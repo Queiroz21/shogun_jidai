@@ -155,10 +155,10 @@ export function compareTechniques(attack, defense, question) {
   if (a && b) {
     const multiplier = elementalMultiplier(fold(a), fold(b));
     const base = fold(question).match(/\bdano\s*(?:base|bruto)?\s*(?::|=|e|de)?\s*(\d+)\b|\b(\d+)\s*(?:hp\s+)?de dano\b/);
-    steps.push(`Na roda do piloto, se o primeiro jutsu for o ataque e o segundo o interceptar, ${a} contra ${b} usa ×${multiplier.toLocaleString("pt-BR")}.`);
+    steps.push(`Na roda elemental, se o primeiro jutsu for o ataque e o segundo o interceptar, ${a} contra ${b} usa ×${multiplier.toLocaleString("pt-BR")}.`);
     if (base) steps.push(`Com ${base[1] ?? base[2]} de dano antes da afinidade, o impacto ajustado é de ${adjustedDamage(Number(base[1] ?? base[2]), fold(a), fold(b))} HP.`);
     else steps.push("Para calcular o confronto da sua cena, diga o dano do ataque antes da afinidade e como a defesa intercepta o golpe.");
     sources.push(["Vantagem elemental", "exploracao.html#vantagem-elemental"]);
-  } else steps.push("A roda do piloto exige um elemento básico identificado de cada lado. Para decidir o confronto, me diga quais variações, elementos e regras de defesa sua mesa está usando.");
+  } else steps.push("A roda elemental exige um elemento básico identificado de cada lado. Para decidir o confronto, me diga quais variações, elementos e regras de defesa sua mesa está usando.");
   return { title:"Confronto de jutsus", steps, sources };
 }

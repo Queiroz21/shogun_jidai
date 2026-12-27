@@ -7,7 +7,7 @@ const bands = [
 export const mod = value => bands.find(([minimum]) => Math.max(0, Number(value) || 0) >= minimum)[1];
 export const roundCombat = value => Math.max(0, Math.round(value / 5) * 5);
 
-// Roda dos cinco elementos para o piloto. O diagrama de combinações não define essa direção.
+// Roda oficial dos cinco elementos: ±50% de dano (decisão de 26/12). O diagrama de combinações não define essa direção.
 export const strongAgainst = { fogo:"vento", vento:"raio", raio:"terra", terra:"agua", agua:"fogo" };
 
 export function elementalMultiplier(attack, defense) {

@@ -1,6 +1,6 @@
 import { areaQuery, clanQuery, modifierAnswer, trainingAnswer, trainingQuestion } from "./guia-consultas.js?v=modificador1";
-import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=escala1";
-import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=2";
+import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=elemento1";
+import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=elemento1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
 import { aiEnabled, askAi } from "./guia-ia.js?v=ia1";
@@ -41,7 +41,7 @@ add("Roleta de encontros", "expedicoes.html", "Escolha a região, o rank e o nú
 add("Atributos de combate", `${common}atributos-em-cena`, "A disputa depende do que o personagem tenta fazer. Um Jutsu guiado pode comparar CTR com AGI. A intensidade dele contra uma guarda firme pode comparar POT com FOR.", "agi per for con int esp ctr pot combate atributos sigla funcao calculo", "", 4);
 add("Kawarimi, Shunshin e Bunshin", "perfil.html#profile-combat", "A ficha simula os três. No piloto, Kawarimi compara CTR com a execução do ataque. Shunshin disputa o tempo com AGI. Bunshin físico divide o saldo após conjurar pelo original e os clones.", "kawarini sunshin bushin substituicao clone clones chakras", "", 4);
 add("Custos de Chakra e Vigor", "perfil.html#profile-combat", "Quando falta Chakra para conjurar, pague o custo inteiro em Vigor, multiplicado por 2,5 e arredondado para cima. Uma técnica de 40 CH passa a 100 VIG.", "CH VIG gastar conjurar pagamento custo fallback", "", 4);
-add("Vantagem elemental", `${common}vantagem-elemental`, "No piloto, Fogo vence Vento, Vento vence Raio, Raio vence Terra, Terra vence Água e Água vence Fogo. A vantagem dá +50% e a desvantagem dá −50% ao dano do golpe.", "elemento fraqueza natureza elemental vantagem fogo vento raio terra agua", "", 4);
+add("Vantagem elemental", `${common}vantagem-elemental`, "Fogo vence Vento, Vento vence Raio, Raio vence Terra, Terra vence Água e Água vence Fogo. A vantagem dá +50% e a desvantagem dá −50% ao dano do golpe.", "elemento fraqueza natureza elemental vantagem fogo vento raio terra agua", "", 4);
 
 function importWiki({ articles:entries, styleGuides:styles }) {
   techniqueIndex = buildTechniqueIndex(entries);

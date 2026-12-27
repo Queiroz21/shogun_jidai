@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { clanQuery, modifierAnswer } from "../../guia-consultas.js";
+import { adjustedDamage } from "../../combate-calculos.js";
 
 const ler = nome => JSON.parse(fs.readFileSync(new URL(`../../data/${nome}`, import.meta.url), "utf8"));
 const clas = ler("clas.json"), historia = ler("clas-historia.json");
@@ -27,4 +28,13 @@ test("pergunta sobre o próprio clã usa a ficha dele", () => {
 test("pergunta que só cita o clã fica aberta para a IA", () => {
   for (const pergunta of ["um inuzuka consegue rastrear alguém na chuva?", "quanto de percepção um inuzuka precisa?", "Inuzuka pode usar marionete?"])
     assert.equal(cla(pergunta).open, true, pergunta);
+});
+test("vantagem elemental é ±50% de dano na conta, nas Regras, na Exploração e no Shogunito", () => {
+  assert.equal(adjustedDamage(40, "fogo", "vento"), 60);
+  assert.equal(adjustedDamage(40, "vento", "fogo"), 20);
+  const pagina = nome => fs.readFileSync(new URL(`../../${nome}`, import.meta.url), "utf8");
+  assert.match(pagina("regras.html"), /50% a mais de dano/);
+  assert.doesNotMatch(pagina("regras.html"), /\+1 situacional/);
+  assert.match(pagina("exploracao.html"), /\+50% a favor ou −50% contra/);
+  assert.match(pagina("guia.js"), /vantagem dá \+50% e a desvantagem dá −50%/);
 });
