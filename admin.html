@@ -432,6 +432,12 @@
           </div>
 
           <div class="form-group">
+            <label for="xp-admin-note">Comentário da ADM (opcional)</label>
+            <textarea id="xp-admin-note" maxlength="4000" rows="4" aria-describedby="xp-admin-note-help" placeholder="Registre a avaliação da cena ou explique os valores lançados."></textarea>
+            <small id="xp-admin-note-help">Salvo separadamente no registro de XP, que pode ser consultado por usuários logados.</small>
+          </div>
+
+          <div class="form-group">
             <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
               <input type="checkbox" id="xp-used-invocation" />
               <span>Usou Invocação?</span>
@@ -1149,7 +1155,7 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=bentos-rota1"></script>
+  <script type="module" src="admin.js?v=comentario-adm1"></script>
   <script type="module" src="admin-submundo.js?v=1"></script>
   <script type="module" src="admin-shogunito.js?v=avisos1"></script>
 </body>

@@ -2707,6 +2707,7 @@ function setupXPForm() {
     const xpAmount = parseInt(document.getElementById("xp-amount").value);
     const ryous = parseInt(document.getElementById("xp-ryous").value) || 0;
     const comment = document.getElementById("xp-comment").value;
+    const adminNote = document.getElementById("xp-admin-note").value.trim();
     const usedInvocation = document.getElementById("xp-used-invocation").checked;
 
     // Coleta múltiplas invocações selecionadas
@@ -2792,7 +2793,7 @@ function setupXPForm() {
     submitting = true;
     updateFormValidity();
     try {
-      await addXPToPlayer(playerId, xpAmount, ryous, comment, usedInvocation, invocationsUsed, invocationRegion, invocationFamily, treeBonus, itemsAdicionados, itemsRemovidos, reputacao);
+      await addXPToPlayer(playerId, xpAmount, ryous, comment, usedInvocation, invocationsUsed, invocationRegion, invocationFamily, treeBonus, itemsAdicionados, itemsRemovidos, reputacao, adminNote);
     } finally {
       submitting = false;
       updateFormValidity();
@@ -2991,7 +2992,8 @@ function setupAddDoujutsuForm() {
    ADICIONA XP AO JOGADOR
 ========================================================= */
 const boxAward = box => ({ itemId:box.catalogId, name:`${box.nome} (vazia)`, quantidade:box.quantidade });
-async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = [], reputacao = null) {
+const xpAdminNote = log => log.adminNote ? `<br><strong>Comentário da ADM</strong><br>${escapeHTML(log.adminNote)}` : "";
+async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = [], reputacao = null, adminNote = "") {
   let credited = false;
   try {
     let invocationXpPerAnimal = 0;
@@ -3072,6 +3074,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         playerId, playerNick:playerData.nick || playerData.nome || playerId,
         playerClan:playerData.cla || playerData.clan || "Nenhum", xpAmount:amount, ryous, newXPTotal:newXP,
         adminId:currentUID, adminNick:currentAdminNick || "Admin", xpComment:comment,
+        ...(adminNote ? { adminNote } : {}),
         usedInvocation, invocationsUsed, invocationsCount:invocationsUsed.length,
         invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
         itemsAdded:[...awardedItems, ...boxes.map(boxAward)], itemsRemoved:spentItems,
@@ -3487,7 +3490,7 @@ function renderXPLogs() {
     const adminNick = log.adminNick || "Admin";
 
     // build comment + itens summary
-    let commentText = escapeHTML(log.xpComment || log.comment || "");
+    let commentText = escapeHTML(log.xpComment || log.comment || "") + xpAdminNote(log);
     const parts = [];
     if (log.itemsAdded && log.itemsAdded.length > 0) {
       parts.push('📦 +' + escapeHTML(xpItemsText(log.itemsAdded)));
@@ -3600,7 +3603,7 @@ async function renderLogs() {
                 </div>
                 ${itemsDisplay ? `<div style="color: #ccc; font-size: 0.85rem; margin-top: 4px;">${itemsDisplay}</div>` : ''}
                 <div style="color: #aaa; font-size: 0.85rem; margin-top: 6px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere;">
-                  💬 <em>"${comment}"</em>
+                  💬 <em>"${comment}"</em>${xpAdminNote(log)}
                 </div>
               </div>
               <div style="text-align: right; color: #888; font-size: 0.8rem; white-space: nowrap; margin-left: 12px;">
@@ -4784,6 +4787,7 @@ async function cancelXPRequest(requestId) {
 
 function clearXPRequestContext() {
   activeXPRequestContext = null;
+  document.getElementById("xp-admin-note").value = "";
   document.getElementById("xp-request-context").hidden = true;
   document.getElementById("xp-request-routes").hidden = true;
   document.getElementById("xp-player").disabled = false;
@@ -4884,6 +4888,7 @@ function prepareXPRequestEvaluation(request, playerId) {
   sceneLink.href = sceneHref(request.sceneUrl);
   document.getElementById("xp-submit").textContent = "Confirmar XP da solicitação";
   document.getElementById("xp-comment").value = `Cena: ${request.sceneUrl}\n\n${request.summary}`;
+  document.getElementById("xp-admin-note").value = "";
   document.getElementById("xp-comment").dispatchEvent(new Event("input", { bubbles: true }));
   document.getElementById("xp-amount").focus();
   window.scrollTo({ top: 0, behavior: "smooth" });
