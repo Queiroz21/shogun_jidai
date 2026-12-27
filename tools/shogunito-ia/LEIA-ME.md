@@ -17,7 +17,7 @@ A pergunta, as duas últimas trocas da conversa e, quando a pergunta é pessoal 
 O botão "Resposta errada?" e frases como "tá errado" gravam em `shogunito_avisos` (Firestore), com até 20 avisos em aberto por conta. A ADM valida em Habilidades e invocações > Avisos do Shogunito. Precisa das regras novas: `firebase deploy --only firestore:rules`.
 
 ## Histórico de perguntas
-O serviço guarda pergunta, resposta, data e resultado no próprio Durable Object, sem nome, conta nem IP, e troca e-mail e telefone digitados por uma marca. São 60 dias ou 5.000 perguntas. As respostas da busca comum chegam por `/registro`, com até 80 por pessoa por dia. A ADM lê em `/historico`: o serviço confere a sessão dela no Firestore, com um documento que só a ADM pode ler, e não guarda a sessão.
+O serviço guarda pergunta, resposta, data e resultado no próprio Durable Object, sem nome, conta nem IP, e troca e-mail e telefone digitados por uma marca. São 60 dias ou 5.000 perguntas. A mesma tela mostra o consumo da cota grátis de hoje e dos últimos dias. As respostas da busca comum chegam por `/registro`, com até 80 por pessoa por dia. A ADM lê em `/historico`: o serviço confere a sessão dela no Firestore, com um documento que só a ADM pode ler, e não guarda a sessão.
 
 ## Dúvidas básicas
 `guia-jogador.js`, na raiz, tem as perguntas mais comuns (XP, níveis, pontos, ficha, cenas, vilas). Vale para a IA e para a busca comum. Regra que mudar no site precisa mudar lá também.

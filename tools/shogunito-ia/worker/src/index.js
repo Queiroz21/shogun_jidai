@@ -94,7 +94,8 @@ function lerResposta(bruto, trechos) {
 }
 
 // ---------- Cota: um único contador para o site inteiro ----------
-const hoje = () => new Date().toISOString().slice(0, 10);
+const diaAtras = dias => new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10);
+const hoje = () => diaAtras(0);
 
 // Tipos do histórico: resposta e fora (IA), busca (busca comum) e as três formas de não saber.
 const tiposDeFalha = ["sem-resposta", "sem-regra", "nao-achou"];
@@ -113,7 +114,7 @@ export class Cota extends DurableObject {
   reservar(quem, chave, custo, limites) {
     const dia = hoje();
     this.sql.exec("DELETE FROM pessoa WHERE dia <> ?", dia);
-    this.sql.exec("DELETE FROM gasto WHERE dia <> ?", dia);
+    this.sql.exec("DELETE FROM gasto WHERE dia < ?", diaAtras(30));
     const pessoa = this.sql.exec("SELECT vezes, ultimo FROM pessoa WHERE dia = ? AND quem = ?", dia, quem).toArray()[0];
     if (pessoa && Date.now() - pessoa.ultimo < limites.intervaloMs) return { motivo:"calma" };
     if ((pessoa?.vezes ?? 0) >= limites.porPessoa) return { motivo:"limite-pessoa" };
@@ -149,6 +150,10 @@ export class Cota extends DurableObject {
   listar({ antes, falhas }) {
     const filtro = falhas ? `AND tipo IN (${tiposDeFalha.map(tipo => `'${tipo}'`).join(", ")})` : "";
     return {
+      // Consumo da cota grátis por dia, e quantas pessoas usaram a IA hoje.
+      consumo:this.sql.exec("SELECT dia, neuronios FROM gasto WHERE dia > ? ORDER BY dia DESC", diaAtras(7)).toArray(),
+      pessoasHoje:this.sql.exec("SELECT count(*) AS total FROM pessoa WHERE dia = ? AND quem NOT LIKE 'registro|%'", hoje()).one().total,
+      hoje:hoje(),
       perguntas:this.sql.exec(`SELECT id, quando, tipo, pergunta, resposta FROM historico WHERE id < ? ${filtro} ORDER BY id DESC LIMIT 50`, antes).toArray(),
       semana:Object.fromEntries(this.sql.exec("SELECT tipo, count(*) AS total FROM historico WHERE quando > ? GROUP BY tipo", Date.now() - 7 * 864e5).toArray().map(({ tipo, total }) => [tipo, total]))
     };
@@ -184,7 +189,8 @@ export default {
         console.error("Conferência da ADM:", String(erro?.message ?? erro).slice(0, 200));
         return responder({ motivo:"banco" }, 503);
       }
-      return responder(await cota.listar({ antes:Number(endereco.searchParams.get("antes")) || Number.MAX_SAFE_INTEGER, falhas:endereco.searchParams.get("falhas") === "1" }));
+      const lista = await cota.listar({ antes:Number(endereco.searchParams.get("antes")) || Number.MAX_SAFE_INTEGER, falhas:endereco.searchParams.get("falhas") === "1" });
+      return responder({ ...lista, teto:Number(env.TETO_NEURONIOS) });
     }
     if (request.method !== "POST") return responder({ tipo:"indisponivel", motivo:"metodo" }, 405);
 

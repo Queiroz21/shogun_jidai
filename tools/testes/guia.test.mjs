@@ -94,16 +94,24 @@ test("dúvidas básicas de jogador chegam ao topo da busca da IA, com páginas q
   const buscar = criarBusca(JSON.parse(fs.readFileSync(new URL("tools/shogunito-ia/worker/src/indice.json", raiz), "utf8")));
   for (const [titulo, url, resposta] of guiaDoJogador) {
     const [pagina, ancora] = url.split("#");
-    const html = fs.readFileSync(new URL(pagina, raiz), "utf8");
-    if (ancora && pagina !== "oficios.html") assert.ok(html.includes(`id="${ancora}"`), url);
+    const html = fs.readFileSync(new URL(pagina.split("?")[0], raiz), "utf8");
+    if (ancora && !["oficios.html", "craft.html"].includes(pagina)) assert.ok(html.includes(`id="${ancora}"`), url);
     assert.ok(resposta.length <= 1250, `${titulo}: ${resposta.length}`);
   }
   const esperado = {
     "como faço para subir de nível?":"Nível: como subir", "quanto xp preciso para o nível 10?":"XP necessário para cada nível", "como ganho xp?":"Como ganhar XP",
     "quantos pontos ganho por nível?":"Pontos por nível", "como entro em uma vila?":"Vila: como entrar", "como crio uma vila?":"Vila: como criar", "como crio minha ficha?":"Como criar a ficha",
     "como mudo de clã?":"Trocar de clã ou ter dois clãs", "o que é filler?":"Filler: o que é e quanto vale", "como solicito xp?":"Como solicitar XP", "como viro chunin?":"Genin, Chunin e Jounin",
-    "como faço uma missão?":"Como fazer missões", "como funciona o combate?":"Combate: como funciona", "como calculo o dano?":"Dano: como calcular", "como crio um jutsu?":"Criar um Jutsu próprio", "como ativo o modo sábio?":"Modo Sábio"
+    "como faço uma missão?":"Como fazer missões", "como funciona o combate?":"Combate: como funciona", "como calculo o dano?":"Dano: como calcular", "como crio um jutsu?":"Criar um Jutsu próprio", "como ativo o modo sábio?":"Modo Sábio",
+    "quanto chakra gasta um jutsu rank B?":"Consumo de Chakra por Rank de Jutsu", "quanto chakra consome por turno?":"Manutenção: Chakra gasto por turno", "o que acontece quando o chakra acaba?":"Quando o Chakra ou o Vigor acaba",
+    "quantos bentos preciso para 500 km?":"Consumo de bento na viagem", "pílula de chakra recupera quanto?":"Quanto cada poção recupera", "o que cura veneno?":"Venenos e antídotos", "quanto peso posso carregar?":"Peso e carga da bolsa",
+    "como dou um item para outro jogador?":"Passar item para outro jogador", "quantos elementos posso ter?":"Elementos e afinidades", "minha cena foi recusada, e agora?":"Cena recusada", "como caço?":"Caçar e pescar", "o que é TEC?":"TEC: o que é"
   };
   for (const [pergunta, titulo] of Object.entries(esperado)) assert.ok(buscar(pergunta).slice(0, 3).some(t => t.titulo === titulo), `${pergunta}: ${buscar(pergunta).map(t => t.titulo).join(" | ")}`);
   assert.match(guiaDoJogador.find(([titulo]) => titulo === "XP necessário para cada nível")[2], /nível 10 = 4\.500, .*nível 20 = 19\.000, .*nível 100 = 819\.000/);
+  assert.match(guiaDoJogador.find(([titulo]) => titulo.startsWith("Consumo de Chakra"))[2], /Rank B 40 de Chakra \(de 32 a 52\) ou 100 de Vigor/);
+  assert.match(guiaDoJogador.find(([titulo]) => titulo === "Consumo de bento na viagem")[2], /D 1\.000 km, .*S 7\.500 km/);
+  // As curas citadas são as mesmas da lista de poções.
+  const pocoes = ler("oficios.json").pocoes.map(({ funcao }) => funcao).join("\n");
+  for (const trecho of ["12 HP inst", "24 HP inst", "45 HP no total", "75 HP no total", "130 HP no total", "125 HP no total", "Recupera 12 CH", "Recupera 20 VIG", "30 CH + 45 VIG no total", "35 HP + 32 CH + 40 VIG", "56 CH + 80 VIG", "150 HP + 64 CH + 100 VIG", "14 HP no total", "54 HP no total", "80 HP no total", "135 HP no total", "160 HP no total", "175 HP no total", "15 CH no total"]) assert.ok(pocoes.includes(trecho), trecho);
 });

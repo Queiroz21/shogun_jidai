@@ -71,6 +71,7 @@ async function carregar() {
 const filtro = document.getElementById("shogunito-historico-filtro");
 const resumo = document.getElementById("shogunito-historico-resumo");
 const historico = document.getElementById("shogunito-historico-lista");
+const consumoDaIa = document.getElementById("shogunito-consumo");
 const mais = document.getElementById("shogunito-historico-mais");
 const rotulos = {
   "resposta":"Respondeu com a IA", "busca":"Respondeu com a busca comum", "fora":"Assunto fora do RPG",
@@ -79,6 +80,15 @@ const rotulos = {
 const naoSoube = ["sem-resposta", "nao-achou", "sem-regra"];
 let ultimaPergunta = null;
 let pedido = 0;
+
+// A cota é da Cloudflare e vira às 21h de Brasília (meia-noite UTC).
+function textoDoConsumo({ consumo = [], pessoasHoje = 0, hoje, teto }) {
+  const parte = neuronios => `${Math.round(100 * neuronios / teto)}%`;
+  const data = dia => dia.split("-").reverse().slice(0, 2).join("/");
+  const gastoHoje = consumo.find(({ dia }) => dia === hoje)?.neuronios ?? 0;
+  const anteriores = consumo.filter(({ dia }) => dia !== hoje).map(({ dia, neuronios }) => `${data(dia)}: ${parte(neuronios)}`);
+  return `Consumo da IA hoje: ${parte(gastoHoje)} do limite grátis, com ${pessoasHoje} ${pessoasHoje === 1 ? "pessoa" : "pessoas"}. Renova às 21h de Brasília. Em 100%, o chat segue com a busca comum, sem cobrança.${anteriores.length ? `\nDias anteriores: ${anteriores.join(", ")}.` : ""}`;
+}
 
 function cartaoPergunta({ quando, tipo, pergunta, resposta }) {
   const cartao = elemento("div", { className:"jutsu-bloco" },
@@ -105,8 +115,10 @@ async function carregarHistorico(continuar = false) {
     if (continuar) parametros.set("antes", ultimaPergunta);
     const resposta = await fetch(`${endpoint}/historico?${parametros}`, { headers:{ Authorization:`Bearer ${sessao}` }, credentials:"omit", signal:AbortSignal.timeout(15000) });
     if (!resposta.ok) throw new Error(`Histórico ${resposta.status}`);
-    const { perguntas, semana } = await resposta.json();
+    const dados = await resposta.json();
+    const { perguntas, semana } = dados;
     if (meu !== pedido) return;
+    consumoDaIa.textContent = textoDoConsumo(dados);
     const soma = tipos => tipos.reduce((total, tipo) => total + (semana[tipo] ?? 0), 0);
     resumo.textContent = `Últimos 7 dias: ${soma(Object.keys(semana))} perguntas, ${soma(naoSoube)} sem resposta.`;
     historico.append(...perguntas.map(cartaoPergunta));

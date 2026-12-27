@@ -154,7 +154,9 @@ test("histórico guarda pergunta e resultado, sem quem perguntou", async () => {
   assert.equal((await registrar(cota, { pergunta:"onde acho madeira?", resposta:"No bosque.", tipo:"busca" })).guardado, true);
   assert.equal((await registrar(cota, { pergunta:"xyz da silva", resposta:"Não achei", tipo:"nao-achou" })).guardado, true);
   assert.equal(await chamadas(), antes);
-  const { status, perguntas, semana } = await historico(cota);
+  const { status, perguntas, semana, consumo, pessoasHoje, hoje, teto } = await historico(cota);
+  assert.deepEqual([consumo.length, consumo[0].dia, pessoasHoje, teto], [1, hoje, 1, 600]);
+  assert.ok(consumo[0].neuronios > 0);
   assert.equal(status, 200);
   assert.deepEqual(perguntas.map(p => p.tipo), ["nao-achou", "busca", "sem-regra", "sem-resposta", "resposta"]);
   assert.deepEqual(Object.keys(perguntas[0]).sort(), ["id", "pergunta", "quando", "resposta", "tipo"]);
