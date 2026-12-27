@@ -16,7 +16,7 @@
     ] },
     { id:"mundo", label:"Mundo", links:[
       ["Mapa, vilas e rotas", "mapa.html"], ["Valores das missões", "exploracao.html#exploration-pay"],
-      ["Exploração", "exploracao.html"], ["Roleta de encontros", "expedicoes.html"], ["Estoque da vila", "estoques.html#guild-stock"],
+      ["Expedições", "exploracao.html#expedicoes"], ["Exploração", "exploracao.html"], ["Roleta de encontros", "expedicoes.html"], ["Estoque da vila", "estoques.html#guild-stock"],
       ["Submundo e contratos", "submundo.html"]
     ] },
     { id:"cenas", label:"Cenas", links:[

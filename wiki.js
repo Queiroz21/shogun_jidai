@@ -423,6 +423,7 @@ function renderHome(matches) {
     ["Comece como errante (opcional)", "Na primeira escolha de origem da ficha, selecione Seguir sem rumo, escolha um assentamento e conte como e por que seu shinobi renegou o clã antes de confirmar. Se a ficha já começa como errante, escolha o assentamento direto na lista. Personagens de clãs globais podem se tornar errantes durante o RPG.", [["Barracas do Degelo", "historia.html#base-errante-barracas-do-degelo"], ["Pouso das Margens", "historia.html#base-errante-pouso-das-margens"], ["Vila da Poeira", "historia.html#base-errante-vila-da-poeira"]]],
     ["Entenda o básico da ficha", "Veja para que servem os atributos, confira requisitos e aprenda que cada filler de treino ensina somente um Jutsu.", [["Atributos", "regras.html#atributos"], ["Aprender Jutsus", "regras.html#aprendizado-jutsu"], ["Skills", "#skills"], ["Jutsus", "#jutsus"]]],
     ["Entre na primeira cena", "Localize sua região no mapa. Uma conversa com um NPC ou uma coleta são formas de começar. Depois da cena, envie o link para avaliação de XP.", [["Mapa", "mapa.html"], ["O que fazer em cena", "exploracao.html#exploration-activities"], ["Solicitar XP", "solicitar_xp.html"]]],
+    ["Faça sua primeira expedição", "Expedição é sair para caçar, pescar, coletar ou reconhecer um local. Escolha um alvo de rank E ou D na sua região, trace a rota no mapa, jogue a cena e peça a avaliação. Uma expedição E rende 300 XP, mais o que você trouxer.", [["Passo a passo", "exploracao.html#expedicoes"], ["Dicas para ser aprovada", "exploracao.html#dicas-de-expedicao"], ["Lugares de coleta", "craft.html#locais"], ["Caça", "oficios.html#caca"]]],
     ["Conquiste a confiança das vilas", "Doar itens e cumprir missões aumenta sua Aprovação Pública (AP) na vila. Roubar diminui, e com -51 você vira Nukenin. Na vila do seu clã você já começa com 25.", [["Como a AP funciona", "aprovacao-publica.html"], ["Doar à vila", "estoques.html#guild-stock"]]],
     ["Ou faça nome no submundo", "Contratos, entregas e roubos rendem Fama, a reputação que vale fora das vilas. É o caminho dos errantes, mas qualquer ninja pode seguir.", [["Como a Fama funciona", "fama-no-submundo.html"], ["Ver contratos", "submundo.html"]]]
   ];
@@ -448,6 +449,7 @@ function renderHome(matches) {
     ["Regras", "Atributos, Chakra, combate e penalidades", "regras.html"],
     ["Clãs", "Regiões, passivas e Jutsus de cada clã", "clas.html"],
     ["História", "O cenário e o lugar do seu personagem", "historia.html"],
+    ["Expedições", "Como sair para caçar, pescar e coletar", "exploracao.html#expedicoes"],
     ["Ofícios", "Craft, coleta, caça, pesca e bentos", "catalogo.html"]
   ]) {
     const card = element("a", label, "wiki-topic-link");

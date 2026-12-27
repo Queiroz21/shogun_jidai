@@ -1,4 +1,4 @@
-import { areaQuery, clanQuery, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=molde3";
+import { areaQuery, clanQuery, expeditionAnswer, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=expedicao1";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=elemento1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=nomes1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
@@ -32,6 +32,8 @@ const techniqueAliases = {
 };
 add("Guarda e HP de barreira", `${common}guarda-barreira`, "Uma guarda válida reduz pelo menos 1 HP de um golpe que cause dano. A barreira tem integridade própria, consumida a cada golpe que intercepta.", "bloqueio defender reduzir dano mitigar escudo", "", 4);
 add("Receitas de construção da vila", "craft.html#predios", "Uma obra padrão de Povoado usa 55 madeiras de rank E ou maior, 30 minérios de rank D ou maior e 20 insumos. Uma contribuição de Senjutsu com Mokuton libera a madeira se o membro tiver a técnica.", "guilda assentamento povoado materiais predio construir construcao mokuton madeira senjutsu vila", "", 4);
+add("Como fazer uma expedição", `${common}expedicoes`, "Expedição é sair para caçar, pescar, coletar ou reconhecer um local. Escolha o alvo, trace a rota no mapa, confira o bento, jogue a cena e envie o link em Solicitar XP. Rende 300 XP no rank E, 500 no D, 750 no C, 1.000 no B, 2.000 no A e 3.000 no S. Falhar rende metade.", "expedicao expedicoes primeira iniciante comecar passo cacar pescar coletar coleta missao xp rende", "", 5);
+add("Dicas para a expedição ser aprovada", `${common}dicas-de-expedicao`, "Diga o rank e o objetivo no começo, use o nome dos itens da Wiki, conte quantos conseguiu e o que gastou, e mostre a reação dos inimigos e a volta. A página traz um modelo de resumo para o pedido de XP.", "expedicao dica aprovar aprovada recusada resumo modelo pedido avaliacao erro", "", 4);
 add("Limite da coleta", `${common}limite-de-coleta`, "Na coleta direta, a ADM sorteia a quantidade por ninja, por item e por cena. Os máximos são E 6, D 5, C 4, B 3, A 2 e S 1. Em missão ou expedição, o lote negociado com um NPC é avaliado pela ADM conforme a troca e o transporte.", "quantidade quantos coletar colher recurso madeira erva minerio maximo cena sorteio negociar npc missão expedição", "", 4);
 add("Bento em cena e rotas locais", `${common}bentos-em-cena`, "Caçada ou expedição simples até C na própria região dispensa bento quando dura menos de um dia. Para preparar um bento durante a viagem, vincule a cena no mapa.", "dispensa rota casa bento cozinhar provisoes", "", 4);
 add("Caixa de bento e custo do bento", "oficios.html#bentos", "Quando o bento é gasto, a caixa vazia volta para a sua bolsa. A simples aguenta 3 usos, a laqueada 5 e a térmica 10. Cada bento só pede material do rank dele ou menor. A água é de graça em rio, lago ou poço, e a farinha da loja vem em saco de 2.", "caixa vazia volta reutilizar usos bento laqueada simples termica farinha agua custo caro barato cozinhar", "", 4);
@@ -518,6 +520,19 @@ export function mountGuide(root, { embedded = false } = {}) {
         return;
       }
       pendingTraining = "";
+      const expedition = expeditionAnswer(question);
+      if (expedition) {
+        focusedTechniques = [];
+        focusedRecipe = null;
+        combatContext = null;
+        response.textContent = expedition.message;
+        response.style.whiteSpace = "pre-line";
+        const links = document.createElement("div");
+        links.className = "guide-sources";
+        for (const [title, url] of expedition.links) links.append(reference(title, url));
+        response.append(links);
+        return;
+      }
       const recipe = recipeRequest(question, recipeBook, focusedRecipe);
       if (recipe && recipe.kind !== "unknown") {
         presentRecipe(response, recipe);

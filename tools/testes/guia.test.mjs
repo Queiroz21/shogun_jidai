@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { clanQuery, modifierAnswer } from "../../guia-consultas.js";
+import { clanQuery, expeditionAnswer, modifierAnswer } from "../../guia-consultas.js";
 import { adjustedDamage } from "../../combate-calculos.js";
 import { trocarTextos } from "../skills/regra-elemental-unica.mjs";
 import { buildTechniqueIndex, techniqueRequest } from "../../guia-jutsus.js";
@@ -69,4 +69,17 @@ test("nome japonês acha o jutsu na busca do Shogunito, com ou sem vogal longa",
   assert.equal(achado("kawarimi"), "Técnica de Substituição");
   // Nomes japoneses curtos que coincidem com palavras comuns ("Tenhō", "Bijuu no O") não podem roubar a pergunta.
   for (const pergunta of ["quanto de hp eu tenho com 100 de força?", "como caçar bijuu"]) assert.equal(achado(pergunta), undefined, pergunta);
+});
+test("pergunta sobre expedição abre o passo a passo, e a de bento continua nas receitas", () => {
+  for (const pergunta of ["como faço uma expedição?", "o que são expedições?", "quanto xp rende uma expedição D?", "dicas para minha primeira expedição"])
+    assert.equal(expeditionAnswer(pergunta)?.links[0][1], "exploracao.html#expedicoes", pergunta);
+  for (const pergunta of ["como fazer o bento de expedição?", "receita do Bento de Expedição da Serra", "como faço uma pomada?"])
+    assert.equal(expeditionAnswer(pergunta), null, pergunta);
+});
+test("XP das expedições é o mesmo na página e no Shogunito", () => {
+  const pagina = fs.readFileSync(new URL("../../exploracao.html", import.meta.url), "utf8"), { message } = expeditionAnswer("como faço uma expedição?");
+  for (const [rank, xp] of [["E", "300"], ["D", "500"], ["C", "750"], ["B", "1.000"], ["A", "2.000"], ["S", "3.000"]]) {
+    assert.ok(pagina.includes(`<th scope="row">${rank}</th><td>${xp} XP</td>`), rank);
+    assert.ok(message.includes(`${rank} ${xp}`), rank);
+  }
 });

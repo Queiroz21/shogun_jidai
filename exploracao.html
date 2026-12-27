@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Exploração | Wiki Shogun Jidai</title>
+  <title>Expedições e exploração | Wiki Shogun Jidai</title>
   <link rel="stylesheet" href="wiki.css?v=topicos1">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
   <link rel="stylesheet" href="expedicoes.css">
-  <script src="portal-theme.js?v=inicio1"></script>
+  <script src="portal-theme.js?v=expedicao1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -27,8 +27,72 @@
     <a href="#duvidas-comuns">Dúvidas comuns</a>
   </nav>
   <main class="expedition-page" data-wiki-topics>
-    <h1>Exploração</h1>
+    <h1>Expedições e exploração</h1>
     <p data-topic-intro>O clã pode organizar uma missão de exploração para localizar um recurso, ajudar alguém da região ou investigar um local. Definam o objetivo, os participantes e o rank adequado ao lugar antes de começar a cena.</p>
+    <section id="expedicoes" class="expedition-panel" aria-labelledby="expedition-guide-title">
+      <h2 id="expedition-guide-title">Expedições: passo a passo</h2>
+      <p>Expedição é a cena em que seu ninja sai para caçar, pescar, coletar um recurso ou reconhecer um local. Você joga a cena, envia o link e a ADM avalia o XP e o que você trouxe.</p>
+      <h3>Do plano à recompensa</h3>
+      <ol>
+        <li><strong>Escolha o alvo.</strong> Veja a região e o rank do que você procura: <a href="oficios.html#caca">caça</a>, <a href="oficios.html#pesca">pesca</a>, <a href="craft.html#itens">itens</a> ou <a href="craft.html#locais">lugares de coleta</a>. Para começar, prefira algo de rank E ou D na sua própria região.</li>
+        <li><strong>Trace a rota.</strong> No <a href="mapa.html">mapa</a>, toque em Traçar rota. Escolha Trilha pessoal, marque a atividade (Caçada ou Expedição simples), o rank e a duração. Depois toque no ponto de partida, marque o caminho e conclua a rota.</li>
+        <li><strong>Confira o bento.</strong> O mapa mostra quais e quantos bentos a viagem exige. Até rank C, na sua região, em menos de um dia e até 500 km, a expedição dispensa bento. <a href="oficios.html#bentos">Ver bentos</a></li>
+        <li><strong>Jogue a cena.</strong> Conte como seu ninja procura, o que enfrenta e como consegue o recurso. Os encontros marcados na rota precisam aparecer, mas você não é obrigado a vencer: contornar, negociar e fugir também valem. Se quiser sortear outros inimigos ou animais, use a <a href="expedicoes.html">Roleta de encontros</a>.</li>
+        <li><strong>Peça a avaliação.</strong> Em <a href="solicitar_xp.html">Solicitar XP</a>, cole o link da cena, marque quem participou e a rota pendente. No resumo, use o <a href="#dicas-de-expedicao">modelo pronto</a>.</li>
+        <li><strong>Receba o resultado.</strong> Na coleta direta, a ADM sorteia a quantidade dentro do <a href="#limite-de-coleta">limite por rank</a>. Os itens aprovados vão para <a href="perfil.html#profile-carga">Minha bolsa</a>.</li>
+      </ol>
+      <h3>XP da expedição</h3>
+      <div class="expedition-table">
+        <table>
+          <thead><tr><th>Rank</th><th>Conseguiu</th><th>Falhou</th><th>Quem narra</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">E</th><td>300 XP</td><td>150 XP</td><td>Os jogadores</td></tr>
+            <tr><th scope="row">D</th><td>500 XP</td><td>250 XP</td><td>Os jogadores</td></tr>
+            <tr><th scope="row">C</th><td>750 XP</td><td>375 XP</td><td>Os jogadores</td></tr>
+            <tr><th scope="row">B</th><td>1.000 XP</td><td>500 XP</td><td>Os jogadores</td></tr>
+            <tr><th scope="row">A</th><td>2.000 XP</td><td>1.000 XP</td><td>Com a ADM</td></tr>
+            <tr><th scope="row">S</th><td>3.000 XP</td><td>1.500 XP</td><td>Com a ADM</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>O valor é por ninja. O XP por falha vale para quem jogou a cena inteira e não conseguiu nada do objetivo. Voltar com parte do que buscava pode render o XP cheio, conforme a avaliação da ADM. Se o personagem morrer, não recebe XP.</p>
+      <p>A história também conta: um bom desenvolvimento do personagem soma o XP da cena ao da expedição. Uma Cena Simples, por exemplo, acrescenta de 500 a 1.000 XP.</p>
+      <h3>Exemplo</h3>
+      <p>Ren e Aya caçam um animal de rank D na região onde vivem e voltam no mesmo dia. A rota tem 120 km, então não há encontro na estrada nem bento obrigatório. Eles seguem o rastro, cercam o animal e conseguem abatê-lo. Depois, enviam o link com a rota marcada. Cada um recebe 500 XP pela caçada. Se a história deles valer uma Cena Simples de 650 XP, o total é 1.150 XP para cada um.</p>
+    </section>
+    <section id="dicas-de-expedicao" class="expedition-panel" aria-labelledby="expedition-tips-title">
+      <h2 id="expedition-tips-title">Dicas para sua expedição ser aprovada</h2>
+      <p>Estas dicas vêm das expedições que a ADM já avaliou. São os detalhes que mais fizeram falta.</p>
+      <h3>Na cena</h3>
+      <ul>
+        <li><strong>Abra com o plano.</strong> Diga o rank, a região e o objetivo logo no começo.</li>
+        <li><strong>Dê nome ao que busca.</strong> “Colhi ervas” não basta para lançar o item. Escreva “colhi Folha-Clara”, com o nome da Wiki.</li>
+        <li><strong>Siga a ficha do animal.</strong> O <a href="oficios.html#caca">bestiário</a> mostra onde ele vive, o horário, a isca e a melhor forma de capturar.</li>
+        <li><strong>Diga quantos animais ou peixes conseguiu.</strong> A quantidade de carne e materiais sai daí.</li>
+        <li><strong>Mostre a reação do inimigo.</strong> Quando você narra os dois lados, conte como ele percebe seu ninja, como ataca e por que persegue ou desiste.</li>
+        <li><strong>Recuar é uma boa saída.</strong> Já houve expedição aprovada com XP cheio em que o ninja evitou os inimigos ou recuou depois de achar parte das ervas.</li>
+        <li><strong>Mostre a volta.</strong> Conte como o grupo carrega o que conseguiu e, se havia um cliente, como faz a entrega.</li>
+      </ul>
+      <h3>No que você gastou e fabricou</h3>
+      <ul>
+        <li><strong>Anote os gastos.</strong> Diga o nome e a quantidade de bentos, pomadas, venenos e outros itens usados.</li>
+        <li><strong>Cozinhar pede a receita inteira.</strong> Só a carne e o vegetal não formam um bento. Faltando farinha, água, caixa ou o local certo, você guarda os ingredientes para outra cena. <a href="oficios.html#bentos">Ver receitas</a></li>
+      </ul>
+      <h3>Se a história crescer</h3>
+      <ul>
+        <li><strong>Missão longa pode ter etapas.</strong> Ao pedir a avaliação de uma parte, avise o que ficou em aberto.</li>
+        <li><strong>O rank pode subir.</strong> Se um perigo maior entrar na história, a ADM pode avaliar a expedição em um rank acima.</li>
+      </ul>
+      <h3>Modelo de resumo para o pedido de XP</h3>
+      <blockquote class="encounter-scene">
+        <p>Expedição de rank D, caçada na Floresta do Fogo.<br>
+        Objetivo: o que fomos buscar.<br>
+        Resultado: conseguimos, em parte ou não, com o nome e a quantidade de cada item.<br>
+        O que cada um fez: quem rastreou, quem lutou, quem carregou.<br>
+        Gastamos: bentos, pomadas e outros itens, com a quantidade.<br>
+        Ficou em aberto: o que continua na próxima cena.</p>
+      </blockquote>
+    </section>
     <section class="expedition-panel" aria-labelledby="exploration-pay">
       <h2 id="exploration-pay">Valores das missões e preço de referência</h2>
       <p>O piso é o limite inferior da faixa da missão para o grupo. De D a A, o valor unitário de referência fica 15% acima da média da faixa do rank. Na <a href="loja.html">Loja</a>, os básicos E custam de 1.000 a 2.500 ryous (40 unidades por item) e os básicos D têm preço fixo a partir de 5.800 (10 unidades por item). Peças C, B e A aparecem no carrossel. O estoque é dividido entre todos os jogadores e se renova a cada 48 horas, às 19h de Brasília. O preço negociado e os bônus de venda por feitos dependem da cena e do NPC.</p>
