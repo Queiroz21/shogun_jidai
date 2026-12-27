@@ -21,6 +21,16 @@ const money = value => new Intl.NumberFormat("pt-BR").format(value);
 const cooldown = 10 * 60 * 1000;
 let session, nextRoll = 0, rolling = false;
 const rollRef = uid => doc(db, "expedition_rolls", uid);
+const encounterKey = uid => "shogun-jidai:ultimo-encontro:" + uid;
+
+function saveEncounter(uid, encounter) {
+  try {
+    localStorage.setItem(encounterKey(uid), JSON.stringify(encounter));
+    return true;
+  } catch {
+    return false;
+  }
+}
 const quote = document.getElementById("sale-quote");
 const conserved = document.getElementById("sale-conserved");
 const demand = document.getElementById("sale-demand");
@@ -147,7 +157,6 @@ async function start() {
   function updateAvailability() {
     updateKinds();
     updateRollStatus();
-    result.hidden = true;
     updatePayment();
   }
 
@@ -170,9 +179,21 @@ async function start() {
     session = null;
     nextRoll = 0;
     result.hidden = true;
+    result.replaceChildren();
     login.hidden = Boolean(user);
     updateRollStatus();
     if (!user) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(encounterKey(user.uid)));
+      if (saved && zones.has(saved.areaId) && encounterRanks.includes(saved.rank)
+          && Object.hasOwn(objectives, saved.chosenObjective)) {
+        renderEncounter(user.uid, saved);
+      }
+    } catch {
+      // Um registro local inválido não deve impedir o próximo sorteio.
+      result.replaceChildren();
+      result.hidden = true;
+    }
     try {
       const saved = await getDoc(rollRef(user.uid));
       if (revision !== sessionRevision) return;
@@ -196,7 +217,6 @@ async function start() {
   form.addEventListener("change", event => {
     if (event.target.name === "feito") updatePayment();
     else if (event.target === objective || event.target === kindInput) updateAvailability();
-    else if (event.target === party) result.hidden = true;
   });
 
   form.addEventListener("submit", async event => {
@@ -204,8 +224,7 @@ async function start() {
     if (roll.disabled || !form.reportValidity()) return;
     const area = zones.get(areaInput.value);
     const rank = rankInput.value;
-    const { foes, beasts, ligacao } = rollScene({ mode:kindInput.value, objective:objective.value, rank, party:party.valueAsNumber, pool:poolOf() });
-    const animals = beasts?.animais || [], total = foes.length + animals.length;
+    const scene = rollScene({ mode:kindInput.value, objective:objective.value, rank, party:party.valueAsNumber, pool:poolOf() });
     const player = session;
     const revision = sessionRevision;
     const chosenObjective = objective.value;
@@ -230,13 +249,26 @@ async function start() {
       updateRollButton();
     }
     if (revision !== sessionRevision) return;
+    const encounter = { rolledAt:Date.now(), areaId:area.id, rank, chosenObjective, scene, round:1 };
+    const saved = saveEncounter(player.uid, encounter);
+    renderEncounter(player.uid, encounter);
+    status.textContent = saved ? "Encontro sorteado e salvo neste navegador."
+      : "Encontro sorteado. O navegador não permitiu salvar o resultado.";
+  });
+
+  function renderEncounter(uid, encounter) {
+    const { areaId, rank, chosenObjective, scene } = encounter;
+    const area = zones.get(areaId);
+    const { foes, beasts, ligacao } = scene;
+    const animals = beasts?.animais || [], total = foes.length + animals.length;
     const anchors = [...gathering.minas, ...gathering.locais_novos].filter(place => place.area === area.id);
     const targets = chosenObjective === "caca" ? trades.animais.filter(entry => entry.regiao === area.categoria && entry.rank === rank && (!entry.areas?.length || entry.areas.includes(area.id)))
       : chosenObjective === "pesca" ? trades.peixes.filter(entry =>
         entry.rank === rank && (entry.areas?.includes(area.id) ||
           (!area.id.startsWith("mar-") && !entry.areas?.length && entry.agua === "doce" && entry.regiao === area.categoria))) : [];
     const bento = trades.bentos.find(entry => entry.regiao === area.categoria && entry.rank === rank);
-    result.innerHTML = `<h2 id="expedition-result-title">${escape(foes.length ? locais[area.id] : `Encontro com animais: ${area.nome}`)}</h2>
+    result.innerHTML = `<p><strong>Último encontro neste navegador</strong></p>
+      <h2 id="expedition-result-title">${escape(foes.length ? locais[area.id] : `Encontro com animais: ${area.nome}`)}</h2>
       <p>${escape(area.nome)} · Rank ${rank} · ${total} adversário(s)</p>
       <p>${escape(objectives[chosenObjective])}</p>
       ${beasts ? animalScene(beasts) : ""}
@@ -250,24 +282,46 @@ async function start() {
       <p class="encounter-round"><strong id="encounter-round">Rodada 1</strong>
         <button type="button" id="encounter-next">Próxima rodada</button></p>
       <div class="encounter-enemies">${animals.map(animalCard).join("")}${foes.map((foe, index) => enemyCard(foe, animals.length + index, true)).join("")}</div>`;
-    let round = 1;
+    const fields = [...result.querySelectorAll("input")];
+    const roundLabel = result.querySelector("#encounter-round");
+    roundLabel.textContent = `Rodada ${encounter.round}`;
+    fields.forEach((field, index) => {
+      const value = encounter.values?.[index];
+      if (value === undefined) return;
+      if (field.type === "checkbox") field.checked = value === true;
+      else field.value = value;
+    });
+    function saveProgress() {
+      // Outra aba pode ter feito um novo sorteio desde que esta ficha foi aberta.
+      try {
+        const latest = JSON.parse(localStorage.getItem(encounterKey(uid)));
+        if (latest?.rolledAt !== encounter.rolledAt) return;
+      } catch {
+        return;
+      }
+      encounter.values = fields.map(field => field.type === "checkbox" ? field.checked : field.value);
+      if (!saveEncounter(uid, encounter)) status.textContent = "Não foi possível salvar o progresso neste navegador.";
+    }
     result.querySelector("#encounter-next").addEventListener("click", () => {
-      result.querySelector("#encounter-round").textContent = `Rodada ${++round}`;
+      roundLabel.textContent = `Rodada ${++encounter.round}`;
       // Animal envenenado perde HP sozinho a cada rodada, até alguém marcar o antídoto.
       for (const hp of result.querySelectorAll("[data-perda]")) {
         if (hp.closest("fieldset").querySelector("[data-antidoto]").checked) continue;
         hp.value = Math.max(0, (hp.valueAsNumber || 0) - Number(hp.dataset.perda));
         hp.dispatchEvent(new Event("input"));
       }
+      saveProgress();
     });
     for (const hp of result.querySelectorAll('[data-resource="HP"]')) {
-      hp.addEventListener("input", () => {
+      const updateState = () => {
         hp.closest("fieldset").querySelector("[data-enemy-state]").textContent = hp.valueAsNumber === 0 ? "Derrotado" : "";
-      });
+      };
+      hp.addEventListener("input", updateState);
+      updateState();
     }
+    fields.forEach(field => field.addEventListener("input", saveProgress));
     result.hidden = false;
-    status.textContent = `Encontro sorteado: ${total} adversário(s).`;
-  });
+  }
 
   document.getElementById("expedition-scale").innerHTML = `<table>
     <thead><tr><th>Rank</th><th>Nível típico</th><th>HP baixo / médio / alto</th><th>Piso do grupo</th></tr></thead>
