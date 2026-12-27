@@ -5,7 +5,7 @@ import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestam
 import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS, gastoDoJutsu, textoGasto } from "./jutsu-custo.js?v=1";
 import { montarFicha360 } from "./jutsu-360.js?v=1";
 import { carregarJutsus, escapar, idDoNovo, montarBusca } from "./jutsu-catalogo.js?v=1";
-import { FONTES, faltaParaORank, fillersDoJutsu, linkValido } from "./jutsu-aprendizado.js?v=1";
+import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, linkValido } from "./jutsu-aprendizado.js?v=2";
 
 // Pedido só de jutsu (retroativo): não tem XP a avaliar e usa estados próprios, que não contam como cena aprovada no mapa.
 export const soJutsu = request => request.tipo === "jutsu";
@@ -114,7 +114,7 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
       const aviso = inapta ? "Ficha legada ou indisponível" : conhecido ? "Já tem este jutsu na ficha"
         : [falta.length ? `Rank ${rank.value} pede ${falta.join(" e ")}` : "",
           total && treinos.length < total ? `Precisa de ${total} fillers, informou ${treinos.length}` : ""].filter(Boolean).join(". ");
-      const conta = !inapta && !conhecido && total && treinos.length >= total ? `Fillers: ${treinos.length} de ${total} ✓` : "";
+      const conta = !inapta && !conhecido && total ? explicarTreino(f.dados, rank.value, fonte) : "";
       return `<label><input type="checkbox" value="${escapar(f.id)}" ${!inapta && escolhidos.has(f.id) ? "checked" : ""} ${inapta ? "disabled" : ""}>
         <span>${escapar(f.nick)}<small>${escapar(f.dados?.cla || "Sem clã")} · nível ${nivel}</small>${inapta ? "" : `<small>${escapar(gastoDe(f.dados))}</small>`}${conta ? `<small>${escapar(conta)}</small>` : ""}${aviso ? `<small class="jutsu-aviso">${escapar(aviso)}</small>` : ""}</span></label>`;
     }).join("");

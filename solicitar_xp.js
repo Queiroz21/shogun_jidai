@@ -6,7 +6,7 @@ import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { escapar, montarBusca } from "./jutsu-catalogo.js?v=1";
-import { FONTES, faltaParaORank, fillersDoJutsu, lerTreinos, linkValido } from "./jutsu-aprendizado.js?v=1";
+import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, lerTreinos, linkValido } from "./jutsu-aprendizado.js?v=2";
 import { missionDeadline, owesBento } from "./missoes-paradas.js?v=1";
 
 requireAuth();
@@ -117,7 +117,7 @@ function renderJutsuConta() {
   const conta = document.getElementById("jutsu-conta");
   conta.classList.toggle("jutsu-aviso", Boolean(falta.length || total && feitos < total));
   conta.textContent = !jutsuBusca.valor() || !fonte ? "" : !jutsuRank ? "Este jutsu ainda não tem Rank oficial. A ADM define o Rank e confere os fillers."
-    : `Rank ${jutsuRank}: sua ficha precisa de ${total} filler${total > 1 ? "s" : ""}. Você informou ${feitos}.${falta.length ? ` Falta na ficha: ${falta.join(" e ")}.` : ""}`;
+    : `Rank ${jutsuRank}. ${explicarTreino(currentFicha, jutsuRank, fonte)} Links informados: ${feitos} de ${total}.${falta.length ? ` Falta na ficha: ${falta.join(" e ")}.` : ""}`;
 }
 ["input", "change"].forEach(tipo => document.getElementById("request-form").addEventListener(tipo, renderJutsuConta));
 let jutsuDesmarcados = new Set();

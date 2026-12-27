@@ -21,13 +21,27 @@ function temPatamar(ficha, rank) {
 // Só contam os patamares acima do Rank do jutsu, nunca o do próprio Rank.
 export const descontoDoMolde = (ficha, rank) => ORDEM.slice(ORDEM.indexOf(rank) + 1).filter(r => temPatamar(ficha, r)).length;
 
-export function fillersDoJutsu(ficha, rank, fonte) {
+export function contaDeTreino(ficha, rank, fonte) {
   if (!FILLERS[rank] || !FONTES[fonte]) return null;
   const simples = rank === "E" || rank === "D";
   const comFonte = fonte === "pergaminho" ? (simples ? 0 : rank === "A" || rank === "S" ? -2 : -1)
     : fonte === "mestre" ? -1 : fonte === "sozinho" && simples ? 0 : 2;
-  const total = Math.max(MINIMO[rank], FILLERS[rank] + comFonte - descontoDoMolde(ficha, rank));
-  return fonte === "inventado" ? Math.max(5, total) : total;
+  const base = Math.max(MINIMO[rank], FILLERS[rank] + comFonte);
+  const minimo = fonte === "inventado" ? 5 : MINIMO[rank];
+  const desconto = Math.min(descontoDoMolde(ficha, rank), Math.max(0, base - minimo));
+  return { base, desconto, minimo, total: Math.max(minimo, base - desconto) };
+}
+
+export function fillersDoJutsu(ficha, rank, fonte) {
+  return contaDeTreino(ficha, rank, fonte)?.total ?? null;
+}
+
+export function explicarTreino(ficha, rank, fonte) {
+  const conta = contaDeTreino(ficha, rank, fonte);
+  if (!conta) return "";
+  const { base, desconto, minimo, total } = conta;
+  const inicio = `Base do treino escolhido: ${base}. Desconto de Molde aplicado: ${desconto}. Mínimo: ${minimo}.`;
+  return `${inicio} Total: ${total} filler${total === 1 ? "" : "s"}, incluindo a prova final.`;
 }
 
 // Links dos fillers anteriores, um por linha.
