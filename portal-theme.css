@@ -5,9 +5,17 @@
     linear-gradient(155deg, #140d1c, #291836 53%, #111a31);
 }
 
+html[data-portal-theme] { background: var(--portal-night); color-scheme: dark; }
 html[data-portal-theme] body { min-height: 100vh; }
 html[data-portal-theme="lua"] body { background: var(--portal-night); }
 html[data-portal-theme="sol"] body { background: var(--portal-solar) fixed; }
+/* Apply the light palette to existing panels as well as the page background. */
+html[data-portal-theme="sol"] { filter: invert(1) hue-rotate(180deg); }
+/* Preserve artwork and map colors. The masthead already contains its own artwork. */
+html[data-portal-theme="sol"] :is(.masthead, img, video, canvas) {
+  filter: hue-rotate(180deg) invert(1);
+}
+html[data-portal-theme="sol"] .masthead :is(img, video, canvas) { filter: none; }
 html[data-portal-theme] body.ceu-estrelado::before,
 html[data-portal-theme] body.portal-auth::before,
 html[data-portal-theme] .ceu-estrelado-canvas { display: none; }

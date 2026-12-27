@@ -168,7 +168,7 @@
     controls.className = "portal-theme-switch";
     controls.setAttribute("role", "group");
     controls.setAttribute("aria-label", "Tema do portal");
-    for (const [value, icon, label] of [["lua", "☾", "Lua — fundo preto"], ["sol", "☀", "Sol — fundo roxo e azul"]]) {
+    for (const [value, icon, label] of [["lua", "☾", "Modo escuro"], ["sol", "☀", "Modo claro"]]) {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.theme = value;
