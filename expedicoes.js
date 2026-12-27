@@ -173,6 +173,22 @@ async function start() {
       : kindInput.value !== "ninjas" && !poolOf().length ? "Sem fauna cadastrada para esta área e rank: saem só ninjas."
       : "Até cinco ninjas por jogador, com limite de 30 por encontro. Animais saem sozinhos ou em bando.";
   }
+  function restoreEncounter(uid, raw, local) {
+    try {
+      const saved = JSON.parse(raw);
+      if (!saved || !zones.has(saved.areaId) || !encounterRanks.includes(saved.rank)
+          || !Object.hasOwn(objectives, saved.chosenObjective)) return null;
+      if (local && local.rolledAt === saved.rolledAt) return local;
+      renderEncounter(uid, saved);
+      return saved;
+    } catch {
+      // Uma cópia inválida não deve impedir o próximo sorteio.
+      result.replaceChildren();
+      result.hidden = true;
+      return null;
+    }
+  }
+
   let sessionRevision = 0;
   observeSession(async user => {
     const revision = ++sessionRevision;
@@ -183,22 +199,18 @@ async function start() {
     login.hidden = Boolean(user);
     updateRollStatus();
     if (!user) return;
-    try {
-      const saved = JSON.parse(localStorage.getItem(encounterKey(user.uid)));
-      if (saved && zones.has(saved.areaId) && encounterRanks.includes(saved.rank)
-          && Object.hasOwn(objectives, saved.chosenObjective)) {
-        renderEncounter(user.uid, saved);
-      }
-    } catch {
-      // Um registro local inválido não deve impedir o próximo sorteio.
-      result.replaceChildren();
-      result.hidden = true;
-    }
+    let local;
+    try { local = restoreEncounter(user.uid, localStorage.getItem(encounterKey(user.uid))); } catch {}
     try {
       const saved = await getDoc(rollRef(user.uid));
       if (revision !== sessionRevision) return;
       session = user;
-      nextRoll = (saved.data()?.rolledAt?.toMillis() ?? -cooldown) + cooldown;
+      const data = saved.data();
+      nextRoll = (data?.rolledAt?.toMillis() ?? -cooldown) + cooldown;
+      if (data?.encounter) {
+        const remote = restoreEncounter(user.uid, data.encounter, local);
+        if (remote && remote !== local) saveEncounter(user.uid, remote);
+      }
       updateRollStatus();
     } catch (error) {
       console.error(error);
@@ -228,12 +240,13 @@ async function start() {
     const player = session;
     const revision = sessionRevision;
     const chosenObjective = objective.value;
+    const encounter = { rolledAt:Date.now(), areaId:area.id, rank, chosenObjective, scene, round:1 };
     const inputs = [areaInput, rankInput, party, objective, kindInput];
     inputs.forEach(input => { input.disabled = true; });
     rolling = true;
     updateRollStatus();
     try {
-      await setDoc(rollRef(player.uid), { rolledAt:serverTimestamp() });
+      await setDoc(rollRef(player.uid), { rolledAt:serverTimestamp(), encounter:JSON.stringify(encounter) });
       if (revision === sessionRevision) nextRoll = Date.now() + cooldown;
     } catch (error) {
       console.error(error);
@@ -249,11 +262,9 @@ async function start() {
       updateRollButton();
     }
     if (revision !== sessionRevision) return;
-    const encounter = { rolledAt:Date.now(), areaId:area.id, rank, chosenObjective, scene, round:1 };
-    const saved = saveEncounter(player.uid, encounter);
+    saveEncounter(player.uid, encounter);
     renderEncounter(player.uid, encounter);
-    status.textContent = saved ? "Encontro sorteado e salvo neste navegador."
-      : "Encontro sorteado. O navegador não permitiu salvar o resultado.";
+    status.textContent = "Encontro salvo na sua conta. A rodada e os recursos atuais ficam neste navegador.";
   });
 
   function renderEncounter(uid, encounter) {
@@ -267,7 +278,7 @@ async function start() {
         entry.rank === rank && (entry.areas?.includes(area.id) ||
           (!area.id.startsWith("mar-") && !entry.areas?.length && entry.agua === "doce" && entry.regiao === area.categoria))) : [];
     const bento = trades.bentos.find(entry => entry.regiao === area.categoria && entry.rank === rank);
-    result.innerHTML = `<p><strong>Último encontro neste navegador</strong></p>
+    result.innerHTML = `<p><strong>Último encontro da conta</strong></p>
       <h2 id="expedition-result-title">${escape(foes.length ? locais[area.id] : `Encontro com animais: ${area.nome}`)}</h2>
       <p>${escape(area.nome)} · Rank ${rank} · ${total} adversário(s)</p>
       <p>${escape(objectives[chosenObjective])}</p>

@@ -1,4 +1,5 @@
 rules_version = '2';
+// expedition_rolls/{uid}: horário do servidor e, opcionalmente, o último encontro em JSON (até 64 KiB).
 // guild_stock/{vilaId}/items/{itemId}: saldo inteiro + ID da última movimentação.
 // guild_stock/{vilaId}/history/{movementId}: item, saldos, justificativa, autor e data. Imutável.
 service cloud.firestore {
@@ -1425,8 +1426,11 @@ service cloud.firestore {
 
     match /expedition_rolls/{uid} {
       function validRoll() {
-        return request.resource.data.keys().hasOnly(['rolledAt'])
-          && request.resource.data.rolledAt == request.time;
+        let data = request.resource.data;
+        return data.keys().hasOnly(['rolledAt', 'encounter'])
+          && data.rolledAt == request.time
+          && (!('encounter' in data) || (data.encounter is string
+            && data.encounter.size() > 0 && data.encounter.size() <= 65536));
       }
       allow get: if request.auth != null && request.auth.uid == uid;
       allow create: if request.auth != null && request.auth.uid == uid && validRoll();
