@@ -285,6 +285,12 @@ body.map-page #top-header { position:sticky; }
 .label-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 4px 3px 9px; border:1px solid rgba(255,207,113,.5); border-radius:999px; background:#191a22; color:#f3e3c0; }
 .label-chip button { border:0; background:none; color:#ff9b8a; font-size:15px; cursor:pointer; }
 #label-message { color:#9fdaae; }
+/* Chão, água e mata: nome discreto, sem moldura chamativa. */
+.region-label-tip.ground { border:1px solid rgba(255,255,255,.45); background:none; }
+.region-label-tip.ground::after { padding:2px 7px; border-color:#ffffff59; background:#15161fe6; color:#e9e6f2; font-weight:normal; font-size:12px; }
+.region-label-tip.below::after { bottom:auto; top:calc(100% + 4px); }
+.region-label-tip.from-left::after { left:0; transform:none; }
+.region-label-tip.from-right::after { left:auto; right:0; transform:none; }
 .region-label-tip.selecting { border-style:solid; border-color:#b18abb; background:rgba(177,138,187,.18); z-index:9; }
 .region-label-tip.selecting::after { border-color:#b18abb; background:#22162f; color:#f3e6fb; }
 .label-coords { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }

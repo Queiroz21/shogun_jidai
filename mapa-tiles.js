@@ -333,6 +333,9 @@ export function renderRegionMap(canvas, model, tileset) {
   const random = seededRandom(`${model.zone}:${model.terrain.join("").length}:${model.terrain[0]}`);
   canvas.width = GRID * TILE; canvas.height = GRID * TILE;
   const context = canvas.getContext("2d"); context.imageSmoothingEnabled = false;
+  // Guarda o que ficou por cima em cada quadrado: é daqui que sai o nome mostrado ao passar o mouse.
+  const drawn = model.drawn = Array(GRID * GRID).fill(null);
+  const paint = (name, x, y) => { const done = drawTile(context, tileset, name, x, y); if (done && inside(x, y)) drawn[y * GRID + x] = name; return done; };
   const at = (x, y) => inside(x, y) ? model.terrain[y][x] : null;
   const isPath = value => value === "p" || value === "b";
   const ground = () => pick(random, zone.ground);
@@ -342,42 +345,42 @@ export function renderRegionMap(canvas, model, tileset) {
     switch (cell) {
       case "m": {
         const code = near.map(([nx, ny]) => !inside(nx, ny) || at(nx, ny) === "m" ? "0" : "1").join("");
-        if (!drawTile(context, tileset, `${zone.canopy || "mata"}-${1 + Math.floor(random() * 2)}-${code}`, x, y)) drawTile(context, tileset, ground(), x, y);
+        if (!paint(`${zone.canopy || "mata"}-${1 + Math.floor(random() * 2)}-${code}`, x, y)) paint(ground(), x, y);
         break;
       }
       case "w": {
         const code = near.map(([nx, ny]) => !inside(nx, ny) || ["w", "b"].includes(at(nx, ny)) ? "0" : "1").join("");
-        drawTile(context, tileset, `${zone.water}-${code}`, x, y);
+        paint(`${zone.water}-${code}`, x, y);
         break;
       }
       case "b": {
         const vertical = isPath(at(x, y - 1)) || isPath(at(x, y + 1));
-        drawTile(context, tileset, vertical ? "ponte-v" : "ponte-h", x, y);
+        paint(vertical ? "ponte-v" : "ponte-h", x, y);
         break;
       }
       case "p": {
-        drawTile(context, tileset, ground(), x, y);
+        paint(ground(), x, y);
         const mask = near.map(([nx, ny]) => isPath(at(nx, ny)) ? "1" : "0").join("");
         const name = pathTile(manifest, model.pathRow ?? zone.pathRow, mask === "0000" ? "1010" : mask, random);
-        if (name) drawTile(context, tileset, name, x, y);
+        if (name) paint(name, x, y);
         break;
       }
       case "f": {
         const h = at(x - 1, y) === "f" || at(x + 1, y) === "f", v = at(x, y - 1) === "f" || at(x, y + 1) === "f";
-        drawTile(context, tileset, `${zone.fence}-${h && v ? "canto" : v && !h ? "v" : "h"}`, x, y);
+        paint(`${zone.fence}-${h && v ? "canto" : v && !h ? "v" : "h"}`, x, y);
         break;
       }
-      case "t": drawTile(context, tileset, pick(random, ["terra-1", "terra-2", "terra-3"]), x, y); break;
-      case "s": drawTile(context, tileset, pick(random, zone.patch), x, y); break;
-      case "a": drawTile(context, tileset, ground(), x, y); drawTile(context, tileset, pick(random, zone.bushes.length ? zone.bushes : ["arbusto-1"]), x, y); break;
-      case "r": drawTile(context, tileset, ground(), x, y); drawTile(context, tileset, pick(random, zone.rocks.length ? zone.rocks : ["pedra-obj-1"]), x, y); break;
-      default: drawTile(context, tileset, ground(), x, y);
+      case "t": paint(pick(random, ["terra-1", "terra-2", "terra-3"]), x, y); break;
+      case "s": paint(pick(random, zone.patch), x, y); break;
+      case "a": paint(ground(), x, y); paint(pick(random, zone.bushes.length ? zone.bushes : ["arbusto-1"]), x, y); break;
+      case "r": paint(ground(), x, y); paint(pick(random, zone.rocks.length ? zone.rocks : ["pedra-obj-1"]), x, y); break;
+      default: paint(ground(), x, y);
     }
   }
-  Object.entries(model.objects || {}).forEach(([key, name]) => { const [x, y] = key.split(",").map(Number); drawTile(context, tileset, name, x, y); });
+  Object.entries(model.objects || {}).forEach(([key, name]) => { const [x, y] = key.split(",").map(Number); paint(name, x, y); });
   (model.buildings || []).forEach(({ name, x, y }) => {
     const info = manifest.buildings[name]; if (!info) return;
-    for (let r = 0; r < info.h; r++) for (let c = 0; c < info.w; c++) drawTile(context, tileset, `${name}-${r}-${c}`, x + c, y + r);
+    for (let r = 0; r < info.h; r++) for (let c = 0; c < info.w; c++) paint(`${name}-${r}-${c}`, x + c, y + r);
   });
   return canvas;
 }

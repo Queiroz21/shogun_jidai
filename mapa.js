@@ -6,7 +6,7 @@ import { bentoName, bentoRecipeId, bentosNeeded, bentoWaiver, BENTO_KM, groupAmo
 import { drawDay, encounterForecast, encounterText, MAX_ROUTE_KM, routeEncounters } from "./rota-encontros.js?v=1";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, newConstructionPieces, planConstruction } from "./construcao-vila.js?v=2";
-import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=bairros1";
+import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=legendas1";
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanRuins, clanVillage, LIMPEZAS } from "./mapa-clas.js?v=ruinas1";
@@ -2126,7 +2126,8 @@ function renderRegionCollect() {
     + row("⛏ Minérios", groups.filter(group => !group.kind))
     + row(`${PERIGO.icon} ${PERIGO.short}`, groups.filter(group => group.kind === "perigo"));
 }
-const collectSpotAt = (x, y) => showRegionCollect ? regionCollect.visible?.find(spot => spot.x === x && spot.y === y) || null : null;
+// O espectro do rank A ocupa 3x3 quadrados: qualquer um deles mostra o nome dele.
+const collectSpotAt = (x, y) => showRegionCollect ? regionCollect.visible?.find(spot => spot.x === x && spot.y === y) || regionCollect.visible?.find(spot => spectreTiles(spot).some(part => part.x === x && part.y === y)) || null : null;
 const dangerText = group => `<strong>${PERIGO.icon} ${escapeHtml(group.nome)}${group.ranks ? ` (rank ${escapeHtml(group.ranks)})` : ""}</strong>${group.gang ? `: ${escapeHtml(group.papeis.join(", "))}${group.origem ? ` · ${escapeHtml(group.origem)}` : ""}` : group.animal ? `: ${escapeHtml(group.animal.comportamento)}` : ""}${group.animal ? "" : ` · <a href="expedicoes.html">Roleta de encontros</a>`}`;
 const collectText = group => group.kind === "perigo" ? dangerText(group) : `<strong>${LOCAL_KINDS[group.kind]?.icon || "🌿"} ${escapeHtml(group.nome)}</strong>${group.items.length ? `: ${group.items.map(entry => `<a href="craft.html#item/${encodeURIComponent(entry.id)}">${escapeHtml(entry.nome)}</a> (${escapeHtml(entry.rank || "—")}${isBentoVegetable(entry) ? " 🍱" : ""})`).join(", ")}` : ""}`;
 const buildingNames = () => Object.keys(regionTileset?.manifest.buildings || {});
@@ -2156,6 +2157,28 @@ function labelAreaAt(x, y) {
   return { x, y, w:1, h:1 };
 }
 
+// ---------- Nome de tudo que aparece no mapa local ----------
+const TILE_NAMES = { "Lago / mar":"Água (lago ou mar)", "Selva / mangue":"Mangue", "Rio":"Água do rio", "Gelo":"Água congelada" };
+// Nome de um tile do desenho, e se ele é só o chão, a água ou a mata do lugar (legenda discreta, sem moldura).
+function tileThing(name) {
+  const path = /^ps?-(\d+)-/.exec(name), meta = regionTileset.manifest.tiles[name];
+  if (path) return { name:regionTileset.manifest.materials[path[1]] || "Caminho", ground:true };
+  return meta && { name:TILE_NAMES[meta.n] || meta.n, ground:meta.l === "chao" && ["chao", "natureza", "agua"].includes(meta.c) && !/^(ponte|pedras-no-rio)/.test(name) };
+}
+// O que está num quadrado: construção inteira, peça posta pelo editor ou o que o mapa desenhou ali.
+function thingAt(x, y) {
+  if (!regionTileset || !regionModel) return null;
+  const type = regionPieces.get(`${x}:${y}`), area = labelAreaAt(x, y), placed = villageBuildingAt(regionPieces, x, y);
+  const base = type || placed ? null : buildingAt(regionModel, regionTileset.manifest, x, y);
+  const building = buildingPieceInfo(type) || placed?.info || (base && regionTileset.manifest.buildings[base.name]);
+  if (building) return { ...area, name:building.nome };
+  const path = /^path-(\d+)-/.exec(type || "");
+  if (path) return { ...area, name:PATH_ATLAS.materials[path[1]] || "Caminho", ground:true };
+  if (type && !type.startsWith("t:")) return { ...area, name:pieceLabel(type) };
+  const tile = type ? type.slice(2) : regionModel.drawn?.[y * 50 + x], thing = tile && tileThing(tile);
+  return thing ? { ...area, ...thing } : null;
+}
+
 // ---------- Legendas dos lugares ----------
 // Só o dono do lugar, o clã dele (se ele ligar) e as pessoas que ele liberar conseguem ler (regra no Firestore).
 async function loadRegionLabels(location) {
@@ -2176,12 +2199,21 @@ function ensureLabelDraft() {
 function showLabelTip(x, y) {
   const tip = document.getElementById("region-label-tip");
   const spot = collectSpotAt(x, y);
-  const label = labelAt(x, y) || (spot && { x, y, name:`${kindOf(spot.group.kind)?.icon || "🌿"} ${spot.group.nome}${spot.group.ranks ? ` · rank ${spot.group.ranks}` : ""}` });
+  const place = labelAt(x, y), thing = thingAt(x, y);
+  // Lugar com nome dado pelo dono: numa área grande, diz também o que é o objeto apontado.
+  const inPlace = place && thing && !thing.ground && (place.w || 1) * (place.h || 1) > thing.w * thing.h ? { ...place, name:`${place.name} · ${thing.name}` } : place;
+  const label = inPlace || (spot && { x:spot.x, y:spot.y, name:`${kindOf(spot.group.kind)?.icon || "🌿"} ${spot.group.nome}${spot.group.ranks ? ` · rank ${spot.group.ranks}` : ""}` }) || thing;
   if (!tip) return;
   if (!label) { tip.hidden = true; return; }
   tip.style.setProperty("--lx", label.x); tip.style.setProperty("--ly", label.y);
   tip.style.setProperty("--lw", label.w || 1); tip.style.setProperty("--lh", label.h || 1);
   tip.dataset.name = label.name;
+  tip.classList.toggle("ground", !!label.ground);
+  // Perto da borda da janela o nome passa para baixo ou para o lado, para não sair cortado.
+  const view = document.getElementById("region-viewport"), middle = (label.x + (label.w || 1) / 2) * regionTileSize - view.scrollLeft, room = Math.min(120, label.name.length * 4 + 14);
+  tip.classList.toggle("below", label.y * regionTileSize - view.scrollTop < 34);
+  tip.classList.toggle("from-left", middle < room);
+  tip.classList.toggle("from-right", middle >= room && middle > view.clientWidth - room);
   tip.hidden = false;
 }
 function hideLabelTip() { const tip = document.getElementById("region-label-tip"); if (tip) tip.hidden = true; }
@@ -2345,7 +2377,7 @@ async function openRegion(location, { exact = false, inside = false } = {}) {
   const tiles = [];
   for (let y = 0; y < 50; y++) {
     for (let x = 0; x < 50; x++) {
-      tiles.push(`<button class="region-tile" data-x="${x}" data-y="${y}" title="Quadrante ${x + 1}, ${y + 1}"></button>`);
+      tiles.push(`<button class="region-tile" data-x="${x}" data-y="${y}" aria-label="Quadrante ${x + 1}, ${y + 1}"></button>`);
     }
   }
   const grid = document.getElementById("region-grid");
@@ -2369,7 +2401,7 @@ async function openRegion(location, { exact = false, inside = false } = {}) {
   grid.classList.toggle("hide-routes", !showRoutes);
   document.getElementById("toggle-routes").hidden = !routePathsFor(location).length;
   const zone = regionZone(location);
-  document.getElementById("region-tile-info").textContent = `${zone.tip} Os círculos são as entradas e os pontos do caminho: toque num deles para ir até lá. Passe o mouse (ou toque) num lugar para ver o nome dele, se o dono liberou para você.`;
+  document.getElementById("region-tile-info").textContent = `${zone.tip} Os círculos são as entradas e os pontos do caminho: toque num deles para ir até lá. Passe o mouse (ou toque) em qualquer coisa do mapa para ver o que ela é.`;
   regionPieces = new Map((regionModel?.startPieces || []).map(piece => [`${piece.x}:${piece.y}`, piece.type]));
   try {
     if (location.lot) {
@@ -2437,12 +2469,11 @@ function setRegionTileSize(next) {
 function showTileInfo(tile) {
   const x = Number(tile.dataset.x), y = Number(tile.dataset.y);
   const spawn = currentRegion && spawnsFor(currentRegion).find(item => item.x === x && item.y === y);
-  const piece = regionPieces.get(`${x}:${y}`);
-  const pieceName = pieceLabel(piece);
+  const thing = thingAt(x, y);
   const label = labelAt(x, y);
   const spot = collectSpotAt(x, y);
   const distance = currentSpawn ? Math.round(Math.hypot(x - currentSpawn.x, y - currentSpawn.y)) : 0;
-  document.getElementById("region-tile-info").innerHTML = `Quadrante ${x + 1}, ${y + 1}${spawn ? ` · ponto de spawn <strong>${escapeHtml(spawn.name)}</strong>` : ""}${currentSpawn && distance ? ` · ${distance} quadrado(s) de onde você está` : " · você está aqui"}${pieceName ? ` · peça: ${pieceName}` : ""}${label ? ` · <strong>🏷 ${escapeHtml(label.name)}</strong>` : ""}${spot ? ` · ${collectText(spot.group)}` : ""}`;
+  document.getElementById("region-tile-info").innerHTML = `${thing && !spot ? `<strong>${escapeHtml(thing.name)}</strong> · ` : ""}Quadrante ${x + 1}, ${y + 1}${spawn ? ` · ponto de spawn <strong>${escapeHtml(spawn.name)}</strong>` : ""}${currentSpawn && distance ? ` · ${distance} quadrado(s) de onde você está` : " · você está aqui"}${label ? ` · <strong>🏷 ${escapeHtml(label.name)}</strong>` : ""}${spot ? ` · ${collectText(spot.group)}` : ""}`;
   document.querySelectorAll(".region-tile.is-inspected").forEach(item => item.classList.remove("is-inspected"));
   tile.classList.add("is-inspected");
 }
