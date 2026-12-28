@@ -6,7 +6,7 @@ import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
 const DATA_URL = "data/oficios.json?v=molde3";
-const CRAFT_URL = "data/craft.json?v=niveis1";
+const CRAFT_URL = "data/craft.json?v=fio1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
@@ -242,6 +242,53 @@ function armadurasTabela() {
     ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.slot)}</td><td>${rankTag(a.rank)}</td><td>${a.def}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
     </tbody></table></div>`;
 }
+// Guia da aba Caça. Grupo, custo e porções vêm dos animais; o XP é o da tabela de expedições (exploracao.html).
+const HUNT_XP = { E:[300, 150], D:[500, 250], C:[750, 375], B:[1000, 500], A:[2000, 1000], S:[3000, 1500] };
+const HUNT_DANGER = { E:"baixo", D:"moderado", C:"alto", B:"perigoso", A:"muito perigoso", S:"letal" };
+function huntGuide() {
+  const rows = Object.keys(HUNT_XP).map(rank => {
+    const animals = data.animais.filter(a => a.rank === rank), { grupo_minimo:group, expedicoes:trips } = animals[0].caca;
+    const portions = animals.find(a => a.bento.proteina)?.bento.porcoes;
+    return `<tr><td>${rankTag(rank)}</td><td>${HUNT_DANGER[rank]}</td><td>${group === 1 ? "pode ir sozinho" : `${group} pessoas`}</td><td>${trips}</td><td>${portions}</td><td>${HUNT_XP[rank].map(xp => xp.toLocaleString("pt-BR")).join(" / ")}</td></tr>`;
+  }).join("");
+  const byTrap = data.animais.filter(a => a.caca.metodo === "armadilha");
+  return `<h2>Passo a passo da caçada</h2>
+    <ol>
+      <li><b>Escolha a presa.</b> Use a busca e os filtros desta página. Para começar, prefira um animal E da sua região. A página dele mostra período, perigo, método e o que rende.</li>
+      <li><b>Monte o grupo.</b> Animais C ou maiores pedem companhia. Veja o mínimo na tabela abaixo.</li>
+      <li><b>Trace a rota.</b> No <a href="mapa.html">mapa</a>, marque a atividade Caçada, o rank e a duração. O mapa avisa se a viagem exige <a href="#bentos">bento</a>.</li>
+      <li><b>Siga o rastro.</b> Conte como seu ninja encontra pegadas, pelos ou restos de comida. Chuva, água corrente e chão duro atrapalham a pista.</li>
+      <li><b>Chegue perto.</b> Use cobertura, fique contra o vento ou prepare uma armadilha no caminho da presa.</li>
+      <li><b>Abata ou capture.</b> Prender não encerra a caçada: a presa ainda pode reagir. Para levá-la viva, conte como ela foi segura e transportada.</li>
+      <li><b>Peça a avaliação.</b> Em <a href="solicitar_xp.html">Solicitar XP</a>, cole o link, marque a rota e diga o que conseguiu. Carne e partes aprovadas vão para a sua bolsa.</li>
+    </ol>
+    <h2>O que muda em cada rank</h2>
+    <div class="table-scroll"><table class="craft"><thead><tr><th>Rank</th><th>Perigo</th><th>Grupo mínimo</th><th>Gasta expedições</th><th>Porções de carne</th><th>XP: conseguiu / falhou</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p>O XP é por ninja, e as porções valem para animais comestíveis. Nos territórios errantes, todos atacam quem entra, em qualquer rank. Sozinho, são até 4 expedições por semana. Em grupo, não há limite. <a href="exploracao.html#expedicoes">Ver as regras de expedição</a></p>
+    <details class="howto" open><summary>Caçar com armadilha</summary><ul>
+      <li><b>Junte os itens.</b> O ${link("fio-de-aco")} é vendido por metro na <a href="loja.html">Loja</a>. A armadilha não cria dano: ele vem dos itens, como a etiqueta explosiva.</li>
+      <li><b>Tenha a skill.</b> <a href="index.html#preparacao-armadilhas">Preparação de Armadilhas</a> diz quantas você mantém armadas. <a href="index.html#fios-ativacao">Fios de Ativação</a> liga o gatilho ao fio, e <a href="index.html#armadilhas-terrestres-basicas">Armadilhas Terrestres Básicas</a> prepara laços e buracos.</li>
+      <li><b>A presa percebe?</b> PER dela contra a sua TEC. Se perceber, pode dar a volta.</li>
+      <li><b>O gatilho disparou.</b> AGI dela contra a sua TEC para escapar a tempo.</li>
+      <li><b>Ficou presa.</b> Do fio de aço, ela sai com AGI ou FOR contra a sua TEC. De laço ou rede, com FOR contra a resistência do equipamento. Tentar escapar gasta a ação dela.</li>
+      <li><b>Cadastre.</b> Coloque a armadilha em <a href="perfil.html#profile-panel-armadilhas">Minhas Armadilhas</a> e marque-a ao pedir o XP. Na aprovação, os itens saem da bolsa.</li>
+      <li><b>Animais em que a ficha já sugere armadilha:</b> ${byTrap.map(a => `${link(a.id)} ${rankTag(a.rank)}`).join(", ")}.</li>
+    </ul></details>
+    <details class="howto"><summary>Skills que ajudam a caçar</summary><ul>
+      <li><a href="index.html#cacador-amador">Caçador Amador</a>: lê pegadas, porte e para onde a presa deve fugir.</li>
+      <li><a href="index.html#leitura-vestigios-naturais">Leitura de Vestígios Naturais</a>: segue galhos, pelos e sangue e retoma a trilha depois de um riacho.</li>
+      <li><a href="index.html#leitura-olfativa">Leitura Olfativa</a>: separa e acompanha cheiros conhecidos.</li>
+      <li><a href="index.html#passos-de-cacador">Passos de Caçador</a>: aproximação silenciosa, com até +1 de TEC.</li>
+      <li>Quer ver o caminho completo? Abra <a href="caca-sensoriamento.html">Caça e sensoriamento</a>.</li>
+    </ul></details>
+    <h2>O que fazer com a caça</h2>
+    <ul>
+      <li><b>Carne:</b> vira a proteína do <a href="#bentos">bento</a>. O rank dela precisa ser igual ou maior que o do bento.</li>
+      <li><b>Couro, ossos e presas:</b> entram em <a href="#armas">armas</a> e <a href="#armaduras">armaduras</a>.</li>
+      <li><b>Partes alquímicas:</b> cada animal mostra o uso dele na alquimia.</li>
+      <li><b>Sobrou?</b> Anuncie para outros jogadores na <a href="loja.html">Loja</a> ou doe à <a href="estoques.html#guild-stock">vila</a>, que rende AP. O mercador não compra matéria-prima.</li>
+    </ul>`;
+}
 // As quatro características de cada animal, lado a lado, por região (fechadas até alguém filtrar ou abrir).
 function caracteristicas(rows) {
   const animals = rows.map(r => byId.get(decodeURIComponent(r.href.split("/")[1]))).filter(Boolean);
@@ -374,7 +421,7 @@ function overview(tab) {
       <h2>Ofícios</h2><p>Cada item é feito por um ofício. Novas listas de criação, artesanato e confecção entram aqui sem mudar a página.</p>
       <table class="craft"><thead><tr><th>Ofício</th><th>Faz</th><th>Prédios</th><th>Status</th></tr></thead><tbody>
       ${data.oficios.map(o => `<tr><td><b>${esc(o.nome)}</b></td><td>${o.faz.map(esc).join(", ") || "—"}</td><td>${o.predios.map(esc).join(", ") || "—"}</td><td>${esc(o.status)}</td></tr>`).join("")}</tbody></table>`;
-  if (tab === "caca") return head("Caça", `${data.animais.length} animais da planilha do bestiário.`) + howTo("caca") + caracteristicas(rows) + "<h2>Todos os animais</h2>" + gallery(rows);
+  if (tab === "caca") return head("Caça", `${data.animais.length} animais da planilha do bestiário.`) + howTo("caca") + (rows.length === data.animais.length ? huntGuide() : "") + caracteristicas(rows) + "<h2>Todos os animais</h2>" + gallery(rows);
   if (tab === "pesca") return head("Pesca", `${data.peixes.length} peixes (água doce e oceano, E–SS) + ${data.animais.filter(a => a.pesca).length} aquáticos do bestiário.`) + howTo("pesca") + gallery(rows);
   if (tab === "bentos") return head("Bentos", "Provisões que podem ser preparadas na própria cena da viagem.") + ADM_WARNING + howTo("bento") + bentoGuide() + rulesTable() + advanceTable() + "<h2>Todos os bentos</h2>" + gallery(rows);
   if (tab === "pocoes") return head("Poções", `${data.pocoes.length} itens criados do Guia 3 (pomadas, pílulas, antídotos, venenos e elixires).`) + howTo("pocao")
