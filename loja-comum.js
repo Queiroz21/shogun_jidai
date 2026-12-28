@@ -1,7 +1,7 @@
 // O que a loja (loja.js) e os mercadores do mapa (mercadores.js) dividem: catálogo, estoque do ciclo e compra.
 import { db } from "./oauth.js";
 import { collection, doc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { carouselMix, staplePacks, staplePrices, stockCycle, stockLimits } from "./economia-exploracao.js?v=caixas1";
+import { carouselMix, staplePacks, staplePrices, stockCycle, stockLimits } from "./economia-exploracao.js?v=fio1";
 
 export const storefrontRank = item => String(item.ranking || item.rank || "E").toUpperCase();
 const lerJSON = url => fetch(url).then(response => {
@@ -15,13 +15,13 @@ const comoConseguir = item => [LOJA_VENDE[item.id],
   item.ingredientes ? `Também se faz em ${item.estacao} com ${item.ingredientes.map(i => `${i.qtd}× ${i.nome || i.item}${i.rank ? ` ${i.rank}` : ""}`).join(" e ")}.` : ""
 ].filter(Boolean).join(" ");
 // Básicos E e D (preço fixo em economia-exploracao.js), itens de ofício (crafted) e os que podem cair no carrossel (pool).
-export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=caixas1"), lerJSON("data/oficios.json?v=molde3")]).then(([craft, oficios]) => {
+export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=fio1"), lerJSON("data/oficios.json?v=molde3")]).then(([craft, oficios]) => {
   const staples = [];
   for (const item of craft.itens) {
     const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E
     const price = staplePrices[rank]?.[item.id];
     if (price) staples.push({ id:`basico-${item.id}`, nome:item.nome, descricao:item.funcao || comoConseguir(item), icone:item.loja?.icone,
-      pacote:staplePacks[item.id] || 1, preco:price, ranking:rank, type:item.tipo === "consumivel" ? "Consumível" : "Material" });
+      pacote:staplePacks[item.id] || 1, unidade:item.unidade || "", preco:price, ranking:rank, type:item.tipo === "consumivel" ? "Consumível" : "Material" });
   }
   for (const bento of oficios.bentos || []) {
     const price = staplePrices[bento.rank]?.bento;

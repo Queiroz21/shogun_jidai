@@ -9,6 +9,10 @@ let ana, bia, J, A;
 const HISTORIA = "Ana amarrou o fio na ponte velha e prendeu a etiqueta debaixo da tábua solta.";
 const CENA = "https://www.facebook.com/groups/teste/posts/9";
 const foto = async (alvo, nome) => { if (process.env.FOTOS) await alvo.screenshot({ path:`${process.env.FOTOS}/${nome}.png` }); };
+const bolsa = async () => (await listar(`player_inventory/${ana}/items`)).filter(i => !i.vendido);
+const guardar = (id, nome, quantidade, extra = {}) => gravar(`player_inventory/${ana}/items/${id}`, { nome, quantidade, ranking:"E", ...extra });
+const tem = async nome => (await bolsa()).filter(i => i.nome === nome).reduce((soma, i) => soma + (i.quantidade ?? 1), 0);
+const FIO = "Fio de Aço (metro)", ETIQUETA = "Etiqueta Explosiva E";
 const daAna = async nome => (await listar("armadilhas")).find(a => a.nome === nome);
 
 before(async () => {
@@ -33,7 +37,10 @@ async function preencher(nome, { link = "", historia = HISTORIA } = {}) {
   await p.selectOption("[name=efeito]", "dano");
   await p.fill("#armadilha-busca", "etiqueta explosiva e");
   await p.locator(".armadilha-achados button", { hasText:/^Etiqueta Explosiva E/ }).first().click();
-  await p.fill("#armadilha-busca", "Fio de aço");
+  await p.fill("#armadilha-busca", "fio de aço");
+  await p.locator(".armadilha-achados button", { hasText:FIO }).click();
+  await p.getByLabel(`Quantidade de ${FIO}`).fill("3");
+  await p.fill("#armadilha-busca", "Tábua solta");
   await p.locator(".armadilha-achados button", { hasText:"Não está na lista" }).click();
   await p.fill("[name=dano]", "20");
   await p.selectOption("[name=area]", "item");
@@ -63,7 +70,7 @@ test("a jogadora cadastra a armadilha na ficha", async () => {
   await recado(/enviada/);
   const a = await daAna("Fio da ponte");
   assert.deepEqual([a.fichaId, a.status, a.dano, a.gatilho, a.itens], [ana, "pendente", 20, "passagem",
-    [{ id:"etiqueta-explosiva-e", nome:"Etiqueta Explosiva E", qtd:1 }, { id:"", nome:"Fio de aço", qtd:1 }]]);
+    [{ id:"etiqueta-explosiva-e", nome:"Etiqueta Explosiva E", qtd:1 }, { id:"fio-de-aco", nome:FIO, qtd:3 }, { id:"", nome:"Tábua solta", qtd:1 }]]);
   await foto(p.locator("#perfil-armadilhas"), "arm-lista");
 });
 
@@ -88,10 +95,21 @@ test("a ADM pede ajuste, a jogadora corrige e a ADM aprova pela fila, com outro 
   await abrirPedidos();
   await caixa.waitFor();
   await caixa.locator(".armadilha-dano input").fill("25");
+  await guardar("fio1", FIO, 2, { catalogId:"basico-fio-de-aco" });
+  await caixa.locator("button", { hasText:"Aprovar" }).click();
+  await ate(async () => /falta na bolsa do jogador 1× Etiqueta Explosiva E, 1× Fio de Aço/.test(await caixa.textContent()), "falta de itens");
+  assert.equal((await daAna("Fio da ponte")).status, "pendente");
+  assert.equal(await tem(FIO), 2, "nada sai pela metade");
+  await guardar("fio2", FIO, 9, { catalogId:"fio-de-aco" });
+  await guardar("etiquetas", ETIQUETA, 4, { catalogId:"oficio-etiqueta-explosiva-e" });
+  await guardar("anunciada", ETIQUETA, 5, { forSale:true });
   await caixa.locator("button", { hasText:"Aprovar" }).click();
   const a = await ate(async () => { const d = await daAna("Fio da ponte"); return d.status === "aprovada" && d; }, "aprovação");
   assert.equal(a.dano, 25);
   assert.equal(a.motivo, undefined);
+  assert.deepEqual([await tem(FIO), await tem(ETIQUETA)], [8, 8], "3 metros e 1 etiqueta saem; o que está anunciado fica");
+  assert.deepEqual(a.gastos.map(i => [i.nome, i.qtd]), [[ETIQUETA, 1], [FIO, 3]]);
+  assert.match(JSON.stringify(await listar("notifications")), /Saiu da sua bolsa: 1× Etiqueta Explosiva E, 3× Fio de Aço/);
   assert.equal((await listar("notifications")).filter(n => n.receiverId === ana && n.type === "armadilha").length, 2);
 });
 
@@ -115,8 +133,15 @@ test("armadilha marcada na cena: a ADM aprova junto com o XP, e a outra continua
   await q.locator(".btn-evaluate-xp:not([disabled])").click();
   const linha = nome => q.locator("#xp-request-armadilhas .armadilha", { hasText:nome });
   await linha("Laço da mata").waitFor();
-  assert.ok(await linha("Laço da mata").locator("[type=checkbox]").isChecked());
-  assert.equal(await linha("Placa falsa").locator("[type=checkbox]").isChecked(), false);
+  assert.ok(await linha("Laço da mata").getByLabel(/Sim, fez a armadilha/).isChecked());
+  assert.equal(await linha("Placa falsa").getByLabel(/Sim, fez a armadilha/).isChecked(), false);
+  assert.match(await linha("Laço da mata").textContent(), /Na bolsa do jogador: 1× Etiqueta Explosiva E, 3× Fio de Aço.*confira à mão: 1× Tábua solta/s);
+  // "Gastou Item?" no mesmo maço soma com a armadilha, sem gastar duas vezes a mesma unidade.
+  await q.locator("#xp-gastou-item").check();
+  await q.locator("#xp-item-remove-select option", { hasText:FIO }).waitFor({ state:"attached" });
+  await q.selectOption("#xp-item-remove-select", "fio2");
+  await q.fill("#xp-item-remove-qty", "2");
+  await q.click("#item-remove-section .btn-submit");
   await foto(q.locator("#xp-form"), "arm-avaliacao");
   await q.fill("#xp-amount", "10");
   await q.locator("#xp-submit:not([disabled])").click();
@@ -124,7 +149,10 @@ test("armadilha marcada na cena: a ADM aprova junto com o XP, e a outra continua
   assert.equal(a.link, CENA, "o link vem da cena");
   assert.equal((await ler(`fichas/${ana}`)).xp, 10);
   assert.equal((await daAna("Placa falsa")).status, "pendente");
-  assert.deepEqual((await listar("xp_logs"))[0].armadilhas, [{ id:a.id, nome:"Laço da mata" }]);
+  const [registro] = await listar("xp_logs");
+  assert.deepEqual(registro.armadilhas, [{ id:a.id, nome:"Laço da mata" }]);
+  assert.deepEqual([await tem(FIO), await tem(ETIQUETA)], [3, 7]);
+  assert.deepEqual(registro.itemsRemoved.map(i => [i.name, i.quantidade]).sort(), [[ETIQUETA, 1], [FIO, 5]]);
 });
 
 test("a ficha copiada leva só as aprovadas, e a pendente pode ser apagada", async () => {

@@ -7,8 +7,8 @@ import {
   doc, getDoc, updateDoc, collection, getDocs, addDoc, serverTimestamp,
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=caixas1";
-import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=molde3";
+import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=fio1";
+import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=fio1";
 import { compraveis, contaDaVenda, ofertaDoMercador, venderAoMercador } from "./venda-mercador.js?v=2";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -270,8 +270,8 @@ async function carregarMarketListings() {
 function iconeHTML(src, nome) {
   return src ? `<img src="${safeImageUrl(src)}" alt="${escapeHTML(nome)}" loading="lazy">` : "📦";
 }
-function precoHTML(n) {
-  return `<span class="item-price"><i class="koban" aria-hidden="true"></i>${Number(n || 0).toLocaleString("pt-BR")}<small>ryous</small></span>`;
+function precoHTML(n, unidade) {
+  return `<span class="item-price"><i class="koban" aria-hidden="true"></i>${Number(n || 0).toLocaleString("pt-BR")}<small>ryous${unidade ? ` por ${escapeHTML(unidade)}` : ""}</small></span>`;
 }
 function rankSeloHTML(rank) {
   const r = String(rank || "").trim().toUpperCase();
@@ -282,7 +282,7 @@ function limiteHTML(item) {
   const pct = Math.round(100 * item.remaining / item.total);
   return `<span class="estoque-barra" style="--resta:${pct}%" aria-hidden="true"></span>Restam ${item.remaining} de ${item.total}`;
 }
-function cartaoHTML({ tipo, nome, icone, rank, qtd, desc, meta, preco, status, botao }) {
+function cartaoHTML({ tipo, nome, icone, rank, qtd, desc, meta, preco, unidade, status, botao }) {
   return `
       <article class="item-card" data-type="${escapeHTML(tipo || 'Outros')}" data-nome="${escapeHTML((nome || '').toLowerCase())}">
         ${qtd > 1 ? `<span class="item-qty">×${Number(qtd)}</span>` : ''}
@@ -291,7 +291,7 @@ function cartaoHTML({ tipo, nome, icone, rank, qtd, desc, meta, preco, status, b
         <p class="item-type">${escapeHTML(tipo || 'Sem tipo')}</p>
         ${desc ? `<p class="item-desc">${escapeHTML(desc)}</p>` : ''}
         ${meta ? `<p class="item-meta">${meta}</p>` : ''}
-        <div class="item-foot">${preco !== undefined ? precoHTML(preco) : `<span class="item-status">${status || ''}</span>`}${botao}</div>
+        <div class="item-foot">${preco !== undefined ? precoHTML(preco, unidade) : `<span class="item-status">${status || ''}</span>`}${botao}</div>
       </article>`;
 }
 
@@ -356,7 +356,7 @@ function atualizarDisplay() {
 
 
   const cartaoLoja = item => cartaoHTML({
-    tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, preco: item.preco,
+    tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, preco: item.preco, unidade: item.unidade,
     desc: item.descricao, meta: limiteHTML(item),
     botao: item.remaining === 0 ? '<button class="item-btn" disabled>Esgotado</button>'
       : `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>`
@@ -442,7 +442,7 @@ window.abrirModalCompra = function(itemId, type = 'store') {
     document.getElementById("modalItemName").textContent = itemSelecionado.nome;
     document.getElementById("modalItemName").textContent = itemSelecionado.nome;
     document.getElementById("modalItemDesc").textContent = itemSelecionado.descricao || "Sem descrição";
-    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.preco);
+    document.getElementById("modalItemPrice").innerHTML = precoHTML(itemSelecionado.preco, itemSelecionado.unidade);
   }
 
   document.getElementById("modalCompra").classList.add("show");

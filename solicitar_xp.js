@@ -251,7 +251,7 @@ function renderTraps() {
   const free = pendingTraps.filter(trap => !sent.has(trap.id));
   document.getElementById("trap-list").innerHTML = free.map(trap => `<label class="pending-route-option"><input type="checkbox" value="${escapeHtml(trap.id)}" ${checked.has(trap.id) ? "checked" : ""}>
     <span>${escapeHtml(trap.nome)}<small style="display:block;color:#ffca7a">Dano ${Number(trap.dano)} · esperando a ADM</small></span></label>`).join("");
-  document.getElementById("trap-help").innerHTML = `${free.length ? "Marque a que nasceu nesta cena. A ADM aprova junto com o XP. Falta alguma?" : "Cadastre a armadilha na sua ficha e volte aqui para marcar."} <a href="perfil.html#profile-panel-armadilhas">Abrir Minhas Armadilhas</a>`;
+  document.getElementById("trap-help").innerHTML = `${free.length ? "Marque a que nasceu nesta cena. A ADM aprova junto com o XP, e os itens dela saem da sua bolsa. Falta alguma?" : "Cadastre a armadilha na sua ficha e volte aqui para marcar."} <a href="perfil.html#profile-panel-armadilhas">Abrir Minhas Armadilhas</a>`;
 }
 
 async function loadPendingRoutes() {

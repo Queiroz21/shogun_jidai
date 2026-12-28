@@ -1,10 +1,10 @@
 // Wiki de craft e coleta: lê data/craft.json (gerado do Guia 3 por tools/craft/gerar-craft.py).
 import { constructionMaterialLabel, constructionRecipe, villageConstructionScale } from "./construcao-vila.js?v=2";
-import { gatherLimit, itemReferencePrice, ryous } from "./economia-exploracao.js?v=coleta1";
+import { gatherLimit, itemReferencePrice, ryous, staplePrices } from "./economia-exploracao.js?v=fio1";
 import { COLLECT_KINDS, collectTileFor as regionalTile, itemAreas as regionalAreas, RANK_ORDER, regionItems, regionPoints } from "./coleta-regioes.js?v=5";
 // Abas: #regioes (mapa de coleta; #locais é o nome antigo), #paradas, #predios, #itens, #receitas.
 // Páginas: #regiao/<id>, #zona/<id>, #local/<id>, #parada/<id>, #predio/<id>, #item/<id>, #receita/<id>.
-const DATA_URL = "data/craft.json?v=niveis1";
+const DATA_URL = "data/craft.json?v=fio1";
 const ZONES_URL = "data/zonas-mundo.json?v=errantes1";  // 3 regiões por categoria em terra + o Grande Mar
 const COLETA_URL = "data/coleta-mundo.json?v=origem1";  // faixas de rank por área, minas, minérios e locais novos
 const STOPS_URL = "data/paradas.json?v=1";  // restaurantes e casas de chá, os mesmos do mapa do jogo
@@ -350,7 +350,7 @@ function itemPage(entry) {
       ["Também escrito", entry.aliases.map(esc).join(", ")],
       ["Visual", esc(entry.visual)],
       ["Coleta direta", gatherText(entry)],
-      ["Preço de referência", ryous(itemReferencePrice(entry.rank))],
+      staplePrices[entry.rank]?.[entry.id] ? ["Preço na loja", `${ryous(staplePrices[entry.rank][entry.id])}${entry.unidade ? ` por ${entry.unidade}` : ""}`] : ["Preço de referência", ryous(itemReferencePrice(entry.rank))],
       ["Fonte", entry.so_no_local ? `${pend("só aparece na lista de locais")}` : ""]
     ])}</div>`;
 }

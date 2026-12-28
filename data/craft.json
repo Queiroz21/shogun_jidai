@@ -7175,6 +7175,27 @@
     "qtd": 1,
     "unidade": "unidade"
    }
+  },
+  {
+   "id": "fio-de-aco",
+   "nome": "Fio de Aço (metro)",
+   "aliases": [
+    "fio de aço",
+    "fio ninja",
+    "arame"
+   ],
+   "regioes": [],
+   "locais": [],
+   "usado_em": [],
+   "tipo": "insumo",
+   "rank": "E",
+   "unidade": "metro",
+   "funcao": "fio fino e resistente para armar gatilhos e prender alvos em armadilhas; quem é preso escapa com AGI ou FOR contra a TEC de quem armou",
+   "loja": {
+    "preco": null,
+    "icone": "assets/itens/fio-de-aco.png"
+   },
+   "origem": "loja comum, vendido por metro"
   }
  ],
  "receitas": [

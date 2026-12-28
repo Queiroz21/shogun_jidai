@@ -20,7 +20,8 @@ export function setupArmadilhas({ db, fichaId, ficha, congelada }) {
       <label>O que ativa? *<select name="gatilho" required>${opcoes(GATILHOS)}</select></label>
       <label>O que faz com quem cai? *<select name="efeito" required>${opcoes(EFEITOS)}</select></label>
       <div class="larga"><label for="armadilha-busca">Itens que ela gasta *</label>
-        <input type="search" id="armadilha-busca" maxlength="60" autocomplete="off" placeholder="Ex.: etiqueta explosiva, kunai, veneno">
+        <input type="search" id="armadilha-busca" maxlength="60" autocomplete="off" placeholder="Ex.: fio de aço, etiqueta explosiva, kunai">
+        <small>Quando a ADM aprovar, eles saem da sua bolsa. O fio de aço conta em metros.</small>
         <div class="armadilha-achados" role="group" aria-label="Itens encontrados"></div>
         <ul class="armadilha-itens"></ul></div>
       <label>Dano *<input name="dano" required inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" autocomplete="off" placeholder="0 se não machuca">

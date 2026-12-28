@@ -71,6 +71,12 @@ if "resina-inferior" not in itens:
     itens["resina-inferior"] = {"id": "resina-inferior", "nome": "Resina Inferior", "aliases": [], "regioes": [], "locais": [], "usado_em": [], "tipo": "insumo", "rank": None,
                                 "funcao": "laca caixas de bento, papéis e pergaminhos até o rank C", "loja": {"preco": None, "icone": "assets/itens/resina-inferior.png"}}
     craft["itens"].insert(craft["itens"].index(itens["resina"]) + 1, itens["resina-inferior"])
+# Só se compra na loja, por metro (28/12, pedido do Sr. Queiroz). Preço em economia-exploracao.js.
+if "fio-de-aco" not in itens:
+    itens["fio-de-aco"] = {"id": "fio-de-aco", "nome": "Fio de Aço (metro)", "aliases": ["fio de aço", "fio ninja", "arame"], "regioes": [], "locais": [], "usado_em": [], "tipo": "insumo", "rank": "E", "unidade": "metro",
+                           "funcao": "fio fino e resistente para armar gatilhos e prender alvos em armadilhas; quem é preso escapa com AGI ou FOR contra a TEC de quem armou",
+                           "loja": {"preco": None, "icone": "assets/itens/fio-de-aco.png"}, "origem": "loja comum, vendido por metro"}
+    craft["itens"].append(itens["fio-de-aco"])
 predios = {p["id"]: p["nome"] for p in craft["predios"]}
 locais_craft = {l["id"]: l for l in craft["locais"]}
 locais_novos = {l["id"]: l for l in coleta["locais_novos"]}

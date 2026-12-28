@@ -14,7 +14,7 @@ import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
 import { activeMission, endMission, isMissionRequest, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=3";
-import { mostrarFila, mostrarNaAvaliacao, prepararArmadilha } from "./admin-armadilhas.js?v=1";
+import { gastarNasArmadilhas, mostrarFila, mostrarNaAvaliacao, prepararArmadilha } from "./admin-armadilhas.js?v=1";
 import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=encontros1";
 import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=1";
 
@@ -3014,6 +3014,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       if (!Number.isSafeInteger(item.quantidade) || item.quantidade < 1) throw new Error("Quantidade de gasto inválida.");
       removalQuantities.set(item.itemId, (removalQuantities.get(item.itemId) || 0) + item.quantidade);
     }
+    gastarNasArmadilhas(armadilhas, removalQuantities);
     const { playerData, progression, spentItems, boxes, ganhos } = await runTransaction(db, async transaction => {
       const ficha = await transaction.get(doc(db, "fichas", playerId));
       const player = ficha.exists() ? ficha : await transaction.get(doc(db, "players", playerId));

@@ -75,6 +75,23 @@ test("a farinha da loja vem em saco de 2, e a água diz onde pegar de graça", a
   await j.fechar();
 });
 
+test("o fio de aço é vendido por metro", async () => {
+  const jogador = await criarConta("armadilheiro"), j = await janela("armadilheiro");
+  await abrirLoja(j);
+  const cartao = j.pagina.locator("#lojaGeralItens .item-card", { hasText:"Fio de Aço (metro)" });
+  assert.match(await cartao.textContent(), /1\.000\s*ryous por metro/);
+  if (process.env.FOTOS) { await cartao.scrollIntoViewIfNeeded(); await j.pagina.waitForTimeout(400); await cartao.screenshot({ path:`${process.env.FOTOS}/fio-loja.png` }); }
+  for (let metro = 1; metro <= 2; metro++) {
+    j.avisos.length = 0;
+    await j.pagina.evaluate(() => { window.abrirModalCompra("basico-fio-de-aco"); return window.confirmarCompra(); });
+    await ate(() => j.avisos.length, "resposta da compra");
+    assert.match(j.avisos[0], /✅/);
+    assert.equal(await total(jogador, "Fio de Aço (metro)"), metro);
+  }
+  assert.equal(await ryous(jogador), 48000);
+  await j.fechar();
+});
+
 test("loja recusa quem não tem ryous", async () => {
   const pobre = await criarConta("pobre", { ryous:10 });
   const j = await janela("pobre");

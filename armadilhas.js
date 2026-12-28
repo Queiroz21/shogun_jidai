@@ -20,11 +20,11 @@ const ler = async (db, ...filtros) => (await getDocs(query(collection(db, "armad
 export const armadilhasDaFicha = (db, fichaId) => ler(db, where("fichaId", "==", fichaId));
 export const armadilhasPendentes = (db, fichaId) => ler(db, where("status", "==", "pendente"), ...(fichaId ? [where("fichaId", "==", fichaId)] : []));
 
-const dobrar = texto => String(texto ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+export const dobrar = texto => String(texto ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 let catalogo;
 // Itens que cabem numa armadilha, com o dano ou o efeito que já está na ficha de cada um.
 export function carregarItens() {
-  catalogo ??= Promise.all(["craft.json?v=caixas1", "oficios.json?v=caixas1", "kit-inicial.json?v=tarja2"].map(async arquivo => {
+  catalogo ??= Promise.all(["craft.json?v=fio1", "oficios.json?v=caixas1", "kit-inicial.json?v=tarja2"].map(async arquivo => {
     const resposta = await fetch(`data/${arquivo}`);
     if (!resposta.ok) throw new Error("Lista de itens indisponível.");
     return resposta.json();

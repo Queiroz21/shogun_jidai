@@ -8,7 +8,7 @@ export const stockLimits = Object.freeze({ E: 40, D: 10, C: 5, B: 2, A: 1 });
 export const basicStockLimit = stockLimits.E;
 // Básicos sempre à venda, com preço fixo (id do item em data/craft.json; "bento" vale para todos os bentos do rank).
 export const staplePrices = Object.freeze({
-  E: { agua:1000, farinha:1250, argila:1250, "folha-clara":1500, "pomada-simples":2000, "antidoto-leve":2500, bento:1500 },
+  E: { agua:1000, farinha:1250, argila:1250, "folha-clara":1500, "pomada-simples":2000, "antidoto-leve":2500, "fio-de-aco":1000, bento:1500 },
   D: { "antidoto-denso":6000, "pilula-menor-de-chakra":7500, "pomada-avancada":8000, bento:6000 }
 });
 // Unidades que vêm em cada compra de um básico: um saco de farinha dá para dois bentos.
