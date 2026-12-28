@@ -38,6 +38,15 @@ Regras fixas:
 • A afinidade não ensina Jutsus nem concede Kekkei Genkai sozinha.
 • Rank S exige Domínio elemental 5, Mestre do Molde 5 e nível 35.` });
 const skillPresentationOverrides = {
+  criacao_de_agua: { desc: `Descrição: Permite que Jutsus Suiton compatíveis convertam chakra em Unidades de Água (UA), conforme a ficha da técnica.
+lvl 1 → Produza até 1 UA.
+lvl 2 → Produza até 2 UA.
+lvl 3 → Produza até 3 UA.
+lvl 4 → Produza até 4 UA.
+lvl 5 → Produza até 5 UA.
+Regras fixas:
+• Use o custo indicado na ficha do Jutsu. Se ela não indicar um custo, a referência é 10 chakra por UA.
+• A ficha do Jutsu determina o uso e a duração da água. UA mede capacidade para a técnica e não equivale a um volume fixo em litros.` },
   fundamentos_oficina: { desc: `Descrição: Oficina 1 permite avançar até Projeto de Marionete 5 e Corpo Modular 5 com as demais Perks exigidas. Oficina 3 abre o caminho para fabricar peças de precisão e conduzir chakra pela marionete.
 lvl 1 → Reconheça ferramentas, peças e defeitos visíveis.
 lvl 2 → Monte objetos simples de madeira, tecido ou metal.
