@@ -48,7 +48,7 @@ test("sem rota por perto não há mercador nem rumor; rota longe dele dá só pa
   await passarPor("cruza-neve", [[41.4, 19.5], [41.4, 17.5]]);
   await nova();
   const estado = quando => j.pagina.evaluate(async alvo => {
-    const { journeyAt } = await import("./mercadores.js?v=mercadores6");
+    const { journeyAt } = await import("./mercadores.js?v=mercadores7");
     const rota = (await (await fetch("data/mercadores.json")).json()).find(r => r.id === "neve"), km = document.querySelectorAll("#merchant-routes path")[3].getTotalLength() * 40, real = Date.now.bind(Date), agora = real();
     let salto = 0;
     while (Math.abs(journeyAt(rota, km, agora + salto).fraction - alvo) > .01) salto += 2000;
@@ -72,7 +72,7 @@ test("cinco mercadores e, no dia dele, o do mercado negro: andam, param nas pont
   await nova();
   assert.equal(await j.pagina.locator(".merchant-pin:not([hidden])").count(), 6);
   const viagem = await j.pagina.evaluate(async () => {
-    const { journeyAt } = await import("./mercadores.js?v=mercadores6");
+    const { journeyAt } = await import("./mercadores.js?v=mercadores7");
     const inicio = Date.now(), minutos = Array.from({ length:180 }, (_, m) => journeyAt({ id:"mata" }, 1000, inicio + m * 60000));
     return { paradas:minutos.filter(m => m.resting).length, idas:minutos.filter(m => !m.back).length, foraDaRota:minutos.some(m => m.fraction < 0 || m.fraction > 1),
       salto:Math.max(...minutos.slice(1).map((m, i) => Math.abs(m.fraction - minutos[i].fraction))) };
@@ -83,7 +83,7 @@ test("cinco mercadores e, no dia dele, o do mercado negro: andam, param nas pont
 
 test("todo dia cada mercador tem uma banca diferente, dentro das faixas de preço", async () => {
   const dias = await j.pagina.evaluate(async () => {
-    const m = await import("./mercadores.js?v=mercadores6"), loja = await import("./loja-comum.js?v=molde3");
+    const m = await import("./mercadores.js?v=mercadores7"), loja = await import("./loja-comum.js?v=molde3");
     const { priceBand } = await import("./economia-exploracao.js?v=caixas1");
     const rotas = await (await fetch("data/mercadores.json")).json(), comuns = rotas.filter(rota => !rota.negro);
     const catalogo = [...(await loja.readCatalogs).staples, ...await loja.readKitStaples, ...(await loja.readCatalogs).crafted];
@@ -222,7 +222,7 @@ test("o banco recusa preço, rank e repetição falsos no mercado negro, e aceit
 
 test("a carga do mercado negro muda a cada ciclo e só a ADM vê tudo sem rota", async () => {
   const cargas = await j.pagina.evaluate(async pecas => {
-    const { blackGoodsFor } = await import("./mercadores.js?v=mercadores6");
+    const { blackGoodsFor } = await import("./mercadores.js?v=mercadores7");
     return Array.from({ length:60 }, (_, c) => blackGoodsFor(pecas, 10400 + c).map(item => item.id));
   }, NEGRO);
   assert.ok(cargas.every(c => new Set(c).size === c.length && c.at(-1).endsWith("sharingan") && c.length >= 6 && c.length <= 7));

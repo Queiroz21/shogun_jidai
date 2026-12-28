@@ -231,7 +231,7 @@ function refresh() {
 // view: routes() com os pontos das rotas descobertas pelo jogador, seesAll() para a ADM, busy() enquanto se traça rota
 // ou posiciona algo, fichaId() e focus(ponto).
 export async function startMerchants(view) {
-  const response = await fetch("data/mercadores.json?v=mercadores3");
+  const response = await fetch("data/mercadores.json?v=mercadores4");
   if (!response.ok) throw new Error("Rotas dos mercadores indisponíveis.");
   routes = await response.json();
   options = view;
