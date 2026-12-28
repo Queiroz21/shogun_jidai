@@ -158,6 +158,7 @@ export function formatSheetText(sheet) {
     ...(sheet.skills ? ["", "Skills", ...(sheet.skills.length
       ? sheet.skills.flatMap(({ name, level, max, linhas }) => [`- ${name} — nível ${level}${max ? `/${max}` : ""}`, ...linhas.map(linha => `  ${linha}`), ""]).slice(0, -1) : ["Nenhuma"])] : []),
     ...(sheet.jutsus ? ["", "Jutsus", ...(sheet.jutsus.length ? sheet.jutsus.map(jutsu => `- ${jutsu}`) : ["Nenhum registrado"])] : []),
+    ...(sheet.armadilhas?.length ? ["", "Armadilhas", ...sheet.armadilhas.map(armadilha => `- ${armadilha}`)] : []),
     ...(sheet.caes ?? []).flatMap(cao => ["", `EXTRA — Parceiro canino: ${cao.name}`, cao.summary,
       ...[...cao.attributes, ...cao.resources].map(([name, value]) => `${name}: ${value}`)])
   ].join("\n");

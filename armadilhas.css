@@ -1,0 +1,46 @@
+/* Armadilhas: aba do Perfil, fila da ADM e caixa da avaliação. */
+#perfil-armadilhas [hidden] { display:none !important; }
+.armadilha-ajuda, .armadilha-recado { text-align:left; }
+.armadilha-ajuda { margin:6px 0; font-size:.88rem; opacity:.85; }
+.armadilha-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:14px 0; padding:16px; border:1px solid #9569a1; border-radius:8px; text-align:left; }
+.armadilha-form h3, .armadilha-form .larga { grid-column:1 / -1; margin:0; }
+.armadilha-form label { display:block; font-weight:600; }
+.armadilha-form small { display:block; margin-top:4px; font-weight:400; opacity:.8; }
+.armadilha-form :is(input, select, textarea) { box-sizing:border-box; width:100%; margin-top:5px; padding:10px; border:1px solid #9569a1; border-radius:6px; background:#131426; color:#f8efff; font:inherit; font-weight:400; }
+.armadilha-form textarea { resize:vertical; }
+.armadilha-achados { display:grid; gap:4px; margin-top:6px; }
+.armadilha-achados button { padding:9px 10px; border:1px solid #79678a; border-radius:6px; background:#261b32; color:#f6e7fd; font:inherit; text-align:left; cursor:pointer; }
+.armadilha-achados button:is(:hover, :focus-visible) { background:#483250; }
+.armadilha-itens { display:grid; gap:6px; margin:8px 0 0; padding:0; list-style:none; }
+.armadilha-itens li { display:grid; grid-template-columns:4rem minmax(0,1fr) auto; gap:10px; align-items:center; }
+.armadilha-itens input { margin:0; text-align:center; }
+.armadilha-acoes { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+.armadilha-recado:empty { display:none; }
+.armadilha-lista, #armadilhas-lista { display:grid; gap:12px; }
+.armadilha { padding:14px; border:1px solid #79678a; border-radius:8px; text-align:left; }
+.armadilha-topo { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.armadilha h3 { margin:0; font-size:1.1rem; overflow-wrap:anywhere; }
+.armadilha-status { padding:3px 10px; border:1px solid currentColor; border-radius:20px; font-size:.82rem; color:#ffca7a; }
+.armadilha-status.aprovada { color:#73e69a; }
+.armadilha-status.ajustar, .armadilha-motivo { color:#ffb3a7; }
+.armadilha-motivo { margin:8px 0; overflow-wrap:anywhere; }
+.armadilha-motivo:empty { display:none; }
+.armadilha-dados { display:grid; gap:4px; margin:10px 0; }
+.armadilha-dados div { display:grid; grid-template-columns:8.5rem minmax(0,1fr); gap:10px; }
+.armadilha-dados dt { opacity:.75; }
+.armadilha-dados dd { margin:0; overflow-wrap:anywhere; white-space:pre-line; }
+.armadilha-dados a { color:#ffb347; }
+.armadilha-marcar { display:flex; gap:9px; align-items:flex-start; cursor:pointer; }
+.armadilha-marcar input { flex:none; width:auto; margin:4px 0 0; }
+.armadilha summary { margin:8px 0; cursor:pointer; }
+/* Painel da ADM */
+#xp-request-armadilhas { margin-top:10px; padding:10px; border:1px solid #ffcf71; border-radius:7px; color:#ffe0a3; text-align:left; }
+#xp-request-armadilhas .armadilha { margin-top:8px; border-color:#ffcf7166; }
+.armadilha-dano input { box-sizing:border-box; width:5rem !important; margin-left:6px; }
+#armadilhas-lista .armadilha-acoes :is(button, input) { padding:9px 12px; border:1px solid #4af; border-radius:6px; background:#0b1730; color:#fff; font:inherit; }
+#armadilhas-lista .armadilha-acoes button { cursor:pointer; }
+#armadilhas-lista .armadilha-acoes > input { flex:1 1 220px; }
+@media (max-width:600px) {
+  .armadilha-form { grid-template-columns:minmax(0,1fr); padding:12px; }
+  .armadilha-dados div { grid-template-columns:minmax(0,1fr); gap:0; }
+}

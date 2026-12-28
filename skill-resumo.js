@@ -12,7 +12,7 @@ const ARQUIVOS = [
   ["wiki-skills-chakra.js?v=molde3", () => typeof chakraSkillCatalogLoaded !== "undefined"],
   ["wiki-skills-elemental.js?v=treino2", () => typeof elementalSkillCatalogLoaded !== "undefined"],
   ["wiki-skills-doujutsu.js?v=sharingan-lote2-01", () => typeof doujutsuSkillCatalogLoaded !== "undefined"],
-  ["wiki-skills-mental.js?v=caixas1", () => typeof mentalSkillCatalogLoaded !== "undefined"],
+  ["wiki-skills-mental.js?v=armadilhas1", () => typeof mentalSkillCatalogLoaded !== "undefined"],
   ["wiki-skills-caca-sensorial.js?v=1", () => typeof huntingSensorySkills !== "undefined"]
 ];
 

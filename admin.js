@@ -14,6 +14,7 @@ import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
 import { activeMission, endMission, isMissionRequest, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=3";
+import { mostrarFila, mostrarNaAvaliacao, prepararArmadilha } from "./admin-armadilhas.js?v=1";
 import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=encontros1";
 import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=1";
 
@@ -2998,6 +2999,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     const sceneRoutes = requestRef ? await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", requestId))) : null;
     const logRef = doc(collection(db, "xp_logs"));
     const mission = requestId ? await activeXPRequestContext.mission : null;
+    const armadilhas = requestId ? (await activeXPRequestContext.armadilhas)() : [];
     const missionDone = Boolean(mission && document.getElementById("xp-mission-done")?.checked);
     const awardedItems = itemsAdicionados.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
     const inventoryAwards = itemsAdicionados.map(item => ({ ref:doc(collection(db, "player_inventory", playerId, "items")),
@@ -3033,6 +3035,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         return { ref, itemId, name:data.nome || data.name || itemId, quantidade, box:returnedBox(data, quantidade), remaining:xpAvailableQuantity(data) - quantidade };
       }));
       const gravarReputacao = reputacao ? await prepararReputacao(transaction, reputacao, { fichaId:playerId, comentario:comment, autor:currentUID }) : null;
+      const aprovarArmadilhas = await Promise.all(armadilhas.map(item => prepararArmadilha(transaction, item, { pedidoId:requestId, cena:activeXPRequestContext.sceneUrl })));
       if (requestRef) {
         const request = await transaction.get(requestRef);
         if (!request.exists() || !["pending", "in_review"].includes(request.data().status)) throw new Error("Esta solicitação não está mais pendente.");
@@ -3064,6 +3067,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       // A caixa do bento gasto volta vazia para a bolsa.
       const boxes = inventorySpends.flatMap(({ box }) => box || []);
       for (const box of boxes) transaction.set(doc(collection(db, "player_inventory", playerId, "items")), { ...box, adquiridoEm:serverTimestamp() });
+      aprovarArmadilhas.forEach(aprovar => aprovar());
       const ganhos = gravarReputacao?.() ?? {};
       const spentItems = inventorySpends.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
       transaction.set(logRef, {
@@ -3076,6 +3080,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
         itemsAdded:[...awardedItems, ...boxes.map(boxAward)], itemsRemoved:spentItems,
         dateAdded:serverTimestamp(), date:serverTimestamp(), source:"fichas",
+        ...(armadilhas.length ? { armadilhas:armadilhas.map(({ armadilha }) => ({ id:armadilha.id, nome:armadilha.nome })) } : {}),
         ...ganhos, ...(requestId ? { requestId } : {})
       });
       return { playerData, progression, spentItems, boxes, ganhos };
@@ -3176,7 +3181,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     }
 
     // Feedback
-    showXPSuccess(`✅ ${amount} XP para ${playerData.nick || playerData.nome || playerId}. Nível ${progression.level} · ${progression.gainedLevels * 2} Perks concedidos. ${reputacao ? `${textoReputacao(ganhos)}. ` : ""}${awardedItems.length ? `Itens entregues: ${xpItemsText(awardedItems)}.` : "Nenhum item entregue."}`);
+    showXPSuccess(`✅ ${amount} XP para ${playerData.nick || playerData.nome || playerId}. Nível ${progression.level} · ${progression.gainedLevels * 2} Perks concedidos. ${reputacao ? `${textoReputacao(ganhos)}. ` : ""}${armadilhas.length ? `Armadilha aprovada: ${armadilhas.map(({ armadilha }) => armadilha.nome).join(", ")}. ` : ""}${awardedItems.length ? `Itens entregues: ${xpItemsText(awardedItems)}.` : "Nenhum item entregue."}`);
 
     // Limpa formulário
     document.getElementById("xp-form").reset();
@@ -4633,6 +4638,7 @@ async function loadXPRequests() {
     const approvedCount = document.getElementById("xp-approved-count");
     if (approvedCount) approvedCount.textContent = `(${approvedRequests.length})`;
 
+    mostrarFila(players, pendingRequests);
     if (!requests.length) {
       container.innerHTML = '<p style="color:#888">Nenhuma solicitação recebida.</p>';
       return;
@@ -4685,6 +4691,7 @@ async function loadXPRequests() {
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         ${bentoLines(request)}
         ${pendingRoutes.some(route => route.sceneId === request.id) ? `<details class="rota-na-lista" data-rota-cena="${escapeHTML(request.id)}"><summary>🗺 Ver a rota no mapa</summary><div></div></details>` : ""}
+        ${request.armadilhas?.length ? `<p style="color:#ffe0a3">🪤 Armadilha criada nesta cena: ${escapeHTML(request.armadilhas.map(item => item.nome).join(", "))}. Confira em “Avaliar”.</p>` : ""}
         ${request.missao ? `<p style="padding:8px 10px;border:1px solid #ffcf71;border-radius:7px;color:#ffe0a3">📜 Missão da casa ${escapeHTML(request.missao.parada)} (rank ${escapeHTML(request.missao.rank)}): ${escapeHTML(request.missao.titulo)}. Objetivo: ${escapeHTML(request.missao.objetivo)} ${request.missao.cumprida === undefined ? `Recompensa: ${escapeHTML(missionPrize({ ...request.missao, bentoId:true }))}. Confirme em “Avaliar” se a cena cumpriu a missão.` : request.missao.cumprida ? "✓ Missão cumprida." : "Missão não cumprida."}</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
         <div class="jutsu-bloco" style="margin:12px 0 0">${resumoJutsu(request)}<div data-jutsu-form></div></div>
@@ -4876,7 +4883,9 @@ function prepareXPRequestEvaluation(request, playerId) {
     return;
   }
 
-  activeXPRequestContext = { requestId: request.id, playerId };
+  activeXPRequestContext = { requestId: request.id, playerId, sceneUrl:request.sceneUrl };
+  const contexto = activeXPRequestContext;
+  contexto.armadilhas = mostrarNaAvaliacao(request, { ...players.find(player => player.id === playerId), id:playerId }, () => activeXPRequestContext === contexto);
   activeXPRequestContext.mission = showRequestMission(request, playerId, activeXPRequestContext);
   activeXPRequestContext.mission.catch(() => {});  // a falha aparece no quadro e volta ao confirmar
   showRequestRoutes(activeXPRequestContext);

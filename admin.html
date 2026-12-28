@@ -309,6 +309,7 @@
   <script src="portal-theme.js?v=oficios-menu1"></script>
   <link rel="stylesheet" href="jutsu-form.css?v=3">
   <link rel="stylesheet" href="admin-rota.css?v=3">
+  <link rel="stylesheet" href="armadilhas.css?v=1">
 </head>
 <body>
   <!-- Header Padrão -->
@@ -374,6 +375,10 @@
       <div class="form-container">
         <h2 style="margin-top:0; color:#ffb347;">Solicitações de XP</h2>
         <p style="color:#9fb4ce;">Avalie o XP de cada participante separadamente. O jutsu da cena é avaliado uma vez só, marcando quem aprendeu.</p>
+        <details id="armadilhas-secao" style="margin-bottom:16px;border-bottom:1px solid rgba(74,170,255,.25);padding-bottom:12px">
+          <summary style="cursor:pointer;color:#ffb347;font-weight:700">🪤 Armadilhas para aprovar <span id="armadilhas-total">(0)</span></summary>
+          <div id="armadilhas-lista" style="margin-top:10px"></div>
+        </details>
         <div id="xp-requests-list"><p style="color:#888;">Carregando solicitações…</p></div>
         <details id="xp-approved-section" style="margin-top:16px;border-top:1px solid rgba(74,170,255,.25);padding-top:12px">
           <summary style="cursor:pointer;color:#6fda8a;font-weight:700">Aprovados <span id="xp-approved-count">(0)</span></summary>
@@ -1198,7 +1203,7 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=invocacao2"></script>
+  <script type="module" src="admin.js?v=armadilhas1"></script>
   <script type="module" src="admin-submundo.js?v=2"></script>
   <script type="module" src="admin-territorios.js?v=2"></script>
   <script type="module" src="admin-shogunito.js?v=consumo1"></script>

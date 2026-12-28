@@ -7,6 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { escapar, montarBusca } from "./jutsu-catalogo.js?v=nomes1";
 import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, lerTreinos, linkValido } from "./jutsu-aprendizado.js?v=molde3";
+import { LIMITES, armadilhasPendentes } from "./armadilhas.js?v=1";
 import { isMissionRequest, missionDeadline, missionPrize, missionState, owesBento } from "./missoes-paradas.js?v=3";
 
 requireAuth();
@@ -71,6 +72,7 @@ function applyRequestKind() {
   applySourceRequest();
   renderJutsuLearners();
   renderMissionField();
+  renderTraps();
 }
 
 function applySourceRequest() {
@@ -178,6 +180,7 @@ async function loadMyRequests() {
     .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
   myRequests = requests;
   renderMissionField();
+  renderTraps();
   if (isJutsuOnly()) applyRequestKind();
   const container = document.getElementById("my-requests");
   if (!requests.length) {
@@ -193,6 +196,7 @@ async function loadMyRequests() {
       <span class="status-pill ${completed ? "completed" : ""}">${cancelled ? "Cancelada" : completed ? "Concluída" : "Em avaliação"}</span>
       <strong style="display:block;margin:7px 0">${jutsuOnly ? "Pedido só de jutsu" : `${evaluated}/${(request.participants || []).length} participante(s)`}</strong>
       ${request.routeIds?.length ? `<small style="display:block">${request.routeIds.length} rota(s) vinculada(s)</small>` : ""}
+      ${request.armadilhas?.length ? `<small style="display:block">🪤 ${escapeHtml(request.armadilhas.map(trap => trap.nome).join(", "))}</small>` : ""}
       ${cancelled ? "" : jutsuStatusLine(request.jutsu)}
       <small>${formatDate(request.createdAt)}</small>
     </div>`;
@@ -230,6 +234,24 @@ function missionOption(mission, only) {
     : `Esta cena cumpre a missão “${mission.titulo}”, da casa ${mission.parada}: ${mission.objetivo} Envie até ${new Date(missionDeadline(mission)).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" })}.${owesBento(mission) ? ` Recompensa: ${missionPrize(mission)}, quando a ADM aprovar.` : ""}`;
   label.append(check, text);
   return label;
+}
+
+// Armadilhas da ficha esperando a ADM. A que já está em outro pedido aberto não aparece de novo.
+let pendingTraps = null;
+async function loadTraps() {
+  pendingTraps = await armadilhasPendentes(db, currentFichaId).catch(error => { console.error("Falha ao carregar as armadilhas", error); return null; });
+  renderTraps();
+}
+const chosenTraps = () => isJutsuOnly() ? [] : [...document.querySelectorAll("#trap-list input:checked")].map(input => pendingTraps.find(trap => trap.id === input.value));
+function renderTraps() {
+  document.getElementById("trap-field").hidden = isJutsuOnly() || !pendingTraps;
+  if (!pendingTraps) return;
+  const checked = new Set([...document.querySelectorAll("#trap-list input:checked")].map(input => input.value));
+  const sent = new Set(myRequests.filter(request => ["pending", "in_review"].includes(request.status)).flatMap(request => (request.armadilhas || []).map(trap => trap.id)));
+  const free = pendingTraps.filter(trap => !sent.has(trap.id));
+  document.getElementById("trap-list").innerHTML = free.map(trap => `<label class="pending-route-option"><input type="checkbox" value="${escapeHtml(trap.id)}" ${checked.has(trap.id) ? "checked" : ""}>
+    <span>${escapeHtml(trap.nome)}<small style="display:block;color:#ffca7a">Dano ${Number(trap.dano)} · esperando a ADM</small></span></label>`).join("");
+  document.getElementById("trap-help").innerHTML = `${free.length ? "Marque a que nasceu nesta cena. A ADM aprova junto com o XP. Falta alguma?" : "Cadastre a armadilha na sua ficha e volte aqui para marcar."} <a href="perfil.html#profile-panel-armadilhas">Abrir Minhas Armadilhas</a>`;
 }
 
 async function loadPendingRoutes() {
@@ -349,6 +371,8 @@ document.getElementById("request-form").addEventListener("submit", async event =
 
     const mission = chosenMission();
     if (mission && missionDeadline(mission) <= Date.now()) { renderMissionField(); throw new Error(`O prazo da missão “${mission.titulo}” acabou. Envie de novo sem ela.`); }
+    const traps = chosenTraps();
+    if (traps.length > LIMITES.porPedido) throw new Error(`Marque até ${LIMITES.porPedido} armadilhas por solicitação.`);
     const requestRef = doc(collection(db, "xp_requests"));
     const batch = writeBatch(db);
     const sceneUrl = document.getElementById("scene-url").value.trim();
@@ -365,6 +389,7 @@ document.getElementById("request-form").addEventListener("submit", async event =
       createdAt: serverTimestamp(),
       ...(routeIds.length ? { routeIds } : {}),
       ...(jutsu ? { jutsu } : {}),
+      ...(traps.length ? { armadilhas:traps.map(({ id, nome }) => ({ id, nome })) } : {}),
       ...(mission ? { missao:{ id:mission.id, titulo:mission.titulo, objetivo:mission.objetivo, parada:mission.parada, rank:mission.rank, bento:mission.bento, fichaId:currentFichaId, aceitaEm:mission.aceitaEm } } : {})
     });
     for (const routeId of routeIds) {
@@ -413,7 +438,7 @@ onAuthStateChanged(auth, async user => {
     return;
   }
   void Promise.allSettled([loadMyRequests(), loadNotifications()]);
-  await Promise.all([loadFichas(), loadPendingRoutes()]);
+  await Promise.all([loadFichas(), loadPendingRoutes(), loadTraps()]);
   document.getElementById("request-card-title").textContent = `Nova solicitação · ${currentFicha.nick || "Ficha ativa"}`;
   form.hidden = false;
   submit.disabled = false;

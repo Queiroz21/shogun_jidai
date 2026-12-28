@@ -1700,11 +1700,47 @@ service cloud.firestore {
         && (request.resource.data.status == 'pending' && !('tipo' in request.resource.data)
           || validJutsuOnlyRequest(request.resource.data))
         && validLearnedJutsu(request.resource.data)
+        && request.resource.data.get('armadilhas', []) is list && request.resource.data.get('armadilhas', []).size() <= 5
         && validRequestRoutes(requestId, request.resource.data);
       allow read: if request.auth != null
         && (resource.data.requesterId == request.auth.uid || isAdmin());
       allow update: if isAdmin();
       allow delete: if false;
+    }
+
+    // Armadilhas da ficha: só o dono e a ADM veem. O jogador cadastra e corrige; aprovada, só a ADM muda (pelo acesso geral dela).
+    match /armadilhas/{armadilhaId} {
+      function itemDeArmadilha(itens, i) {
+        return itens.size() <= i || (itens[i].keys().hasOnly(['id', 'nome', 'qtd'])
+          && itens[i].id is string && itens[i].id.size() <= 100
+          && itens[i].nome is string && itens[i].nome.size() > 0 && itens[i].nome.size() <= 120
+          && itens[i].qtd is int && itens[i].qtd >= 1 && itens[i].qtd <= 99);
+      }
+      function itensDeArmadilha(itens) {
+        return itens is list && itens.size() >= 1 && itens.size() <= 8
+          && itemDeArmadilha(itens, 0) && itemDeArmadilha(itens, 1) && itemDeArmadilha(itens, 2) && itemDeArmadilha(itens, 3)
+          && itemDeArmadilha(itens, 4) && itemDeArmadilha(itens, 5) && itemDeArmadilha(itens, 6) && itemDeArmadilha(itens, 7);
+      }
+      function armadilhaValida() {
+        let a = request.resource.data;
+        return a.keys().hasOnly(['fichaId', 'nome', 'gatilho', 'efeito', 'area', 'preparo', 'dano', 'itens', 'historia', 'link', 'status', 'criadaEm', 'atualizadaEm'])
+          && a.status == 'pendente' && a.atualizadaEm == request.time
+          && a.nome is string && a.nome.size() > 0 && a.nome.size() <= 60
+          && a.gatilho in ['contato', 'pressao', 'passagem', 'ruptura']
+          && a.efeito in ['dano', 'derrubar', 'prender', 'atrasar', 'fumaca', 'veneno', 'alarme']
+          && a.area in ['uma', 'duas', 'item'] && a.preparo in ['antes', 'combate']
+          && a.dano is int && a.dano >= 0 && a.dano <= 999
+          && a.historia is string && a.historia.size() >= 40 && a.historia.size() <= 600
+          && a.link is string && a.link.size() <= 500 && (a.link == '' || a.link.matches('(?i)https?://.+'))
+          && itensDeArmadilha(a.itens);
+      }
+      allow read: if request.auth != null && ownsFicha(resource.data.fichaId);
+      allow create: if request.auth != null && ownsFicha(request.resource.data.fichaId)
+        && !isLegacyFrozen(get(/databases/$(database)/documents/fichas/$(request.resource.data.fichaId)).data)
+        && request.resource.data.criadaEm == request.time && armadilhaValida();
+      allow update: if request.auth != null && ownsFicha(resource.data.fichaId) && resource.data.status in ['pendente', 'ajustar']
+        && request.resource.data.fichaId == resource.data.fichaId && request.resource.data.criadaEm == resource.data.criadaEm && armadilhaValida();
+      allow delete: if request.auth != null && ownsFicha(resource.data.fichaId) && resource.data.status in ['pendente', 'ajustar'];
     }
 
     // Resposta errada do Shogunito, apontada por um jogador. A ADM valida pelo acesso geral dela.

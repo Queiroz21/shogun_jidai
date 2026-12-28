@@ -497,6 +497,7 @@ height: auto;
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
   <link rel="stylesheet" href="perfil-ficha.css?v=modificador1">
+  <link rel="stylesheet" href="armadilhas.css?v=1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=oficios-menu1"></script>
@@ -563,6 +564,7 @@ height: auto;
     <button type="button" role="tab" id="profile-tab-jutsus" data-profile-tab="jutsus" aria-controls="profile-panel-jutsus" aria-selected="false" tabindex="-1">Jutsus</button>
     <button type="button" role="tab" id="profile-tab-invocacoes" data-profile-tab="invocacoes" aria-controls="profile-panel-invocacoes" aria-selected="false" tabindex="-1">Invocações</button>
     <button type="button" role="tab" id="profile-tab-bolsa" data-profile-tab="bolsa" aria-controls="profile-panel-bolsa" aria-selected="false" tabindex="-1">Bolsa</button>
+    <button type="button" role="tab" id="profile-tab-armadilhas" data-profile-tab="armadilhas" aria-controls="profile-panel-armadilhas" aria-selected="false" tabindex="-1">Minhas Armadilhas</button>
     <button type="button" role="tab" id="profile-tab-notificacoes" data-profile-tab="notificacoes" aria-controls="profile-panel-notificacoes" aria-selected="false" tabindex="-1">Notificações <span id="perfil-avisos-novos" class="aviso-contador" hidden></span></button>
   </div>
   <section class="profile-tabpanel" id="profile-panel-ficha" role="tabpanel" data-profile-panel="ficha" aria-labelledby="profile-tab-ficha">
@@ -770,6 +772,9 @@ height: auto;
     <p class="carga-ajuda" role="status">Carregando a bolsa…</p>
   </details>
   </section>
+  <section class="profile-tabpanel" id="profile-panel-armadilhas" role="tabpanel" data-profile-panel="armadilhas" aria-labelledby="profile-tab-armadilhas" hidden>
+<section class="attributes-section" id="perfil-armadilhas" aria-label="Minhas armadilhas"><p role="status">Carregando armadilhas…</p></section>
+  </section>
   <section class="profile-tabpanel" id="profile-panel-notificacoes" role="tabpanel" data-profile-panel="notificacoes" aria-labelledby="profile-tab-notificacoes" hidden>
 <section class="attributes-section" aria-label="Notificações"><div class="profile-tab-heading"><h2>Notificações</h2><label>Mostrar <select id="perfil-avisos-filtro" class="profile-action"><option value="">Todas</option><option value="ficha">Da ficha</option><option value="vila">Da vila</option></select></label></div>
   <ul id="perfil-avisos" class="avisos-lista"><li class="aviso-vazio">Carregando notificações…</li></ul>
@@ -811,9 +816,10 @@ import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
 import { renderCaes } from "./perfil-cao.js?v=4";
 import { renderCombatProfile } from "./perfil-combate.js?v=escala1";
 import { mod } from "./combate-calculos.js?v=escala1";
-import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=data1";
+import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=armadilhas1";
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=molde3";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
+import { setupArmadilhas } from "./perfil-armadilhas.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=lideres1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
@@ -1252,7 +1258,7 @@ document.getElementById("btnExportBaseImage").onclick = async () => {
 document.getElementById("btnCopyBaseSheet").onclick = async () => {
   const skills = await skillsCompradas();
   const jutsus = (await jutsusDaFicha).map(linhaDoJutsu);
-  const text = [formatSheetText({ ...await fichaCompleta(), skills, jutsus }), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
+  const text = [formatSheetText({ ...await fichaCompleta(), skills, jutsus, armadilhas:await armadilhas.paraCopiar() }), sheet.cargaTexto?.()].filter(Boolean).join("\n\n");
   try {
     await navigator.clipboard.writeText(text);
     feedback.textContent = "Ficha copiada.";
@@ -1262,6 +1268,7 @@ document.getElementById("btnCopyBaseSheet").onclick = async () => {
 };
 document.getElementById("btnCopyBaseSkills").onclick = copySkills;
 skillsDaWiki();
+const armadilhas = setupArmadilhas({ db, fichaId:currentFichaUID, ficha:userData, congelada:!base || userData.progressionStatus === "legacy_frozen" });
 const jutsusDaFicha = carregarJutsusDaFicha(db, userData);
 mostrarJutsus(document.getElementById("perfil-jutsus"), jutsusDaFicha).catch(error => {
   document.getElementById("perfil-jutsus").textContent = "Não foi possível carregar os jutsus desta ficha.";
