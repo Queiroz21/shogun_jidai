@@ -313,6 +313,14 @@ async function drawBandana(ctx, marca) {
   }
 }
 
+// Ano-mês-dia, na hora do aparelho: em ordem de nome, as fichas ficam na ordem da evolução.
+export function nomeDoArquivoDaFicha(nome, extensao, quando = new Date()) {
+  const filename = nome.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  const data = [quando.getFullYear(), quando.getMonth() + 1, quando.getDate()]
+    .map(parte => String(parte).padStart(2, "0")).join("-");
+  return `ficha-${filename || "shinobi"}_${data}.${extensao}`;
+}
+
 export async function downloadSheetImage(sheet, radar) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
@@ -440,8 +448,7 @@ export async function downloadSheetImage(sheet, radar) {
   const url = URL.createObjectURL(arquivo);
   const link = document.createElement("a");
   link.href = url;
-  const filename = sheet.name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-  link.download = `ficha-${filename || "shinobi"}.${extensao}`;
+  link.download = nomeDoArquivoDaFicha(sheet.name, extensao);
   document.body.append(link);
   link.click();
   link.remove();
