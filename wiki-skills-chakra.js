@@ -236,17 +236,132 @@ const yangASkills = [
   }
 ];
 
+const yangBSkills = [
+  {
+    id: "costurar_tecido_com_chakra", slug: "costurar-tecido-com-chakra", name: "Costurar Tecido com Chakra",
+    requires: [{ id: "costurar_tecido_basico", level: 3 }, { id: "fluxo_chakra", level: 4 }],
+    cost: "12 / 14 / 16 / 18 / 22 CH por ação",
+    summary: "Interrompe sangramento sem recuperar HP.",
+    stages: [
+      "12 CH — Feche um corte em pele ou músculo exposto sem fio físico.",
+      "14 CH — A sutura muscular suporta corrida e esforço comum.",
+      "16 CH — Feche um foco de sangramento interno acessível e identificado.",
+      "18 CH — A sutura interna suporta corrida. Novo impacto pode causar outra lesão.",
+      "22 CH — Feche dois focos internos acessíveis e identificados no mesmo paciente."
+    ],
+    rules: "Costurar Tecido Básico 5 fecha dois cortes comuns por 10 CH. A costura com Chakra trata sangramento interno a partir do estágio 3. Um foco inacessível ou órgão rompido exige cirurgia.",
+    examples: [
+      "Feche o corte exposto no antebraço de um aliado.",
+      "Suture a coxa antes de o paciente correr para a saída.",
+      "Controle um sangramento interno localizado no músculo.",
+      "Suture o foco interno antes de uma retirada em corrida.",
+      "Feche dois focos musculares internos de um aliado na mesma ação."
+    ]
+  },
+  {
+    id: "recuperacao_ossea_com_chakra", slug: "recuperacao-ossea-com-chakra", name: "Recuperação Óssea com Chakra",
+    requires: [{ id: "emendar_ossos_com_itens", level: 2 }, { id: "fluxo_chakra", level: 4 }],
+    cost: "12 / 14 / 18 / 22 / 26 CH por ação",
+    summary: "Estabiliza uma fratura por aplicação sem recuperar HP.",
+    stages: [
+      "12 CH — Estabilize uma fratura simples de dedo, mão ou pé.",
+      "14 CH — Estabilize uma fratura simples de braço ou perna para transporte.",
+      "18 CH — Consolide provisoriamente uma fratura simples alinhada para uso leve na mesma cena.",
+      "22 CH — Estabilize dois fragmentos principais acessíveis e alinhados para transporte protegido.",
+      "26 CH — Consolide uma fratura simples de membro alinhado. Uso normal fora de combate após a cena e esforço pesado após descanso completo."
+    ],
+    rules: "Emendar Ossos com Itens custa 10 CH e uma tala. Esta perk dispensa a tala. Na fratura exposta, trate ferida e sangramento separadamente. Perda óssea extensa fica fora do alcance.",
+    examples: [
+      "Estabilize um dedo fraturado antes da retirada.",
+      "Prepare um aliado com a perna fraturada para transporte.",
+      "Com o braço já alinhado, o paciente consegue segurar um mapa.",
+      "Estabilize os dois fragmentos alinhados do antebraço antes de usar a maca.",
+      "Após a cena, o paciente pode caminhar normalmente. A corrida intensa espera o descanso completo."
+    ]
+  },
+  {
+    id: "regeneracao_avancada", slug: "regeneracao-avancada", name: "Regeneração Avançada",
+    requires: [{ id: "recuperacao_ossea_com_chakra", level: 3 }, { id: "costurar_tecido_com_chakra", level: 3 }, { id: "fluxo_chakra", level: 5 }],
+    cost: "18 / 22 / 26 / 30 / 34 CH por ação",
+    summary: "Recupera HP de lesões profundas estabilizadas no próprio corpo ou em um aliado.",
+    stages: [
+      "18 CH — Cure 20 HP de lesão muscular profunda.",
+      "22 CH — Cure 25 HP. Inclui contusão profunda.",
+      "26 CH — Cure 30 HP. Inclui tecido após sutura interna.",
+      "30 CH — Cure 35 HP. Inclui tecido ao redor de uma fratura estabilizada.",
+      "34 CH — Cure 40 HP. Inclui lesão interna estabilizada por cirurgia."
+    ],
+    rules: "Controle o sangramento antes da cura. Respeite o HP máximo. Por paciente e cena, até duas aplicações somando Superficial e Avançada, com no máximo uma Avançada, mesmo trocando de médico. Sutura, estabilização óssea e cirurgia ficam fora desse limite.",
+    examples: [
+      "Após controlar o sangramento muscular, você passa de 30 para 50 de 80 HP.",
+      "Uma aliada com contusão estabilizada passa de 30 para 55 de 80 HP.",
+      "Após sutura interna, o paciente passa de 30 para 60 de 80 HP.",
+      "Após estabilizar a fratura, o paciente passa de 30 para 65 de 80 HP.",
+      "Após cirurgia, o paciente passa de 30 para 70 de 80 HP."
+    ]
+  },
+  {
+    id: "cirurgia_isolada", slug: "cirurgia-isolada", name: "Cirurgia Isolada",
+    requires: [{ id: "regeneracao_avancada", level: 1 }],
+    cost: "12 / 16 / 22 / 26 / 32 CH pelo procedimento",
+    summary: "Estabiliza lesões internas em duas ações consecutivas sem devolver HP.",
+    stages: [
+      "12 CH — Remova um fragmento acessível de ferimento profundo estabilizado.",
+      "16 CH — Controle um foco interno fora do alcance da sutura comum.",
+      "22 CH — Estabilize uma lesão de órgão acessível e preserve a função restante.",
+      "26 CH — Uma vez por operação, vença o confronto de CTR para retomar na próxima ação sem novo pagamento.",
+      "32 CH — Estabilize até dois focos internos diagnosticados e acessíveis no mesmo paciente."
+    ],
+    rules: "Exige diagnóstico, instrumentos, campo protegido e contato. Pague ao iniciar. Use uma ação em cada uma de duas rodadas consecutivas. A retomada exige condições de continuar operando.",
+    examples: [
+      "Retire um fragmento de metal de um ferimento já estabilizado.",
+      "Controle um sangramento profundo que a sutura não alcança.",
+      "Estabilize a lesão de um órgão sem restaurar a função perdida.",
+      "Após uma interrupção, vença o confronto de CTR e retome a operação na próxima ação.",
+      "Estabilize dois focos internos confirmados em uma única operação."
+    ]
+  },
+  {
+    id: "Mestre da Medicina", slug: "mestre-da-medicina", name: "Mestre da Medicina",
+    requires: [{ id: "regeneracao_avancada", level: 4 }, { id: "cirurgia_isolada", level: 4 }],
+    cost: "0 CH adicional",
+    summary: "Passiva que melhora o diagnóstico e a condução do tratamento.",
+    stages: [
+      "+1 INT em um confronto de diagnóstico por paciente por cena.",
+      "Ao concluir o diagnóstico, identifique qual lesão conhecida tratar primeiro.",
+      "O bônus sobe para +2 INT no total. Evidência independente permite apontar um segundo foco suspeito para confirmação.",
+      "Mantenha o bônus de diagnóstico e receba +1 CTR em uma interrupção cirúrgica por cena.",
+      "Uma vez por cena, reduza em 5 CH o custo de uma Regeneração Avançada ou Cirurgia Isolada."
+    ],
+    rules: "Exige exame acessível. Use apenas o maior bônus de manutenção aplicável. O desconto não acumula com outros.",
+    examples: [
+      "Um modificador de INT +2 passa a +3 no diagnóstico.",
+      "Entre um corte leve e uma hemorragia interna confirmada, priorize a hemorragia.",
+      "INT +2 passa a +4. Um indício independente sugere outro foco a investigar.",
+      "CTR +1 passa a +2 para resistir à interrupção da cirurgia.",
+      "Uma cirurgia de estágio 3 custa 17 CH em vez de 22 CH."
+    ]
+  }
+];
+
+for (const skill of yangBSkills) {
+  const passive = skill.id === "Mestre da Medicina";
+  skill.rules = "Use qualquer estágio aprendido e pague só o custo escolhido. " + skill.rules;
+  if (!passive) skill.rules += " Um paciente por contato.";
+}
+
+const yangSkills = [...yangASkills, ...yangBSkills];
 const yangPrerequisites = {
   fluxo_chakra: ["fluxo-de-chakra", "Fluxo de Chakra"],
   canalizacao_fluida: ["canalizacao-fluida", "Canalização Fluida"],
-  ...Object.fromEntries(yangASkills.map(skill => [skill.id, [skill.slug, skill.name]]))
+  ...Object.fromEntries(yangSkills.map(skill => [skill.id, [skill.slug, skill.name]]))
 };
 
-for (const skill of yangASkills) {
-  const passive = skill.cost === "Passiva";
+for (const skill of yangSkills) {
+  const passive = skill.cost === "Passiva" || skill.id === "Mestre da Medicina";
   skillArticleMetadata[skill.slug] = {
     type: passive ? "Passiva de Yang" : "Técnica de Yang",
-    activation: passive ? "Durante o tratamento" : "Uma ação por contato",
+    activation: passive ? "Durante o tratamento" : skill.id === "cirurgia_isolada" ? "Duas ações por contato" : "Uma ação por contato",
     cost: skill.cost,
     prerequisites: skill.requires.map(({ id, level }) => {
       if (!id) return { name: "Nível de personagem", level, plain: true };
@@ -261,6 +376,7 @@ for (const skill of yangASkills) {
     sections: [
       ["Estágios", skill.stages.map((effect, i) => "Nível " + (i + 1) + " — " + effect).join(" ")],
       ["Regras de uso", skill.rules],
+      ...(skill.examples ? [["Exemplos por estágio", skill.examples.map((example, i) => "Nível " + (i + 1) + " — " + example).join(" ")]] : []),
       ...(skill.id === "transferencia_de_chakra" ? [[
         "Exemplo", "No estágio 5, distribuir 12, 10 e 8 CH a três aliados custa 23 CH ao doador. Se os aliados mudarem de cena antes de um descanso completo, os saldos recebidos continuam marcados."
       ]] : [])
