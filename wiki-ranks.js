@@ -3,7 +3,7 @@ import {
   FieldPath, collection, doc, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-import { montarFicha360 } from "./jutsu-360.js?v=1";
+import { completarDescricao, montarFicha360 } from "./jutsu-360.js?v=2";
 
 const ranks = ["E", "D", "C", "B", "A", "S"];
 const cacheTtl = 60 * 60 * 1000;
@@ -119,6 +119,7 @@ export async function showPublicSheet(id, rank, container) {
   const [sheet, detail, { gastoDoJutsu }] = await Promise.all([
     read("wiki_jutsu_fichas"), read("wiki_jutsu_360"), import("./jutsu-custo.js?v=1")
   ]);
+  const combat = await completarDescricao(id, detail?.combat);
   if (container.dataset.rank !== rank) return;
   const ch = line => Number(String(line ?? "").match(/·\s*(\d+)\s*CH/)?.[1]);
   const sourceCost = ch(detail?.activation?.[0]);
@@ -133,7 +134,7 @@ export async function showPublicSheet(id, rank, container) {
     ["3. Custos e ativação", [`Chakra de conjuração · ${cost.custo} CH`,
       ...(cost.manutencao ? [`Manutenção · ${cost.manutencao} CH/turno`] : []),
       ...(detail?.activation ?? []).filter(line => !isCost(line))]],
-    ["4. Combate e efeitos", detail?.combat ?? (sheet?.descricao ? [sheet.descricao] : [])],
+    ["4. Combate e efeitos", combat ?? (sheet?.descricao ? [sheet.descricao] : [])],
     ["5. Defesa e resolução", detail?.resolution ?? []],
     ["Transformação · parâmetros por estágio", detail?.stages ?? []]
   ];
@@ -274,7 +275,7 @@ async function showPeic(id, panel) {
         ["1. Identificação e elemento", [...identity, ...originLines(id)]],
         ["2. Métricas de nível", [`Rank na fonte · ${sourceRank || "Não informado"}`, classification, `${points} pontos na matriz`]],
         ["3. Custos e ativação", activation],
-        ["4. Combate e efeitos", combat],
+        ["4. Combate e efeitos", await completarDescricao(id, combat)],
         ["5. Defesa e resolução", resolution],
       ];
       if (stages?.length) blocks.push(["Transformação · parâmetros por estágio", stages]);

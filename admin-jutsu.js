@@ -3,7 +3,7 @@
 import { auth, db } from "./oauth.js";
 import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, setDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS, gastoDoJutsu, textoGasto } from "./jutsu-custo.js?v=1";
-import { montarFicha360 } from "./jutsu-360.js?v=1";
+import { montarFicha360 } from "./jutsu-360.js?v=2";
 import { carregarJutsus, escapar, idDoNovo, montarBusca } from "./jutsu-catalogo.js?v=nomes1";
 import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, linkValido } from "./jutsu-aprendizado.js?v=molde3";
 

@@ -172,7 +172,7 @@ function loadGuideData() {
   if (!resourcesReady) resourceJob ??= importCatalogs().then(ready => { resourcesReady = ready; }).finally(() => { resourceJob = null; });
   if (!wikiReady) wikiJob ??= loadWikiCatalog().then(data => { importWiki(data); wikiReady = true; }).finally(() => { wikiJob = null; });
   // O Rank definido pela staff vale mais que o da obra. A lista fica uma hora guardada no navegador.
-  ranksJob ??= import("./wiki-ranks.js?v=origem1").then(({ listClassifiedJutsus }) => listClassifiedJutsus()).then(ranks => { officialRanks = ranks; })
+  ranksJob ??= import("./wiki-ranks.js?v=descricao1").then(({ listClassifiedJutsus }) => listClassifiedJutsus()).then(ranks => { officialRanks = ranks; })
     .catch(error => { console.warn("Ranks da staff indisponíveis.", error); });
   return Promise.allSettled([resourceJob, wikiJob, ranksJob]).then(() => resourcesReady && wikiReady);
 }

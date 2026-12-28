@@ -70,7 +70,7 @@ async function loadCatalogFile(file, isLoaded, cache) {
 async function addCreatedJutsus() {
   if (location.protocol === "file:") return;
   const limit = new Promise(resolve => setTimeout(resolve, 4000, []));
-  const created = await Promise.race([import("./wiki-ranks.js?v=origem1").then(({ listCreatedJutsus }) => listCreatedJutsus()), limit])
+  const created = await Promise.race([import("./wiki-ranks.js?v=descricao1").then(({ listCreatedJutsus }) => listCreatedJutsus()), limit])
     .catch(error => { console.warn("Não foi possível carregar os jutsus criados no RPG", error); return []; });
   for (const entry of created) {
     if (articles.some(article => article.id === entry.id)) continue;

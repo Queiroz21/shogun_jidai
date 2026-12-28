@@ -157,7 +157,7 @@ function loadRankedJutsus() {
   rankListState = "loading";
   rankedJutsus = undefined;
   rankChangesDuringLoad.clear();
-  import("./wiki-ranks.js?v=origem1").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
+  import("./wiki-ranks.js?v=descricao1").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
     .then(approved => {
       for (const [id, rank] of rankChangesDuringLoad) {
         if (rank) approved.set(id, rank);
@@ -656,7 +656,7 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=origem1").then(({ mountJutsuRank, showPublicSheet, showJutsuUsers }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
+      import("./wiki-ranks.js?v=descricao1").then(({ mountJutsuRank, showPublicSheet, showJutsuUsers }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
         if (rankListState === "loading") rankChangesDuringLoad.set(article.id, saved);
         if (saved) rankedJutsus?.set(article.id, saved);
         else rankedJutsus?.delete(article.id);
