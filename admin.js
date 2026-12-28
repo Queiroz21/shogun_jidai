@@ -12,7 +12,7 @@ import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } 
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
-import { endMission, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
+import { endMission, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=2";
 import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=errantes1";
 import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=1";
 
@@ -3008,6 +3008,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
     const inventoryAwards = itemsAdicionados.map(item => ({ ref:doc(collection(db, "player_inventory", playerId, "items")),
       data:{ ...item.inventory, quantidade:item.quantidade, adquiridoEm:serverTimestamp() } }));
     if (missionDone && mission.reward) {
+      ryous += missionRyous(mission.open);
       awardedItems.push({ itemId:mission.reward.catalogId, name:mission.reward.nome, quantidade:1 });
       inventoryAwards.push({ ref:doc(collection(db, "player_inventory", playerId, "items")), data:{ ...mission.reward, adquiridoEm:serverTimestamp() } });
     }
@@ -4683,7 +4684,7 @@ async function loadXPRequests() {
         ${request.routeIds?.length ? `<p style="color:#ffca7a">${request.routeIds.length} rota(s) vinculada(s) a esta cena.</p>` : ""}
         ${bentoLines(request)}
         ${pendingRoutes.some(route => route.sceneId === request.id) ? `<details class="rota-na-lista" data-rota-cena="${escapeHTML(request.id)}"><summary>🗺 Ver a rota no mapa</summary><div></div></details>` : ""}
-        ${request.missao ? `<p style="padding:8px 10px;border:1px solid #ffcf71;border-radius:7px;color:#ffe0a3">📜 Missão da casa ${escapeHTML(request.missao.parada)} (rank ${escapeHTML(request.missao.rank)}): ${escapeHTML(request.missao.titulo)}. Objetivo: ${escapeHTML(request.missao.objetivo)} ${request.missao.cumprida === undefined ? `Recompensa: ${escapeHTML(request.missao.bento)}. Confirme em “Avaliar” se a cena cumpriu a missão.` : request.missao.cumprida ? "✓ Missão cumprida." : "Missão não cumprida."}</p>` : ""}
+        ${request.missao ? `<p style="padding:8px 10px;border:1px solid #ffcf71;border-radius:7px;color:#ffe0a3">📜 Missão da casa ${escapeHTML(request.missao.parada)} (rank ${escapeHTML(request.missao.rank)}): ${escapeHTML(request.missao.titulo)}. Objetivo: ${escapeHTML(request.missao.objetivo)} ${request.missao.cumprida === undefined ? `Recompensa: ${escapeHTML(missionPrize({ ...request.missao, bentoId:true }))}. Confirme em “Avaliar” se a cena cumpriu a missão.` : request.missao.cumprida ? "✓ Missão cumprida." : "Missão não cumprida."}</p>` : ""}
         <div style="display:grid;gap:7px">${participants}</div>
         <div class="jutsu-bloco" style="margin:12px 0 0">${resumoJutsu(request)}<div data-jutsu-form></div></div>
         ${pendingRequests.includes(request) && !["completed", "jutsu_done"].includes(request.status) ? `<button type="button" class="btn-cancel-xp" data-request-id="${escapeHTML(request.id)}" style="margin-top:12px;padding:8px 12px;border:1px solid #d66;color:#ffc6c6;background:#3e1d26;border-radius:6px">Cancelar solicitação</button>` : ""}
@@ -4815,7 +4816,7 @@ async function showRequestMission(request, playerId, context) {
   try {
     const open = missionState((await getDoc(doc(db, "fichas", playerId))).data()).aberta;
     if (!open || (sent && sent.id !== open.id)) {
-      show(...(sent ? [`📜 A missão “${sent.titulo}”, da casa ${sent.parada}, já foi encerrada. Nenhum bento será entregue por ela.`] : []));
+      show(...(sent ? [`📜 A missão “${sent.titulo}”, da casa ${sent.parada}, já foi encerrada. Nenhuma recompensa será entregue por ela.`] : []));
       return null;
     }
     let reward = null;
@@ -4827,10 +4828,10 @@ async function showRequestMission(request, playerId, context) {
     const label = line("label", "", "color:inherit;text-align:left"), check = document.createElement("input");
     check.type = "checkbox"; check.id = "xp-mission-done"; check.checked = Boolean(sent);
     check.style.cssText = "width:auto;margin:0 8px 0 0";
-    label.append(check, `A cena cumpriu a missão. ${reward ? `Ao confirmar, ${reward.nome} vai para o inventário do jogador.` : `${open.bento} já foi entregue no aceite, pela regra antiga; não será entregue de novo.`}`);
+    label.append(check, `A cena cumpriu a missão. ${reward ? `Ao confirmar, o jogador recebe ${missionPrize(open)}. Os ryous da missão entram sozinhos: não some no campo Ryous.` : `${open.bento} já foi entregue no aceite, pela regra antiga; não será entregue de novo.`}`);
     show(line("strong", `📜 ${open.titulo} · rank ${open.rank} · ${open.parada}`, ""), line("p", `Objetivo: ${open.objetivo}`),
       ...(sent ? [] : [line("p", "O jogador está com esta missão aberta, mas não a marcou nesta cena.")]), label,
-      ...(sent ? [line("small", "Desmarcada, o XP é dado sem o bento e a missão se encerra como não cumprida.", "margin-top:6px")] : []));
+      ...(sent ? [line("small", "Desmarcada, o XP é dado sem a recompensa e a missão se encerra como não cumprida.", "margin-top:6px")] : []));
     return { open, linked:Boolean(sent), reward };
   } catch (error) {
     console.error("Falha ao carregar a missão da cena", error);

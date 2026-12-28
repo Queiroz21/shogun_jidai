@@ -89,7 +89,7 @@ test("ADM aprova: XP, ryous, nível, itens recebidos e gastos, bento da missão"
   await p.locator("#xp-mission-done").check();
   await confirmar();
   const f = await ate(async () => { const d = await ler(`fichas/${ana}`); return d.xp === 320 && d; }, "XP na ficha");
-  assert.deepEqual([f.ryous, f.nivel, f.pontos], [50700, 3, 6]);
+  assert.deepEqual([f.ryous, f.nivel, f.pontos], [51700, 3, 6], "700 da avaliação e 1.000 da missão E");
   assert.equal(f.missaoParada.aberta, null);
   assert.ok(f.missaoParada.feitas.includes("tigela-do-tronco-2"));
   const itens = await bolsa(ana);

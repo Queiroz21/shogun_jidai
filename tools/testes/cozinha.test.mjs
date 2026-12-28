@@ -58,6 +58,7 @@ test("prepara o bento e gasta os ingredientes", async () => {
 
 test("missão aceita, aprovada pela ADM, entrega o bento uma vez", async () => {
   await balcao();
+  assert.match(await j.pagina.locator(".kitchen-reward").textContent(), /(1\.000|4\.000|10\.000) ryous e Bento.*serve 1 pessoa/);
   await j.pagina.getByRole("button", { name:"Aceitar missão" }).click();
   const missao = (await ate(async () => (await ler(`fichas/${uid}`)).missaoParada?.aberta && ler(`fichas/${uid}`), "missão aberta")).missaoParada.aberta;
   await gravar("xp_requests/cena", { requesterId:uid, status:"completed", missao:{ id:missao.id, fichaId:uid } });

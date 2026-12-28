@@ -7,7 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { escapar, montarBusca } from "./jutsu-catalogo.js?v=nomes1";
 import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, lerTreinos, linkValido } from "./jutsu-aprendizado.js?v=molde3";
-import { missionDeadline, owesBento } from "./missoes-paradas.js?v=1";
+import { missionDeadline, missionPrize, owesBento } from "./missoes-paradas.js?v=2";
 
 requireAuth();
 let currentUser = null;
@@ -217,7 +217,7 @@ function renderMissionField() {
   check.disabled = late;
   check.checked = !late;
   text.textContent = late ? `O prazo da missão “${mission.titulo}”, da casa ${mission.parada}, acabou.`
-    : `Esta cena cumpre a missão “${mission.titulo}”, da casa ${mission.parada}: ${mission.objetivo} Envie até ${new Date(missionDeadline(mission)).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" })}.${owesBento(mission) ? ` Recompensa: ${mission.bento}, quando a ADM aprovar.` : ""}`;
+    : `Esta cena cumpre a missão “${mission.titulo}”, da casa ${mission.parada}: ${mission.objetivo} Envie até ${new Date(missionDeadline(mission)).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" })}.${owesBento(mission) ? ` Recompensa: ${missionPrize(mission)}, quando a ADM aprovar.` : ""}`;
   label.append(check, text);
   field.append(label);
   document.getElementById("pending-routes-field").before(field);

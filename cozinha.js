@@ -1,11 +1,11 @@
 // Balcão dos restaurantes e casas de chá do mapa: o jogador prepara bentos com os ingredientes do inventário
-// e ouve a missão da casa. Missão cumprida (cena aprovada pela ADM) vale um bento. Missões em data/missoes-paradas.json.
+// e ouve a missão da casa. Missão cumprida (cena aprovada pela ADM) vale ryous e um bento. Missões em data/missoes-paradas.json.
 import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db } from "./oauth.js";
 import { bentoRecipeId } from "./mapa-provisoes.js?v=rotas1";
 import { isBentoVegetable, RANK_ORDER } from "./coleta-regioes.js?v=4";
 import { cyclePrice, ryous, staplePacks, staplePrices, stockCycle } from "./economia-exploracao.js?v=caixas1";
-import { bentoItem, endMission, GIVE_UP_DAYS, MISSION_HOURS, missionDeadline, missionReward, missionState, owesBento } from "./missoes-paradas.js?v=1";
+import { bentoItem, endMission, GIVE_UP_DAYS, MISSION_HOURS, missionDeadline, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=2";
 import { BOXES, boxUses } from "./caixas-bento.js?v=caixas1";
 import { createStall } from "./cozinha-cena.js?v=cozinha1";
 
@@ -204,6 +204,7 @@ const acceptMission = ({ fichaId, stop, mission, bento }) => changeMissions(fich
 });
 // Encerra a missão. Com a lista de bentos, ela foi cumprida; sem ela, o jogador desistiu ou perdeu o prazo.
 // Normalmente é a avaliação da ADM que encerra e entrega o bento; aqui fica a garantia para a cena aprovada sem esse passo.
+// Por aqui só sai o bento: as regras do banco não deixam o jogador creditar ryous na própria ficha.
 const closeMission = (fichaId, id, bentos, cenaId) => changeMissions(fichaId, (state, transaction) => {
   if (state.aberta?.id !== id) return state;
   if (bentos && owesBento(state.aberta)) transaction.set(doc(collection(db, "player_inventory", fichaId, "items")),
@@ -314,7 +315,8 @@ async function renderMission(context) {
     if (status !== "approved" && !late) return showOpenMission(context, done, status);
     state = await closeMission(fichaId, done.id, late ? null : catalog.bentos, cenaId);
     if (!live()) return;
-    say(late ? `O prazo da missão “${done.titulo}” (${done.parada}) acabou.` : done.paradaId === stop.id ? `${capital(host)}: “${done.titulo}: missão cumprida! Leve o seu bento.”` : `Missão “${done.titulo}” (${done.parada}) cumprida!`);
+    const owed = missionRyous(done) ? ` Peça à ADM os ${ryous(missionRyous(done))} dela.` : "";
+    say(late ? `O prazo da missão “${done.titulo}” (${done.parada}) acabou.` : done.paradaId === stop.id ? `${capital(host)}: “${done.titulo}: missão cumprida! Leve o seu bento.”${owed}` : `Missão “${done.titulo}” (${done.parada}) cumprida!${owed}`);
   }
   if (!live()) return;
   if (state.livreEm > Date.now()) {
@@ -332,7 +334,7 @@ async function renderMission(context) {
       const next = await acceptMission({ fichaId, stop, mission, bento });
       if (!live()) return;
       showOpenMission(context, next.aberta, "none");
-      say(`${capital(host)}: “Conto com você! Quando terminar, um ${bento.nome} é por conta da casa.”`);
+      say(`${capital(host)}: “Conto com você! Quando terminar, eu pago ${ryous(missionRyous(next.aberta))}, e um ${bento.nome} é por conta da casa.”`);
     } catch (error) {
       message.textContent = error.message;
       accept.disabled = refuse.disabled = false;
@@ -348,7 +350,7 @@ async function renderMission(context) {
     el("p", {}, el("b", {}, "Missão: "), mission.objetivo),
     el("p", {}, el("b", {}, "Prazo: "), `${MISSION_HOURS[mission.rank]} horas em tempo real, a partir do aceite. O relógio para quando você envia a cena em Solicitar XP.`),
     el("p", { className:"kitchen-reward" }, el("img", { src:`assets/itens/${bento.sprite}.png`, alt:"" }),
-      el("span", {}, "Recompensa: ", el("b", {}, bento.nome), ", entregue quando a ADM aprovar a cena da missão.")),
+      el("span", {}, "Recompensa: ", el("b", {}, missionPrize({ rank:mission.rank, bento:bento.nome, bentoId:bento.id })), ", entregue quando a ADM aprovar a cena da missão.")),
     el("div", { className:"kitchen-actions" }, accept, refuse), message);
 }
 function showOpenMission(context, mission, status) {
@@ -357,7 +359,7 @@ function showOpenMission(context, mission, status) {
     if (!giveUp.dataset.sure) {
       giveUp.dataset.sure = "1";
       giveUp.textContent = "Desistir mesmo";
-      message.textContent = `Quem desiste não recebe o bento e só pode aceitar outra missão ${GIVE_UP_DAYS} dias depois de ter aceitado esta.`;
+      message.textContent = `Quem desiste não recebe a recompensa e só pode aceitar outra missão ${GIVE_UP_DAYS} dias depois de ter aceitado esta.`;
       return;
     }
     giveUp.disabled = true;
@@ -373,8 +375,8 @@ function showOpenMission(context, mission, status) {
     el("p", {}, el("b", {}, "Missão: "), mission.objetivo),
     status === "pending" ? null : el("p", {}, "⏳ Tempo restante: ", left),
     el("p", { className:"kitchen-note" }, status === "pending"
-      ? `O relógio parou: a cena já foi enviada e espera a validação. ${owesBento(mission) ? `Quando a ADM aprovar, você recebe o ${mission.bento}` : "Quando a ADM aprovar, a missão se encerra"} e as casas voltam a pedir ajuda.`
-      : `Pedido da casa ${mission.parada}. Escreva a cena, envie em Solicitar XP com esta missão marcada.${owesBento(mission) ? ` Recompensa: ${mission.bento}, quando a ADM aprovar.` : ""}`),
+      ? `O relógio parou: a cena já foi enviada e espera a validação. ${owesBento(mission) ? `Quando a ADM aprovar, você recebe ${missionPrize(mission)}` : "Quando a ADM aprovar, a missão se encerra"} e as casas voltam a pedir ajuda.`
+      : `Pedido da casa ${mission.parada}. Escreva a cena, envie em Solicitar XP com esta missão marcada.${owesBento(mission) ? ` Recompensa: ${missionPrize(mission)}, quando a ADM aprovar.` : ""}`),
     status === "pending" ? null : el("div", { className:"kitchen-actions" },
       el("a", { className:"kitchen-primary", href:"solicitar_xp.html" }, "Enviar a cena"), giveUp),
     message);
