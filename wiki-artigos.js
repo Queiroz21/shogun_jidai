@@ -9,6 +9,11 @@ function nomesDoJutsu({ id, name, japanese, aliases = [] }) {
   return { japanese:japones === name ? "" : japones, aliases:[...new Set(outros)].filter(nome => nome && nome !== name && nome !== japones) };
 }
 
+// Regras do RPG que valem para um jutsu do acervo, além do que a fonte informa.
+const regrasDoRpg = {
+  "acervo-tecnica-de-invocacao": [["Para chamar um animal", "Este Jutsu é de rank C e se aprende a partir do nível 8. Além dele, você precisa do contrato com a família, registrado pela ADM na sua ficha, e da Skill Invocação Menor 1 ou mais. O Jutsu sozinho não cria contrato."]]
+};
+
 const sourceArticles = archiveJutsu.map(entry => {
   const draft = jutsuDrafts[entry.id];
   const sourceFacts = {
@@ -27,11 +32,12 @@ const sourceArticles = archiveJutsu.map(entry => {
     summary: draft?.summary ?? entry.styles.join(" · "),
     facts: draft ? { ...sourceFacts, "Custo e dano no RPG": "Em revisão", ...draft.facts } : sourceFacts,
     sections: [
+      ...(regrasDoRpg[entry.id] ?? []),
       ...(draft?.sections ?? []),
       ...(entry.restrictions.length ? [["Restrições na fonte", entry.restrictions.map(([label, value]) => label + " — " + value).join(". ")]] : []),
       ["Referência no acervo", entry.reference]
     ],
-    related: draft?.related ?? []
+    related: draft?.related ?? (regrasDoRpg[entry.id] ? ["invocacao-menor"] : [])
   };
 });
 

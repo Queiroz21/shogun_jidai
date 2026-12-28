@@ -105,6 +105,7 @@ const chakraSkillArticles = [
     facts: { "Estágios": "5", "Carga máxima": "1 / 2 / 3 / 4 / 5", "Cria contrato": "Não" },
     sections: [
       ["Funcionamento", "Cada estágio permite uma Carga total de 1 a 5. A ficha da criatura ou objeto informa sua Carga; Rank, custo, contrato, duração e ações vêm do Jutsu."],
+      ["Para chamar um animal", "Você precisa de três coisas: contrato com a família, registrado pela ADM na sua ficha; esta Skill no estágio 1 ou mais; e a Técnica de Invocação (Kuchiyose), Jutsu de rank C que se aprende a partir do nível 8. Só o contrato, ou só a Skill, não basta."],
       ["Exemplo", "Com estágio 4, invoque uma criatura de Carga 4 ou, se possuir Invocação Múltipla e fichas compatíveis, duas de Carga 2. Todos os custos continuam."],
       ["Limites", "Não cria contrato, criatura ou item. Não permite trazer pessoa resistente sem técnica específica e consentimento ou confronto previsto."]
     ], related: ["invocacao-media", "invocacao-multipla"]

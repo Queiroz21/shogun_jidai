@@ -3,7 +3,7 @@ import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { montarArvore } from "./invocacoes-arvore.js?v=lideres1";
+import { montarArvore } from "./invocacoes-arvore.js?v=chamar1";
 
 requireAuth();
 
@@ -16,7 +16,7 @@ onAuthStateChanged(auth, async user => {
     const { id: fichaId } = await fichaAtiva(user.uid);
     const [snap, resp] = await Promise.all([
       getDoc(doc(db, "fichas", fichaId)),
-      fetch("data/invocacoes.json?v=royale1")
+      fetch("data/invocacoes.json?v=chamar1")
     ]);
     if (!snap.exists()) throw new Error("A ficha selecionada não foi encontrada.");
     if (!resp.ok) throw new Error("Catálogo de invocações indisponível.");

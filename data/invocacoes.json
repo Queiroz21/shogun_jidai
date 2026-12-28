@@ -8,7 +8,7 @@
     "A",
     "S"
   ],
-  "nota_ranks": "Cada invocação evolui de E a S. Cada forma ainda tem subranks E..S (nível dentro da forma).",
+  "nota_ranks": "A afinidade com a família libera invocações de rank E a S. O animal não evolui. Cada forma ainda tem subranks de E a S. Para chamar em cena: contrato, skill Invocação Menor 1 e Técnica de Invocação (rank C, nível 8).",
   "classificacao_tamanho": [
     {
       "codigo": "S",

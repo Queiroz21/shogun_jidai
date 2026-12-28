@@ -94,7 +94,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-fisico-complemento.js?v=elemento1");
     }
     if (typeof chakraSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-chakra.js?v=yang-b1");
+      await loadScript("wiki-skills-chakra.js?v=chamar1");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-elemental.js?v=treino2");
@@ -110,7 +110,7 @@ export function loadWikiCatalog() {
     }
     if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
     if (typeof jutsuPerks === "undefined") await loadScript("wiki-perks.js?v=pacote3");
-    if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=nomes1");
+    if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=chamar1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     await addCreatedJutsus();
     return { articles, styleGuides };

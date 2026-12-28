@@ -298,7 +298,7 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
   if (estado.tipo === "sem-contrato") {
     container.append(resumoFamilia(catalogo, regiao, animal));
     if (animal.cla_nato) container.append(el("p", "inv-aviso inv-aviso-contrato", `O clã ${animal.cla_nato} já nasce com esta família. Os outros podem conquistar uma vaga de líder ou aprender com um líder.`));
-    container.append(el("p", "inv-aviso inv-aviso-contrato", "As invocações desta família ficam ocultas até você firmar um contrato. A ADM libera o contrato na sua ficha; depois disso, sua afinidade libera invocações melhores."));
+    container.append(el("p", "inv-aviso inv-aviso-contrato", "As invocações desta família ficam ocultas até você firmar um contrato. A ADM registra o contrato na sua ficha. Para chamar o animal, você ainda precisa da skill Invocação Menor 1 e da Técnica de Invocação. Com o tempo, sua afinidade libera invocações melhores."));
     return;
   }
 

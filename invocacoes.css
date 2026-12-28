@@ -128,3 +128,10 @@
 .inv-afin.forma .inv-afin-rot { font-size: .68rem; }
 .inv-afin.forma .inv-afin-barra { height: .32rem; }
 .inv-card .inv-afin-rot span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* o que falta para chamar o animal */
+.inv-chamar { margin: 0 0 1rem; }
+.inv-chamar h2 { margin: 0 0 .4rem; font-size: 1.05rem; color: #ffae79; }
+.inv-chamar p { margin: 0 0 .5rem; }
+.inv-chamar ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .35rem; }
+.inv-chamar a { color: #ffae79; }
