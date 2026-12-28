@@ -44,6 +44,13 @@ export function progresso(afinidade) {
   };
 }
 
+// Formas da família, com o rank e se a ficha já pode chamar: pela afinidade ou porque a ADM liberou em cena (contrato.formas).
+export function formasDaFamilia(animal, contrato) {
+  const { rankIdx } = progresso(contrato?.afinidade);
+  return (animal?.evolucoes || []).flatMap((ev, i) => ev.formas.map(forma =>
+    ({ nome: forma.nome, rank: ev.rank, liberada: i <= rankIdx || !!contrato?.formas?.includes(forma.nome) })));
+}
+
 // Contratos que a ADM gravou na ficha (Familia_Invocação: { familia: [{ id, name, afinidade }] }).
 export function lerContratos(ficha) {
   const mapa = new Map();
@@ -329,6 +336,8 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
     const formas = el("div", "inv-formas");
     if (i <= p.rankIdx) {
       ev.formas.forEach(f => formas.append(noForma(catalogo, f, i === p.rankIdx ? "atual" : "revelada", i, p)));
+    } else if (ev.formas.some(f => estado.contrato.formas?.includes(f.nome))) {
+      ev.formas.filter(f => estado.contrato.formas.includes(f.nome)).forEach(f => formas.append(noForma(catalogo, f, "revelada")));
     } else if (i === p.rankIdx + 1) {
       formas.append(noOculto(`Liberada no nível ${(i) * NIVEIS_POR_RANK} de afinidade.`));
     } else {

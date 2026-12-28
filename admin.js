@@ -9,6 +9,7 @@ import {
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
+import { formasDaFamilia } from "./invocacoes-arvore.js?v=formas1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
@@ -49,6 +50,7 @@ async function carregarInvocacoesArvore() {
         name: animal.nome,
         family: regiao.nome,
         region: regiao.id,
+        evolucoes: animal.evolucoes || [],
         claNato: animal.cla_nato || null,
         claExclusivo: animal.cla_exclusivo || null,
         rotulo: `${animal.nome} (${regiao.nome}${regiao.tipo === "demonios" ? ", pacto" : ""}${animal.cla_exclusivo ? `, só clã ${animal.cla_exclusivo}` : animal.cla_nato ? `, nasce com ${animal.cla_nato}` : ""})`
@@ -2647,10 +2649,11 @@ function setupXPForm() {
 
     // Coleta múltiplas invocações selecionadas
     let invocationsUsed = [];
+    let invocationForms = [];
     let invocationRegion = null;
     let invocationFamily = null;
     if (usedInvocation) {
-      invocationsUsed = invocacoesMarcadas();
+      ({ familias:invocationsUsed, formas:invocationForms } = invocacoesMarcadas());
       if (!invocationsUsed.length) {
         showXPError("Marque qual invocação foi usada ou desmarque ‘Usou Invocação?’ antes de confirmar o XP.");
         return;
@@ -2728,7 +2731,7 @@ function setupXPForm() {
     submitting = true;
     updateFormValidity();
     try {
-      await addXPToPlayer(playerId, xpAmount, ryous, comment, usedInvocation, invocationsUsed, invocationRegion, invocationFamily, treeBonus, itemsAdicionados, itemsRemovidos, reputacao, adminNote);
+      await addXPToPlayer(playerId, xpAmount, ryous, comment, usedInvocation, invocationsUsed, invocationRegion, invocationFamily, treeBonus, itemsAdicionados, itemsRemovidos, reputacao, adminNote, invocationForms);
     } finally {
       submitting = false;
       updateFormValidity();
@@ -2760,21 +2763,9 @@ function mostrarInvocacoesDaFicha(playerId) {
   const daFicha = catalogo.filter(def => contratos.has(normCla(def.id)));
 
   if (!daFicha.length) aviso(`${data.nick || "Esta ficha"} ainda não tem contrato de invocação.`);
-  else lista.replaceChildren(...daFicha.map(def => {
-    const registro = registros.find(r => mesmoAnimal(r, def));
-    const cartao = document.createElement("label");
-    cartao.className = "xp-invocacao";
-    const caixa = document.createElement("input");
-    caixa.type = "checkbox";
-    caixa.value = def.id || def.name;
-    caixa.checked = daFicha.length === 1;
-    const texto = document.createElement("span");
-    const detalhe = document.createElement("small");
-    detalhe.textContent = [def.family, registro ? `afinidade ${Number(registro.afinidade || 0)}` : "nasce com o clã"].filter(Boolean).join(" · ");
-    texto.append(def.name || def.id, detalhe);
-    cartao.append(caixa, texto);
-    return cartao;
-  }));
+  else lista.replaceChildren(...daFicha.map(def => blocoDaFamilia(def, registros.find(r => mesmoAnimal(r, def)))));
+  const caixas = lista.querySelectorAll("input");
+  if (caixas.length === 1) caixas[0].checked = true;
 
   const limite = limiteContratos(data);
   if (contratos.size >= limite) {
@@ -2788,11 +2779,70 @@ function mostrarInvocacoesDaFicha(playerId) {
   novo.hidden = false;
 }
 
-function invocacoesMarcadas() {
-  const usadas = [...document.querySelectorAll("#xp-invocation-list input:checked")].map(caixa => caixa.value);
-  const nova = document.getElementById("xp-invocation-new").value;
-  return nova ? [...usadas, nova] : usadas;
+// Uma família do contrato, com uma caixa para cada forma que a ficha já pode chamar (Noir rank E, Muur rank C...).
+function blocoDaFamilia(def, registro) {
+  const chave = def.id || def.name;
+  const formas = formasDaFamilia(invocacoesArvore.find(a => mesmoAnimal(def, a)), registro);
+  const bloco = document.createElement("div");
+  bloco.className = "xp-familia";
+  const titulo = document.createElement("strong");
+  titulo.textContent = def.name || chave;
+  const detalhe = document.createElement("small");
+  detalhe.textContent = [def.family, registro ? `afinidade ${Number(registro.afinidade || 0)}` : "nasce com o clã"].filter(Boolean).join(" · ");
+  bloco.append(titulo, detalhe);
+
+  const caixaDe = (nome, texto, dados = {}) => {
+    const cartao = document.createElement("label");
+    cartao.className = "xp-invocacao";
+    const caixa = document.createElement("input");
+    caixa.type = "checkbox";
+    caixa.value = chave;
+    Object.assign(caixa.dataset, dados);
+    const rotulo = document.createElement("span");
+    const rank = document.createElement("small");
+    rank.textContent = texto;
+    rotulo.append(nome, rank);
+    cartao.append(caixa, rotulo);
+    return cartao;
+  };
+  const liberadas = formas.filter(f => f.liberada);
+  // Família criada à mão pela ADM não tem formas: marca a família.
+  if (liberadas.length) bloco.append(...liberadas.map(f => caixaDe(f.nome, `Rank ${f.rank}`, { forma:f.nome, rank:f.rank })));
+  else bloco.append(caixaDe(def.name || chave, "Família sem formas cadastradas"));
+
+  const fechadas = formas.filter(f => !f.liberada);
+  if (fechadas.length) {
+    const mais = document.createElement("details");
+    const resumo = document.createElement("summary");
+    resumo.textContent = "Usou uma forma que não está aqui?";
+    const escolha = document.createElement("select");
+    escolha.dataset.familia = chave;
+    escolha.setAttribute("aria-label", `Outra forma de ${def.name || chave}`);
+    escolha.add(new Option("Nenhuma", ""));
+    fechadas.forEach(f => {
+      const opcao = new Option(`${f.nome} (rank ${f.rank})`, f.nome);
+      opcao.dataset.rank = f.rank;
+      escolha.add(opcao);
+    });
+    const ajuda = document.createElement("small");
+    ajuda.textContent = "A afinidade ainda não libera estas. A escolhida fica liberada na ficha ao salvar o XP.";
+    mais.append(resumo, escolha, ajuda);
+    bloco.append(mais);
+  }
+  return bloco;
 }
+
+// familias recebem a afinidade; formas dizem qual animal apareceu; liberar é a forma que a ADM soltou antes da afinidade.
+function invocacoesMarcadas() {
+  const formas = [...document.querySelectorAll("#xp-invocation-list input:checked")]
+    .map(c => ({ familia:c.value, nome:c.dataset.forma || "", rank:c.dataset.rank || "" }));
+  document.querySelectorAll("#xp-invocation-list select").forEach(s => {
+    if (s.value) formas.push({ familia:s.dataset.familia, nome:s.value, rank:s.selectedOptions[0].dataset.rank, liberar:true });
+  });
+  const nova = document.getElementById("xp-invocation-new").value;
+  return { familias:[...new Set([...formas.map(f => f.familia), nova].filter(Boolean))], formas:formas.filter(f => f.nome) };
+}
+const textoFormas = formas => formas.map(f => `${f.nome}, rank ${f.rank}`).join("; ");
 
 /* =========================================================
    FORM: ADICIONAR INVOCAÇÃO AO JOGADOR
@@ -2938,7 +2988,7 @@ function setupAddDoujutsuForm() {
 ========================================================= */
 const boxAward = box => ({ itemId:box.catalogId, name:`${box.nome} (vazia)`, quantidade:box.quantidade });
 const xpAdminNote = log => log.adminNote ? `<br><strong>Comentário da ADM</strong><br>${escapeHTML(log.adminNote)}` : "";
-async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = [], reputacao = null, adminNote = "") {
+async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, invocationsUsed = [], invocationRegion = null, invocationFamily = null, treeBonus = null, itemsAdicionados = [], itemsRemovidos = [], reputacao = null, adminNote = "", invocationForms = []) {
   let credited = false;
   try {
     let invocationXpPerAnimal = 0;
@@ -3022,6 +3072,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         adminId:currentUID, adminNick:currentAdminNick || "Admin", xpComment:comment,
         ...(adminNote ? { adminNote } : {}),
         usedInvocation, invocationsUsed, invocationsCount:invocationsUsed.length,
+        invocationForms:invocationForms.map(({ familia, nome, rank }) => ({ familia, nome, rank })),
         invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
         itemsAdded:[...awardedItems, ...boxes.map(boxAward)], itemsRemoved:spentItems,
         dateAdded:serverTimestamp(), date:serverTimestamp(), source:"fichas",
@@ -3078,6 +3129,8 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
 
           animal.afinidade = Number(animal.afinidade || 0) + xpPerInvocation;
           animal.ultimoXpEm = new Date();
+          const novas = invocationForms.filter(f => f.liberar && f.familia === invocationId).map(f => f.nome);
+          if (novas.length) animal.formas = [...new Set([...(animal.formas || []), ...novas])];
         }
 
         await updateDoc(fichRef, { Familia_Invocação: familiaInvocacao });
@@ -3098,6 +3151,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         xpAmount: amount,
         ryous,
         invocationsUsed,
+        invocationForms,
         invocationXpPerAnimal,
         treeBonus,
         itemsAdded: awardedItems,
@@ -3525,7 +3579,7 @@ async function renderLogs() {
         let invocationsDisplay = '';
         if (log.usedInvocation && log.invocationsUsed && log.invocationsUsed.length > 0) {
           const xpPerInv = Math.ceil((xpAmount * 0.5) / log.invocationsUsed.length);
-          invocationsDisplay = `✓ ${escapeHTML(log.invocationsUsed.join(', '))} (${xpPerInv} XP cada)`;
+          invocationsDisplay = `✓ ${escapeHTML(log.invocationsUsed.join(', '))}${log.invocationForms?.length ? ` [${escapeHTML(textoFormas(log.invocationForms))}]` : ""} (${xpPerInv} XP cada)`;
         } else {
           invocationsDisplay = '✗ Nenhuma';
         }
@@ -4484,9 +4538,10 @@ async function createXPUpdateNotification(playerId, update) {
     const definition = invocacoesParaFichas().find(invocation =>
       invocation.id === invocationId || invocation.name === invocationId
     );
+    const formas = textoFormas((update.invocationForms || []).filter(f => f.familia === invocationId));
     return {
       id: definition?.id || invocationId,
-      name: definition?.name || invocationId,
+      name: `${definition?.name || invocationId}${formas ? ` (${formas})` : ""}`,
       xp: update.invocationXpPerAnimal || 0
     };
   });

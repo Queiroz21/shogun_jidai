@@ -224,7 +224,7 @@ test("invocação usada: a ADM vê só as da ficha, e o contrato novo fica à pa
   const nomes = () => p.locator("#xp-invocation-list input").evaluateAll(caixas => caixas.map(c => c.value));
   await p.check("#xp-used-invocation");
   assert.deepEqual(await nomes(), ["morcego"]);
-  assert.ok(await p.isChecked('#xp-invocation-list input[value="morcego"]'), "com uma só, já vem marcada");
+  assert.ok(await p.isChecked('#xp-invocation-list input[data-forma="Noir"]'), "com uma só, já vem marcada");
   assert.match(await p.textContent("#xp-invocation-list"), /afinidade 40/);
   if (process.env.FOTOS) await p.locator("#xp-form").screenshot({ path:`${process.env.FOTOS}/xp-invocacao.png` });
 
@@ -261,4 +261,36 @@ test("invocação usada: a ADM vê só as da ficha, e o contrato novo fica à pa
   const daAna = await ate(async () => { const f = (await ler(`fichas/${ana}`)).Familia_Invocação; return f.Errante?.length && f; }, "contrato novo da Ana");
   assert.equal(daAna.Terra[0].afinidade, 65);
   assert.deepEqual([daAna.Errante[0].id, daAna.Errante[0].afinidade], ["cobra", 25]);
+  await ate(async () => (await listar("notifications")).some(n => n.details?.invocations?.some(i => i.name === "Morcego (Noir, rank E)")), "aviso diz qual morcego");
+
+  // Dois morcegos: Noir (rank E) e Muur (rank C), que a afinidade ainda não libera.
+  const avaliarMorcegos = async () => { await pedir(); await abrirAvaliacao(ana); await p.check("#xp-used-invocation"); };
+  const formas = () => p.locator("#xp-invocation-list input").evaluateAll(caixas => caixas.map(c => c.dataset.forma));
+  await avaliarMorcegos();
+  assert.deepEqual((await formas()).sort(), ["Noir", "Serpin"]);
+  const morcego = p.locator(".xp-familia", { hasText:"Morcego" });
+  await morcego.locator("summary").click();
+  await morcego.locator("select").selectOption("Muur");
+  if (process.env.FOTOS) await p.locator("#invocation-selector").screenshot({ path:`${process.env.FOTOS}/xp-forma-liberar.png` });
+  await p.fill("#xp-amount", "100");
+  await p.locator("#xp-submit:not([disabled])").click();
+  await ate(async () => (await ler(`fichas/${ana}`)).Familia_Invocação.Terra[0].formas?.includes("Muur"), "Muur liberado");
+  await ate(async () => (await listar("xp_requests")).every(r => r.status !== "pending"), "pedido fechado");
+  await avaliarMorcegos();
+  assert.deepEqual((await formas()).sort(), ["Muur", "Noir", "Serpin"]);
+  if (process.env.FOTOS) await p.locator("#invocation-selector").screenshot({ path:`${process.env.FOTOS}/xp-formas.png` });
+  await p.check('[data-forma="Noir"]');
+  await p.check('[data-forma="Muur"]');
+  const antes = (await ler(`fichas/${ana}`)).Familia_Invocação.Terra[0].afinidade;
+  await p.fill("#xp-amount", "100");
+  await p.locator("#xp-submit:not([disabled])").click();
+  await ate(async () => (await ler(`fichas/${ana}`)).Familia_Invocação.Terra[0].afinidade === antes + 50, "a família ganha uma vez só, com os dois");
+  assert.ok((await listar("xp_logs")).some(l => l.invocationForms?.map(f => f.nome).join() === "Noir,Muur"));
+
+  // A jogadora vê Muur na árvore; as outras do rank C continuam ocultas.
+  await J.abrir("invocacoes.html");
+  await J.pagina.locator(".inv-aba", { hasText:"Terra" }).click();
+  await J.pagina.locator(".inv-card", { hasText:"Morcego" }).click();
+  const arvore = await J.pagina.textContent("#inv-pergaminho");
+  assert.ok(/Noir/.test(arvore) && /Muur/.test(arvore) && !/Umbresp/.test(arvore));
 });
