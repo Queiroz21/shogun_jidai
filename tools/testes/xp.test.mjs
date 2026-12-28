@@ -71,8 +71,15 @@ test("ADM aprova: XP, ryous, nível, itens recebidos e gastos, bento da missão"
   await abrirAvaliacao(ana);
   const p = A.pagina;
   assert.equal(await p.getAttribute("#xp-request-context-link", "href"), CENA);
-  await p.fill("#xp-amount", "320");
-  await p.fill("#xp-ryous", "700");
+  // Rolar a página ou apertar as setas com o campo selecionado não pode mudar o valor digitado.
+  for (const [campo, valor] of [["#xp-amount", "320"], ["#xp-ryous", "700"]]) {
+    await p.fill(campo, valor);
+    await p.hover(campo);
+    for (let i = 0; i < 3; i++) await p.mouse.wheel(0, 100);
+    await p.waitForTimeout(300);
+    await p.press(campo, "ArrowDown");
+    assert.equal(await p.inputValue(campo), valor, `${campo} mudou sozinho`);
+  }
   await p.locator("#xp-conseguiu-item").check();
   await p.fill("#xp-item-search", "Medalha da caravana");
   await p.selectOption("#xp-item-select", { index:await p.locator("#xp-item-select option").count() - 1 });

@@ -2345,21 +2345,15 @@ function setupXPForm() {
   const submitBtn = document.getElementById("xp-submit");
   let submitting = false;
 
-  // Valida campo XP: apenas números, máximo 50000
-  xpAmountField.addEventListener("input", () => {
-    let value = xpAmountField.value;
-
-    // Remove caracteres não-numéricos
-    value = value.replace(/[^0-9]/g, "");
-
-    // Limita a 50000
-    if (value && parseInt(value) > 50000) {
-      value = "50000";
-    }
-
-    xpAmountField.value = value;
-    updateFormValidity();
-  });
+  // XP e ryous são campos de texto, sem setinhas: num campo "number", rolar a página
+  // ou apertar as setas do teclado mudava o valor já digitado (800 virava 797).
+  for (const [campo, maximo] of [[xpAmountField, 50000], [document.getElementById("xp-ryous"), 999999]]) {
+    campo.addEventListener("input", () => {
+      const digitos = campo.value.replace(/\D/g, "");
+      campo.value = digitos && String(Math.min(Number(digitos), maximo));
+      updateFormValidity();
+    });
+  }
 
   // Atualiza contador de caracteres
   commentField.addEventListener("input", () => {

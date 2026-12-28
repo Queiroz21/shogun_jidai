@@ -436,12 +436,12 @@
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
             <div class="form-group">
               <label for="xp-amount">Quantidade de XP *</label>
-              <input type="number" id="xp-amount" min="0" max="50000" placeholder="Ex: 100" required />
+              <input type="text" inputmode="numeric" autocomplete="off" id="xp-amount" placeholder="Ex: 100" required />
             </div>
 
             <div class="form-group">
               <label for="xp-ryous">Ryous (Dinheiro)</label>
-              <input type="number" id="xp-ryous" min="0" max="999999" placeholder="Ex: 500" />
+              <input type="text" inputmode="numeric" autocomplete="off" id="xp-ryous" placeholder="Ex: 500" />
             </div>
           </div>
 
@@ -1175,7 +1175,7 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=missoes1"></script>
+  <script type="module" src="admin.js?v=xp-digitado1"></script>
   <script type="module" src="admin-submundo.js?v=2"></script>
   <script type="module" src="admin-territorios.js?v=2"></script>
   <script type="module" src="admin-shogunito.js?v=consumo1"></script>
