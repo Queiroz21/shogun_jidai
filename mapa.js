@@ -3,6 +3,7 @@ import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { bentoName, bentoRecipeId, bentosNeeded, bentoWaiver, BENTO_KM, groupAmount, groupCookIssue, pickBentos, routeBentoRank } from "./mapa-provisoes.js?v=rotas1";
+import { encounterModel, encounterPlace, encounterSpots, encounterWho, tileName } from "./encontro-mapa.js?v=1";
 import { drawDay, encounterForecast, encounterText, MAX_ROUTE_KM, routeEncounters } from "./rota-encontros.js?v=1";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, newConstructionPieces, planConstruction } from "./construcao-vila.js?v=2";
@@ -1085,44 +1086,6 @@ function loadEncounterData() {
 const encountersOf = route => encounterBands && zonasMundo ? routeEncounters(route, zonasMundo.areas, encounterBands) : [];
 const encounterPins = route => route.sceneApproved === true ? "" : encountersOf(route).map((item, index) =>
   `<g class="route-encounter${item.elite ? " elite" : ""}" data-encounter-route="${escapeHtml(route.id)}" data-encounter="${index}" role="button" tabindex="0" aria-label="${escapeHtml(encounterText(item))}" transform="translate(${item.x} ${item.y}) scale(${WORLD_MAP.height / WORLD_MAP.width} 1)"><circle/><text>${item.rank}</text></g>`).join("");
-const encounterWho = item => item.papeis.length > 1 ? `${item.papeis.length} bandidos` : "Bandido";
-// Mapa local do encontro: um trecho da estrada, com os inimigos dele. Sai todo da rota; nada é lido nem gravado no banco.
-const encounterPlace = ({ route, item, index }) => ({ id:`encontro-${route.id}-${index}`, type:"fogueira", encontro:item, x:item.x, y:item.y,
-  name:`Encontro ${index + 1}: ${encounterWho(item)} rank ${item.rank}`,
-  description:`${item.area}, por volta do km ${item.km.toLocaleString("pt-BR")} da rota “${route.name || "Rota"}”. Conte na cena: lutar, fugir ou negociar.` });
-function encounterModel(location, manifest) {
-  const area = worldAreaAt(location);
-  if (area && area.categoria !== "mar") {
-    const model = generateRegionMap(location, manifest, { zone:zoneById(AREA_ZONE[area.id]) });
-    const center = model.spawns.at(-1);
-    return { ...model, spawns:model.spawns.map(spawn => spawn === center && !isEntrance(spawn) ? { ...spawn, name:"Fogueira da estrada" } : spawn) };
-  }
-  // No mar, o encontro é no convés do barco.
-  const deck = (x, y) => y >= 20 && y <= 29 && x >= 12 + Math.max(0, 22 - y, y - 27) && x <= 37 - Math.abs(y - 24.5);
-  const objects = {};
-  for (let y = 20; y < 30; y++) for (let x = 10; x < 40; x++) if (deck(x, y)) objects[`${x},${y}`] = (x + y) % 5 ? "piso-madeira-1" : "piso-madeira-2";
-  return { zone:"costa", terrain:Array(50).fill("w".repeat(50)), objects, buildings:[], conves:deck,
-    startPieces:[[15, 22, "barril"], [15, 23, "barril"], [15, 26, "caixa"], [16, 27, "sacos"], [31, 22, "lampiao"], [31, 27, "lampiao"], [24, 24, "bandeira"]].map(([x, y, tile]) => ({ x, y, type:`t:${tile}` })),
-    spawns:[{ x:18, y:25, name:"Convés do barco" }] };
-}
-// Os inimigos ficam juntos: em volta da fogueira, na estrada, ou na frente do convés.
-function encounterSpots(location, model, manifest) {
-  const { papeis, rank, origem } = location.encontro, groups = new Map(), spots = [], taken = new Set((model.startPieces || []).map(piece => `${piece.x},${piece.y}`));
-  const fire = Object.entries(model.objects).find(([, name]) => name === "fogueira")?.[0].split(",").map(Number);
-  const [cx, cy] = model.conves ? [28, 25] : fire || [25, 25];
-  const cells = [];
-  for (let y = 3; y < 47; y++) for (let x = 3; x < 47; x++) cells.push({ x, y, far:Math.hypot(x - cx, y - cy) });
-  const free = ({ x, y, far }) => far >= 1.5 && !taken.has(`${x},${y}`) && (model.conves ? model.conves(x, y) : !model.objects[`${x},${y}`] && "gtsp".includes(model.terrain[y][x]));
-  cells.sort((a, b) => a.far - b.far);
-  papeis.forEach(papel => {
-    const tile = `inimigo-${clanSlug(papel)}-${rank.toLowerCase()}`, spot = manifest.tiles[tile] && cells.find(free);
-    if (!spot) return;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) taken.add(`${spot.x + dx},${spot.y + dy}`);
-    if (!groups.has(tile)) groups.set(tile, { kind:"perigo", gang:true, elite:rank === "A", tile, tiles:[tile], nome:"Bandido", ranks:rank, items:[], origem, papeis:[papel] });
-    spots.push({ x:spot.x, y:spot.y, tile, group:groups.get(tile) });
-  });
-  return spots;
-}
 const encounterList = route => {
   const list = encountersOf(route);
   return list.length ? `<div class="route-encounters"><b>⚔ Encontros no caminho</b><ol>${list.map(item => `<li>${escapeHtml(encounterText(item))}</li>`).join("")}</ol><small>Conte cada um na cena: lutar, fugir ou negociar.</small></div>` : "";
@@ -2059,6 +2022,11 @@ const BASE_TILE_MAPS = { "base-coroa":{ zone:"neve", routes:"snow" }, "base-dese
 let forestPreset = null;
 // Semente do sorteio do mapa: o local aprovado guarda a do pedido (campo semente) e continua com o mapa visto em análise.
 const mapSeed = location => (!location.lot && location.semente) || location.id;
+// Terreno do encontro: o da região do mapa mundi; sem região ou no mar, null (convés de um barco).
+function encounterZone(location) {
+  const area = worldAreaAt(location);
+  return area && area.categoria !== "mar" ? AREA_ZONE[area.id] : null;
+}
 async function buildRegionModel(location, tileset) {
   if (location.lot) {
     const lot = villageLots.get(lotKey(location.lot.dx, location.lot.dy));
@@ -2074,7 +2042,7 @@ async function buildRegionModel(location, tileset) {
     const data = REGION_ROUTES[base.routes];
     return { ...generateRegionMap(location, tileset.manifest, { zone:zoneById(base.zone), paths:data.paths, spawns:data.spawns }), routePaths:data.paths };
   }
-  if (location.encontro) return encounterModel(location, tileset.manifest);
+  if (location.encontro) return encounterModel(location, encounterZone(location), tileset.manifest);
   if (location.territorio) return mapaDoTerritorio(location.territorio, tileset.manifest, banditState[location.id]);
   if (ROAD_STOPS[location.type]) return roadStopModel(location, tileset.manifest);
   return generateRegionMap({ ...location, id:mapSeed(location) }, tileset.manifest);
@@ -2224,12 +2192,11 @@ function labelAreaAt(x, y) {
 }
 
 // ---------- Nome de tudo que aparece no mapa local ----------
-const TILE_NAMES = { "Lago / mar":"Água (lago ou mar)", "Selva / mangue":"Mangue", "Rio":"Água do rio", "Gelo":"Água congelada" };
 // Nome de um tile do desenho, e se ele é só o chão, a água ou a mata do lugar (legenda discreta, sem moldura).
 function tileThing(name) {
   const path = /^ps?-(\d+)-/.exec(name), meta = regionTileset.manifest.tiles[name];
   if (path) return { name:regionTileset.manifest.materials[path[1]] || "Caminho", ground:true };
-  return meta && { name:TILE_NAMES[meta.n] || meta.n, ground:meta.l === "chao" && ["chao", "natureza", "agua"].includes(meta.c) && !/^(ponte|pedras-no-rio)/.test(name) };
+  return meta && { name:tileName(meta), ground:meta.l === "chao" && ["chao", "natureza", "agua"].includes(meta.c) && !/^(ponte|pedras-no-rio)/.test(name) };
 }
 // O que está num quadrado: construção inteira, peça posta pelo editor ou o que o mapa desenhou ali.
 function thingAt(x, y) {

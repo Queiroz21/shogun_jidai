@@ -101,3 +101,63 @@ test("ADM só olha; no teclado funciona; traçando rota, o clique marca o ponto"
   assert.deepEqual(j.erros, []);
   await j.fechar();
 });
+
+test("na avaliação da ADM, cada encontro abre o mesmo lugar com os mesmos inimigos", { timeout:120000 }, async () => {
+  await gravar("xp_requests/c", { requesterId:ana, requesterFichaId:ana, requesterNick:"ana", sceneUrl:"https://www.facebook.com/x", summary:"Viagem", status:"pending",
+    routeIds:[`terra-${ana}`, `mar-${ana}`], participants:[{ id:ana, nick:"ana", status:"pending" }], createdAt:new Date() });
+  const j = await janela("chefe"), p = j.pagina, erros = [], dialogo = p.locator("#rota-encontro[open]");
+  p.on("pageerror", erro => erros.push(erro.message));
+  await j.abrir("admin.html");
+  await p.locator("[data-xp-request]").first().waitFor({ state:"attached" });
+  await ate(async () => { await p.locator('[data-tab="xp-requests"]').click(); return p.locator("#xp-requests-list").isVisible(); }, "aba Solicitações XP");
+  await p.locator("[data-rota-cena] summary").first().click();
+  const itens = p.locator("#xp-requests-list .rota-ver-encontro");
+  await itens.first().waitFor();
+  const conferirLugar = async (texto, foto) => {
+    await dialogo.locator("canvas").waitFor();
+    const [, rank, papeis] = /rank (\w) \(([^)]+)\)/.exec(texto), esperado = papeis.split(", ").map(papel => papel.toLowerCase()).sort();
+    if (process.env.FOTOS && foto) await p.screenshot({ path:`${process.env.FOTOS}/${foto}.png` });
+    const { nomes, vazios, visivel } = await dialogo.locator("canvas").evaluate(canvas => {
+      const linha = document.querySelector(".rota-lugar-nome"), r = canvas.getBoundingClientRect(), v = canvas.parentElement.getBoundingClientRect(), quadrados = {};
+      let vazios = 0, visivel = false;
+      for (let y = 0; y < 50; y++) for (let x = 0; x < 50; x++) {
+        const clientX = r.left + (x + .5) * r.width / 50, clientY = r.top + (y + .5) * r.height / 50;
+        canvas.dispatchEvent(new PointerEvent("pointermove", { clientX, clientY }));
+        const nome = linha.textContent;
+        if (!nome) vazios++;
+        if (nome.startsWith("⚔")) { quadrados[nome] = (quadrados[nome] || 0) + 1; visivel ||= clientX > v.left && clientX < v.right && clientY > v.top && clientY < v.bottom; }
+      }
+      return { nomes:quadrados, vazios, visivel };
+    });
+    // O espectro do rank A ocupa mais de um quadrado, por isso ali só o nome é conferido.
+    const vistos = Object.entries(nomes).flatMap(([nome, vezes]) => Array(rank === "A" ? 1 : vezes).fill(nome.replace(/^⚔ (.+?) rank .*/, "$1").toLowerCase())).sort();
+    assert.deepEqual(vistos, rank === "A" ? [...new Set(esperado)] : esperado, texto);
+    assert.ok(Object.keys(nomes).every(nome => nome.includes(`rank ${rank}`)));
+    assert.equal(vazios, 0, `${texto}: nada sem nome`);
+    assert.ok(visivel, "abre em cima dos inimigos");
+    await dialogo.locator("[data-fechar]").click();
+  };
+  const total = await itens.count();
+  assert.ok(total >= 4);
+  for (let i = 0; i < total; i++) { const texto = await itens.nth(i).textContent(); await itens.nth(i).click(); await conferirLugar(texto, `adm-${i}`); }
+  // Os ⚔ do desenho da rota também abrem, no recorte e no mapa inteiro; fora deles, o clique amplia.
+  const primeiro = await itens.first().textContent();
+  if (process.env.FOTOS) await p.locator(".rota-cena").first().screenshot({ path:`${process.env.FOTOS}/adm-rota.png` });
+  await p.locator(".rota-mapa [data-encontro='0']").first().dispatchEvent("click", { bubbles:true });
+  await conferirLugar(primeiro);
+  await p.locator("[data-rota-ampliar]").first().dispatchEvent("click", { bubbles:true });
+  await p.locator("#rota-mundo[open] [data-encontro='0']").dispatchEvent("click", { bubbles:true });
+  await conferirLugar(primeiro);
+  await p.locator("#rota-mundo[open] [data-fechar]").click();
+  // O painel ao lado do formulário de avaliar tem os mesmos botões.
+  await p.locator("[data-xp-request] button", { hasText:/avaliar|adicionar xp/i }).first().click();
+  const noPainel = p.locator("#xp-request-routes-list .rota-ver-encontro");
+  await noPainel.first().waitFor();
+  assert.equal(await noPainel.count(), total);
+  if (process.env.FOTOS) { await p.waitForTimeout(500); await p.screenshot({ path:`${process.env.FOTOS}/adm-painel.png` }); }
+  await p.setViewportSize({ width:390, height:780 });
+  await noPainel.first().click();
+  await conferirLugar(primeiro, "adm-celular");
+  assert.deepEqual(erros, []);
+  await j.fechar();
+});

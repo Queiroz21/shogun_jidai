@@ -35,3 +35,17 @@
 }
 .rota-encontros { margin:10px 0; padding:10px 12px; border:1px solid #ff5a4d; border-radius:8px; background:#3a1016; color:#ffe3df; font-size:.92rem; }
 .rota-encontros small { color:#e9b9b2; }
+
+/* Mapinha do encontro: o mesmo lugar que o jogador vê no mapa mundi. */
+.rota-inimigo { cursor:pointer; }
+.rota-encontros .rota-ver-encontro { vertical-align:top; width:auto; min-height:0; margin:0; padding:3px 0; border:0; background:none; box-shadow:none; color:#ffcf71; font:inherit; text-align:left; text-decoration:underline; cursor:pointer; }
+.rota-encontros .rota-ver-encontro:hover { background:none; color:#fff; }
+.rota-encontros .rota-ver-encontro:focus-visible { outline:3px solid #4af; outline-offset:2px; }
+#rota-encontro { box-sizing:border-box; width:min(1000px,calc(100% - 20px)); max-height:calc(100dvh - 20px); padding:12px; border:1px solid #ff5a4d; border-radius:12px; background:#0b1020; color:#dbe6f7; text-align:left; }
+#rota-encontro::backdrop { background:rgba(0,0,0,.78); }
+#rota-encontro header { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#ffcf71; font-size:1.1rem; }
+#rota-encontro header button { width:auto; min-height:40px; margin:0; }
+#rota-encontro p { margin:6px 0; font-size:.92rem; }
+#rota-encontro .rota-lugar-nome { min-height:1.4em; padding:5px 9px; border-left:3px solid #ffcf71; background:#ffcf711a; color:#ffe0a3; font-weight:bold; }
+.rota-lugar { height:min(58vh,560px); overflow:auto; border:1px solid #ffcf7180; border-radius:8px; }
+.rota-lugar canvas { display:block; width:1700px; height:1700px; max-width:none; image-rendering:pixelated; }

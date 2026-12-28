@@ -2,6 +2,10 @@
 // As rotas vêm de map_routes (gravadas pelo jogador no mapa): todo texto é escapado e todo ponto vira número antes de desenhar.
 import { db } from "./oauth.js";
 import { encounterText, routeEncounters } from "./rota-encontros.js?v=1";
+import { encounterModel, encounterPlace, encounterSpots, encounterWho, tileName } from "./encontro-mapa.js?v=1";
+import { drawTile, loadTileset, renderRegionMap } from "./mapa-tiles.js?v=legendas1";
+import { AREA_ZONE } from "./mapa-clas.js?v=ruinas1";
+import { spectreTiles } from "./perigos-mapa.js?v=3";
 import { BENTO_KM, bentosNeeded } from "./mapa-provisoes.js?v=rotas1";
 import { collection, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -130,7 +134,7 @@ function drawRoute(route, points, near, areas, encounters, whole) {
     <path d="${path}" fill="none" stroke="${color}" stroke-width="${unit * 1.1}" stroke-linecap="round" stroke-linejoin="round"/>
     ${near.map((place, index) => pin(place, "#fff4ce", index + 1, unit * 2)).join("")}
     ${pin(points[0], "#74e59a", "P", unit * 2.7)}${pin(points.at(-1), "#ff9d8f", "C", unit * 2.7)}
-    ${encounters.map((item, index) => pin(item, "#ff5a4d", `<tspan font-size="${unit * 2}">⚔${index + 1}</tspan>`, unit * 2.4)).join("")}
+    ${encounters.map((item, index) => `<g class="rota-inimigo" data-encontro="${index}"><title>${esc(encounterText(item))}. Clique para ver o lugar.</title>${pin(item, "#ff5a4d", `<tspan font-size="${unit * 2}">⚔${index + 1}</tspan>`, unit * 2.4)}</g>`).join("")}
   </svg>`;
 }
 
@@ -184,21 +188,73 @@ function routeCard(route, info, index, logs) {
       <dt>Bentos</dt><dd>${esc(routeBentoSummary(route, logs))}</dd>
       ${route.companheiroNick ? `<dt>Viajantes</dt><dd>${esc(route.viajanteNick)} e ${esc(route.companheiroNick)}</dd>` : ""}
     </dl>
-    ${info.encounters.length ? `<div class="rota-encontros"><b>⚔ Encontros que a cena precisa contar (${info.encounters.length})</b><ol>${info.encounters.map(item => `<li>${esc(encounterText(item))}</li>`).join("")}</ol><small>O jogador pode lutar, fugir ou negociar.</small></div>` : ""}
+    ${info.encounters.length ? `<div class="rota-encontros"><b>⚔ Encontros que a cena precisa contar (${info.encounters.length})</b><ol>${info.encounters.map((item, at) => `<li><button type="button" class="rota-ver-encontro" data-rota="${index}" data-encontro="${at}">${esc(encounterText(item))}</button></li>`).join("")}</ol><small>Clique num encontro para ver o lugar e os inimigos. O jogador pode lutar, fugir ou negociar.</small></div>` : ""}
     ${places ? `<details open><summary>Lugares a até ${NEAR_KM} km do caminho (${info.near.length})</summary><ol>${places}</ol></details>` : `<p class="rota-legenda">Nenhum lugar marcado a até ${NEAR_KM} km do caminho.</p>`}
   </article>`;
 }
 
-function openWorld(route, info) {
-  let dialog = document.getElementById("rota-mundo");
+function dialogOf(id) {
+  let dialog = document.getElementById(id);
   if (!dialog) {
     dialog = document.createElement("dialog");
-    dialog.id = "rota-mundo";
+    dialog.id = id;
     dialog.addEventListener("click", event => { if (event.target === dialog || event.target.closest("[data-fechar]")) dialog.close(); });
     document.body.append(dialog);
   }
+  return dialog;
+}
+function openWorld(route, info) {
+  const dialog = dialogOf("rota-mundo");
   dialog.innerHTML = `<header><strong>🗺 ${esc(route.name || "Rota sem nome")} · ≈ ${km(info.total)}</strong><button type="button" data-fechar>Fechar</button></header>${drawRoute(route, info.points, info.near, info.areas, info.encounters, true)}`;
+  dialog.querySelectorAll("[data-encontro]").forEach(pin => pin.addEventListener("click", () => openEncounter(route, info, Number(pin.dataset.encontro))));
   dialog.showModal();
+}
+
+// O mesmo mapinha que o jogador abre no mapa mundi, só para olhar: o lugar do encontro com os inimigos.
+async function openEncounter(route, info, index) {
+  const item = info.encounters[index], place = encounterPlace({ route, item, index }), dialog = dialogOf("rota-encontro");
+  dialog.innerHTML = `<header><strong>⚔ ${esc(place.name)}</strong><button type="button" data-fechar>Fechar</button></header>
+    <p>${esc(place.description)}</p><p><b>${encounterWho(item)}:</b> ${esc(item.papeis.join(", "))}</p>
+    <p class="rota-lugar-nome" aria-live="polite">Carregando o lugar…</p><div class="rota-lugar" tabindex="0" aria-label="Mapa do lugar"></div>`;
+  if (!dialog.open) dialog.showModal();
+  const line = dialog.querySelector(".rota-lugar-nome"), view = dialog.querySelector(".rota-lugar");
+  try {
+    const tileset = await loadTileset(), { manifest } = tileset, area = areaAt(info.areas, item);
+    const model = encounterModel(place, area && area.categoria !== "mar" ? AREA_ZONE[area.id] : null, manifest), spots = encounterSpots(place, model, manifest);
+    const canvas = document.createElement("canvas"), pieces = new Map((model.startPieces || []).map(piece => [`${piece.x},${piece.y}`, piece.type.slice(2)]));
+    renderRegionMap(canvas, model, tileset);
+    if (!view.isConnected) return;
+    const cell = canvas.width / 50, context = canvas.getContext("2d");
+    pieces.forEach((tile, key) => { const [x, y] = key.split(",").map(Number); drawTile(context, tileset, tile, x, y, cell); });
+    spots.forEach(spot => {
+      const spectre = spectreTiles(spot);
+      spectre.forEach(part => drawTile(context, tileset, part.tile, part.x, part.y, cell));
+      if (!spectre.length) {
+        context.beginPath(); context.arc((spot.x + .5) * cell, (spot.y + .5) * cell, cell * .56, 0, Math.PI * 2);
+        context.fillStyle = "#ff5a4d55"; context.fill(); context.lineWidth = 2; context.strokeStyle = "#ff5a4d"; context.stroke();
+      }
+      drawTile(context, tileset, spot.tile, spot.x, spot.y, cell);
+    });
+    view.append(canvas);
+    const nameAt = (x, y) => {
+      const enemy = spots.find(spot => spot.x === x && spot.y === y || spectreTiles(spot).some(part => part.x === x && part.y === y));
+      if (enemy) return `⚔ ${enemy.group.papeis[0]} rank ${item.rank}${item.origem ? ` · ${item.origem}` : ""}`;
+      const tile = pieces.get(`${x},${y}`) || model.drawn[y * 50 + x], road = /^ps?-(\d+)-/.exec(tile);
+      return road ? manifest.materials[road[1]] : manifest.tiles[tile] ? tileName(manifest.tiles[tile]) : "";
+    };
+    const point = event => {
+      const box = canvas.getBoundingClientRect(), x = Math.floor((event.clientX - box.left) / box.width * 50), y = Math.floor((event.clientY - box.top) / box.height * 50);
+      if (x >= 0 && y >= 0 && x < 50 && y < 50) line.textContent = nameAt(x, y);
+    };
+    canvas.addEventListener("pointermove", point);
+    canvas.addEventListener("click", point);
+    line.textContent = "Passe o mouse ou toque em qualquer coisa para ver o nome.";
+    const target = spots[0] || { x:25, y:25 };
+    view.scrollTo((target.x + .5) * cell - view.clientWidth / 2, (target.y + .5) * cell - view.clientHeight / 2);
+  } catch (error) {
+    console.error("Falha ao desenhar o encontro da rota", error);
+    line.textContent = "Não foi possível carregar o mapa deste lugar. A avaliação continua funcionando normalmente.";
+  }
 }
 
 // Desenha as rotas dentro de box. stillValid evita que uma cena aberta antes escreva por cima da atual.
@@ -209,8 +265,12 @@ export async function showRoutes(box, routes, stillValid = () => true, logs = nu
     if (!stillValid()) return;
     const infos = routes.map(route => describe(route, data));
     box.innerHTML = routes.map((route, index) => routeCard(route, infos[index], index, logs)).join("");
-    box.querySelectorAll("[data-rota-ampliar]").forEach(button => button.addEventListener("click", () =>
-      openWorld(routes[button.dataset.rotaAmpliar], infos[button.dataset.rotaAmpliar])));
+    box.querySelectorAll("[data-rota-ampliar]").forEach(button => button.addEventListener("click", event => {
+      const route = routes[button.dataset.rotaAmpliar], info = infos[button.dataset.rotaAmpliar], enemy = event.target.closest("[data-encontro]");
+      if (enemy) openEncounter(route, info, Number(enemy.dataset.encontro)); else openWorld(route, info);
+    }));
+    box.querySelectorAll(".rota-ver-encontro").forEach(button => button.addEventListener("click", () =>
+      openEncounter(routes[button.dataset.rota], infos[button.dataset.rota], Number(button.dataset.encontro))));
   } catch (error) {
     console.error("Falha ao desenhar a rota da cena", error);
     if (stillValid()) box.innerHTML = '<p class="rota-legenda">Não foi possível carregar o mapa da rota. A avaliação continua funcionando normalmente.</p>';
