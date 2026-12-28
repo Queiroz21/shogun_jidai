@@ -1,6 +1,6 @@
 // Armadilhas das fichas (coleção armadilhas): o jogador cadastra no Perfil, marca a cena em Solicitar XP e a ADM aprova.
 // Os campos seguem a "Ficha obrigatória" da skill Preparação de Armadilhas na Wiki (wiki-skills-mental.js).
-import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, getDocs, limit, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 export const GATILHOS = { contato:"Contato: alguém encosta", pressao:"Pressão: alguém pisa ou põe peso", passagem:"Passagem: alguém cruza o fio ou a linha", ruptura:"Ruptura: alguém puxa ou rompe o fio" };
 export const EFEITOS = { dano:"Só dano", derrubar:"Derruba", prender:"Prende", atrasar:"Atrasa o movimento", fumaca:"Solta fumaça", veneno:"Envenena", alarme:"Dá o alarme" };
@@ -15,7 +15,7 @@ export const el = (tag, texto = "", classe = "") => Object.assign(document.creat
 export const linkValido = link => /^https?:\/\/\S+$/i.test(link);
 export const nivelDaSkill = (ficha, id) => { const tem = ficha?.skills?.[id]; return Number(tem?.level ?? tem) || 0; };
 const ordem = (a, b) => (b.criadaEm?.seconds || 0) - (a.criadaEm?.seconds || 0);
-const ler = async (db, ...filtros) => (await getDocs(query(collection(db, "armadilhas"), ...filtros))).docs
+const ler = async (db, ...filtros) => (await getDocs(query(collection(db, "armadilhas"), ...filtros, limit(100)))).docs
   .map(item => ({ ...item.data(), id:item.id })).sort(ordem);
 export const armadilhasDaFicha = (db, fichaId) => ler(db, where("fichaId", "==", fichaId));
 export const armadilhasPendentes = (db, fichaId) => ler(db, where("status", "==", "pendente"), ...(fichaId ? [where("fichaId", "==", fichaId)] : []));
