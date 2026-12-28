@@ -354,17 +354,41 @@ service cloud.firestore {
         && next.pontos == old.pontos + 2 * (next.nivel - old.nivel);
     }
 
-    // Missão de restaurante ou casa de chá: uma aberta por vez, e a encerrada nunca volta.
+    // Missão de restaurante ou casa de chá. Cada gravação dá um passo só: aceitar, passar a aberta para "esperando"
+    // (cena enviada), ou encerrar uma. Uma aberta por vez, até 2 esperando a ADM, e a encerrada só volta depois de 30 dias
+    // (29 aqui, pela diferença de relógio). Mudou? Mude também missoes-paradas.js.
     function validStopMission() {
       let old = resource.data.get('missaoParada', {});
       let next = request.resource.data.missaoParada;
       let aberta = old.get('aberta', null);
-      return next.keys().hasOnly(['aberta', 'feitas', 'livreEm'])
-        && next.feitas is list && next.feitas.hasAll(old.get('feitas', []))
-        && (aberta == null
-          ? (next.aberta == null || (!(next.aberta.id in old.get('feitas', []))
-              && old.get('livreEm', 0) <= request.time.toMillis()))
-          : (next.aberta == aberta || (next.aberta == null && aberta.id in next.feitas)));
+      let espera = next.esperando.diff(old.get('esperando', {}));
+      let volta = next.voltam.diff(old.get('voltam', {}));
+      return next.keys().hasOnly(['aberta', 'esperando', 'voltam', 'feitas', 'livreEm'])
+        && next.feitas == old.get('feitas', []) && next.livreEm >= old.get('livreEm', 0)
+        && espera.changedKeys().size() == 0
+        && (volta.affectedKeys().size() == 0
+          ? (espera.affectedKeys().size() == 0
+            ? (next.aberta == aberta || (aberta == null && aceitaMissao(old, next.aberta)))
+            : (aberta != null && next.aberta == null && espera.affectedKeys().hasOnly([aberta.id])
+              && next.esperando.size() <= 2 && cenaEnviada(aberta, next.esperando[aberta.id])))
+          : (next.aberta == aberta
+            ? (espera.addedKeys().size() == 0 && espera.removedKeys() == volta.affectedKeys()
+              && (encerra(next, volta, old.esperando.keys()[0]) || (old.esperando.size() > 1 && encerra(next, volta, old.esperando.keys()[1]))))
+            : (next.aberta == null && espera.affectedKeys().size() == 0 && encerra(next, volta, aberta.id))));
+    }
+    function encerra(next, volta, id) {
+      return volta.affectedKeys().hasOnly([id]) && next.voltam[id] > request.time.toMillis() + 29 * 86400000;
+    }
+    function aceitaMissao(old, nova) {
+      let agora = request.time.toMillis();
+      return old.get('livreEm', 0) <= agora && old.get('esperando', {}).size() < 2 && !(nova.id in old.get('esperando', {}))
+        && nova.aceitaEm > agora - 86400000 && nova.aceitaEm < agora + 86400000
+        && old.get('voltam', {}).get(nova.id, nova.id in old.get('feitas', []) ? 1801008000000 : 0) <= agora;
+    }
+    function cenaEnviada(aberta, espera) {
+      let cena = get(/databases/$(database)/documents/xp_requests/$(espera.cenaId)).data;
+      return espera.diff(aberta).affectedKeys().hasOnly(['cenaId'])
+        && cena.requesterId == request.auth.uid && cena.status != 'cancelled' && cena.missao.id == aberta.id;
     }
 
     // Dōjutsu de linhagem que faltava na ficha: só os que o clã dela concede.
@@ -693,15 +717,19 @@ service cloud.firestore {
           && gastoAqui(usados[0]) && gastoAqui(usados[1]);
       }
       function daMissao(data) {
-        let missao = get(ficha()).data.missaoParada.aberta;
+        let antes = get(ficha()).data.missaoParada;
+        let missao = antes.get('esperando', {}).get(data.missaoId, antes.aberta);
         let cena = get(/databases/$(database)/documents/xp_requests/$(data.cenaId)).data;
         let depois = getAfter(ficha()).data.missaoParada;
         return data.type == 'Bento' && data.quantidade == 1
           && missao.id == data.missaoId && missao.bentoId == data.catalogId && missao.rank == data.ranking
           && data.ranking in ['E', 'D', 'C']
-          && depois.aberta == null && data.missaoId in depois.feitas
+          && (depois.aberta == null || depois.aberta.id != data.missaoId) && !(data.missaoId in depois.esperando)
+          && data.missaoId in depois.voltam && depois.voltam[data.missaoId] > request.time.toMillis()
           && cena.requesterId == request.auth.uid && cena.status in ['completed', 'approved']
-          && cena.missao.id == data.missaoId && cena.missao.fichaId == userId;
+          && cena.missao.id == data.missaoId && cena.missao.fichaId == userId
+          // A cena tem de ser desta vez que a missão foi aceita, não da anterior.
+          && ('aceitaEm' in cena.missao ? cena.missao.aceitaEm == missao.aceitaEm : cena.createdAt.toMillis() >= missao.aceitaEm - 86400000);
       }
       // O item roubado usa o mesmo código da saída do estoque.
       function doRoubo(data) {

@@ -5,7 +5,7 @@ import { db } from "./oauth.js";
 import { bentoRecipeId } from "./mapa-provisoes.js?v=rotas1";
 import { isBentoVegetable, RANK_ORDER } from "./coleta-regioes.js?v=4";
 import { cyclePrice, ryous, staplePacks, staplePrices, stockCycle } from "./economia-exploracao.js?v=caixas1";
-import { bentoItem, endMission, GIVE_UP_DAYS, MISSION_HOURS, missionDeadline, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=2";
+import { activeMission, bentoItem, endMission, GIVE_UP_DAYS, isMissionRequest, MISSION_HOURS, missionBackAt, missionDeadline, missionPrize, missionReward, missionRyous, missionState, owesBento, WAITING_LIMIT, waitMission } from "./missoes-paradas.js?v=3";
 import { BOXES, boxUses } from "./caixas-bento.js?v=caixas1";
 import { createStall } from "./cozinha-cena.js?v=cozinha1";
 
@@ -197,7 +197,8 @@ async function changeMissions(fichaId, change) {
 }
 const acceptMission = ({ fichaId, stop, mission, bento }) => changeMissions(fichaId, state => {
   if (state.aberta) throw new Error(`Você já tem uma missão aberta: ${state.aberta.titulo}.`);
-  if (state.feitas.includes(mission.id)) throw new Error("Você já fez esta missão.");
+  if (Object.keys(state.esperando).length >= WAITING_LIMIT) throw new Error(`Você já tem ${WAITING_LIMIT} missões esperando a ADM.`);
+  if (state.esperando[mission.id] || missionBackAt(state, mission.id) > Date.now()) throw new Error("Você já fez esta missão. Ela volta depois.");
   if (state.livreEm > Date.now()) throw new Error("Sua última missão não foi cumprida. Volte mais tarde.");
   return { ...state, aberta:{ id:mission.id, titulo:mission.titulo, texto:mission.texto, objetivo:mission.objetivo, rank:mission.rank,
     paradaId:stop.id, parada:stop.name, bento:bento.nome, bentoId:bento.id, aceitaEm:Date.now() } };
@@ -206,19 +207,21 @@ const acceptMission = ({ fichaId, stop, mission, bento }) => changeMissions(fich
 // Normalmente é a avaliação da ADM que encerra e entrega o bento; aqui fica a garantia para a cena aprovada sem esse passo.
 // Por aqui só sai o bento: as regras do banco não deixam o jogador creditar ryous na própria ficha.
 const closeMission = (fichaId, id, bentos, cenaId) => changeMissions(fichaId, (state, transaction) => {
-  if (state.aberta?.id !== id) return state;
-  if (bentos && owesBento(state.aberta)) transaction.set(doc(collection(db, "player_inventory", fichaId, "items")),
-    { ...missionReward(state.aberta, bentos), cenaId, adquiridoEm:serverTimestamp() });
-  return endMission(state, Boolean(bentos));
+  const mission = activeMission(state, id);
+  if (!mission) return state;
+  if (bentos && owesBento(mission)) transaction.set(doc(collection(db, "player_inventory", fichaId, "items")),
+    { ...missionReward(mission, bentos), cenaId, adquiridoEm:serverTimestamp() });
+  return endMission(state, id, Boolean(bentos));
 });
 
-// Situação da missão aberta conforme o pedido de XP que a cita (campo "missao", gravado por solicitar_xp.js).
-async function missionScene(uid, fichaId, mission) {
+// Pedidos de XP desta ficha que citam missão de casa (campo "missao", gravado por solicitar_xp.js).
+async function missionScenes(uid, fichaId) {
   const snapshot = await getDocs(query(collection(db, "xp_requests"), where("requesterId", "==", uid)));
-  const scenes = snapshot.docs.map(entry => ({ ...entry.data(), id:entry.id }))
-    .filter(scene => scene.missao?.id === mission.id && scene.missao.fichaId === fichaId && scene.status !== "cancelled");
-  const approved = scenes.find(scene => APPROVED.includes(scene.status));
-  return { status:approved ? "approved" : scenes.length ? "pending" : "none", cenaId:approved?.id };
+  return snapshot.docs.map(entry => ({ ...entry.data(), id:entry.id })).filter(scene => scene.missao?.fichaId === fichaId && scene.status !== "cancelled");
+}
+function missionScene(scenes, mission) {
+  const sent = scenes.filter(scene => isMissionRequest(scene, mission)), approved = sent.find(scene => APPROVED.includes(scene.status));
+  return { status:approved ? "approved" : sent.length ? "pending" : "none", cenaId:(approved || sent[0])?.id };
 }
 
 // ---------- Janela ----------
@@ -308,22 +311,39 @@ const showMission = (...content) => { clearInterval(clock); part("mission").hidd
 async function renderMission(context) {
   const { stop, uid, fichaId, catalog, house, host, live } = context;
   let state = missionState((await getDoc(doc(db, "fichas", fichaId))).data());
-  if (state.aberta) {
-    const { status, cenaId } = await missionScene(uid, fichaId, state.aberta);
-    if (!live()) return;
-    const done = state.aberta, late = status === "none" && missionDeadline(done) <= Date.now();
-    if (status !== "approved" && !late) return showOpenMission(context, done, status);
-    state = await closeMission(fichaId, done.id, late ? null : catalog.bentos, cenaId);
-    if (!live()) return;
-    const owed = missionRyous(done) ? ` Peça à ADM os ${ryous(missionRyous(done))} dela.` : "";
-    say(late ? `O prazo da missão “${done.titulo}” (${done.parada}) acabou.` : done.paradaId === stop.id ? `${capital(host)}: “${done.titulo}: missão cumprida! Leve o seu bento.”${owed}` : `Missão “${done.titulo}” (${done.parada}) cumprida!${owed}`);
-  }
+  const active = [state.aberta, ...Object.values(state.esperando)].filter(Boolean);
+  const scenes = active.length ? await missionScenes(uid, fichaId) : [];
   if (!live()) return;
-  if (state.livreEm > Date.now()) {
-    return showMission(el("p", {}, `Sua última missão não foi cumprida. As casas voltam a pedir ajuda em ${new Date(state.livreEm).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" })}.`));
+  const waiting = [];
+  for (const mission of active) {
+    const { status, cenaId } = missionScene(scenes, mission), late = status === "none" && missionDeadline(mission) <= Date.now();
+    if (status === "approved" || late) {
+      state = await closeMission(fichaId, mission.id, late ? null : catalog.bentos, cenaId);
+      if (!live()) return;
+      const owed = missionRyous(mission) ? ` Peça à ADM os ${ryous(missionRyous(mission))} dela.` : "";
+      say(late ? `O prazo da missão “${mission.titulo}” (${mission.parada}) acabou.` : mission.paradaId === stop.id ? `${capital(host)}: “${mission.titulo}: missão cumprida! Leve o seu bento.”${owed}` : `Missão “${mission.titulo}” (${mission.parada}) cumprida!${owed}`);
+      continue;
+    }
+    if (mission.id === state.aberta?.id) {
+      if (status === "none") continue;
+      state = await changeMissions(fichaId, now => now.aberta?.id === mission.id ? waitMission(now, cenaId) : now);
+      if (!live()) return;
+    }
+    if (state.esperando[mission.id]) waiting.push(waitingLine(mission, status));
   }
-  const open = house.missoes.filter(mission => !state.feitas.includes(mission.id));
-  if (!open.length) return showMission(el("p", {}, `Você já ajudou esta casa em tudo. ${capital(host)} agradece!`));
+  context.waiting = waiting.length ? el("div", { className:"kitchen-waiting" }, waiting) : null;
+  if (state.aberta) return showOpenMission(context, state.aberta);
+  if (state.livreEm > Date.now()) {
+    return showMission(el("p", {}, `Sua última missão não foi cumprida. As casas voltam a pedir ajuda em ${dateTime(state.livreEm)}.`), context.waiting);
+  }
+  if (Object.keys(state.esperando).length >= WAITING_LIMIT) {
+    return showMission(el("p", {}, `Você já tem ${WAITING_LIMIT} missões esperando a ADM. Quando ela avaliar uma, as casas voltam a pedir ajuda.`), context.waiting);
+  }
+  const open = house.missoes.filter(mission => !state.esperando[mission.id] && missionBackAt(state, mission.id) <= Date.now());
+  if (!open.length) {
+    const back = house.missoes.map(mission => missionBackAt(state, mission.id)).filter(time => time > Date.now());
+    return showMission(el("p", {}, `Você já ajudou esta casa em tudo. ${capital(host)} agradece!${back.length ? ` A próxima missão daqui volta em ${dateTime(Math.min(...back))}.` : ""}`), context.waiting);
+  }
   const mission = open[Math.floor(Math.random() * open.length)];
   const bento = catalog.bentos.find(entry => entry.id === bentoRecipeId(mission.rank, house.regiao));
   const message = el("small", { className:"kitchen-message", role:"alert" });
@@ -333,7 +353,7 @@ async function renderMission(context) {
     try {
       const next = await acceptMission({ fichaId, stop, mission, bento });
       if (!live()) return;
-      showOpenMission(context, next.aberta, "none");
+      showOpenMission(context, next.aberta);
       say(`${capital(host)}: “Conto com você! Quando terminar, eu pago ${ryous(missionRyous(next.aberta))}, e um ${bento.nome} é por conta da casa.”`);
     } catch (error) {
       message.textContent = error.message;
@@ -351,9 +371,14 @@ async function renderMission(context) {
     el("p", {}, el("b", {}, "Prazo: "), `${MISSION_HOURS[mission.rank]} horas em tempo real, a partir do aceite. O relógio para quando você envia a cena em Solicitar XP.`),
     el("p", { className:"kitchen-reward" }, el("img", { src:`assets/itens/${bento.sprite}.png`, alt:"" }),
       el("span", {}, "Recompensa: ", el("b", {}, missionPrize({ rank:mission.rank, bento:bento.nome, bentoId:bento.id })), ", entregue quando a ADM aprovar a cena da missão.")),
-    el("div", { className:"kitchen-actions" }, accept, refuse), message);
+    el("div", { className:"kitchen-actions" }, accept, refuse), message, context.waiting);
 }
-function showOpenMission(context, mission, status) {
+const dateTime = time => new Date(time).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" });
+// Missão com a cena enviada. Se a ADM cancelou o pedido, o jogador ainda pode mandar outro dentro do prazo.
+const waitingLine = (mission, status) => el("p", { className:"kitchen-note" }, status === "none"
+  ? `⚠ ${mission.titulo} (${mission.parada}): o pedido foi cancelado. Envie de novo em Solicitar XP até ${dateTime(missionDeadline(mission))}.`
+  : `⏳ ${mission.titulo} (${mission.parada}): cena enviada, esperando a ADM.${owesBento(mission) ? ` Quando ela aprovar, você recebe ${missionPrize(mission)}.` : ""}`);
+function showOpenMission(context, mission) {
   const message = el("small", { className:"kitchen-message", role:"alert" });
   const giveUp = el("button", { type:"button", onclick:async () => {
     if (!giveUp.dataset.sure) {
@@ -373,14 +398,12 @@ function showOpenMission(context, mission, status) {
     el("h3", {}, `📜 Sua missão: ${mission.titulo} `, el("span", { className:"kitchen-rank" }, `Rank ${mission.rank}`)),
     el("p", {}, mission.texto),
     el("p", {}, el("b", {}, "Missão: "), mission.objetivo),
-    status === "pending" ? null : el("p", {}, "⏳ Tempo restante: ", left),
-    el("p", { className:"kitchen-note" }, status === "pending"
-      ? `O relógio parou: a cena já foi enviada e espera a validação. ${owesBento(mission) ? `Quando a ADM aprovar, você recebe ${missionPrize(mission)}` : "Quando a ADM aprovar, a missão se encerra"} e as casas voltam a pedir ajuda.`
-      : `Pedido da casa ${mission.parada}. Escreva a cena, envie em Solicitar XP com esta missão marcada.${owesBento(mission) ? ` Recompensa: ${missionPrize(mission)}, quando a ADM aprovar.` : ""}`),
-    status === "pending" ? null : el("div", { className:"kitchen-actions" },
+    el("p", {}, "⏳ Tempo restante: ", left),
+    el("p", { className:"kitchen-note" }, `Pedido da casa ${mission.parada}. Escreva a cena, envie em Solicitar XP com esta missão marcada.${owesBento(mission) ? ` Recompensa: ${missionPrize(mission)}, quando a ADM aprovar.` : ""} Com a cena enviada, você já pode pegar outra.`),
+    el("div", { className:"kitchen-actions" },
       el("a", { className:"kitchen-primary", href:"solicitar_xp.html" }, "Enviar a cena"), giveUp),
-    message);
-  if (status !== "pending") clock = setInterval(() => {
+    message, context.waiting);
+  clock = setInterval(() => {
     left.textContent = timeLeft(deadline);
     if (deadline > Date.now()) return;
     clearInterval(clock);

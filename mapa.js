@@ -11,7 +11,7 @@ import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap,
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanRuins, clanVillage, LIMPEZAS } from "./mapa-clas.js?v=ruinas1";
-import { openKitchen } from "./cozinha.js?v=missoes1";
+import { openKitchen } from "./cozinha.js?v=missoes2";
 import { startMerchants } from "./mercadores.js?v=mercadores8";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap9";

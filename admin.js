@@ -12,7 +12,7 @@ import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } 
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
-import { endMission, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=2";
+import { activeMission, endMission, isMissionRequest, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=3";
 import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=encontros1";
 import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=1";
 
@@ -3021,7 +3021,7 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       }
       // Só encerra a missão que a cena traz ou que a ADM marcou como cumprida.
       const missions = missionState(playerData), endsMission = mission && (mission.linked || missionDone);
-      if (endsMission && missions.aberta?.id !== mission.open.id) throw new Error("A missão do jogador mudou. Abra a avaliação de novo.");
+      if (endsMission && activeMission(missions, mission.open.id)?.aceitaEm !== mission.open.aceitaEm) throw new Error("A missão do jogador mudou. Abra a avaliação de novo.");
       const newXP = (Number(playerData.xp) || 0) + amount;
       const progression = progressionAfterXP(playerData.nivel, playerData.pontos, newXP);
       const inventorySpends = await Promise.all([...removalQuantities].map(async ([itemId, quantidade]) => {
@@ -3052,11 +3052,11 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         transaction.update(requestRef, { participants: evaluated,
           status: completed ? "completed" : "in_review",
           ...(endsMission ? { missao:{ id:mission.open.id, titulo:mission.open.titulo, objetivo:mission.open.objetivo, parada:mission.open.parada,
-            rank:mission.open.rank, bento:mission.open.bento, fichaId:playerId, cumprida:missionDone } } : {}),
+            rank:mission.open.rank, bento:mission.open.bento, fichaId:playerId, aceitaEm:mission.open.aceitaEm, cumprida:missionDone } } : {}),
           updatedAt: serverTimestamp() });
       }
       transaction.update(player.ref, { xp: newXP, ryous: (Number(playerData.ryous) || 0) + ryous,
-        nivel: progression.level, pontos: progression.points, ...(endsMission ? { missaoParada:endMission(missions, missionDone) } : {}) });
+        nivel: progression.level, pontos: progression.points, ...(endsMission ? { missaoParada:endMission(missions, mission.open.id, missionDone) } : {}) });
       for (const award of inventoryAwards) transaction.set(award.ref, award.data);
       for (const spend of inventorySpends) transaction.update(spend.ref, spend.remaining > 0
         ? { quantidade:spend.remaining } : { vendido:true, vendidoEm:serverTimestamp() });
@@ -4808,8 +4808,9 @@ async function showRequestMission(request, playerId, context) {
   const sent = request.missao?.fichaId === playerId ? request.missao : null;
   show(...(sent ? ["Carregando a missão…"] : []));
   try {
-    const open = missionState((await getDoc(doc(db, "fichas", playerId))).data()).aberta;
-    if (!open || (sent && sent.id !== open.id)) {
+    const missions = missionState((await getDoc(doc(db, "fichas", playerId))).data());
+    const open = sent ? activeMission(missions, sent.id) : missions.aberta;
+    if (!open || (sent && !isMissionRequest(request, open))) {
       show(...(sent ? [`📜 A missão “${sent.titulo}”, da casa ${sent.parada}, já foi encerrada. Nenhuma recompensa será entregue por ela.`] : []));
       return null;
     }

@@ -36,7 +36,7 @@ async function pedir({ comBia = false, comMissao = false, comRota = false, url =
   await p.fill("#scene-url", url);
   await p.fill("#scene-summary", RESUMO);
   if (comBia) await p.locator(`#participants-list input[value="${bia}"]`).check();
-  if (comMissao) await p.locator("#stop-mission-done").check();
+  if (comMissao) await p.locator("#stop-mission-field input").check();
   if (comRota) await p.locator('[data-pending-route][value="rota"]').check();
   await p.click("#request-form button[type=submit]");
   await ate(async () => /enviada|Erro/.test(await p.textContent("#request-message")), "envio do pedido");
@@ -68,6 +68,9 @@ test("jogadora pede XP com outra participante, missão e rota", async () => {
 });
 
 test("ADM aprova: XP, ryous, nível, itens recebidos e gastos, bento da missão", async () => {
+  // Ela já voltou à casa: a missão enviada espera a ADM.
+  const antes = await ler(`fichas/${ana}`), { aberta } = antes.missaoParada;
+  await gravar(`fichas/${ana}`, { ...antes, missaoParada:{ aberta:null, esperando:{ [aberta.id]:{ ...aberta, cenaId:"x" } }, voltam:{}, feitas:[], livreEm:0 } });
   await abrirAvaliacao(ana);
   const p = A.pagina;
   assert.equal(await p.getAttribute("#xp-request-context-link", "href"), CENA);
@@ -97,8 +100,8 @@ test("ADM aprova: XP, ryous, nível, itens recebidos e gastos, bento da missão"
   await confirmar();
   const f = await ate(async () => { const d = await ler(`fichas/${ana}`); return d.xp === 320 && d; }, "XP na ficha");
   assert.deepEqual([f.ryous, f.nivel, f.pontos], [51700, 3, 6], "700 da avaliação e 1.000 da missão E");
-  assert.equal(f.missaoParada.aberta, null);
-  assert.ok(f.missaoParada.feitas.includes("tigela-do-tronco-2"));
+  assert.deepEqual([f.missaoParada.aberta, f.missaoParada.esperando], [null, {}]);
+  assert.ok(f.missaoParada.voltam["tigela-do-tronco-2"] > Date.now() + 29 * 864e5, "volta em 30 dias");
   const itens = await bolsa(ana);
   assert.equal(itens.find(i => i.nome === "Kunai").quantidade, 2);
   assert.equal(itens.find(i => i.nome === "Medalha da caravana").quantidade, 2);

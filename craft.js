@@ -390,7 +390,7 @@ function stopPage(entry) {
         <li><strong>Comprar ingredientes</strong> ${tea ? "com 15% de desconto sobre o preço da loja" : "pelo preço da loja. Nas casas de chá eles saem 15% mais baratos"}.</li>
         <li><strong>Ajudar a casa.</strong> Cada visita sorteia uma missão, e a recompensa é um bento mais ryous (E 1.000, D 4.000, C 10.000) quando a ADM aprova a cena.</li>
       </ul>
-      <h2>Prazo das missões</h2><p>${rankTag("E")} 2 horas · ${rankTag("D")} 6 horas · ${rankTag("C")} 12 horas, em tempo real, a partir do aceite. O relógio para quando você envia a cena em <a href="solicitar_xp.html">Solicitar XP</a>.</p>
+      <h2>Prazo das missões</h2><p>${rankTag("E")} 2 horas · ${rankTag("D")} 6 horas · ${rankTag("C")} 12 horas, em tempo real, a partir do aceite. O relógio para quando você envia a cena em <a href="solicitar_xp.html">Solicitar XP</a>, e você já pode pegar outra missão, com até 2 esperando a ADM. Missão encerrada volta a aparecer depois de 30 dias.</p>
       ${served.length ? `<h2>Bentos feitos aqui</h2><div class="item-gallery">${served.map(bento => `<a class="item-card" href="oficios.html#bento/${encodeURIComponent(bento.id)}"><img class="sprite" src="assets/itens/${esc(bento.sprite)}.png" alt="" loading="lazy" onerror="this.hidden=true"><strong>${esc(bento.nome)}</strong><small>Rank ${esc(bento.rank)}</small></a>`).join("")}</div>` : ""}
       <p><a href="mapa.html">Abrir o mapa do jogo para visitar a casa</a></p>
     </div>${facts([["Quem atende", house ? esc(house.dono[0].toUpperCase() + house.dono.slice(1)) : ""], ["Região", areaLink(entry.area)], ["Categoria", regionLink(zone.categoria)], ["Posição no mapa", `X ${entry.x} · Y ${entry.y}`]])}</div>`;
