@@ -211,3 +211,54 @@ test("jutsu aprendido: o pedido leva a fonte e os fillers, a ADM vê a conta e a
   const jutsu = (await ler(`xp_requests/${enviado.id}`)).jutsu;
   assert.deepEqual([jutsu.status, jutsu.fonte, jutsu.treinos], ["approved", "mestre", [CENA]]);
 });
+
+test("invocação usada: a ADM vê só as da ficha, e o contrato novo fica à parte", async () => {
+  const comContrato = async (uid, dados) => gravar(`fichas/${uid}`, { ...await ler(`fichas/${uid}`), ...dados });
+  await comContrato(ana, { Familia_Invocação:{ Terra:[{ id:"morcego", name:"Morcego", afinidade:40, papel:"lider" }] } });
+  await comContrato(bia, { Familia_Invocação:{ Errante:[{ id:"cobra", name:"Cobra", afinidade:1 }], Outra:[{ id:"sapo", name:"Sapo", afinidade:5 }] } });
+  // Sobra de outro teste: um pedido só na tela.
+  for (const { id, ...resto } of (await listar("xp_requests")).filter(r => r.status === "pending")) await gravar(`xp_requests/${id}`, { ...resto, status:"cancelled" });
+  await pedir({ comBia:true });
+  await abrirAvaliacao(ana);
+  const p = A.pagina;
+  const nomes = () => p.locator("#xp-invocation-list input").evaluateAll(caixas => caixas.map(c => c.value));
+  await p.check("#xp-used-invocation");
+  assert.deepEqual(await nomes(), ["morcego"]);
+  assert.ok(await p.isChecked('#xp-invocation-list input[value="morcego"]'), "com uma só, já vem marcada");
+  assert.match(await p.textContent("#xp-invocation-list"), /afinidade 40/);
+  if (process.env.FOTOS) await p.locator("#xp-form").screenshot({ path:`${process.env.FOTOS}/xp-invocacao.png` });
+
+  // Trocar de jogador troca a lista. No limite de contratos, não há contrato novo a firmar.
+  await p.locator(`.btn-evaluate-xp[data-player-id="${bia}"]`).evaluate(botao => botao.click());
+  await ate(async () => await p.inputValue("#xp-player") === bia, "avaliação da Bia");
+  await p.locator("#xp-used-invocation").setChecked(true);
+  assert.deepEqual((await nomes()).sort(), ["cobra", "sapo"]);
+  assert.equal(await p.isVisible("#xp-invocation-nova"), false);
+  assert.match(await p.textContent("#xp-invocation-limite"), /2 contratos/);
+  if (process.env.FOTOS) await p.locator("#invocation-selector").screenshot({ path:`${process.env.FOTOS}/xp-invocacao-duas.png` });
+
+  // Sem marcar nenhuma, a avaliação não segue.
+  await p.fill("#xp-amount", "100");
+  await p.locator("#xp-submit:not([disabled])").click();
+  await ate(async () => /Marque qual invocação/.test(await p.textContent("#xp-error")), "pede a invocação");
+  await p.check('#xp-invocation-list input[value="sapo"]');
+  await p.locator("#xp-submit:not([disabled])").click();
+  const daBia = await ate(async () => { const f = (await ler(`fichas/${bia}`)).Familia_Invocação; return f.Outra[0].afinidade === 55 && f; }, "afinidade do Sapo");
+  assert.equal(daBia.Errante[0].afinidade, 1);
+  assert.ok(!daBia.Fogo?.length, "o contrato não foi duplicado em outra família");
+
+  // Contrato novo firmado na cena.
+  await ate(async () => (await p.textContent("#xp-message")).trim(), "XP da Bia");
+  await abrirAvaliacao(ana);
+  await p.check("#xp-used-invocation");
+  await p.click("#xp-invocation-nova summary");
+  const novas = await p.locator("#xp-invocation-new option").evaluateAll(o => o.map(x => x.value));
+  assert.ok(novas.includes("cobra") && !novas.includes("morcego") && !novas.includes("abeille-royale"));
+  await p.selectOption("#xp-invocation-new", "cobra");
+  if (process.env.FOTOS) await p.locator("#invocation-selector").screenshot({ path:`${process.env.FOTOS}/xp-invocacao-nova.png` });
+  await p.fill("#xp-amount", "100");
+  await p.locator("#xp-submit:not([disabled])").click();
+  const daAna = await ate(async () => { const f = (await ler(`fichas/${ana}`)).Familia_Invocação; return f.Errante?.length && f; }, "contrato novo da Ana");
+  assert.equal(daAna.Terra[0].afinidade, 65);
+  assert.deepEqual([daAna.Errante[0].id, daAna.Errante[0].afinidade], ["cobra", 25]);
+});

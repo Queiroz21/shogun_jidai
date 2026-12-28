@@ -2383,9 +2383,7 @@ function setupXPForm() {
   // Atualiza validação quando muda o select de jogador
   document.getElementById("xp-player").addEventListener("change", (e) => {
     updateFormValidity();
-    // Carregar invocações do jogador quando selecionado
-    const playerId = e.target.value;
-    if (playerId) loadPlayerInvocations(playerId);
+    if (document.getElementById("xp-used-invocation").checked) mostrarInvocacoesDaFicha(e.target.value);
   });
   document.getElementById("xp-request-context-clear").addEventListener("click", () => clearXPRequestContext());
 
@@ -2403,11 +2401,7 @@ function setupXPForm() {
   if (xpUsedCheckbox) {
     xpUsedCheckbox.addEventListener("change", (e) => {
       toggleInvocationsDisplay(e.target.checked);
-      // if showing, ensure the select is populated for the currently selected player
-      if (e.target.checked) {
-        const playerId = document.getElementById("xp-player")?.value;
-        if (playerId) loadPlayerInvocations(playerId);
-      }
+      if (e.target.checked) mostrarInvocacoesDaFicha(document.getElementById("xp-player").value);
     });
   }
 
@@ -2420,59 +2414,6 @@ function setupXPForm() {
   // Close button inside details
   const xpCloseDetails = document.getElementById('xp-open-full');
   if (xpCloseDetails) xpCloseDetails.addEventListener('click', () => { if (xpFormDetails) xpFormDetails.style.display = 'none'; });
-
-  // Handler do select de invocação para popular região/família
-  const xpInvEl = document.getElementById("xp-invocation");
-  if (xpInvEl) xpInvEl.addEventListener("change", () => {
-    populateInvocationRegions();
-    // update region/family visibility based on selected invocation(s)
-    updateRegionFamilyFromSelection();
-  });
-
-  function hideRegionFamilyContainers(hide) {
-    const regionSel = document.getElementById('xp-inv-region');
-    const familySel = document.getElementById('xp-inv-family');
-    if (regionSel) {
-      const rgContainer = regionSel.closest('.form-group') || regionSel.parentElement;
-      if (rgContainer) rgContainer.style.display = hide ? 'none' : '';
-    }
-    if (familySel) {
-      const famContainer = familySel.closest('.form-group') || familySel.parentElement;
-      if (famContainer) famContainer.style.display = hide ? 'none' : '';
-    }
-  }
-
-  function updateRegionFamilyFromSelection() {
-    const sel = document.getElementById('xp-invocation');
-    if (!sel) return;
-    const opts = Array.from(sel.selectedOptions).map(o => o.value).filter(Boolean);
-    if (opts.length !== 1) {
-      // hide region/family when none or multiple selected
-      hideRegionFamilyContainers(true);
-      return;
-    }
-    const selectedInvId = opts[0];
-    // find in invocationsList
-    const inv = invocacoesParaFichas().find(i => (i.id === selectedInvId) || (i.name === selectedInvId) || (String(i) === selectedInvId));
-    if (!inv) {
-      hideRegionFamilyContainers(true);
-      return;
-    }
-    // ensure region select is populated
-    populateInvocationRegions();
-    // show containers
-    hideRegionFamilyContainers(false);
-    // set region if available
-    if (inv.region) {
-      const regionSel = document.getElementById('xp-inv-region');
-      if (regionSel) regionSel.value = inv.region;
-      populateInvocationFamilies();
-      if (inv.family) {
-        const famSel = document.getElementById('xp-inv-family');
-        if (famSel) famSel.value = inv.family;
-      }
-    }
-  }
 
   // Handler do select de região para popular família (apenas se o select existir)
   const xpInvRegionEl = document.getElementById("xp-inv-region");
@@ -2709,10 +2650,10 @@ function setupXPForm() {
     let invocationRegion = null;
     let invocationFamily = null;
     if (usedInvocation) {
-      const selectElement = document.getElementById("xp-invocation");
-      const selectedOptions = selectElement.selectedOptions;
-      for (let i = 0; i < selectedOptions.length; i++) {
-        if (selectedOptions[i].value) invocationsUsed.push(selectedOptions[i].value);
+      invocationsUsed = invocacoesMarcadas();
+      if (!invocationsUsed.length) {
+        showXPError("Marque qual invocação foi usada ou desmarque ‘Usou Invocação?’ antes de confirmar o XP.");
+        return;
       }
       invocationRegion = getXPRegionValue();
       invocationFamily = getXPFamilyValue();
@@ -2796,51 +2737,61 @@ function setupXPForm() {
 }
 
 /* =========================================================
-   CARREGA INVOCAÇÕES DO JOGADOR
+   INVOCAÇÕES DA FICHA NO FORM DE XP
 ========================================================= */
-async function loadPlayerInvocations(playerId) {
-  try {
-    const playerRef = doc(db, "fichas", playerId);
-    const playerSnap = await getDoc(playerRef);
-    if (!playerSnap.exists()) return;
-    const playerData = playerSnap.data();
+// Mostra só o que a ficha tem: contratos firmados e as famílias que nascem com o clã dela.
+function mostrarInvocacoesDaFicha(playerId) {
+  const lista = document.getElementById("xp-invocation-list");
+  const novo = document.getElementById("xp-invocation-nova");
+  const novoSelect = document.getElementById("xp-invocation-new");
+  const avisoLimite = document.getElementById("xp-invocation-limite");
+  const data = players.find(p => p.id === playerId);
+  const aviso = texto => { const p = document.createElement("p"); p.textContent = texto; lista.replaceChildren(p); };
 
-    // Animais já cadastrados na ficha.
-    const familiaInvocacao = playerData.Familia_Invocação || {};
-    const registered = new Set();
+  novo.open = false;
+  novo.hidden = true;
+  avisoLimite.hidden = true;
+  novoSelect.replaceChildren(new Option("Nenhum", ""));
+  if (!data) return aviso("Escolha o jogador para ver as invocações dele.");
 
-    for (const familia in familiaInvocacao) {
-      if (Array.isArray(familiaInvocacao[familia])) {
-        familiaInvocacao[familia].forEach(inv => {
-          if (inv?.id) registered.add(inv.id);
-          if (inv?.name) registered.add(inv.name);
-        });
-      }
-    }
+  const contratos = contratosDaFicha(data);
+  const registros = Object.values(data.Familia_Invocação || {}).filter(Array.isArray).flat();
+  const catalogo = invocacoesParaFichas();
+  const daFicha = catalogo.filter(def => contratos.has(normCla(def.id)));
 
-    const select = document.getElementById("xp-invocation");
-    if (!select) return;
-    select.innerHTML = '<option value="">-- Selecione --</option>';
+  if (!daFicha.length) aviso(`${data.nick || "Esta ficha"} ainda não tem contrato de invocação.`);
+  else lista.replaceChildren(...daFicha.map(def => {
+    const registro = registros.find(r => mesmoAnimal(r, def));
+    const cartao = document.createElement("label");
+    cartao.className = "xp-invocacao";
+    const caixa = document.createElement("input");
+    caixa.type = "checkbox";
+    caixa.value = def.id || def.name;
+    caixa.checked = daFicha.length === 1;
+    const texto = document.createElement("span");
+    const detalhe = document.createElement("small");
+    detalhe.textContent = [def.family, registro ? `afinidade ${Number(registro.afinidade || 0)}` : "nasce com o clã"].filter(Boolean).join(" · ");
+    texto.append(def.name || def.id, detalhe);
+    cartao.append(caixa, texto);
+    return cartao;
+  }));
 
-    const catalogoFichas = invocacoesParaFichas();
-    if (!catalogoFichas.length) {
-      select.innerHTML = '<option disabled>Nenhum animal disponível no catálogo</option>';
-      return;
-    }
-
-    catalogoFichas.forEach(inv => {
-      const opt = document.createElement("option");
-      const val = inv.id || inv.name;
-      const label = inv.rotulo || inv.name || inv.id;
-      opt.value = val;
-      opt.textContent = registered.has(inv.id) || registered.has(inv.name)
-        ? `✓ ${label} (cadastrado)`
-        : `＋ ${label} (será cadastrado)`;
-      select.appendChild(opt);
-    });
-  } catch (err) {
-
+  const limite = limiteContratos(data);
+  if (contratos.size >= limite) {
+    avisoLimite.textContent = `Já usa os ${limite} contratos que pode ter.`;
+    avisoLimite.hidden = false;
+    return;
   }
+  catalogo
+    .filter(def => !contratos.has(normCla(def.id)) && (!def.claExclusivo || normCla(def.claExclusivo) === normCla(data.cla)))
+    .forEach(def => novoSelect.add(new Option(def.rotulo || def.name || def.id, def.id || def.name)));
+  novo.hidden = false;
+}
+
+function invocacoesMarcadas() {
+  const usadas = [...document.querySelectorAll("#xp-invocation-list input:checked")].map(caixa => caixa.value);
+  const nova = document.getElementById("xp-invocation-new").value;
+  return nova ? [...usadas, nova] : usadas;
 }
 
 /* =========================================================
@@ -3104,7 +3055,8 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
             familiaInvocacao[family] = [];
           }
 
-          let animal = familiaInvocacao[family].find(item =>
+          // O contrato pode estar guardado em outra família: procura na ficha toda para não duplicar.
+          let animal = Object.values(familiaInvocacao).filter(Array.isArray).flat().find(item =>
             item.id === definition.id || item.name === definition.name
           );
 

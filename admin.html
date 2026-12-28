@@ -120,6 +120,23 @@
 
     #xp-comment { min-height: 160px; }
 
+    /* Invocações da ficha no form de XP */
+    .xp-marcar { display: flex !important; align-items: center; gap: 8px; cursor: pointer; }
+    .xp-marcar input { width: auto; flex: none; }
+    .xp-invocacoes { margin: 0 0 20px; padding: 12px; border: 1px solid rgba(74, 170, 255, 0.3); border-radius: 6px; }
+    .xp-invocacoes legend { padding: 0 6px; color: #4af; font-weight: 500; }
+    .xp-invocacoes small { display: block; margin-top: 6px; color: #9fb4ce; }
+    .xp-invocacoes p { margin: 0; color: #9fb4ce; }
+    #xp-invocation-list { display: grid; gap: 8px; }
+    .xp-invocacao { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(74, 170, 255, 0.3); border-radius: 6px; background: rgba(10, 20, 50, 0.5); cursor: pointer; }
+    .xp-invocacao:has(input:checked) { border-color: #4af; background: rgba(74, 170, 255, 0.18); }
+    .xp-invocacao input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #4af; }
+    .xp-invocacao span { flex: 1; min-width: 0; text-align: left; }
+    .xp-invocacao small { margin: 2px 0 0; }
+    #xp-invocation-nova { margin-top: 12px; }
+    #xp-invocation-nova summary { color: #4af; cursor: pointer; }
+    #xp-invocation-new { width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid rgba(74, 170, 255, 0.3); border-radius: 6px; background: #0a1432; color: #eee; font: inherit; box-sizing: border-box; }
+
     .form-container {
       background: rgba(5, 10, 25, 0.92);
       border: 1px solid #4af;
@@ -458,29 +475,30 @@
           </div>
 
           <div class="form-group">
-            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <label class="xp-marcar">
               <input type="checkbox" id="xp-used-invocation" />
               <span>Usou Invocação?</span>
             </label>
           </div>
 
           <div id="invocation-selector" style="display: none;">
-            <div class="form-group">
-              <label for="xp-invocation">Quais animais foram usados? (pode selecionar múltiplos)</label>
-              <select id="xp-invocation" multiple>
-                <option value="">Carregando...</option>
-              </select>
-              <small style="display:block; margin-top:6px; color:#9fb4ce;">
-                Um animal ainda não cadastrado será adicionado à ficha ao salvar o XP.
-              </small>
-            </div>
+            <fieldset class="xp-invocacoes">
+              <legend>Qual invocação foi usada?</legend>
+              <div id="xp-invocation-list"></div>
+              <details id="xp-invocation-nova">
+                <summary>Firmou contrato novo nesta cena?</summary>
+                <select id="xp-invocation-new" aria-label="Invocação do contrato novo"></select>
+                <small>Entra na ficha como líder ao salvar o XP. Para aluno de outro jogador, use a aba “Adicionar Invocação ao Jogador”.</small>
+              </details>
+              <small id="xp-invocation-limite" hidden></small>
+            </fieldset>
 
             <!-- Região/Família removidas por solicitação -->
           </div>
 
           <div id="tree-bonus-section" style="display: none; margin-top: 12px;">
             <div class="form-group">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <label class="xp-marcar">
                 <input type="checkbox" id="xp-add-tree-bonus" />
                 <span>Adicionar Bônus em Árvore?</span>
               </label>
@@ -505,7 +523,7 @@
           <!-- Seção de Items -->
           <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(74, 170, 255, 0.2);">
             <div class="form-group">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <label class="xp-marcar">
                 <input type="checkbox" id="xp-conseguiu-item" />
                 <span>Conseguiu Item? ➕</span>
               </label>
@@ -538,7 +556,7 @@
           <!-- Seção de Items para Vender/Craftear -->
           <div style="margin-top: 12px;">
             <div class="form-group">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <label class="xp-marcar">
                 <input type="checkbox" id="xp-gastou-item" />
                 <span>Gastou Item? (Craft/Venda) ➖</span>
               </label>
@@ -566,7 +584,7 @@
           <!-- AP e Fama da cena (admin-reputacao.js) -->
           <div style="margin-top: 12px;">
             <div class="form-group">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <label class="xp-marcar">
                 <input type="checkbox" id="xp-valeu-ap" />
                 <span>Valeu AP em uma vila? 🏯</span>
               </label>
@@ -589,7 +607,7 @@
           </div>
           <div style="margin-top: 12px;">
             <div class="form-group">
-              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <label class="xp-marcar">
                 <input type="checkbox" id="xp-valeu-fama" />
                 <span>Valeu Fama no submundo? 🌑</span>
               </label>
@@ -1175,7 +1193,7 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=missoes2"></script>
+  <script type="module" src="admin.js?v=invocacao1"></script>
   <script type="module" src="admin-submundo.js?v=2"></script>
   <script type="module" src="admin-territorios.js?v=2"></script>
   <script type="module" src="admin-shogunito.js?v=consumo1"></script>
