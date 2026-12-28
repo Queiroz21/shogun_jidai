@@ -113,6 +113,8 @@ dd:last-child { margin-bottom: 0; }
 .index { list-style: none; padding: 0; border-top: 1px solid var(--line); }
 .index li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .index p { margin: .25rem 0 0; color: var(--muted); }
+.site-results-more { margin: .25rem 0 1rem; padding: .4rem .8rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--surface); color: var(--accent); font: inherit; cursor: pointer; }
+.site-results-more:hover { border-color: var(--accent); }
 .pagination { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .pagination button { padding: .4rem .7rem; border: 1px solid #625c51; background: var(--surface); color: var(--text); font: inherit; }
 .pagination button:disabled { opacity: .5; }

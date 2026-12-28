@@ -258,4 +258,4 @@ async function mountCatalog() {
   }
 }
 
-if (typeof document !== "undefined") mountCatalog();
+if (typeof document !== "undefined" && document.getElementById("catalog-results")) mountCatalog();

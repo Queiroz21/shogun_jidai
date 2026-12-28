@@ -138,7 +138,7 @@ function matchingArticles(section = currentSection, selections = activeFilters()
   const query = normalized(queries[section]);
   const byName = [], byUser = [];
   for (const article of articles) {
-    if (section !== "inicio" && sectionOf(article) !== section) continue;
+    if (sectionOf(article) !== section) continue;
     const named = searchText.get(article.id).includes(query);
     if (!named && !userText.get(article.id)?.includes(query)) continue;
     if (section === "jutsus" && !selections.every(([id, value]) => facetValues[id](article).includes(value))) continue;
@@ -339,9 +339,10 @@ function perksSection(article) {
 function renderNavigation(currentId, matches, currentArticle) {
   navigation.replaceChildren();
   if (currentSection === "inicio" && !normalized(queries.inicio)) {
-    searchStatus.textContent = "A busca procura em Jutsus e Skills.";
+    searchStatus.textContent = "Procura em todo o site: regras, clãs, jutsus, skills, itens, bichos, lugares e invocações.";
     return;
   }
+  if (currentSection === "inicio") return;
   const entries = currentArticle && (!wantsUnranked() || matches.includes(currentArticle))
     ? [currentArticle] : matches.slice(0, 7);
   for (const article of entries) {
@@ -397,15 +398,86 @@ function renderResults(matches) {
   renderPagination(matches.length);
 }
 
+let siteSearch;
+let siteSearchJob;
+const openGroups = new Set();
+
+function loadSiteSearch() {
+  siteSearchJob ??= import("./busca-geral.js?v=1").then(async search => {
+    const { entradas, faltou } = await search.carregarBusca(articles);
+    siteSearch = { ...search, entradas, faltou };
+  }).catch(error => {
+    console.warn("A busca do site não abriu", error);
+    siteSearch = { error: true };
+  }).finally(() => {
+    if (siteSearch.error || siteSearch.faltou) siteSearchJob = undefined;
+    if (currentSection === "inicio" && normalized(queries.inicio)) renderPage();
+  });
+}
+
+function renderSiteResults() {
+  if (!siteSearch) {
+    searchStatus.textContent = "Procurando em todo o site…";
+    articlePanel.append(element("p", "Procurando em todo o site…", "intro"));
+    loadSiteSearch();
+    return;
+  }
+  if (siteSearch.error) {
+    searchStatus.textContent = "A busca não abriu.";
+    articlePanel.append(element("p", "A busca não abriu agora. Recarregue a página para tentar de novo.", "intro"));
+    return;
+  }
+  const { grupos, total, parcial, termos } = siteSearch.buscarTudo(siteSearch.entradas, queries.inicio);
+  searchStatus.textContent = total === 1 ? "1 resultado" : `${total} resultados`;
+  if (!total) {
+    articlePanel.append(element("p", "Nada encontrado com essa palavra. Tente outra ou pergunte ao Shogunito pelo botão ? da Wiki.", "intro"));
+    return;
+  }
+  if (parcial) articlePanel.append(element("p", "Nada tem todas essas palavras juntas. Estes são os mais próximos.", "intro"));
+  if (siteSearch.faltou) articlePanel.append(element("p", "Uma parte do site não abriu e ficou fora desta busca. Recarregue a página para tentar de novo."));
+  const limit = 6;
+  for (const { nome, itens } of grupos) {
+    const section = element("section", "", "site-results");
+    section.dataset.semLinksCla = "";
+    section.append(element("h2", `${nome} (${itens.length})`));
+    const list = element("ul", "", "index");
+    const addItems = entries => {
+      for (const entry of entries) {
+        const item = element("li");
+        const target = element("a", entry.nome);
+        target.href = entry.url;
+        item.append(target);
+        if (entry.tipo) item.append(element("div", entry.tipo, "japanese-name"));
+        if (entry.texto) item.append(element("p", siteSearch.trecho(entry.texto, termos)));
+        list.append(item);
+      }
+    };
+    addItems(openGroups.has(nome) ? itens : itens.slice(0, limit));
+    section.append(list);
+    if (itens.length > limit && !openGroups.has(nome)) {
+      const more = element("button", `Ver todos os ${itens.length}`, "site-results-more");
+      more.type = "button";
+      more.addEventListener("click", () => {
+        openGroups.add(nome);
+        more.remove();
+        addItems(itens.slice(limit));
+        list.children[limit].querySelector("a").focus();
+      });
+      section.append(more);
+    }
+    articlePanel.append(section);
+  }
+}
+
 // Página inicial: endereço sem "#", com os Primeiros passos e sem catálogo aberto.
-function renderHome(matches) {
+function renderHome() {
   document.title = "Shogun Jidai | Wiki do RPG";
   const heading = element("h1", "Bem-vindos ao Shogun Jidai!");
   heading.tabIndex = -1;
   if (normalized(queries.inicio)) {
-    heading.textContent = "Resultados na Wiki";
+    heading.textContent = "Resultados no site";
     articlePanel.append(heading);
-    renderResults(matches);
+    renderSiteResults();
     return;
   }
   const intro = element("div", "", "home-intro");
@@ -474,17 +546,17 @@ function renderPage() {
     else link.removeAttribute("aria-current");
   }
   filterPanel.hidden = currentSection !== "jutsus";
-  search.placeholder = { inicio: "Jutsu, Skill ou personagem", skills: "Nome da Skill ou área" }[currentSection]
+  search.placeholder = { inicio: "Digite uma palavra", skills: "Nome da Skill ou área" }[currentSection]
     ?? "Jutsu, personagem ou estilo";
   const selections = activeFilters();
   if (wantsUnranked() && rankListState === "idle") loadRankedJutsus();
-  const matches = matchingArticles(currentSection, selections);
+  const matches = currentSection === "inicio" ? [] : matchingArticles(currentSection, selections);
   if (currentSection === "jutsus") updateFilterOptions(selections);
   renderNavigation(id, matches, article);
   articlePanel.replaceChildren();
 
   if (section === "inicio") {
-    renderHome(matches);
+    renderHome();
     return;
   }
   if (!article) {
@@ -708,8 +780,14 @@ function renderPage() {
   articlePanel.append(content);
 }
 
+search.addEventListener("focus", () => { if (currentSection === "inicio") loadSiteSearch(); });
 search.addEventListener("input", () => {
   queries[currentSection] = search.value;
+  if (currentSection === "inicio") {
+    openGroups.clear();
+    // Guardada na aba: ao voltar de um resultado, a busca continua lá.
+    history.replaceState({ ...history.state, busca: search.value }, "");
+  }
   resetResults();
 });
 window.addEventListener("hashchange", () => {
@@ -717,5 +795,10 @@ window.addEventListener("hashchange", () => {
   renderPage();
   window.scrollTo(0, 0);
 });
+// O que a pessoa digitou antes de o catálogo abrir também vale.
+if (!location.hash) {
+  search.value = queries.inicio = search.value || history.state?.busca || "";
+  if (search.value) history.replaceState({ ...history.state, busca: search.value }, "");
+}
 renderPage();
 if (location.protocol !== "file:") loadRankedJutsus();
