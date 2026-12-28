@@ -725,6 +725,49 @@ li.marcada .merchant-image i:nth-of-type(3) { left:72%; animation-delay:-2s; }
 #merchant-dialog.negro .merchant-road { height:132px; background:radial-gradient(circle at 82% 26%,#b9ffd0 0 15px,#4fd07f66 16px,transparent 60px),linear-gradient(#0a1a14 0 60%,#101a12 60% 76%,#1a1712 76%); }
 #merchant-dialog.negro .merchant-cart { width:216px; height:108px; }
 @media (prefers-reduced-motion:reduce) { .merchant-pin.negro, #merchant-dialog.negro li.marcada, #merchant-dialog.negro li.marcada :is(img, i, .merchant-image) { animation:none; } .merchant-pin.negro, li.marcada .merchant-image { filter:drop-shadow(0 0 5px #5dff94); } }
+/* Vitrine: as peças marcadas são maiores que os itens comuns, e as raras (A e S) têm um brilho que passa. */
+#merchant-dialog li.marcada { position:relative; grid-template-columns:96px 1fr auto; padding:12px 10px; overflow:hidden; }
+#merchant-dialog li.marcada .merchant-image { display:grid; place-items:center; width:96px; height:96px; border-radius:10px; background:radial-gradient(circle,#5dff9440,#0000 70%); }
+#merchant-dialog li.marcada img { width:88px; height:88px; image-rendering:pixelated; }
+#merchant-dialog li.marcada strong { font-size:17px; color:#fff; }
+#merchant-dialog li .merchant-seal { width:max-content; max-width:100%; margin-bottom:3px; padding:1px 8px; border-radius:99px; background:#1f5a37; color:#e4ffec; font-size:11px; font-weight:bold; }
+#merchant-dialog li:is(.rank-a, .rank-s) { border-width:2px; }
+#merchant-dialog li.rank-s { border-color:#ffd56a; }
+#merchant-dialog li.rank-s .merchant-seal { background:#ffd56a; color:#241703; }
+#merchant-dialog li:is(.rank-a, .rank-s)::before { content:""; position:absolute; inset:0 auto 0 -45%; width:35%; background:linear-gradient(100deg,#fff0,#ffffff26,#fff0); pointer-events:none; animation:merchant-shine 5s ease-in-out infinite; }
+@keyframes merchant-shine { 0%,55% { transform:none; } 100% { transform:translateX(560%); } }
+.fx-raio img { animation:fx-raio 3.2s linear infinite; }
+@keyframes fx-raio { 0%,70%,76%,100% { filter:none; } 72%,79% { filter:brightness(2.1) drop-shadow(0 0 9px #dcd0ff); } }
+@media (max-width:520px) {
+  #merchant-dialog li.marcada { grid-template-columns:84px 1fr; }
+  #merchant-dialog li.marcada .merchant-image { width:84px; height:84px; }
+  #merchant-dialog li.marcada img { width:80px; height:80px; }
+}
+@media (prefers-reduced-motion:reduce) { #merchant-dialog li.marcada::before { display:none; } }
+/* Barqueiro do contrabando: mesma banca do mercado negro, em roxo de fogo-fátuo */
+#merchant-routes path.contrabando { stroke:#b99bff; }
+.merchant-pin.contrabando { animation-name:merchant-aura-mar; }
+.merchant-pin.contrabando span { color:#d9c9ff; }
+@keyframes merchant-aura-mar { from { filter:drop-shadow(0 0 2px #7450d6); } to { filter:drop-shadow(0 0 9px #b99bff); } }
+#merchant-dialog.contrabando { color:#e2ddf0; background:#0d0b16; border-color:#4a3a7a; }
+#merchant-dialog.contrabando header { background:#1d1536; }
+#merchant-dialog.contrabando h3, #merchant-dialog.contrabando .merchant-rank, #merchant-dialog.contrabando .merchant-message { color:#cdb8ff; }
+#merchant-dialog.contrabando .merchant-message { background:#0f0c1a; border-color:#5a449c; }
+#merchant-dialog.contrabando .merchant-speech { color:#c6bbe2; }
+#merchant-dialog.contrabando .merchant-note, #merchant-dialog.contrabando li small { color:#a79cc6; }
+#merchant-dialog.contrabando li p { color:#d2cbe4; }
+#merchant-dialog.contrabando li .merchant-curse { color:#ffb27d; }
+#merchant-dialog.contrabando li .merchant-effect { color:#d3c0ff; }
+#merchant-dialog.contrabando button { border-color:#5a449c; background:#1f1838; }
+#merchant-dialog.contrabando button.certeza { border-color:#cdb8ff; background:#cdb8ff; color:#0d0b16; }
+#merchant-dialog.contrabando li.marcada { border-color:#6d55b4; background:linear-gradient(100deg,#1e1638,#13101f 55%); animation-name:merchant-border-mar; }
+#merchant-dialog.contrabando li.marcada .merchant-image { animation-name:merchant-aura-mar; background:radial-gradient(circle,#b99bff4d,#0000 70%); }
+#merchant-dialog.contrabando li .merchant-seal { background:#4b369a; color:#f1ebff; }
+#merchant-dialog.contrabando li.rank-s { border-color:#ffd56a; }
+#merchant-dialog.contrabando li.rank-s .merchant-seal { background:#ffd56a; color:#241703; }
+#merchant-dialog.contrabando li.marcada .merchant-image i { background:radial-gradient(circle,#efe6ff,#b99bff 45%,#b99bff00 72%); }
+@keyframes merchant-border-mar { to { box-shadow:0 0 12px #b99bff66; } }
+#merchant-dialog.contrabando .merchant-road { background:radial-gradient(circle at 18% 26%,#e9e0ff 0 13px,#9a7fe066 14px,transparent 54px),linear-gradient(#100d20 0 62%,#14223a 62% 84%,#0c1626 84%); }
 /* Vila alheia: janela de fora e espionagem */
 #closed-village { box-sizing:border-box; width:min(440px,calc(100% - 28px)); max-height:calc(100dvh - 28px); overflow-y:auto; color:#fff; background:#1a1226; border:1px solid #b18abb; border-radius:12px; }
 #closed-village::backdrop { background:rgba(0,0,0,.72); }

@@ -1,5 +1,5 @@
 """Sprites dos mercadores do mapa mundi: carroça puxada por boi (e barco), 4 quadros de 48x30 lado a lado, virados para a direita.
-O mercado negro tem quadros de 72x36.
+O mercado negro e o contrabando têm quadros de 72x36.
 Uso: python tools/mercadores/gerar-sprites.py  ->  assets/map-icons/mercadores/<cor>.png"""
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -17,6 +17,7 @@ AWNING = {
     "dourado": ("#f2cd6a", "#d29f38", "#94691f"),
     "azul": ("#86b4dc", "#5484b8", "#365a86"),
     "roxo": ("#b088cc", "#83589f", "#583a70"),
+    "laranja": ("#f0a45a", "#c9642c", "#833a1a"),
 }
 STEP = [0, 1, 2, 1]  # abertura das pernas em cada quadro
 
@@ -233,17 +234,77 @@ def black_wagon(frame):
     return outline(img)
 
 
+def ghost_boat(frame):
+    """Barco do contrabando: casco negro remendado, velas rasgadas, lanternas de fogo-fátuo e um barqueiro sem rosto."""
+    img = Image.new("RGBA", (72, 36))
+    d = ImageDraw.Draw(img)
+    up = [0, 0, 1, 1][frame]
+    hull, hull_l, hull_d, sail, sail_d, glow = "#2a2430", "#4a4056", "#17131c", "#4b4358", "#2f2939", "#b99bff"
+    # mastros e vergas
+    for x in (26, 45):
+        d.line([x, 2 + up, x, 24 + up], fill="#3a2c26", width=2)
+    d.line([16, 4 + up, 37, 4 + up], fill="#3a2c26")
+    d.line([38, 7 + up, 55, 7 + up], fill="#3a2c26")
+    # velas rasgadas, a barra de baixo balança com o vento
+    s = STEP[frame] - 1
+    d.polygon([(17, 5 + up), (36, 5 + up), (37, 15 + up), (33 + s, 19 + up), (30, 14 + up), (26 + s, 20 + up), (22, 15 + up), (18 + s, 19 + up), (16, 13 + up)], fill=sail)
+    d.polygon([(39, 8 + up), (54, 8 + up), (55, 15 + up), (51 + s, 19 + up), (48, 15 + up), (44 + s, 20 + up), (40, 15 + up)], fill=sail)
+    d.line([17, 6 + up, 16, 13 + up], fill=sail_d, width=2)
+    d.line([39, 9 + up, 40, 14 + up], fill=sail_d, width=2)
+    # caveira pintada na vela maior e furos
+    d.rectangle([24, 8 + up, 29, 11 + up], fill="#cfc8da")
+    d.rectangle([25, 12 + up, 28, 13 + up], fill="#cfc8da")
+    d.point([25, 10 + up], fill=hull_d)
+    d.point([28, 10 + up], fill=hull_d)
+    d.rectangle([49, 11 + up, 50, 12 + up], fill=(0, 0, 0, 0))
+    # carga coberta por lona e barris
+    d.polygon([(30, 25 + up), (32, 20 + up), (41, 20 + up), (43, 25 + up)], fill="#4a4a3a")
+    d.line([34, 20 + up, 33, 25 + up], fill="#6b6b52")
+    d.line([39, 20 + up, 40, 25 + up], fill="#6b6b52")
+    d.rectangle([48, 21 + up, 51, 25 + up], fill="#6a4a30")
+    d.line([48, 23 + up, 51, 23 + up], fill="#9aa0ac")
+    # barqueiro encapuzado com o remo comprido
+    d.line([8, 11 + up, 15 + s, 33], fill="#6a5140")
+    d.polygon([(12, 13 + up), (9, 17 + up), (8, 25 + up), (16, 25 + up), (15, 17 + up)], fill="#15121b")
+    d.line([9, 17 + up, 8, 25 + up], fill="#3a3148")
+    d.rectangle([11, 15 + up, 13, 17 + up], fill="#07060a")
+    if frame != 3:
+        d.point([11, 16 + up], fill=glow)
+        d.point([13, 16 + up], fill=glow)
+    # casco com proa alta, remendos e pregos
+    d.polygon([(2, 20 + up), (6, 25 + up), (58, 25 + up), (66, 15 + up), (69, 14 + up), (62, 27 + up), (56, 32 + up), (10, 32 + up)], fill=hull)
+    d.line([6, 25 + up, 58, 25 + up], fill=hull_l)
+    d.line([58, 25 + up, 66, 15 + up], fill=hull_l)
+    d.line([8, 29 + up, 59, 29 + up], fill=hull_d)
+    for x, y in ((18, 26), (38, 28), (52, 26)):
+        d.rectangle([x, y + up, x + 5, y + 2 + up], fill="#5a4636")
+        d.point([x, y + up], fill="#9aa0ac")
+        d.point([x + 5, y + up], fill="#9aa0ac")
+    # lanternas de fogo-fátuo na proa e na popa
+    for x, y in ((66, 17), (4, 14)):
+        d.line([x, y + up, x, y + 1 + up], fill="#70727e")
+        d.rectangle([x - 1, y + 2 + up, x + 1, y + 5 + up], fill=glow)
+        d.point([x, y + 3 + up], fill="#f4eeff")
+    d.line([4, 19 + up, 4, 21 + up], fill="#70727e")
+    img = outline(img)
+    d = ImageDraw.Draw(img)
+    for x in range((frame * 2) % 6 - 2, 72, 6):
+        d.line([max(0, x), 34, min(71, x + 2), 34], fill="#9d8fd0")
+    return img
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw, color in [(c, cart, c) for c in ("vermelho", "verde", "dourado", "azul")] + [("barco", boat, "roxo")]:
+    for name, draw, color in [(c, cart, c) for c in ("vermelho", "verde", "dourado", "azul")] + [("barco", boat, "roxo"), ("barco-leste", boat, "laranja")]:
         sheet = Image.new("RGBA", (W * FRAMES, H))
         for frame in range(FRAMES):
             sheet.paste(draw(color, frame), (W * frame, 0))
         sheet.save(OUT / f"{name}.png")
-    sheet = Image.new("RGBA", (72 * FRAMES, 36))
-    for frame in range(FRAMES):
-        sheet.paste(black_wagon(frame), (72 * frame, 0))
-    sheet.save(OUT / "mercado-negro.png")
+    for name, draw in (("mercado-negro", black_wagon), ("contrabando", ghost_boat)):
+        sheet = Image.new("RGBA", (72 * FRAMES, 36))
+        for frame in range(FRAMES):
+            sheet.paste(draw(frame), (72 * frame, 0))
+        sheet.save(OUT / f"{name}.png")
 
 
 if __name__ == "__main__":

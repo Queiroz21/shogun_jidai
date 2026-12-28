@@ -7,7 +7,7 @@ import { priceBand, staplePrices } from "./economia-exploracao.js?v=caixas1";
 const PAGA = 85;  // por cento do preço da loja
 const TIPOS = ["Armas", "Armaduras", "Pergaminhos", "Poção", "Consumível", "consumivel", "Bento"];
 const RECUSAS = [
-  ["mercadoNegro", "Nenhum mercador da estrada põe a mão numa peça com essa aura."],
+  ["mercadoNegro", "Nenhum mercador da estrada põe a mão numa peça dessas."],
   ["vilaRoubada", "O mercador reconhece item roubado e não compra."],
   ["kitInicial", "O mercador não compra itens do kit inicial."],
   ["preparadoEm", "O mercador não compra comida caseira. Anuncie para os jogadores."]

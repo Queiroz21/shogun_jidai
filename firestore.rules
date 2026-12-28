@@ -1477,7 +1477,7 @@ service cloud.firestore {
     }
 
     // Mercado negro do mapa (mercadores.js): uma unidade de cada peça por ciclo; o par de Sharingan, uma para sempre.
-    // Preços iguais aos de data/mercado-negro.json. O rank vem no próprio id (maldito-RANK-nome).
+    // Preços iguais aos de data/mercado-negro.json. O rank vem no próprio id (maldito-RANK-nome, contrabando-RANK-nome).
     match /mercado_negro/{cycleId}/itens/{itemId} {
       function precoMaldito() {
         return {
@@ -1499,7 +1499,29 @@ service cloud.firestore {
           'maldito-a-pilula-do-coracao-alheio': 58000,
           'maldito-s-katana-da-lua-verde': 5900000,
           'maldito-s-sino-de-quem-nao-voltou': 690000,
-          'maldito-s-par-de-sharingan': 8340000
+          'maldito-s-par-de-sharingan': 8340000,
+          'contrabando-e-faca-de-abrir-carga': 420,
+          'contrabando-e-fumo-de-bordo': 350,
+          'contrabando-d-colete-do-porao': 2400,
+          'contrabando-d-salvo-conduto-falso': 7800,
+          'contrabando-c-arpao-quebra-quilha': 14500,
+          'contrabando-c-polvora-de-agua-salgada': 21000,
+          'contrabando-b-luvas-do-ladrao-de-porto': 265000,
+          'contrabando-b-bussola-do-naufragio': 47000,
+          'contrabando-a-sabre-do-capitao-enforcado': 92000,
+          'contrabando-s-mapa-do-rei-afogado': 1250000,
+          'contrabando-e-gancho-de-abordagem': 480,
+          'contrabando-e-moeda-do-homem-morto': 8200,
+          'contrabando-d-besta-de-pulso': 3600,
+          'contrabando-d-garrafa-de-tempestade': 5200,
+          'contrabando-c-manto-de-arraia': 215000,
+          'contrabando-c-carranca-que-grita': 26000,
+          'contrabando-b-canhao-de-ombro': 56000,
+          'contrabando-b-sangue-de-kraken': 64000,
+          'contrabando-a-couraca-do-almirante-traidor': 2350000,
+          'contrabando-a-olho-do-kraken': 380000,
+          'contrabando-s-tridente-do-rei-afogado': 6200000,
+          'contrabando-s-ovo-de-serpente-marinha': 3400000
         }[itemId];
       }
       function validBlackSale() {

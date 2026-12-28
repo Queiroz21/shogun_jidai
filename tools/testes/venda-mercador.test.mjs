@@ -57,7 +57,7 @@ const vender = (nome, unidades, valor, { credito = valor, montar, saida = {}, fi
 test("o banco paga exatamente a conta do site em cada tipo de item, e recusa os que o mercador não compra", async () => {
   await j.abrir("loja.html");
   const contas = await j.pagina.evaluate(async itens => {
-    const { ofertaDoMercador } = await import("./venda-mercador.js?v=1");
+    const { ofertaDoMercador } = await import("./venda-mercador.js?v=2");
     return itens.map(item => ofertaDoMercador(item));
   }, Object.values(BOLSA).map(([item]) => item));
   for (const [i, [nome, [item, valor]]] of Object.entries(BOLSA).entries()) {
