@@ -37,25 +37,29 @@ export function buildCatalogIndex(craft, trades, gathering, zones) {
   for (const item of items.values()) {
     if (["recurso","madeira","erva-medicinal","erva-venenosa","erva","minerio"].includes(item.tipo)) item.areas = itemAreas(item,gathering.faixas);
   }
-  function add(entry, { group, type, url, recipeUrl, name = entry.nome }) {
+  function add(entry, { group, type, url, recipeUrl, picture = "", name = entry.nome }) {
     const regionIds = [...new Set(entry.regioes ?? [entry.regiao ?? entry.categoria].filter(id => regions.has(id)))];
     const regionNames = regionIds.map(id => regions.get(id) ?? id);
     const areas = (entry.areas ?? [entry.area].filter(Boolean)).map(id => areaNames.get(id) ?? id);
     const meta = [type, entry.rank && `Rank ${entry.rank}`, ...regionNames].filter(Boolean);
-    entries.set(url, { name, group, rank:entry.rank ?? "", regions:regionIds, url, recipeUrl, source:entry,
+    entries.set(url, { name, group, rank:entry.rank ?? "", regions:regionIds, url, recipeUrl, picture, source:entry,
       meta:meta.join(" · "), search:fold([name, entry.id, ...(entry.aliases ?? []), entry.nome_planilha, type, group, ...regionNames, ...areas, entry.clan?.name].filter(Boolean).join(" ")) });
   }
 
   for (const item of items.values()) {
     const url = link("craft", "item", item.id);
     const recipe = recipesByProduct.get(item.id);
-    add(item, { group:item.tipo === "consumivel" ? "Consumíveis" : "Materiais", type:craftTypes[item.tipo] ?? item.tipo, url,
+    add(item, { group:item.tipo === "consumivel" ? "Consumíveis" : "Materiais", type:craftTypes[item.tipo] ?? item.tipo, url, picture:item.loja?.icone || `assets/itens/${item.id}.png`,
       recipeUrl:recipe ? link("craft", "receita", recipe.id) : item.ingredientes?.length ? url : null });
   }
+  // Mesma imagem da página do item em oficios.js: bicho usa o tile do mapa; material sem desenho usa o do bicho de onde vem.
+  const animals = new Map([...trades.animais, ...trades.peixes].map(animal => [animal.id, animal]));
+  const pictureOf = (item, kind) => item.sprite ? `assets/itens/${item.sprite}.png` : item.tile ? `assets/oficios/tiles/${item.tile}.png`
+    : kind === "armadura" ? `assets/itens/armadura-${item.id}.png` : animals.has(item.origem) ? pictureOf(animals.get(item.origem)) : `assets/itens/${item.id}.png`;
   for (const [key, kind, group, type] of tradesTypes) {
     for (const item of trades[key]) {
       const url = link("oficios", kind, item.id);
-      add(item, { group, type, url, recipeUrl:Array.isArray(item.receita ?? item.ingredientes) && (item.receita ?? item.ingredientes).length ? url : null });
+      add(item, { group, type, url, picture:pictureOf(item, kind), recipeUrl:Array.isArray(item.receita ?? item.ingredientes) && (item.receita ?? item.ingredientes).length ? url : null });
     }
   }
   for (const recipe of puppetRecipes) add(recipe, { group:"Marionetes", type:`Marionete · ${recipe.clan.name}`, name:recipe.name, url:recipe.url, recipeUrl:recipe.url });
@@ -66,7 +70,7 @@ export function buildCatalogIndex(craft, trades, gathering, zones) {
   for (const area of zones.areas) add(area, { group:"Regiões", type:"Região", url:link("craft", "zona", area.id) });
   for (const building of craft.predios) {
     const url = link("craft", "predio", building.id);
-    add(building, { group:"Construções", type:building.fase ? `Construção · fase ${building.fase}` : "Construção", url, recipeUrl:url });
+    add(building, { group:"Construções", type:building.fase ? `Construção · fase ${building.fase}` : "Construção", url, picture:`assets/predios/${building.id}-vermelho.png`, recipeUrl:url });
   }
   return { entries:[...entries.values()].sort((a,b) => a.name.localeCompare(b.name, "pt-BR")), regions };
 }
@@ -215,6 +219,19 @@ async function mountCatalog() {
         const meta = document.createElement("small");
         meta.textContent = [entry.meta, entry.recipeUrl === entry.url ? "Receita disponível" : ""].filter(Boolean).join(" · ");
         body.append(name,meta);
+        if (entry.picture) {
+          const picture = document.createElement("img");
+          picture.src = entry.picture;
+          picture.alt = "";
+          picture.loading = "lazy";
+          picture.addEventListener("error", () => {  // sem desenho próprio ainda: ícone de oficios-menu.css
+            const icon = document.createElement("i");
+            icon.className = `px px-${entry.source.tipo === "minerio" ? "picareta" : "bau"}`;
+            icon.setAttribute("aria-hidden", "true");
+            picture.replaceWith(icon);
+          });
+          card.append(picture);
+        }
         card.append(body);
         if (entry.recipeUrl) {
           const recipe = document.createElement("a");

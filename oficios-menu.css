@@ -1,0 +1,188 @@
+/* Visual da wiki de ofícios (craft.html, oficios.html e catalogo.html): painéis em pixel art com moldura vermelha, em versão escura e clara,
+   com o menu lateral de oficios-menu.js. Vem depois de craft.css e oficios.css. Só vale em body.of-page. */
+@font-face { font-family: "Jersey 15"; src: url("assets/fonts/jersey-15-latin-400-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+/* Ícones de 16x16 de tools/wiki/gerar-icones-oficios.py, na mesma ordem da folha. */
+.px { --px: 16px; display: inline-block; flex: none; width: var(--px); height: var(--px); vertical-align: middle; background: url("assets/oficios/menu.png?v=1") calc(var(--n, 0) * -1 * var(--px)) 0 / auto var(--px) no-repeat; image-rendering: pixelated; }
+.px-mapa { --n: 0; } .px-cogumelo { --n: 1; } .px-tronco { --n: 2; } .px-folha { --n: 3; } .px-picareta { --n: 4; } .px-arco { --n: 5; } .px-peixe { --n: 6; }
+.px-bau { --n: 7; } .px-receita { --n: 8; } .px-casa { --n: 9; } .px-bento { --n: 10; } .px-katana { --n: 11; } .px-armadura { --n: 12; } .px-pergaminho { --n: 13; }
+.px-marionete { --n: 14; } .px-martelo { --n: 15; } .px-castelo { --n: 16; } .px-cha { --n: 17; } .px-livro { --n: 18; } .px-lupa { --n: 19; }
+
+.of-page .layout {
+  /* Preto e vermelho do banner. Versão escura (lua), a padrão; a clara (sol) vem logo abaixo. */
+  --background: #191314; --surface: #261b1c; --line: #54302f; --text: #f0e2cf; --muted: #c0a591; --accent: #ffab6b; --chakra: #6cb8ff;
+  --escuro: #050303; --borda: #6b1c16; --madeira: #8f2119; --madeira-clara: #c8382b; --madeira-escura: #521410;
+  --titulo: #ffcf8a; --campo: #120d0e; --dica: #a08874; --foco: #ffcf8a;
+  --tabua: #2a1113; --tabua-risco: #1b0a0b; --brilho: #ffffff14; --sombra: #120b0c; --realce: #3a2526;
+  --ativo: #a8261c; --ativo-texto: #fff3e0; --ativo-sombra: #6b130e; --desligado: #151011; --desligado-texto: #927d70;
+  --aviso: #4a1218; --aviso-texto: #ffe3df; --aviso-borda: #e0564a;
+  --et-laranja: #ffb27a; --et-azul: #a9c4ff; --et-verde: #a8e0a8; --et-roxo: #cfa3ff;
+  --pixel: "Jersey 15", system-ui, sans-serif;
+  color-scheme: dark;
+  color: var(--text);
+  max-width: 100rem;
+  min-height: 0;
+  padding: 1.25rem clamp(.75rem, 2vw, 2rem) 3rem;
+  display: grid;
+  grid-template: "menu busca" auto "menu pagina" 1fr / 14rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  background: none;
+}
+/* O modo claro inverte a página inteira; aqui o filtro é desfeito e as cores claras vêm prontas, num pergaminho sem brilho forte. */
+html[data-portal-theme="sol"] .of-page .layout {
+  filter: hue-rotate(180deg) invert(1); background: none; color-scheme: light;
+  --background: #e9d9bb; --surface: #ddc8a1; --line: #b98f68; --text: #2b1612; --muted: #5f3d2d; --accent: #8c1f14; --chakra: #1d4f8f;
+  --escuro: #1c0f0e; --borda: #1c0f0e; --madeira: #a32a20; --madeira-clara: #d0503f; --madeira-escura: #651711;
+  --titulo: #6e1a12; --campo: #f3e8d1; --dica: #765a45; --foco: #1d4f8f;
+  --tabua: #4a1613; --tabua-risco: #330d0b; --brilho: #ffffff4d; --sombra: #bf9f74; --realce: #f0dfb9;
+  --ativo: #a8261c; --ativo-texto: #fff3e0; --ativo-sombra: #6b130e; --desligado: #bfa780; --desligado-texto: #59402f;
+  --aviso: #efc4b4; --aviso-texto: #55110d; --aviso-borda: #8f1f1d;
+  --et-laranja: #7d3604; --et-azul: #1f4784; --et-verde: #235b28; --et-roxo: #63348c;
+}
+html[data-portal-theme="sol"] .of-page .layout img { filter: none; }
+
+/* ---------- Painéis ---------- */
+.of-page :is(.of-menu, .layout > aside, .layout > main) {
+  border: 4px solid var(--escuro);
+  box-shadow: inset 0 0 0 4px var(--madeira), inset 0 0 0 6px var(--madeira-escura), 0 6px 0 #0007;
+  /* cantos recortados, como moldura de pixel */
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+.of-page .layout > main { grid-area: pagina; order: 0; min-width: 0; padding: 1.4rem clamp(1rem, 2vw, 1.75rem) 1.75rem; background: var(--background); }
+.of-page .layout > aside { grid-area: busca; display: block; padding: 1rem 1.1rem; background: var(--surface); }
+.of-page .layout > .catalog-main { grid-row: 1 / -1; max-width: none; margin: 0; }
+
+/* ---------- Menu lateral ---------- */
+.of-menu { grid-area: menu; position: sticky; top: .75rem; display: grid; gap: 5px; max-height: calc(100vh - 1.5rem); overflow-y: auto; padding: 13px 12px; background: repeating-linear-gradient(0deg, var(--tabua) 0 34px, var(--tabua-risco) 34px 36px); scrollbar-width: thin; scrollbar-color: var(--madeira-clara) transparent; }
+.of-menu a { display: flex; align-items: center; gap: .55rem; min-height: 40px; margin: 0; padding: 3px 9px; border: 2px solid var(--borda); background: var(--surface); box-shadow: inset 0 2px 0 var(--brilho), inset 0 -3px 0 var(--sombra); color: var(--text); font: 500 1.25rem/1.05 var(--pixel); text-decoration: none; }
+.of-menu .px { --px: 32px; margin: -4px 0; }
+.of-menu a:hover { border-color: var(--madeira-clara); background: var(--realce); color: var(--text); }
+.of-menu a[aria-current] { border-color: var(--madeira-clara); background: var(--ativo); box-shadow: inset 0 2px 0 #ffffff33, inset 0 -3px 0 var(--ativo-sombra); color: var(--ativo-texto); font-weight: 700; }
+.of-page .layout :focus-visible { outline: 3px solid var(--foco); outline-offset: 1px; }
+
+/* ---------- Busca e lista ---------- */
+.of-page .layout label { color: var(--text); font: 500 1.19rem/1.2 var(--pixel); }
+.of-page .layout :is(input[type="search"], select) { min-height: 40px; padding: .4rem .6rem; border: 2px solid var(--madeira-escura); border-radius: 0; background: var(--campo); box-shadow: inset 0 2px 0 #0001; color: var(--text); font: 1rem/1.3 system-ui, sans-serif; }
+.of-page .layout input::placeholder { color: var(--dica); opacity: 1; }
+.of-page .layout > aside { display: grid; grid-template-columns: minmax(12rem, 1.2fr) 2fr; gap: .3rem 1rem; align-items: end; }
+.of-page #craft-search input { margin: .3rem 0 0; }
+.of-page #filters { display: grid; grid-template: auto auto / none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .3rem .75rem; margin: 0; }
+.of-page #filters select { margin: 0; border: 2px solid var(--madeira-escura); border-radius: 0; background: var(--campo); }
+.of-page #filters [hidden] { display: none; }
+.of-page #search-status { grid-column: 1 / -1; margin: .15rem 0 0; }
+.of-page #list { display: none; grid-column: 1 / -1; max-height: 15rem; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--madeira) transparent; }
+.of-page #list a { display: block; margin: 0; padding: .4rem .55rem; border: 0; border-bottom: 2px dotted var(--line); color: var(--text); line-height: 1.3; }
+.of-page #list a:is(:hover, [aria-current]) { background: var(--realce); color: var(--text); }
+.of-page #list a[aria-current] { box-shadow: inset 4px 0 0 var(--accent); }
+.of-page.of-buscando:is([data-oficio="mapa"], .craft-detail) #list { display: block; }
+
+/* ---------- Conteúdo ---------- */
+.of-page .layout :is(h1, h2, h3) { color: var(--titulo); font-family: var(--pixel); font-weight: 700; line-height: 1.1; }
+.of-page .layout .category { margin: 0 0 .3rem; }
+.of-page .layout h1 { margin: 0 0 .5rem; font-size: clamp(2.2rem, 3.6vw, 3.1rem); }
+.of-page .layout h2 { font-size: 1.85rem; }
+.of-page .layout h3 { font-size: 1.45rem; }
+.of-page .layout .intro { max-width: 80ch; margin: .2rem 0 .9rem; }
+.of-page .layout main h2 .px { --px: 32px; margin-right: .2rem; }
+.of-page .layout main h1 .px { --px: 48px; margin-right: .3rem; }
+.of-page .layout .content { border-top: 2px dotted var(--line); }
+.of-page .layout .facts { border: 2px solid var(--madeira-escura); background: var(--surface); }
+.of-page .craft-tip { margin: .25rem 0 0; padding: .6rem .8rem; border: 2px solid var(--line); background: var(--surface); font-size: .92rem; line-height: 1.5; }
+
+/* Itens em caixinhas de inventário. */
+.of-page .layout :is(.item-card, .building-grid a, .cat-card, .catalog-entry, .bento-guide section, .tile-grid figure, .sprite-grid a, .item-tile) { border: 2px solid var(--borda); border-radius: 0; background: var(--surface); box-shadow: inset 0 0 0 2px var(--brilho), inset 0 -5px 0 var(--sombra); color: var(--text); text-decoration: none; }
+.of-page .layout :is(.item-card, .building-grid a, .cat-card):is(:hover, :focus-visible) { border-color: var(--madeira-clara); background: var(--realce); }
+.of-page .layout :is(.item-card strong, .building-grid span, .cat-card strong, .catalog-entry strong) { font: 500 1.27rem/1.15 var(--pixel); }
+.of-page .layout .building-grid small { opacity: 1; color: var(--muted); }
+.of-page .catalog-entry { padding: 10px 12px 13px; }
+.of-page .layout .item-card .sprite { border: 0; background: none; }
+.of-page .layout .item-art .sprite { border: 2px solid var(--madeira-escura); border-radius: 0; }
+.of-page .layout :is(.building-art, .tile-palette) { border: 2px solid var(--madeira-escura); border-radius: 0; }
+.of-page .layout .howto { border: 2px solid var(--line); border-left: 6px solid var(--madeira); border-radius: 0; }
+.of-page .layout table.craft th { color: var(--titulo); font: 400 1.15rem/1.2 var(--pixel); }
+.of-page .layout table.craft :is(th, td) { border-bottom: 2px dotted var(--line); }
+
+/* Abas pequenas e botões. */
+.of-page .layout :is(.craft-tabs.item-tabs, .catalog-views) { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 1rem; }
+.of-page .layout :is(.item-tabs a, .catalog-views a, .craft-layers button, .craft-legend a, .catalog-button) { min-height: 36px; display: inline-flex; align-items: center; gap: .4rem; margin: 0; padding: .3rem .7rem; border: 2px solid var(--borda); border-radius: 0; background: var(--surface); box-shadow: inset 0 2px 0 var(--brilho), inset 0 -3px 0 var(--sombra); color: var(--text); font: 500 1.23rem/1.1 var(--pixel); cursor: pointer; }
+.of-page .layout #catalog-more { display: flex; margin: 1.1rem auto; }
+.of-page .layout #catalog-more[hidden] { display: none; }
+.of-page .layout #catalog-detail-close { display: flex; margin-left: auto; }
+.of-page .layout :is(.item-tabs a, .catalog-views a, .craft-layers button, .catalog-button):hover { background: var(--realce); }
+.of-page .layout :is(.item-tabs, .catalog-views) a[aria-current] { background: var(--ativo); box-shadow: inset 0 2px 0 #ffffff33, inset 0 -3px 0 var(--ativo-sombra); color: var(--ativo-texto); }
+.of-page #catalog-detail { padding: 1.4rem; border: 4px solid var(--escuro); background: var(--background); box-shadow: inset 0 0 0 4px var(--madeira), inset 0 0 0 6px var(--madeira-escura); color: var(--text); }
+
+/* Ranks e etiquetas: as cores claras do tema escuro não se leem no pergaminho. */
+.of-page .layout .rank { border: 2px solid #0004; border-radius: 0; background: var(--rank, #6a6258); color: #fff; font: 700 1.06rem/1.35 var(--pixel); }
+.of-page .rank.r-E { --rank: #6a6258; } .of-page .rank.r-D { --rank: #2f7a34; } .of-page .rank.r-C { --rank: #2a62ad; } .of-page .rank.r-B { --rank: #74409f; }
+.of-page .rank.r-A { --rank: #a8560a; } .of-page .rank.r-S { --rank: #b3261e; } .of-page .rank.r-SS { --rank: #b02c78; }
+.of-page .layout .pill { border-radius: 0; border-color: var(--madeira); color: var(--muted); }
+.of-page .layout .pill:is(.pendente, .status-guia) { border-color: currentColor; color: var(--et-laranja); }
+.of-page .layout .pill:is(.sugerido, .status-proposta) { border-color: currentColor; color: var(--et-azul); }
+.of-page .layout .pill.status-planilha { border-color: currentColor; color: var(--et-verde); }
+.of-page .layout .veneno { color: var(--et-roxo); }
+.of-page .layout .efeito-equip { border-left-color: var(--madeira-clara); background: var(--surface); }
+.of-page .layout .efeito-equip b { color: var(--et-laranja); }
+.of-page .layout small.papel { opacity: 1; color: var(--muted); }
+.of-page .layout .adm-warning { border: 3px solid var(--aviso-borda); border-radius: 0; background: var(--aviso); color: var(--aviso-texto); }
+.of-page .layout .adm-warning strong { color: inherit; }
+
+/* ---------- Mapa ---------- */
+.of-page .craft-map { margin: 0 0 .75rem; border: 4px solid var(--escuro); border-radius: 0; box-shadow: 0 0 0 3px var(--madeira), 0 0 0 5px var(--madeira-escura); margin-inline: 5px; }
+.of-page .craft-map img:not(.stop-mark) { opacity: 1; }
+.of-page .craft-map .zone { fill: color-mix(in srgb, var(--zone) 14%, transparent); }
+.of-page .craft-map .zone.errante { fill: color-mix(in srgb, var(--zone) 20%, transparent); }
+.of-page .craft-map .zone.ativa { fill: color-mix(in srgb, var(--zone) 36%, transparent); }
+.of-page .craft-map .zone.apagada { fill: #0007; }
+.of-page .craft-map a:is(:hover, :focus) .zone { fill: color-mix(in srgb, var(--zone) 45%, transparent); }
+.of-page .craft-map .zone-label { z-index: 2; padding: .1rem .4rem .15rem; border: 2px solid var(--borda); border-radius: 0; background: var(--surface); box-shadow: inset 0 -3px 0 var(--zone); color: var(--text); font: 500 clamp(.8rem, 1.15vw, 1.05rem)/1.05 var(--pixel); }
+.of-page .craft-map .pin { transform: translate(-50%, -50%); line-height: 0; filter: drop-shadow(0 2px 0 #0008); }
+.of-page .craft-map .pin .px { --px: 24px; }
+.of-page .craft-map .pin .stop-mark { width: 28px; height: 28px; }
+.of-page .craft-map .pin.ativa .px { --px: 32px; }
+.of-page .craft-map .pin.ativa .stop-mark { width: 44px; height: 44px; }
+.of-page .craft-map .pin span { padding: .15rem .45rem .2rem; border: 2px solid var(--borda); border-radius: 0; background: var(--background); color: var(--text); font: 500 1.06rem/1.15 var(--pixel); }
+.of-page .craft-map .pin:is(:hover, :focus, .solo, .apontada) { z-index: 5; }
+.of-page .craft-map .pin.apontada { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #fff); }
+.of-page .layout .craft-layers { gap: 6px; margin: 0 0 .6rem; }
+.of-page .layout .craft-layers > b { font: 700 1.25rem var(--pixel); }
+.of-page .craft-layers button .px { --px: 16px; }
+.of-page .craft-layers button .stop-mark { width: 22px; height: 22px; }
+.of-page .layout .craft-layers button[aria-pressed="false"] { opacity: 1; background: var(--desligado); box-shadow: inset 0 3px 0 var(--sombra); color: var(--desligado-texto); }
+.of-page .layout .craft-legend { gap: 6px; margin: 0 0 .9rem; }
+.of-page .layout .craft-legend a { min-height: 30px; padding: .15rem .6rem; background: color-mix(in srgb, var(--zone) 28%, var(--surface)); box-shadow: inset 0 -4px 0 var(--zone); font-size: 1.12rem; }
+.of-page .layout .craft-legend a.ativa { background: color-mix(in srgb, var(--zone) 60%, var(--surface)); }
+
+/* ---------- Tamanhos de tela ---------- */
+/* Tela larga: no mapa e nas páginas de detalhe, busca e lista ficam em coluna ao lado. */
+@media (min-width: 1280px) {
+  .of-page:is([data-oficio="mapa"], .craft-detail) .layout { grid-template: "menu busca pagina" auto / 14rem 15.5rem minmax(0, 1fr); }
+  .of-page:is([data-oficio="mapa"], .craft-detail) .layout > aside { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .of-page:is([data-oficio="mapa"], .craft-detail) #filters { grid-template: none; grid-auto-flow: row; gap: .3rem; }
+  .of-page:is([data-oficio="mapa"], .craft-detail) #list { display: block; max-height: 26rem; }
+}
+@media (max-width: 800px) {
+  .of-page .layout { grid-template: "menu" auto "busca" auto "pagina" auto / minmax(0, 1fr); gap: .6rem; padding: .6rem .5rem 2rem; }
+  .of-page[data-oficio="mapa"] .layout { grid-template: "menu" auto "pagina" auto "busca" auto / minmax(0, 1fr); }  /* o mapa vem antes da busca */
+  .of-page .layout > main { padding: 1.1rem .9rem 1.4rem; }
+  .of-menu { position: relative; top: 0; display: flex; flex-wrap: nowrap; max-height: none; overflow: auto hidden; padding: 11px 10px; background: var(--tabua); scrollbar-width: none; }
+  .of-menu a { flex: 0 0 5.9rem; flex-direction: column; justify-content: flex-start; gap: 3px; min-height: 64px; padding: 6px 3px 8px; font-size: 1.05rem; line-height: .95; text-align: center; }
+  .of-menu a:has(.px-cha) { flex-basis: 7.5rem; }
+  .of-menu .px { margin: 0; }
+  .of-page .layout > aside { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding: .85rem .9rem; border-right-width: 4px; }
+  .of-page #filters { gap: .2rem .5rem; }
+  .of-page .layout :is(input[type="search"], select) { font-size: 16px; }
+  .of-page #list { flex-wrap: nowrap; }
+  .of-page .craft-map .zone-label { display: none; }
+  .of-page .craft-map .zone-label:is(.ativa, .achada) { display: block; }
+  .of-page .craft-map .pin .px { --px: 16px; }
+  .of-page .craft-map .pin .stop-mark { width: 18px; height: 18px; }
+  .of-page .craft-map .pin.ativa .px { --px: 24px; }
+  .of-page .craft-map .pin.ativa .stop-mark { width: 30px; height: 30px; }
+}
+
+/* Item sem desenho próprio ainda (craft.js e catalogo.js põem o ícone no lugar da imagem que falta). */
+.of-page .layout :is(.item-card, .catalog-entry, .cat-card) > .px { --px: 48px; }
+/* wiki.css põe borda lilás nos campos do modo claro; aqui a moldura é vermelha. */
+html[data-portal-theme="sol"] .of-page .layout :is(#search, #filters select) { border-color: var(--madeira-escura); }

@@ -7,11 +7,12 @@
   <title>Caça, bentos e ofícios | Wiki Shogun Jidai</title>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
-  <link rel="stylesheet" href="craft.css?v=imagens-catalogo">
-  <link rel="stylesheet" href="oficios.css?v=bento2">
-  <script src="portal-theme.js?v=expedicao1"></script>
+  <link rel="stylesheet" href="craft.css?v=oficios-menu1">
+  <link rel="stylesheet" href="oficios.css?v=oficios-menu1">
+  <link rel="stylesheet" href="oficios-menu.css?v=2">
+  <script src="portal-theme.js?v=oficios-menu1"></script>
 </head>
-<body>
+<body class="craft-page of-page">
   <header class="masthead">
     <div class="masthead-inner">
       <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
@@ -19,26 +20,10 @@
       </a>
     </div>
   </header>
-  <nav class="catalog-sections catalog-bar" aria-label="Seções da wiki">
-    <a href="index.html#jutsus">Jutsus</a>
-    <a href="index.html#skills">Skills</a>
-    <a href="regras.html">Regras</a>
-    <a href="clas.html">Clãs</a>
-    <a href="craft.html">Craft e coleta</a>
-    <a href="oficios.html" aria-current="page">Caça, bentos e ofícios</a>
-    <a href="exploracao.html">Exploração</a>
-    <a href="perfil.html#profile-carga">Minha bolsa</a>
-  </nav>
+  <nav class="catalog-bar" aria-label="Seções da wiki"></nav>
   <div class="layout">
+    <script src="oficios-menu.js?v=1"></script>
     <aside>
-      <nav class="craft-tabs oficio-tabs" aria-label="Seções">
-        <a href="catalogo.html#itens">Itens e materiais</a>
-        <a href="catalogo.html#receitas">Receitas</a>
-        <a href="catalogo.html#caca-pesca">Caça e pesca</a>
-        <a href="#como" data-tab="como">Regras dos ofícios</a>
-        <a href="#bentos" data-tab="bentos">Regras dos bentôs</a>
-        <a href="#marionetes" data-tab="marionetes">Modelos de marionetes</a>
-      </nav>
       <form id="craft-search" role="search">
         <label for="search">Buscar nesta seção</label>
         <input id="search" type="search" placeholder="Digite um nome" autocomplete="off">
@@ -54,7 +39,7 @@
     <main id="article"><p role="status">Carregando…</p></main>
   </div>
   <noscript>Ative o JavaScript para consultar a wiki.</noscript>
-  <script type="module" src="oficios.js?v=molde3"></script>
+  <script type="module" src="oficios.js?v=oficios-menu1"></script>
   <script type="module" src="clas-links.js?v=links1"></script>
 </body>
 </html>

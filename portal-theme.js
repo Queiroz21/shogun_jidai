@@ -24,7 +24,7 @@
       ["Notificações", "perfil.html#profile-panel-notificacoes"]
     ] },
     { id:"mercado", label:"Mercado", links:[["Loja e comércio", "loja.html"]] },
-    { id:"oficios", label:"Ofícios", pages:["craft.html", "oficios.html"], links:[["Catálogo de ofícios", "catalogo.html"]] },
+    { id:"oficios", label:"Ofícios", pages:["craft.html", "oficios.html", "catalogo.html"], links:[["Mapa de coleta", "craft.html#regioes"]] },  // as outras seções ficam no menu lateral (oficios-menu.js)
     { id:"wiki", label:"Wiki", links:[
       ["Início da Wiki", "index.html", "catalog-inicio"], ["Jutsus", "index.html#jutsus", "catalog-jutsus"], ["Skills", "index.html#skills", "catalog-skills"],
       ["Regras", "regras.html"], ["Aprovação Pública (AP)", "aprovacao-publica.html"], ["Fama no Submundo", "fama-no-submundo.html"], ["História", "historia.html"], ["Clãs", "clas.html"],

@@ -4,19 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Wiki de craft e coleta do Shogun Jidai: recursos, madeiras, ervas, venenos, locais de coleta, receitas e prédios.">
-  <title>Craft e coleta | Wiki Shogun Jidai</title>
-  <script>
-    if (["#itens", "#receitas", "#locais", "#predios"].includes(location.hash)) {
-      const view = { "#itens":"itens", "#receitas":"receitas", "#locais":"coleta", "#predios":"construcoes" }[location.hash];
-      location.replace(`catalogo.html#${view}`);
-    }
-  </script>
+  <title>Mapa de coleta e ofícios | Wiki Shogun Jidai</title>
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
-  <link rel="stylesheet" href="craft.css?v=ranka1">
-  <script src="portal-theme.js?v=expedicao1"></script>
+  <link rel="stylesheet" href="craft.css?v=oficios-menu1">
+  <link rel="stylesheet" href="oficios-menu.css?v=2">
+  <script src="portal-theme.js?v=oficios-menu1"></script>
 </head>
-<body>
+<body class="craft-page of-page">
   <header class="masthead">
     <div class="masthead-inner">
       <a class="brand" href="index.html" aria-label="Shogun Jidai, início">
@@ -24,22 +19,10 @@
       </a>
     </div>
   </header>
-  <nav class="catalog-sections catalog-bar" aria-label="Seções da wiki">
-    <a href="index.html#jutsus">Jutsus</a>
-    <a href="index.html#skills">Skills</a>
-    <a href="regras.html">Regras</a>
-    <a href="craft.html" aria-current="page">Craft e coleta</a>
-    <a href="oficios.html">Caça, bentos e ofícios</a>
-  </nav>
+  <nav class="catalog-bar" aria-label="Seções da wiki"></nav>
   <div class="layout">
+    <script src="oficios-menu.js?v=1"></script>
     <aside>
-      <nav class="craft-tabs" aria-label="Seções de craft">
-        <a href="catalogo.html#itens">Itens e materiais</a>
-        <a href="catalogo.html#receitas">Receitas</a>
-        <a href="catalogo.html#coleta">Coleta e regiões</a>
-        <a href="catalogo.html#construcoes">Construções</a>
-        <a href="#regioes" data-tab="regioes">Mapa de coleta</a>
-      </nav>
       <form id="craft-search" role="search">
         <label for="search">Buscar nesta seção</label>
         <input id="search" type="search" placeholder="Digite um nome" autocomplete="off">
@@ -55,7 +38,7 @@
     <main id="article"><p role="status">Carregando dados de craft…</p></main>
   </div>
   <noscript>Ative o JavaScript para consultar a wiki de craft.</noscript>
-  <script type="module" src="craft.js?v=errantes1"></script>
+  <script type="module" src="craft.js?v=oficios-menu1"></script>
   <script type="module" src="clas-links.js?v=links1"></script>
 </body>
 </html>

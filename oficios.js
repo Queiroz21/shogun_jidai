@@ -179,8 +179,9 @@ const PAGE = { animal:animalPage, peixe:animalPage, bento:bentoPage, arma:equipP
 // ---------------- visões gerais ----------------
 function catCard(c) {
   const tab = { caca:"caca", pesca:"pesca", recursos:"recursos", bento:"bentos", pocao:"pocoes", armas:"armas", armaduras:"armaduras", pergaminhos:"pergaminhos" }[c.id];
+  const icon = { caca:"arco", pesca:"peixe", recursos:"folha", bento:"bento", pocao:"receita", armas:"katana", armaduras:"armadura", pergaminhos:"pergaminho" }[c.id];  // oficios-menu.css
   const summary = c.id === "bento" ? "Provisões de viagem que podem ser preparadas na própria cena." : c.resumo;
-  return `<a class="cat-card" href="#${tab}"><span class="cat-icon">${c.icone}</span><strong>${esc(c.nome)}</strong><small>${esc(summary)}</small></a>`;
+  return `<a class="cat-card" href="#${tab}"><i class="px px-${icon}" aria-hidden="true"></i><strong>${esc(c.nome)}</strong><small>${esc(summary)}</small></a>`;
 }
 function howTo(id) {
   const c = data.categorias.find(x => x.id === id);
@@ -369,7 +370,7 @@ function overview(tab) {
   const rows = entries(tab).filter(passes);
   const head = (t, i) => `<p class="category">Caça, bentos e ofícios</p><h1>${esc(t)}</h1><p class="intro">${i}</p>`;
   if (tab === "como") return head("Como funciona", "Tudo que se caça, pesca, colhe, cozinha, forja, costura e escreve no Shōgun Jidai. Itens marcados <span class=\"pill status-proposta\">proposta</span> ainda aguardam aprovação.")
-    + `<div class="cat-grid">${data.categorias.map(catCard).join("")}<a class="cat-card" href="#marionetes"><strong>Marionetes</strong><small>Receitas por clã e rank</small></a></div>
+    + `<div class="cat-grid">${data.categorias.map(catCard).join("")}<a class="cat-card" href="#marionetes"><i class="px px-marionete" aria-hidden="true"></i><strong>Marionetes</strong><small>Receitas por clã e rank</small></a></div>
       <h2>Ofícios</h2><p>Cada item é feito por um ofício. Novas listas de criação, artesanato e confecção entram aqui sem mudar a página.</p>
       <table class="craft"><thead><tr><th>Ofício</th><th>Faz</th><th>Prédios</th><th>Status</th></tr></thead><tbody>
       ${data.oficios.map(o => `<tr><td><b>${esc(o.nome)}</b></td><td>${o.faz.map(esc).join(", ") || "—"}</td><td>${o.predios.map(esc).join(", ") || "—"}</td><td>${esc(o.status)}</td></tr>`).join("")}</tbody></table>`;
@@ -433,7 +434,7 @@ function route(keep) {
   regionFields.forEach(field => { field.hidden = currentTab === "marionetes"; });
   clanFields.forEach(field => { field.hidden = currentTab !== "marionetes"; });
   rankFilter.querySelector('option[value="SS"]').hidden = currentTab === "marionetes";
-  document.querySelectorAll(".oficio-tabs a").forEach(a => a.toggleAttribute("aria-current", a.dataset.tab === currentTab));
+  document.body.classList.toggle("craft-detail", Boolean(puppet || KIND[kind] && entry));
   article.innerHTML = puppet ? puppetPage(puppet) : KIND[kind] && entry ? PAGE[entry.kind](entry) : overview(currentTab);
   if (KIND[kind] && entry?.rank && entry.kind !== "animal") {
     if (entry.tipo !== "recipiente") article.insertAdjacentHTML("beforeend", `<p><strong>Preço de referência:</strong> ${ryous(itemReferencePrice(entry.rank))} · <a href="exploracao.html#exploration-pay">Ver cálculo</a></p>`);
