@@ -794,6 +794,8 @@ li.marcada .merchant-image i:nth-of-type(3) { left:72%; animation-delay:-2s; }
 .village-guests li small { opacity:.75; }
 .village-guests li button { min-width:26px; min-height:26px; color:#fff; background:none; border:0; cursor:pointer; }
 .village-guests:empty { display:none; }
+.route-encounter { pointer-events:auto; cursor:pointer; outline:none; }
+.route-encounter:is(:hover,:focus-visible) circle { stroke:#ffcf71; stroke-width:.3px; }
 .route-encounter circle { r:calc(var(--route-font,1.15px) * .95); fill:#d3382c; stroke:#fff4ce; stroke-width:.14px; }
 .route-encounter text { fill:#fff; font:bold 1.15px Arial,sans-serif; font-size:var(--route-font,1.15px); text-anchor:middle; dominant-baseline:central; }
 .route-encounter.elite circle { fill:#6b1fa8; stroke:#ffcf71; }

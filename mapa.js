@@ -821,7 +821,7 @@ function renderSpawns() {
   const spawns = spawnsFor(currentRegion);
   document.getElementById("region-spawn-list").innerHTML = `<strong>Entradas:</strong>${spawns.filter(isEntrance).map(chip).join("")}<strong>Na rota:</strong>${spawns.filter(spawn => !isEntrance(spawn)).map(chip).join("")}`;
   const zone = regionZone(currentRegion);
-  document.getElementById("region-biome").innerHTML = `${zone.icon} ${zone.name} · Você está em: ${escapeHtml(currentSpawn.name)}`;
+  document.getElementById("region-biome").innerHTML = `${regionModel?.conves ? "🌊 Alto-mar" : `${zone.icon} ${zone.name}`} · Você está em: ${escapeHtml(currentSpawn.name)}`;
 }
 function scrollToSpawn(spawn, smooth = true) {
   const regionViewport = document.getElementById("region-viewport");
@@ -1083,8 +1083,46 @@ function loadEncounterData() {
     .catch(error => { encounterLoad = null; console.warn("Encontros da rota indisponíveis", error); });
 }
 const encountersOf = route => encounterBands && zonasMundo ? routeEncounters(route, zonasMundo.areas, encounterBands) : [];
-const encounterPins = route => route.sceneApproved === true ? "" : encountersOf(route).map(item =>
-  `<g class="route-encounter${item.elite ? " elite" : ""}" transform="translate(${item.x} ${item.y}) scale(${WORLD_MAP.height / WORLD_MAP.width} 1)"><circle/><text>${item.rank}</text></g>`).join("");
+const encounterPins = route => route.sceneApproved === true ? "" : encountersOf(route).map((item, index) =>
+  `<g class="route-encounter${item.elite ? " elite" : ""}" data-encounter-route="${escapeHtml(route.id)}" data-encounter="${index}" role="button" tabindex="0" aria-label="${escapeHtml(encounterText(item))}" transform="translate(${item.x} ${item.y}) scale(${WORLD_MAP.height / WORLD_MAP.width} 1)"><circle/><text>${item.rank}</text></g>`).join("");
+const encounterWho = item => item.papeis.length > 1 ? `${item.papeis.length} bandidos` : "Bandido";
+// Mapa local do encontro: um trecho da estrada, com os inimigos dele. Sai todo da rota; nada é lido nem gravado no banco.
+const encounterPlace = ({ route, item, index }) => ({ id:`encontro-${route.id}-${index}`, type:"fogueira", encontro:item, x:item.x, y:item.y,
+  name:`Encontro ${index + 1}: ${encounterWho(item)} rank ${item.rank}`,
+  description:`${item.area}, por volta do km ${item.km.toLocaleString("pt-BR")} da rota “${route.name || "Rota"}”. Conte na cena: lutar, fugir ou negociar.` });
+function encounterModel(location, manifest) {
+  const area = worldAreaAt(location);
+  if (area && area.categoria !== "mar") {
+    const model = generateRegionMap(location, manifest, { zone:zoneById(AREA_ZONE[area.id]) });
+    const center = model.spawns.at(-1);
+    return { ...model, spawns:model.spawns.map(spawn => spawn === center && !isEntrance(spawn) ? { ...spawn, name:"Fogueira da estrada" } : spawn) };
+  }
+  // No mar, o encontro é no convés do barco.
+  const deck = (x, y) => y >= 20 && y <= 29 && x >= 12 + Math.max(0, 22 - y, y - 27) && x <= 37 - Math.abs(y - 24.5);
+  const objects = {};
+  for (let y = 20; y < 30; y++) for (let x = 10; x < 40; x++) if (deck(x, y)) objects[`${x},${y}`] = (x + y) % 5 ? "piso-madeira-1" : "piso-madeira-2";
+  return { zone:"costa", terrain:Array(50).fill("w".repeat(50)), objects, buildings:[], conves:deck,
+    startPieces:[[15, 22, "barril"], [15, 23, "barril"], [15, 26, "caixa"], [16, 27, "sacos"], [31, 22, "lampiao"], [31, 27, "lampiao"], [24, 24, "bandeira"]].map(([x, y, tile]) => ({ x, y, type:`t:${tile}` })),
+    spawns:[{ x:18, y:25, name:"Convés do barco" }] };
+}
+// Os inimigos ficam juntos: em volta da fogueira, na estrada, ou na frente do convés.
+function encounterSpots(location, model, manifest) {
+  const { papeis, rank, origem } = location.encontro, groups = new Map(), spots = [], taken = new Set((model.startPieces || []).map(piece => `${piece.x},${piece.y}`));
+  const fire = Object.entries(model.objects).find(([, name]) => name === "fogueira")?.[0].split(",").map(Number);
+  const [cx, cy] = model.conves ? [28, 25] : fire || [25, 25];
+  const cells = [];
+  for (let y = 3; y < 47; y++) for (let x = 3; x < 47; x++) cells.push({ x, y, far:Math.hypot(x - cx, y - cy) });
+  const free = ({ x, y, far }) => far >= 1.5 && !taken.has(`${x},${y}`) && (model.conves ? model.conves(x, y) : !model.objects[`${x},${y}`] && "gtsp".includes(model.terrain[y][x]));
+  cells.sort((a, b) => a.far - b.far);
+  papeis.forEach(papel => {
+    const tile = `inimigo-${clanSlug(papel)}-${rank.toLowerCase()}`, spot = manifest.tiles[tile] && cells.find(free);
+    if (!spot) return;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) taken.add(`${spot.x + dx},${spot.y + dy}`);
+    if (!groups.has(tile)) groups.set(tile, { kind:"perigo", gang:true, elite:rank === "A", tile, tiles:[tile], nome:"Bandido", ranks:rank, items:[], origem, papeis:[papel] });
+    spots.push({ x:spot.x, y:spot.y, tile, group:groups.get(tile) });
+  });
+  return spots;
+}
 const encounterList = route => {
   const list = encountersOf(route);
   return list.length ? `<div class="route-encounters"><b>⚔ Encontros no caminho</b><ol>${list.map(item => `<li>${escapeHtml(encounterText(item))}</li>`).join("")}</ol><small>Conte cada um na cena: lutar, fugir ou negociar.</small></div>` : "";
@@ -1120,6 +1158,32 @@ function renderRoutes() {
     path.addEventListener("pointerenter", showTooltip);
     path.addEventListener("pointermove", showTooltip);
     path.addEventListener("pointerleave", () => { tooltip.hidden=true; });
+  });
+  // Círculo do encontro: passar o mouse diz quem está ali; clicar, tocar ou apertar Enter abre o mapa do trecho.
+  svg.querySelectorAll("[data-encounter]").forEach(pin => {
+    const find = () => {
+      const route = scopedRoutes.find(item => item.id === pin.dataset.encounterRoute), item = route && encountersOf(route)[pin.dataset.encounter];
+      return item && { route, item, index:Number(pin.dataset.encounter) };
+    };
+    const show = () => {
+      const found = find();
+      if (!found || routeMode) return;
+      const { route, item } = found;
+      tooltip.innerHTML = `<strong>⚔ ${encounterWho(item)} · rank ${item.rank}</strong><span>${escapeHtml(item.papeis.join(", "))}</span><span>${escapeHtml(item.area)}</span><span>Por volta do km ${item.km.toLocaleString("pt-BR")} da rota “${escapeHtml(route.name || "Rota")}”</span><span>Clique para ver o lugar.</span>`;
+      tooltip.hidden = false;
+      const spot = pin.getBoundingClientRect(), box = tooltip.getBoundingClientRect();
+      tooltip.style.left = `${Math.max(8, Math.min(spot.right + 8, window.innerWidth - box.width - 8))}px`;
+      tooltip.style.top = `${Math.max(8, Math.min(spot.bottom + 8, window.innerHeight - box.height - 8))}px`;
+    };
+    const hide = () => { tooltip.hidden = true; };
+    const open = () => { const found = find(); hide(); if (found) { closeSheet(); openRegion(encounterPlace(found)); } };
+    pin.addEventListener("pointermove", event => { if (event.pointerType === "mouse" && !event.buttons && tooltip.hidden) show(); });
+    pin.addEventListener("pointerleave", hide);
+    pin.addEventListener("focus", () => { if (pin.matches(":focus-visible")) show(); });
+    pin.addEventListener("blur", hide);
+    // Traçando rota ou escolhendo um ponto, o clique continua valendo para o mapa.
+    pin.addEventListener("click", event => { if (routeMode || placing || fogPlacing) return; event.stopPropagation(); open(); });
+    pin.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } });
   });
   if (routeDraft.length) svg.insertAdjacentHTML("beforeend", `<path class="world-route-draft" d="${routePath(routeDraft)}"/>${routeDraft.map(point => `<circle class="route-draft-point" cx="${point.x}" cy="${point.y}" r=".55" fill="#fff"/>`).join("")}`);
   const routeList = document.getElementById("route-list");
@@ -2010,6 +2074,7 @@ async function buildRegionModel(location, tileset) {
     const data = REGION_ROUTES[base.routes];
     return { ...generateRegionMap(location, tileset.manifest, { zone:zoneById(base.zone), paths:data.paths, spawns:data.spawns }), routePaths:data.paths };
   }
+  if (location.encontro) return encounterModel(location, tileset.manifest);
   if (location.territorio) return mapaDoTerritorio(location.territorio, tileset.manifest, banditState[location.id]);
   if (ROAD_STOPS[location.type]) return roadStopModel(location, tileset.manifest);
   return generateRegionMap({ ...location, id:mapSeed(location) }, tileset.manifest);
@@ -2042,6 +2107,7 @@ function banditGuards(location, model, tiles) {
 }
 async function collectAt(location, model, tileset) {
   const area = editorAreaAt(location);
+  if (location.encontro) return { area, groups:[], spots:encounterSpots(location, model, tileset.manifest) };
   if (model.guardas) return { area, groups:[], spots:banditGuards(location, model, tileset.manifest.tiles) };
   if (!area || area.categoria === "mar") return { groups:[], spots:[] };
   const { items, bands, animals } = await loadCollectCatalog();
@@ -2370,6 +2436,7 @@ async function openRegion(location, { exact = false, inside = false } = {}) {
     && !String(location.id).startsWith("pending-")
     && !location.privateSecret
     && !location.territorio
+    && !location.encontro
     && !location.lot;
   deleteButton.hidden = !canDeleteLocation;
   deleteButton.dataset.locationId = canDeleteLocation ? location.id : "";
@@ -2406,7 +2473,7 @@ async function openRegion(location, { exact = false, inside = false } = {}) {
   try {
     if (location.lot) {
       (villageLots.get(lotKey(location.lot.dx, location.lot.dy))?.pieces || []).forEach(piece => regionPieces.set(`${piece.x}:${piece.y}`, piece.type));
-    } else {
+    } else if (!location.encontro) {
       const designSnapshot = await getDoc(doc(db, "map_region_designs", location.id));
       if (designSnapshot.exists()) {
         regionPieces.clear();
@@ -2430,7 +2497,7 @@ async function openRegion(location, { exact = false, inside = false } = {}) {
   catch (error) { console.warn("Vegetais e madeiras do mapa local indisponíveis:", error); }
   renderRegionCollect();
   // Construção local em revisão: sem receita e débito verificáveis no servidor, só a ADM edita.
-  const canEdit = isAdmin && !home.fixedSettlement;
+  const canEdit = isAdmin && !home.fixedSettlement && !home.encontro;
   regionCanEdit = canEdit;
   document.getElementById("region-editor").hidden = !canEdit;
   if (location.lot) {
@@ -2438,14 +2505,16 @@ async function openRegion(location, { exact = false, inside = false } = {}) {
     const lotLabels = villageLots.get(lotKey(location.lot.dx, location.lot.dy))?.labels;
     regionLabels = Array.isArray(lotLabels) && lotLabels.length ? { labels:lotLabels.map(label => ({ ...label })), shareClan:false, sharedWith:[], sharedNicks:[], fromLot:true } : null;
     regionLabelsDirty = false;
-  } else await loadRegionLabels(location);
+  } else if (location.encontro) regionLabels = null;
+  else await loadRegionLabels(location);
   renderLabelPanel();
   renderLotNav();
   if (tileCategory) renderTileVariants();
   currentSpawn = pickSpawn(location);
   renderSpawns();
   if (!document.getElementById("region-dialog").open) document.getElementById("region-dialog").showModal();
-  requestAnimationFrame(() => scrollToSpawn(currentSpawn, false));
+  // No encontro, a janela já abre em cima dos inimigos.
+  requestAnimationFrame(() => scrollToSpawn(location.encontro && regionCollect.spots[0] || currentSpawn, false));
 }
 
 function centerRegion() {
@@ -3288,7 +3357,7 @@ function syncNotVillageNote(location) {
     note.id = "region-not-village"; note.className = "region-not-village";
     document.getElementById("region-scale").after(note);
   }
-  const real = location && !String(location.id).startsWith("base-") && !location.privateSecret;
+  const real = location && !String(location.id).startsWith("base-") && !location.privateSecret && !location.encontro && !location.territorio;
   const pending = String(location?.id || "").startsWith("pending-");
   if (!location || location.type === "vila" && !pending || !real) { note.hidden = true; note.innerHTML = ""; return; }
   note.hidden = false;
@@ -3923,7 +3992,7 @@ viewport.addEventListener("wheel", event => {
   event.preventDefault();
   setZoom(zoom * Math.exp(-event.deltaY * .004), { x:event.clientX, y:event.clientY });
 }, { passive:false });
-viewport.addEventListener("scroll", scheduleHereUpdate, { passive:true });
+viewport.addEventListener("scroll", () => { scheduleHereUpdate(); document.getElementById("route-tooltip").hidden = true; }, { passive:true });
 window.addEventListener("resize", () => { if (zoom < minZoom()) setZoom(minZoom()); scheduleHereUpdate(); });
 const regionViewport = document.getElementById("region-viewport");
 let regionDrag;
