@@ -7,7 +7,7 @@ import { avisosDaAgiotagem } from "./agiotagem-avisos.js?v=1";
 import { avisosDosTerritorios } from "./territorios-avisos.js?v=revisao1";
 import { ehPresente, mostrarPresente, presenteLiberado } from "./natal.js?v=natal3";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, doc, getDocs, limit, onSnapshot, orderBy, query, Timestamp, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // v2: reapresenta uma vez os avisos que ficavam escondidos ou não apareciam.
 const seenKey = uid => `shogun-jidai:avisos-vistos-v2:${uid}`;
@@ -134,6 +134,26 @@ async function ouvirEspioes(uid, ativa, byFicha, render) {
   }
 }
 
+// Os 10 últimos avisos de cada ficha ficam um dia neste navegador: ao abrir uma página, o banco só manda os que chegaram depois.
+const PRAZO_AVISOS = 24 * 60 * 60 * 1000;
+const chaveAvisos = (uid, id) => `shogun-jidai:avisos:${uid}:${id}`;
+function avisosGuardados(uid, id) {
+  try {
+    const { ate, avisos } = JSON.parse(localStorage.getItem(chaveAvisos(uid, id)));
+    if (ate > Date.now() && ate <= Date.now() + PRAZO_AVISOS) {
+      return { ate, avisos:avisos.map(aviso => ({ ...aviso, createdAt:new Timestamp(aviso.createdAt.seconds, aviso.createdAt.nanoseconds) })) };
+    }
+  } catch { /* nada guardado */ }
+  return { ate:Date.now() + PRAZO_AVISOS, avisos:[] };
+}
+function guardarAvisos(uid, id, ate, avisos) {
+  try {
+    // Presente ainda fechado não fica guardado: ele pode ser aberto em outro aparelho.
+    if (!avisos.length || avisos.some(aviso => !aviso.createdAt || (ehPresente(aviso) && aviso.aberto !== true))) localStorage.removeItem(chaveAvisos(uid, id));
+    else localStorage.setItem(chaveAvisos(uid, id), JSON.stringify({ ate, avisos:avisos.map(aviso => ({ ...aviso, createdAt:{ seconds:aviso.createdAt.seconds, nanoseconds:aviso.createdAt.nanoseconds } })) }));
+  } catch { /* sem espaço */ }
+}
+
 async function listenForNotices(user) {
   if (location.pathname.endsWith("/login.html") || location.pathname.endsWith("/cadastro.html")) return;
   const ativa = await fichaAtiva(user.uid);
@@ -250,14 +270,24 @@ async function listenForNotices(user) {
   };
 
   // Escuta ao vivo: o aviso aparece mesmo com a página já aberta. Falha em uma ficha não cala as outras.
-  stopListening = ids.map(id => onSnapshot(
-    query(collection(db, "notifications"), where("receiverId", "==", id), orderBy("createdAt", "desc"), limit(10)),
-    snapshot => {
-      byFicha.set(id, snapshot.docs.map(item => ({ id: item.id, ...item.data() })));
-      render();
-    },
-    error => console.warn(`Avisos da ficha ${id} indisponíveis`, error)
-  ));
+  stopListening = ids.map(id => {
+    const { ate, avisos:guardados } = avisosGuardados(user.uid, id);
+    if (guardados.length) byFicha.set(id, guardados);
+    // Inclui a hora do último guardado, porque dois avisos podem ser gravados juntos.
+    const depois = guardados.length ? [where("createdAt", ">=", guardados[0].createdAt)] : [];
+    return onSnapshot(
+      query(collection(db, "notifications"), where("receiverId", "==", id), ...depois, orderBy("createdAt", "desc"), limit(10)),
+      snapshot => {
+        const avisos = new Map(guardados.map(aviso => [aviso.id, aviso]));
+        for (const item of snapshot.docs) avisos.set(item.id, { id: item.id, ...item.data() });
+        const ultimos = [...avisos.values()].sort((a, b) => (b.createdAt?.toMillis() ?? Infinity) - (a.createdAt?.toMillis() ?? Infinity)).slice(0, 10);
+        byFicha.set(id, ultimos);
+        if (!snapshot.metadata.fromCache) guardarAvisos(user.uid, id, ate, ultimos);
+        render();
+      },
+      error => console.warn(`Avisos da ficha ${id} indisponíveis`, error)
+    );
+  });
   if (ativa.ficha) ouvirEspioes(user.uid, ativa, byFicha, render).catch(error => console.warn("Avisos do sensor indisponíveis", error));
   if (ativa.ficha) avisosDosContratos(ativa.id).then(avisos => {
     if (sessionUid !== user.uid) return;

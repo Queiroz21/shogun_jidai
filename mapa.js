@@ -2918,7 +2918,17 @@ document.getElementById("save-region").addEventListener("click", async event => 
   finally { if (isRealVillage(homeOf(currentRegion))) renderSelectedConstruction(); else button.disabled = false; }
 });
 
-async function loadLocations() {
+// Ao abrir o mapa, os lugares lidos há menos de 10 minutos neste navegador são reaproveitados.
+// Depois de qualquer mudança feita aqui, loadLocations() lê de novo e troca a lista guardada.
+const PRAZO_LUGARES = 10 * 60 * 1000;
+async function lerLugares(abrindo) {
+  const chave = `shogun-jidai:lugares:${currentUser.uid}`, contas = locationCreatorIds().join();
+  if (abrindo) {
+    try {
+      const guardado = JSON.parse(localStorage.getItem(chave));
+      if (guardado.contas === contas && guardado.ate > Date.now() && guardado.ate <= Date.now() + PRAZO_LUGARES) return guardado.lugares;
+    } catch { /* nada guardado */ }
+  }
   const locationsRef = collection(db, "map_locations");
   const snapshots = await Promise.all([
     getDocs(query(locationsRef, limit(300))),
@@ -2926,6 +2936,12 @@ async function loadLocations() {
   ]);
   const saved = [...new Map(snapshots.flatMap(snapshot => snapshot.docs)
     .map(item => [item.id, { id:item.id, ...item.data() }])).values()];
+  try { localStorage.setItem(chave, JSON.stringify({ ate:Date.now() + PRAZO_LUGARES, contas, lugares:saved })); } catch { /* sem espaço */ }
+  return saved;
+}
+
+async function loadLocations(abrindo = false) {
+  const saved = await lerLugares(abrindo);
   await juntarListas(saved, { fichaId:currentFichaId, admin:isAdmin,
     minha:home => home.type === "vila" && (isVillageOwner(home) || Boolean(home.cla) && fichaDoCla({ ...currentFicha, cla:clanSlug(currentFicha?.cla) }, { cla:clanSlug(home.cla) })) })
     .catch(error => console.warn("Listas das vilas indisponíveis", error));
@@ -4008,7 +4024,7 @@ onAuthStateChanged(auth, async user => {
     ownClan: clan => Boolean(ownClanBase() && clanSlug(clan) === clanSlug(currentFicha?.cla)),
     openClan: openClanBase
   };
-  await Promise.all([loadLocations(), loadAdminReview(), loadRoutes()]);
+  await Promise.all([loadLocations(true), loadAdminReview(), loadRoutes()]);
   document.getElementById("map-app").hidden = false;
   setZoom(initialZoom());
   renderLocations(document.getElementById("map-search").value);

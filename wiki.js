@@ -555,7 +555,8 @@ function renderPage() {
   search.placeholder = { inicio: "Digite uma palavra", skills: "Nome da Skill ou área" }[currentSection]
     ?? "Jutsu, personagem ou estilo";
   const selections = activeFilters();
-  if (wantsUnranked() && rankListState === "idle") loadRankedJutsus();
+  // A página inicial não mostra Rank; a lista só é lida quando a pessoa entra em outra seção.
+  if (location.protocol !== "file:" && currentSection !== "inicio" && rankListState === "idle") loadRankedJutsus();
   const matches = currentSection === "inicio" ? [] : matchingArticles(currentSection, selections);
   if (currentSection === "jutsus") updateFilterOptions(selections);
   renderNavigation(id, matches, article);
@@ -809,4 +810,3 @@ if (!location.hash) {
   if (search.value) history.replaceState({ ...history.state, busca: search.value }, "");
 }
 renderPage();
-if (location.protocol !== "file:") loadRankedJutsus();

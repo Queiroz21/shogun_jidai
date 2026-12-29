@@ -1,12 +1,13 @@
 import { auth, db } from "./oauth.js";
 import {
-  FieldPath, collection, doc, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp, where
+  FieldPath, collection, doc, getCountFromServer, getDocFromServer, getDocsFromServer, orderBy, query, runTransaction, serverTimestamp, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 import { completarDescricao, montarFicha360 } from "./jutsu-360.js?v=2";
 
 const ranks = ["E", "D", "C", "B", "A", "S"];
 const cacheTtl = 60 * 60 * 1000;
+const diaTtl = 24 * cacheTtl;
 const rankCache = new Map();
 const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo"
@@ -15,22 +16,39 @@ let adminSession;
 
 const classifiedKey = "shogun-jidai-ranks-aprovados";
 
-// Rank oficial por jutsu. A lista fica uma hora neste navegador para não repetir a leitura a cada visita.
+// Rank oficial por jutsu. A lista fica um dia neste navegador. A cada hora só a quantidade é conferida (1 leitura);
+// se entrou ou saiu algum Rank, a lista é lida de novo. A página do jutsu lê sempre o Rank dele direto no banco.
 export async function listClassifiedJutsus() {
-  try {
-    const { expiresAt, entries } = JSON.parse(localStorage.getItem(classifiedKey));
-    if (expiresAt > Date.now()) return new Map(entries);
-  } catch { /* sem lista guardada */ }
   const ranked = query(collection(db, "wiki_jutsu_ranks"), where("rank", "in", ranks));
+  let guardada = null;
+  try { guardada = JSON.parse(localStorage.getItem(classifiedKey)); } catch { /* sem lista guardada */ }
+  if (Array.isArray(guardada?.entries)) {
+    if (guardada.expiresAt > Date.now()) return new Map(guardada.entries);
+    if (guardada.lidaEm > Date.now() - diaTtl) {
+      const total = (await getCountFromServer(ranked)).data().count;
+      if (total === guardada.entries.length) {
+        try { localStorage.setItem(classifiedKey, JSON.stringify({ ...guardada, expiresAt: Date.now() + cacheTtl })); } catch { /* sem espaço */ }
+        return new Map(guardada.entries);
+      }
+    }
+  }
   const snapshot = await getDocsFromServer(ranked);
   const entries = snapshot.docs.map(entry => [entry.id, entry.data().rank]);
-  try { localStorage.setItem(classifiedKey, JSON.stringify({ expiresAt: Date.now() + cacheTtl, entries })); } catch { /* sem espaço */ }
+  try { localStorage.setItem(classifiedKey, JSON.stringify({ expiresAt: Date.now() + cacheTtl, lidaEm: Date.now(), entries })); } catch { /* sem espaço */ }
   return new Map(entries);
 }
 
+// Jutsus criados no RPG: a lista fica uma hora neste navegador.
+const createdKey = "shogun-jidai-jutsus-criados";
 export async function listCreatedJutsus() {
+  try {
+    const { expiresAt, entries } = JSON.parse(localStorage.getItem(createdKey));
+    if (expiresAt > Date.now()) return entries;
+  } catch { /* sem lista guardada */ }
   const snapshot = await getDocsFromServer(query(collection(db, "wiki_jutsu_fichas"), where("novo", "==", true)));
-  return snapshot.docs.map(entry => ({ id: entry.id, ...entry.data() }));
+  const entries = snapshot.docs.map(entry => ({ id: entry.id, ...entry.data() }));
+  try { localStorage.setItem(createdKey, JSON.stringify({ expiresAt: Date.now() + cacheTtl, entries })); } catch { /* sem espaço */ }
+  return entries;
 }
 
 function appendBlocks(container, blocks, headingTag) {

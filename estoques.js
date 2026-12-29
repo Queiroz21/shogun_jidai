@@ -1,4 +1,4 @@
-import { observeSession, db } from "./oauth.js";
+import { auth, observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
 import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, vilasDaFicha } from "./ap.js?v=revisao1";
@@ -421,6 +421,8 @@ byId("ap-vila-form").addEventListener("submit", async event => {
   }
   try {
     await updateDoc(doc(db, "map_locations", vilaId), pedidos);
+    // O mapa guarda os lugares por 10 minutos: sem esta lista ele lê os pedidos novos.
+    try { localStorage.removeItem(`shogun-jidai:lugares:${auth.currentUser.uid}`); } catch { /* armazenamento bloqueado */ }
     Object.assign(villages.get(vilaId), pedidos);
     await loadGuild();
     aviso.textContent = "Pedidos da vila salvos.";
