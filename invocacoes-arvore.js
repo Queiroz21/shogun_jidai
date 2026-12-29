@@ -5,12 +5,21 @@ export const RANKS = ["E", "D", "C", "B", "A", "S"];
 // Cada nível de afinidade = 1 subrank. 6 subranks por rank: nível 0 = E·E, nível 6 = D·E ... nível 35 = S·S.
 export const NIVEIS_POR_RANK = 6;
 const NIVEL_MAX = RANKS.length * NIVEIS_POR_RANK - 1;
+// Nível 36: rank S completo, a afinidade que o Modo Sábio pede.
+export const NIVEL_SABIO = NIVEL_MAX + 1;
 
-// Mesma fórmula de afinidade que o site já usa (XP(n) = 75 * n * (n + 1) / 2).
-export const xpForLevel = n => 75 * n * (n + 1) / 2;
+// Afinidade para completar cada rank (os 6 subranks) e passar ao seguinte. Completar o S leva ao Modo Sábio.
+export const AFINIDADE_DO_RANK = { E: 2000, D: 5000, C: 10000, B: 17000, A: 26000, S: 40000 };
+// Afinidade total para alcançar o nível. Dentro do rank, os 6 degraus custam o mesmo.
+export function xpForLevel(nivel) {
+  const n = Math.min(nivel, NIVEL_SABIO), completos = Math.floor(n / NIVEIS_POR_RANK);
+  const antes = RANKS.slice(0, completos).reduce((soma, rank) => soma + AFINIDADE_DO_RANK[rank], 0);
+  return antes + Math.ceil((AFINIDADE_DO_RANK[RANKS[completos]] ?? 0) * (n % NIVEIS_POR_RANK) / NIVEIS_POR_RANK);
+}
 export function levelFromXp(xp) {
-  const v = Math.max(0, Number(xp) || 0);
-  return Math.floor((-75 + Math.sqrt(75 * 75 + 8 * 75 * v)) / 150);
+  let nivel = 0;
+  while (nivel < NIVEL_SABIO && xpForLevel(nivel + 1) <= (Number(xp) || 0)) nivel++;
+  return nivel;
 }
 
 const REGIAO_VISUAL = {
@@ -40,7 +49,7 @@ export function progresso(afinidade) {
     // barra do nível atual: do início do nível até o máximo dele
     xpNoNivel: (Number(afinidade) || 0) - xpForLevel(nivel),
     xpDoNivel: xpForLevel(nivel + 1) - xpForLevel(nivel),
-    maximo: nivel >= NIVEL_MAX
+    maximo: nivel >= NIVEL_SABIO
   };
 }
 
@@ -116,7 +125,7 @@ function barraXp(rotulo, atual, maximo, cls = "", emPct = false) {
   wrap.append(rot, barra);
   return wrap;
 }
-export const XP_LINHAGEM = xpForLevel(NIVEL_MAX);
+export const XP_LINHAGEM = xpForLevel(NIVEL_SABIO);
 
 function resumoFamilia(catalogo, regiao, animal) {
   const base = animal.evolucoes?.[0]?.formas?.[0];
@@ -231,7 +240,7 @@ function noForma(catalogo, forma, status, rankIdx = null, prog = null) {
   n.append(meta);
   if (prog && rankIdx != null) {
     const ini = xpForLevel(rankIdx * NIVEIS_POR_RANK);
-    const fim = xpForLevel(rankIdx * NIVEIS_POR_RANK + NIVEIS_POR_RANK - 1);
+    const fim = xpForLevel((rankIdx + 1) * NIVEIS_POR_RANK);
     const rot = rankIdx < prog.rankIdx ? "Dominada" : `Subrank ${prog.subrank}`;
     n.append(barraXp(rot, Math.max(0, prog.afinidade - ini), fim - ini, "forma", true));
   }
@@ -330,9 +339,9 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
   status.append(linha, barraXp(`Afinidade total com ${animal.nome}`, p.afinidade, XP_LINHAGEM, "grande total"), barraAfinidade(p, true), trilhaAfinidade(p), legendaDasBolinhas(p));
   if (p.proximoNivel != null) {
     const falta = Math.max(0, p.xpProximo - p.afinidade);
-    status.append(el("p", "inv-status-prox", `Próxima invocação liberada no nível ${p.proximoNivel} (${p.xpProximo} XP de afinidade, faltam ${falta}).`));
+    status.append(el("p", "inv-status-prox", `Próxima invocação liberada no nível ${p.proximoNivel} (${fmt(p.xpProximo)} de afinidade, faltam ${fmt(falta)}).`));
   } else {
-    status.append(el("p", "inv-status-prox", "Todas as invocações da família foram liberadas."));
+    status.append(el("p", "inv-status-prox", p.maximo ? "Rank S completo: a afinidade com a família está no máximo." : `Todas as invocações da família foram liberadas. Complete o rank S (${fmt(XP_LINHAGEM)} de afinidade) para a parte da afinidade do Modo Sábio.`));
   }
   container.append(status);
 

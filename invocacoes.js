@@ -3,7 +3,7 @@ import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { montarArvore } from "./invocacoes-arvore.js?v=bolinhas1";
+import { montarArvore } from "./invocacoes-arvore.js?v=ritmo1";
 
 requireAuth();
 

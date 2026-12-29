@@ -9,7 +9,7 @@ import {
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
-import { formasDaFamilia } from "./invocacoes-arvore.js?v=formas1";
+import { formasDaFamilia } from "./invocacoes-arvore.js?v=ritmo1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
 import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";

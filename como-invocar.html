@@ -69,7 +69,7 @@
         <li>Cena sem o animal não rende afinidade.</li>
       </ul>
       <h3>Exemplo</h3>
-      <p>Um ninja ganhou 1.550 XP numa cena com o morcego dele. A família Morcego recebeu metade: 775. Com o 1 ponto que o contrato novo já traz, ficou com 776 de afinidade. Isso passa de 750 e dá o nível 4: rank E, subrank A.</p>
+      <p>Um ninja ganhou 1.550 XP numa cena com o morcego dele. A família Morcego recebeu metade: 775. Com o 1 ponto que o contrato novo já traz, ficou com 776 de afinidade. Isso passa de 667 e dá o nível 2: rank E, subrank C.</p>
     </section>
     <section class="expedition-panel" id="subranks" aria-labelledby="t-subranks">
       <h2 id="t-subranks">O que são as bolinhas</h2>
@@ -78,7 +78,7 @@
         <thead><tr><th>Nível de afinidade</th><th>Afinidade total</th><th>Bolinhas acesas</th><th>Subrank</th></tr></thead>
         <tbody id="inv-degraus"></tbody>
       </table></div>
-      <p>Por isso um animal de rank E pode ter 5 bolinhas acesas: ele continua sendo rank E. O próximo animal só aparece quando você completa as 6 e chega ao nível 6.</p>
+      <p>Por isso um animal de rank E pode ter várias bolinhas acesas: ele continua sendo rank E. O próximo animal só aparece quando você completa as 6 e chega ao nível 6.</p>
     </section>
     <section class="expedition-panel" id="ranks" aria-labelledby="t-ranks">
       <h2 id="t-ranks">Quando cada animal é liberado</h2>
@@ -86,7 +86,7 @@
         <thead><tr><th>Animal</th><th>Nível de afinidade</th><th>Afinidade total</th><th>XP de cenas com o animal</th></tr></thead>
         <tbody id="inv-ranks"></tbody>
       </table></div>
-      <p>Os primeiros degraus são rápidos e os seguintes ficam cada vez mais longos: cada nível pede 75 de afinidade a mais que o anterior. A última coluna conta só as cenas em que a família participou sozinha.</p>
+      <p>Do E para o D é rápido. Daí em diante, cada rank demora mais que o anterior, e o trecho mais longo é completar o rank S. A última coluna conta só as cenas em que a família participou sozinha.</p>
       <p>A ADM também pode liberar um animal mais forte por causa de uma cena. Isso não muda a sua afinidade.</p>
     </section>
     <section class="expedition-panel" id="modo-sabio" aria-labelledby="t-modo-sabio">
@@ -94,7 +94,7 @@
       <p><strong>Ainda não dá para ativar.</strong> As regras de cada família estão sendo fechadas. Isto já está decidido:</p>
       <ul>
         <li>Cada família terá um Modo Sábio, em duas versões: <strong>imperfeito</strong> e <strong>perfeito</strong>.</li>
-        <li>O perfeito pede CTR 100, as Skills exigidas pela família e o animal de rank S liberado, no nível <span id="inv-nivel-s"></span> de afinidade.</li>
+        <li>O perfeito pede CTR 100, as Skills exigidas pela família e o rank S completo, no nível <span id="inv-nivel-s"></span> de afinidade.</li>
         <li>Quem passa no teste sem cumprir tudo isso fica só com o imperfeito, e ele não vira perfeito depois.</li>
         <li>Falhar no teste pode matar o personagem.</li>
       </ul>
@@ -102,7 +102,7 @@
     </section>
   </main>
   <script type="module">
-    import { NIVEIS_POR_RANK, RANKS, progresso, xpForLevel } from "./invocacoes-arvore.js?v=bolinhas1";
+    import { NIVEIS_POR_RANK, NIVEL_SABIO, RANKS, progresso, xpForLevel } from "./invocacoes-arvore.js?v=ritmo1";
     const numero = n => n.toLocaleString("pt-BR");
     function linhas(id, valores) {
       const corpo = document.getElementById(id);
@@ -116,11 +116,11 @@
       const p = progresso(xpForLevel(nivel));
       return [nivel, numero(xpForLevel(nivel)), p.rankIdx ? `1 do rank ${p.rank}` : `${p.subIdx + 1} de ${NIVEIS_POR_RANK}`, p.subrank];
     }));
-    linhas("inv-ranks", RANKS.map((rank, i) => {
+    linhas("inv-ranks", [...RANKS.map(rank => `Rank ${rank}`), "Rank S completo"].map((titulo, i) => {
       const xp = xpForLevel(i * NIVEIS_POR_RANK);
-      return [`Rank ${rank}`, i * NIVEIS_POR_RANK, numero(xp), i ? numero(xp * 2) : 0];
+      return [titulo, i * NIVEIS_POR_RANK, numero(xp), i ? numero(xp * 2) : 0];
     }));
-    document.getElementById("inv-nivel-s").textContent = RANKS.indexOf("S") * NIVEIS_POR_RANK;
+    document.getElementById("inv-nivel-s").textContent = NIVEL_SABIO;
   </script>
 </body>
 </html>

@@ -115,3 +115,14 @@ test("dúvidas básicas de jogador chegam ao topo da busca da IA, com páginas q
   const pocoes = ler("oficios.json").pocoes.map(({ funcao }) => funcao).join("\n");
   for (const trecho of ["12 HP inst", "24 HP inst", "45 HP no total", "75 HP no total", "130 HP no total", "125 HP no total", "Recupera 12 CH", "Recupera 20 VIG", "30 CH + 45 VIG no total", "35 HP + 32 CH + 40 VIG", "56 CH + 80 VIG", "150 HP + 64 CH + 100 VIG", "14 HP no total", "54 HP no total", "80 HP no total", "135 HP no total", "160 HP no total", "175 HP no total", "15 CH no total"]) assert.ok(pocoes.includes(trecho), trecho);
 });
+test("afinidade: cada rank demora mais que o anterior, e uma cena de 4.000 XP nunca libera dois animais", async () => {
+  const { AFINIDADE_DO_RANK, NIVEL_SABIO, RANKS, levelFromXp, progresso, xpForLevel } = await import("../../invocacoes-arvore.js");
+  const custos = RANKS.map(rank => AFINIDADE_DO_RANK[rank]);
+  assert.ok(custos.every((custo, i) => i === 0 || custo > custos[i - 1]));
+  for (let n = 0; n <= NIVEL_SABIO; n++) {
+    assert.equal(levelFromXp(xpForLevel(n)), n);
+    if (n) assert.equal(levelFromXp(xpForLevel(n) - 1), n - 1);
+  }
+  for (let afinidade = 0; afinidade <= 100000; afinidade += 100) assert.ok(progresso(afinidade + 2000).rankIdx - progresso(afinidade).rankIdx <= 1, String(afinidade));
+  assert.deepEqual([progresso(776).rank, progresso(776).subrank, progresso(99999).maximo, progresso(250000).maximo], ["E", "C", false, true]);
+});

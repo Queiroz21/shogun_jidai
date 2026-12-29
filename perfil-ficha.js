@@ -1,4 +1,4 @@
-import { estadoDoAnimal, lerContratos, progresso, RANKS } from "./invocacoes-arvore.js?v=lideres1";
+import { estadoDoAnimal, lerContratos, progresso, RANKS } from "./invocacoes-arvore.js?v=ritmo1";
 import { enquadrarFoto } from "./foto-enquadramento.js?v=1";
 
 // Ramos da árvore que contam para a Especialidade: [nome do ramo, atributos que mais pesam nele, patentes da menor à maior].
