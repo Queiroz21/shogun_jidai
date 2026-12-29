@@ -3,7 +3,7 @@ import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=ele
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=nomes1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
-import { guiaDoJogador } from "./guia-jogador.js?v=8";
+import { guiaDoJogador } from "./guia-jogador.js?v=9";
 import { aiEnabled, askAi, noteAnswer } from "./guia-ia.js?v=historico1";
 import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=nomes1";
 

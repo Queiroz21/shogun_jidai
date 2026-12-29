@@ -2,7 +2,7 @@
 // Lê as próprias páginas e os dados de data/ na hora, então não há índice para gerar nem atualizar.
 // Página nova de texto: acrescentar em PAGINAS. Item, lugar, clã, jutsu e skill novos entram sozinhos.
 import { buildCatalogIndex } from "./catalogo.js?v=4";
-import { guiaDoJogador } from "./guia-jogador.js?v=8";
+import { guiaDoJogador } from "./guia-jogador.js?v=9";
 
 const PAGINAS = [["regras.html", "Regras"], ["exploracao.html", "Exploração"], ["aprovacao-publica.html", "Aprovação Pública (AP)"],
   ["fama-no-submundo.html", "Fama no Submundo"], ["como-invocar.html", "Como funcionam as invocações"], ["historia.html", "História"], ["caca-sensoriamento.html", "Caça e sensoriamento"]];

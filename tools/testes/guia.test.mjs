@@ -103,7 +103,7 @@ test("dúvidas básicas de jogador chegam ao topo da busca da IA, com páginas q
     "como faço para subir de nível?":"Nível: como subir", "quanto xp preciso para o nível 10?":"XP necessário para cada nível", "como ganho xp?":"Como ganhar XP",
     "quantos pontos ganho por nível?":"Pontos por nível", "como entro em uma vila?":"Vila: como entrar", "como crio uma vila?":"Vila: como criar", "como crio minha ficha?":"Como criar a ficha",
     "como mudo de clã?":"Trocar de clã ou ter dois clãs", "o que é filler?":"Filler: o que é e quanto vale", "como solicito xp?":"Como solicitar XP", "como viro chunin?":"Genin, Chunin e Jounin",
-    "como faço uma missão?":"Como fazer missões", "como funciona o combate?":"Combate: como funciona", "como calculo o dano?":"Dano: como calcular", "como crio um jutsu?":"Criar um Jutsu próprio", "como ativo o modo sábio?":"Modo Sábio", "o que são as bolinhas da invocação?":"Invocação: afinidade, bolinhas e XP", "quanto de xp a invocação ganha?":"Invocação: afinidade, bolinhas e XP",
+    "como faço uma missão?":"Como fazer missões", "como funciona o combate?":"Combate: como funciona", "como calculo o dano?":"Dano: como calcular", "quanto dano causa um jutsu rank C?":"Dano de Jutsu por Rank", "tabela de dano dos jutsus":"Dano de Jutsu por Rank", "como crio um jutsu?":"Criar um Jutsu próprio", "como ativo o modo sábio?":"Modo Sábio", "o que são as bolinhas da invocação?":"Invocação: afinidade, bolinhas e XP", "quanto de xp a invocação ganha?":"Invocação: afinidade, bolinhas e XP",
     "quanto chakra gasta um jutsu rank B?":"Consumo de Chakra por Rank de Jutsu", "quanto chakra consome por turno?":"Manutenção: Chakra gasto por turno", "o que acontece quando o chakra acaba?":"Quando o Chakra ou o Vigor acaba",
     "quantos bentos preciso para 500 km?":"Consumo de bento na viagem", "pílula de chakra recupera quanto?":"Quanto cada poção recupera", "o que cura veneno?":"Venenos e antídotos", "quanto peso posso carregar?":"Peso e carga da bolsa",
     "como dou um item para outro jogador?":"Passar item para outro jogador", "quantos elementos posso ter?":"Elementos e afinidades", "minha cena foi recusada, e agora?":"Cena recusada", "como caço?":"Caçar e pescar", "o que é TEC?":"TEC: o que é"
@@ -131,4 +131,14 @@ test("limite de famílias: só Hattori e Kamizuru têm 3, na ficha, na ADM e no 
   assert.deepEqual(ler("invocacoes.json").regras_contrato.clas_com_3_contratos, ["Hattori", "Kamizuru"]);
   assert.match(fs.readFileSync(new URL("../../admin.js", import.meta.url), "utf8"), /clas_com_3_contratos: \["Hattori", "Kamizuru"\]/);
   assert.match(fs.readFileSync(new URL("../../como-invocar.html", import.meta.url), "utf8"), /Aburame<\/th><td>[^<]+<\/td><td>2 famílias/);
+});
+
+test("tabela de dano dos Jutsus nas Regras e no Shogunito é a mesma da calculadora", async () => {
+  const { ranks } = await import("../../expedicoes-modelo.js"), { hitDamage, vigorCost } = await import("../../combate-calculos.js"), { guiaDoJogador } = await import("../../guia-jogador.js");
+  const regras = fs.readFileSync(new URL("../../regras.html", import.meta.url), "utf8"), resposta = guiaDoJogador.find(([titulo]) => titulo === "Dano de Jutsu por Rank")[2];
+  for (const [rank, { dano:[baixo, padrao, alto], chakra, barreira }] of Object.entries(ranks)) {
+    assert.ok(regras.includes(`<tr><td>${rank}</td><td>${baixo} / ${padrao} / ${alto}</td><td>${chakra} de Chakra ou ${vigorCost(chakra)} de Vigor</td><td>${barreira}</td></tr>`), rank);
+    assert.ok(resposta.includes(`${rank} ${baixo}, ${padrao} e ${alto}`), rank);
+  }
+  assert.deepEqual([hitDamage(40, 200), hitDamage(40, 200, "fogo", "vento"), hitDamage(40, 200, "fogo", "agua")], [45, 70, 25]);
 });
