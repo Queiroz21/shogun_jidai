@@ -5,9 +5,9 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/f
 import {
   collection, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { escapar, montarBusca } from "./jutsu-catalogo.js?v=nomes1";
+import { escapar, montarBusca } from "./jutsu-catalogo.js?v=revisao1";
 import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, lerTreinos, linkValido } from "./jutsu-aprendizado.js?v=molde3";
-import { LIMITES, armadilhasPendentes } from "./armadilhas.js?v=1";
+import { LIMITES, armadilhasPendentes } from "./armadilhas.js?v=revisao1";
 import { isMissionRequest, missionDeadline, missionPrize, missionState, owesBento } from "./missoes-paradas.js?v=3";
 
 requireAuth();

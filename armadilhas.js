@@ -24,7 +24,7 @@ export const dobrar = texto => String(texto ?? "").normalize("NFD").replace(/\p{
 let catalogo;
 // Itens que cabem numa armadilha, com o dano ou o efeito que já está na ficha de cada um.
 export function carregarItens() {
-  catalogo ??= Promise.all(["craft.json?v=fio1", "oficios.json?v=caixas1", "kit-inicial.json?v=tarja2"].map(async arquivo => {
+  catalogo ??= Promise.all(["craft.json?v=revisao1", "oficios.json?v=revisao1", "kit-inicial.json?v=revisao1"].map(async arquivo => {
     const resposta = await fetch(`data/${arquivo}`);
     if (!resposta.ok) throw new Error("Lista de itens indisponível.");
     return resposta.json();
@@ -40,7 +40,7 @@ export function carregarItens() {
 }
 function registroDoItem(item) {
   if (item.familia === "etiqueta-explosiva") return `dano ${item.efeito.match(new RegExp(`\\b${item.rank} (\\d+)`))?.[1]}`;
-  if (item.atk != null) return [`ATK ${item.atk}`, item.alcance === "armadilha" ? item.propriedade : ""].filter(Boolean).join(". ");
+  if (item.dano_base) return [`dano ${item.dano_base}`, item.alcance === "armadilha" ? item.propriedade : ""].filter(Boolean).join(". ");
   return item.id.startsWith("veneno-") ? item.funcao || "" : item.id === "bomba-de-fumaca-simples" ? item.descricao : "";
 }
 export function buscarItens(itens, consulta, limite = 8) {

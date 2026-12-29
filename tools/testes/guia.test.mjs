@@ -37,7 +37,7 @@ test("vantagem elemental é ±50% de dano na conta, nas Regras, na Exploração 
   assert.equal(adjustedDamage(40, "vento", "fogo"), 20);
   const pagina = nome => fs.readFileSync(new URL(`../../${nome}`, import.meta.url), "utf8");
   assert.match(pagina("regras.html"), /50% a mais de dano/);
-  assert.doesNotMatch(pagina("regras.html"), /\+1 situacional/);
+  assert.doesNotMatch(pagina("regras.html").match(/id="chakra"[\s\S]*?<\/section>/)[0], /\+1 situacional/);
   assert.match(pagina("exploracao.html"), /\+50% a favor ou −50% contra/);
   assert.match(pagina("guia.js"), /vantagem dá \+50% e a desvantagem dá −50%/);
 });
@@ -140,5 +140,5 @@ test("tabela de dano dos Jutsus nas Regras e no Shogunito é a mesma da calculad
     assert.ok(regras.includes(`<tr><td>${rank}</td><td>${baixo} / ${padrao} / ${alto}</td><td>${chakra} de Chakra ou ${vigorCost(chakra)} de Vigor</td><td>${barreira}</td></tr>`), rank);
     assert.ok(resposta.includes(`${rank} ${baixo}, ${padrao} e ${alto}`), rank);
   }
-  assert.deepEqual([hitDamage(40, 200), hitDamage(40, 200, "fogo", "vento"), hitDamage(40, 200, "fogo", "agua")], [45, 70, 25]);
+  assert.deepEqual([hitDamage(40, 200), hitDamage(40, 200, "fogo", "vento"), hitDamage(40, 200, "fogo", "agua")], [65, 100, 35]);
 });

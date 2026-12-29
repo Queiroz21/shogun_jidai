@@ -1,6 +1,6 @@
 // Encontros de estrada: quanto mais longa a rota, mais inimigos e mais fortes. Tudo sai da própria rota (ficha, dia e caminho),
 // então o mapa e a tela da ADM chegam ao mesmo resultado sem gravar nem ler nada a mais no banco.
-import { areaRanks, encounterRanks, locais } from "./expedicoes-modelo.js?v=escala1";
+import { areaRanks, encounterRanks, locais } from "./expedicoes-modelo.js?v=revisao1";
 import { RANK_WEIGHT } from "./coleta-regioes.js?v=5";
 
 const WIDTH_KM = 6000, HEIGHT_KM = 4000;  // mesma escala de WORLD_MAP em mapa.js

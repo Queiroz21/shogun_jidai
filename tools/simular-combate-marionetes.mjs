@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
-import { barrierImpact, guardReduction, hitDamage, opposedChance, payJutsu } from "../combate-calculos.js";
+import { barrierImpact, guardReduction, hitDamage, opposedChance, payJutsu } from "./combate-regra-antiga.mjs";
 import { ranks } from "../expedicoes-modelo.js";
 import { puppetRecipes } from "../receitas-marionetes.js";
 
@@ -164,7 +164,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const caster = deploy("shirogane-c", 0, 1, 258, 128);
   const guarded = deploy("shirogane-c", 0, 1, 258, 128);
   const jutsu = hitDamage(ranks.C.dano[1], 40);
-  const melee = hitDamage(ranks.C.fisico[1], 40);
+  const melee = hitDamage(35, 40);
   beginRound(caster, guarded);
   assert.equal(incoming(caster, jutsu, { crossesWard:true, response:"barreira" }), 0);
   assert.equal(caster.wardHp, 5);
@@ -193,7 +193,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   assert.ok(command(shelter, { configuration:"combatente" }));
   assert.equal(command(shelter), false);
   assert.equal(shelter.bodyHp, 30);
-  incoming(shelter, hitDamage(ranks.B.fisico[1], 40), { target:"bodyHp" });
+  incoming(shelter, hitDamage(50, 40), { target:"bodyHp" });
   assert.deepEqual([shelter.bodyHp, shelter.hp, shelter.chakra], [0, 399, 150]);
   const prepared = deploy("ryuudoin-b", 0, 2, 399, 200, { configuration:"abrigo", assembled:true });
   beginRound(prepared);

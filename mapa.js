@@ -4,28 +4,28 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/f
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { bentoName, bentoRecipeId, bentosNeeded, bentoWaiver, BENTO_KM, groupAmount, groupCookIssue, pickBentos, routeBentoRank } from "./mapa-provisoes.js?v=rotas1";
 import { encounterModel, encounterPlace, encounterSpots, encounterWho, tileName } from "./encontro-mapa.js?v=1";
-import { drawDay, encounterForecast, encounterText, MAX_ROUTE_KM, routeEncounters } from "./rota-encontros.js?v=1";
+import { drawDay, encounterForecast, encounterText, MAX_ROUTE_KM, routeEncounters } from "./rota-encontros.js?v=revisao1";
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, newConstructionPieces, planConstruction } from "./construcao-vila.js?v=2";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=legendas1";
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
-import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
+import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=revisao1";
 import { AREA_ZONE, clanRuins, clanVillage, LIMPEZAS } from "./mapa-clas.js?v=ruinas1";
 import { iconeDoLocal } from "./mapa-icones.js?v=locais1";
-import { openKitchen } from "./cozinha.js?v=missoes2";
-import { startMerchants } from "./mercadores.js?v=mercadores8";
+import { openKitchen } from "./cozinha.js?v=revisao1";
+import { startMerchants } from "./mercadores.js?v=revisao1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
-import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=ap9";
+import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=revisao1";
 import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-vila.js?v=2";
-import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=convites1";
-import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=convites1";
+import { atualizarDefesas, indiceDaVila, lotesDaVila } from "./espionagem.js?v=revisao1";
+import { ALCANCE_KM, VILA_ABERTA } from "./espionagem-regras.js?v=revisao1";
 import { scaleByMembers, VILLAGE_SCALES } from "./vila-escalas.js?v=1";
 import { faseDa, liberado, receitaDo } from "./obras-vila.js?v=2";
-import { abrirTerritorio, visao } from "./territorios-janela.js?v=2";
+import { abrirTerritorio, visao } from "./territorios-janela.js?v=revisao1";
 import { mapaDoTerritorio } from "./territorios-mapa.js?v=1";
-import { CORES, PADROES } from "./territorios-regras.js?v=2";
-import { carregarLugares, lerEstado } from "./territorios.js?v=2";
-import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=convites1";
+import { CORES, PADROES } from "./territorios-regras.js?v=revisao1";
+import { carregarLugares, lerEstado } from "./territorios.js?v=revisao1";
+import { abrirVilaFechada, mostrarConvidados } from "./vila-fechada.js?v=revisao1";
 
 requireAuth();
 const viewport = document.getElementById("map-viewport");
@@ -1738,7 +1738,7 @@ async function bentoCheck(need) {
 // Mostra qual bento a rota pede e a receita. Com "blocked", a rota ainda não foi salva e dá para trocar para o preparo na cena.
 const BENTO_SLOTS = { proteina:"carne ou peixe", vegetal:"vegetal" };
 let bentoBook = null;
-const loadBentoBook = () => bentoBook ||= Promise.all(["data/oficios.json?v=caixas1", "data/craft.json?v=caixas1"].map(url => fetch(url).then(response => {
+const loadBentoBook = () => bentoBook ||= Promise.all(["data/oficios.json?v=revisao1", "data/craft.json?v=revisao1"].map(url => fetch(url).then(response => {
   if (!response.ok) throw new Error(url);
   return response.json();
 }))).then(([oficios, craft]) => ({ bentos:oficios.bentos, names:new Map([...craft.itens, ...oficios.materiais_oficio, ...oficios.pergaminhos].map(entry => [entry.id, entry.nome])) }))
@@ -2055,7 +2055,7 @@ function roadStopModel(location, manifest) {
 // Cada mapa sorteia, entre os itens da região do mapa-mundi, o que aparece nele (coleta-regioes.js); pode não sair nada.
 // O sorteio usa o id do local como semente: não muda ao reabrir, vale para os mapas que já existem e nada é gravado no banco.
 let collectCatalog = null;
-const loadCollectCatalog = () => collectCatalog ||= Promise.all(["data/craft.json?v=caixas1", "data/coleta-mundo.json?v=origem1", "data/oficios.json?v=caixas1"].map(url => fetch(url).then(response => {
+const loadCollectCatalog = () => collectCatalog ||= Promise.all(["data/craft.json?v=revisao1", "data/coleta-mundo.json?v=origem1", "data/oficios.json?v=revisao1"].map(url => fetch(url).then(response => {
   if (!response.ok) throw new Error(url);
   return response.json();
 }))).then(([craft, coleta, oficios]) => ({ animals:oficios.animais, items:[...craft.itens.filter(entry => !entry.tipo.startsWith("erva-")), ...herbsWithAreas(craft.itens, coleta), ...coleta.minerios.filter(entry => !craft.itens.some(other => other.id === entry.id))], bands:coleta.faixas }))

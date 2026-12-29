@@ -2,6 +2,7 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { doc, updateDoc } from "firebase/firestore";
+import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { ate, ATRIBUTOS, comoConta, criarConta, encerrar, ficha, gravar, janela, ler, limpar, listar, SENHA } from "./base.mjs";
 
 before(limpar);
@@ -132,18 +133,18 @@ test("Perfil usa a escala oficial de modificadores e dobra o Chakra só dos Uzum
     await j.abrir("perfil.html");
     await ate(async () => (await j.pagina.locator("#new-attributes-resources dd").count()) > 0, "reservas no Perfil");
     const reservas = await j.pagina.locator("#new-attributes-resources dd:not(.resource-formula)").allTextContents();
-    assert.deepEqual(reservas, ["60", chakra, "120", "56"]);
+    assert.deepEqual(reservas, ["132", chakra, "120", "56"]);
     assert.equal(await j.pagina.inputValue("#profile-combat-chakra"), chakra);
-    // AGI, CTR, PER, INT, ESP, FOR, CON e POT, na ordem da tabela de disputas.
+    // TEC (duas linhas), AGI, PER, AGI, AGI, FOR, CTR, ESP, CON, INT e POT, na ordem da tabela de disputas.
     const mods = await j.pagina.locator("#profile-combat-rows tr td:nth-child(3)").allTextContents();
-    assert.deepEqual(mods, ["-3", "-3", "-3", "-3", "-2", "-4", "-3", "-4"]);
+    assert.deepEqual(mods, ["-3", "-3", "-3", "-3", "-3", "-3", "-4", "-3", "-2", "-3", "-3", "-4"]);
     const pontos = await j.pagina.locator("#new-attributes-values td").allTextContents();
     assert.deepEqual(pontos, ["0 (−4)", "20 (−3)", "36 (−3)", "20 (−3)", "20 (−3)", "40 (−2)", "20 (−3)", "0 (−4)"]);
     await j.fechar();
   }
 });
 
-test("calculadora soma FOR e AGI ao dano físico, com arma e armadura da bolsa", async () => {
+test("calculadora usa o dano novo, arma e armadura da bolsa, desgaste e stacks", async () => {
   const uid = await criarConta("espadachim", { cla:"Uchiha", nivel:30, atributosBase:{ ...ATRIBUTOS, for:130, agi:180, con:50 }, skills:{ socos_pesados:3, resistencia_corporal:1 } });
   await gravar(`player_inventory/${uid}/items/${"k".repeat(20)}`, { nome:"Katana Comando-do-Alfa", quantidade:1, ranking:"C" });
   await gravar(`player_inventory/${uid}/items/${"d".repeat(20)}`, { nome:"Dō Sono-de-Inverno", quantidade:1, ranking:"C" });
@@ -156,21 +157,38 @@ test("calculadora soma FOR e AGI ao dano físico, com arma e armadura da bolsa",
   }, trecho);
   const linha = async nome => (await p.locator("#profile-combat-damage tr", { hasText:nome }).first().locator("td").nth(1).textContent());
   await escolher("#profile-combat-weapon", "Katana Comando-do-Alfa");
-  // FOR 130 daria 26, mas o teto do nível 30 é 20.
-  assert.match(await linha("Soco comum"), /^33 HP \(10 \+ 20 de FOR \+ 3 de Punho Básico\)/);
-  assert.match(await linha("Técnica corporal padrão"), /^55 HP/);
-  assert.match(await linha("Golpe comum com Katana"), /^43 HP \(10 \+ 15 de ATK \+ 18 de AGI\)/);
-  assert.match(await linha("Técnica padrão com Katana"), /^68 HP/);
+  assert.match(await linha("Soco comum"), /^26 HP \(10 \+ 13 de FOR \+ 3 de Punho Básico\)\. Custa 3 VIG/);
+  assert.match(await linha("Técnica corporal padrão"), /^56 HP \(40 do rank \+ 16 de FOR\)/);
+  assert.match(await linha("Golpe comum com Katana"), /^38 HP \(20 da arma \+ 18 de AGI\)\. Custa 4 VIG/);
+  assert.match(await linha("Técnica padrão com Katana"), /^68 HP \(40 do rank \+ 22 de AGI \+ 6 da arma\)/);
   await escolher("#profile-combat-weapon", "Arma pesada");
-  assert.match(await linha("Golpe comum com arma pesada"), /^43 HP \(10 \+ 20 de ATK \+ 13 de FOR\)/);
+  assert.match(await linha("Golpe comum com arma pesada"), /^33 HP \(20 da arma \+ 13 de FOR\)\. Custa 5 VIG/);
   await p.locator("#profile-combat-armor label", { hasText:"Tórax" }).locator("select").evaluate(lista => {
     lista.value = [...lista.options].find(o => o.textContent.includes("Sono-de-Inverno")).value;
     lista.dispatchEvent(new Event("input", { bubbles:true }));
   });
-  assert.match(await linha("Sua proteção"), /^6 por golpe \(DEF 4 \+ 2 de Resistência Corporal\)/);
-  assert.match(await linha("Golpe físico de 68 HP em você"), /^Perde 62 HP/);
+  assert.match(await linha("Sua proteção"), /^8 por golpe \(DEF 6 \+ 2 de Resistência Corporal\)/);
+  // Com a arma pesada escolhida acima, a técnica de comparação é 40 + 16 + 6.
+  assert.match(await linha("Golpe físico de 62 HP em você"), /^Perde 54 HP/);
+  await p.locator("#profile-combat-wear").evaluate(campo => { campo.value = 2; campo.dispatchEvent(new Event("input", { bubbles:true })); });
+  assert.match(await linha("Sua proteção"), /^5 por golpe \(DEF 3 \+ 2/);
+  await p.locator("#profile-combat-exaustao").evaluate(campo => { campo.value = 1; campo.dispatchEvent(new Event("input", { bubbles:true })); });
+  assert.match(await linha("Golpe comum com arma pesada"), /Custa 6 VIG/);
+  await p.locator("#profile-combat-wear-save").evaluate(botao => botao.click());
+  await ate(async () => (await ler(`fichas/${uid}`)).desgaste === 2, "marcas gravadas na ficha");
   if (process.env.FOTO) { await p.locator("#profile-combat").evaluate(d => { d.open = true; }); await p.locator("#profile-combat").screenshot({ path:process.env.FOTO }); }
   await j.fechar();
+});
+
+test("desgaste: o dono só acrescenta marcas, e a ADM retira", async () => {
+  const uid = await criarConta("blindado"), outro = await criarConta("curioso"), adm = await criarConta("ferreira-adm", { admin:true });
+  const marcar = (quem, desgaste, mais = {}) => updateDoc(doc(comoConta(quem), `fichas/${uid}`), { desgaste, ...mais });
+  await assertSucceeds(marcar(uid, 1));
+  await assertSucceeds(marcar(uid, 3));
+  for (const valor of [3, 2, 0, 7, 3.5, "4"]) await assertFails(marcar(uid, valor));
+  await assertFails(marcar(uid, 4, { xp:9999 }));
+  await assertFails(marcar(outro, 4));
+  await assertSucceeds(marcar(adm, 0));
 });
 
 test("a roleta abre com as fichas de exemplo", async () => {

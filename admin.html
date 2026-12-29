@@ -306,7 +306,7 @@
     }
   </style>
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
-  <script src="portal-theme.js?v=oficios-menu1"></script>
+  <script src="portal-theme.js?v=revisao1"></script>
   <link rel="stylesheet" href="jutsu-form.css?v=3">
   <link rel="stylesheet" href="admin-rota.css?v=3">
   <link rel="stylesheet" href="armadilhas.css?v=1">
@@ -351,6 +351,7 @@
         <button type="button" class="tab-btn" data-tab="add-inv-player">Adicionar Invocação ao Jogador</button>
         <button type="button" class="tab-btn" data-tab="add-doujutsu">Adicionar Doujutsu</button>
         <button type="button" class="tab-btn" data-tab="cao-alfa">Cão Alfa (Inuzuka)</button>
+        <button type="button" class="tab-btn" data-tab="desgaste">Reparo de Armadura</button>
       </div>
       <div class="admin-subtabs" id="admin-group-habilidades" data-admin-panel="habilidades" hidden>
         <button type="button" class="tab-btn" data-tab="skills">Editar Skills</button>
@@ -694,6 +695,24 @@
         </div>
         <div id="cao-alfa-lista" class="form-group"></div>
         <p id="cao-alfa-message" role="status"></p>
+      </div>
+    </div>
+
+    <!-- Conteúdo Aba: Reparo de Armadura -->
+    <div id="desgaste-tab" class="tab-content">
+      <div class="form-container">
+        <h2 style="color: #4af; margin-top: 0">Reparo de Armadura</h2>
+        <p>O jogador só acrescenta marcas de desgaste. Retire aqui as que foram reparadas em cena. Quem tem marcas aparece primeiro.</p>
+        <div class="form-group">
+          <label for="desgaste-player">Jogador</label>
+          <select id="desgaste-player"><option value="">Carregando...</option></select>
+        </div>
+        <div class="form-group">
+          <label for="desgaste-marcas">Marcas (0 a 6)</label>
+          <input type="number" id="desgaste-marcas" min="0" max="6" step="1" value="0">
+        </div>
+        <button type="button" id="desgaste-salvar" disabled>Salvar marcas</button>
+        <p id="desgaste-message" role="status"></p>
       </div>
     </div>
 
@@ -1203,9 +1222,9 @@
   </div>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=familias1"></script>
+  <script type="module" src="admin.js?v=revisao1"></script>
   <script type="module" src="admin-submundo.js?v=3"></script>
-  <script type="module" src="admin-territorios.js?v=2"></script>
+  <script type="module" src="admin-territorios.js?v=revisao1"></script>
   <script type="module" src="admin-shogunito.js?v=consumo1"></script>
 </body>
 </html>

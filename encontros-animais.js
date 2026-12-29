@@ -1,8 +1,8 @@
 // Animais da Roleta de encontros: quem aparece, em que estado está e o que o grupo pode fazer além de matar.
 // Valores de piloto, na mesma escala de nível e dano dos ninjas (expedicoes-modelo.js).
-import { ranks, encounterRanks, distribute, points, rollEncounter } from "./expedicoes-modelo.js?v=escala1";
-import { recursosDaFicha } from "./ficha-base.js?v=uzumaki1";
-import { hitDamage, roundCombat, mod } from "./combate-calculos.js?v=escala1";
+import { ranks, encounterRanks, distribute, points, rollEncounter } from "./expedicoes-modelo.js?v=revisao1";
+import { recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { hitDamage, roundCombat, mod } from "./combate-calculos.js?v=revisao1";
 
 // Peso de FOR, AGI, PER, CON, INT, ESP, CTR e POT.
 const perfis = {
@@ -123,14 +123,14 @@ export function buildAnimal(animal, problem, random = Math.random) {
   const kind = especieDe(animal), rule = ranks[animal.rank], [minimum, maximum] = rule.niveis;
   const nivel = minimum + Math.floor(random() * (maximum - minimum + 1));
   const atributos = distribute(points(nivel), perfis[kind.perfil].map(weight => weight * (.8 + random() * .4)));
-  const full = recursosDaFicha(atributos);
+  const full = recursosDaFicha(atributos, { nivel });
   const maximo = { HP:Math.max(1, Math.round(full.HP * kind.porte)), Vigor:Math.max(1, Math.round(full.Vigor * kind.porte)) };
   const recursos = { HP:Math.max(1, Math.round(maximo.HP * (problem.hp ?? 1))), Vigor:Math.max(1, Math.round(maximo.Vigor * (problem.vigor ?? 1))) };
   // Bicho que normalmente foge bate com o golpe mais fraco do rank.
   const strength = kind.feroz || animal.errante ? Math.floor(random() * 3) : 0;
   const hostil = Boolean(animal.errante);
   return { animal, nome:animal.nome, rank:animal.rank, nivel, atributos, maximo, recursos, problema:problem,
-    golpe:kind.golpe, dano:Math.max(5, hitDamage(rule.fisico[strength], atributos.for) + (problem.dano || 0)),
+    golpe:kind.golpe, dano:Math.max(5, hitDamage(rule.dano[strength], atributos.for) + (problem.dano || 0)),
     veneno:venenoso(animal) ? venenoDoGolpe[animal.rank] : null,
     passo:Math.max(0, kind.passo + (problem.passo || 0)),
     guarda:problem.guarda ?? Math.max(1, roundCombat(rule.guarda / 2 + mod(atributos.for))),

@@ -847,7 +847,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "D",
-   "funcao": "Recupera 12 CH; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 12 CH; remove 1 stack de Instabilidade de Chakra; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-menor-de-chakra",
    "loja": {
     "preco": null,
@@ -915,7 +915,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "C",
-   "funcao": "Recupera 20 VIG; remove fadiga leve; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 20 VIG; remove 1 stack de Exaustão; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-pequena-de-stamina",
    "loja": {
     "preco": null,
@@ -983,7 +983,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "B",
-   "funcao": "Recupera 10 CH + 15 VIG por turno durante 3 turnos (30 CH + 45 VIG no total); limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 10 CH + 15 VIG por turno durante 3 turnos (30 CH + 45 VIG no total); remove 1 stack de Exaustão e 1 de Instabilidade de Chakra; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilulas-duplas-de-recuperacao",
    "loja": {
     "preco": null,
@@ -1051,7 +1051,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "A",
-   "funcao": "Recupera 35 HP + 32 CH + 40 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 35 HP + 32 CH + 40 VIG; remove 2 stacks de Exaustão e 2 de Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-media-total",
    "loja": {
     "preco": null,
@@ -1119,7 +1119,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "S",
-   "funcao": "Recupera 56 CH + 80 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 56 CH + 80 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-suprema",
    "loja": {
     "preco": null,
@@ -7339,7 +7339,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 12 CH; limite de 25% de cada reserva máxima por dose",
+   "efeito": "Recupera 12 CH; remove 1 stack de Instabilidade de Chakra; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7439,7 +7439,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 20 VIG; remove fadiga leve; limite de 25% de cada reserva máxima por dose",
+   "efeito": "Recupera 20 VIG; remove 1 stack de Exaustão; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7539,7 +7539,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 10 CH + 15 VIG por turno durante 3 turnos (30 CH + 45 VIG no total); limite de 25% de cada reserva máxima por dose",
+   "efeito": "Recupera 10 CH + 15 VIG por turno durante 3 turnos (30 CH + 45 VIG no total); remove 1 stack de Exaustão e 1 de Instabilidade de Chakra; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7639,7 +7639,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 35 HP + 32 CH + 40 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "efeito": "Recupera 35 HP + 32 CH + 40 VIG; remove 2 stacks de Exaustão e 2 de Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7739,7 +7739,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 56 CH + 80 VIG; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "efeito": "Recupera 56 CH + 80 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },

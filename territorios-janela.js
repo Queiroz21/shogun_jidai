@@ -1,11 +1,11 @@
 // Janela do território de bandidos no mapa mundi: o que se vê de cada distância, o ataque e a parte do dono.
-import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS, nivelVisto } from "./espionagem-regras.js?v=convites1";
+import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS, nivelVisto } from "./espionagem-regras.js?v=revisao1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { lerFama, pontosDe } from "./fama.js?v=2";
-import { adaptar, atacar, colher, desistir, guardarCena, largar, lerAtaque, podeColher } from "./territorios.js?v=2";
+import { adaptar, atacar, colher, desistir, guardarCena, largar, lerAtaque, podeColher } from "./territorios.js?v=revisao1";
 import {
   chefeDe, colheitaDe, CORES, ENTRADAS, forcaAparente, inicioDaLuta, MELHORIAS, PADROES, passaEmSilencio, protegidoAte, recuoAte, situacao, textoDaCena, TERRITORIO, vigilanciaDe
-} from "./territorios-regras.js?v=2";
+} from "./territorios-regras.js?v=revisao1";
 
 const el = (tag, props = {}, ...filhos) => {
   const no = Object.assign(document.createElement(tag), props);

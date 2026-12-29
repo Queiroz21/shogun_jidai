@@ -1,8 +1,8 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=perks77")
+  import("./wiki-acervo-loader.js?v=revisao1")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
-      await loadScript("wiki.js?v=dano2");
+      await loadScript("wiki.js?v=revisao1");
     })
     .catch(error => {
       console.error(error);

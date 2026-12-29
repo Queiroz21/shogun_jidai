@@ -1,5 +1,5 @@
 // Liga o nome de cada clã (data/clas.json) à página dele em clas.html, em qualquer texto da wiki.
-// Uso: <script type="module" src="clas-links.js?v=..."></script> em páginas da wiki. Funciona também com
+// Uso: <script type="module" src="clas-links.js?v=revisao1"></script> em páginas da wiki. Funciona também com
 // conteúdo que aparece depois (as páginas montam o texto por JavaScript). Não mexe em links, botões,
 // campos, títulos, menus nem em nada marcado com data-sem-links-cla.
 const IGNORAR = "a, button, input, textarea, select, option, script, style, code, pre, svg, h1, h2, h3, nav, header, aside, label, [contenteditable], [data-sem-links-cla]";
@@ -8,7 +8,7 @@ const NAO_LIGAR = new Set(["Sem Clã"]);  // expressão comum demais no texto
 const slug = text => String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const escRe = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const dados = await fetch("data/clas.json?v=clas1").then(r => r.json()).catch(() => null);
+const dados = await fetch("data/clas.json?v=revisao1").then(r => r.json()).catch(() => null);
 if (dados?.clas?.length) {
   const alvo = new Map();
   for (const cla of dados.clas) {

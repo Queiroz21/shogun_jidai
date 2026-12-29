@@ -4,7 +4,7 @@ import { gatherLimit, itemReferencePrice, ryous, staplePrices } from "./economia
 import { COLLECT_KINDS, collectTileFor as regionalTile, itemAreas as regionalAreas, RANK_ORDER, regionItems, regionPoints } from "./coleta-regioes.js?v=5";
 // Abas: #regioes (mapa de coleta; #locais é o nome antigo), #paradas, #predios, #itens, #receitas.
 // Páginas: #regiao/<id>, #zona/<id>, #local/<id>, #parada/<id>, #predio/<id>, #item/<id>, #receita/<id>.
-const DATA_URL = "data/craft.json?v=fio1";
+const DATA_URL = "data/craft.json?v=revisao1";
 const ZONES_URL = "data/zonas-mundo.json?v=errantes1";  // 3 regiões por categoria em terra + o Grande Mar
 const COLETA_URL = "data/coleta-mundo.json?v=origem1";  // faixas de rank por área, minas, minérios e locais novos
 const STOPS_URL = "data/paradas.json?v=1";  // restaurantes e casas de chá, os mesmos do mapa do jogo
@@ -594,7 +594,7 @@ Promise.all([getJson(DATA_URL), getJson(ZONES_URL), getJson(COLETA_URL), optiona
   for (const [type, on] of [["mouseover", true], ["mouseout", false], ["focusin", true], ["focusout", false]]) list.addEventListener(type, event => highlight(event, on));
   route();
   // Tiles do mapa local: carregados à parte, para a wiki funcionar mesmo se o atlas falhar.
-  getJson("data/oficios.json?v=caixas1").then(json => { fauna = json.animais; bentos = json.bentos; route(true); })
+  getJson("data/oficios.json?v=revisao1").then(json => { fauna = json.animais; bentos = json.bentos; route(true); })
     .catch(error => console.warn("Caça indisponível na wiki:", error));
   import("./mapa-tiles.js?v=paradas1").then(async tiles => {
     ZONE_AT = pos => pos ? tiles.zoneFor(pos) : null;

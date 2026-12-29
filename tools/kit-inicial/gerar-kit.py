@@ -36,13 +36,13 @@ BENTOS_KIT = [("fronteira", 3), ("trilha", 2), ("patrulha", 2)]
 
 # Itens novos (não existiam no catálogo).
 NOVOS = {
-    "kunai-comum-e": {"nome": "Kunai Comum E", "rank": "E", "type": "Armas", "peso_kg": 0.3, "atk": 5,
+    "kunai-comum-e": {"nome": "Kunai Comum E", "rank": "E", "type": "Armas", "peso_kg": 0.3,
                       "descricao": "Kunai simples de ferro, sem enfeite. Arremesso ou corte curto; também serve de ferramenta."},
-    "kunai-comum-d": {"nome": "Kunai Comum D", "rank": "D", "type": "Armas", "peso_kg": 0.3, "atk": 5,
+    "kunai-comum-d": {"nome": "Kunai Comum D", "rank": "D", "type": "Armas", "peso_kg": 0.3,
                       "descricao": "Kunai de aço bem temperado. Não lasca contra lâminas e equipamentos de rank D."},
-    "shuriken-comum-e": {"nome": "Shuriken Comum E", "rank": "E", "type": "Armas", "peso_kg": 0.2, "atk": 5,
+    "shuriken-comum-e": {"nome": "Shuriken Comum E", "rank": "E", "type": "Armas", "peso_kg": 0.2,
                          "descricao": "Estrela de arremesso de quatro pontas, de ferro."},
-    "shuriken-comum-d": {"nome": "Shuriken Comum D", "rank": "D", "type": "Armas", "peso_kg": 0.2, "atk": 5,
+    "shuriken-comum-d": {"nome": "Shuriken Comum D", "rank": "D", "type": "Armas", "peso_kg": 0.2,
                          "descricao": "Estrela de arremesso de aço, mais afiada e equilibrada."},
     "bomba-de-fumaca-simples": {"nome": "Bomba de Fumaça Simples", "rank": "E", "type": "Consumível", "peso_kg": 0.2,
                                 "descricao": "Ao estourar, cria uma nuvem de 3 m por 2 turnos: quem está dentro tem −2 para acertar e perceber. Serve para fugir."},
@@ -53,7 +53,7 @@ LOJA_E = {"shuriken-comum-e": 1000, "kunai-comum-e": 1200, "bomba-de-fumaca-simp
 
 def item_arma(i):
     a = ARMAS[i]; return {"id": i, "nome": a["nome"], "rank": a["rank"], "type": "Armas", "sprite": a["sprite"], "peso_kg": a["peso_kg"],
-                          "resumo": f"{a['tipo']} · ATK {a['atk']} · {a['classe']} · {a['peso_kg']} kg", "descricao": a["descricao"], "propriedade": a["propriedade"]}
+                          "resumo": f"{a['tipo']} · dano {a['dano_base']} · {a['classe']} · {a['peso_kg']} kg", "descricao": a["descricao"], "propriedade": a["propriedade"]}
 # Prateleira fixa da loja (rank E; a regra do banco aceita 1.000 a 2.500 ryous).
 LOJA_E = {"shuriken-comum-e": 1000, "kunai-comum-e": 1200, "bomba-de-fumaca-simples": 1500}
 
@@ -61,7 +61,7 @@ def item_armadura(i):
     a = ARM[i]; return {"id": i, "nome": a["nome"], "rank": a["rank"], "type": "Armaduras", "sprite": a["sprite"], "peso_kg": a["peso_kg"],
                         "resumo": f"{a['slot']} · DEF {a['def']} · {a['peso_kg']} kg", "descricao": a.get("descricao", ""), "propriedade": a["propriedade"]}
 def novo(i, qtd):
-    n = NOVOS[i]; return {"id": i, "qtd": qtd, "sprite": i, **{k: v for k, v in n.items() if k != "atk"}}
+    n = NOVOS[i]; return {"id": i, "qtd": qtd, "sprite": i, **n}
 
 comum = [novo("kunai-comum-d", 2), novo("kunai-comum-e", 3), novo("shuriken-comum-e", 10), novo("shuriken-comum-d", 5)]
 e = PERG["etiqueta-explosiva-e"]

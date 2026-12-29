@@ -15,10 +15,10 @@ export function carregarBolsa(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
     getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))),
-    fetch("data/oficios.json?v=caixas1").then(r => r.json()).catch(() => ({})),
-    fetch("data/kit-inicial.json?v=tarja2").then(r => r.json()).catch(() => ({})),
-    fetch("data/craft.json?v=caixas1").then(r => r.json()).catch(() => ({})),
-    fetch("data/mercado-negro.json?v=1").then(r => r.json()).catch(() => ({}))
+    fetch("data/oficios.json?v=revisao1").then(r => r.json()).catch(() => ({})),
+    fetch("data/kit-inicial.json?v=revisao1").then(r => r.json()).catch(() => ({})),
+    fetch("data/craft.json?v=revisao1").then(r => r.json()).catch(() => ({})),
+    fetch("data/mercado-negro.json?v=revisao1").then(r => r.json()).catch(() => ({}))
   ]).then(([itens, oficios, kit, craft, negro]) => {
     const pesos = new Map();
     const catalogo = new Map();
@@ -26,7 +26,7 @@ export function carregarBolsa(db, fichaId) {
       .flatMap(item => [[fold(item.id), item], [fold(item.nome), item]]));
     // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
     for (const e of [...(negro.itens || []), ...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
-      for (const key of [e.nome, e.id, e.nome_planilha].filter(Boolean)) {
+      for (const key of [e.nome, e.id, e.nome_planilha, e.id_antigo].filter(Boolean)) {
         // O kit repete itens do catálogo; a ficha do catálogo (família, efeito) prevalece.
         catalogo.set(fold(key), { ...e, ...catalogo.get(fold(key)) });
         if (e.peso_kg) pesos.set(fold(key), e.peso_kg);
@@ -47,7 +47,7 @@ export function carregarBolsa(db, fichaId) {
       }
       // Caixa de bento já usada fica em linha própria, porque aguenta menos usos.
       const chave = boxId(item) ? `${nome}\n${boxLeft(item)}` : nome;
-      const g = grupos.get(chave) || { nome: boxId(item) ? `${nome} (${boxLeft(item)} uso${boxLeft(item) > 1 ? "s" : ""})` : nome, qtd: 0, tipo: item.type || "", rank: item.ranking || item.rank || "", catalogId: item.catalogId || "", descricao: item.descricao || item.description || "", propriedade: item.propriedade || "", atk: item.atk, def: item.def };
+      const g = grupos.get(chave) || { nome: boxId(item) ? `${nome} (${boxLeft(item)} uso${boxLeft(item) > 1 ? "s" : ""})` : nome, qtd: 0, tipo: item.type || "", rank: item.ranking || item.rank || "", catalogId: item.catalogId || "", descricao: item.descricao || item.description || "", propriedade: item.propriedade || "" };
       g.qtd += Math.max(1, Number(item.quantidade ?? item.quantity) || 1);
       grupos.set(chave, g);
     }
@@ -55,17 +55,16 @@ export function carregarBolsa(db, fichaId) {
       const catalogId = fold(g.catalogId).replace(/^(basico-|oficio-)/, "");
       const entrada = catalogo.get(catalogId) ?? catalogo.get(fold(g.nome));
       const consumivel = consumiveis.get(fold(g.catalogId).replace(/^(basico-|oficio-)/, "")) ?? consumiveis.get(fold(g.nome));
-      g.tipo ||= entrada?.type || (entrada?.atk != null ? "Arma" : entrada?.def != null ? "Armadura" : entrada?.porcoes != null ? "Bento" : "");
+      g.tipo ||= entrada?.type || (entrada?.dano_base != null ? "Arma" : entrada?.def != null ? "Armadura" : entrada?.porcoes != null ? "Bento" : "");
       g.rank ||= entrada?.rank || "";
       g.descricao ||= entrada?.descricao || "";
       if (entrada?.porcoes != null && entrada.alcance) g.descricao = entrada.alcance;
       if (consumivel) g.descricao = consumivel.funcao;
       if (entrada?.familia === "etiqueta-explosiva") g.descricao = entrada.efeito;
-      g.propriedade ||= entrada?.propriedade || "";
-      if (entrada?.atk > 0 && entrada.classe) g.equip = { tipo:"arma", atk:entrada.atk, classe:fold(entrada.classe), rank:entrada.rank };
-      else if (entrada?.def > 0 && entrada.slot) g.equip = { tipo:"armadura", def:entrada.def, slot:entrada.slot, rank:entrada.rank };
-      g.atk ??= entrada?.atk;
-      g.def ??= entrada?.def;
+      // Arma e armadura valem pelo catálogo atual, mesmo que o item da bolsa guarde números ou texto antigos.
+      g.propriedade = entrada?.propriedade || g.propriedade;
+      if (entrada?.dano_base > 0 && entrada.classe) g.equip = { tipo:"arma", dano:entrada.dano_base, tecnica:entrada.bonus_tecnica, golpe:entrada.tipo_golpe, classe:fold(entrada.classe), rank:entrada.rank ?? entrada.ranking };
+      else if (entrada?.def > 0 && entrada.slot) g.equip = { tipo:"armadura", def:entrada.def, slot:entrada.slot, rank:entrada.rank ?? entrada.ranking };
       const oficial = pesos.get(fold(g.nome)) ?? pesos.get(catalogId);
       if (oficial) { g.peso = oficial; g.oficial = true; }
       else if (fold(g.tipo) === "bento" || fold(g.nome).startsWith("bento")) { g.peso = PESO_BENTO; g.oficial = true; }
@@ -219,8 +218,8 @@ function escapar(text) {
 
 function detalheItem(item) {
   const partes = [item.tipo, item.rank && !item.nome.endsWith(` ${item.rank}`) ? `Rank ${item.rank}` : ""];
-  if (Number.isFinite(Number(item.atk)) && item.atk !== undefined) partes.push(`ATK ${item.atk}`);
-  if (Number.isFinite(Number(item.def)) && item.def !== undefined) partes.push(`DEF ${item.def}`);
+  if (item.equip?.tipo === "arma") partes.push(`dano ${item.equip.dano}, +${item.equip.tecnica} em técnica`, `${item.equip.classe} (${item.equip.golpe})`);
+  if (item.equip?.tipo === "armadura") partes.push(`${item.equip.slot}, DEF ${item.equip.def}`);
   for (const texto of new Set([item.descricao,item.propriedade].filter(Boolean))) partes.push(efeitoDoRank(texto,item));
   return partes.filter(Boolean).join(" · ");
 }

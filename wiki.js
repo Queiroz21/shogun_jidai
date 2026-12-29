@@ -157,7 +157,7 @@ function loadRankedJutsus() {
   rankListState = "loading";
   rankedJutsus = undefined;
   rankChangesDuringLoad.clear();
-  import("./wiki-ranks.js?v=descricao1").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
+  import("./wiki-ranks.js?v=revisao1").then(({ listClassifiedJutsus }) => listClassifiedJutsus())
     .then(approved => {
       for (const [id, rank] of rankChangesDuringLoad) {
         if (rank) approved.set(id, rank);
@@ -403,7 +403,7 @@ let siteSearchJob;
 const openGroups = new Set();
 
 function loadSiteSearch() {
-  siteSearchJob ??= import("./busca-geral.js?v=1").then(async search => {
+  siteSearchJob ??= import("./busca-geral.js?v=revisao1").then(async search => {
     const { entradas, faltou } = await search.carregarBusca(articles);
     siteSearch = { ...search, entradas, faltou };
   }).catch(error => {
@@ -494,7 +494,7 @@ function renderHome() {
     ["Crie seu shinobi", "Confira as regiões e as passivas dos clãs antes de criar a ficha. Se já tiver personagem, abra o perfil.", [["Clãs", "clas.html"], ["Criar ficha", "cadastro.html"], ["Meu perfil", "perfil.html"]]],
     ["Comece como errante (opcional)", "Na primeira escolha de origem da ficha, selecione Seguir sem rumo, escolha um assentamento e conte como e por que seu shinobi renegou o clã antes de confirmar. Se a ficha já começa como errante, escolha o assentamento direto na lista. Personagens de clãs globais podem se tornar errantes durante o RPG.", [["Barracas do Degelo", "historia.html#base-errante-barracas-do-degelo"], ["Pouso das Margens", "historia.html#base-errante-pouso-das-margens"], ["Vila da Poeira", "historia.html#base-errante-vila-da-poeira"]]],
     ["Entenda o básico da ficha", "Veja para que servem os atributos, confira requisitos e aprenda que cada filler de treino ensina somente um Jutsu.", [["Atributos", "regras.html#atributos"], ["Aprender Jutsus", "regras.html#aprendizado-jutsu"], ["Skills", "#skills"], ["Jutsus", "#jutsus"]]],
-    ["Saiba quanto dano você causa", "Soco comum: 10 + FOR ÷ 5. Golpe comum com arma: 10 + ATK + bônus de AGI ou FOR. Jutsu: o dano do Rank, de 10 no E a 130 no S no valor padrão, mais 2 × o modificador de POT, com 50% a mais ou a menos pelo elemento. A calculadora da ficha faz a conta para você.", [["Dano dos Jutsus", "regras.html#dano-jutsu"], ["Socos, golpes e armas", "regras.html#equipamentos"], ["Calculadora da ficha", "perfil.html#profile-combat"]]],
+    ["Saiba quanto dano você causa", "Soco comum: 10 + FOR ÷ 10. Golpe comum com arma: base da arma + AGI ou FOR ÷ 10. Jutsu: o dano do Rank, de 10 no E a 130 no S no valor padrão, mais POT ÷ 8, com 50% a mais ou a menos pelo elemento. A calculadora da ficha faz a conta para você.", [["Dano dos Jutsus", "regras.html#dano-jutsu"], ["Socos, golpes e armas", "regras.html#equipamentos"], ["Calculadora da ficha", "perfil.html#profile-combat"]]],
     ["Entre na primeira cena", "Localize sua região no mapa. Uma conversa com um NPC ou uma coleta são formas de começar. Depois da cena, envie o link para avaliação de XP.", [["Mapa", "mapa.html"], ["O que fazer em cena", "exploracao.html#exploration-activities"], ["Solicitar XP", "solicitar_xp.html"]]],
     ["Faça sua primeira expedição", "Expedição é sair para caçar, pescar, coletar ou reconhecer um local. Escolha um alvo de rank E ou D na sua região, trace a rota no mapa, jogue a cena e peça a avaliação. Uma expedição E rende 300 XP, mais o que você trouxer. Sozinho, são até 4 por semana. Em grupo, não há limite.", [["Passo a passo", "exploracao.html#expedicoes"], ["Dicas para ser aprovada", "exploracao.html#dicas-de-expedicao"], ["Lugares de coleta", "craft.html#locais"], ["Caça", "oficios.html#caca"]]],
     ["Monte sua primeira armadilha (opcional)", "Compre Fio de Aço na Loja, vendido por metro, e junte os outros itens, como kunai ou etiqueta explosiva. Conte na cena como você montou, cadastre em Minhas Armadilhas, no Perfil, e marque a armadilha em Solicitar XP. Quando a ADM aprova, os itens usados saem da sua bolsa.", [["Loja", "loja.html"], ["Minhas Armadilhas", "perfil.html#profile-panel-armadilhas"], ["Fio de Aço", "craft.html#item/fio-de-aco"], ["Skill de armadilhas", "#preparacao-armadilhas"], ["Caçar com armadilha", "oficios.html#caca"]]],
@@ -522,6 +522,7 @@ function renderHome() {
     ["Jutsus", "Técnicas do acervo, com filtros por clã, estilo e Rank", "#jutsus"],
     ["Skills", "Habilidades do personagem e seus estágios", "#skills"],
     ["Regras", "Atributos, Chakra, combate e penalidades", "regras.html"],
+    ["Como Era e Como Vai Ser", "O que mudou nas regras de combate", "como-era.html"],
     ["Clãs", "Regiões, passivas e Jutsus de cada clã", "clas.html"],
     ["História", "O cenário e o lugar do seu personagem", "historia.html"],
     ["Expedições", "Como sair para caçar, pescar e coletar", "exploracao.html#expedicoes"],
@@ -658,7 +659,7 @@ function renderPage() {
     sidebar.append(rankFacts, peicPanel);
     if (location.protocol !== "file:") {
       rank.textContent = "Consultando…";
-      import("./wiki-ranks.js?v=descricao1").then(({ mountJutsuRank, showPublicSheet, showJutsuUsers }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
+      import("./wiki-ranks.js?v=revisao1").then(({ mountJutsuRank, showPublicSheet, showJutsuUsers }) => mountJutsuRank(article.id, rank, historyPanel, peicPanel, saved => {
         if (rankListState === "loading") rankChangesDuringLoad.set(article.id, saved);
         if (saved) rankedJutsus?.set(article.id, saved);
         else rankedJutsus?.delete(article.id);

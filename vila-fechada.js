@@ -1,7 +1,7 @@
 // Janela da vila alheia: o que se vê de fora e o botão Espionar.
-import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS } from "./espionagem-regras.js?v=convites1";
+import { ALCANCE_KM, contratoEspiao, falta, forca, METODOS } from "./espionagem-regras.js?v=revisao1";
 import { convitesDe, mudarConvites } from "./listas-vila.js?v=2";
-import { lerTentativa, resultado, tentar } from "./espionagem.js?v=convites1";
+import { lerTentativa, resultado, tentar } from "./espionagem.js?v=revisao1";
 
 const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent:texto, className:classe });
 const sinal = valor => valor > 0 ? `+${valor}` : String(valor);

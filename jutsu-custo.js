@@ -1,6 +1,6 @@
-// Gasto dos jutsus: régua por Rank (regras.html#custos-jutsus) e passivas de clã que mudam o custo em Chakra.
+// Gasto dos jutsus: régua por Rank (regras.html#custos-jutsus), desconto de CTR e passivas de clã que mudam o custo em Chakra.
 // Os percentuais repetem as passivas de data/clas.json. Custo a pagar arredonda para cima.
-import { vigorCost } from "./combate-calculos.js?v=escala1";
+import { ajusteDeCusto, comPercentual, descontoDeControle, vigorCost } from "./combate-calculos.js?v=revisao1";
 
 export const RANKS_JUTSU = ["E", "D", "C", "B", "A", "S"];
 export const REGUA = {
@@ -23,7 +23,6 @@ export const TIPOS = ["Invocação", "Selamento ou restrição", "Mental", "Ocul
 const ELEMENTO_UCHIHA = { Katon:"Fogo", Suiton:"Água", Raiton:"Raio", Doton:"Terra", Fuuton:"Vento" };
 const norm = text => String(text ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 const intersecta = (lista, alvos) => (lista || []).some(item => alvos.includes(item));
-const aplicar = (valor, pct) => Math.ceil(valor * (100 + pct) / 100);
 
 // pct negativo reduz. "regioes" são variações que dependem de onde a cena acontece e só entram como observação.
 const PASSIVAS = {
@@ -40,7 +39,7 @@ const PASSIVAS = {
   tsuchigumo: { nome:"Escritores", tipos:["Selamento ou restrição"], pct:-20 },
   kaguya: { nome:"Ossos do Destino", tipos:["Ossos"], pct:50, nota:base => `ou ${Math.ceil(base / 2)} de HP no lugar do Chakra` },
   sarutobi: { nome:"Vontade das Chamas", naturezas:["Fogo"], pct:0,
-    nota:base => `cai 4% a cada 4 turnos ativo, até ${aplicar(base, -20)} CH` }
+    nota:(base, ctr) => `cai 4% a cada 4 turnos ativo, até ${comPercentual(base, ajusteDeCusto(-20, ctr))} CH` }
 };
 
 // jutsu: { rank, custo?, custoRank?, manutencao?, naturezas, tipos }
@@ -50,29 +49,40 @@ export function gastoDoJutsu(ficha, jutsu) {
   const definido = Number.isFinite(jutsu.custo) && (!jutsu.custoRank || jutsu.custoRank === jutsu.rank);
   const base = definido ? jutsu.custo : regua?.padrao ?? null;
   const manutencaoBase = definido ? jutsu.manutencao || 0 : 0;
-  if (base === null) return { base:null, custo:null, manutencao:0, pct:0, passiva:"", notas:[] };
+  if (base === null) return { base:null, custo:null, manutencao:0, pct:0, pctCla:0, pctCtr:0, passiva:"", notas:[] };
+  const ctr = Number(ficha?.atributosBase?.ctr) || 0;
   const passiva = PASSIVAS[norm(ficha?.cla)];
   const vale = regra => {
     const naturezas = typeof regra.naturezas === "function" ? regra.naturezas(ficha) : regra.naturezas;
     return (naturezas && intersecta(jutsu.naturezas, naturezas)) || (regra.tipos && intersecta(jutsu.tipos, regra.tipos));
   };
   const ativa = passiva && vale(passiva);
-  const pct = ativa ? passiva.pct : 0;
+  const pctCla = ativa ? passiva.pct : 0, pct = ajusteDeCusto(pctCla, ctr);
   const notas = [];
-  if (ativa && passiva.nota) notas.push(passiva.nota(base));
+  if (ativa && passiva.nota) notas.push(passiva.nota(base, ctr));
   for (const regiao of passiva?.regioes || []) {
-    if (vale(regiao)) notas.push(`${regiao.onde}: ${aplicar(base, regiao.pct)} CH`);
+    if (vale(regiao)) notas.push(`${regiao.onde}: ${comPercentual(base, ajusteDeCusto(regiao.pct, ctr))} CH`);
   }
-  return { base, custo:aplicar(base, pct), manutencao:aplicar(manutencaoBase, pct), pct,
+  return { base, custo:comPercentual(base, pct), manutencao:comPercentual(manutencaoBase, pct), pct, pctCla, pctCtr:-descontoDeControle(ctr),
     passiva:ativa || notas.length ? passiva.nome : "", notas };
+}
+
+const sinal = pct => `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
+// "base 40, −22% (−10% Mente na Sombra, −12% CTR)"
+export function motivoDoAjuste({ base, pct, pctCla, pctCtr, passiva }) {
+  const partes = [pctCla && `${sinal(pctCla)} ${passiva}`, pctCtr && `${sinal(pctCtr)} CTR`].filter(Boolean);
+  if (!partes.length) return "";
+  const teto = pctCla + pctCtr < pct ? ", no teto de 60%" : "";
+  return partes.length === 1 && !teto ? `base ${base}, ${partes[0]}` : `base ${base}, ${pct ? sinal(pct) : "sem mudança"} (${partes.join(", ")}${teto})`;
 }
 
 export function textoGasto(gasto) {
   if (gasto.custo === null) return "gasto a definir";
   const partes = [`${gasto.custo} CH${gasto.manutencao ? ` + ${gasto.manutencao} CH por turno` : ""}`];
   const detalhes = [];
-  if (gasto.pct) detalhes.push(`base ${gasto.base}, ${gasto.pct > 0 ? "+" : "−"}${Math.abs(gasto.pct)}% ${gasto.passiva}`);
-  else if (gasto.notas.length) detalhes.push(gasto.passiva);
+  const motivo = motivoDoAjuste(gasto);
+  if (motivo) detalhes.push(motivo);
+  if (!gasto.pctCla && gasto.notas.length) detalhes.push(gasto.passiva);
   detalhes.push(...gasto.notas);
   if (detalhes.length) partes.push(`(${detalhes.join("; ")})`);
   return partes.join(" ");

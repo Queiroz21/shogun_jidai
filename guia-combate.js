@@ -1,5 +1,5 @@
-import { adjustedDamage, barrierImpact, elementalMultiplier, guardReduction, hitDamage, payJutsu, splitBunshin, vigorCost } from "./combate-calculos.js?v=escala1";
-import { ranks } from "./expedicoes-modelo.js?v=escala1";
+import { adjustedDamage, barrierImpact, elementalMultiplier, guardReduction, hitDamage, payJutsu, splitBunshin, vigorCost } from "./combate-calculos.js?v=revisao1";
+import { ranks } from "./expedicoes-modelo.js?v=revisao1";
 
 const elements = { fogo:"Fogo", vento:"Vento", raio:"Raio", terra:"Terra", agua:"Água" };
 const elementNames = "fogo|vento|raio|terra|agua";
@@ -58,7 +58,7 @@ function barrierQuestion(text, earlier) {
   if (attack && guardElement) {
     const multiplier = elementalMultiplier(attack, guardElement);
     const effect = multiplier < 1 ? "desvantagem, −50%" : multiplier > 1 ? "vantagem, +50%" : "relação neutra";
-    steps.push(`Na roda elemental, ${elements[attack]} contra ${elements[guardElement]} tem ${effect}. Arredonde o dano ajustado ao múltiplo de 5 mais próximo.`);
+    steps.push(`Na roda elemental, ${elements[attack]} contra ${elements[guardElement]} tem ${effect}.${multiplier === 1 ? "" : " Arredonde o dano ajustado ao múltiplo de 5 mais próximo."}`);
   }
   if (before != null && integrity != null) {
     const hasPower = damage == null && power != null;

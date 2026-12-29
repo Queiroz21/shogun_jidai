@@ -27,8 +27,8 @@ const itens = pedidos.map(({ id, quantidade }) => {
   return { nome:item.nome, descricao:item.descricao || item.funcao || item.uso || "",
     icone:item.icone || item.loja?.icone || (item.sprite ? `assets/itens/${item.sprite}.png` : ""),
     preco:Number(item.preco ?? item.loja?.preco ?? 0) || 0, ranking:item.ranking || item.rank || "E",
-    type:item.type || (item.atk != null ? "Armas" : item.tipo || "Material"),
-    catalogId:id, ...(item.regiao ? { regiao:item.regiao } : {}), ...(item.atk != null ? { atk:item.atk } : {}),
+    type:item.type || (item.dano_base != null ? "Armas" : item.tipo || "Material"),
+    catalogId:id, ...(item.regiao ? { regiao:item.regiao } : {}),
     ...(item.propriedade ? { propriedade:item.propriedade } : {}), quantidade };
 });
 

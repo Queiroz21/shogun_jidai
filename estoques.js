@@ -1,13 +1,13 @@
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva, fichaCriadora } from "./ficha-ativa.js";
 import { stageStockChange, stockEntries, villageBalances } from "./estoque-vila.js?v=ap1";
-import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, vilasDaFicha } from "./ap.js?v=ap9";
+import { apInicial, criadaPelaAdm, depositar, estaBanido, fichaDoCla, doacoesUsadas, historicoAP, itensDaBolsa, movimentosDaVila, registrosDaFicha, registrosDaVila, roubar, roubosDoLider, roubosUsados, temAlarme, vilasDaFicha } from "./ap.js?v=revisao1";
 import { AP, ehNukenin, faixaAP, heroiLocal, rankAP, tituloAP, valorDoacao, valorRoubo, viradaDaSemana } from "./ap-regras.js?v=ap3";
 import { FAMA, famaDoRoubo } from "./fama-regras.js?v=1";
 import { aceitos, proibemRoubo, trair } from "./contratos.js?v=3";
 import { constructionMaterialLabel } from "./construcao-vila.js?v=2";
 import { MAX_PRIORIDADES, mostrarObras, prioridadesDa } from "./obras-vila.js?v=2";
-import { prediosDaVila } from "./espionagem.js?v=convites1";
+import { prediosDaVila } from "./espionagem.js?v=revisao1";
 import {
   collection, doc, getDoc, getDocs, limit, query, runTransaction, updateDoc, where
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -51,7 +51,7 @@ async function loadCatalog() {
 }
 
 let obras;
-const carregarObras = () => obras ??= fetch("data/craft.json?v=niveis1").then(resposta => resposta.json())
+const carregarObras = () => obras ??= fetch("data/craft.json?v=revisao1").then(resposta => resposta.json())
   .then(({ predios }) => new Map(predios.map(predio => [predio.id, predio]))).catch(error => { obras = undefined; throw error; });
 
 // AP: total da ficha nesta vila, depósito de item da bolsa e quem mais tem AP aqui.

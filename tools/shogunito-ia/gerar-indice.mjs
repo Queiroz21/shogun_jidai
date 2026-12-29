@@ -187,7 +187,7 @@ for (const [chave, tipo, rotulo] of grupos) for (const e of oficios[chave]) {
   const caca = e.caca ?? e.pesca;
   trecho(e.nome, `oficios.html#${tipo}/${e.id}`, linhas(`${rotulo}${e.tipo_desc ? ` (${e.tipo_desc})` : ""}, rank ${e.rank}${e.regiao ? `, região ${regiao(e.regiao)}` : ""}.`,
     campo("Áreas", (e.areas ?? []).map(a => area.get(a) ?? a)), campo("Habitat", e.habitat ?? e.bioma), e.descricao, campo("Comportamento", e.comportamento),
-    campo("Ataque (ATK)", e.atk), campo("Defesa (DEF)", e.def), campo("Parte do corpo", e.slot), campo("Classe", e.classe), campo("Peso", e.peso_kg && `${e.peso_kg} kg`), typeof e.alcance === "string" && campo("Alcance", e.alcance),
+    campo("Dano do golpe comum", e.dano_base), campo("Bônus de dano em técnica", e.bonus_tecnica && `+${e.bonus_tecnica}`), campo("Atributo do dano", e.atributo_dano), campo("Tipo de golpe", e.tipo_golpe), campo("Defesa (DEF)", e.def), campo("Parte do corpo", e.slot), campo("Classe", e.classe), campo("Peso", e.peso_kg && `${e.peso_kg} kg`), typeof e.alcance === "string" && campo("Alcance", e.alcance),
     caca?.perigo && `Captura: ${[caca.metodo ?? caca.equipamento, caca.isca && `isca ${caca.isca}`, caca.periodo, `perigo ${caca.perigo}`, `mínimo de ${caca.grupo_minimo} pessoa(s)`, `${caca.expedicoes} expedição(ões)`].filter(Boolean).join(", ")}.`,
     tipo === "animal" && (e.comestivel ? "Comestível: serve de proteína para bento." : "Não é comestível."),
     campo("Efeito", e.efeito), campo("Propriedade", e.propriedade), campo("Ingredientes", Array.isArray(receita) ? receita.map(ingrediente) : ""),
@@ -231,7 +231,7 @@ for (const a of zonas.areas) for (const [chave, ancoraLista, rotulo, extra] of [
 for (const [chave, ancoraLista, rotulo] of [["armas", "armas", "Armas"], ["armaduras", "armaduras", "Armaduras"], ["bentos", "bentos", "Bentos"], ["pergaminhos", "pergaminhos", "Pergaminhos"]]) {
   for (const r of RANKS) {
     const lista = oficios[chave].filter(e => e.rank === r);
-    if (lista.length) trecho(`${rotulo} rank ${r}`, `oficios.html#${ancoraLista}`, lista.map(e => `${e.nome}${e.atk ? ` (${e.tipo}, ATK ${e.atk})` : e.def ? ` (${e.slot}, DEF ${e.def})` : ""}`).join("; "), { chaves:"lista quais todas todos" });
+    if (lista.length) trecho(`${rotulo} rank ${r}`, `oficios.html#${ancoraLista}`, lista.map(e => `${e.nome}${e.dano_base ? ` (${e.tipo}, dano ${e.dano_base})` : e.def ? ` (${e.slot}, DEF ${e.def})` : ""}`).join("; "), { chaves:"lista quais todas todos" });
   }
 }
 const tipos = new Map();

@@ -1,36 +1,47 @@
-import { attributeBonus, barrierImpact, elementalMultiplier, guardReduction, hitDamage, kawarimiOutcome, mod, opposedChance, payJutsu, physicalReduction, rankByLevel, roundCombat, splitBunshin, vigorCost } from "./combate-calculos.js?v=dano1";
-import { ranks } from "./expedicoes-modelo.js?v=dano1";
-import { recursosDaFicha } from "./ficha-base.js?v=uzumaki1";
-import { atributosNoPortao, custoNoPortao, danoNoPortao, faltaParaOPortao, portoes, temOitoPortoes } from "./portoes.js?v=1";
+import {
+  acrescimoChakra, acrescimoVigor, ajusteDeCusto, atributoDaArma, barrierImpact, bonusTecnicaArma, commonHit, confronto, custoFinal, custoGolpe,
+  danoBaseArma, danoDesarmado, defesaAkimichi, defesaComDesgaste, defesaDoSet, defesaPeca, defesaTorax, elementalMultiplier, estadoDaArmadura,
+  guardReduction, hitDamage, kawarimiOutcome, mod, modTec, payJutsu, physicalReduction, rankByLevel, roundCombat, splitBunshin, techniqueBonus, vigorCost
+} from "./combate-calculos.js?v=revisao1";
+import { ranks } from "./expedicoes-modelo.js?v=revisao1";
+import { recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { atributosNoPortao, custoNoPortao, danoNaRespiracao, danoNoPortao, faltaParaOPortao, portoes, respiracoes, temOitoPortoes, temRespiracao } from "./portoes.js?v=revisao1";
 
+// [disputa, atributos, atributo da ficha, como ler a margem]. Tabela completa em regras.html#matriz.
 const checks = [
-  ["Ataque físico rápido", "AGI × AGI", "agi"],
-  ["Acertar um jutsu guiado", "CTR × AGI", "ctr"],
-  ["Detectar ou rastrear", "PER × PER", "per"],
+  ["Acertar golpe, arma, projétil ou Jutsu dirigido", "TEC × TEC", "tec", "ataque"],
+  ["Esquivar de um ataque dirigido", "TEC × TEC", "tec", "defesa"],
+  ["Mover-se escondido", "AGI × PER", "agi"],
+  ["Perceber alguém escondido", "PER × AGI", "per"],
+  ["Sair de uma área", "AGI × POT", "agi"],
+  ["Perseguir ou fugir", "AGI × AGI", "agi"],
+  ["Agarrar ou se soltar", "FOR × FOR ou AGI", "for"],
+  ["Impor Genjutsu ou selo", "CTR × ESP", "ctr"],
+  ["Resistir a Genjutsu ou selo", "ESP × CTR", "esp"],
+  ["Resistir a efeito médico interno", "CON × CTR", "con"],
   ["Fazer o engano passar", "INT × PER", "int"],
-  ["Manter a concentração", "ESP × pressão", "esp"],
-  ["Romper um laço físico", "FOR × POT", "for"],
-  ["Resistir ao impacto", "CON × POT", "con"],
-  ["Vencer uma guarda", "POT × FOR", "pot"]
+  ["Jutsu contra Jutsu", "POT × POT", "pot"]
 ];
 const elements = { neutro:"Neutro", fogo:"Fogo", vento:"Vento", raio:"Raio", terra:"Terra", agua:"Água" };
-const weaponAttack = {
-  leve:{ E:5, D:5, C:10, B:15, A:20, S:25 },
-  media:{ E:5, D:10, C:15, B:20, A:25, S:35 },
-  pesada:{ E:10, D:10, C:20, B:25, A:35, S:45 }
-};
 const weaponNames = { leve:"arma leve", media:"arma média", pesada:"arma pesada" };
 const byField = name => document.getElementById(`profile-combat-${name}`);
 const validNumber = (field, fallback) => field.value !== "" && field.validity.valid ? field.valueAsNumber : fallback;
 let lastBase;
 const armorSlots = ["Cabeça", "Ombros", "Tórax", "Mãos", "Pernas", "Pés"];
-const pieceDefense = { E:1, D:1, C:2, B:3, A:4, S:5 };
 const armorSelects = new Map();
 let bagWeapons = [];
 let bagKey;
 
+const plural = (quantidade, singular, muitos) => `${quantidade} ${quantidade === 1 ? singular : muitos}`;
+function lerMargem(margem, resultado, tipo) {
+  if (tipo === "ataque") return resultado === "pleno" ? `Acerto pleno (margem ${margem})` : resultado === "esquiva" ? "O alvo esquiva" : margem ? "Raspão, 50% do dano" : "Empate: Skills decidem, ou raspão";
+  if (tipo === "defesa") return margem >= 2 ? "Esquiva limpa" : margem <= -2 ? `Leva acerto pleno (margem ${-margem})` : margem ? "Raspão, 50% do dano" : "Empate: Skills decidem, ou raspão";
+  return margem > 0 ? `Vence por ${margem}` : margem ? `Perde por ${-margem}` : "Empate: Skills decidem";
+}
+
 // Só aparece para quem tem o jutsu na ficha.
 function mostrarPortao(portao, base, resources, scale, chakra, vigor, ficha, skills) {
+  const respira = respiracoes.includes(portao);
   const rows = byField("gate-rows"), note = byField("gate-note");
   rows.replaceChildren();
   note.textContent = "";
@@ -38,13 +49,13 @@ function mostrarPortao(portao, base, resources, scale, chakra, vigor, ficha, ski
   const indice = portoes.indexOf(portao);
   const aberto = atributosNoPortao(base, portao);
   const custo = custoNoPortao(resources, portao, vigor);
-  const falta = faltaParaOPortao(indice, { nivel:ficha.nivel, con:base.con, skills });
+  const falta = respira ? [] : faltaParaOPortao(indice, { nivel:ficha.nivel, con:base.con, skills });
   const ultimo = indice === portoes.length - 1;
   const atributo = (nome, key) => `${nome} ${base[key]} → ${aberto[key]}`;
   for (const [label, value] of [
-    ["Atributos com o portão", [["FOR", "for"], ["AGI", "agi"], ["PER", "per"]].map(([nome, key]) => atributo(nome, key)).join(" · ")],
-    [`Golpe corporal Rank ${byField("rank").value}, sem arma`, ["leve", "padrão", "pesado"].map((nome, i) => `${nome} ${danoNoPortao(scale.fisico[i], base, portao)}`).join(" · ") + " HP"],
-    ["Para abrir", ultimo ? "Perfurar o peito com o polegar" : `${portao.ativar} CH no total${chakra < portao.ativar ? `. Faltam ${portao.ativar - chakra} CH` : ""}`],
+    [respira ? "Atributos na respiração" : "Atributos com o portão", [["FOR", "for"], ["AGI", "agi"], ["PER", "per"]].map(([nome, key]) => atributo(nome, key)).join(" · ")],
+    [`Golpe corporal Rank ${byField("rank").value}, sem arma`, ["baixo", "padrão", "alto"].map((nome, i) => `${nome} ${(respira ? danoNaRespiracao : danoNoPortao)(scale.dano[i], base, portao)}`).join(" · ") + " HP"],
+    ["Para abrir", respira ? "Só Vigor, sem gastar Chakra" : ultimo ? "Perfurar o peito com o polegar" : `${portao.ativar} CH no total${chakra < portao.ativar ? `. Faltam ${portao.ativar - chakra} CH` : ""}`],
     ["Custo por turno", [custo.vigor && `${custo.vigor} VIG`, custo.hp && `${custo.hp} HP`].filter(Boolean).join(" e ")],
     ["Duração máxima", `${custo.turnos} ${custo.turnos === 1 ? "turno" : "turnos"}, com HP cheio e sem levar dano nem gastar Vigor em outra coisa`],
     ["Depois", portao.depois]
@@ -52,6 +63,10 @@ function mostrarPortao(portao, base, resources, scale, chakra, vigor, ficha, ski
     const row = rows.insertRow();
     row.insertCell().textContent = label;
     row.insertCell().textContent = value;
+  }
+  if (respira) {
+    note.textContent = "Não soma com os Oito Portões. Durante a respiração você ignora os primeiros stacks de Exaustão e recebe +1 situacional em aproximação e ataque silenciosos.";
+    return;
   }
   note.textContent = (falta.length ? `Esta ficha ainda não pode abrir este portão. Falta: ${falta.join(", ")}.` : "Esta ficha cumpre os requisitos deste portão.")
     + (ultimo ? " O 8º também exige aprovação da ADM e cena de sacrifício." : "");
@@ -71,22 +86,21 @@ function fillEquipment(weapon, items) {
   bagWeapons = items.filter(item => item.equip?.tipo === "arma");
   weapon.replaceChildren(
     ...(bagWeapons.length ? [group("Da minha bolsa", bagWeapons.map((item, index) =>
-      new Option(`${item.nome} (${item.equip.rank}, ATK ${item.equip.atk})`, `bolsa:${index}`)))] : []),
+      new Option(`${item.nome} (${item.equip.rank}, dano ${item.equip.dano})`, `bolsa:${index}`)))] : []),
     group("Valor de tabela", Object.entries(weaponNames).map(([key, name]) => new Option(name[0].toUpperCase() + name.slice(1), key))));
   weapon.value = [...weapon.options].some(option => option.value === keepWeapon) ? keepWeapon : "media";
   for (const [slot, select] of armorSelects) {
     const pieces = items.filter(item => item.equip?.tipo === "armadura" && item.equip.slot === slot);
     select.replaceChildren(new Option("Nenhuma", "0"),
       ...(pieces.length ? [group("Da minha bolsa", pieces.map(item => new Option(`${item.nome} (${item.equip.rank}, DEF ${item.equip.def})`, `${item.equip.def}:${item.nome}`)))] : []),
-      group("Valor de tabela", Object.entries(pieceDefense).map(([rank, def]) => {
-        const value = slot === "Tórax" ? def * 2 : def;
-        return new Option(`Peça rank ${rank} (DEF ${value})`, `${value}:tabela-${rank}`);
-      })));
+      group("Valor de tabela", Object.entries(slot === "Tórax" ? defesaTorax : defesaPeca).map(([rank, def]) =>
+        new Option(`Peça rank ${rank} (DEF ${def})`, `${def}:tabela-${rank}`))));
     if ([...select.options].some(option => option.value === keep.get(slot))) select.value = keep.get(slot);
   }
 }
 
-export function renderCombatProfile(ficha, skills = [], bag = null) {
+// salvarDesgaste(marcas) grava as marcas da armadura na ficha. Sem ela, o campo serve só para simular.
+export function renderCombatProfile(ficha, skills = [], bag = null, salvarDesgaste = null) {
   const sheetBase = ficha?.atributosBase;
   const skillLevel = id => Math.max(0, Math.min(5, Math.floor(Number(ficha.skills?.[id]) || 0)));
   const panel = document.getElementById("profile-combat");
@@ -108,18 +122,30 @@ export function renderCombatProfile(ficha, skills = [], bag = null) {
   const pursuit = byField("pursuit");
   const steps = byField("steps");
   const gate = byField("gate");
-  const hasGates = temOitoPortoes(ficha);
+  const opponentTec = byField("opponent-tec");
+  const wear = byField("wear"), saveWear = byField("wear-save");
+  const exhaustion = byField("exaustao"), instability = byField("instabilidade");
+  const discount = byField("discount"), hybrid = byField("cost-vigor");
+  const expanded = byField("expandido");
+  const clan = String(ficha.cla ?? "").trim().toLowerCase();
+  const akimichi = clan === "akimichi", aburame = clan === "aburame";
+  byField("expandido-field").hidden = !akimichi;
+  if (!akimichi) expanded.checked = false;
+  const hasGates = temOitoPortoes(ficha) || temRespiracao(ficha);
   byField("gates").hidden = !hasGates;
-  const resources = recursosDaFicha(sheetBase, ficha.cla);
+  const resources = recursosDaFicha(sheetBase, { cla:ficha.cla, nivel:ficha.nivel });
   chakra.max = resources.Chakra;
   vigor.max = resources.Vigor;
-  if (!gate.options.length) gate.append(new Option("Fechado", ""), ...portoes.map(({ nome }, i) => new Option(nome, i)));
+  if (!gate.options.length) gate.append(new Option("Fechado", ""), 
+    ...(temOitoPortoes(ficha) ? [group("Oito Portões", portoes.map(({ nome }, i) => new Option(nome, `p${i}`)))] : []),
+    ...(temRespiracao(ficha) ? [group("Respiração dos Sete Paraísos", respiracoes.map(({ nome }, i) => new Option(nome, `r${i}`)))] : []));
   if (!hasGates) gate.value = "";
   if (lastBase !== sheetBase) {
     lastBase = sheetBase;
     gate.value = "";
     chakra.value = resources.Chakra;
     vigor.value = resources.Vigor;
+    wear.value = Math.max(0, Number(ficha.desgaste) || 0);
   }
   if (!rank.options.length) {
     rank.append(...Object.keys(ranks).map(key => new Option(key, key)));
@@ -140,18 +166,18 @@ export function renderCombatProfile(ficha, skills = [], bag = null) {
     fillEquipment(weapon, []);
   }
   function render() {
-    const open = hasGates && gate.value !== "" ? portoes[Number(gate.value)] : null;
+    const open = hasGates && gate.value ? (gate.value[0] === "r" ? respiracoes : portoes)[Number(gate.value.slice(1))] : null;
+    const breathing = respiracoes.includes(open);
     // Com portão aberto, disputas, guarda e deslocamento usam os atributos aumentados. As reservas não mudam.
     const base = atributosNoPortao(sheetBase, open);
     rows.replaceChildren();
-    const target = opponent.valueAsNumber;
-    for (const [label, contest, key] of checks) {
+    const tec = Number(base.per) + Number(base.agi);
+    for (const [label, contest, key, tipo] of checks) {
+      const seu = key === "tec" ? modTec(tec) : mod(base[key]);
+      const dele = key === "tec" ? modTec(validNumber(opponentTec, 80)) : mod(validNumber(opponent, 40));
+      const { margem, resultado } = confronto(seu, dele);
       const row = rows.insertRow();
-      row.insertCell().textContent = label;
-      row.insertCell().textContent = contest;
-      row.insertCell().textContent = String(mod(base[key]));
-      row.insertCell().textContent = Number.isFinite(target) && target >= 0
-        ? `≈ ${roundCombat(opposedChance(base[key], target))}%` : "—";
+      for (const text of [label, contest, String(seu), lerMargem(margem, resultado, tipo)]) row.insertCell().textContent = text;
     }
     const scale = ranks[rank.value];
     const multiplier = elementalMultiplier(element.value, defense.value);
@@ -162,31 +188,49 @@ export function renderCombatProfile(ficha, skills = [], bag = null) {
     const barrier = barrierImpact(received, scale.barreira);
     const characterRank = rankByLevel(Number(ficha.nivel) || 1);
     const punchPerk = skillLevel("socos_pesados");
-    const fist = attributeBonus("punho", base, characterRank);
-    const strike = scale.fisico[1];
-    const gateName = open && `${open.nome.split(" ·")[0]} portão`;
+    const strike = scale.dano[1];
+    const gateName = open && (breathing ? `na ${open.nome} da respiração` : `no ${open.nome.split(" ·")[0]} portão`);
+    const corporal = (golpe, divisor) => breathing ? danoNaRespiracao(golpe, sheetBase, open, divisor) : danoNoPortao(golpe, sheetBase, open);
+    const fist = commonHit(0, base.for), bodyBonus = techniqueBonus(base.for);
     const owned = weapon.value.startsWith("bolsa:") ? bagWeapons[Number(weapon.value.slice(6))] : null;
     const weaponClass = owned?.equip.classe ?? weapon.value;
-    const attack = owned?.equip.atk ?? weaponAttack[weaponClass][rank.value];
-    const armed = attributeBonus(weaponClass, base, characterRank);
-    const armedHit = strike + attack + armed;
+    const weaponBase = owned?.equip.dano ?? danoBaseArma[rank.value];
+    const weaponBonus = owned?.equip.tecnica ?? bonusTecnicaArma[rank.value];
+    const { sigla, pontos } = atributoDaArma(weaponClass, base);
+    const armedHit = strike + techniqueBonus(pontos) + weaponBonus;
     const weaponName = owned ? owned.nome : weaponNames[weaponClass];
-    const armedAttribute = weaponClass !== "pesada" && Number(base.agi) > Number(base.for) ? "AGI" : "FOR";
-    const wornDefense = [...armorSelects.values()].reduce((sum, select) => sum + (parseInt(select.value, 10) || 0), 0);
+    const estados = { exaustao:Number(exhaustion.value), instabilidade:Number(instability.value) };
+    const gasto = classe => custoFinal({ vigor:custoGolpe[classe] }, { estados }).vigor;
+    const percentual = -validNumber(discount, 0), control = Number(base.ctr) || 0;
+    const swarm = commonHit(danoDesarmado, control);
+    // O Akimichi expandido aguenta 2 marcas a mais e, do Rank B em diante, tira até 60% do golpe.
+    const isExpanded = akimichi && expanded.checked;
+    const marks = validNumber(wear, 0), state = estadoDaArmadura(marks, isExpanded ? 2 : 0);
+    const pieceValue = select => parseInt(select.value, 10) || 0;
+    const setDefense = defesaDoSet(pieceValue(armorSelects.get("Tórax")), armorSlots.filter(slot => slot !== "Tórax").map(slot => pieceValue(armorSelects.get(slot))));
+    const wornDefense = defesaComDesgaste(setDefense, marks, isExpanded ? 2 : 0);
+    const bodyDefense = isExpanded ? defesaAkimichi[characterRank] : 0;
+    const cap = isExpanded && "BAS".includes(characterRank) ? 60 : 50;
     const toughness = 2 * skillLevel("resistencia_corporal");
+    const protections = [wornDefense, bodyDefense, toughness];
     const hit = validNumber(physicalHit, armedHit);
-    const taken = hit - physicalReduction(hit, wornDefense, toughness);
-    const guarded = hit - physicalReduction(hit, wornDefense, toughness, guardReduction(hit, guard));
+    const taken = hit - physicalReduction(hit, protections, cap);
+    const guarded = hit - physicalReduction(hit, [...protections, guardReduction(hit, guard)], cap);
+    byField("wear-state").textContent = `Armadura ${state.nome.toLowerCase()}: ${state.fator === 1 ? "DEF inteira" : state.fator ? "metade da DEF" : "sem DEF até o reparo"}.`;
     damage.replaceChildren();
     for (const [label, value] of [
-      ["Soco comum em acerto pleno", open ? `${danoNoPortao(10, sheetBase, open) + punchPerk} HP, no ${gateName}` : `${10 + fist + punchPerk} HP (10 + ${fist} de FOR${punchPerk ? ` + ${punchPerk} de Punho Básico` : ""})`],
-      ["Técnica corporal padrão, sem arma", open ? `${danoNoPortao(strike, sheetBase, open)} HP, no ${gateName}` : `${strike + fist} HP (${strike} do rank + ${fist} de FOR)`],
-      [`Golpe comum com ${weaponName}`, `${10 + attack + armed} HP (10 + ${attack} de ATK + ${armed} de ${armedAttribute})`],
-      [`Técnica padrão com ${weaponName}`, `${armedHit} HP (${strike} do rank + ${attack} de ATK + ${armed} de ${armedAttribute})`],
-      ["Sua proteção contra golpe físico", `${wornDefense + toughness} por golpe (DEF ${wornDefense}${toughness ? ` + ${toughness} de Resistência Corporal` : ""}), no máximo metade do golpe`],
+      ["Soco comum em acerto pleno", `${open ? `${corporal(danoDesarmado, 10) + punchPerk} HP, ${gateName}` : `${danoDesarmado + fist + punchPerk} HP (${danoDesarmado} + ${fist} de FOR${punchPerk ? ` + ${punchPerk} de Punho Básico` : ""})`}. Custa ${gasto("punho")} VIG.`],
+      ["Técnica corporal padrão, sem arma", open ? `${corporal(strike, 8)} HP, ${gateName}` : `${strike + bodyBonus} HP (${strike} do rank + ${bodyBonus} de FOR)`],
+      [`Golpe comum com ${weaponName}`, `${commonHit(weaponBase, pontos)} HP (${weaponBase} da arma + ${commonHit(0, pontos)} de ${sigla}). Custa ${gasto(weaponClass)} VIG.`],
+      [`Técnica padrão com ${weaponName}`, `${armedHit} HP (${strike} do rank + ${techniqueBonus(pontos)} de ${sigla} + ${weaponBonus} da arma)`],
+      ...(aburame ? [
+        ["Soco com Enxame", `${swarm} HP (${danoDesarmado} + ${swarm - danoDesarmado} de CTR). Custa ${gasto("punho")} VIG. Em acerto pleno, drena 5 CH e registra o Chakra.`],
+        ["Lançamento de Enxame, 2 a 3 casas", `${swarm} HP. Custa ${custoFinal({ chakra:4 }, { control, percentual, estados }).chakra} CH. Em acerto pleno, drena 5 CH e registra o Chakra.`]
+      ] : []),
+      ["Sua proteção contra golpe físico", `${wornDefense + bodyDefense + toughness} por golpe (DEF ${wornDefense}${bodyDefense ? ` + ${bodyDefense} do corpo expandido` : ""}${toughness ? ` + ${toughness} de Resistência Corporal` : ""}), no máximo ${cap}% do golpe. Contra Jutsu, 0.`],
       [`Golpe físico de ${hit} HP em você`, `Perde ${taken} HP.${taken > 0 ? ` Seus ${resources.HP} HP aguentam ${Math.ceil(resources.HP / taken)} acertos.` : ""}`],
       ["O mesmo golpe com guarda válida", `Perde ${guarded} HP`],
-      ["Jutsu padrão em acerto pleno", `${jutsu} HP (×${multiplier.toLocaleString("pt-BR")})`],
+      ["Jutsu padrão em acerto pleno", `${jutsu} HP (${scale.dano[1]} do rank + ${techniqueBonus(base.pot)} de POT${multiplier === 1 ? "" : `, ×${multiplier.toLocaleString("pt-BR")} do elemento`})`],
       ["Sua guarda válida contra esse dano", `Reduz ${reduction} HP (Guarda ${guard}). Passam ${received - reduction} HP.`],
       ["Barreira padrão após interceptar o golpe", `${barrier.remaining} de ${scale.barreira} HP. Excedente de ${barrier.excess} HP, conforme a técnica.`]
     ]) {
@@ -197,12 +241,15 @@ export function renderCombatProfile(ficha, skills = [], bag = null) {
     const ch = validNumber(chakra, resources.Chakra);
     const vig = validNumber(vigor, resources.Vigor);
     mostrarPortao(open, sheetBase, resources, scale, ch, vig, ficha, skills);
-    const jutsuCost = validNumber(cost, scale.chakra);
     const cloneCount = validNumber(clones, 2);
-    const paid = payJutsu(ch, vig, jutsuCost);
-    const payment = `${jutsuCost} CH ou, se faltar Chakra, ${vigorCost(jutsuCost)} VIG.`;
+    const baseCost = validNumber(cost, scale.chakra), final = custoFinal({ chakra:baseCost, vigor:validNumber(hybrid, 0) }, { control, percentual, estados });
+    const jutsuCost = final.chakra, ajusteCtr = ajusteDeCusto(percentual, control);
+    const paid = vig >= final.vigor ? payJutsu(ch, vig - final.vigor, jutsuCost) : { chakra:ch, vigor:vig, paidWith:null };
+    const ajuste = [`${ajusteCtr > 0 ? "+" : ajusteCtr ? "−" : ""}${Math.abs(ajusteCtr)}% de Controle, clã e Perks`,
+      acrescimoChakra(estados) && `+${acrescimoChakra(estados)}% dos stacks`].filter(Boolean).join(", depois ");
+    const payment = `${baseCost} CH de base, ${ajuste}: ${jutsuCost} CH${final.vigor ? ` e ${final.vigor} VIG da parte física${acrescimoVigor(estados) ? ` (+${acrescimoVigor(estados)}% de Exaustão)` : ""}` : ""}. Se faltar Chakra, os ${jutsuCost} CH viram ${vigorCost(jutsuCost)} VIG.`;
     byField("payment").textContent = paid.paidWith
-      ? `${payment} Pagamento em ${paid.paidWith}. Sobram ${paid.chakra} CH e ${paid.vigor} VIG. Com os saldos atuais, até ${Math.floor(ch / jutsuCost) + Math.floor(vig / vigorCost(jutsuCost))} usos desse custo.`
+      ? `${payment} Pagamento em ${paid.paidWith}. Sobram ${paid.chakra} CH e ${paid.vigor} VIG.${final.vigor ? "" : ` Com os saldos atuais, até ${plural(Math.floor(ch / jutsuCost) + Math.floor(vig / vigorCost(jutsuCost)), "uso", "usos")} desse custo.`}`
       : `${payment} As reservas atuais são insuficientes.`;
     const { perClone, original } = splitBunshin(paid.chakra, paid.vigor, cloneCount);
     byField("bunshin").textContent = paid.paidWith
@@ -214,7 +261,19 @@ export function renderCombatProfile(ficha, skills = [], bag = null) {
     const timing = mod(base.agi) - mod(validNumber(opponent, 40));
     byField("techniques").textContent = `Kawarimi (${ranks.E.chakra} CH ou ${vigorCost(ranks.E.chakra)} VIG se faltar Chakra): ${exchange.exchange}, ${exchange.damage} HP de dano. Rastreio: ${exchange.tracking}. Shunshin na disputa de tempo: AGI ${timing > 0 ? "acima" : timing < 0 ? "abaixo" : "no mesmo patamar"}. Andar ${move}, saltar ${move * 2}, correr ${move * 3} casas no piloto.`;
   }
-  for (const input of [opponent, rank, weapon, physicalHit, ...armorSelects.values(), element, defense, incoming, chakra, vigor, cost, clones, pursuit, steps, gate]) input.oninput = render;
+  saveWear.hidden = !salvarDesgaste;
+  saveWear.onclick = async () => {
+    const marcas = validNumber(wear, 0), aviso = byField("wear-status");
+    saveWear.disabled = true;
+    try {
+      await salvarDesgaste(marcas);
+      aviso.textContent = "Marcas salvas na ficha.";
+    } catch (error) {
+      console.error("Falha ao salvar o desgaste", error);
+      aviso.textContent = error instanceof RangeError ? error.message : "Não foi possível salvar as marcas.";
+    } finally { saveWear.disabled = false; }
+  };
+  for (const input of [opponent, opponentTec, wear, exhaustion, instability, discount, hybrid, expanded, rank, weapon, physicalHit, ...armorSelects.values(), element, defense, incoming, chakra, vigor, cost, clones, pursuit, steps, gate]) input.oninput = render;
   render();
   const status = byField("bag-status");
   if (bag && bagKey !== bag.key) {

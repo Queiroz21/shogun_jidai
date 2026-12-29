@@ -312,8 +312,8 @@ test("a carga do mercado negro muda a cada ciclo e só a ADM vê tudo sem rota",
 test("arma e armadura amaldiçoadas são mais fortes que as comuns do mesmo rank, sem passar do teto do rank seguinte", () => {
   const { armas, armaduras } = JSON.parse(fs.readFileSync(new URL("../../data/oficios.json", import.meta.url), "utf8"));
   const maior = (lista, campo, filtro) => Math.max(...lista.filter(filtro).map(peca => peca[campo])), ranks = "EDCBAS";
-  for (const peca of PECAS.filter(item => item.atk || item.def)) {
-    const [lista, campo, igual] = peca.atk ? [armas, "atk", "classe"] : [armaduras, "def", "slot"];
+  for (const peca of PECAS.filter(item => item.dano_base || item.def)) {
+    const [lista, campo, igual] = peca.dano_base ? [armas, "dano_base", "classe"] : [armaduras, "def", "slot"];
     const seguinte = ranks[Math.min(5, ranks.indexOf(peca.ranking) + 1)];
     assert.ok(peca[campo] > maior(lista, campo, p => p.rank === peca.ranking && p[igual] === peca[igual]), `${peca.nome} vale a maldição`);
     assert.ok(peca[campo] <= maior(lista, campo, p => p.rank === seguinte), `${peca.nome} não exagera`);

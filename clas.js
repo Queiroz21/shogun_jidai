@@ -254,12 +254,12 @@ function card(clan) {
 }
 
 const [data, lore, zonas, partnerRules, jutsusClas, marionetes, assentamentos] = await Promise.all([
-  fetch("data/clas.json?v=pacote3").then(r => r.json()),
-  fetch("data/clas-historia.json?v=bairros1").then(r => r.json()).catch(() => ({})),
+  fetch("data/clas.json?v=revisao1").then(r => r.json()),
+  fetch("data/clas-historia.json?v=revisao1").then(r => r.json()).catch(() => ({})),
   fetch("data/zonas-mundo.json?v=errantes1").then(r => r.json()).catch(() => ({})),
   fetch("data/clas-parceiros.json?v=royale1").then(r => r.json()),
   fetch("data/clas-jutsus.json?v=1").then(r => r.ok ? r.json() : null).catch(() => null),
-  fetch("data/clas-marionetes.json?v=1").then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  fetch("data/clas-marionetes.json?v=revisao1").then(r => r.ok ? r.json() : {}).catch(() => ({})),
   fetch("data/assentamentos-errantes.json?v=1").then(r => r.ok ? r.json() : []).catch(() => [])
 ]);
 const bases = new Map((zonas.clas_pontos || []).map(point => [point.cla, point]));

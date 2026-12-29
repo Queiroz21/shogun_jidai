@@ -114,8 +114,8 @@ physicalSkillArticles.push(
     facts: { "Estágios": "5", "Comparador": "TEC contra defesa aplicável", "Bônus de dano": "Nenhum" },
     sections: [
       ["Estágios", "Nível 1: arremesse projéteis simples sem penalidade de falta de treino. Nível 2: reduza em 1 a penalidade de alcance indicada pela arma. Nível 3: reduza em 1 uma penalidade de cobertura parcial. Nível 4: reduza em 1 uma penalidade por posição corporal ruim. Nível 5: uma vez por ação, escolha duas dessas reduções diferentes; nenhuma penalidade pode ficar abaixo de zero."],
-      ["O que o modificador faz", "Converta TEC na escala oficial e aplique as penalidades restantes. Precisão não substitui TEC e não soma seu nível como +5. Seus estágios removem dificuldades específicas descritas acima."],
-      ["Exemplo", "TEC 180 gera modificador +2. O ataque sofre −1 por alcance e −2 por cobertura. Precisão 3 pode reduzir a cobertura para −1; o resultado é +2 −1 −1 = 0 antes das outras propriedades."],
+      ["O que o modificador faz", "Converta o TEC na escala própria de TEC e aplique as penalidades restantes. Precisão não substitui TEC e não soma seu nível como +5. Seus estágios removem dificuldades específicas descritas acima."],
+      ["Exemplo", "TEC 330 gera modificador +2. O ataque sofre −1 por alcance e −2 por cobertura. Precisão 3 pode reduzir a cobertura para −1; o resultado é +2 −1 −1 = 0 antes das outras propriedades."],
       ["Limites", "Não aumenta dano, não ignora cobertura total, não concede acerto automático e não ultrapassa o alcance máximo da arma."]
     ], related: ["mira-basica", "compensacao-do-ambiente", "interceptar-projeteis"]
   },

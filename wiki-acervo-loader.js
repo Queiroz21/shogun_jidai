@@ -4,7 +4,7 @@ const catalogFiles = [
   ["wiki-acervo.js?v=afinidades", () => typeof archiveJutsu !== "undefined"],
   ["wiki-nomes.js?v=1", () => typeof jutsuNomes !== "undefined"],
   ["wiki-origem.js?v=origem1", () => typeof jutsuOrigem !== "undefined"],
-  ["wiki-jutsus-teste.js?v=portoes2", () => typeof jutsuDrafts !== "undefined"],
+  ["wiki-jutsus-teste.js?v=revisao1", () => typeof jutsuDrafts !== "undefined"],
   ["wiki-estilos.js?v=guias-de-mesa", () => typeof styleGuides !== "undefined"],
   ["wiki-skills-fisico.js?v=dano1", () => typeof physicalSkillArticles !== "undefined"]
 ];
@@ -70,7 +70,7 @@ async function loadCatalogFile(file, isLoaded, cache) {
 async function addCreatedJutsus() {
   if (location.protocol === "file:") return;
   const limit = new Promise(resolve => setTimeout(resolve, 4000, []));
-  const created = await Promise.race([import("./wiki-ranks.js?v=descricao1").then(({ listCreatedJutsus }) => listCreatedJutsus()), limit])
+  const created = await Promise.race([import("./wiki-ranks.js?v=revisao1").then(({ listCreatedJutsus }) => listCreatedJutsus()), limit])
     .catch(error => { console.warn("Não foi possível carregar os jutsus criados no RPG", error); return []; });
   for (const entry of created) {
     if (articles.some(article => article.id === entry.id)) continue;
@@ -91,7 +91,7 @@ export function loadWikiCatalog() {
     const failure = results.find(result => result.status === "rejected");
     if (failure) throw failure.reason;
     if (typeof physicalSkillComplementLoaded === "undefined") {
-      await loadScript("wiki-skills-fisico-complemento.js?v=elemento1");
+      await loadScript("wiki-skills-fisico-complemento.js?v=revisao1");
     }
     if (typeof chakraSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-chakra.js?v=chamar1");
@@ -103,15 +103,15 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-elemental-expansao.js?v=elemental-expansao1");
     }
     if (typeof doujutsuSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-doujutsu.js?v=sharingan-lote2-01");
+      await loadScript("wiki-skills-doujutsu.js?v=revisao1");
     }
     if (typeof mentalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-mental.js?v=armadilhas1");
+      await loadScript("wiki-skills-mental.js?v=revisao1");
     }
-    if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
+    if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=revisao1");
     if (typeof jutsuPerks === "undefined") await loadScript("wiki-perks.js?v=pacote3");
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=chamar1");
-    if (typeof lotePerksRevisado === "undefined") await loadScript("wiki-skills-lote-revisado.js?v=perks77");
+    if (typeof lotePerksRevisado === "undefined") await loadScript("wiki-skills-lote-revisado.js?v=revisao1");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     await addCreatedJutsus();
     return { articles, styleGuides };

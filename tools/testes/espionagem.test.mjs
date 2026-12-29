@@ -19,7 +19,7 @@ before(async () => {
   lider = await criarConta("lider");
   morador = await criarConta("morador");
   // Com o bônus de 30 do espião: PER 200 = +3; TEC 220 = +4
-  espiao = await criarConta("espiao", { cla:"Uchiha", skills:PERKS, atributosBase:{ ...ATRIBUTOS, per:200 }, Familia_Invocação:{ Errante:[{ id:"sapo", name:"Sapo" }, { id:"corvos", name:"Corvos" }] } });
+  espiao = await criarConta("espiao", { cla:"Uchiha", skills:PERKS, atributosBase:{ ...ATRIBUTOS, per:200, agi:180 }, Familia_Invocação:{ Errante:[{ id:"sapo", name:"Sapo" }, { id:"corvos", name:"Corvos" }] } });
   fraco = await criarConta("fraco", { cla:"Uchiha" });
   await gravar("map_locations/vila", { ...VILA, creatorId:lider });
   await gravar("vila_listas/vila", { members:[morador], memberNicks:["morador"], vices:[], convidados:[], convidadosNicks:[], convidadosPor:[], convidadosPorId:[] });
@@ -108,7 +108,8 @@ test("o resultado segue a Vigilância, a barreira e o prazo de 24h", async () =>
   await assertFails(espionar(espiao));   // segunda tentativa no mesmo dia
   await esquecer();
   await assertFails(mapa(espiao));
-  await assertSucceeds(espionar(espiao, { metodo:"infiltrado", forca:4 }));
+  await assertFails(espionar(espiao, { metodo:"infiltrado", forca:4 }));   // só a AGI conta, sem somar a PER
+  await assertSucceeds(espionar(espiao, { metodo:"infiltrado", forca:3 }));
   await esquecer();
   await assertSucceeds(espionar(espiao, { metodo:"animal", familia:"Errante", indice:1 }));
 });

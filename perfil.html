@@ -501,7 +501,7 @@ height: auto;
   <link rel="stylesheet" href="armadilhas.css?v=1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
-  <script src="portal-theme.js?v=oficios-menu1"></script>
+  <script src="portal-theme.js?v=revisao1"></script>
 </head>
 <body class="ficha-look ficha-art">
 <div class="ficha-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -600,23 +600,26 @@ height: auto;
   <section class="attributes-section" id="level-attributes-setup" style="scroll-margin-top:5rem" hidden></section>
 </section>
 <details class="attributes-section" id="profile-combat" hidden>
-  <summary>Chances e cálculos de combate</summary>
-  <p>Simulação opcional com dois d20. O empate favorece quem se defende. A mesa continua escolhendo a regra da ação e verificando alcance, tempo e resposta.</p>
-  <label>Valor bruto do atributo relevante do oponente
+  <summary>Confrontos e cálculos de combate</summary>
+  <p>Simulação sem dados: o resultado sai da diferença entre os modificadores. Com 2 ou mais a favor, é acerto pleno. Com 1 ou 0, é raspão. Skills, terreno e posição podem somar ou inverter. A mesa continua verificando alcance, tempo e resposta. <a href="regras.html#margens">Ver as margens</a></p>
+  <label>TEC do oponente (PER + AGI)
+    <input type="number" id="profile-combat-opponent-tec" min="0" step="1" value="80">
+  </label>
+  <label>Valor bruto do outro atributo do oponente
     <input type="number" id="profile-combat-opponent" min="0" step="1" value="40">
   </label>
   <section id="profile-combat-gates" hidden>
-    <h3>Oito Portões Internos</h3>
-    <label>Portão aberto <select id="profile-combat-gate"></select></label>
+    <h3>Portões e respiração</h3>
+    <label>Portão ou ativação <select id="profile-combat-gate"></select></label>
     <div style="overflow-x:auto">
       <table class="attributes-table"><tbody id="profile-combat-gate-rows"></tbody></table>
     </div>
     <p id="profile-combat-gate-note" role="status"></p>
-    <p><a href="regras.html#oito-portoes">Ver a regra dos Oito Portões</a></p>
+    <p><a href="regras.html#oito-portoes">Ver a regra dos Oito Portões e das respirações</a></p>
   </section>
   <div style="overflow-x:auto">
     <table class="attributes-table">
-      <thead><tr><th>Disputa</th><th>Atributos</th><th>Seu modificador</th><th>Chance de vencer</th></tr></thead>
+      <thead><tr><th>Disputa</th><th>Atributos</th><th>Seu modificador</th><th>Resultado</th></tr></thead>
       <tbody id="profile-combat-rows"></tbody>
     </table>
   </div>
@@ -630,8 +633,16 @@ height: auto;
     <label>Jutsu recebido <input id="profile-combat-incoming" type="number" min="0" step="1" placeholder="Dano do jutsu acima"></label>
   </div>
   <h4>Armadura vestida</h4>
+  <p>Vista até seis peças. Na DEF contam o tórax e as 3 outras de maior valor.</p>
   <p id="profile-combat-bag-status" role="status"></p>
   <div class="profile-combat-fields" id="profile-combat-armor"></div>
+  <div class="profile-combat-fields">
+    <label>Marcas de desgaste<input id="profile-combat-wear" type="number" min="0" max="6" step="1" value="0"></label>
+    <label id="profile-combat-expandido-field" hidden>Corpo expandido (Akimichi)<input id="profile-combat-expandido" type="checkbox"></label>
+  </div>
+  <p id="profile-combat-wear-state"></p>
+  <button type="button" id="profile-combat-wear-save" hidden>Salvar marcas na ficha</button>
+  <p id="profile-combat-wear-status" role="status"></p>
   <div style="overflow-x:auto">
     <table class="attributes-table">
       <thead><tr><th>Cálculo</th><th>Estimativa</th></tr></thead>
@@ -640,11 +651,15 @@ height: auto;
   </div>
   <details>
     <summary>Recursos da cena e Bunshin</summary>
-    <p>As reservas começam cheias. Ajuste para os saldos atuais da cena. A divisão se aplica às variantes físicas que têm essa regra.</p>
+    <p>As reservas começam cheias. Ajuste para os saldos atuais da cena. O desconto do Controle entra sozinho. A divisão se aplica às variantes físicas que têm essa regra.</p>
     <div class="profile-combat-fields">
       <label>Chakra atual<input id="profile-combat-chakra" type="number" min="0" step="1"></label>
       <label>Vigor atual<input id="profile-combat-vigor" type="number" min="0" step="1"></label>
       <label>Custo da técnica em CH<input id="profile-combat-cost" type="number" min="1" step="1" placeholder="Padrão do rank"></label>
+      <label>Parte em VIG, se for híbrida<input id="profile-combat-cost-vigor" type="number" min="0" step="1" value="0"></label>
+      <label>Desconto de clã e Perks em %<input id="profile-combat-discount" type="number" min="-50" max="60" step="1" value="0"></label>
+      <label>Stacks de Exaustão<input id="profile-combat-exaustao" type="number" min="0" max="3" step="1" value="0"></label>
+      <label>Stacks de Instabilidade<input id="profile-combat-instabilidade" type="number" min="0" max="3" step="1" value="0"></label>
       <label>Clones físicos<input id="profile-combat-clones" type="number" min="1" step="1" value="2"></label>
     </div>
     <p id="profile-combat-payment"></p>
@@ -813,25 +828,25 @@ height: auto;
 
 <script src="site-header.js?v=menu-fixo1"></script>
 <script type="module">
-import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=sem-negativo";
+import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=revisao1";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
-import { atributosBase, distribuicaoInicialValida, dobraChakra, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=uzumaki1";
-import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=2";
-import { extrasDosCaes } from "./inuzuka-cao.js?v=4";
-import { renderCaes } from "./perfil-cao.js?v=4";
-import { renderCombatProfile } from "./perfil-combate.js?v=dano1";
-import { mod } from "./combate-calculos.js?v=escala1";
+import { atributosBase, distribuicaoInicialValida, dobraChakra, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=revisao1";
+import { extrasDosCaes } from "./inuzuka-cao.js?v=revisao1";
+import { renderCaes } from "./perfil-cao.js?v=revisao1";
+import { renderCombatProfile } from "./perfil-combate.js?v=revisao1";
+import { mod, modTec } from "./combate-calculos.js?v=revisao1";
 import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=ritmo1";
-import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=molde3";
-import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=1";
-import { setupArmadilhas } from "./perfil-armadilhas.js?v=1";
+import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=revisao1";
+import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=revisao1";
+import { setupArmadilhas } from "./perfil-armadilhas.js?v=revisao1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=ritmo1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
-import { mostrarAP } from "./ap.js?v=ap9";
-import { setupNotificacoes } from "./perfil-notificacoes.js?v=agiotagem1";
-import { carregarBolsa, setupCarga } from "./perfil-carga.js?v=dano1";
+import { mostrarAP } from "./ap.js?v=revisao1";
+import { setupNotificacoes } from "./perfil-notificacoes.js?v=revisao1";
+import { carregarBolsa, setupCarga } from "./perfil-carga.js?v=revisao1";
   import {
     collection,
     doc,
@@ -1181,18 +1196,22 @@ function mostrarInvocacoesDoPerfil(catalogo) {
 }
 
 // Escrito como nas Regras: (−3), (0) ou (+2).
-function modificadorDaFicha(pontos) {
-  const valor = mod(pontos);
+function modificadorDaFicha(pontos, escala = mod) {
+  const valor = escala(pontos);
   return `(${valor > 0 ? `+${valor}` : String(valor).replace("-", "−")})`;
 }
 
 function renderAttributeSheet() {
 // Mesmas fórmulas de recursosDaFicha (ficha-base.js), para exibição nos cartões.
 const formulasDosRecursos = {
-  HP: "3 × (FOR + CON)", Chakra: dobraChakra(userData.cla) ? "2 × (ESP + INT) × 2 · Distorção Ruiva" : "2 × (ESP + INT)", Vigor: "2 × (ESP + CON)", TEC: "PER + AGI"
+  HP: "40 + 4 × nível + 3 × CON", Chakra: dobraChakra(userData.cla) ? "2 × (ESP + INT) × 2 · Distorção Ruiva" : "2 × (ESP + INT)", Vigor: "2 × (ESP + CON)", TEC: `PER + AGI · modificador ${modificadorDaFicha((Number(userData.atributosBase?.per) || 0) + (Number(userData.atributosBase?.agi) || 0), modTec)}`
 };
 const base = userData.atributosBase;
-renderCombatProfile(userData, allSkills, { key:currentFichaUID, load:() => carregarBolsa(db, currentFichaUID) });
+renderCombatProfile(userData, allSkills, { key:currentFichaUID, load:() => carregarBolsa(db, currentFichaUID) }, async marcas => {
+  if (marcas <= (Number(userData.desgaste) || 0)) throw new RangeError("Aqui você só acrescenta marcas. Depois do reparo, a ADM retira.");
+  await updateDoc(doc(db, "fichas", currentFichaUID), { desgaste:marcas });
+  userData.desgaste = marcas;
+});
 const legacyLabels = { hp: "HP", sta: "STA", ag: "AG", ch: "CH", vl: "VL", pm: "PM", fo: "FO" };
 const values = base ?? userData.atributos ?? {};
 const attributes = Object.entries(base ? atributosBase : legacyLabels).map(([id, name]) => ({
@@ -1202,7 +1221,7 @@ const attributes = Object.entries(base ? atributosBase : legacyLabels).map(([id,
 }));
 const resources = base ? Object.entries(recursosDaFicha(
   Object.fromEntries(attributes.map(({ code, value }) => [code.toLowerCase(), value])),
-  userData.cla
+  { cla:userData.cla, nivel:userData.nivel }
 )) : [];
 const sheet = {
   name: userData.nick,
@@ -2003,6 +2022,6 @@ document.getElementById("btnAdmin")?.addEventListener("click", () => {
 </script>
 
 <script src="folhas.js?v=1"></script>
-<script type="module" src="origem-ficha.js?v=bairros1"></script>
+<script type="module" src="origem-ficha.js?v=revisao1"></script>
 </body>
 </html>

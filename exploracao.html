@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="wiki.css?v=topicos1">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
   <link rel="stylesheet" href="expedicoes.css">
-  <script src="portal-theme.js?v=oficios-menu1"></script>
+  <script src="portal-theme.js?v=revisao1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -165,16 +165,17 @@
       <details id="atributos-em-cena">
         <summary>Qual atributo entra em cada cena?</summary>
         <ul>
-          <li><strong>FOR:</strong> firmar o escudo, romper um laço e aumentar o dano físico.</li>
-          <li><strong>AGI:</strong> chegar antes do impacto, executar um ataque físico rápido e aumentar o dano com armas leves e médias.</li>
-          <li><strong>PER:</strong> seguir rastros, notar um fio ou reconhecer uma isca.</li>
+          <li><strong>FOR:</strong> firmar o escudo, agarrar, romper um laço e aumentar o dano sem arma e com armas pesadas.</li>
+          <li><strong>AGI:</strong> passar escondido, sair de uma área, perseguir e aumentar o dano com armas leves e médias.</li>
+          <li><strong>PER:</strong> seguir rastros, notar um fio ou perceber quem se esconde.</li>
+          <li><strong>TEC (PER + AGI):</strong> acertar e esquivar de golpes, projéteis e Jutsus dirigidos.</li>
           <li><strong>CON:</strong> suportar ferimento, pressão ou esforço. Também aumenta HP e Vigor.</li>
           <li><strong>INT:</strong> interpretar um mecanismo ou construir um engano plausível.</li>
           <li><strong>ESP:</strong> manter a concentração ou resistir a uma influência mental.</li>
-          <li><strong>CTR:</strong> controlar a trajetória de um jutsu ou manter sua forma.</li>
+          <li><strong>CTR:</strong> impor Genjutsu e selos, manter a forma de um jutsu e gastar menos Chakra.</li>
           <li><strong>POT:</strong> aumentar o dano do jutsu ou fazer o impacto vencer uma guarda.</li>
         </ul>
-        <p>Exemplo: para um jato guiado alcançar quem tenta esquivar, compare CTR com AGI. Para decidir o impacto do mesmo jato contra uma guarda firme, compare POT com FOR.</p>
+        <p>Exemplo: para um jato dirigido alcançar quem tenta esquivar, compare TEC com TEC. Se o jato virar uma área, quem está dentro usa AGI contra a POT. Para decidir o impacto do mesmo jato contra uma guarda firme, compare POT com FOR.</p>
       </details>
       <details id="guarda-barreira">
         <summary>Guarda e HP de barreira são a mesma coisa?</summary>
@@ -183,12 +184,12 @@
       </details>
       <details id="vantagem-elemental">
         <summary>Como aplicar vantagem elemental?</summary>
-        <p>A roda oficial dos cinco elementos básicos é Fogo → Vento → Raio → Terra → Água → Fogo. Quando os efeitos elementais se enfrentam, aplique +50% a favor ou −50% contra, depois arredonde o dano para o múltiplo de cinco mais próximo. Um golpe de 40 fica em 60 com vantagem ou em 20 com desvantagem.</p>
-        <p>As linhas do diagrama de combinações mostram quais naturezas formam outras, como Água e Vento formando Gelo. Gelo, Lava e outros elementos combinados aguardam regra própria. Ataques neutros e relações sem vantagem usam multiplicador 1.</p>
+        <p>A roda oficial dos cinco elementos básicos é Fogo → Vento → Raio → Terra → Água → Fogo. Quando os efeitos elementais se enfrentam, aplique +50% a favor ou −50% contra na parte elemental, depois arredonde o dano para o múltiplo de cinco mais próximo. Um golpe de 40 fica em 60 com vantagem ou em 20 com desvantagem.</p>
+        <p>As linhas do diagrama de combinações mostram quais naturezas formam outras, como Água e Vento formando Gelo. Gelo, Lava e outros elementos combinados aguardam regra própria. Ataques neutros e relações sem vantagem usam multiplicador 1 e não são arredondados.</p>
       </details>
       <details id="chance-de-acerto">
-        <summary>A porcentagem na ficha garante que eu possa atacar?</summary>
-        <p>A ficha calcula uma simulação opcional com dois d20, usando os patamares dos atributos. Alcance, linha, movimento e resposta continuam exigidos. Num empate, vence quem defende. A versão atual da mesa não depende dessa rolagem.</p>
+        <summary>O combate usa dados? O resultado na ficha garante o acerto?</summary>
+        <p>Não há dados. A ficha compara os modificadores e mostra a <a href="regras.html#margens">margem</a>: 2 ou mais é acerto pleno, 1 ou 0 é raspão. Alcance, linha, movimento e resposta continuam exigidos, e Skills ou posição podem mudar o resultado.</p>
       </details>
     </section>
   </main>
@@ -218,6 +219,6 @@
     }
   </script>
   <script type="module" src="wiki-topicos.js?v=1"></script>
-  <script type="module" src="clas-links.js?v=links1"></script>
+  <script type="module" src="clas-links.js?v=revisao1"></script>
 </body>
 </html>

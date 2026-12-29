@@ -2,9 +2,9 @@
 // o ADM confirma a técnica, o Rank, o gasto e quais participantes aprenderam. Tudo é gravado em uma transação.
 import { auth, db } from "./oauth.js";
 import { collection, doc, getDoc, getDocs, query, runTransaction, serverTimestamp, setDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS, gastoDoJutsu, textoGasto } from "./jutsu-custo.js?v=1";
+import { NATUREZAS, RANKS_JUTSU, REGUA, TIPOS, gastoDoJutsu, textoGasto } from "./jutsu-custo.js?v=revisao1";
 import { montarFicha360 } from "./jutsu-360.js?v=2";
-import { carregarJutsus, escapar, idDoNovo, montarBusca } from "./jutsu-catalogo.js?v=nomes1";
+import { carregarJutsus, escapar, idDoNovo, montarBusca } from "./jutsu-catalogo.js?v=revisao1";
 import { FONTES, faltaParaORank, fillersDoJutsu, explicarTreino, linkValido } from "./jutsu-aprendizado.js?v=molde3";
 
 // Pedido só de jutsu (retroativo): não tem XP a avaliar e usa estados próprios, que não contam como cena aprovada no mapa.
@@ -100,7 +100,7 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
   const gastoDe = ficha => {
     if (!rank.value || !ficha) return "";
     const gasto = gastoDoJutsu(ficha, jutsuAtual());
-    return `Vai gastar ${textoGasto(gasto)}${gasto.pct || gasto.notas.length ? "" : ", sem desconto de clã"}`;
+    return `Vai gastar ${textoGasto(gasto)}${gasto.pct || gasto.notas.length ? "" : ", sem desconto"}`;
   };
   const desenharQuem = () => {
     const escolhidos = quem.childElementCount ? new Set(marcados(quem, "input")) : indicados;
@@ -136,7 +136,7 @@ export async function abrirAvaliacao(container, request, aoSalvar) {
   let sugerido = null;
   const preencherGasto = () => {
     const regua = REGUA[rank.value];
-    el("[data-regua]").textContent = regua ? `Rank ${rank.value}: de ${regua.min} a ${regua.max} CH, padrão ${regua.padrao}. Informe o gasto cheio: o desconto de clã é calculado sozinho.` : "";
+    el("[data-regua]").textContent = regua ? `Rank ${rank.value}: de ${regua.min} a ${regua.max} CH, padrão ${regua.padrao}. Informe o gasto cheio: o desconto de clã e de Controle é calculado sozinho.` : "";
     if (!regua) return;
     const proprio = sugerido?.rank === rank.value && Number.isFinite(sugerido.custo);
     custo.value = proprio ? sugerido.custo : regua.padrao;

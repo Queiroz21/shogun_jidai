@@ -27,7 +27,7 @@
     { id:"oficios", label:"Ofícios", pages:["craft.html", "oficios.html", "catalogo.html"], links:[["Mapa de coleta", "craft.html#regioes"]] },  // as outras seções ficam no menu lateral (oficios-menu.js)
     { id:"wiki", label:"Wiki", links:[
       ["Início da Wiki", "index.html", "catalog-inicio"], ["Jutsus", "index.html#jutsus", "catalog-jutsus"], ["Skills", "index.html#skills", "catalog-skills"],
-      ["Regras", "regras.html"], ["Aprovação Pública (AP)", "aprovacao-publica.html"], ["Fama no Submundo", "fama-no-submundo.html"], ["História", "historia.html"], ["Clãs", "clas.html"],
+      ["Regras", "regras.html"], ["Como Era e Como Vai Ser", "como-era.html"], ["Aprovação Pública (AP)", "aprovacao-publica.html"], ["Fama no Submundo", "fama-no-submundo.html"], ["História", "historia.html"], ["Clãs", "clas.html"],
       ["Caça e sensoriamento", "caca-sensoriamento.html"], ["Shogunito", "guia.html"]
     ] }
   ];
@@ -184,9 +184,9 @@
     banner.append(controls);
     setTheme(root.dataset.portalTheme);
     setupPortalNavigation(banner);
-    if (location.protocol !== "file:") import("./portal-notifications.js?v=agiotagem1").catch(error => console.warn("Avisos do portal indisponíveis", error));
+    if (location.protocol !== "file:") import("./portal-notifications.js?v=revisao1").catch(error => console.warn("Avisos do portal indisponíveis", error));
     if (!document.querySelector(".wiki-guide")) {
-      import("./guia-flutuante.js?v=nomes1").catch(error => console.warn("Guia da Wiki indisponível.", error));
+      import("./guia-flutuante.js?v=revisao1").catch(error => console.warn("Guia da Wiki indisponível.", error));
     }
   });
 

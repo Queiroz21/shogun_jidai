@@ -8,7 +8,7 @@ import { db } from "./oauth.js";
 import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { cyclePrice, ryous, stockCycle, stockCycleOffsetMs, stockLimits } from "./economia-exploracao.js?v=caixas1";
 import { compraveis, contaDaVenda, venderAoMercador } from "./venda-mercador.js?v=2";
-import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=molde3";
+import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=revisao1";
 
 const MINUTE = 60000, DAY = 24 * 60 * MINUTE;
 const KM_PER_MINUTE = 100;   // passo da carroça no mapa, em tempo real
@@ -107,11 +107,11 @@ export function blackGoodsFor(pieces, cycle = stockCycle()) {
 }
 const riskName = item => item.contrabando ? "Risco" : "Maldição";
 let blackMarket = null;
-const loadBlackMarket = () => blackMarket ||= fetch("data/mercado-negro.json?v=2").then(response => {
+const loadBlackMarket = () => blackMarket ||= fetch("data/mercado-negro.json?v=revisao1").then(response => {
   if (!response.ok) throw new Error("Mercado negro indisponível.");
   return response.json();
 }).then(({ aura, itens }) => itens.map(item => ({ ...item, icone:`assets/itens/${item.id}.png`,
-  descricao:[item.historia, item.atk && `ATK ${item.atk}, arma ${item.classe}.`, item.def && `${item.slot}, DEF ${item.def}.`, `Efeito: ${item.efeito}`, `${riskName(item)}: ${item.maldicao}`, !item.contrabando && aura].filter(Boolean).join(" ") })))
+  descricao:[item.historia, item.dano_base && `Dano ${item.dano_base}, +${item.bonus_tecnica} em técnica, arma ${item.classe}.`, item.def && `${item.slot}, DEF ${item.def}.`, `Efeito: ${item.efeito}`, `${riskName(item)}: ${item.maldicao}`, !item.contrabando && aura].filter(Boolean).join(" ") })))
   .catch(error => { blackMarket = null; throw error; });
 async function buyBlack(fichaId, item) {
   if (!blackVisit(routes, merchantDay(), item.rota)) throw new Error("Ele já foi embora, e ninguém viu para onde.");
@@ -417,7 +417,7 @@ async function openStall(merchant) {
       const frame = el("div", { className:"merchant-image" }, image, ...(item.marcada ? [el("i"), el("i"), el("i")] : []));
       const node = el("li", { className:item.marcada ? `marcada rank-${item.ranking.toLowerCase()} fx-${ITEM_FX[item.forma] || "flutua"}` : "" }, frame, el("div", {}, item.marcada && el("small", { className:"merchant-seal", textContent:`${item.contrabando ? "Contrabando" : "Amaldiçoado"} · rank ${item.ranking}` }), el("strong", { textContent:item.nome + (item.pacote > 1 ? ` (${item.pacote} unidades)` : "") }),
         el("small", { className:"merchant-rank", textContent:`Rank ${storefrontRank(item)} · ${ryous(item.preco)}` }), ...(item.marcada
-          ? [el("p", { textContent:item.historia }), item.atk || item.def ? el("p", { textContent:item.atk ? `ATK ${item.atk} · arma ${item.classe}` : `${item.slot} · DEF ${item.def}` }) : null,
+          ? [el("p", { textContent:item.historia }), item.dano_base || item.def ? el("p", { textContent:item.dano_base ? `Dano ${item.dano_base} · +${item.bonus_tecnica} em técnica · arma ${item.classe}` : `${item.slot} · DEF ${item.def}` }) : null,
             el("p", { className:"merchant-effect", textContent:`✦ Efeito especial: ${item.efeito}` }), el("p", { className:"merchant-curse", textContent:`${riskName(item)}: ${item.maldicao}` })]
           : [el("p", { textContent:item.descricao || "" })]), stock), buy);
       return { node, update, lock:() => { buy.disabled = true; }, reset:() => { sure = false; update(); } };

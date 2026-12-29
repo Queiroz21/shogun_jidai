@@ -1,7 +1,7 @@
 // Armadilhas no painel da ADM: a fila para aprovar e a caixa dentro da avaliação da cena.
 import { db, auth } from "./oauth.js";
 import { addDoc, collection, doc, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { LIMITES, armadilhasPendentes, carregarItens, dadosDaArmadilha, dobrar, el, linkValido, nivelDaSkill, textoDosItens } from "./armadilhas.js?v=1";
+import { LIMITES, armadilhasPendentes, carregarItens, dadosDaArmadilha, dobrar, el, linkValido, nivelDaSkill, textoDosItens } from "./armadilhas.js?v=revisao1";
 
 const LINK = { link:"perfil.html#profile-panel-armadilhas", linkLabel:"Ver minhas armadilhas" };
 const aviso = (armadilha, title, message) => ({ receiverId:armadilha.fichaId, type:"armadilha", title, message, details:{}, ...LINK, read:false, createdAt:serverTimestamp() });

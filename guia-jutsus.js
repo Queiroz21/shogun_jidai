@@ -1,4 +1,4 @@
-import { elementalMultiplier, adjustedDamage } from "./combate-calculos.js?v=escala1";
+import { elementalMultiplier, adjustedDamage } from "./combate-calculos.js?v=revisao1";
 
 export const fireballId = "acervo-estilo-fogo-tecnica-da-grande-bola-de-fogo";
 const aliases = {

@@ -21,6 +21,15 @@ const nomesDasSkills = {
 
 export const temOitoPortoes = ficha => JUTSUS.some(id => Object.hasOwn(ficha?.jutsus ?? {}, id));
 
+// Método de Respiração dos Sete Paraísos: três ativações pagas só com Vigor. Não soma com os Portões.
+const RESPIRACAO = "acervo-metodo-de-respiracao-dos-sete-paraisos";
+export const respiracoes = [
+  { nome:"1ª ativação", vigor:5, hp:0, corpo:30, per:0, dano:0, depois:"2 stacks de Exaustão" },
+  { nome:"2ª ativação", vigor:8, hp:0, corpo:60, per:0, dano:0, depois:"2 stacks de Exaustão" },
+  { nome:"3ª ativação", vigor:11, hp:0, corpo:85, per:0, dano:20, depois:"3 stacks de Exaustão" }
+];
+export const temRespiracao = ficha => Object.hasOwn(ficha?.jutsus ?? {}, RESPIRACAO);
+
 const somarPct = (valor, pct) => Math.floor((Number(valor) || 0) * (100 + pct) / 100);
 const parteDe = (maximo, pct) => Math.ceil(maximo * pct / 100);
 
@@ -29,9 +38,13 @@ export function atributosNoPortao(base, portao) {
   return { ...base, for:somarPct(base.for, portao.corpo), agi:somarPct(base.agi, portao.corpo), per:somarPct(base.per, portao.per) };
 }
 
-// Golpe corporal sem arma, sem o teto de bônus de FOR.
+// Golpe corporal sem arma. A fórmula é só dos Portões: não soma o +1 a cada 8 de FOR das outras técnicas.
 export const danoNoPortao = (golpe, base, portao) =>
   Math.round((golpe + Math.floor(atributosNoPortao(base, portao).for / 5)) * (100 + portao.dano) / 100);
+
+// Taijutsu na respiração: fórmula comum das técnicas, com a FOR aumentada e o bônus de dano da 3ª ativação.
+export const danoNaRespiracao = (golpe, base, ativacao, divisor = 8) =>
+  Math.floor((golpe + Math.floor(atributosNoPortao(base, ativacao).for / divisor)) * (100 + ativacao.dano) / 100);
 
 // Turnos que as reservas pagam. O Vigor precisa cobrir o turno inteiro; no HP, conta também o turno em que ele zera.
 export function custoNoPortao(recursos, portao, vigorAtual = recursos.Vigor) {

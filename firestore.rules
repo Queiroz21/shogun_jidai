@@ -237,6 +237,16 @@ service cloud.firestore {
         && ownsFicha(userId);
     }
 
+    // Marcas de desgaste da armadura: o dono só acrescenta. Quem tira, depois do reparo, é a ADM.
+    function validDesgaste(userId) {
+      let marcas = request.resource.data.get('desgaste', 0);
+      return request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desgaste'])
+        && !isLegacyFrozen(resource.data)
+        && marcas is int && marcas > resource.data.get('desgaste', 0) && marcas <= 6
+        && ownsFicha(userId);
+    }
+
     function isValidStartingAttributes(values) {
       return isValidInitialAttributes(values, 100) || isValidInitialAttributes(values, 0);
     }
@@ -536,6 +546,7 @@ service cloud.firestore {
         && request.resource.data.inicialBonus2 == true
         && request.resource.data.progressionStatus == 'active';
       allow update: if validAttributeUpdate(userId);
+      allow update: if validDesgaste(userId);
       allow update: if validCaoUpdate(userId, 'caoInuzuka', 1);
       allow update: if validCaoUpdate(userId, 'caoInuzuka2', 30);
       allow update: if request.auth != null
@@ -1590,7 +1601,7 @@ service cloud.firestore {
           && vila.type == 'vila'
           && ownsFicha(data.fichaId) && !isLegacyFrozen(ficha)
           && metodoValido(data, ficha)
-          && data.forca == modificador(ficha.atributosBase.per + (data.metodo == 'infiltrado' ? ficha.atributosBase.agi : 0) + 30)   // BONUS_ESPIAO
+          && data.forca == modificador((data.metodo == 'infiltrado' ? ficha.atributosBase.agi : ficha.atributosBase.per) + 30)   // BONUS_ESPIAO
           && chegouLa(data.rotaId, data.fichaId, vila)
           && avisoJunto(data);
       }

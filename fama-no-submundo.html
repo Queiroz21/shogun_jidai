@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="wiki.css?v=topicos1">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
   <link rel="stylesheet" href="expedicoes.css?v=ap1">
-  <script src="portal-theme.js?v=oficios-menu1"></script>
+  <script src="portal-theme.js?v=revisao1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -115,7 +115,7 @@
   <script type="module">
     import { CLAUSULAS, FAMA, RANKS } from "./fama-regras.js?v=1";
     import { AGIOTAGEM, tetoDe } from "./agiotagem-regras.js?v=1";
-    import { TERRITORIO } from "./territorios-regras.js?v=2";
+    import { TERRITORIO } from "./territorios-regras.js?v=revisao1";
     const texto = { inicial:FAMA.inicialErrante, traicao:FAMA.traicao, entregas:FAMA.entregasPorSemana, mesmoCliente:FAMA.contratosPorCliente, pagar:FAMA.diasParaPagar,
       marcado:FAMA.marcado };
     for (const alvo of document.querySelectorAll("[data-fama]")) alvo.textContent = texto[alvo.dataset.fama];

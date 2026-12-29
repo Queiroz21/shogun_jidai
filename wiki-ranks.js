@@ -117,7 +117,7 @@ export async function showPublicSheet(id, rank, container) {
     console.warn(`Não foi possível consultar ${name}`, error);
   });
   const [sheet, detail, { gastoDoJutsu }] = await Promise.all([
-    read("wiki_jutsu_fichas"), read("wiki_jutsu_360"), import("./jutsu-custo.js?v=1")
+    read("wiki_jutsu_fichas"), read("wiki_jutsu_360"), import("./jutsu-custo.js?v=revisao1")
   ]);
   const combat = await completarDescricao(id, detail?.combat);
   if (container.dataset.rank !== rank) return;

@@ -1,16 +1,16 @@
-import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js";
-import { attributeBonus, hitDamage, roundCombat, mod } from "./combate-calculos.js?v=dano1";
+import { atributosBase, pontosIniciais, pontosPorAvanco, hpDaFicha, recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { hitDamage, roundCombat, mod } from "./combate-calculos.js?v=revisao1";
 import { missionPay } from "./economia-exploracao.js";
 
 // Valores de piloto. "niveis" é a faixa sorteada na roleta; "nivel" é a referência da ficha de exemplo.
-// As faixas de dano pressupõem um alvo e um acerto pleno.
+// "dano" é a faixa baixo, padrão e alto de qualquer técnica do Rank, em acerto pleno e antes do atributo.
 export const ranks = {
-  E: { nivel:5, niveis:[1, 5], dano:[10,10,15], fisico:[10,10,15], guarda:5, barreira:20, chakra:8 },
-  D: { nivel:15, niveis:[6, 20], dano:[15,20,25], fisico:[15,20,25], guarda:10, barreira:30, chakra:16 },
-  C: { nivel:30, niveis:[21, 35], dano:[30,40,50], fisico:[25,35,45], guarda:10, barreira:45, chakra:24 },
-  B: { nivel:45, niveis:[36, 50], dano:[40,60,80], fisico:[35,50,65], guarda:20, barreira:60, chakra:40 },
-  A: { nivel:62, niveis:[53, 71], dano:[65,90,110], fisico:[50,70,90], guarda:25, barreira:90, chakra:64 },
-  S: { nivel:80, niveis:[72, 88], dano:[95,130,165], fisico:[65,95,120], guarda:35, barreira:135, chakra:112 }
+  E: { nivel:5, niveis:[1, 5], dano:[10,10,15], guarda:5, barreira:20, chakra:8 },
+  D: { nivel:15, niveis:[6, 20], dano:[15,20,25], guarda:10, barreira:30, chakra:16 },
+  C: { nivel:30, niveis:[21, 35], dano:[30,40,50], guarda:10, barreira:45, chakra:24 },
+  B: { nivel:45, niveis:[36, 50], dano:[40,60,80], guarda:20, barreira:60, chakra:40 },
+  A: { nivel:62, niveis:[53, 71], dano:[65,90,110], guarda:25, barreira:90, chakra:64 },
+  S: { nivel:80, niveis:[72, 88], dano:[95,130,165], guarda:35, barreira:135, chakra:112 }
 };
 const rankOrder = Object.keys(ranks);
 export const encounterRanks = rankOrder.slice(0, 4);
@@ -52,7 +52,8 @@ const techniques = {
 
 export const points = level => pontosIniciais + (level - 1) * pontosPorAvanco;
 export function hpRange(level) {
-  return [0.13, 86 / 292, 0.46].map(share => 3 * Math.round(points(level) * share));
+  // CON de 5% a 25% dos pontos do nível.
+  return [.05, .125, .25].map(share => hpDaFicha(Math.round(points(level) * share), level));
 }
 
 export function areaRanks(area, bands) {
@@ -80,12 +81,12 @@ export function buildEnemy(rank, roleIndex, random) {
   const nivel = random ? minimum + Math.floor(random() * (maximum - minimum + 1)) : rule.nivel;
   const strength = () => random ? Math.floor(random() * 3) : 1;
   const atributos = distribute(points(nivel), role.peso.map(weight => random ? weight * (.8 + random() * .4) : weight));
-  const physical = rule.fisico[strength()] + attributeBonus("punho", atributos, rank);
+  const physical = hitDamage(rule.dano[strength()], atributos.for);
   const jutsu = roleIndex === 2 || roleIndex === 3 ? {
     nome:techniques[rank][0], alcance:techniques[rank][1],
     dano:hitDamage(rule.dano[strength()], atributos.pot), chakra:rule.chakra
   } : null;
-  return { ...role, rank, nivel, atributos, recursos:recursosDaFicha(atributos),
+  return { ...role, rank, nivel, atributos, recursos:recursosDaFicha(atributos, { nivel }),
     physical, jutsu, guarda:Math.max(1, roundCombat(rule.guarda + mod(atributos.for))) };
 }
 

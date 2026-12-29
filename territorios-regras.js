@@ -1,7 +1,7 @@
 // Regras dos territórios de bandidos, sem depender do login. Valores repetidos em firestore.rules (territorios); mude os dois juntos.
-import { buildEnemy } from "./expedicoes-modelo.js?v=escala1";
+import { buildEnemy } from "./expedicoes-modelo.js?v=revisao1";
 import { seededRandom } from "./mapa-tiles.js?v=paradas1";
-import { forca } from "./espionagem-regras.js?v=convites1";
+import { forca } from "./espionagem-regras.js?v=revisao1";
 
 const HORA = 60 * 60 * 1000, DIA = 24 * HORA;
 export const TERRITORIO = {

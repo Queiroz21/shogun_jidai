@@ -15,7 +15,7 @@ const comoConseguir = item => [LOJA_VENDE[item.id],
   item.ingredientes ? `Também se faz em ${item.estacao} com ${item.ingredientes.map(i => `${i.qtd}× ${i.nome || i.item}${i.rank ? ` ${i.rank}` : ""}`).join(" e ")}.` : ""
 ].filter(Boolean).join(" ");
 // Básicos E e D (preço fixo em economia-exploracao.js), itens de ofício (crafted) e os que podem cair no carrossel (pool).
-export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=fio1"), lerJSON("data/oficios.json?v=molde3")]).then(([craft, oficios]) => {
+export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=revisao1"), lerJSON("data/oficios.json?v=revisao1")]).then(([craft, oficios]) => {
   const staples = [];
   for (const item of craft.itens) {
     const rank = storefrontRank(item);  // água, farinha e argila não têm rank no catálogo: contam como E
@@ -32,7 +32,7 @@ export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=fio1"), lerJ
   const crafted = Object.entries(tipos).flatMap(([lista, type]) => (oficios[lista] || [])
     .map(item => ({ id:`oficio-${item.id}`, nome:item.nome, ranking:item.rank, type, regiao:item.regiao, criador:item.criador,
       icone:`assets/itens/${item.sprite || item.id}.png`,
-      descricao:item.efeito || item.funcao || item.descricao || [item.tipo, item.atk && `ATK ${item.atk}`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
+      descricao:item.efeito || item.funcao || item.descricao || [item.tipo, item.dano_base && `dano ${item.dano_base}, +${item.bonus_tecnica} em técnica`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
   const pool = crafted.filter(item => Object.hasOwn(carouselMix, item.ranking));
   const consumables = new Map([
     ...craft.itens.filter(item => item.tipo === "consumivel"),
@@ -42,7 +42,7 @@ export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=fio1"), lerJ
   return { staples, crafted, pool, consumables };
 }).catch(error => { console.warn(error); return { staples:[], crafted:[], pool:[], consumables:new Map() }; });
 // Kunai, shuriken e bomba de fumaça comuns (rank E): sempre na prateleira básica. Lista em data/kit-inicial.json.
-export const readKitStaples = fetch("data/kit-inicial.json?v=tarja2").then(response => {
+export const readKitStaples = fetch("data/kit-inicial.json?v=revisao1").then(response => {
   if (!response.ok) throw new Error("Itens comuns indisponíveis.");
   return response.json();
 }).then(data => (data.loja_basica || []).map(item => ({ ...item, id:`basico-${item.id}`, ranking:"E" })))

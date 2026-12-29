@@ -3,10 +3,11 @@
 import { BENTO_KM } from "./mapa-provisoes.js?v=rotas1";
 import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
+import { bonusTecnicaArma, danoBaseArma, defesaPeca, defesaTorax } from "./combate-calculos.js?v=revisao1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
-const DATA_URL = "data/oficios.json?v=dano1";
-const CRAFT_URL = "data/craft.json?v=fio1";
+const DATA_URL = "data/oficios.json?v=revisao1";
+const CRAFT_URL = "data/craft.json?v=revisao1";
 const TILE = id => `assets/oficios/tiles/${id}.png?v=${id.startsWith("caca-errante-") ? "fauna-errante1" : "oficios3"}`;
 const SPRITE = id => `assets/itens/${id}.png?v=oficios3`;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" })[c]);
@@ -152,7 +153,7 @@ function equipPage(e) {
       ${kind === "armadura" && e.acabamento ? `<h2>Acabamento (planilha)</h2><p>${esc(e.acabamento)}</p>` : ""}
       ${kind === "oficio" ? usoLista(e.id) : ""}
     </div>${facts([["Id", `<code>${esc(e.id)}</code>`], ["Rank", rankTag(e.rank)], ["Região", e.regiao ? esc(regionName(e.regiao)) : ""],
-      ["Peça", e.peca ? esc(e.peca) : ""], ["DEF", e.def === undefined ? "" : `${e.def} por golpe físico${e.slot === "Tórax" ? " (tórax vale o dobro)" : ""}`], ["ATK", e.atk === undefined ? "" : `+${e.atk} de dano por acerto`], ["Classe", e.classe ? esc(e.classe) : ""], ["Peso", e.peso_kg ? `${String(e.peso_kg).replace(".", ",")} kg` : ""], ["Alcance", e.alcance ? esc(e.alcance) : ""], ["Rende", e.rende ? `${e.rende} unidades por fabricação` : ""], ["Elemento", e.elemento ? esc(e.elemento) : ""],
+      ["Peça", e.peca ? esc(e.peca) : ""], ["DEF", e.def === undefined ? "" : `${e.def} por golpe físico`], ["Dano do golpe comum", e.dano_base ? `${e.dano_base} + atributo ÷ 10` : ""], ["Bônus em técnica", e.bonus_tecnica ? `+${e.bonus_tecnica}` : ""], ["Atributo do dano", e.atributo_dano ? esc(e.atributo_dano) : ""], ["Tipo de golpe", e.tipo_golpe ? esc(e.tipo_golpe) : ""], ["Classe", e.classe ? esc(e.classe) : ""], ["Peso", e.peso_kg ? `${String(e.peso_kg).replace(".", ",")} kg` : ""], ["Alcance", e.alcance ? esc(e.alcance) : ""], ["Rende", e.rende ? `${e.rende} unidades por fabricação` : ""], ["Elemento", e.elemento ? esc(e.elemento) : ""],
       ["Usa barra", e.usa_barra === undefined ? "" : e.usa_barra ? "sim" : "não"], ["Categoria", esc(e.categoria)],
       ["Nome na planilha", e.nome_planilha ? esc(e.nome_planilha) : ""], ["Id antigo", e.id_antigo ? `<code>${esc(e.id_antigo)}</code>` : ""],
       ["Família", e.familia ? esc(e.familia) : ""]])}</div>`;
@@ -216,27 +217,25 @@ const kg = v => `${String(v).replace(".", ",")} kg`;
 const RANKS_EQ = ["E", "D", "C", "B", "A", "S"];
 const barrasDe = a => a.ingredientes.find(i => i.papel === "metal")?.qtd ?? 0;
 function armasTabela() {
-  const classes = ["leve", "média", "pesada"];
-  const val = (r, c) => data.armas.find(a => a.rank === r && a.classe === c)?.atk;
-  const ATK = { E: [5, 5, 10], D: [5, 10, 10], C: [10, 15, 20], B: [15, 20, 25], A: [20, 25, 35], S: [25, 35, 45] };
   const lista = data.armas.filter(passes);
-  return `<h2>Dano das armas (ATK)</h2>
-    <p>Golpe comum: <b>10 + ATK + bônus de atributo</b>. Técnica com arma: <b>golpe do rank + ATK + bônus</b>. O bônus é 1 a cada 10 pontos: o maior entre AGI e FOR nas armas leves e médias, só FOR nas pesadas. <a href="regras.html#equipamentos">Regra completa</a>.</p>
-    <table class="craft"><thead><tr><th>Rank</th>${classes.map(c => `<th>${c[0].toUpperCase() + c.slice(1)}</th>`).join("")}</tr></thead><tbody>
-    ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td>${ATK[r].map((v, i) => `<td>+${val(r, classes[i]) ?? v}</td>`).join("")}</tr>`).join("")}</tbody></table>
+  return `<h2>Dano das armas</h2>
+    <p>Golpe comum: <b>dano da arma + atributo ÷ 10</b>. Técnica com arma: <b>golpe do rank + atributo ÷ 8 + bônus da arma</b>. Leve usa AGI, média usa o maior entre FOR e AGI, pesada usa FOR. Cada golpe comum gasta 3 de Vigor com arma leve, 4 com média e 5 com pesada. <a href="regras.html#equipamentos">Regra completa</a>.</p>
+    <table class="craft"><thead><tr><th>Rank</th><th>Golpe comum</th><th>Bônus em técnica</th></tr></thead><tbody>
+    ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td><td>${danoBaseArma[r]}</td><td>+${bonusTecnicaArma[r]}</td></tr>`).join("")}</tbody></table>
     <p><small>Leves: kunai, shuriken, senbon, fukiya, tantō, sai, kama, jitte, kakute, tekko-kagi, makibishi. Médias: katana, wakizashi, tessen, hankyū, yumi, fūma shuriken, kusari-fundo, kusarigama, machado de mão, espada longa, nabarashi. Pesadas: mori, yari, nodachi, naginata, kanabō, ōtsuchi, maça com espinhos, besta, foice de lâmina dupla, espada pesada, machado gigante, espada colossal, canhão naval.</small></p>
     <h2>Todas as armas</h2>
-    <div class="table-scroll"><table class="craft"><thead><tr><th>Arma</th><th>Tipo</th><th>Rank</th><th>Classe</th><th>ATK</th><th>Barras</th><th>Peso</th><th>Alcance</th><th>Efeito</th></tr></thead><tbody>
-    ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.tipo)}</td><td>${rankTag(a.rank)}</td><td>${esc(a.classe)}</td><td>+${a.atk}</td><td>${barrasDe(a)}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.alcance)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
+    <div class="table-scroll"><table class="craft"><thead><tr><th>Arma</th><th>Tipo</th><th>Rank</th><th>Classe</th><th>Dano</th><th>Em técnica</th><th>Golpe</th><th>Barras</th><th>Peso</th><th>Alcance</th><th>Efeito</th></tr></thead><tbody>
+    ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.tipo)}</td><td>${rankTag(a.rank)}</td><td>${esc(a.classe)}</td><td>${a.dano_base || "o do arco"}</td><td>${a.bonus_tecnica ? `+${a.bonus_tecnica}` : "—"}</td><td>${esc(a.tipo_golpe)}</td><td>${barrasDe(a)}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.alcance)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
     </tbody></table></div>`;
 }
 function armadurasTabela() {
-  const DEF = { E: 1, D: 1, C: 2, B: 3, A: 4, S: 5 };
   const lista = data.armaduras.filter(passes);
   return `<h2>Defesa das armaduras (DEF)</h2>
-    <p>Cada golpe físico recebido perde a soma da DEF das peças vestidas. Armadura e guarda juntas nunca tiram mais da metade do golpe. Não vale contra jutsu, a não ser que o efeito da peça diga. <a href="regras.html#equipamentos">Regra completa</a>.</p>
-    <table class="craft"><thead><tr><th>Rank</th><th>Por peça</th><th>Tórax</th><th>Conjunto de 6 peças</th></tr></thead><tbody>
-    ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td><td>${DEF[r]}</td><td>${DEF[r] * 2}</td><td>${DEF[r] * 7}</td></tr>`).join("")}</tbody></table>
+    <p>Cada golpe físico recebido perde a DEF do conjunto: o tórax e as 3 outras peças de maior DEF. As seis peças vestidas continuam dando os efeitos delas. Armadura e guarda juntas nunca tiram mais da metade do golpe. Não vale contra jutsu, a não ser que o efeito da peça diga. <a href="regras.html#equipamentos">Regra completa</a>.</p>
+    <table class="craft"><thead><tr><th>Rank</th><th>Por peça</th><th>Tórax</th><th>Conjunto (tórax + 3)</th></tr></thead><tbody>
+    ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td><td>${defesaPeca[r]}</td><td>${defesaTorax[r]}</td><td>${defesaTorax[r] + 3 * defesaPeca[r]}</td></tr>`).join("")}</tbody></table>
+    <h3>Desgaste e reparo</h3>
+    <p>O conjunto guarda até 4 marcas de desgaste. Com 0 ou 1, está <b>Intacto</b> e usa a DEF inteira. Com 2 ou 3, está <b>Avariado</b> e usa metade. Com 4, está <b>Rompido</b> e não protege. O reparo é feito depois da cena por quem tem <a href="index.html#tecer-e-costurar">Tecer e Costurar</a>, <a href="index.html#reparo-e-reaproveitamento">Reparo e Reaproveitamento</a> ou <a href="index.html#tratamento-termico">Tratamento Térmico</a>, conforme o material. <a href="regras.html#desgaste">Como as marcas aparecem</a>.</p>
     <h2>Todas as armaduras</h2>
     <div class="table-scroll"><table class="craft"><thead><tr><th>Peça</th><th>Lugar</th><th>Rank</th><th>DEF</th><th>Peso</th><th>Efeito</th></tr></thead><tbody>
     ${lista.map(a => `<tr><td>${link(a.id)}</td><td>${esc(a.slot)}</td><td>${rankTag(a.rank)}</td><td>${a.def}</td><td>${kg(a.peso_kg)}</td><td>${esc(a.propriedade)}</td></tr>`).join("")}
@@ -268,9 +267,9 @@ function huntGuide() {
     <details class="howto" open><summary>Caçar com armadilha</summary><ul>
       <li><b>Junte os itens.</b> O ${link("fio-de-aco")} é vendido por metro na <a href="loja.html">Loja</a>. A armadilha não cria dano: ele vem dos itens, como a etiqueta explosiva.</li>
       <li><b>Tenha a skill.</b> <a href="index.html#preparacao-armadilhas">Preparação de Armadilhas</a> diz quantas você mantém armadas. <a href="index.html#fios-ativacao">Fios de Ativação</a> liga o gatilho ao fio, e <a href="index.html#armadilhas-terrestres-basicas">Armadilhas Terrestres Básicas</a> prepara laços e buracos.</li>
-      <li><b>A presa percebe?</b> PER dela contra a sua TEC. Se perceber, pode dar a volta.</li>
-      <li><b>O gatilho disparou.</b> AGI dela contra a sua TEC para escapar a tempo.</li>
-      <li><b>Ficou presa.</b> Do fio de aço, ela sai com AGI ou FOR contra a sua TEC. De laço ou rede, com FOR contra a resistência do equipamento. Tentar escapar gasta a ação dela.</li>
+      <li><b>A presa percebe?</b> PER dela contra o seu TEC. Se perceber, pode dar a volta.</li>
+      <li><b>O gatilho disparou.</b> AGI dela contra o seu TEC para escapar a tempo.</li>
+      <li><b>Ficou presa.</b> Do fio de aço, ela sai com AGI ou FOR contra o seu TEC. De laço ou rede, com FOR contra a resistência do equipamento. A <a href="regras.html#armadilhas">tabela de armadilhas</a> traz o dano e a resistência por rank. Tentar escapar gasta a ação dela.</li>
       <li><b>Cadastre.</b> Coloque a armadilha em <a href="perfil.html#profile-panel-armadilhas">Minhas Armadilhas</a> e marque-a ao pedir o XP. Na aprovação, os itens saem da bolsa.</li>
       <li><b>Animais em que a ficha já sugere armadilha:</b> ${byTrap.map(a => `${link(a.id)} ${rankTag(a.rank)}`).join(", ")}.</li>
     </ul></details>
@@ -278,7 +277,7 @@ function huntGuide() {
       <li><a href="index.html#cacador-amador">Caçador Amador</a>: lê pegadas, porte e para onde a presa deve fugir.</li>
       <li><a href="index.html#leitura-vestigios-naturais">Leitura de Vestígios Naturais</a>: segue galhos, pelos e sangue e retoma a trilha depois de um riacho.</li>
       <li><a href="index.html#leitura-olfativa">Leitura Olfativa</a>: separa e acompanha cheiros conhecidos.</li>
-      <li><a href="index.html#passos-de-cacador">Passos de Caçador</a>: aproximação silenciosa, com até +1 de TEC.</li>
+      <li><a href="index.html#passos-de-cacador">Passos de Caçador</a>: aproximação silenciosa, com até +1 na AGI da aproximação.</li>
       <li>Quer ver o caminho completo? Abra <a href="caca-sensoriamento.html">Caça e sensoriamento</a>.</li>
     </ul></details>
     <h2>O que fazer com a caça</h2>
@@ -448,7 +447,7 @@ function entries(tab) {
   if (tab === "pesca") return [...data.peixes.map(e => row(e, `${e.agua === "doce" ? "água doce" : "oceano"} · ${regionName(e.regiao)}${e.neve ? " ❄ neve" : ""} · ${e.rank}`)),
     ...data.animais.filter(a => a.pesca).map(e => row(e, `oceano · bestiário · ${e.rank}`))];
   if (tab === "bentos") return data.bentos.map(e => row(e, `${regionName(e.regiao)} · ${e.rank}`));
-  if (tab === "armas") return data.armas.map(e => row(e, `${e.tipo} (${e.classe}) · ${regionName(e.regiao)} · ATK +${e.atk}`));
+  if (tab === "armas") return data.armas.map(e => row(e, `${e.tipo} (${e.classe}) · ${regionName(e.regiao)}${e.dano_base ? ` · dano ${e.dano_base}` : ""}`));
   if (tab === "armaduras") return data.armaduras.map(e => row(e, `${e.slot} · ${regionName(e.regiao)} · DEF ${e.def}`));
   if (tab === "pergaminhos") return data.pergaminhos.map(e => row(e, `rank ${e.rank}`));
   if (tab === "marionetes") return puppetRecipes.map(e => ({ href:`#marionete/${e.id}`, label:e.name, clan:e.clan.id,

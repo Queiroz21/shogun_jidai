@@ -132,7 +132,7 @@ const huntingSensorySkills = [
     "stages": [
       "Ajusta posição para usar cobertura existente.",
       "Adapta material, roupa ou postura às cores do terreno.",
-      "+1 TEC para ocultação visual estacionária após preparo e cobertura compatível.",
+      "+1 AGI para ocultação visual estacionária após preparo e cobertura compatível.",
       "Mantém o benefício durante deslocamento cauteloso curto autorizado, se houver cobertura contínua.",
       "Reduz em 1 uma penalidade ambiental de ocultação visual após estudar a rota, com limite zero."
     ],

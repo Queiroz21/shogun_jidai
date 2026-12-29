@@ -1,5 +1,5 @@
-import { atributosBase } from "./ficha-base.js";
-import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=4";
+import { atributosBase } from "./ficha-base.js?v=revisao1";
+import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=revisao1";
 import { prepareAvatar } from "./perfil-ficha.js?v=submundo1";
 
 const el = (tag, props = {}, ...filhos) => {
@@ -48,11 +48,12 @@ export function renderCaes(panel, userData, salvar, registro) {
           el("div", { className: "inuzuka-cao-fase" }, el("span", { textContent: nome }), retrato(null))))));
   }
 
-  function cartao({ campo, cao, nome, rank, fase, foto, evolucao, atributos, recursos }, indice) {
+  function cartao({ campo, cao, nome, rank, fase, pontos, foto, evolucao, atributos, recursos }, indice) {
     const status = el("p", { className: "inuzuka-cao-status" });
     status.setAttribute("role", "status");
+    const usados = Object.values(atributos).reduce((soma, valor) => soma + valor, 0);
     const atual = el("div", { className: "inuzuka-cao-atual" }, retrato(foto, "Aparência atual do cão"),
-      el("p", {}, el("strong", { textContent: "Rank: " }), `${rank} · ${fase.nome} dos atributos do shinobi`));
+      el("p", {}, el("strong", { textContent: "Rank: " }), `${rank} · ${usados} pontos próprios${usados < pontos ? ` de ${pontos}. Os outros entram quando o seu maior atributo subir` : ""}`));
 
     const andamento = el("p", { textContent: textoDaEvolucao(cao, evolucao) });
 

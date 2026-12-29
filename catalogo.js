@@ -115,7 +115,7 @@ function renderCatalogDetail(container, entry, recipe, book) {
   fragment.append(title);
   paragraph(entry.meta);
   const item = entry.source;
-  const info = [["Descrição",item.descricao], ["Uso",item.funcao ?? item.uso ?? item.use], ["Alcance",item.alcance], ["Propriedade",item.propriedade ?? item.efeito], ["Bônus regional",item.bonus_regiao], ["Bioma",item.habitat ?? item.bioma], ["Comportamento",item.comportamento], ["Recursos",typeof item.recursos === "string" ? item.recursos : null], ["ATK",item.atk], ["DEF",item.def], ["Duração",item.duracao_dias && `${item.duracao_dias} dia(s)`], ["Validade",item.validade_dias && `${item.validade_dias} dia(s)`]]
+  const info = [["Descrição",item.descricao], ["Uso",item.funcao ?? item.uso ?? item.use], ["Alcance",item.alcance], ["Propriedade",item.propriedade ?? item.efeito], ["Bônus regional",item.bonus_regiao], ["Bioma",item.habitat ?? item.bioma], ["Comportamento",item.comportamento], ["Recursos",typeof item.recursos === "string" ? item.recursos : null], ["Dano do golpe comum",item.dano_base], ["Bônus em técnica",item.bonus_tecnica && `+${item.bonus_tecnica}`], ["Atributo do dano",item.atributo_dano], ["Tipo de golpe",item.tipo_golpe], ["DEF",item.def], ["Duração",item.duracao_dias && `${item.duracao_dias} dia(s)`], ["Validade",item.validade_dias && `${item.validade_dias} dia(s)`]]
     .filter(([,value]) => value !== undefined && value !== null && value !== "").map(([label,value]) => `${label}: ${value}`);
   section("Informações", info);
   if (Array.isArray(item.recursos) && item.recursos.length) section("Recursos neste lugar", item.recursos.map(resource => {

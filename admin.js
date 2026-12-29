@@ -1,6 +1,7 @@
 // admin.js — Painel Administrativo para Admins
 
-import { setupCaoAlfa } from "./admin-cao.js?v=2";
+import { setupCaoAlfa } from "./admin-cao.js?v=revisao1";
+import { setupDesgaste } from "./admin-desgaste.js?v=revisao1";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { auth, db } from "./oauth.js";
 import {
@@ -11,12 +12,12 @@ import { onAuthStateChanged } from
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
 import { formasDaFamilia } from "./invocacoes-arvore.js?v=ritmo1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
-import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=molde3";
+import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=revisao1";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
 import { activeMission, endMission, isMissionRequest, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=3";
-import { gastarNasArmadilhas, mostrarFila, mostrarNaAvaliacao, prepararArmadilha } from "./admin-armadilhas.js?v=1";
-import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=encontros1";
-import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=1";
+import { gastarNasArmadilhas, mostrarFila, mostrarNaAvaliacao, prepararArmadilha } from "./admin-armadilhas.js?v=revisao1";
+import { showRoutes, routeBentoSummary } from "./admin-rota.js?v=revisao1";
+import { guardarReputacao, prepararReputacao, repetirReputacao, reputacaoDoFormulario, textoReputacao } from "./admin-reputacao.js?v=revisao1";
 
 let currentUID = null;
 let currentAdmin = false;
@@ -190,6 +191,7 @@ async function initAdmin() {
   setupAddInvocacaoPlayerForm();
   setupAddDoujutsuForm();
   setupCaoAlfa(db, () => players);
+  setupDesgaste(db, () => players);
 }
 
 let wikiPriorityGroups = new Map();
@@ -3273,7 +3275,7 @@ function syncXPCustomItem() {
 }
 
 function xpInventoryItem(item, manualRank = "E") {
-  const type = item.type || (item.atk != null ? "Armas" : item.def != null ? "Armaduras" : item.porcoes != null ? "Bento"
+  const type = item.type || (item.dano_base != null ? "Armas" : item.def != null ? "Armaduras" : item.porcoes != null ? "Bento"
     : item.familia && item.id?.startsWith("pergaminho") ? "Pergaminhos" : item.tipo || "Material");
   const price = Number(item.preco ?? item.price ?? item.loja?.preco ?? 0);
   return {
@@ -3282,7 +3284,6 @@ function xpInventoryItem(item, manualRank = "E") {
     preco: Number.isFinite(price) && price >= 0 ? price : 0, ranking:item.ranking || item.rank || manualRank, type,
     ...(item.id ? { catalogId:item.id } : {}),
     ...(item.regiao ? { regiao:item.regiao } : {}),
-    ...(item.atk != null ? { atk:item.atk } : {}), ...(item.def != null ? { def:item.def } : {}),
     ...(item.propriedade ? { propriedade:item.propriedade } : {})
   };
 }
@@ -4831,7 +4832,7 @@ async function showRequestMission(request, playerId, context) {
     }
     let reward = null;
     if (owesBento(open)) {
-      const response = await fetch("data/oficios.json?v=caixas1");
+      const response = await fetch("data/oficios.json?v=revisao1");
       if (!response.ok) throw new Error("não foi possível carregar os bentos");
       reward = missionReward(open, (await response.json()).bentos);
     }

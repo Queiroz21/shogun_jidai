@@ -1,11 +1,11 @@
-import { areaQuery, clanQuery, expeditionAnswer, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=expedicao1";
-import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=elemento1";
-import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=nomes1";
+import { areaQuery, clanQuery, expeditionAnswer, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=revisao1";
+import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=revisao1";
+import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=revisao1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
-import { guiaDoJogador } from "./guia-jogador.js?v=9";
+import { guiaDoJogador } from "./guia-jogador.js?v=revisao1";
 import { aiEnabled, askAi, noteAnswer } from "./guia-ia.js?v=historico1";
-import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=nomes1";
+import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=revisao1";
 
 const normalize = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const tokenize = value => normalize(value).match(/[a-z0-9]+/g) ?? [];
@@ -172,7 +172,7 @@ function loadGuideData() {
   if (!resourcesReady) resourceJob ??= importCatalogs().then(ready => { resourcesReady = ready; }).finally(() => { resourceJob = null; });
   if (!wikiReady) wikiJob ??= loadWikiCatalog().then(data => { importWiki(data); wikiReady = true; }).finally(() => { wikiJob = null; });
   // O Rank definido pela staff vale mais que o da obra. A lista fica uma hora guardada no navegador.
-  ranksJob ??= import("./wiki-ranks.js?v=descricao1").then(({ listClassifiedJutsus }) => listClassifiedJutsus()).then(ranks => { officialRanks = ranks; })
+  ranksJob ??= import("./wiki-ranks.js?v=revisao1").then(({ listClassifiedJutsus }) => listClassifiedJutsus()).then(ranks => { officialRanks = ranks; })
     .catch(error => { console.warn("Ranks da staff indisponíveis.", error); });
   return Promise.allSettled([resourceJob, wikiJob, ranksJob]).then(() => resourcesReady && wikiReady);
 }

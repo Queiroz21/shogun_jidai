@@ -441,12 +441,12 @@ const lotePerksRevisado = [
       "Conserve a guarda durante essa transição se já estiver em guarda.",
       "+1 AGI na saída ou +1 FOR na pressão apoiada, conforme a ação.",
       "Uma vez por rodada, alterne entre a opção de saída e a de pressão antes de declarar a ação.",
-      "Em crítico já confirmado, escolha +5 de dano ou reposicionamento de uma casa com movimento disponível, se a técnica admitir. A perk não cria crítico."
+      "Em acerto pleno, escolha +5 de dano ou reposicionamento de uma casa com movimento disponível, se a técnica admitir. A perk não cria acerto pleno."
     ],
     "rules": "Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado.",
     "tests": [
-      "Crítico confirmado permite escolher +5 de dano ou uma casa com movimento disponível.",
-      "Sem crítico ou espaço livre, não há reposicionamento adicional por esse efeito."
+      "Acerto pleno permite escolher +5 de dano ou uma casa com movimento disponível.",
+      "Sem acerto pleno ou espaço livre, não há reposicionamento adicional por esse efeito."
     ]
   },
   {

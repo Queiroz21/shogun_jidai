@@ -15,7 +15,7 @@
    "regiao": "Fogo",
    "passiva": "Evolução da Colônia",
    "bonus_arvore": "",
-   "efeito": "Os Kikaichuu registram a assinatura do chakra inimigo e se adaptam: a cada cena enfrentando um elemento, a colônia ganha +5% de resistência a ele, até 50%. Cada espécie de inseto é imune a 1 elemento e fraca a outro (lista abaixo). O Aburame começa com a Kikaichuu comum e, nos níveis 10, 20, 30, 40 e 50, pode ganhar mais uma espécie, capturando-a numa cena na região dela.",
+   "efeito": "Os Kikaichuu registram a assinatura do chakra inimigo e se adaptam: a cada cena enfrentando um elemento, a colônia ganha +5% de resistência a ele, até 50%. Os insetos também dão dois ataques básicos, Soco com Enxame e Lançamento de Enxame (veja nas perguntas do clã). Cada espécie de inseto é imune a 1 elemento e fraca a outro (lista abaixo). O Aburame começa com a Kikaichuu comum e, nos níveis 10, 20, 30, 40 e 50, pode ganhar mais uma espécie, capturando-a numa cena na região dela.",
    "especies": [
     {
      "nome": "Kikaichuu comum",
@@ -87,7 +87,7 @@
    "regiao": "Fogo",
    "passiva": "Parceiros Caninos",
    "bonus_arvore": "",
-   "efeito": "A cada duas semanas reais depois de registrado, o cão sobe de rank e habilidades (executa jutsus um rank acima do seu). Sem o check de Alfa, para no Rank A. Atributos do cão: E/C = 1/4 dos do dono, B/A = 2/4, S = 3/4, última fase = 100%. Líder do clã herda 3 filhotes; se um cão morrer, recomeça o treino com novo filhote."
+   "efeito": "A cada duas semanas reais depois de registrado, o cão sobe de rank e habilidades (executa jutsus um rank acima do seu). Sem o check de Alfa, para no Rank A. O cão tem pontos próprios por rank: E 80, D 150, C 220, B 300, A 400, S (Alfa) 500. Até o rank A, nenhum atributo dele passa do maior atributo do dono. HP do cão = 40 + 4 × nível do dono + 3 × CON do cão. Líder do clã herda 3 filhotes; se um cão morrer, recomeça o treino com novo filhote."
   },
   {
    "id": "Nara",
@@ -136,7 +136,7 @@
    "regiao": "Água",
    "passiva": "Espadachim da Névoa",
    "bonus_arvore": "+4 pontos só em Bukijutsu (uma vez)",
-   "efeito": "Espadas grandes ignoram 10% da defesa do alvo. Os 4 pontos de Bukijutsu só podem ser gastos nessa árvore e não se renovam."
+   "efeito": "Espadas grandes ignoram DEF fixa pelo rank da espada (E e D 2, C 3, B 4, A e S 5) ou, no lugar disso, deixam 1 marca de desgaste a mais em acerto pleno. Os 4 pontos de Bukijutsu só podem ser gastos nessa árvore e não se renovam."
   },
   {
    "id": "Terumi",
@@ -157,14 +157,14 @@
    "regiao": "Ventos",
    "passiva": "Mestre das Marionetes",
    "bonus_arvore": "",
-   "efeito": "+10% de chakra (não cumulativo) por boneco controlado, só para técnicas de marionetismo. Cria marionetes do zero, sem comprar esqueleto base nas lojas."
+   "efeito": "+10% de chakra (não cumulativo) por boneco controlado, só para técnicas de marionetismo. Cria marionetes do zero, sem comprar esqueleto base nas lojas. O ataque da marionete soma CTR ÷ 8, e os custos em Chakra recebem o desconto do Controle."
   },
   {
    "id": "Hayabusa",
    "regiao": "Ventos",
    "passiva": "Asas da Maldição",
    "bonus_arvore": "",
-   "efeito": "Selo nas costas (estilo Juinjutsu) que faz crescer asas conforme a evolução: E 0,3 m (voo de 2 quadrados) · D 0,5 m (3 quadrados e penas que furam pele) · C 0,9 m (rebate kunais 1x a cada 2 turnos) · B 1,5 m (tempestades de areia/vento de 3 quadrados, defende jutsus menores) · A 2,0 m (colide com jutsus de rank similar, penas rígidas como aço rank B) · S 2,0 m (voo contínuo 5x5 por 10 turnos ou avanço de 12 quadrados, depois 5 turnos de descanso). Olho do Falcão: +2 quadrados de visão e +20% de precisão com armas arremessadas. No mapa, rotas na Região dos Ventos alcançam 1 rank acima do bento. (Clã unificado com os antigos Amatsukõ.)"
+   "efeito": "Selo nas costas (estilo Juinjutsu) que faz crescer asas conforme a evolução: E 0,3 m (voo de 2 quadrados) · D 0,5 m (3 quadrados e penas que furam pele) · C 0,9 m (rebate kunais 1x a cada 2 turnos) · B 1,5 m (tempestades de areia/vento de 3 quadrados, defende jutsus menores) · A 2,0 m (colide com jutsus de rank similar, penas rígidas como aço rank B) · S 2,0 m (voo contínuo 5x5 por 10 turnos ou avanço de 12 quadrados, depois 5 turnos de descanso). Olho do Falcão: +2 quadrados de visão e +1 situacional de TEC com armas arremessadas, só no lançamento. No mapa, rotas na Região dos Ventos alcançam 1 rank acima do bento. (Clã unificado com os antigos Amatsukõ.)"
   },
   {
    "id": "Ryuudoin",
@@ -185,7 +185,7 @@
    "regiao": "Ventos",
    "passiva": "Marionete Espiritual",
    "bonus_arvore": "",
-   "efeito": "Únicos com acesso ao kinjutsu de criar marionetes com espírito de chakra de outras pessoas. Marionetes com garras, explosivas e fortificadas custam como jutsu rank D. Marionete Barreira = jutsu rank C (a cada 3 turnos ativa consome outro rank C). Marionetes pessoais têm rank avaliado pela construção e alma selada; NPCs não passam de rank C."
+   "efeito": "Únicos com acesso ao kinjutsu de criar marionetes com espírito de chakra de outras pessoas. Marionetes com garras, explosivas e fortificadas custam como jutsu rank D. Marionete Barreira = jutsu rank C (a cada 3 turnos ativa consome outro rank C). Marionetes pessoais têm rank avaliado pela construção e alma selada; NPCs não passam de rank C. O ataque da marionete soma CTR ÷ 8, e os custos em Chakra recebem o desconto do Controle."
   },
   {
    "id": "Yamanaka",
@@ -227,14 +227,14 @@
    "regiao": "Relâmpago",
    "passiva": "Senhores do Clima",
    "bonus_arvore": "",
-   "efeito": "1x por cena muda o clima da arena até o fim da cena: chuva (+10% de dano em Suiton e Raiton), sol (+10% de dano em Katon), vento (+10% de dano em Fuuton) ou neblina (−20% de precisão de todos)."
+   "efeito": "1x por cena muda o clima da arena até o fim da cena: chuva (+10% de dano em Suiton e Raiton), sol (+10% de dano em Katon), vento (+10% de dano em Fuuton) ou neblina (−1 situacional de PER e −1 situacional de TEC à distância para todos, menos o Otenki)."
   },
   {
    "id": "Sakon",
    "regiao": "Relâmpago",
    "passiva": "Divisão de Mentes",
    "bonus_arvore": "",
-   "efeito": "A partir do nível 10: unidos, os atributos principais (FOR, AGI, PER, CON, INT, ESP, CTR, POT) dobram; os compostos (HP, Chakra, Vigor, TEC) NÃO dobram e seguem o corpo individual. A ficha mostra sempre os pontos de um corpo só."
+   "efeito": "A partir do nível 10: unidos, os atributos principais (FOR, AGI, PER, CON, INT, ESP, CTR, POT) dobram; os compostos (HP, Chakra, Vigor, TEC) NÃO dobram e seguem o corpo individual. O TEC da união usa a PER e a AGI de um corpo só. A AGI e a PER dobradas valem para movimento, saída de área, furtividade e detecção. A ficha mostra sempre os pontos de um corpo só."
   },
   {
    "id": "Yuino",
@@ -248,7 +248,7 @@
    "regiao": "Pedra",
    "passiva": "Mestre da Comilança",
    "bonus_arvore": "",
-   "efeito": "Modificação corporal expande e fortalece a armadura: +50 DF por rank da habilidade enquanto ativa (rank E = 50, progredindo de 50 em 50 até S = 300)."
+   "efeito": "Modificação corporal expande e fortalece o corpo. Enquanto ativa, soma DEF física pelo rank do personagem: E +5, D +10, C +15, B +21, A +27, S +36. A redução total para em 50% do golpe, ou 60% do rank B em diante, e não vale contra Jutsu. A armadura vestida aguenta 2 marcas de desgaste a mais."
   },
   {
    "id": "Amagiri",
@@ -360,7 +360,7 @@
    "regiao": "Globais",
    "passiva": "Corte Silencioso",
    "bonus_arvore": "+2 pontos só em Bukijutsu (uma vez)",
-   "efeito": "Assassinos de aluguel. 1x por cena, um ataque de lâmina contra alvo que não percebeu o usuário é crítico garantido (dano x1,5). Os 2 pontos de Bukijutsu só podem ser gastos nessa árvore e não se renovam."
+   "efeito": "Assassinos de aluguel. 1x por cena, um ataque de lâmina contra alvo que não percebeu o usuário é acerto pleno com dano ×1,5. Os 2 pontos de Bukijutsu só podem ser gastos nessa árvore e não se renovam."
   },
   {
    "id": "Kumanoi",

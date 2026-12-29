@@ -1,5 +1,5 @@
 // Regras da espionagem de vilas, sem depender do login. Valores repetidos em firestore.rules (espionagens); mude os dois juntos.
-import { mod } from "./combate-calculos.js";
+import { mod } from "./combate-calculos.js?v=revisao1";
 
 export const VILA_ABERTA = "pais-exemplo-hinode"; // região de teste: todos veem
 export const ALCANCE_KM = 50;                     // a rota aprovada precisa terminar a até esta distância da vila
@@ -15,7 +15,7 @@ export const ANIMAIS_ESPIOES = ["corvos", "morcego", "pegasus", "shenlong", "gar
 
 export const METODOS = {
   longe:{ nome:"De longe", icone:"👁", atributo:"PER", perks:[OLHOS] },
-  infiltrado:{ nome:"Infiltrado", icone:"🥷", atributo:"TEC", perks:[PASSOS, CAMUFLAGEM] },
+  infiltrado:{ nome:"Infiltrado", icone:"🥷", atributo:"AGI", perks:[PASSOS, CAMUFLAGEM] },
   animal:{ nome:"Com invocação", icone:"🐦‍⬛", atributo:"PER", perks:[] }
 };
 
@@ -31,7 +31,7 @@ export function contratoEspiao(ficha) {
 }
 export function forca(ficha, metodo) {
   const { per = 0, agi = 0 } = ficha?.atributosBase ?? {};
-  return mod((METODOS[metodo].atributo === "TEC" ? per + agi : per) + BONUS_ESPIAO);
+  return mod((METODOS[metodo].atributo === "AGI" ? agi : per) + BONUS_ESPIAO);
 }
 // 1 empate (só as defesas externas), 2 mapa de dentro, 3 também estoque e moradores. Sem nenhuma Vigilância, o empate já é do espião.
 export function nivelVisto(valor, vigilancia) {

@@ -59,7 +59,7 @@ A = {
  10: ("Dō Investida Férrea", "Placas de couro grosso prensadas com presas curvas viradas para fora. Quem agarra, sangra.",
       "Espinhos de Presa: quem te agarra sofre 1 de dano por turno.", None),
  11: ("Tekkō Mordida do Ancião", "Manoplas com os dentes do velho lobo cravados nos nós dos dedos. Cada soco é uma mordida.",
-      "Mordida: socos causam sangramento leve (1 de dano por 2 turnos).", None),
+      "Mordida: soco em acerto pleno aplica +1 de Sangramento.", None),
  12: ("Haidate Galhada-Larga", "Coxais de pele flexível com lascas de chifre largo nas laterais, para saltar de cervo entre raízes.",
       "Salto de Cervo: 1x por cena, dobra o alcance de um salto.", ("tendoes-reforcados-jaguatirica-baixa", 1)),
  13: ("Dō Noite-Sem-Lua", "Couraça de pele negra de pantera com as garras curvas presas em leque no peito. Some nas sombras do sub-bosque.",
@@ -67,7 +67,7 @@ A = {
  14: ("Suneate Espinha-de-Montanha", "Grevas pesadas prensadas com os ossos densos do urso gigante. Uma investida derruba troncos.",
       "Passo de Gigante: não é derrubado por empurrões de criaturas até rank A.", None),
  15: ("Kote Abraço-de-Escamas", "Braçais de escamas rígidas com presas ocas embutidas no pulso, prontas para injetar veneno.",
-      "Presa Oculta: 1x por cena, um bloqueio bem-sucedido envenena o atacante.", ("veneno-base-serpente-couraca", 1)),
+      "Presa Oculta: 1x por cena, um bloqueio bem-sucedido aplica +1 de Veneno no atacante.", ("veneno-base-serpente-couraca", 1)),
  16: ("Ō-yoroi do Colosso Adormecido", "A armadura mais pesada da Floresta do Fogo: ossos titânicos fundidos ao couro de um urso que viveu séculos.",
       "Coração Ancestral: 1x por missão, ao chegar a 0 de vida, fica de pé com 1.", ("coracao-urso-colosso-ancestral", 1)),
  17: ("Jinbaori Asas-do-Silêncio", "Manto de penas reais que não fazem som algum ao vento. O abutre-rei nunca é ouvido antes de pousar.",
@@ -94,7 +94,7 @@ A = {
  27: ("Tabi Gelo-de-Maré", "Botas de pele grossa de foca isoladas com banha. Quentes até em mergulho de madrugada.",
       "Isolamento: ignora frio e a penalidade de água gelada.", ("cartilagem-de-peixe-martelo-raso", 1)),
  28: ("Dō Mandíbula-Salobra", "Couro pesado de crocodilo com as glândulas tóxicas secas no forro. Pesa, mas não perdoa.",
-      "Couro Tóxico: quem morde ou agarra fica levemente envenenado.", None),
+      "Couro Tóxico: quem morde ou agarra recebe +1 de Veneno.", None),
  29: ("Tekkō Serra-da-Corrente", "Manoplas com as lâminas naturais do peixe-serrote formando uma serra no dorso da mão.",
       "Serra: socos contam como corte (+1 de dano).", None),
  30: ("Hakama Nado-Brincalhão", "Hakama de pele densa de lontra, untada com óleo de foco. Não pesa nem encharcada.",
@@ -121,7 +121,7 @@ A = {
  40: ("Haramaki Raposa-Branca", "Colete de pele clara de raposa que reflete o sol. Vira sombra fresca ao meio-dia.",
       "Reflexo: dobra o tempo até o cansaço por calor.", ("penas-silenciosas-de-coruja-do-crepusculo", 1)),
  41: ("Kote Rastro-Sinuoso", "Braçais flexíveis de couro de serpente da areia, com veneno fraco nas costuras.",
-      "Peçonha Leve: 1x por cena, um soco envenena levemente.", None),
+      "Peçonha Leve: 1x por cena, um soco em acerto pleno aplica +1 de Veneno.", None),
  42: ("Suneate Pulo-de-Duna", "Caneleiras leves de pele de lebre, com a glândula estimulante curtida no couro.",
       "Disparada: +1 em fuga e corrida na areia.", ("casca-dura-de-besouro-pedra", 1)),
  43: ("Dō Couraça-do-Sol", "Couraça de escamas grossas que esquentam de dia e devolvem o calor à noite.",
@@ -133,19 +133,19 @@ A = {
  46: ("Dō Muralha-de-Areia", "Couraça de pele espessa encharcada de banha forte. Areia e lâminas escorregam.",
       "Couro Untado: −1 de dano de corte e de areia.", ("couro-rigido-de-lagarto-de-crista", 1)),
  47: ("Tekkō Ferrão-Duplo", "Manoplas com dois ferrões raros nos nós dos dedos. O veneno nervoso escorre pelos sulcos.",
-      "Ferroada: 1x por cena, um soco pode paralisar (alvo perde 1 turno se falhar no teste).", None),
+      "Ferroada: 1x por cena, um soco em acerto pleno pode paralisar (o alvo perde 1 turno se a CON dele perder para a sua FOR).", None),
  48: ("Haidate Matilha-da-Miragem", "Coxais de couro grosso de lobo do deserto. Quem os usa ataca por onde a miragem engana.",
       "Miragem: +1 para flanquear e emboscar em campo aberto.", ("penas-e-couro-de-avestruz-das-areias", 1)),
  49: ("Dō Juba-do-Meio-Dia", "Couraça de couro premium com a juba dourada costurada no colarinho. Impõe respeito antes da luta.",
       "Rugido: 1x por cena, inimigos rank C ou menor hesitam 1 turno.", ("pele-rara-de-hiena-alfa-do-vento", 1)),
  50: ("Kote Sonho-Escamado", "Braçais de escamas raras douradas e veneno alucinógeno. Quem é tocado vê dunas onde não há.",
-      "Alucinação: acerto crítico confunde o alvo por 1 turno.", None),
+      "Alucinação: o acerto pleno confunde o alvo por 1 turno.", None),
  51: ("Suneate Rocha-Solar", "Grevas de couraça pesada, quentes como pedra ao sol. Esmagam escorpiões sem perceber.",
       "Peso Solar: chutes derrubam alvos rank B ou menor (teste).", ("ferrao-lendavel-de-escorpiao-rei-carmesim", 1)),
  52: ("Ō-yoroi do Devorador de Dunas", "Placas quitinosas colossais, anel sobre anel, como o verme que engole caravanas inteiras.",
-      "Anéis: absorve o primeiro crítico da cena; 1x por cena, pode se enterrar na areia.", ("escamas-lendarias-de-serpente-tempestade-de-areia", 1)),
+      "Anéis: o primeiro acerto pleno da cena contra você vira raspão; 1x por cena, pode se enterrar na areia.", ("escamas-lendarias-de-serpente-tempestade-de-areia", 1)),
  53: ("Tekkō Juízo-das-Dunas", "Manoplas moldadas com o ferrão mítico. O veneno absoluto fica preso numa gota âmbar no punho.",
-      "Gota Absoluta: 1x por missão, um golpe envenena gravemente, qualquer que seja o rank.", None),
+      "Gota Absoluta: 1x por missão, um golpe em acerto pleno aplica +3 de Veneno, qualquer que seja o rank.", None),
  54: ("Tabi Passo-de-Vendaval", "Botas de couro lendário do leão ancestral. Cada passo levanta um redemoinho.",
       "Vendaval: +2 em deslocamento e fuga; não deixa rastro na areia.", ("fragmentos-de-couraca", 1)),
  # ---- Relâmpago · Montanhas dos Picos Estrondosos
@@ -213,7 +213,7 @@ A = {
  85: ("Dō Escama-da-Pedra-Viva", "Escamas raras tratadas com veneno alucinógeno. Os desenhos parecem se mexer.",
       "Hipnose: quem te encara tem −1 no primeiro ataque.", ("pele-rara-de-hiena-alfa-do-canion", 1)),
  86: ("Kabuto Coroa-de-Obsidiana", "Elmo negro de carapaça com dois ferrões curvos no lugar dos chifres. Reflete a luz como vidro vulcânico.",
-      "Kuwagata: cabeçadas envenenam; +1 de defesa contra golpes na cabeça.", None),
+      "Kuwagata: cabeçada em acerto pleno aplica +1 de Veneno; +1 de DEF contra golpes na cabeça.", None),
  87: ("Tabi Pata-de-Planície", "Botas de couro premium do leão terrano. Quedas altas viram passos.",
       "Queda Felina: metade do dano de queda.", ("couraca-pesada-de-lagarto-colosso-rochoso", 1)),
  88: ("Ō-yoroi do Verme-que-Sonha", "Placas do verme colossal do subsolo. Dizem que ainda se mexem quando o dono dorme.",
@@ -225,7 +225,7 @@ A = {
 }
 
 # ------------------------------------------------------------------ ARMAS
-# tipo -> (rótulo, alcance, modificador de ATK, leva madeira?, barras de metal)
+# tipo -> (rótulo, alcance, modificador antigo sem uso, leva madeira?, barras de metal)
 TIPO = {
  "kunai": ("Kunai", "arremesso / curto", 0.9, False, 1), "fukiya": ("Fukiya (zarabatana)", "longo", 0.8, True, 0),
  "kama": ("Kama (foice)", "curto", 1.0, True, 1), "tanto": ("Tantō", "curto", 0.95, True, 1),
@@ -278,7 +278,7 @@ W = [
   "Ceifar: +1 para abrir caminho na mata e +1 de dano contra animais."),
  ("fogo","D","tanto","Tantō Anel-de-Cobra",("presas-de-cobra-anelada",2),("pele-flexivel-de-felino-trepador",1),("veneno-irritante-cobra-anelada",1),
   "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
-  "Picada: 1x por cena, o acerto envenena levemente."),
+  "Picada: 1x por cena, o acerto pleno aplica +1 de Veneno."),
  ("fogo","C","hankyu","Hankyū Olho-de-Ferro",("garras-resistentes-de-coruja-ferro",2),("tendoes-reforcados-jaguatirica-baixa",1),("olhos-coruja-ferro",1),
   "Arco curto de caçador noturno. As pontas das flechas são garras da coruja-ferro e a corda é tendão de jaguatirica.",
   "Caça Noturna: sem penalidade para atirar no escuro."),
@@ -299,7 +299,7 @@ W = [
   "Quebra-Guarda: ignora 1 de defesa da armadura do alvo."),
  ("fogo","S","yumi","Yumi Silêncio-Real",("penas-reais-de-abutre-rei-silencioso",3),("ossos-leves-reforcados-de-abutre-rei-silencioso",2),("penas-abutre-rei-silencioso",1),
   "Arco longo de osso leve e penas reais. A flecha chega antes do som da corda.",
-  "Flecha Muda: o alvo não sabe de onde veio; 1x por cena, crítico garantido contra alvo desprevenido."),
+  "Flecha Muda: o alvo não sabe de onde veio; 1x por cena, acerto pleno garantido contra alvo desprevenido."),
  ("fogo","S","katana","Katana Coração-do-Colosso",("ossos-titanicos-de-urso-colosso-ancestral",2),("pele-de-urso-colosso",1),("coracao-urso-colosso-ancestral",1),
   "Lâmina forjada com osso titânico e um pedaço do coração do colosso no pomo. Bate como um segundo coração.",
   "Batimento: cada inimigo derrotado devolve 2 de vida."),
@@ -309,7 +309,7 @@ W = [
   "Brilho Falso: sob sol forte ou na água, o alvo tem −1 para se esquivar."),
  ("agua","E","shuriken","Shuriken Concha-Cinza",("concha-moida-de-mexilhao-cinza",2),("carapaca-simples-de-caranguejo-pedra",1),None,
   "Estrela de quatro pontas com borda de concha. Estilhaça dentro do alvo.",
-  "Cacos: o acerto deixa estilhaços (1 de dano no turno seguinte)."),
+  "Cacos: o acerto pleno aplica +1 de Sangramento."),
  ("agua","D","sai","Sai Espinha-Azul",("espinhas-longas-de-peixe-dardo-azul",2),("couro-resistente-de-moreia-parda",1),None,
   "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
   "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."),
@@ -321,16 +321,16 @@ W = [
   "Fisgar: puxa o alvo atingido 2 metros para perto."),
  ("agua","C","wakizashi","Wakizashi Faísca-da-Enguia",("casco-reforcado-de-tartaruga-ilheu",2),("couro-elastico-de-enguia-densa",1),("muco-condutor-enguia-densa",1),
   "Espada curta com guarda de casco de tartaruga e cabo de enguia. O muco condutor faz a lâmina estalar.",
-  "Choque: 1x por cena, se o alvo estiver molhado, o acerto o atordoa por 1 turno."),
+  "Choque: 1x por cena, se o alvo estiver molhado, o acerto pleno o atordoa por 1 turno."),
  ("agua","B","tessen","Tessen Serra-das-Marés",("laminas-naturais-de-peixe-serrote",3),("pele-densa-de-lontra-gigante-costeira",1),("oleo-cortante-peixe-serrote",1),
   "Leque de ferro com varetas de lâmina natural. Fechado é bastão, aberto é serra.",
-  "Leque: +1 de defesa contra arremessos e flechas."),
+  "Leque: +1 de DEF contra arremessos e flechas."),
  ("agua","B","naginata","Naginata Mandíbula-Salobra",("dentes-e-couro-de-tubarao-areia",3),("couro-pesado-de-crocodilo-salobro",1),("glandulas-toxicas-crocodilo-salobro",1),
   "Lâmina longa serrilhada com dentes de tubarão-areia. O cabo de couro de crocodilo nunca escorrega.",
-  "Dilacerar: acertos causam sangramento (1 de dano por 2 turnos)."),
+  "Dilacerar: o acerto pleno aplica +1 de Sangramento."),
  ("agua","A","kusarigama","Kusarigama Abraço-Abissal",("tentaculos-de-polvo-cacador-profundo",3),("presas-e-couro-de-morsa-de-pedra",1),("tinta-alquimica-a-polvo-cacador-profundo",1),
   "Foice de presa de morsa presa a uma corrente trançada de tentáculo. Enrola-se sozinha no alvo.",
-  "Tentáculo: agarra um alvo a até 4 m; ele só se solta vencendo um teste."),
+  "Tentáculo: agarra um alvo a até 4 m; ele só se solta vencendo o confronto de agarrão (FOR ou AGI contra a sua FOR)."),
  ("agua","A","yumi","Yumi Cauda-Real",("couro-raro-de-raia-imperial",2),("couro-flexivel-de-serpente-marinha-azul",1),("vesicula-arcana-raia-imperial",1),
   "Arco longo revestido de couro de raia imperial. Cada flecha leva um ferrão elétrico.",
   "Ferrão Elétrico: flechas causam +1 de dano de Raio."),
@@ -343,7 +343,7 @@ W = [
  # ---- Vento · nômades do deserto: estrelas de vento, zarabatanas, leques
  ("ventos","E","shuriken","Shuriken Ferrão-Amarelo",("ferrao-alquimico-de-escorpiao-amarelo",2),("casca-inseto-cascudo",1),("veneno-irritante-escorpiao-amarelo",1),
   "Estrela de três pontas, cada uma com um ferrão de escorpião amarelo. Zumbe ao voar.",
-  "Zumbido: o alvo atingido tem −1 de defesa no turno seguinte."),
+  "Zumbido: o alvo atingido tem −1 de DEF no turno seguinte."),
  ("ventos","E","kunai","Kunai Dente-de-Sal",("dentes-de-rato-do-deserto",2),("pele-fina-escamada-de-lagarto-de-areia",1),None,
   "Kunai de lâmina larga com dentes de rato no fio e cabo de escama de lagarto. Ferramenta de quem vive na areia.",
   "Sobrevivente: serve para cavar, cortar corda e escalar; +1 em sobrevivência no deserto."),
@@ -370,13 +370,13 @@ W = [
   "Leitura do Vento: ignora penalidade de vento e tempestade de areia ao atirar."),
  ("ventos","A","katana","Katana Rei-Carmesim",("ferrao-lendavel-de-escorpiao-rei-carmesim",2),("escamas-raras-de-serpente-imperial-das-dunas",1),("veneno-a-escorpiao-rei-carmesim",1),
   "Katana de hamon vermelho com o ferrão do escorpião-rei fundido no aço. O fio vive úmido de veneno.",
-  "Hamon Carmesim: acertos críticos envenenam (moderado)."),
+  "Hamon Carmesim: o acerto pleno aplica +1 de Veneno."),
  ("ventos","S","fuma","Fūma Olho-da-Tempestade",("escamas-lendarias-de-serpente-tempestade-de-areia",2),("fragmentos-de-couraca",2),("veneno-puro-serpente-tempestade-de-areia",1),
   "Shuriken colossal de escamas lendárias. Ao girar, arrasta a areia em volta como uma tempestade.",
   "Tempestade: 1x por cena, todos na área têm −1 nos ataques por 2 turnos."),
  ("ventos","S","nodachi","Nodachi Ferrão-Divino",("ferrao-mitico-de-escorpiao-deus-das-dunas",2),("placas-quitinosas-de-verme-gigante-do-deserto",2),("veneno-absoluto-escorpiao-deus-das-dunas",1),
   "Espada longa curva como a cauda do escorpião-deus. A ponta é o próprio ferrão mítico.",
-  "Ferroada Divina: 1x por missão, o golpe envenena gravemente e ignora resistência a veneno."),
+  "Ferroada Divina: 1x por missão, o acerto pleno aplica +3 de Veneno e ignora resistência a veneno."),
  # ---- Relâmpago · guerreiros da serra: garras de escalar, espadas longas, arcos de altitude
  ("relampago","E","kakute","Kakute Dente-de-Pedra",("dentes-de-roedor-de-pedra",2),("couro-rustico-de-cabra-da-encosta",1),None,
   "Anel de couro com três dentes de roedor. Parece enfeite até virar garra.",
@@ -435,16 +435,16 @@ W = [
   "Rachar: quebra escudos, portas e carapaças (ignora 1 de defesa)."),
  ("pedra","B","kanabo","Kanabō Espora-Óssea",("couraca-rigida-de-lagarto-de-espora-ossea",3),("pele-espessa-de-javali-rochoso",1),("glandula-de-vigor-lagarto-de-espora-ossea",1),
   "Porrete de oni cravejado de esporas ósseas. Não corta: esmaga.",
-  "Esmagar: acertos derrubam alvos rank B ou menor (teste)."),
+  "Esmagar: o acerto pleno derruba alvos rank B ou menor (FOR contra FOR ou CON)."),
  ("pedra","B","kusarifundo","Kusari-fundo Cauda-Terrana",("ferroes-raros-de-escorpiao-gigante-terrano",2),("penas-e-couro-de-emu-gigante-do-deserto",1),("veneno-nervoso-escorpiao-gigante-terrano",1),
   "Corrente com peso em forma de ferrão. Balança como a cauda do escorpião e pica igual.",
-  "Cauda: alcance de 4 m; 1x por cena, o acerto envenena (moderado)."),
+  "Cauda: alcance de 4 m; 1x por cena, o acerto pleno aplica +1 de Veneno."),
  ("pedra","A","otsuchi","Ōtsuchi Colosso-Rochoso",("couraca-pesada-de-lagarto-colosso-rochoso",3),("couro-premium-de-leao-terrano-das-planicies",1),("sangue-catalisador-a-lagarto-colosso-rochoso",1),
   "Martelo gigantesco com cabeça de couraça de lagarto colosso. O chão treme a cada golpe.",
   "Tremor: 1x por cena, um golpe no chão derruba todos num raio de 3 m (teste)."),
  ("pedra","A","katana","Katana Vidro-Negro",("ferrao-lendavel-de-escorpiao-rei-de-obsidiana",2),("escamas-raras-de-serpente-imperial-da-pedra-viva",1),("veneno-a-escorpiao-rei-de-obsidiana",1),
   "Lâmina negra como obsidiana, com o ferrão do escorpião-rei no pomo. Corta como vidro vulcânico.",
-  "Fio Vulcânico: +1 de dano; acertos críticos causam sangramento."),
+  "Fio Vulcânico: +1 de dano; o acerto pleno aplica +1 de Sangramento."),
  ("pedra","S","kanabo","Kanabō Despertar-da-Terra",("fragmentos-de-couraca-pedra",3),("couro-lendario-de-leao-ancestral-da-pedra-viva",1),("essencia-vital-colosso-terrano-desperto",1),
   "Porrete monolítico feito da couraça do colosso terrano. Pulsa como pedra viva.",
   "Pedra Viva: 1x por missão, ergue um muro que bloqueia um ataque contra todo o grupo."),
@@ -484,7 +484,7 @@ W = [
   "Mão Livre: usar jutsu de uma mão não obriga a guardar a espada."),
  ("ventos","B","maca","Maça Ferrão-Rolante",("ferroes-raros-de-escorpiao-negro-gigante",3),("pele-espessa-de-javali-das-dunas",1),("banha-alquimica-forte-javali-das-dunas",1),
   "Cabeça de ferro crivada de ferrões negros. Cada giro deixa um risco no ar quente.",
-  "Espinhos: o acerto causa 2 de dano no início do próximo turno do alvo."),
+  "Espinhos: o acerto pleno aplica +1 de Sangramento."),
  ("ventos","A","foicedupla","Foice Dupla Sol-Partido",("couraca-pesada-de-lagarto-colosso-solar",3),("pele-rara-de-hiena-alfa-do-vento",1),("sangue-catalisador-a-lagarto-colosso-solar",1),
   "Duas lâminas de couraça solar num cabo só. Ao meio-dia, o reflexo cega antes do corte.",
   "Reflexo: 1x por cena, sob sol forte, o alvo tem −1 na defesa contra o golpe."),
@@ -514,8 +514,9 @@ W = [
   "Fenda: 1x por cena, o golpe no chão abre uma fenda de 5 m que separa os grupos em luta."),
 ]
 
-# ------------------------------------------------------------------ ATK, DEF e PESO (escala de combate, aprovada 20/12)
-# ATK = dano extra por acerto físico (golpe comum: 10 + ATK + bônus de atributo; técnica com arma: golpe do rank + ATK + bônus). O bônus é 1 a cada 10 pontos: o maior entre AGI e FOR nas leves e médias, só FOR nas pesadas. Varia pelo rank e pela classe de peso da arma.
+# ------------------------------------------------------------------ DANO, DEF e PESO (revisão sistêmica de 29/12/2026)
+# Golpe comum: dano_base + atributo ÷ 10. Técnica com arma: golpe do rank + atributo ÷ 8 + bonus_tecnica.
+# Leve usa AGI, média usa o maior entre FOR e AGI, pesada usa FOR. O dano vem do rank; a classe muda o atributo e o Vigor (3, 4 ou 5).
 CLASSE_ARMA = {  # forma -> (classe, peso base em kg)
     "kakute": ("leve", 0.1), "senbon": ("leve", 0.2), "shuriken": ("leve", 0.2), "kunai": ("leve", 0.3),
     "fukiya": ("leve", 0.4), "tanto": ("leve", 0.4), "makibishi": ("leve", 0.5), "jitte": ("leve", 0.5),
@@ -528,21 +529,27 @@ CLASSE_ARMA = {  # forma -> (classe, peso base em kg)
     "maca": ("pesada", 2.5), "besta": ("pesada", 3.0), "foicedupla": ("pesada", 3.2), "espadapesada": ("pesada", 3.5),
     "machadogigante": ("pesada", 6.5), "espadacolossal": ("pesada", 9.0), "canhaonaval": ("pesada", 300.0),
 }
-ATK_TABELA = {  # rank -> (leve, média, pesada)
-    "E": (5, 5, 10), "D": (5, 10, 10), "C": (10, 15, 20), "B": (15, 20, 25), "A": (20, 25, 35), "S": (25, 35, 45),
-}
+DANO_BASE = {"E": 12, "D": 16, "C": 20, "B": 24, "A": 28, "S": 32}
+BONUS_TECNICA = {"E": 2, "D": 4, "C": 6, "B": 8, "A": 10, "S": 12}
+ATRIBUTO_DANO = {"leve": "AGI", "média": "FOR ou AGI", "pesada": "FOR"}
+GOLPE = {forma: golpe for golpe, formas in {
+    "perfuração": "kunai fukiya hankyu yari yumi senbon sai mori makibishi besta",
+    "corte": "kama tanto katana wakizashi kusarigama naginata nodachi shuriken fuma tekkokagi machado machadogigante espadalonga espadapesada espadacolossal foicedupla kakute",
+    "impacto": "kusarifundo tessen kanabo otsuchi jitte maca nabarashi canhaonaval",
+}.items() for forma in formas.split()}
 PESO_RANK_ARMA = {"E": 1.0, "D": 1.0, "C": 1.1, "B": 1.2, "A": 1.3, "S": 1.3}
 
-# DEF = HP a menos em cada golpe físico recebido; soma das peças vestidas; o tórax vale o dobro.
-DEF_PECA = {"E": 1, "D": 1, "C": 2, "B": 3, "A": 4, "S": 5}
+# DEF = HP a menos em cada golpe físico recebido. Contam o tórax e as 3 outras peças de maior DEF: 5, 10, 15, 21, 27 e 36 no conjunto.
+DEF_TORAX = {"E": 2, "D": 4, "C": 6, "B": 9, "A": 12, "S": 15}
+DEF_PECA = {"E": 1, "D": 2, "C": 3, "B": 4, "A": 5, "S": 7}
 PESO_SLOT = {"Tórax": 5.0, "Pernas": 2.5, "Ombros": 2.5, "Cabeça": 1.5, "Pés": 1.2, "Mãos": 0.8}
 PESO_RANK_ARMADURA = {"E": 1.0, "D": 1.2, "C": 1.5, "B": 1.7, "A": 1.8, "S": 1.8}
 
 
 def arma_stats(forma, rank):
     classe, peso = CLASSE_ARMA[forma]
-    atk = ATK_TABELA[rank][("leve", "média", "pesada").index(classe)]
-    return {"atk": atk, "classe": classe, "peso_kg": round(peso * PESO_RANK_ARMA[rank], 1)}
+    return {"dano_base": DANO_BASE[rank], "bonus_tecnica": BONUS_TECNICA[rank], "classe": classe,
+            "atributo_dano": ATRIBUTO_DANO[classe], "tipo_golpe": GOLPE[forma], "peso_kg": round(peso * PESO_RANK_ARMA[rank], 1)}
 
 
 def armas_artesanais():
@@ -584,14 +591,15 @@ def armas_artesanais():
         "sprite": "arma-flecha-artesanal-sayuri",
         "regiao": "pedra",
         "rank": "E",
-        "atk": 0,  # munição: o dano é o do arco
+        "dano_base": 0, "bonus_tecnica": 0,  # munição: o dano é o do arco
+        "tipo_golpe": "perfuração", "atributo_dano": "conforme o arco",
         "classe": "leve",
         "peso_kg": 0.1,
         "alcance": "conforme o arco",
         "descricao": "Flecha de caça com haste raspada à mão, reforço de palha e resina e ponta de madeira endurecida na brasa. Sayuri Uzumaki criou as primeiras na Fazenda da Dona Josefina, nos Campos dos Rios, com orientação de Josivaldo. No teste final, o disparo atravessou a parede do casebre.",
         "criador": "Sayuri Uzumaki",
         "local_criacao": "Fazenda da Dona Josefina — Campos dos Rios",
-        "propriedade": "Munição de arco: cada disparo gasta 1 flecha, e a ponta serve para um único uso. O ATK é o do arco.",
+        "propriedade": "Munição de arco: cada disparo gasta 1 flecha, e a ponta serve para um único uso. O dano é o do arco.",
         "elemento": "sem metal: não herda elemento",
         "ingredientes": [
             {"item": "madeira-jovem-de-ravina", "qtd": 1, "papel": "hastes e pontas"},
@@ -610,5 +618,5 @@ def armas_artesanais():
 def armadura_stats(slot, rank, acabamento=""):
     a = (acabamento or "").lower()
     fator = 0.8 if ("leve" in a or "mobilidade" in a) else 1.25 if "pesad" in a else 1.0
-    return {"def": DEF_PECA[rank] * (2 if slot == "Tórax" else 1),
+    return {"def": (DEF_TORAX if slot == "Tórax" else DEF_PECA)[rank],
             "peso_kg": round(PESO_SLOT[slot] * PESO_RANK_ARMADURA[rank] * fator, 1)}

@@ -1,5 +1,5 @@
 // Aba Notificações do perfil: os avisos de todas as fichas da conta, com data, detalhes e o que ainda não foi visto.
-import { acompanharAvisos, avisosAntigos, detailLines, marcarVistos, paginaDoAviso } from "./portal-notifications.js?v=agiotagem1";
+import { acompanharAvisos, avisosAntigos, detailLines, marcarVistos, paginaDoAviso } from "./portal-notifications.js?v=revisao1";
 
 const el = (tag, texto = "", classe = "") => Object.assign(document.createElement(tag), { textContent:texto, className:classe });
 const POR_VEZ = 20;

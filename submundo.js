@@ -1,7 +1,7 @@
 // Página do submundo: Fama da ficha, quadro de contratos, contratos aceitos e pedidos, e entrega de itens.
 import { observeSession, db } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
-import { itensDaBolsa, vilasDaFicha } from "./ap.js?v=ap9";
+import { itensDaBolsa, vilasDaFicha } from "./ap.js?v=revisao1";
 import { viradaDaSemana } from "./ap-regras.js?v=ap3";
 import { missionPay, ryous } from "./economia-exploracao.js?v=caixas1";
 import { ACUSACOES, CLAUSULAS, ESTADOS, FAMA, RANKS, contratoFechado, faixaFama, pagamentoAutomatico, prazoDe, proximaFaixa, valorEntrega } from "./fama-regras.js?v=1";

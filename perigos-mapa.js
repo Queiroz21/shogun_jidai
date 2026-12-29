@@ -1,5 +1,5 @@
 // Perigos de cada mapa local: bandidos, ninjas inimigos e animais agressivos da região. Só desenho e legenda; o encontro em si é jogado na cena.
-import { areaRanks, encounterRanks, locais } from "./expedicoes-modelo.js";
+import { areaRanks, encounterRanks, locais } from "./expedicoes-modelo.js?v=revisao1";
 import { RANK_PRESENCE, RANK_WEIGHT } from "./coleta-regioes.js?v=5";
 
 export const PERIGO = { icon:"⚔", short:"Perigos", cor:"#ff5a4d" };

@@ -1,7 +1,7 @@
 // Aba "Minhas Armadilhas" do Perfil: cadastro, correção e lista das armadilhas da ficha.
 import { collection, deleteDoc, doc, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { AREAS, EFEITOS, GATILHOS, LIMITES, PREPAROS, SIMULTANEAS, STATUS, armadilhasDaFicha, buscarItens, carregarItens, dadosDaArmadilha, el,
-  linhaDaArmadilha, linkValido, nivelDaSkill } from "./armadilhas.js?v=1";
+  linhaDaArmadilha, linkValido, nivelDaSkill } from "./armadilhas.js?v=revisao1";
 
 const opcoes = lista => `<option value="">Escolha</option>${Object.entries(lista).map(([id, nome]) => `<option value="${id}">${nome}</option>`).join("")}`;
 
@@ -150,7 +150,7 @@ export function setupArmadilhas({ db, fichaId, ficha, congelada }) {
     topo.append(el("h3", armadilha.nome), el("span", STATUS[armadilha.status], `armadilha-status ${armadilha.status}`));
     caixa.append(topo);
     if (armadilha.status === "ajustar") caixa.append(el("p", `Recado da ADM: ${armadilha.motivo}`, "armadilha-motivo"));
-    caixa.append(dadosDaArmadilha(armadilha), el("p", "Perceber: PER contra a sua TEC. Desarmar: uma ação, TEC contra a sua TEC.", "armadilha-ajuda"));
+    caixa.append(dadosDaArmadilha(armadilha), el("p", "Perceber: PER contra o seu TEC. Reagir ao gatilho: AGI contra o seu TEC. Desarmar: uma ação, TEC contra o seu TEC.", "armadilha-ajuda"));
     if (armadilha.status !== "aprovada" && !congelada) {
       const acoes = el("div", "", "armadilha-acoes");
       const corrigir = Object.assign(el("button", "Corrigir", "profile-action"), { type:"button" }), apagar = Object.assign(el("button", "Apagar", "profile-action"), { type:"button" });

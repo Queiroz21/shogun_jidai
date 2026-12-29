@@ -8,7 +8,7 @@
   <title>Regras de combate | Wiki Shogun Jidai</title>
   <link rel="stylesheet" href="wiki.css?v=topicos1">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
-  <script src="portal-theme.js?v=oficios-menu1"></script>
+  <script src="portal-theme.js?v=revisao1"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -54,7 +54,11 @@
         <a href="#dano-jutsu">Dano dos Jutsus</a>
         <a href="#equipamentos">Dano físico, armas e armaduras</a>
         <a href="#penalidades">Penalidades</a>
+        <a href="#desgaste">Desgaste e reparo</a>
+        <a href="#status">Status e stacks</a>
+        <a href="#armadilhas">Armadilhas</a>
         <a href="#oito-portoes">Oito Portões Internos</a>
+        <a href="#respiracoes">Respiração dos Sete Paraísos</a>
         <a href="#exemplos">Exemplos completos</a>
         <a href="#ia">Como interpretar esta página</a>
       </nav>
@@ -62,12 +66,13 @@
     <main id="article" class="rules-article" data-wiki-topics>
       <div class="category">Wiki · Regras oficiais · Combate</div>
       <h1>Atributos, modificadores e confrontos</h1>
-      <p class="intro">Referência canônica para entender o que os números da ficha fazem durante o combate. Em caso de conflito com um texto antigo, prevalece esta página e a ficha específica da Skill ou do Jutsu.</p>
+      <p class="intro">Referência canônica para entender o que os números da ficha fazem durante o combate. Em caso de conflito com um texto antigo, prevalece esta página e a ficha específica da Skill ou do Jutsu. As regras foram revisadas em 29/12/2026: <a href="como-era.html">veja como era e como ficou</a>.</p>
 
       <section id="principio">
         <h2>Princípio do sistema</h2>
         <p>O sistema possui três camadas diferentes: <strong>atributo</strong> representa capacidade; <strong>Skill ou Jutsu</strong> define o que pode ser feito; <strong>condições</strong> descrevem como aquela ação ocorre na cena. Nenhuma camada substitui as outras.</p>
         <blockquote>O modificador estabelece o patamar inicial. A Skill estabelece o domínio técnico. Propriedades, ambiente e condições concluem a resolução.</blockquote>
+        <p>O combate <strong>não usa dados</strong> e não tem acerto crítico. O resultado sai da diferença entre os modificadores, das Skills e das condições da cena. Quando a ficha de um item ou de uma Skill antiga disser “teste”, resolva pelo confronto correspondente desta página. Onde disser “crítico”, leia <a href="#margens">acerto pleno</a>.</p>
         <p>Modificadores não são dano, porcentagem de acerto ou ações adicionais. Um modificador +4 não adiciona quatro pontos de dano.</p>
       </section>
 
@@ -75,25 +80,26 @@
         <h2>Os oito atributos-base</h2>
         <div class="rules-table-wrap"><table><thead><tr><th>Atributo</th><th>Influencia</th><th>Não concede sozinho</th></tr></thead><tbody>
           <tr><th>FOR · Força</th><td>Impacto e <a href="#equipamentos">dano físico</a>, carga, empurrão, agarrão, arremesso e bloqueio por força.</td><td>Precisão, velocidade ou potência de Jutsu.</td></tr>
-          <tr><th>AGI · Agilidade</th><td>Esquiva, reação, coordenação, perseguição curta, saída de área e reposicionamento.</td><td>Percepção automática ou dano adicional fora do <a href="#equipamentos">bônus de armas leves e médias</a>.</td></tr>
+          <tr><th>AGI · Agilidade</th><td>Esquiva, reação, coordenação, perseguição curta, saída de área e reposicionamento.</td><td>Percepção automática ou dano adicional fora das <a href="#equipamentos">armas leves e médias</a>.</td></tr>
           <tr><th>PER · Percepção</th><td>Localização, leitura de movimentos, trajetória, rastreamento, emboscadas e ambiente.</td><td>Acerto automático ou execução corporal.</td></tr>
           <tr><th>CON · Constituição</th><td>Resistência corporal, veneno, doença, desgaste, impacto resistível, HP e Vigor.</td><td>Armadura ou redução de dano sem uma regra.</td></tr>
           <tr><th>INT · Intelecto</th><td>Análise, estratégia, conhecimento, complexidade técnica e reserva de Chakra.</td><td>Controle ou potência automática.</td></tr>
           <tr><th>ESP · Espírito</th><td>Vontade, estabilidade mental, resistência espiritual, Chakra e Vigor.</td><td>Controle de Chakra ou imunidade mental.</td></tr>
-          <tr><th>CTR · Controle</th><td>Precisão, refinamento, manutenção e manipulação fina de Chakra.</td><td>Reserva ou força bruta do Jutsu.</td></tr>
-          <tr><th>POT · Potência</th><td>Intensidade exteriorizada, pressão energética, colisões e força de Jutsus.</td><td>Reserva de Chakra ou domínio técnico.</td></tr>
+          <tr><th>CTR · Controle</th><td>Precisão, refinamento, manutenção e manipulação fina de Chakra. Reduz o <a href="#custos-jutsus">custo em Chakra</a> em 1% a cada 10 pontos.</td><td>Reserva ou força bruta do Jutsu.</td></tr>
+          <tr><th>POT · Potência</th><td>Intensidade exteriorizada, pressão energética, colisões e <a href="#dano-jutsu">dano dos Jutsus</a>.</td><td>Reserva de Chakra ou domínio técnico.</td></tr>
         </tbody></table></div>
       </section>
 
       <section id="compostos">
         <h2>Recursos e atributos compostos</h2>
         <div class="rules-table-wrap"><table><thead><tr><th>Valor</th><th>Fórmula</th><th>Uso</th></tr></thead><tbody>
-          <tr><th>HP</th><td>3 × (FOR + CON)</td><td>Integridade física.</td></tr>
-          <tr><th>TEC</th><td>PER + AGI</td><td>Precisão e coordenação em ações físicas disputadas, como acertar ataques, passar despercebido, ocultar vestígios ou operar mecanismos. <a href="#usos-do-tec">Ver usos de TEC e exemplos</a>.</td></tr>
-          <tr><th>Chakra</th><td>2 × (ESP + INT)</td><td>Reserva consumida por técnicas.</td></tr>
+          <tr><th>HP</th><td>40 + 4 × nível + 3 × CON</td><td>Integridade física. A FOR não entra.</td></tr>
+          <tr><th>TEC</th><td>PER + AGI</td><td>Acertar e esquivar de ataques dirigidos, ocultar vestígios e operar mecanismos. Tem uma <a href="#escala-tec">escala própria</a>. <a href="#usos-do-tec">Ver usos de TEC e exemplos</a>.</td></tr>
+          <tr><th>Chakra</th><td>2 × (ESP + INT)</td><td>Reserva consumida por técnicas. Nos Uzumaki, vale o dobro.</td></tr>
           <tr><th>Vigor</th><td>2 × (ESP + CON)</td><td>Reserva para esforço físico e sustentação corporal.</td></tr>
         </tbody></table></div>
-        <p>HP, Chakra e Vigor são reservas. Eles não recebem automaticamente a escala de modificadores dos atributos-base.</p>
+        <p>HP, Chakra e Vigor são reservas. Eles não usam a escala de modificadores.</p>
+        <p>Exemplo: no nível 20, com CON 40, o ninja tem 40 + 80 + 120 = <strong>240 de HP</strong>.</p>
       </section>
 
       <section id="chakra">
@@ -182,6 +188,15 @@
           </tbody>
         </table></div>
         <p>Se o Chakra atual ficar abaixo do custo, pague o valor inteiro em Vigor, multiplicado por 2,5 e arredondado para cima. Se nenhuma reserva cobrir seu pagamento, o Jutsu fica indisponível. Para testar antes de investir no treino, use a <a href="perfil.html#profile-combat">calculadora de combate no Perfil</a>.</p>
+        <h4>Desconto do Controle de Chakra</h4>
+        <p>Cada <b>10 pontos completos de CTR</b> tiram <b>1%</b> do custo em Chakra. Somam a passiva do clã e os Perks, e o desconto total para em <b>60%</b>. Arredonde o custo para cima, com mínimo de 1 CH.</p>
+        <ul>
+          <li>O desconto vale para qualquer técnica paga em Chakra, inclusive Nintaijutsu e ações de marionete.</li>
+          <li>Na técnica híbrida, que cobra CH e VIG, ele vale só para a parte em CH.</li>
+          <li>No pagamento de emergência, converta em Vigor o custo já com desconto.</li>
+          <li>Exaustão e Instabilidade entram depois do desconto e, juntas, aumentam o custo em CH em até 60%. <a href="#status">Ver status</a>.</li>
+        </ul>
+        <p>Exemplo: Jutsu B de 40 CH, com CTR 120 (−12%) e passiva de clã de −10%. O custo cai 22%: 31,2, que vira <b>32 CH</b>. Com 1 stack de Exaustão, sobe 20% e fica em <b>39 CH</b>.</p>
         <h3>Recuperação por consumíveis</h3>
         <p>Pomadas, pílulas e elixires recuperam os valores fixos de HP, Chakra e Vigor informados na <a href="oficios.html#pocoes">lista de poções</a>. Cada dose recupera até 25% da reserva máxima correspondente, ou até 30% no Rank SS. Arredonde esse limite para baixo e conte toda a duração da dose; ela também não pode ultrapassar a quantidade que falta na reserva.</p>
       </section>
@@ -196,6 +211,23 @@
           <tr><td>250–299</td><td>+4</td><td>Elite</td></tr><tr><td>300–349</td><td>+5</td><td>Mestre</td></tr>
           <tr><td>350–399</td><td>+6</td><td>Excepcional</td></tr><tr><td>400–499</td><td>+7</td><td>Lendário</td></tr>
           <tr><td>500+</td><td>+8</td><td>Sobrenatural</td></tr>
+        </tbody></table></div>
+        <h3 id="escala-tec">Escala própria de TEC</h3>
+        <p>TEC soma dois atributos, por isso usa outra tabela.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>TEC (PER + AGI)</th><th>Modificador</th></tr></thead><tbody>
+          <tr><td>0–39</td><td>−4</td></tr>
+          <tr><td>40–79</td><td>−3</td></tr>
+          <tr><td>80–119</td><td>−2</td></tr>
+          <tr><td>120–159</td><td>−1</td></tr>
+          <tr><td>160–239</td><td>0</td></tr>
+          <tr><td>240–319</td><td>+1</td></tr>
+          <tr><td>320–399</td><td>+2</td></tr>
+          <tr><td>400–499</td><td>+3</td></tr>
+          <tr><td>500–599</td><td>+4</td></tr>
+          <tr><td>600–699</td><td>+5</td></tr>
+          <tr><td>700–799</td><td>+6</td></tr>
+          <tr><td>800–999</td><td>+7</td></tr>
+          <tr><td>1000+</td><td>+8</td></tr>
         </tbody></table></div>
       </section>
 
@@ -212,22 +244,40 @@
 
       <section id="margens">
         <h2>Diferença entre patamares</h2>
-        <div class="rules-table-wrap"><table><thead><tr><th>Diferença</th><th>Interpretação</th></tr></thead><tbody>
-          <tr><td>0</td><td>Atributos empatados; Skills e propriedades decidem.</td></tr><tr><td>1</td><td>Vantagem pequena; domínio técnico pode inverter.</td></tr>
-          <tr><td>2</td><td>Vantagem clara; o lado inferior precisa de vantagem relevante.</td></tr><tr><td>3</td><td>Vantagem grande; exige técnica, preparação ou resposta muito favorável.</td></tr>
-          <tr><td>4+</td><td>Vantagem esmagadora; normalmente exige contramedida especializada.</td></tr>
+        <p>Subtraia o modificador de quem responde do modificador de quem age, já com os bônus e penalidades da cena. A diferença é a margem.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Margem</th><th>Leitura</th><th>Num ataque</th></tr></thead><tbody>
+          <tr><td>0</td><td>Empate</td><td>Skills e propriedades decidem. Se nada decidir, é raspão.</td></tr>
+          <tr><td>1</td><td>Vantagem pequena</td><td>Raspão. Domínio técnico, Skill ou flanco podem inverter.</td></tr>
+          <tr><td>2</td><td>Vantagem clara</td><td>Acerto pleno, ou esquiva limpa se a vantagem for da defesa.</td></tr>
+          <tr><td>3</td><td>Vantagem grande</td><td>Igual, e o lado inferior precisa de técnica ou preparação muito favorável.</td></tr>
+          <tr><td>4+</td><td>Vantagem esmagadora</td><td>Igual, e só uma contramedida especializada responde.</td></tr>
         </tbody></table></div>
-        <p>A diferença não multiplica dano por padrão. A ficha da ação informa o efeito de vitória, empate e derrota.</p>
+        <ul>
+          <li><b>Acerto pleno</b> causa o dano inteiro e ativa os efeitos da arma ou da técnica. Vale com margem 2 ou mais, ou com margem 0 ou 1 contra quem não tem defesa válida.</li>
+          <li><b>Raspão</b> causa 50% do dano, arredondado para baixo. Golpe de arma em raspão não aplica stacks. Técnica em raspão aplica no máximo 1.</li>
+          <li><b>Esquiva limpa</b> não sofre dano nem efeito.</li>
+          <li>A margem não multiplica o dano.</li>
+        </ul>
       </section>
 
       <section id="matriz">
         <h2>Matriz rápida de combate</h2>
         <div class="rules-table-wrap"><table><thead><tr><th>Situação</th><th>Ação</th><th>Resposta comum</th></tr></thead><tbody>
-          <tr><td>Golpe ou projétil direcionado</td><td>TEC</td><td>AGI</td></tr><tr><td>Impacto resistível</td><td>FOR ou POT</td><td>CON</td></tr>
-          <tr><td>Agarrão</td><td>FOR</td><td>FOR ou AGI</td></tr><tr><td>Jutsu contra Jutsu</td><td>POT</td><td>POT</td></tr>
-          <tr><td>Genjutsu</td><td>CTR</td><td>ESP</td></tr><tr><td>Ocultação ou surpresa</td><td>TEC ou Skill</td><td>PER</td></tr>
-          <tr><td>Manipulação fina</td><td>CTR</td><td>Dificuldade ou resistência indicada</td></tr><tr><td>Análise técnica</td><td>INT</td><td>Complexidade indicada</td></tr>
+          <tr><td>Golpe corporal, arma, projétil ou Jutsu dirigido</td><td>TEC</td><td>TEC</td></tr>
+          <tr><td>Toque inicial de um selo ou de uma técnica médica</td><td>TEC</td><td>TEC</td></tr>
+          <tr><td>Mover-se escondido ou preparar surpresa</td><td>AGI</td><td>PER</td></tr>
+          <tr><td>Sair de uma área</td><td>AGI</td><td>POT</td></tr>
+          <tr><td>Perseguir ou fugir</td><td>AGI</td><td>AGI</td></tr>
+          <tr><td>Agarrão</td><td>FOR</td><td>FOR ou AGI</td></tr>
+          <tr><td>Genjutsu ou selo já em contato</td><td>CTR</td><td>ESP</td></tr>
+          <tr><td>Efeito médico interno</td><td>CTR</td><td>CON</td></tr>
+          <tr><td>Jutsu contra Jutsu</td><td>POT</td><td>POT</td></tr>
+          <tr><td>Impacto resistível</td><td>FOR ou POT</td><td>CON</td></tr>
+          <tr><td>Armadilhas e rastros escondidos</td><td>PER de quem procura</td><td>TEC de quem escondeu</td></tr>
+          <tr><td>Manipulação fina</td><td>CTR</td><td>Dificuldade ou resistência indicada</td></tr>
+          <tr><td>Análise técnica</td><td>INT</td><td>Complexidade indicada</td></tr>
         </tbody></table></div>
+        <p><b>Ataque surpresa.</b> Vença primeiro AGI × PER. O alvo surpreendido fica sem defesa válida contra aquele ataque. Skills de aproximação, como Passos de Caçador, somam na AGI.</p>
       </section>
 
       <section id="dano-jutsu">
@@ -244,11 +294,11 @@
         <h3>Como calcular</h3>
         <ol>
           <li>Pegue o dano do Rank do Jutsu. Sem indicação na ficha, use o <b>padrão</b>.</li>
-          <li>Some <b>2 × o modificador de POT</b>. Aqui entra o modificador, não os pontos. Veja a <a href="#escala">escala de modificadores</a>.</li>
-          <li>Aplique o elemento: <b>+50%</b> com vantagem ou <b>−50%</b> com desvantagem. A roda é Fogo → Vento → Raio → Terra → Água → Fogo.</li>
-          <li>Arredonde para o múltiplo de 5 mais próximo. Um Jutsu que causa dano tira pelo menos 5.</li>
+          <li>Some <b>POT ÷ 8</b>, arredondado para baixo. Aqui entram os pontos, não o modificador.</li>
+          <li>Se houver confronto entre elementos, aplique <b>+50%</b> com vantagem ou <b>−50%</b> com desvantagem, só na parte elemental. A roda é Fogo → Vento → Raio → Terra → Água → Fogo.</li>
+          <li>Só quando o elemento mudar o dano, arredonde para o múltiplo de 5 mais próximo. Um Jutsu que causa dano tira pelo menos 5.</li>
         </ol>
-        <p>Exemplo no Rank C, com POT 200 (modificador +3): 40 + 6 = 46, que arredonda para <b>45</b>. Com vantagem elemental, 46 × 1,5 = 69, que arredonda para <b>70</b>. Com desvantagem, 23, que arredonda para <b>25</b>.</p>
+        <p>Exemplo no Rank C, com POT 200: 40 + 25 = <b>65</b>. Com vantagem elemental, 65 × 1,5 = 97,5, que arredonda para <b>100</b>. Com desvantagem, 32,5, que arredonda para <b>35</b>. Num raspão neutro, 32.</p>
         <ul>
           <li>Guarda válida reduz o dano, até metade do golpe. Barreira absorve até acabar o HP dela.</li>
           <li>Armadura não reduz dano de Jutsu, salvo peça com efeito próprio. <a href="#equipamentos">Veja armas, armaduras e dano físico</a>.</li>
@@ -258,43 +308,52 @@
 
       <section id="equipamentos">
         <h2>Armas e armaduras no combate</h2>
-        <p>Armas e armaduras usam a mesma escala de pontos do dano e do HP. Nada é porcentagem.</p>
-        <h3>Escala de dano físico por rank</h3>
-        <div class="rules-table-wrap"><table><thead><tr><th>Rank</th><th>Golpe leve / padrão / pesado</th><th>HP médio do rank</th></tr></thead><tbody>
-          <tr><td>E</td><td>10 / 10 / 15</td><td>117</td></tr><tr><td>D</td><td>15 / 20 / 25</td><td>186</td></tr>
-          <tr><td>C</td><td>25 / 35 / 45</td><td>294</td></tr><tr><td>B</td><td>35 / 50 / 65</td><td>399</td></tr>
-          <tr><td>A</td><td>50 / 70 / 90</td><td>519</td></tr><tr><td>S</td><td>65 / 95 / 120</td><td>648</td></tr>
+        <h3>Golpe comum</h3>
+        <p>Dano = <b>base + atributo ÷ 10</b>, arredondado para baixo. Entram os pontos do atributo, não o modificador.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Golpe</th><th>Base</th><th>Atributo</th><th>Custo</th></tr></thead><tbody>
+          <tr><td>Soco ou chute</td><td>10</td><td>FOR</td><td>3 de Vigor</td></tr>
+          <tr><td>Arma leve</td><td>Base da arma</td><td>AGI</td><td>3 de Vigor</td></tr>
+          <tr><td>Arma média</td><td>Base da arma</td><td>O maior entre FOR e AGI</td><td>4 de Vigor</td></tr>
+          <tr><td>Arma pesada</td><td>Base da arma</td><td>FOR</td><td>5 de Vigor</td></tr>
         </tbody></table></div>
-        <h3>Bônus de atributo no golpe físico</h3>
-        <p>O golpe físico soma um bônus tirado dos <b>pontos</b> do atributo na ficha, não do modificador. Arredonde sempre para baixo.</p>
-        <div class="rules-table-wrap"><table><thead><tr><th>Golpe</th><th>Atributo</th><th>Bônus</th><th>Dano</th></tr></thead><tbody>
-          <tr><td>Soco ou chute comum</td><td>FOR</td><td>FOR ÷ 5</td><td>10 + bônus</td></tr>
-          <tr><td>Técnica corporal, sem arma</td><td>FOR</td><td>FOR ÷ 5</td><td>golpe do rank + bônus</td></tr>
-          <tr><td>Golpe comum, arma leve ou média</td><td>o maior entre AGI e FOR</td><td>atributo ÷ 10</td><td>10 + ATK + bônus</td></tr>
-          <tr><td>Golpe comum, arma pesada</td><td>FOR</td><td>FOR ÷ 10</td><td>10 + ATK + bônus</td></tr>
-          <tr><td>Técnica com arma</td><td>o mesmo da classe da arma</td><td>atributo ÷ 10</td><td>golpe do rank + ATK + bônus</td></tr>
+        <h3>Técnica de Rank</h3>
+        <p>Dano = <b>dano do Rank + atributo ÷ 8 + bônus da arma</b>. O dano do Rank é o mesmo do <a href="#dano-jutsu">quadro dos Jutsus</a>.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Técnica</th><th>Atributo</th></tr></thead><tbody>
+          <tr><td>Ninjutsu</td><td>POT</td></tr>
+          <tr><td>Taijutsu sem arma</td><td>FOR</td></tr>
+          <tr><td>Técnica com arma</td><td>O mesmo da classe da arma</td></tr>
+          <tr><td>Ataque de marionete</td><td>CTR</td></tr>
+        </tbody></table></div>
+        <h3>Valores das armas</h3>
+        <div class="rules-table-wrap"><table><thead><tr><th>Rank da arma</th><th>Base do golpe comum</th><th>Bônus em técnica</th><th>HP médio de um ninja do Rank</th></tr></thead><tbody>
+          <tr><td>E</td><td>12</td><td>+2</td><td>111</td></tr>
+          <tr><td>D</td><td>16</td><td>+4</td><td>181</td></tr>
+          <tr><td>C</td><td>20</td><td>+6</td><td>286</td></tr>
+          <tr><td>B</td><td>24</td><td>+8</td><td>391</td></tr>
+          <tr><td>A</td><td>28</td><td>+10</td><td>510</td></tr>
+          <tr><td>S</td><td>32</td><td>+12</td><td>636</td></tr>
         </tbody></table></div>
         <ul>
-          <li>O <b>golpe do rank</b> só entra quando há uma técnica, que paga o próprio custo. Golpe simples, com ou sem arma, parte de 10 em qualquer rank.</li>
-          <li>O bônus tem teto pelo nível do personagem: <b>E (1 a 5) 10 · D (6 a 20) 10 · C (21 a 35) 20 · B (36 a 52) 25 · A (53 a 71) 35 · S (72 ou mais) 45</b>.</li>
-          <li>O bônus entra uma vez por ação. Na Sequência de Punhos, só o primeiro soco recebe. Skills como Punho Básico somam por conta própria.</li>
-          <li>Com um dos <a href="#oito-portoes">Oito Portões</a> aberto, o golpe sem arma segue a conta do portão, sem teto. Com arma, use FOR e AGI do portão, com o teto normal.</li>
-          <li>Jutsu não recebe esse bônus. No jutsu físico com elemento, ele entra só na parte física.</li>
-          <li>Exemplo no rank C, com FOR 100: soco comum 10 + 20 = 30 de dano. Técnica corporal padrão 35 + 20 = 55.</li>
+          <li>Todas as classes têm a mesma base. A classe muda o atributo, o custo em Vigor e o alcance.</li>
+          <li>O bônus de atributo entra uma vez por ação. Na Sequência de Punhos, só o primeiro soco recebe. Skills como Punho Básico somam por conta própria.</li>
+          <li>Os <a href="#oito-portoes">Oito Portões</a> têm fórmula própria para golpe sem arma. Com arma, use as fórmulas acima com FOR e AGI do portão.</li>
+          <li>Na técnica física com elemento, a vantagem elemental vale só para a parte elemental.</li>
+          <li>O efeito da arma ativa em <a href="#margens">acerto pleno</a>.</li>
         </ul>
-        <h3>Arma (ATK)</h3>
-        <p>O ATK da arma é dano extra em cada acerto físico com ela: <b>10 + ATK + bônus de atributo</b> no golpe comum, ou <b>golpe do rank + ATK + bônus de atributo</b> na técnica com arma. O valor depende do rank e da classe de peso da arma.</p>
-        <div class="rules-table-wrap"><table><thead><tr><th>Rank</th><th>Leve</th><th>Média</th><th>Pesada</th></tr></thead><tbody>
-          <tr><td>E</td><td>+5</td><td>+5</td><td>+10</td></tr><tr><td>D</td><td>+5</td><td>+10</td><td>+10</td></tr>
-          <tr><td>C</td><td>+10</td><td>+15</td><td>+20</td></tr><tr><td>B</td><td>+15</td><td>+20</td><td>+25</td></tr>
-          <tr><td>A</td><td>+20</td><td>+25</td><td>+35</td></tr><tr><td>S</td><td>+25</td><td>+35</td><td>+45</td></tr>
-        </tbody></table></div>
+        <p>Exemplo no Rank C, com katana C e AGI 100: o golpe comum causa 20 + 10 = <b>30</b>. A técnica padrão causa 40 + 12 + 6 = <b>58</b>.</p>
         <p><b>Leves</b> (até 0,6 kg): kunai, shuriken, senbon, fukiya, tantō, sai, kama, jitte, kakute, tekko-kagi, makibishi. <b>Médias</b> (0,8 a 2 kg): katana, wakizashi, tessen, hankyū, yumi, fūma shuriken, kusari-fundo, kusarigama, machado de mão, espada longa, nabarashi. <b>Pesadas</b> (2,2 kg ou mais): mori, yari, nodachi, naginata, kanabō, ōtsuchi, maça com espinhos, besta, foice de lâmina dupla, espada pesada, machado gigante, espada colossal, canhão naval. O peso sobe 10% no rank C, 20% no B e 30% no A e no S.</p>
-        <p>Exemplo no rank C, com katana C (+15) e AGI 100 (+10): o golpe comum causa 10 + 15 + 10 = 35 e a técnica padrão causa 35 + 15 + 10 = 60. Um ninja C de HP médio (294), sem defesa, cai em 9 golpes comuns ou 5 técnicas.</p>
         <h3>Armadura (DEF)</h3>
+        <div class="rules-table-wrap"><table><thead><tr><th>Rank</th><th>Tórax</th><th>Outra peça</th><th>Conjunto (tórax + 3)</th></tr></thead><tbody>
+          <tr><td>E</td><td>2</td><td>1</td><td>5</td></tr>
+          <tr><td>D</td><td>4</td><td>2</td><td>10</td></tr>
+          <tr><td>C</td><td>6</td><td>3</td><td>15</td></tr>
+          <tr><td>B</td><td>9</td><td>4</td><td>21</td></tr>
+          <tr><td>A</td><td>12</td><td>5</td><td>27</td></tr>
+          <tr><td>S</td><td>15</td><td>7</td><td>36</td></tr>
+        </tbody></table></div>
         <ul>
-          <li>Cada peça tem DEF por rank: <b>E 1 · D 1 · C 2 · B 3 · A 4 · S 5</b>. A peça do tórax vale o dobro.</li>
-          <li>Cada golpe físico recebido perde a <b>soma da DEF das peças vestidas</b>. Vista até 6 peças, uma por lugar: cabeça, ombros, tórax, mãos, pernas e pés.</li>
+          <li>Vista até 6 peças, uma por lugar: cabeça, ombros, tórax, mãos, pernas e pés. Todas dão os efeitos delas.</li>
+          <li>Na DEF contam o <b>tórax e as 3 outras peças de maior DEF</b>. Cada golpe físico recebido perde esse total.</li>
           <li>Armadura, guarda e a Skill Resistência Corporal somam, mas juntas nunca tiram mais da <b>metade do golpe</b>.</li>
           <li>Efeitos de arma como “ignora 1 de defesa” tiram esse valor da DEF total do alvo, nunca abaixo de 0.</li>
           <li>O peso da peça depende do lugar (tórax 5 kg, pernas e ombros 2,5, cabeça 1,5, pés 1,2, mãos 0,8), do rank (D ×1,2, C ×1,5, B ×1,7, A e S ×1,8) e do acabamento (leve ou de mobilidade ×0,8, pesado ×1,25).</li>
@@ -303,6 +362,73 @@
         <ul>
           <li>Armadura <b>não reduz dano de jutsu</b>. A exceção é a peça feita de materiais especiais para isso, cujo efeito diz contra o que ela protege.</li>
           <li>Jutsu físico com elemento (por exemplo, um soco de chamas): a armadura reduz só a parte física do golpe. A parte elemental passa inteira. A ficha do jutsu indica quanto é cada parte.</li>
+        </ul>
+      </section>
+
+      <section id="desgaste">
+        <h2>Desgaste e reparo</h2>
+        <p>O conjunto vestido tem um contador só, de 0 a 4 marcas.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Marcas</th><th>Estado</th><th>DEF</th></tr></thead><tbody>
+          <tr><td>0 ou 1</td><td>Intacta</td><td>Inteira</td></tr>
+          <tr><td>2 ou 3</td><td>Avariada</td><td>Metade, arredondada para baixo</td></tr>
+          <tr><td>4</td><td>Rompida</td><td>Nenhuma até o reparo</td></tr>
+        </tbody></table></div>
+        <p>Compare o Rank do golpe recebido com o Rank da peça do tórax. Sem tórax, use a peça de maior Rank.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Golpe recebido</th><th>Marcas</th></tr></thead><tbody>
+          <tr><td>Golpe comum, raspão ou técnica de Rank menor</td><td>0</td></tr>
+          <tr><td>Técnica do mesmo Rank em acerto pleno</td><td>+1</td></tr>
+          <tr><td>Técnica de Rank maior, com arma pesada ou com efeito de quebra, em acerto pleno</td><td>+2</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li>O reparo acontece depois da cena, com material e com a Skill certa: <a href="index.html#tecer-e-costurar">Tecer e Costurar</a> para tecido e couro, <a href="index.html#tratamento-termico">Tratamento Térmico</a> para metal, ou <a href="index.html#reparo-e-reaproveitamento">Reparo e Reaproveitamento</a> para trocar peças.</li>
+          <li>Anote as marcas na <a href="perfil.html#profile-combat">sua ficha</a>. A ADM retira as marcas quando o reparo for aprovado.</li>
+        </ul>
+      </section>
+
+      <section id="status">
+        <h2>Status e stacks</h2>
+        <p>Stacks do mesmo status somam até o limite. O dano por stack é <b>verdadeiro</b>: ignora armadura e guarda, e entra no fim do turno de quem sofre.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Status</th><th>Limite</th><th>Efeito</th><th>Como sai</th></tr></thead><tbody>
+          <tr><td>Sangramento</td><td>5</td><td>2 de dano por stack no fim do turno</td><td>Perde 1 por turno. Costurar Tecido ou cuidado médico remove.</td></tr>
+          <tr><td>Veneno</td><td>5</td><td>2 de dano por stack no fim do turno. Com 3 ou mais, −1 nos confrontos físicos</td><td>Perde 1 por turno. Antídoto ou cuidado médico remove.</td></tr>
+          <tr><td>Congelamento</td><td>3</td><td>−1 casa de movimento por stack. No 3º, imobiliza por 1 turno e zera</td><td>Katon ou uma ação para quebrar o gelo.</td></tr>
+          <tr><td>Exaustão</td><td>3</td><td>+20% no custo em VIG e em CH por stack</td><td>Não sai com o tempo. Pílula de Stamina, Bento D ou melhor, ou Iryōjutsu.</td></tr>
+          <tr><td>Instabilidade de Chakra</td><td>3</td><td>+20% no custo em CH por stack. No 3º, −1 situacional de CTR em precisão e sustentação</td><td>Não sai com o tempo. Pílula de Chakra, Transferência de Chakra ou Iryōjutsu.</td></tr>
+        </tbody></table></div>
+        <h3>Quantos stacks entram</h3>
+        <div class="rules-table-wrap"><table><thead><tr><th>Origem</th><th>Acerto pleno</th><th>Raspão</th></tr></thead><tbody>
+          <tr><td>Golpe com arma</td><td>+1</td><td>0</td></tr>
+          <tr><td>Técnica E ou D</td><td>+1</td><td>+1 no máximo</td></tr>
+          <tr><td>Técnica C ou B</td><td>+2</td><td>+1 no máximo</td></tr>
+          <tr><td>Técnica A ou S</td><td>+3</td><td>+1 no máximo</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li>Só aplica stacks a arma ou técnica cuja ficha traz o status.</li>
+          <li>Um ataque de vários golpes aplica, na ação inteira, no máximo o limite de um ataque.</li>
+          <li>Arma que causa Exaustão aplica +1 a cada 2 acertos plenos.</li>
+          <li><b>Instabilidade</b> também entra com +1 ao usar dois Jutsus seguidos de Rank S, ou um A e um S, e ao ter o Chakra drenado por Kyūinjutsu, Samehada ou Jūken. O −1 de CTR não muda o desconto de Chakra nem o número de marionetes.</li>
+          <li>Exaustão e Instabilidade juntas aumentam o custo em CH em no máximo <b>60%</b>, depois do desconto do Controle.</li>
+          <li>O frasco de veneno alquímico tem dano próprio, escrito no item. Ele não usa os stacks desta tabela.</li>
+        </ul>
+        <p>Exemplo: com 4 stacks de Sangramento, o ninja perde 8 HP no fim do turno e fica com 3 stacks.</p>
+      </section>
+
+      <section id="armadilhas">
+        <h2>Armadilhas</h2>
+        <p>Detectar é PER contra o TEC de quem armou. Reagir ao gatilho é AGI contra esse TEC. Desarmar é TEC contra TEC.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Rank</th><th>Dano direto</th><th>Dano com status</th><th>Stacks do status</th><th>Resistência da contenção</th></tr></thead><tbody>
+          <tr><td>E</td><td>15</td><td>10</td><td>+1</td><td>−1</td></tr>
+          <tr><td>D</td><td>25</td><td>15</td><td>+1</td><td>0</td></tr>
+          <tr><td>C</td><td>40</td><td>25</td><td>+2</td><td>+1</td></tr>
+          <tr><td>B</td><td>60</td><td>35</td><td>+2</td><td>+2</td></tr>
+          <tr><td>A</td><td>85</td><td>50</td><td>+3</td><td>+3</td></tr>
+          <tr><td>S</td><td>120</td><td>70</td><td>+3</td><td>+4</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li>A armadilha escolhe uma coluna: dano direto, dano com status ou contenção. O preso usa FOR, ou TEC com técnica compatível, contra a resistência.</li>
+          <li><b>Preparo.</b> Com <a href="index.html#preparacao-de-armadilhas">Preparação de Armadilhas</a> 3 ou mais, armar fora de combate dá +1 de TEC.</li>
+          <li><b>Sem defesa.</b> Se o alvo falhar em detectar e em reagir, a armadilha acerta em cheio.</li>
+          <li><b>Abertura.</b> O primeiro ataque contra um alvo contido recebe +1 situacional.</li>
         </ul>
       </section>
 
@@ -355,31 +481,48 @@
           <tr><td>8º</td><td>35 + ADM</td><td>60</td><td>Recuperação de Fôlego 5, aprovação da ADM e cena de sacrifício</td><td>Elefante do Anoitecer e Guy Noturno</td></tr>
         </tbody></table></div>
         <h3>Dano com portão aberto</h3>
-        <p>Golpe corporal sem arma = <b>(golpe do rank + FOR com o portão ÷ 5) × (1 + dano de taijutsu do portão)</b>. Arredonde FOR ÷ 5 para baixo e o resultado para o inteiro mais próximo. Enquanto o portão estiver aberto, nenhum teto de bônus de FOR por nível se aplica. Armas e jutsus não recebem esse dano.</p>
-        <p>Exemplo no rank B com FOR 90: no 5º portão a FOR vira 207 e o golpe padrão causa (50 + 41) × 1,3 = 118. No 7º, FOR 315 e 181 de dano. No 8º, FOR 540 e 316 de dano.</p>
+        <p>Golpe corporal sem arma = <b>(golpe + FOR com o portão ÷ 5) × (1 + dano de taijutsu do portão)</b>. O golpe é 10 no soco comum ou o <a href="#dano-jutsu">dano do Rank</a> na técnica. Arredonde FOR ÷ 5 para baixo e o resultado para o inteiro mais próximo. Esta fórmula substitui a comum: não some FOR ÷ 8. Armas e jutsus não recebem esse dano.</p>
+        <p>Exemplo no rank B com FOR 90: no 5º portão a FOR vira 207 e o golpe padrão causa (60 + 41) × 1,3 = 131. No 7º, FOR 315 e 197 de dano. No 8º, FOR 540 e 336 de dano.</p>
         <h3>Penalidade depois do uso</h3>
         <p>Vale o portão mais alto alcançado, mesmo que a técnica tenha sido encerrada cedo. O valor reduz os modificadores de FOR, AGI e CON, dentro do limite geral de −4. Do 4º em diante é preciso tratamento médico, e do 5º em diante há risco de sequela permanente sem ninjutsu médico avançado.</p>
+      </section>
+
+      <section id="respiracoes">
+        <h2>Respiração dos Sete Paraísos</h2>
+        <p>O <a href="index.html#acervo-metodo-de-respiracao-dos-sete-paraisos">Método de Respiração dos Sete Paraísos</a> aumenta FOR e AGI e é pago só com Vigor.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th>Ativação</th><th>FOR e AGI</th><th>Vigor por turno</th><th>Dano de taijutsu</th><th>Ao encerrar</th></tr></thead><tbody>
+          <tr><td>1ª</td><td>+30%</td><td>5% do máximo</td><td>—</td><td>2 stacks de Exaustão</td></tr>
+          <tr><td>2ª</td><td>+60%</td><td>8% do máximo</td><td>—</td><td>2 stacks de Exaustão</td></tr>
+          <tr><td>3ª</td><td>+85%</td><td>11% do máximo</td><td>+20%</td><td>3 stacks de Exaustão</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li>Não soma com os Oito Portões e não gasta HP.</li>
+          <li>Enquanto ativa, ignora os primeiros stacks de Exaustão e dá +1 situacional em aproximação e ataque silenciosos.</li>
+          <li>O dano usa as <a href="#equipamentos">fórmulas comuns</a> com a FOR aumentada. Na 3ª ativação, multiplique o taijutsu sem arma por 1,2.</li>
+          <li>O retorno entra quando a técnica termina, por vontade ou por falta de Vigor.</li>
+        </ul>
       </section>
 
       <section id="exemplos">
         <h2>Exemplos completos</h2>
         <h3 id="usos-do-tec">Como usar TEC</h3>
-        <p><strong>TEC = PER + AGI.</strong> A ficha calcula o valor. Em um confronto, compare o modificador de TEC com o modificador da resposta indicada na tabela ou na ficha da técnica.</p>
+        <p><strong>TEC = PER + AGI.</strong> A ficha calcula o valor. Em um confronto, converta o TEC pela <a href="#escala-tec">escala própria</a> e compare com o modificador da resposta indicada na tabela ou na ficha da técnica.</p>
         <div class="rules-table-wrap"><table>
           <thead><tr><th scope="col">Situação</th><th scope="col">Confronto</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Acertar golpe ou projétil direcionado</th><td>TEC de quem ataca × AGI de quem esquiva. Resolva o dano e a resistência ao impacto à parte.</td></tr>
-            <tr><th scope="row">Passar despercebido</th><td>TEC de quem se oculta × PER de quem procura, ou a Skill aplicável.</td></tr>
+            <tr><th scope="row">Acertar golpe, projétil ou Jutsu dirigido</th><td>TEC de quem ataca × TEC de quem esquiva. Resolva o dano e a resistência ao impacto à parte.</td></tr>
+            <tr><th scope="row">Passar despercebido</th><td>AGI de quem se oculta × PER de quem procura. Skills como Passos de Caçador somam na AGI.</td></tr>
             <tr><th scope="row">Encontrar vestígios ou armadilhas ocultas</th><td>PER de quem procura × TEC de quem escondeu a pista ou instalou a armadilha.</td></tr>
             <tr><th scope="row">Evitar ou desarmar armadilha</th><td>AGI × TEC do instalador para evitar o gatilho, quando houver janela de resposta. TEC × TEC do instalador para desarmar, quando disputado.</td></tr>
-            <tr><th scope="row">Interpretar uma finta corporal ou evidência adulterada</th><td>INT de quem analisa × TEC de quem executou a finta ou adulterou o vestígio, quando a Skill prever esse teste.</td></tr>
+            <tr><th scope="row">Interpretar uma finta corporal ou evidência adulterada</th><td>INT de quem analisa × TEC de quem executou a finta ou adulterou o vestígio, quando a Skill prever esse confronto.</td></tr>
           </tbody>
         </table></div>
         <h4>Exemplo de furtividade contra o faro Inuzuka</h4>
-        <p>Um ninja passa em silêncio por um guarda e mascara o cheiro com perfume. TEC × PER resolve se o guarda percebe a aproximação. O Inuzuka ainda pode captar o cheiro pelo faro se houver um odor acessível. Se o rastro for conhecido e ainda existir, <a href="index.html#leitura-olfativa">Leitura Olfativa 5</a> permite confrontar o mascaramento com PER contra TEC ou o conhecimento de quem preparou o disfarce. Se a água corrente apagar o rastro, o Inuzuka precisa buscar outra pista. Consulte também <a href="index.html#olfato-agucado">Olfato Aguçado</a>.</p>
+        <p>Um ninja passa em silêncio por um guarda e mascara o cheiro com perfume. AGI × PER resolve se o guarda percebe a aproximação. O Inuzuka ainda pode captar o cheiro pelo faro se houver um odor acessível. Se o rastro for conhecido e ainda existir, <a href="index.html#leitura-olfativa">Leitura Olfativa 5</a> permite confrontar o mascaramento com PER contra TEC ou o conhecimento de quem preparou o disfarce. Se a água corrente apagar o rastro, o Inuzuka precisa buscar outra pista. Consulte também <a href="index.html#olfato-agucado">Olfato Aguçado</a>.</p>
         <h4>Exemplo de furtividade contra um Jutsu Sensor</h4>
         <p>Um ninja evita ser visto ou ouvido pelos guardas, mas entra no alcance de um Jutsu Sensor ativo que capta assinaturas de chakra. O sensor pode percebê-lo conforme a área coberta, a duração e as condições da técnica. A ficha do Jutsu diz se ele detecta presença, direção ou localização. Se houver ocultação de chakra, compare as fichas. Quando elas deixarem a interação em aberto, a ADM decide o confronto.</p>
-        <h3>Projétil contra esquiva</h3><p>O atacante possui TEC +2, mas recebe −2 de vento: fica em 0. O defensor possui AGI +1 e começa com um patamar de vantagem. Precisão, Mira, cobertura e a defesa escolhida ainda são verificadas.</p>
+        <h3>Projétil contra esquiva</h3><p>O atacante tem TEC 330 (+2) e recebe −2 de vento: fica em 0. O defensor tem TEC 250 (+1). A margem é −1: sem outra vantagem, é raspão e passa metade do dano. Precisão, Mira, cobertura e a defesa escolhida ainda são verificadas.</p>
+        <h3>Golpe com arma</h3><p>A atacante tem TEC 420 (+3), AGI 180 e uma tantō B. O alvo tem TEC 260 (+1) e um conjunto C intacto (DEF 15). Margem 2: acerto pleno. O golpe comum causa 24 + 18 = 42, a armadura tira 15 e passam <b>27 HP</b>. Se a arma causar Sangramento, entra 1 stack.</p>
         <h3>Jutsu contra Jutsu</h3><p>Um Katon com POT +4 enfrenta um Suiton com POT +2. A diferença inicial é dois, mas elemento, Rank, domínio e propriedades ainda podem alterar a colisão.</p>
         <h3>Genjutsu</h3><p>CTR +3 enfrenta ESP +2. O usuário começa com um patamar de vantagem; perceber o efeito, domínio e Skills de ruptura continuam relevantes.</p>
       </section>
@@ -392,6 +535,6 @@
     </main>
   </div>
   <script type="module" src="wiki-topicos.js?v=1"></script>
-  <script type="module" src="clas-links.js?v=links1"></script>
+  <script type="module" src="clas-links.js?v=revisao1"></script>
 </body>
 </html>

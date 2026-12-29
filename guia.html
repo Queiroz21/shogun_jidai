@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
   <link rel="stylesheet" href="guia.css?v=ia1">
-  <script src="portal-theme.js?v=oficios-menu1"></script>
+  <script src="portal-theme.js?v=revisao1"></script>
 </head>
 <body>
   <header class="masthead">
@@ -33,11 +33,11 @@
     <div id="guide-root"><p role="status">Carregando o Shogunito…</p></div>
   </main>
   <script type="module">
-    import("./guia.js?v=dano2").catch(error => {
+    import("./guia.js?v=revisao1").catch(error => {
       console.error(error);
       document.getElementById("guide-root").textContent = "Não foi possível abrir o chat. Recarregue a página para tentar novamente.";
     });
   </script>
-  <script type="module" src="clas-links.js?v=links1"></script>
+  <script type="module" src="clas-links.js?v=revisao1"></script>
 </body>
 </html>

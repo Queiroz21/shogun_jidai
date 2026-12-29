@@ -1,4 +1,4 @@
-import { mod } from "./combate-calculos.js?v=escala1";
+import { mod, modTec } from "./combate-calculos.js?v=revisao1";
 import { fillersDoJutsu } from "./jutsu-aprendizado.js?v=molde3";
 
 const ranks = [
@@ -126,8 +126,12 @@ export function modifierAnswer(text, ficha) {
       ?? (own && new RegExp("\\b" + names + "\\b").test(query) ? ficha.atributosBase[id] : undefined);
     return value === undefined ? null : [id, name, Number(value)];
   }).filter(Boolean);
-  if (!found.length) return null;
+  const { per, agi } = ficha?.atributosBase ?? {};
+  const tec = query.match(/\btec(?: (?:de|em|com|e|igual|a)){0,2} (\d{1,4})\b/)?.[1] ?? query.match(/\b(\d{1,4})(?: pontos)?(?: (?:de|em))? tec\b/)?.[1]
+    ?? (own && /\btec\b/.test(query) ? (Number(per) || 0) + (Number(agi) || 0) : undefined);
+  if (!found.length && tec === undefined) return null;
   const lines = found.map(([, name, value]) => name + " " + value + " dá modificador " + signed(mod(value)) + ".");
+  if (tec !== undefined) lines.push("TEC " + tec + " dá modificador " + signed(modTec(Number(tec))) + ", pela escala própria de TEC.");
   const links = [["Escala de modificadores", "regras.html#escala"]];
   const perception = found.find(([id]) => id === "per");
   if (perception && /\b(?:rastros?|rastre\w*|faro|olfato|audicao|visao|tato|paladar|sentidos?|sensor\w*|caca\w*|skills?|habilidades?|perks?)\b/.test(query)) {

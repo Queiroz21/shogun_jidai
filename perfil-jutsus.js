@@ -1,6 +1,6 @@
 // Jutsus aprendidos (fichas.jutsus, gravado só pela ADM). Rank e gasto seguem a Wiki; a cópia da ficha é a reserva.
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { RANKS_JUTSU, gastoDoJutsu, textoGasto, vigorDoGasto } from "./jutsu-custo.js?v=1";
+import { RANKS_JUTSU, gastoDoJutsu, motivoDoAjuste, textoGasto, vigorDoGasto } from "./jutsu-custo.js?v=revisao1";
 
 const naWiki = new Map();
 function lerWiki(db, id) {
@@ -54,12 +54,12 @@ export async function mostrarJutsus(painel, carregando) {
     link.textContent = jutsu.nome;
     linha.insertCell().append(link);
     linha.insertCell().textContent = jutsu.rank;
-    const { custo, manutencao, base, pct, passiva, notas } = jutsu.gasto;
+    const { custo, manutencao, pctCla, passiva, notas } = jutsu.gasto;
     const gasto = linha.insertCell();
     const valor = document.createElement("strong");
     valor.textContent = custo === null ? "A definir" : `${custo} CH${manutencao ? ` + ${manutencao}/turno` : ""}`;
     const detalhe = document.createElement("small");
-    detalhe.textContent = [pct ? `era ${base} CH, ${pct > 0 ? "+" : "−"}${Math.abs(pct)}% por ${passiva}` : notas.length ? passiva : "",
+    detalhe.textContent = [motivoDoAjuste(jutsu.gasto), !pctCla && notas.length ? passiva : "",
       ...notas, custo === null ? "" : `sem Chakra: ${vigorDoGasto(jutsu.gasto)} de Vigor`].filter(Boolean).join(" · ");
     gasto.append(valor, detalhe);
   }

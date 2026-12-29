@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="O que mudou nas regras do Shogun Jidai em 29/12/2026: HP, TEC, combate sem dados, dano, custos, status, armaduras e clãs, em tabelas de antes e depois.">
+  <meta name="robots" content="index,follow,max-snippet:-1">
+  <title>Como Era e Como Vai Ser | Wiki Shogun Jidai</title>
+  <link rel="stylesheet" href="wiki.css?v=topicos1">
+  <link rel="stylesheet" href="portal-theme.css?v=modos1">
+  <script src="portal-theme.js?v=revisao1"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="index.html" aria-label="Shogun Jidai, início"><img src="assets/shogun-jidai-barra.png" width="1305" height="107" alt="Shogun Jidai"></a>
+    </div>
+  </header>
+  <nav class="catalog-sections catalog-bar" aria-label="Seções da wiki">
+    <a href="index.html#jutsus">Jutsus</a>
+    <a href="index.html#skills">Skills</a>
+    <a href="regras.html">Regras</a>
+    <a href="clas.html">Clãs</a>
+    <a href="craft.html">Craft e coleta</a>
+    <a href="oficios.html">Caça, bentos e ofícios</a>
+    <a href="oficios.html#recursos">Recursos</a>
+    <a href="exploracao.html">Exploração</a>
+    <a href="perfil.html#profile-carga">Minha bolsa</a>
+  </nav>
+  <div class="layout rules-layout">
+    <aside>
+      <strong>Como Era e Como Vai Ser</strong>
+      <nav class="rules-index" aria-label="Índice da página">
+        <a href="#resumo">Resumo</a>
+        <a href="#hp">HP, TEC e atributos</a>
+        <a href="#confronto">Confrontos</a>
+        <a href="#dano">Dano</a>
+        <a href="#custos">Chakra e Vigor</a>
+        <a href="#armadura">Armaduras</a>
+        <a href="#status">Status e consumíveis</a>
+        <a href="#armadilhas">Armadilhas</a>
+        <a href="#clas">Clãs</a>
+        <a href="#tecnicas">Técnicas especiais</a>
+      </nav>
+    </aside>
+    <main id="article" class="rules-article" data-wiki-topics>
+      <div class="category">Wiki · Regras · Revisão de 29/12/2026</div>
+      <h1>Como Era e Como Vai Ser</h1>
+      <p class="intro">Tudo o que mudou nas regras de combate, lado a lado. A regra completa está em <a href="regras.html">Regras</a>.</p>
+
+      <section id="resumo">
+        <h2>Resumo</h2>
+        <ul>
+          <li><b>Nada foi apagado da sua ficha.</b> Atributos, itens, Skills, Jutsus e nível continuam iguais. HP e dano são recalculados sozinhos.</li>
+          <li><b>Sem dados e sem crítico.</b> O resultado sai da diferença entre os modificadores.</li>
+          <li><b>Mais HP para quem não investia em FOR.</b> O nível entra na conta e a FOR sai.</li>
+          <li><b>POT e CTR valem mais.</b> A POT soma no dano e o CTR barateia o Chakra.</li>
+          <li><b>Novidades:</b> stacks de status, desgaste de armadura e tabela de armadilhas.</li>
+        </ul>
+      </section>
+
+      <section id="hp">
+        <h2>HP, TEC e atributos</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">HP</th><td>3 × (FOR + CON)</td><td>40 + 4 × nível + 3 × CON</td></tr>
+          <tr><th scope="row">TEC</th><td>PER + AGI, na mesma escala dos outros atributos</td><td>PER + AGI, com <a href="regras.html#escala-tec">escala própria</a>: 160 a 239 vale 0</td></tr>
+          <tr><th scope="row">CTR</th><td>Só confrontos</td><td>Também tira 1% do custo em Chakra a cada 10 pontos</td></tr>
+          <tr><th scope="row">Chakra e Vigor</th><td>2 × (ESP + INT) e 2 × (ESP + CON)</td><td>Sem mudança</td></tr>
+        </tbody></table></div>
+        <p>Exemplo no nível 30, com FOR 30 e CON 45: o HP era 225 e passa a ser <b>295</b>. Com FOR 90 e CON 70, era 480 e passa a ser <b>370</b>.</p>
+      </section>
+
+      <section id="confronto">
+        <h2>Confrontos</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">Resultado</th><td>Comparação de modificadores, com d20 opcional na calculadora</td><td><a href="regras.html#margens">Margem</a>: 2 ou mais é acerto pleno, 0 ou 1 é raspão</td></tr>
+          <tr><th scope="row">Raspão</th><td>Não existia</td><td>50% do dano. Golpe de arma não aplica stacks</td></tr>
+          <tr><th scope="row">Crítico</th><td>Citado em alguns itens e Skills, sem regra</td><td>Não existe. Esses efeitos ativam em acerto pleno</td></tr>
+          <tr><th scope="row">Acertar e esquivar</th><td>TEC contra AGI</td><td>TEC contra TEC</td></tr>
+          <tr><th scope="row">Andar escondido</th><td>TEC contra PER</td><td>AGI contra PER</td></tr>
+          <tr><th scope="row">Sair de uma área</th><td>Conforme a cena</td><td>AGI contra POT</td></tr>
+          <tr><th scope="row">Efeito médico interno</th><td>Conforme a técnica</td><td>CTR contra CON</td></tr>
+          <tr><th scope="row">Espionagem infiltrada</th><td>TEC + 30</td><td>AGI + 30</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="dano">
+        <h2>Dano</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">Soco comum</th><td>10 + FOR ÷ 5</td><td>10 + FOR ÷ 10</td></tr>
+          <tr><th scope="row">Golpe comum com arma</th><td>10 + ATK (5 a 45) + atributo ÷ 10</td><td>Base da arma (12, 16, 20, 24, 28 ou 32) + atributo ÷ 10</td></tr>
+          <tr><th scope="row">Arma média ou leve</th><td>O maior entre AGI e FOR</td><td>Leve usa AGI. Média usa o maior</td></tr>
+          <tr><th scope="row">Técnica corporal padrão</th><td>E 10, D 20, C 35, B 50, A 70, S 95, + FOR ÷ 5</td><td>E 10, D 20, C 40, B 60, A 90, S 130, + FOR ÷ 8</td></tr>
+          <tr><th scope="row">Técnica com arma</th><td>Golpe do Rank + ATK + atributo ÷ 10</td><td>Dano do Rank + atributo ÷ 8 + bônus da arma (2, 4, 6, 8, 10 ou 12)</td></tr>
+          <tr><th scope="row">Jutsu</th><td>Dano do Rank + 2 × modificador de POT</td><td>Dano do Rank + POT ÷ 8</td></tr>
+          <tr><th scope="row">Teto do bônus por nível</th><td>10 a 45</td><td>Não existe mais</td></tr>
+          <tr><th scope="row">Arredondar para múltiplo de 5</th><td>Sempre no Jutsu</td><td>Só quando há vantagem ou desvantagem elemental</td></tr>
+          <tr><th scope="row">Oito Portões</th><td>(Golpe + FOR ÷ 5) × bônus</td><td>A mesma fórmula, com o dano novo do Rank</td></tr>
+        </tbody></table></div>
+        <p>Cinco fichas de exemplo no nível 30, com 332 pontos e equipamento C. Cada célula mostra antes e depois.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">Ficha</th><th scope="col">HP</th><th scope="col">Dano</th></tr></thead><tbody>
+          <tr><th scope="row">Conjurador (POT 50, CTR 50, CON 32)</th><td>156 → 256</td><td>Jutsu C: 35 → 46</td></tr>
+          <tr><th scope="row">Físico leve (AGI 85, CON 45)</th><td>225 → 295</td><td>Técnica com arma leve: 53 → 56</td></tr>
+          <tr><th scope="row">Físico pesado (FOR 90, CON 70)</th><td>480 → 370</td><td>Técnica com arma pesada: 64 → 57</td></tr>
+          <tr><th scope="row">Híbrido (FOR 60, POT 35, CON 45)</th><td>315 → 295</td><td>Jutsu C: 35 → 44</td></tr>
+          <tr><th scope="row">Bonequeiro Shirogane (CTR 80, CON 35)</th><td>150 → 265</td><td>Ataque do boneco C: 15 → 25</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="custos">
+        <h2>Chakra e Vigor</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">Desconto de Chakra</th><td>Só passivas de clã</td><td>CTR (1% a cada 10 pontos) + clã + Perks, até 60%</td></tr>
+          <tr><th scope="row">Técnica híbrida</th><td>Sem regra</td><td>O desconto vale só para a parte em Chakra</td></tr>
+          <tr><th scope="row">Sem Chakra suficiente</th><td>Paga tudo em Vigor × 2,5</td><td>Igual, já com o desconto</td></tr>
+          <tr><th scope="row">Golpe comum</th><td>Sem custo escrito para as armas</td><td>3 de Vigor sem arma ou com arma leve, 4 com média, 5 com pesada</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="armadura">
+        <h2>Armaduras</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">DEF por peça</th><td>E 1, D 1, C 2, B 3, A 4, S 5</td><td>E 1, D 2, C 3, B 4, A 5, S 7</td></tr>
+          <tr><th scope="row">DEF do tórax</th><td>O dobro da peça</td><td>E 2, D 4, C 6, B 9, A 12, S 15</td></tr>
+          <tr><th scope="row">O que conta</th><td>A soma das 6 peças</td><td>Tórax + as 3 outras de maior DEF. As 6 dão efeito</td></tr>
+          <tr><th scope="row">Conjunto completo</th><td>7, 7, 14, 21, 28 ou 35</td><td>5, 10, 15, 21, 27 ou 36</td></tr>
+          <tr><th scope="row">Limite</th><td>Metade do golpe, 0 contra Jutsu</td><td>Igual</td></tr>
+          <tr><th scope="row">Desgaste</th><td>Só na narração</td><td><a href="regras.html#desgaste">4 marcas</a>, com reparo depois da cena</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="status">
+        <h2>Status e consumíveis</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">Sangramento e Veneno</th><td>Cada item tinha o próprio número</td><td>Até 5 stacks, 2 de dano verdadeiro por stack, perde 1 por turno</td></tr>
+          <tr><th scope="row">Congelamento</th><td>Descrito na técnica</td><td>Até 3 stacks: −1 casa por stack, imobiliza no 3º</td></tr>
+          <tr><th scope="row">Exaustão</th><td>Só narração</td><td>Até 3 stacks: +20% no custo em VIG e CH por stack</td></tr>
+          <tr><th scope="row">Instabilidade de Chakra</th><td>Não existia</td><td>Até 3 stacks: +20% no custo em CH por stack</td></tr>
+          <tr><th scope="row">Pílulas e Bentos</th><td>Recuperam reservas</td><td>Também tiram stacks. O número está em cada item</td></tr>
+          <tr><th scope="row">Frasco de veneno alquímico</th><td>7 a 35 HP por turno</td><td>Sem mudança</td></tr>
+        </tbody></table></div>
+        <p><a href="regras.html#status">Ver a regra completa de status</a>.</p>
+      </section>
+
+      <section id="armadilhas">
+        <h2>Armadilhas</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">Dano</th><td>Só o do componente</td><td>Tabela por Rank: 15 a 120 direto, ou 10 a 70 com status</td></tr>
+          <tr><th scope="row">Contenção</th><td>Resistência do item</td><td>Resistência por Rank, de −1 a +4</td></tr>
+          <tr><th scope="row">Preparo</th><td>Sem bônus</td><td>+1 de TEC fora de combate, com a Skill no estágio 3</td></tr>
+          <tr><th scope="row">Detecção</th><td>PER contra TEC</td><td>Sem mudança</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="clas">
+        <h2>Clãs</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">Aburame</th><td>Sem ataque básico de insetos</td><td>Soco com Enxame e Lançamento de Enxame: 10 + CTR ÷ 10, drenam 5 CH em acerto pleno</td></tr>
+          <tr><th scope="row">Inuzuka</th><td>O cão copia 1/4, 2/4, 3/4 ou 100% do dono</td><td>Pontos próprios: E 80, D 150, C 220, B 300, A 400, S 500</td></tr>
+          <tr><th scope="row">Akimichi</th><td>+50 a +300 de DF, fora da escala atual</td><td>DEF +5, +10, +15, +21, +27 ou +36, e 2 marcas de desgaste a mais</td></tr>
+          <tr><th scope="row">Shirogane e Chikamatsu</th><td>HP dos bonecos de 20 a 220</td><td>HP 40, 75, 120, 180, 260 ou 360, e ataque + CTR ÷ 8</td></tr>
+          <tr><th scope="row">Hayabusa</th><td>+20% de precisão</td><td>+1 de TEC no lançamento de armas arremessadas</td></tr>
+          <tr><th scope="row">Otenki (neblina)</th><td>−20% de precisão de todos</td><td>−1 de PER e −1 de TEC à distância, menos para o Otenki</td></tr>
+          <tr><th scope="row">Kubisaki</th><td>Crítico garantido × 1,5</td><td>Acerto pleno com dano × 1,5 em alvo que não percebeu</td></tr>
+          <tr><th scope="row">Kurosuki</th><td>Ignora 10% da defesa</td><td>Ignora 2 a 5 de DEF, ou deixa 1 marca a mais</td></tr>
+          <tr><th scope="row">Sakon</th><td>TEC não dobra na união</td><td>Igual. AGI e PER dobradas valem para movimento, furtividade e detecção</td></tr>
+        </tbody></table></div>
+        <p>Os outros clãs não mudaram. <a href="clas.html">Ver a página dos clãs</a>.</p>
+      </section>
+
+      <section id="tecnicas">
+        <h2>Técnicas especiais</h2>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">O quê</th><th scope="col">Como era</th><th scope="col">Como vai ser</th></tr></thead><tbody>
+          <tr><th scope="row">Respiração dos Sete Paraísos</th><td>Sem números</td><td><a href="regras.html#respiracoes">Três ativações</a>: FOR e AGI +30%, +60% ou +85%, pagas em Vigor</td></tr>
+          <tr><th scope="row">Modo Sábio imperfeito</th><td>Não evoluía</td><td>Pode virar perfeito numa segunda cena, com CTR 100, Skills da família e invocação Rank S</td></tr>
+          <tr><th scope="row">Bijuus e Jinchūrikis</th><td>—</td><td>Ficam para uma revisão própria</td></tr>
+        </tbody></table></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="wiki-topicos.js?v=1"></script>
+  <script type="module" src="clas-links.js?v=revisao1"></script>
+</body>
+</html>

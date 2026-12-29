@@ -1,10 +1,10 @@
 // Busca do início da Wiki: junta tudo que é público no site e devolve links por assunto.
 // Lê as próprias páginas e os dados de data/ na hora, então não há índice para gerar nem atualizar.
 // Página nova de texto: acrescentar em PAGINAS. Item, lugar, clã, jutsu e skill novos entram sozinhos.
-import { buildCatalogIndex } from "./catalogo.js?v=4";
-import { guiaDoJogador } from "./guia-jogador.js?v=9";
+import { buildCatalogIndex } from "./catalogo.js?v=revisao1";
+import { guiaDoJogador } from "./guia-jogador.js?v=revisao1";
 
-const PAGINAS = [["regras.html", "Regras"], ["exploracao.html", "Exploração"], ["aprovacao-publica.html", "Aprovação Pública (AP)"],
+const PAGINAS = [["regras.html", "Regras"], ["como-era.html", "Como Era e Como Vai Ser"], ["exploracao.html", "Exploração"], ["aprovacao-publica.html", "Aprovação Pública (AP)"],
   ["fama-no-submundo.html", "Fama no Submundo"], ["como-invocar.html", "Como funcionam as invocações"], ["historia.html", "História"], ["caca-sensoriamento.html", "Caça e sensoriamento"]];
 export const GRUPOS = ["Páginas e regras", "Clãs", "Jutsus", "Skills", "Itens e receitas", "Caça e pesca", "Lugares e construções", "Invocações"];
 const GRUPO_DO_CATALOGO = { "Caça e pesca":"Caça e pesca", "Lugares de coleta":"Lugares e construções", "Regiões":"Lugares e construções", "Construções":"Lugares e construções" };

@@ -21,8 +21,8 @@ const catalogo = new Map([ler("craft").itens, oficios.bentos, oficios.pergaminho
 // Mesmos campos que o Admin grava (xpInventoryItem em admin.js).
 const paraBolsa = i => ({ nome:i.nome, descricao:i.descricao || i.funcao || i.uso || i.efeito || i.alcance || "",
   icone:i.icone || i.loja?.icone || (i.sprite ? `assets/itens/${i.sprite}.png` : ""), preco:Number(i.preco ?? i.loja?.preco ?? 0) || 0, ranking:i.rank || "E",
-  type:i.atk != null ? "Armas" : i.def != null ? "Armaduras" : i.porcoes != null ? "Bento" : i.id.startsWith("pergaminho") ? "Pergaminhos" : i.tipo || "Material",
-  catalogId:i.id, ...(i.regiao ? { regiao:i.regiao } : {}), ...(i.atk != null ? { atk:i.atk } : {}), ...(i.def != null ? { def:i.def } : {}), ...(i.propriedade ? { propriedade:i.propriedade } : {}) });
+  type:i.dano_base != null ? "Armas" : i.def != null ? "Armaduras" : i.porcoes != null ? "Bento" : i.id.startsWith("pergaminho") ? "Pergaminhos" : i.tipo || "Material",
+  catalogId:i.id, ...(i.regiao ? { regiao:i.regiao } : {}), ...(i.propriedade ? { propriedade:i.propriedade } : {}) });
 
 const resource = "projects/shogunjidai-11c32/databases/(default)/documents", base = `https://firestore.googleapis.com/v1/${resource}`;
 const cfg = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".config", "configstore", "firebase-tools.json"), "utf8"));

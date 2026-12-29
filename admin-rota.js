@@ -1,11 +1,11 @@
 // Mapa da rota ao lado da cena, para a ADM conferir a viagem na avaliação: por onde passou, a distância e o que há por perto.
 // As rotas vêm de map_routes (gravadas pelo jogador no mapa): todo texto é escapado e todo ponto vira número antes de desenhar.
 import { db } from "./oauth.js";
-import { encounterText, routeEncounters } from "./rota-encontros.js?v=1";
+import { encounterText, routeEncounters } from "./rota-encontros.js?v=revisao1";
 import { encounterModel, encounterPlace, encounterSpots, encounterWho, tileName } from "./encontro-mapa.js?v=1";
 import { drawTile, loadTileset, renderRegionMap } from "./mapa-tiles.js?v=legendas1";
 import { AREA_ZONE } from "./mapa-clas.js?v=ruinas1";
-import { spectreTiles } from "./perigos-mapa.js?v=3";
+import { spectreTiles } from "./perigos-mapa.js?v=revisao1";
 import { BENTO_KM, bentosNeeded } from "./mapa-provisoes.js?v=rotas1";
 import { collection, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -77,7 +77,7 @@ const loadJson = url => fetch(url).then(response => { if (!response.ok) throw ne
 function loadMapData() {
   return mapData ||= Promise.all([
     loadJson("data/zonas-mundo.json?v=errantes1"), loadJson("data/paradas.json?v=1"),
-    loadJson("data/coleta-mundo.json?v=origem1"), loadJson("data/craft.json?v=caixas1"),
+    loadJson("data/coleta-mundo.json?v=origem1"), loadJson("data/craft.json?v=revisao1"),
     getDocs(query(collection(db, "map_locations"), limit(300))).then(result => result.docs.map(item => item.data()))
       .catch(error => { console.error("Vilas indisponíveis no mapa da rota", error); return []; })
   ]).then(([zones, stops, collect, craft, saved]) => {

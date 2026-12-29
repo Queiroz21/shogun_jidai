@@ -1,6 +1,6 @@
 // AP e Fama dentro da avaliação de XP: a ADM diz quanto a cena valeu e para qual vila, e tudo entra na mesma gravação do XP.
 import { db } from "./oauth.js";
-import { prepararAP } from "./ap.js?v=ap9";
+import { prepararAP } from "./ap.js?v=revisao1";
 import { AP } from "./ap-regras.js?v=ap3";
 import { prepararFama } from "./fama.js?v=2";
 import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
