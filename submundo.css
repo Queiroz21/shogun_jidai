@@ -16,8 +16,20 @@
 .contrato ul { padding-left: 1.1rem; }
 .contrato .acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
 .contrato .acoes button { padding: .4rem .7rem; }
-.contrato[data-estado="disputa"], .contrato[data-estado="traido"] { border-color: #b5483c; }
-#novo summary { padding: .5rem 0; font-weight: 700; cursor: pointer; }
+.contrato[data-estado="calote"], .contrato[data-estado="disputa"], .contrato[data-estado="traido"] { border-color: #b5483c; }
+:is(#novo, #agiotagem) summary { padding: .5rem 0; font-weight: 700; cursor: pointer; }
 #novo-clausulas { display: grid; gap: .55rem; margin: .7rem 0; }
 #novo-clausulas small { display: block; opacity: .8; }
+#agiotagem > h3 { margin: 1.1rem 0 .3rem; }
+.contrato h4 { margin: 0; font-size: 1.05rem; }
+.agiotas { display: grid; gap: .3rem; margin: .4rem 0 .9rem; padding-left: 1.4rem; }
+.agiotas small { margin-left: .5rem; opacity: .8; }
+.contrato .ofertas { display: grid; gap: .7rem; padding: 0; list-style: none; }
+.ofertas li { display: grid; gap: .25rem; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--surface); }
+.ofertas button { justify-self: start; margin-top: .3rem; padding: .4rem .7rem; }
+.chefao { opacity: .85; }
+.chefao .bloqueado { font-weight: 700; }
+.submundo-dialogo .expedition-check { display: flex; align-items: center; gap: .6rem; }
+.submundo-dialogo .expedition-check input { flex: none; width: auto; margin: 0; }
+.submundo-dialogo [hidden] { display: none; }
 .submundo-dialogo { border-color: var(--accent); }

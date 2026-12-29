@@ -60,6 +60,29 @@
       <ul id="fama-clausulas"></ul>
       <p>O que não estiver marcado não é traição, mesmo que o cliente não goste.</p>
     </section>
+    <section class="expedition-panel" id="agiotagem" aria-labelledby="t-agiotagem">
+      <h2 id="t-agiotagem">Agiotagem</h2>
+      <p>Precisa de ryous? Peça emprestado aos <span data-agiotagem="agiotas"></span> ninjas mais ricos, na página <a href="submundo.html#agiotagem">Submundo</a>.</p>
+      <ol>
+        <li>Diga quanto quer, em quantos dias paga (<span data-agiotagem="diasMinimo"></span> a <span data-agiotagem="diasMaximo"></span>) e o motivo. Se quiser, ofereça um item da bolsa como garantia.</li>
+        <li>Cada agiota faz a oferta dele: uma taxa em %, um item, ou os dois. O dinheiro dele fica preso na hora.</li>
+        <li>Você aceita uma oferta ou nenhuma. O dinheiro das outras volta. Sem acordo em <span data-agiotagem="diasAberto"></span> dias, o pedido fecha.</li>
+        <li>Pague de uma vez, até o prazo. Se a oferta cobrou um item e você não tiver, pague o valor dele em ryous.</li>
+      </ol>
+      <p>Cada ninja tem um empréstimo por vez, e nunca entre fichas da mesma conta. Quem paga em dia ganha <span data-agiotagem="emDia"></span> de Fama, uma vez por semana.</p>
+      <h3>Atraso e calote</h3>
+      <ul>
+        <li>Cada dia de atraso soma <span data-agiotagem="multaPorDia"></span>% do valor emprestado, por até <span data-agiotagem="diasDeAtraso"></span> dias.</li>
+        <li>Depois disso é calote: a garantia fica com o agiota, você perde <span data-agiotagem="calote"></span> de Fama e o site desconta os ryous da sua ficha até quitar. O item que faltou vira ryous.</li>
+        <li>Quem deve não pede outro empréstimo.</li>
+        <li>O agiota pode dar mais prazo, perdoar ou pedir um contrato para cobrar em cena.</li>
+      </ul>
+      <div class="expedition-table"><table>
+        <thead><tr><th>Título</th><th>Pode pedir até</th></tr></thead>
+        <tbody id="agiotagem-tetos"></tbody>
+      </table></div>
+      <p>Os chefões das gangues também vão emprestar, cada um com o próprio valor. Por enquanto estão bloqueados.</p>
+    </section>
     <section class="expedition-panel" id="territorios" aria-labelledby="t-territorios">
       <h2 id="t-territorios">Territórios de bandidos</h2>
       <p>Cada região do <a href="mapa.html">mapa mundi</a> tem um grupo de bandidos com lugar próprio. Qualquer ninja pode atacar.</p>
@@ -90,6 +113,7 @@
   </main>
   <script type="module">
     import { CLAUSULAS, FAMA, RANKS } from "./fama-regras.js?v=1";
+    import { AGIOTAGEM, tetoDe } from "./agiotagem-regras.js?v=1";
     import { TERRITORIO } from "./territorios-regras.js?v=2";
     const texto = { inicial:FAMA.inicialErrante, traicao:FAMA.traicao, entregas:FAMA.entregasPorSemana, mesmoCliente:FAMA.contratosPorCliente, pagar:FAMA.diasParaPagar,
       marcado:FAMA.marcado };
@@ -103,6 +127,8 @@
       }
     }
     for (const alvo of document.querySelectorAll("[data-territorio]")) alvo.textContent = TERRITORIO[alvo.dataset.territorio];
+    for (const alvo of document.querySelectorAll("[data-agiotagem]")) alvo.textContent = AGIOTAGEM[alvo.dataset.agiotagem];
+    linhas("agiotagem-tetos", FAMA.faixas.map(({ de, nome }) => [nome, tetoDe(de) ? `${tetoDe(de).toLocaleString("pt-BR")} ryous` : "Não consegue empréstimo"]));
     linhas("territorio-ranks", Object.keys(TERRITORIO.tomar).map(rank => [rank, `+${TERRITORIO.tomar[rank]}`, `+${TERRITORIO.semana[rank]}`, TERRITORIO.ryous[rank][0].toLocaleString("pt-BR"), TERRITORIO.item[rank][0]]));
     linhas("fama-ranks", RANKS.map(rank => [rank, `+${FAMA.contrato[rank]}`, -FAMA.contrato[rank], `+${FAMA.entrega[rank]}`, `+${FAMA.roubo[rank]}`]));
     linhas("fama-faixas", FAMA.faixas.map(({ de, ate, nome, abre }) => [nome, ate === Infinity ? `${de} ou mais` : ate === FAMA.marcado ? `${ate} ou menos` : de < 0 ? `${ate} a ${de}` : `${de} a ${ate}`, abre]));

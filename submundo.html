@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="wiki.css?v=menu-topo">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
   <link rel="stylesheet" href="expedicoes.css?v=obras1">
-  <link rel="stylesheet" href="submundo.css?v=1">
+  <link rel="stylesheet" href="submundo.css?v=2">
   <script src="portal-theme.js?v=oficios-menu1"></script>
 </head>
 <body>
@@ -76,6 +76,34 @@
         <h2 id="t-quadro">Quadro de contratos</h2>
         <div id="lista-quadro" class="contratos"></div>
       </section>
+      <section id="agiotagem" class="expedition-panel" aria-labelledby="t-agiotagem">
+        <h2 id="t-agiotagem">Agiotagem</h2>
+        <p>Peça ryous emprestados aos 5 ninjas mais ricos. Cada um faz a própria oferta, e você aceita uma ou nenhuma. <a href="fama-no-submundo.html#agiotagem">Ver as regras</a></p>
+        <h3>O que eu devo</h3>
+        <div id="agi-meu" class="contratos"></div>
+        <details id="agi-pedir">
+          <summary>Pedir um empréstimo</summary>
+          <p id="agi-limite"></p>
+          <form id="agi-form">
+            <div class="expedition-fields">
+              <label>Valor em ryous<input id="agi-valor" type="number" min="1000" step="1" required></label>
+              <label>Prazo para pagar, em dias<input id="agi-dias" type="number" min="3" max="30" step="1" value="7" required></label>
+              <label>Garantia que você oferece<select id="agi-garantia"></select></label>
+            </div>
+            <label>Para que é o dinheiro<textarea id="agi-motivo" minlength="3" maxlength="300" rows="2" required></textarea></label>
+            <p>O pedido vai para:</p>
+            <ol id="agi-top" class="agiotas"></ol>
+            <button id="agi-enviar" type="submit">Enviar o pedido</button>
+          </form>
+        </details>
+        <h3>Pedidos para mim e o que emprestei</h3>
+        <div id="agi-emprestar" class="contratos"></div>
+        <details id="agi-gangues">
+          <summary>Chefões das gangues (bloqueados por enquanto)</summary>
+          <p>Cada chefão tem o próprio valor, taxa e prazo. Eles ainda não emprestam.</p>
+          <div id="agi-chefoes" class="contratos"></div>
+        </details>
+      </section>
       <section id="entrega" class="expedition-panel" aria-labelledby="t-entrega">
         <h2 id="t-entrega">Entregar item ao submundo</h2>
         <p id="entrega-semana"></p>
@@ -101,6 +129,6 @@
       <div class="roubo-acoes"><button type="button" id="dialogo-nao">Voltar</button><button type="submit" id="dialogo-sim"></button></div>
     </form>
   </dialog>
-  <script type="module" src="submundo.js?v=2"></script>
+  <script type="module" src="submundo.js?v=3"></script>
 </body>
 </html>

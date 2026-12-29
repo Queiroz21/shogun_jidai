@@ -7,7 +7,8 @@ import { missionPay, ryous } from "./economia-exploracao.js?v=caixas1";
 import { ACUSACOES, CLAUSULAS, ESTADOS, FAMA, RANKS, contratoFechado, faixaFama, pagamentoAutomatico, prazoDe, proximaFaixa, valorEntrega } from "./fama-regras.js?v=1";
 import { entregarAoSubmundo, entregasUsadas, historicoFama, lerFama, pontosDe } from "./fama.js?v=2";
 import { aceitar, aceitos, acusar, conferir, criarContrato, encerrar, entregarContrato, pedidos, pedirCancelamento, proibemContra, quadro, tirarDaLista, trair } from "./contratos.js?v=2";
-import { collection, getDocs, limit, query, runTransaction, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { criarAgiotagem } from "./agiotagem-tela.js?v=1";
+import { collection, doc, getDoc, getDocs, limit, query, runTransaction, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const byId = id => document.getElementById(id);
 const el = (tag, props = {}, ...filhos) => {
@@ -166,6 +167,20 @@ function acoesDoQuadro(contrato, pedi) {
   return [no];
 }
 
+// ---------- Agiotagem ----------
+const agiotagem = criarAgiotagem({ el, botao, perguntar, agir, quando,
+  // Cobrar na marra é um contrato comum contra quem deve: só deixa o pedido meio escrito.
+  cobrar(nick, divida) {
+    byId("novo").open = true;
+    byId("novo-titulo").value = `Cobrar a dívida de ${nick}`.slice(0, 80);
+    byId("novo-resumo").value = `${nick} me deve ${ryous(divida)} e não pagou. Encontre e cobre em cena.`;
+    alvoTipo.value = "ninja";
+    byId("novo-alvo-ninja").value = nick;
+    ajustarNovo();
+    byId("novo-titulo").scrollIntoView({ block:"center" });
+    byId("novo-titulo").focus();
+  } });
+
 // ---------- Telas ----------
 const mostrar = (id, cartoes, vazio) => byId(id).replaceChildren(...(cartoes.length ? cartoes : [el("p", { textContent:vazio })]));
 function mostrarFama() {
@@ -215,8 +230,11 @@ async function carregar() {
   // Prazos vencidos e roubos na vila do cliente se resolvem sozinhos, na visita de qualquer um dos dois.
   const [mudouNinja, mudouCliente] = [await conferir(aceitas, "ninja", conta), await conferir(pedidas, "cliente", conta)];
   if (mudouNinja || mudouCliente) [aceitas, pedidas] = await Promise.all([aceitos(fichaId), pedidos(fichaId)]);
-  const [registro, abertos, historico, bolsa] = await Promise.all([lerFama(fichaId), quadro(), historicoFama(fichaId), itensDaBolsa(fichaId)]);
+  // Antes da ficha, da Fama e da bolsa: conferir os empréstimos pode mexer nas três.
+  const emprestimos = await agiotagem.ler(conta, ativa);
+  const [registro, abertos, historico, bolsa, saldo] = await Promise.all([lerFama(fichaId), quadro(), historicoFama(fichaId), itensDaBolsa(fichaId), getDoc(doc(db, "fichas", fichaId))]);
   if (minha !== vez) return;
+  ativa.ficha.ryous = saldo.data().ryous ?? 0;
   fama = registro;
   pontos = pontosDe(fama, ativa.ficha);
   meus = aceitas;
@@ -227,6 +245,8 @@ async function carregar() {
   mostrar("lista-pedidos", pedidas.map(contrato => cartao(contrato, acoesDoCliente(contrato), "cliente")), "Você não pediu nenhum contrato.");
   mostrar("lista-quadro", abertos.map(contrato => cartao(contrato, acoesDoQuadro(contrato, pedi))), "Nenhum contrato aberto agora.");
   mostrarEntrega();
+  agiotagem.mostrar(emprestimos, { ativa, pontos, bolsa });
+  if (emprestimos.recado) avisar(emprestimos.recado);
   const tabela = el("table", {}, el("thead", {}, el("tr", {}, ...["Data", "Fama", "Motivo"].map(textContent => el("th", { scope:"col", textContent })))),
     el("tbody", {}, ...historico.map(({ criadoEm, valor, motivo }) => el("tr", {}, ...[criadoEm ? quando(criadoEm.toDate()) : "—", sinal(valor), motivo].map(textContent => el("td", { textContent }))))));
   byId("fama-historico").replaceChildren(historico.length ? tabela : "Nenhum registro ainda.");
@@ -314,6 +334,7 @@ observeSession(async user => {
     await carregar();
     byId("sub-sessao").textContent = "";
     byId("sub-conteudo").hidden = false;
+    if (location.hash === "#agiotagem") byId("agiotagem").scrollIntoView();
   } catch (error) {
     byId("sub-sessao").textContent = "Não foi possível carregar o submundo. Atualize a página.";
     console.error(error);

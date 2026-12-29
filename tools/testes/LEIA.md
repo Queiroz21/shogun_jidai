@@ -22,6 +22,7 @@ npm test
 - `tela-cheia.test.mjs`: tela cheia do mapa no computador e no celular.
 - `leituras.test.mjs`: quantas leituras cada página gasta, para não estourar a cota grátis.
 - `submundo.test.mjs`: Fama, contratos com prêmio preso, prazo, traição, entrega de item e julgamento da ADM.
+- `agiotagem.test.mjs`: pedir ryous ao Top 5, ofertas com dinheiro preso, garantia, atraso, calote e o que o banco recusa.
 - `territorios.test.mjs`: territórios de bandidos: espionar, atacar, texto da cena, posse, colheita da semana, limpeza e os avisos.
 - `errantes.test.mjs`: clãs errantes sem base, conselheiros e a casa perdida reaberta como ruína.
 - `bairros.test.mjs`: moradia dos clãs globais no bairro neutro da região.

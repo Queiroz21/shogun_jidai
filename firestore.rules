@@ -432,6 +432,27 @@ service cloud.firestore {
 
     // Venda ao mercador (venda-mercador.js): 85% do preço da loja. Sem 'quantidade' ou com 'compradoEm', o preço pago
     // foi conferido na compra, e a conta parte dele; nos outros, parte do preço fixo da loja ou do menor preço dela no rank.
+    // Agiotagem: o que entra ou sai desta ficha é o que o empréstimo mudou nesta mesma gravação (emprestimos, abaixo).
+    function dinheiroDoEmprestimo(userId) {
+      let old = resource.data;
+      let next = request.resource.data;
+      let id = next.ultimaCompra.split('-')[1];
+      let caminho = /databases/$(database)/documents/emprestimos/$(id);
+      let mudou = next.ryous - old.get('ryous', 0);
+      return next.ultimaCompra.matches('^emprestimo-[A-Za-z0-9]{20}$')
+        && next.diff(old).affectedKeys().hasOnly(['ryous', 'ultimaCompra'])
+        && next.ryous >= 0 && mudou != 0
+        && mudou == ryousDoEmprestimo(userId, get(caminho).data, getAfter(caminho).data, id);
+    }
+    function ryousDoEmprestimo(userId, antes, depois, id) {
+      return userId == depois.devedorId
+        ? (antes.estado == 'aberto' && depois.estado == 'ativo' ? depois.valor : antes.pago - depois.pago)
+        : userId == depois.credorId ? depois.pago - antes.pago
+        // Oferta retirada ou recusada: o dinheiro preso volta para o agiota.
+        : (!existsAfter(/databases/$(database)/documents/emprestimos/$(id)/ofertas/$(userId))
+          ? get(/databases/$(database)/documents/emprestimos/$(id)/ofertas/$(userId)).data.valor : 0);
+    }
+
     function precoDoMercador(item) {
       let menor = {'E': 1000, 'D': 5800, 'C': 34500, 'B': 92000, 'A': 172500}[item.ranking];
       let maior = {'E': 2500, 'D': 57500, 'C': 115000, 'B': 230000, 'A': 1150000}[item.ranking];
@@ -571,6 +592,7 @@ service cloud.firestore {
         );
       allow update: if validSkillPurchase(userId);
       allow update: if validPhysicalLineageGrant(userId);
+      allow update: if request.auth != null && dinheiroDoEmprestimo(userId);
       allow update: if request.auth != null && ryousDoTerritorio(userId);
       allow update: if request.auth != null && premioDeContrato(userId);
       allow update: if request.auth != null && vendaAoMercador(userId);
@@ -765,9 +787,21 @@ service cloud.firestore {
           && data.ranking == lugar.rank && data.preco == 0
           && data.quantidade == lugar.rende.quantidade + ('deposito' in lugar.melhorias ? lugar.rende.extra : 0);
       }
+      // Garantia que volta (ou fica com o agiota) e item cobrado como juros: a cópia guardada no empréstimo.
+      function doEmprestimo(data) {
+        let caminho = /databases/$(database)/documents/emprestimos/$(data.emprestimoId);
+        let antes = get(caminho).data;
+        let depois = getAfter(caminho).data;
+        return depois.garantiaSaiu == itemId
+          ? (antes.garantiaSaiu == '' && data.diff(antes.garantia).affectedKeys().hasOnly(['emprestimoId'])
+            && userId == (antes.garantiaPara == 'devedor' ? antes.devedorId : antes.credorId))
+          : (depois.itemSaiu == itemId && antes.itemSaiu == '' && data.diff(antes.itemPago).affectedKeys().hasOnly(['emprestimoId'])
+            && userId == antes.credorId);
+      }
       function origemValida(data) {
         return data.get('quantidade', 1) is int && data.get('quantidade', 1) >= 1 && data.get('vendido', false) != true
-          && (('divididoDe' in data && daPilha(data))
+          && (('emprestimoId' in data && data.get('forSale', false) != true && doEmprestimo(data))
+            || ('divididoDe' in data && daPilha(data))
             || (!('divididoDe' in data) && data.get('forSale', false) != true && (
               (data.get('kitInicial', false) == true && doKit(data))
               || ('vilaRoubada' in data && doRoubo(data))
@@ -973,7 +1007,8 @@ service cloud.firestore {
             && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
             && mov.valor == mov.unidades * { 'E':1, 'D':5, 'C':10, 'B':15, 'A':25, 'S':50, 'SS':50 }[rank]
             && (sobra == 0 ? !existsAfter(bolsa) : sobra > 0 && getAfter(bolsa).data.quantidade == sobra
-              && getAfter(bolsa).data.get('vendaMercador', null) == item.get('vendaMercador', null));
+              && getAfter(bolsa).data.get('vendaMercador', null) == item.get('vendaMercador', null)
+              && getAfter(bolsa).data.get('usadoEm', null) == item.get('usadoEm', null));
         }
         // Mesmo código do roubo na AP da vila, por isso cada roubo conta uma vez só.
         function rouboFamoso(mov) {
@@ -998,9 +1033,17 @@ service cloud.firestore {
           return ownsFicha(fichaId) && colheuTerritorio(mov.territorioId, fichaId)
             && mov.valor == { 'E':1, 'D':3, 'C':5, 'B':8, 'A':12 }[territorio(mov.territorioId).rank];
         }
+        // Agiotagem: calote tira 25; pagar em dia rende 3, uma vez por semana.
+        function emprestimoFamoso(mov) {
+          let antes = get(/databases/$(database)/documents/emprestimos/$(mov.emprestimoId)).data;
+          let depois = getAfter(/databases/$(database)/documents/emprestimos/$(mov.emprestimoId)).data;
+          return depois.devedorId == fichaId && (mov.tipo == 'calote'
+            ? mov.valor == -25 && antes.estado == 'ativo' && depois.estado == 'calote' && depois.movimentoId == movimentoId
+            : mov.valor == 3 && antes.famaId == '' && depois.famaId == movimentoId);
+        }
         function movimentoFamaValido(mov) {
           let base = ['tipo', 'valor', 'antes', 'depois', 'motivo', 'autor', 'criadoEm'];
-          return mov.keys().hasAll(base) && mov.keys().hasOnly(base.concat(['bolsaId', 'unidades', 'vilaId', 'contratoId', 'territorioId']))
+          return mov.keys().hasAll(base) && mov.keys().hasOnly(base.concat(['bolsaId', 'unidades', 'vilaId', 'contratoId', 'territorioId', 'emprestimoId']))
             && getAfter(/databases/$(database)/documents/fama/$(fichaId)).data.movimentoId == movimentoId
             && mov.valor is int && mov.valor >= -10000 && mov.valor <= 10000 && mov.depois == mov.antes + mov.valor
             && mov.motivo is string && mov.motivo.size() >= 3 && mov.motivo.size() <= 160
@@ -1008,6 +1051,7 @@ service cloud.firestore {
             && (mov.tipo == 'entrega' ? entregaValida(mov)
               : mov.tipo == 'roubo' ? rouboFamoso(mov)
               : mov.tipo in ['contrato', 'quebra', 'traicao'] ? contratoValido(mov)
+              : mov.tipo in ['calote', 'quitacao'] ? emprestimoFamoso(mov)
               : mov.tipo == 'territorio' ? semanaDoTerritorio(mov)
               : mov.tipo == 'adm' && isAdmin() && mov.keys().hasOnly(base));
         }
@@ -1180,6 +1224,207 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null && contratoNovo(request.resource.data);
       allow update: if request.auth != null && passoValido(resource.data, request.resource.data);
+    }
+
+    // Agiotagem (agiotagem.js): empréstimo entre jogadores. Valores iguais aos de agiotagem-regras.js.
+    // O banco não sabe quem é o Top 5; a página escolhe os agiotas, e aqui se confere o dinheiro.
+    match /emprestimos/{id} {
+      function fichaDe(quem) {
+        return /databases/$(database)/documents/fichas/$(quem);
+      }
+      function oferta(quem) {
+        return /databases/$(database)/documents/emprestimos/$(id)/ofertas/$(quem);
+      }
+      function registro(quem) {
+        return /databases/$(database)/documents/emprestimos_devedores/$(quem);
+      }
+      function moveu(quem, valor) {
+        return getAfter(fichaDe(quem)).data.ryous == get(fichaDe(quem)).data.get('ryous', 0) + valor
+          && getAfter(fichaDe(quem)).data.ultimaCompra == 'emprestimo-' + id;
+      }
+      function pedidoAberto(d) {
+        return d.estado == 'aberto' && request.time < d.criadoEm + duration.value(3, 'd');
+      }
+      function vence(d) {
+        return d.inicioEm + duration.value(d.dias, 'd');
+      }
+      function multa(d) {
+        let passou = request.time.toMillis() - vence(d).toMillis();
+        let dias = passou <= 0 ? 0 : int(math.floor(passou / 86400000.0)) + 1;
+        return d.valor * (dias > 5 ? 5 : dias) / 10;
+      }
+      function acabou(d) {
+        return d.estado in ['quitado', 'calote_pago', 'perdoado', 'cancelado'];
+      }
+      function fechou(d) {
+        return d.fechadoEm == request.time && getAfter(registro(d.devedorId)).data.emprestimoId == '';
+      }
+
+      function pedidoNovo(d) {
+        let campos = ['devedorId', 'devedorNick', 'valor', 'dias', 'motivo', 'garantiaOferta', 'interessados', 'estado', 'criadoEm', 'credorId', 'credorNick',
+          'juros', 'item', 'inicioEm', 'garantia', 'garantiaPara', 'garantiaSaiu', 'itemPago', 'itemSaiu', 'divida', 'pago', 'fechadoEm', 'movimentoId', 'famaId'];
+        let ficha = get(fichaDe(d.devedorId)).data;
+        let total = /databases/$(database)/documents/fama/$(d.devedorId);
+        let pontos = exists(total) ? get(total).data.pontos : famaInicial(d.devedorId);
+        return id.matches('^[A-Za-z0-9]{20}$') && d.keys().hasAll(campos) && d.keys().hasOnly(campos)
+          && ownsFicha(d.devedorId) && !isLegacyFrozen(ficha) && d.devedorNick == ficha.nick
+          && d.valor is int && d.valor >= 1000
+          && d.valor <= (pontos >= 201 ? 1000000 : pontos >= 121 ? 150000 : pontos >= 45 ? 80000 : pontos >= 0 ? 30000 : pontos >= -99 ? 5000 : 0)
+          && d.dias is int && d.dias >= 3 && d.dias <= 30
+          && d.motivo is string && d.motivo.size() >= 3 && d.motivo.size() <= 300
+          && (d.garantiaOferta == null || (d.garantiaOferta.keys().hasOnly(['bolsaId', 'nome', 'rank'])
+            && d.garantiaOferta.bolsaId is string && d.garantiaOferta.nome is string && d.garantiaOferta.rank is string))
+          && d.interessados is list && d.interessados.size() >= 2 && d.interessados.size() <= 6
+          && d.interessados.toSet().size() == d.interessados.size() && d.interessados[0] == d.devedorId
+          && d.estado == 'aberto' && d.criadoEm == request.time
+          && d.credorId == '' && d.credorNick == '' && d.juros == 0 && d.item == null && d.inicioEm == null && d.garantia == null
+          && d.garantiaPara == '' && d.garantiaSaiu == '' && d.itemPago == null && d.itemSaiu == '' && d.divida == 0 && d.pago == 0
+          && d.fechadoEm == null && d.movimentoId == '' && d.famaId == ''
+          && getAfter(registro(d.devedorId)).data.emprestimoId == id;
+      }
+
+      // Uma unidade sai da bolsa de quem deve; "copia" é o que fica guardado no empréstimo.
+      function saiuDaBolsa(d, bolsaId, copia, combinado) {
+        let caminho = /databases/$(database)/documents/player_inventory/$(d.devedorId)/items/$(bolsaId);
+        let antes = get(caminho).data;
+        let depois = getAfter(caminho).data;
+        let mudou = depois.diff(antes).affectedKeys();
+        return antes.get('vendido', false) != true && antes.get('forSale', false) != true && antes.get('consumido', false) != true
+          && depois.usadoEm == 'emprestimo-' + id
+          // É mesmo o item combinado, e não outro com o nome dele no pedido.
+          && antes.get('nome', antes.get('name', 'Item')) == combinado.nome && antes.get('ranking', antes.get('rank', combinado.rank)) == combinado.rank
+          && copia.quantidade == 1 && copia.diff(antes).affectedKeys().hasOnly(['quantidade', 'usadoEm', 'daBolsa'])
+          && (antes.get('quantidade', 1) > 1
+            ? (mudou.hasOnly(['quantidade', 'usadoEm']) && depois.quantidade == antes.quantidade - 1)
+            : (mudou.hasOnly(['vendido', 'vendidoEm', 'usadoEm']) && depois.vendido == true));
+      }
+
+      function aceite(antes, d, mudou) {
+        let escolhida = get(oferta(d.credorId)).data;
+        return mudou.hasOnly(['estado', 'credorId', 'credorNick', 'juros', 'item', 'garantia', 'inicioEm'])
+          && pedidoAberto(antes) && ownsFicha(d.devedorId) && d.inicioEm == request.time
+          && existsAfter(oferta(d.credorId))
+          && d.credorId == escolhida.credorId && d.credorNick == escolhida.credorNick && d.juros == escolhida.juros && d.item == escolhida.item
+          && moveu(d.devedorId, d.valor)
+          && (escolhida.garantia ? saiuDaBolsa(d, d.garantiaOferta.bolsaId, d.garantia, d.garantiaOferta) : d.garantia == null);
+      }
+      function quitacao(antes, d, mudou) {
+        return mudou.hasOnly(['estado', 'pago', 'itemPago', 'garantiaPara', 'fechadoEm'])
+          && ownsFicha(d.devedorId) && fechou(d) && d.garantiaPara == 'devedor'
+          && request.time <= vence(antes) + duration.value(5, 'd')
+          && d.pago == d.valor + d.juros + multa(d) + (d.item != null && d.itemPago == null ? d.item.valor : 0)
+          && moveu(d.devedorId, -d.pago) && moveu(d.credorId, d.pago)
+          // "daBolsa": de qual registro da bolsa o item saiu.
+          && (d.itemPago == null || (d.item != null && saiuDaBolsa(d, d.itemPago.daBolsa, d.itemPago, d.item)));
+      }
+      function calote(antes, d, mudou) {
+        return mudou.hasOnly(['estado', 'divida', 'movimentoId', 'garantiaPara']) && d.garantiaPara == 'credor'
+          && (ownsFicha(d.devedorId) || ownsFicha(d.credorId))
+          && request.time > vence(antes) + duration.value(5, 'd')
+          && d.divida == d.valor + d.juros + d.valor * 5 / 10 + (d.item != null ? d.item.valor : 0)
+          && getAfter(/databases/$(database)/documents/fama/$(d.devedorId)/historico/$(d.movimentoId)).data.emprestimoId == id;
+      }
+      function parcela(antes, d, mudou) {
+        return mudou.hasOnly(['estado', 'pago', 'fechadoEm']) && (ownsFicha(d.devedorId) || ownsFicha(d.credorId))
+          && d.pago > antes.pago && d.pago <= d.divida
+          && (d.pago == d.divida ? d.estado == 'calote_pago' && fechou(d) : d.estado == 'calote' && d.fechadoEm == null)
+          && moveu(d.devedorId, antes.pago - d.pago) && moveu(d.credorId, d.pago - antes.pago);
+      }
+      function perdao(antes, d, mudou) {
+        return mudou.hasOnly(['estado', 'fechadoEm', 'garantiaPara']) && ownsFicha(d.credorId) && fechou(d)
+          && d.garantiaPara == (antes.estado == 'ativo' ? 'devedor' : 'credor');
+      }
+      function maisPrazo(antes, d, mudou) {
+        return mudou.hasOnly(['dias']) && ownsFicha(d.credorId) && d.dias is int && d.dias > antes.dias && d.dias <= antes.dias + 30 && d.dias <= 365;
+      }
+      // A bolsa confere de quem é o item (doEmprestimo).
+      function recolheu(antes, d, quem, campo) {
+        return antes[campo] == '' && ownsFicha(quem) && d[campo].matches('^[A-Za-z0-9]{20}$')
+          && !exists(/databases/$(database)/documents/player_inventory/$(quem)/items/$(d[campo]))
+          && getAfter(/databases/$(database)/documents/player_inventory/$(quem)/items/$(d[campo])).data.emprestimoId == id;
+      }
+      function emDia(antes, d) {
+        return antes.famaId == '' && antes.estado == 'quitado' && ownsFicha(d.devedorId) && antes.fechadoEm <= vence(antes)
+          && get(registro(d.devedorId)).data.semana < semanaAP() && getAfter(registro(d.devedorId)).data.semana == semanaAP()
+          && getAfter(/databases/$(database)/documents/fama/$(d.devedorId)/historico/$(d.famaId)).data.emprestimoId == id;
+      }
+      // Cada ficha só tira a si mesma da lista, e nunca com dinheiro, item ou dívida pendente.
+      function saiuDaLista(antes, d) {
+        let saiu = antes.interessados.removeAll(d.interessados);
+        return saiu.size() == 1 && d.interessados == antes.interessados.removeAll(saiu) && ownsFicha(saiu[0])
+          && (saiu[0] == d.devedorId ? (acabou(d) && (d.garantia == null || d.garantiaPara != 'devedor' || d.garantiaSaiu != ''))
+            : saiu[0] == d.credorId ? (acabou(d) && (d.garantia == null || d.garantiaPara != 'credor' || d.garantiaSaiu != '') && (d.itemPago == null || d.itemSaiu != ''))
+            : !existsAfter(oferta(saiu[0])));
+      }
+      function passoValido(antes, d) {
+        let mudou = d.diff(antes).affectedKeys();
+        return mudou.hasOnly(['interessados']) ? saiuDaLista(antes, d)
+          : mudou.hasOnly(['garantiaSaiu']) ? (antes.garantia != null && antes.garantiaPara != ''
+            && recolheu(antes, d, antes.garantiaPara == 'devedor' ? d.devedorId : d.credorId, 'garantiaSaiu'))
+          : mudou.hasOnly(['itemSaiu']) ? (antes.itemPago != null && recolheu(antes, d, d.credorId, 'itemSaiu'))
+          : mudou.hasOnly(['famaId']) ? emDia(antes, d)
+          : antes.estado == 'aberto' ? (d.estado == 'ativo' ? aceite(antes, d, mudou)
+            : d.estado == 'cancelado' && mudou.hasOnly(['estado', 'fechadoEm']) && fechou(d)
+              && (ownsFicha(d.devedorId) || (!pedidoAberto(antes) && convidado(d))))
+          : d.estado == 'perdoado' ? (antes.estado in ['ativo', 'calote'] && perdao(antes, d, mudou))
+          : antes.estado == 'ativo' ? (d.estado == 'quitado' ? quitacao(antes, d, mudou)
+            : d.estado == 'calote' ? calote(antes, d, mudou) : maisPrazo(antes, d, mudou))
+          : antes.estado == 'calote' && parcela(antes, d, mudou);
+      }
+      function convidado(d) {
+        let conta = get(/databases/$(database)/documents/user_account_links/$(request.auth.uid)).data;
+        return request.auth.uid in d.interessados || conta.get('fichas', []).hasAny(d.interessados);
+      }
+
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && pedidoNovo(request.resource.data);
+      allow update: if request.auth != null && passoValido(resource.data, request.resource.data);
+
+      // Só quem pediu vê todas as ofertas; cada agiota vê a dele.
+      match /ofertas/{fichaId} {
+        function emprestimo() {
+          return get(/databases/$(database)/documents/emprestimos/$(id)).data;
+        }
+        function ofertaNova(d) {
+          let ficha = get(fichaDe(fichaId)).data;
+          return d.keys().hasOnly(['credorId', 'credorNick', 'valor', 'taxa', 'juros', 'item', 'garantia', 'criadoEm'])
+            && pedidoAberto(emprestimo()) && fichaId in emprestimo().interessados
+            && ownsFicha(fichaId) && !ownsFicha(emprestimo().devedorId) && !isLegacyFrozen(ficha)
+            && d.credorId == fichaId && d.credorNick == ficha.nick && d.criadoEm == request.time
+            && d.valor == emprestimo().valor && d.taxa is int && d.taxa >= 0 && d.taxa <= 1000 && d.juros == d.valor * d.taxa / 100
+            && (d.item == null || (d.item.keys().hasOnly(['nome', 'rank', 'valor']) && d.item.nome is string && d.item.nome.size() >= 1 && d.item.nome.size() <= 120
+              && d.item.rank in ['E', 'D', 'C', 'B', 'A', 'S', 'SS'] && d.item.valor is int && d.item.valor >= 1 && d.item.valor <= 10000000))
+            && (d.garantia == false || (d.garantia == true && emprestimo().garantiaOferta != null))
+            && moveu(fichaId, -d.valor);
+        }
+        allow get: if request.auth != null && (ownsFicha(fichaId) || ownsFicha(emprestimo().devedorId));
+        allow list: if request.auth != null && ownsFicha(emprestimo().devedorId);
+        allow create: if request.auth != null && ofertaNova(request.resource.data);
+        // Retirar a oferta devolve o dinheiro. A oferta aceita não sai mais.
+        allow delete: if request.auth != null && ownsFicha(fichaId) && moveu(fichaId, resource.data.valor)
+          && getAfter(/databases/$(database)/documents/emprestimos/$(id)).data.credorId != fichaId;
+      }
+    }
+
+    // Um empréstimo aberto por ficha, e a semana em que ela já ganhou Fama por pagar em dia.
+    match /emprestimos_devedores/{fichaId} {
+      function abriu(d, semana) {
+        let caminho = /databases/$(database)/documents/emprestimos/$(d.emprestimoId);
+        return d.keys().hasOnly(['emprestimoId', 'semana']) && d.semana == semana
+          && !exists(caminho) && getAfter(caminho).data.devedorId == fichaId;
+      }
+      function soltou(antes, d) {
+        let caminho = /databases/$(database)/documents/emprestimos/$(antes.emprestimoId);
+        return d.emprestimoId == '' && d.semana == antes.semana && antes.emprestimoId != ''
+          && getAfter(caminho).data.estado in ['quitado', 'calote_pago', 'perdoado', 'cancelado'];
+      }
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && ownsFicha(fichaId) && abriu(request.resource.data, 0);
+      allow update: if request.auth != null && (
+        (resource.data.emprestimoId == '' && ownsFicha(fichaId) && abriu(request.resource.data, resource.data.semana))
+        || soltou(resource.data, request.resource.data)
+        || (ownsFicha(fichaId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['semana'])
+          && request.resource.data.semana == semanaAP() && resource.data.semana < semanaAP()));
     }
 
     // Quem roubou cada vila, guardado sob a conta do líder.
@@ -1422,7 +1667,8 @@ service cloud.firestore {
         return isVillageFicha(log.fichaId, village)
           && item.get('vendido', false) != true && item.get('forSale', false) != true && item.get('consumido', false) != true
           && (left == 0 ? !existsAfter(bag) : left > 0 && getAfter(bag).data.quantidade == left
-            && getAfter(bag).data.get('vendaMercador', null) == item.get('vendaMercador', null));
+            && getAfter(bag).data.get('vendaMercador', null) == item.get('vendaMercador', null)
+              && getAfter(bag).data.get('usadoEm', null) == item.get('usadoEm', null));
       }
 
       function validStockChange(itemId, before) {
@@ -1647,7 +1893,7 @@ service cloud.firestore {
     }
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'fama', 'fama_pares', 'contratos', 'contratos_sigilo', 'contratos_recibos', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'fama', 'fama_pares', 'contratos', 'contratos_sigilo', 'contratos_recibos', 'emprestimos', 'emprestimos_devedores', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {
