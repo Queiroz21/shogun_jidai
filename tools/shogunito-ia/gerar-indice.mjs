@@ -78,8 +78,9 @@ for (const [titulo, url, resposta, chaves] of guiaDoJogador) trecho(titulo, url,
 const contexto = vm.createContext({ console });
 const carregador = ler("wiki-acervo-loader.js");
 const arquivosWiki = [...new Set([...carregador.matchAll(/"(wiki-[\w-]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]))].filter(nome => nome !== "wiki-ranks.js");
-// wiki-artigos.js junta os outros catálogos, por isso roda por último.
-arquivosWiki.sort((a, b) => (a === "wiki-artigos.js") - (b === "wiki-artigos.js"));
+// wiki-artigos.js junta os outros catálogos, e o lote revisado altera essa lista: os dois rodam por último, nesta ordem.
+const ordem = nome => ["wiki-artigos.js", "wiki-skills-lote-revisado.js"].indexOf(nome);
+arquivosWiki.sort((a, b) => ordem(a) - ordem(b));
 for (const arquivo of arquivosWiki) vm.runInContext(ler(arquivo), contexto, { filename:arquivo });
 const artigos = vm.runInContext("articles", contexto);
 const estilos = vm.runInContext("styleGuides", contexto);

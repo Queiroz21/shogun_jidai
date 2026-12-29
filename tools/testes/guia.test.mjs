@@ -60,7 +60,8 @@ test("nome japonês acha o jutsu na busca do Shogunito, com ou sem vogal longa",
   const contexto = vm.createContext({ console });
   const carregador = fs.readFileSync(new URL("../../wiki-acervo-loader.js", import.meta.url), "utf8");
   const arquivos = [...new Set([...carregador.matchAll(/"(wiki-[\w-]+\.js)(?:\?[^"]*)?"/g)].map(m => m[1]))].filter(nome => nome !== "wiki-ranks.js");
-  arquivos.sort((a, b) => (a === "wiki-artigos.js") - (b === "wiki-artigos.js"));
+  const ordem = nome => ["wiki-artigos.js", "wiki-skills-lote-revisado.js"].indexOf(nome);
+  arquivos.sort((a, b) => ordem(a) - ordem(b));
   for (const arquivo of arquivos) vm.runInContext(fs.readFileSync(new URL(`../../${arquivo}`, import.meta.url), "utf8"), contexto);
   const indice = buildTechniqueIndex(vm.runInContext("articles", contexto));
   const achado = pergunta => techniqueRequest(pergunta, indice)?.slots[0].article?.name;
