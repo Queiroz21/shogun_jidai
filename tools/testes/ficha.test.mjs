@@ -162,7 +162,7 @@ test("calculadora usa o dano novo, arma e armadura da bolsa, desgaste e stacks",
   assert.match(await linha("Golpe comum com Katana"), /^38 HP \(20 da arma \+ 18 de AGI\)\. Custa 4 VIG/);
   assert.match(await linha("Técnica padrão com Katana"), /^68 HP \(40 do rank \+ 22 de AGI \+ 6 da arma\)/);
   await escolher("#profile-combat-weapon", "Arma pesada");
-  assert.match(await linha("Golpe comum com arma pesada"), /^33 HP \(20 da arma \+ 13 de FOR\)\. Custa 5 VIG/);
+  assert.match(await linha("Golpe comum com arma pesada"), /^37 HP \(24 da arma \+ 13 de FOR\)\. Custa 5 VIG/);
   await p.locator("#profile-combat-armor label", { hasText:"Tórax" }).locator("select").evaluate(lista => {
     lista.value = [...lista.options].find(o => o.textContent.includes("Sono-de-Inverno")).value;
     lista.dispatchEvent(new Event("input", { bubbles:true }));

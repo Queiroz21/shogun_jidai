@@ -312,9 +312,9 @@
         <p>Dano = <b>base + atributo ÷ 10</b>, arredondado para baixo. Entram os pontos do atributo, não o modificador.</p>
         <div class="rules-table-wrap"><table><thead><tr><th>Golpe</th><th>Base</th><th>Atributo</th><th>Custo</th></tr></thead><tbody>
           <tr><td>Soco ou chute</td><td>10</td><td>FOR</td><td>3 de Vigor</td></tr>
-          <tr><td>Arma leve</td><td>Base da arma</td><td>AGI</td><td>3 de Vigor</td></tr>
-          <tr><td>Arma média</td><td>Base da arma</td><td>O maior entre FOR e AGI</td><td>4 de Vigor</td></tr>
-          <tr><td>Arma pesada</td><td>Base da arma</td><td>FOR</td><td>5 de Vigor</td></tr>
+          <tr><td>Arma leve</td><td>Base da arma, leve</td><td>AGI</td><td>3 de Vigor</td></tr>
+          <tr><td>Arma média</td><td>Base da arma, média</td><td>O maior entre FOR e AGI</td><td>4 de Vigor</td></tr>
+          <tr><td>Arma pesada</td><td>Base da arma, pesada</td><td>FOR</td><td>5 de Vigor</td></tr>
         </tbody></table></div>
         <h3>Técnica de Rank</h3>
         <p>Dano = <b>dano do Rank + atributo ÷ 8 + bônus da arma</b>. O dano do Rank é o mesmo do <a href="#dano-jutsu">quadro dos Jutsus</a>.</p>
@@ -325,16 +325,17 @@
           <tr><td>Ataque de marionete</td><td>CTR</td></tr>
         </tbody></table></div>
         <h3>Valores das armas</h3>
-        <div class="rules-table-wrap"><table><thead><tr><th>Rank da arma</th><th>Base do golpe comum</th><th>Bônus em técnica</th><th>HP médio de um ninja do Rank</th></tr></thead><tbody>
-          <tr><td>E</td><td>12</td><td>+2</td><td>111</td></tr>
-          <tr><td>D</td><td>16</td><td>+4</td><td>181</td></tr>
-          <tr><td>C</td><td>20</td><td>+6</td><td>286</td></tr>
-          <tr><td>B</td><td>24</td><td>+8</td><td>391</td></tr>
-          <tr><td>A</td><td>28</td><td>+10</td><td>510</td></tr>
-          <tr><td>S</td><td>32</td><td>+12</td><td>636</td></tr>
+        <div class="rules-table-wrap"><table><thead><tr><th>Rank da arma</th><th>Base leve</th><th>Base média</th><th>Base pesada</th><th>Bônus em técnica</th><th>HP médio de um ninja do Rank</th></tr></thead><tbody>
+          <tr><td>E</td><td>10</td><td>12</td><td>16</td><td>+2</td><td>111</td></tr>
+          <tr><td>D</td><td>14</td><td>16</td><td>20</td><td>+4</td><td>181</td></tr>
+          <tr><td>C</td><td>18</td><td>20</td><td>24</td><td>+6</td><td>286</td></tr>
+          <tr><td>B</td><td>22</td><td>24</td><td>28</td><td>+8</td><td>391</td></tr>
+          <tr><td>A</td><td>26</td><td>28</td><td>32</td><td>+10</td><td>510</td></tr>
+          <tr><td>S</td><td>30</td><td>32</td><td>36</td><td>+12</td><td>636</td></tr>
         </tbody></table></div>
         <ul>
-          <li>Todas as classes têm a mesma base. A classe muda o atributo, o custo em Vigor e o alcance.</li>
+          <li>O peso muda o dano do golpe comum: a arma leve bate 2 a menos que a média, a pesada 4 a mais. Também muda o atributo, o custo em Vigor e o alcance. O bônus em técnica é o mesmo nas três.</li>
+          <li>Arma pesada em <a href="#margens">acerto pleno</a> deixa <a href="#desgaste">2 marcas na armadura</a>.</li>
           <li>O bônus de atributo entra uma vez por ação. Na Sequência de Punhos, só o primeiro soco recebe. Skills como Punho Básico somam por conta própria.</li>
           <li>Os <a href="#oito-portoes">Oito Portões</a> têm fórmula própria para golpe sem arma. Com arma, use as fórmulas acima com FOR e AGI do portão.</li>
           <li>Na técnica física com elemento, a vantagem elemental vale só para a parte elemental.</li>
@@ -375,9 +376,10 @@
         </tbody></table></div>
         <p>Compare o Rank do golpe recebido com o Rank da peça do tórax. Sem tórax, use a peça de maior Rank.</p>
         <div class="rules-table-wrap"><table><thead><tr><th>Golpe recebido</th><th>Marcas</th></tr></thead><tbody>
-          <tr><td>Golpe comum, raspão ou técnica de Rank menor</td><td>0</td></tr>
+          <tr><td>Raspão, golpe comum sem arma ou com arma leve ou média, ou técnica de Rank menor</td><td>0</td></tr>
           <tr><td>Técnica do mesmo Rank em acerto pleno</td><td>+1</td></tr>
-          <tr><td>Técnica de Rank maior, com arma pesada ou com efeito de quebra, em acerto pleno</td><td>+2</td></tr>
+          <tr><td>Técnica de Rank maior ou com efeito de quebra, em acerto pleno</td><td>+2</td></tr>
+          <tr><td>Arma pesada em acerto pleno, no golpe comum ou na técnica</td><td>+2</td></tr>
         </tbody></table></div>
         <ul>
           <li>O reparo acontece depois da cena, com material e com a Skill certa: <a href="index.html#tecer-e-costurar">Tecer e Costurar</a> para tecido e couro, <a href="index.html#tratamento-termico">Tratamento Térmico</a> para metal, ou <a href="index.html#reparo-e-reaproveitamento">Reparo e Reaproveitamento</a> para trocar peças.</li>
@@ -392,7 +394,7 @@
           <tr><td>Sangramento</td><td>5</td><td>2 de dano por stack no fim do turno</td><td>Perde 1 por turno. Costurar Tecido ou cuidado médico remove.</td></tr>
           <tr><td>Veneno</td><td>5</td><td>2 de dano por stack no fim do turno. Com 3 ou mais, −1 nos confrontos físicos</td><td>Perde 1 por turno. Antídoto ou cuidado médico remove.</td></tr>
           <tr><td>Congelamento</td><td>3</td><td>−1 casa de movimento por stack. No 3º, imobiliza por 1 turno e zera</td><td>Katon ou uma ação para quebrar o gelo.</td></tr>
-          <tr><td>Exaustão</td><td>3</td><td>+20% no custo em VIG e em CH por stack</td><td>Não sai com o tempo. Pílula de Stamina, Bento D ou melhor, ou Iryōjutsu.</td></tr>
+          <tr><td>Exaustão</td><td>3</td><td>+20% no custo em VIG e em CH por stack</td><td>Não sai com o tempo. Pílula de Stamina, Bento D ou melhor (D e C tiram 1, B tira 2, A e S tiram todos), ou Iryōjutsu.</td></tr>
           <tr><td>Instabilidade de Chakra</td><td>3</td><td>+20% no custo em CH por stack. No 3º, −1 situacional de CTR em precisão e sustentação</td><td>Não sai com o tempo. Pílula de Chakra, Transferência de Chakra ou Iryōjutsu.</td></tr>
         </tbody></table></div>
         <h3>Quantos stacks entram</h3>
@@ -522,7 +524,7 @@
         <h4>Exemplo de furtividade contra um Jutsu Sensor</h4>
         <p>Um ninja evita ser visto ou ouvido pelos guardas, mas entra no alcance de um Jutsu Sensor ativo que capta assinaturas de chakra. O sensor pode percebê-lo conforme a área coberta, a duração e as condições da técnica. A ficha do Jutsu diz se ele detecta presença, direção ou localização. Se houver ocultação de chakra, compare as fichas. Quando elas deixarem a interação em aberto, a ADM decide o confronto.</p>
         <h3>Projétil contra esquiva</h3><p>O atacante tem TEC 330 (+2) e recebe −2 de vento: fica em 0. O defensor tem TEC 250 (+1). A margem é −1: sem outra vantagem, é raspão e passa metade do dano. Precisão, Mira, cobertura e a defesa escolhida ainda são verificadas.</p>
-        <h3>Golpe com arma</h3><p>A atacante tem TEC 420 (+3), AGI 180 e uma tantō B. O alvo tem TEC 260 (+1) e um conjunto C intacto (DEF 15). Margem 2: acerto pleno. O golpe comum causa 24 + 18 = 42, a armadura tira 15 e passam <b>27 HP</b>. Se a arma causar Sangramento, entra 1 stack.</p>
+        <h3>Golpe com arma</h3><p>A atacante tem TEC 420 (+3), AGI 180 e uma tantō B. O alvo tem TEC 260 (+1) e um conjunto C intacto (DEF 15). Margem 2: acerto pleno. O golpe comum causa 22 + 18 = 40, a armadura tira 15 e passam <b>25 HP</b>. Se a arma causar Sangramento, entra 1 stack.</p>
         <h3>Jutsu contra Jutsu</h3><p>Um Katon com POT +4 enfrenta um Suiton com POT +2. A diferença inicial é dois, mas elemento, Rank, domínio e propriedades ainda podem alterar a colisão.</p>
         <h3>Genjutsu</h3><p>CTR +3 enfrenta ESP +2. O usuário começa com um patamar de vantagem; perceber o efeito, domínio e Skills de ruptura continuam relevantes.</p>
       </section>

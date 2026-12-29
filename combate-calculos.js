@@ -55,6 +55,9 @@ export const danoDesarmado = 10;
 export const danoBaseArma = { E:12, D:16, C:20, B:24, A:28, S:32 };
 export const bonusTecnicaArma = { E:2, D:4, C:6, B:8, A:10, S:12 };
 export const custoGolpe = { punho:3, leve:3, media:4, pesada:5 };  // Vigor
+// O peso muda a base da arma: leve bate 2 a menos, pesada 4 a mais.
+export const ajustePeso = { leve:-2, media:0, pesada:4 };
+export const baseDaArma = (rank, classe) => danoBaseArma[rank] + ajustePeso[classe];
 export const commonHit = (base, attribute) => base + Math.floor(points(attribute) / 10);
 
 // Arma leve usa AGI, pesada usa FOR, média usa o maior dos dois.

@@ -114,10 +114,21 @@ test("armadura: tórax + 3, metade do golpe, marcas e Akimichi", () => {
   assert.deepEqual([3, 4, 6].map(m => c.estadoDaArmadura(m, 2).nome), ["Intacta", "Avariada", "Rompida"]);
 });
 
+const fold = texto => texto.normalize("NFD").replace(/\p{M}/gu, "");
+test("peso da arma: leve bate 2 a menos, pesada 4 a mais, e a amaldiçoada S ganha 4 em cima da classe", () => {
+  assert.deepEqual(["leve", "media", "pesada"].map(classe => "EDCBAS".split("").map(rank => c.baseDaArma(rank, classe))),
+    [[10, 14, 18, 22, 26, 30], [12, 16, 20, 24, 28, 32], [16, 20, 24, 28, 32, 36]]);
+  const texto = JSON.stringify(json("mercado-negro.json"), (chave, valor) => {
+    if (valor?.dano_base && valor.ranking === "S") assert.equal(valor.dano_base, c.baseDaArma("S", fold(valor.classe)) + 4, valor.nome);
+    return valor;
+  });
+  assert.ok(texto.includes("Katana da Lua Verde"));
+});
+
 test("catálogo: toda arma e armadura segue a tabela por Rank e mantém os ids", () => {
   const { armas, armaduras } = json("oficios.json");
   for (const arma of armas.filter(a => a.dano_base)) {
-    assert.deepEqual([arma.dano_base, arma.bonus_tecnica], [c.danoBaseArma[arma.rank], c.bonusTecnicaArma[arma.rank]], arma.nome);
+    assert.deepEqual([arma.dano_base, arma.bonus_tecnica], [c.baseDaArma(arma.rank, fold(arma.classe)), c.bonusTecnicaArma[arma.rank]], arma.nome);
     assert.equal(arma.atk, undefined, arma.nome);
   }
   for (const peca of armaduras.filter(a => a.def)) assert.equal(peca.def, (peca.slot === "Tórax" ? c.defesaTorax : c.defesaPeca)[peca.rank], peca.nome);

@@ -3,7 +3,7 @@
 import { BENTO_KM } from "./mapa-provisoes.js?v=rotas1";
 import { itemReferencePrice, ryous } from "./economia-exploracao.js";
 import { buildRecipeBook, describePuppetMaterials, describePuppetRecipe } from "./guia-receitas.js?v=marionetes1";
-import { bonusTecnicaArma, danoBaseArma, defesaPeca, defesaTorax } from "./combate-calculos.js?v=revisao1";
+import { bonusTecnicaArma, baseDaArma, defesaPeca, defesaTorax } from "./combate-calculos.js?v=revisao1";
 import { puppetClans, puppetFrames, puppetModules, puppetRecipes } from "./receitas-marionetes.js?v=1";
 
 const DATA_URL = "data/oficios.json?v=revisao1";
@@ -219,9 +219,9 @@ const barrasDe = a => a.ingredientes.find(i => i.papel === "metal")?.qtd ?? 0;
 function armasTabela() {
   const lista = data.armas.filter(passes);
   return `<h2>Dano das armas</h2>
-    <p>Golpe comum: <b>dano da arma + atributo ÷ 10</b>. Técnica com arma: <b>golpe do rank + atributo ÷ 8 + bônus da arma</b>. Leve usa AGI, média usa o maior entre FOR e AGI, pesada usa FOR. Cada golpe comum gasta 3 de Vigor com arma leve, 4 com média e 5 com pesada. <a href="regras.html#equipamentos">Regra completa</a>.</p>
-    <table class="craft"><thead><tr><th>Rank</th><th>Golpe comum</th><th>Bônus em técnica</th></tr></thead><tbody>
-    ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td><td>${danoBaseArma[r]}</td><td>+${bonusTecnicaArma[r]}</td></tr>`).join("")}</tbody></table>
+    <p>Golpe comum: <b>dano da arma + atributo ÷ 10</b>. Técnica com arma: <b>golpe do rank + atributo ÷ 8 + bônus da arma</b>. Leve usa AGI, média usa o maior entre FOR e AGI, pesada usa FOR. Arma leve bate 2 a menos que a média e a pesada 4 a mais; a pesada em acerto pleno deixa 2 marcas na armadura. Cada golpe comum gasta 3 de Vigor com arma leve, 4 com média e 5 com pesada. <a href="regras.html#equipamentos">Regra completa</a>.</p>
+    <table class="craft"><thead><tr><th>Rank</th><th>Leve</th><th>Média</th><th>Pesada</th><th>Bônus em técnica</th></tr></thead><tbody>
+    ${RANKS_EQ.map(r => `<tr><td>${rankTag(r)}</td><td>${baseDaArma(r, "leve")}</td><td>${baseDaArma(r, "media")}</td><td>${baseDaArma(r, "pesada")}</td><td>+${bonusTecnicaArma[r]}</td></tr>`).join("")}</tbody></table>
     <p><small>Leves: kunai, shuriken, senbon, fukiya, tantō, sai, kama, jitte, kakute, tekko-kagi, makibishi. Médias: katana, wakizashi, tessen, hankyū, yumi, fūma shuriken, kusari-fundo, kusarigama, machado de mão, espada longa, nabarashi. Pesadas: mori, yari, nodachi, naginata, kanabō, ōtsuchi, maça com espinhos, besta, foice de lâmina dupla, espada pesada, machado gigante, espada colossal, canhão naval.</small></p>
     <h2>Todas as armas</h2>
     <div class="table-scroll"><table class="craft"><thead><tr><th>Arma</th><th>Tipo</th><th>Rank</th><th>Classe</th><th>Dano</th><th>Em técnica</th><th>Golpe</th><th>Barras</th><th>Peso</th><th>Alcance</th><th>Efeito</th></tr></thead><tbody>

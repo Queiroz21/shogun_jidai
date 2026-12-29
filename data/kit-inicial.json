@@ -121,7 +121,7 @@
      "type": "Armas",
      "sprite": "arma-kama-presa-riscada",
      "peso_kg": 0.6,
-     "resumo": "Kama · dano 16 · leve · 0.6 kg",
+     "resumo": "Kama · dano 14 · leve · 0.6 kg",
      "descricao": "Foice curta de lavrador com a presa do javali como lâmina. Corta mato e garganta com o mesmo gesto.",
      "propriedade": "Ceifar: +1 para abrir caminho na mata e +1 de dano contra animais."
     },
@@ -132,7 +132,7 @@
      "type": "Armas",
      "sprite": "arma-tanto-anel-de-cobra",
      "peso_kg": 0.4,
-     "resumo": "Tantō · dano 16 · leve · 0.4 kg",
+     "resumo": "Tantō · dano 14 · leve · 0.4 kg",
      "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
      "propriedade": "Picada: 1x por cena, o acerto pleno aplica +1 de Veneno."
     }
@@ -205,7 +205,7 @@
      "type": "Armas",
      "sprite": "arma-kama-presa-riscada",
      "peso_kg": 0.6,
-     "resumo": "Kama · dano 16 · leve · 0.6 kg",
+     "resumo": "Kama · dano 14 · leve · 0.6 kg",
      "descricao": "Foice curta de lavrador com a presa do javali como lâmina. Corta mato e garganta com o mesmo gesto.",
      "propriedade": "Ceifar: +1 para abrir caminho na mata e +1 de dano contra animais."
     },
@@ -216,7 +216,7 @@
      "type": "Armas",
      "sprite": "arma-tanto-anel-de-cobra",
      "peso_kg": 0.4,
-     "resumo": "Tantō · dano 16 · leve · 0.4 kg",
+     "resumo": "Tantō · dano 14 · leve · 0.4 kg",
      "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
      "propriedade": "Picada: 1x por cena, o acerto pleno aplica +1 de Veneno."
     }
@@ -289,7 +289,7 @@
      "type": "Armas",
      "sprite": "arma-kama-presa-riscada",
      "peso_kg": 0.6,
-     "resumo": "Kama · dano 16 · leve · 0.6 kg",
+     "resumo": "Kama · dano 14 · leve · 0.6 kg",
      "descricao": "Foice curta de lavrador com a presa do javali como lâmina. Corta mato e garganta com o mesmo gesto.",
      "propriedade": "Ceifar: +1 para abrir caminho na mata e +1 de dano contra animais."
     },
@@ -300,7 +300,7 @@
      "type": "Armas",
      "sprite": "arma-tanto-anel-de-cobra",
      "peso_kg": 0.4,
-     "resumo": "Tantō · dano 16 · leve · 0.4 kg",
+     "resumo": "Tantō · dano 14 · leve · 0.4 kg",
      "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
      "propriedade": "Picada: 1x por cena, o acerto pleno aplica +1 de Veneno."
     }
@@ -373,7 +373,7 @@
      "type": "Armas",
      "sprite": "arma-sai-espinha-azul",
      "peso_kg": 0.6,
-     "resumo": "Sai · dano 16 · leve · 0.6 kg",
+     "resumo": "Sai · dano 14 · leve · 0.6 kg",
      "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
      "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."
     },
@@ -457,7 +457,7 @@
      "type": "Armas",
      "sprite": "arma-sai-espinha-azul",
      "peso_kg": 0.6,
-     "resumo": "Sai · dano 16 · leve · 0.6 kg",
+     "resumo": "Sai · dano 14 · leve · 0.6 kg",
      "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
      "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."
     },
@@ -541,7 +541,7 @@
      "type": "Armas",
      "sprite": "arma-sai-espinha-azul",
      "peso_kg": 0.6,
-     "resumo": "Sai · dano 16 · leve · 0.6 kg",
+     "resumo": "Sai · dano 14 · leve · 0.6 kg",
      "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
      "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."
     },
@@ -636,7 +636,7 @@
      "type": "Armas",
      "sprite": "arma-fukiya-asa-do-crepusculo",
      "peso_kg": 0.4,
-     "resumo": "Fukiya · dano 16 · leve · 0.4 kg",
+     "resumo": "Fukiya · dano 14 · leve · 0.4 kg",
      "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
      "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar."
     }
@@ -720,7 +720,7 @@
      "type": "Armas",
      "sprite": "arma-fukiya-asa-do-crepusculo",
      "peso_kg": 0.4,
-     "resumo": "Fukiya · dano 16 · leve · 0.4 kg",
+     "resumo": "Fukiya · dano 14 · leve · 0.4 kg",
      "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
      "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar."
     }
@@ -804,7 +804,7 @@
      "type": "Armas",
      "sprite": "arma-fukiya-asa-do-crepusculo",
      "peso_kg": 0.4,
-     "resumo": "Fukiya · dano 16 · leve · 0.4 kg",
+     "resumo": "Fukiya · dano 14 · leve · 0.4 kg",
      "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
      "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar."
     }
@@ -877,7 +877,7 @@
      "type": "Armas",
      "sprite": "arma-tekko-kagi-garra-de-carcara",
      "peso_kg": 0.5,
-     "resumo": "Tekko-kagi · dano 16 · leve · 0.5 kg",
+     "resumo": "Tekko-kagi · dano 14 · leve · 0.5 kg",
      "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
      "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima."
     },
@@ -888,7 +888,7 @@
      "type": "Armas",
      "sprite": "arma-senbon-agulha-da-nevoa",
      "peso_kg": 0.2,
-     "resumo": "Senbon · dano 16 · leve · 0.2 kg",
+     "resumo": "Senbon · dano 14 · leve · 0.2 kg",
      "descricao": "Agulhas finas de osso tingidas com veneno de serpente cinza. Somem na neblina dos picos.",
      "propriedade": "Ponto Vital: o acerto tira 1 de movimento do alvo por 2 turnos."
     }
@@ -961,7 +961,7 @@
      "type": "Armas",
      "sprite": "arma-tekko-kagi-garra-de-carcara",
      "peso_kg": 0.5,
-     "resumo": "Tekko-kagi · dano 16 · leve · 0.5 kg",
+     "resumo": "Tekko-kagi · dano 14 · leve · 0.5 kg",
      "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
      "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima."
     },
@@ -972,7 +972,7 @@
      "type": "Armas",
      "sprite": "arma-senbon-agulha-da-nevoa",
      "peso_kg": 0.2,
-     "resumo": "Senbon · dano 16 · leve · 0.2 kg",
+     "resumo": "Senbon · dano 14 · leve · 0.2 kg",
      "descricao": "Agulhas finas de osso tingidas com veneno de serpente cinza. Somem na neblina dos picos.",
      "propriedade": "Ponto Vital: o acerto tira 1 de movimento do alvo por 2 turnos."
     }
@@ -1045,7 +1045,7 @@
      "type": "Armas",
      "sprite": "arma-tekko-kagi-garra-de-carcara",
      "peso_kg": 0.5,
-     "resumo": "Tekko-kagi · dano 16 · leve · 0.5 kg",
+     "resumo": "Tekko-kagi · dano 14 · leve · 0.5 kg",
      "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
      "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima."
     },
@@ -1056,7 +1056,7 @@
      "type": "Armas",
      "sprite": "arma-senbon-agulha-da-nevoa",
      "peso_kg": 0.2,
-     "resumo": "Senbon · dano 16 · leve · 0.2 kg",
+     "resumo": "Senbon · dano 14 · leve · 0.2 kg",
      "descricao": "Agulhas finas de osso tingidas com veneno de serpente cinza. Somem na neblina dos picos.",
      "propriedade": "Ponto Vital: o acerto tira 1 de movimento do alvo por 2 turnos."
     }
@@ -1129,7 +1129,7 @@
      "type": "Armas",
      "sprite": "arma-kama-lasca-de-quartzo",
      "peso_kg": 0.6,
-     "resumo": "Kama · dano 16 · leve · 0.6 kg",
+     "resumo": "Kama · dano 14 · leve · 0.6 kg",
      "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
      "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra."
     },
@@ -1140,7 +1140,7 @@
      "type": "Armas",
      "sprite": "arma-kunai-pena-de-poeira",
      "peso_kg": 0.3,
-     "resumo": "Kunai · dano 16 · leve · 0.3 kg",
+     "resumo": "Kunai · dano 14 · leve · 0.3 kg",
      "descricao": "Kunai com cauda de penas de coruja-do-cânion. Voa em silêncio sobre o pedregal.",
      "propriedade": "Voo Silencioso: o arremesso não revela onde você está."
     }
@@ -1213,7 +1213,7 @@
      "type": "Armas",
      "sprite": "arma-kama-lasca-de-quartzo",
      "peso_kg": 0.6,
-     "resumo": "Kama · dano 16 · leve · 0.6 kg",
+     "resumo": "Kama · dano 14 · leve · 0.6 kg",
      "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
      "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra."
     },
@@ -1224,7 +1224,7 @@
      "type": "Armas",
      "sprite": "arma-kunai-pena-de-poeira",
      "peso_kg": 0.3,
-     "resumo": "Kunai · dano 16 · leve · 0.3 kg",
+     "resumo": "Kunai · dano 14 · leve · 0.3 kg",
      "descricao": "Kunai com cauda de penas de coruja-do-cânion. Voa em silêncio sobre o pedregal.",
      "propriedade": "Voo Silencioso: o arremesso não revela onde você está."
     }
@@ -1297,7 +1297,7 @@
      "type": "Armas",
      "sprite": "arma-kama-lasca-de-quartzo",
      "peso_kg": 0.6,
-     "resumo": "Kama · dano 16 · leve · 0.6 kg",
+     "resumo": "Kama · dano 14 · leve · 0.6 kg",
      "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
      "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra."
     },
@@ -1308,7 +1308,7 @@
      "type": "Armas",
      "sprite": "arma-kunai-pena-de-poeira",
      "peso_kg": 0.3,
-     "resumo": "Kunai · dano 16 · leve · 0.3 kg",
+     "resumo": "Kunai · dano 14 · leve · 0.3 kg",
      "descricao": "Kunai com cauda de penas de coruja-do-cânion. Voa em silêncio sobre o pedregal.",
      "propriedade": "Voo Silencioso: o arremesso não revela onde você está."
     }
@@ -1381,7 +1381,7 @@
      "type": "Armas",
      "sprite": "arma-tekko-kagi-garra-de-carcara",
      "peso_kg": 0.5,
-     "resumo": "Tekko-kagi · dano 16 · leve · 0.5 kg",
+     "resumo": "Tekko-kagi · dano 14 · leve · 0.5 kg",
      "descricao": "Garras presas a uma luva de couro de cabrito. Servem para escalar paredões e para rasgar.",
      "propriedade": "Escalar e Rasgar: escala paredões sem teste até rank D; +1 de dano atacando de cima."
     },
@@ -1392,7 +1392,7 @@
      "type": "Armas",
      "sprite": "arma-fukiya-asa-do-crepusculo",
      "peso_kg": 0.4,
-     "resumo": "Fukiya · dano 16 · leve · 0.4 kg",
+     "resumo": "Fukiya · dano 14 · leve · 0.4 kg",
      "descricao": "Zarabatana de cana do oásis com dardos de pena de coruja. Arma de quem caça ao pôr do sol.",
      "propriedade": "Crepúsculo: ao entardecer e à noite, +1 para acertar."
     }
@@ -1465,7 +1465,7 @@
      "type": "Armas",
      "sprite": "arma-tanto-anel-de-cobra",
      "peso_kg": 0.4,
-     "resumo": "Tantō · dano 16 · leve · 0.4 kg",
+     "resumo": "Tantō · dano 14 · leve · 0.4 kg",
      "descricao": "Punhal com cabo enrolado em anéis de pele e uma presa oca de cobra presa na ponta.",
      "propriedade": "Picada: 1x por cena, o acerto pleno aplica +1 de Veneno."
     },
@@ -1476,7 +1476,7 @@
      "type": "Armas",
      "sprite": "arma-sai-espinha-azul",
      "peso_kg": 0.6,
-     "resumo": "Sai · dano 16 · leve · 0.6 kg",
+     "resumo": "Sai · dano 14 · leve · 0.6 kg",
      "descricao": "Par de sai com as guardas de espinha de peixe-dardo. Prendem lâminas como uma rede.",
      "propriedade": "Prender Lâmina: 1x por cena, desarma quem luta com espada ou faca."
     }
@@ -1560,7 +1560,7 @@
      "type": "Armas",
      "sprite": "arma-kama-lasca-de-quartzo",
      "peso_kg": 0.6,
-     "resumo": "Kama · dano 16 · leve · 0.6 kg",
+     "resumo": "Kama · dano 14 · leve · 0.6 kg",
      "descricao": "Foice curta com lâmina de casca de besouro-de-quartzo, afiada como vidro.",
      "propriedade": "Fio de Cristal: +1 de dano contra carapaças e criaturas de pedra."
     }

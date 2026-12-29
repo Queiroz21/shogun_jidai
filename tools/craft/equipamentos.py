@@ -516,7 +516,7 @@ W = [
 
 # ------------------------------------------------------------------ DANO, DEF e PESO (revisão sistêmica de 29/12/2026)
 # Golpe comum: dano_base + atributo ÷ 10. Técnica com arma: golpe do rank + atributo ÷ 8 + bonus_tecnica.
-# Leve usa AGI, média usa o maior entre FOR e AGI, pesada usa FOR. O dano vem do rank; a classe muda o atributo e o Vigor (3, 4 ou 5).
+# Leve usa AGI, média usa o maior entre FOR e AGI, pesada usa FOR. O dano vem do rank e do peso (leve −2, pesada +4); a classe também muda o atributo e o Vigor (3, 4 ou 5).
 CLASSE_ARMA = {  # forma -> (classe, peso base em kg)
     "kakute": ("leve", 0.1), "senbon": ("leve", 0.2), "shuriken": ("leve", 0.2), "kunai": ("leve", 0.3),
     "fukiya": ("leve", 0.4), "tanto": ("leve", 0.4), "makibishi": ("leve", 0.5), "jitte": ("leve", 0.5),
@@ -530,6 +530,7 @@ CLASSE_ARMA = {  # forma -> (classe, peso base em kg)
     "machadogigante": ("pesada", 6.5), "espadacolossal": ("pesada", 9.0), "canhaonaval": ("pesada", 300.0),
 }
 DANO_BASE = {"E": 12, "D": 16, "C": 20, "B": 24, "A": 28, "S": 32}
+AJUSTE_PESO = {"leve": -2, "média": 0, "pesada": 4}
 BONUS_TECNICA = {"E": 2, "D": 4, "C": 6, "B": 8, "A": 10, "S": 12}
 ATRIBUTO_DANO = {"leve": "AGI", "média": "FOR ou AGI", "pesada": "FOR"}
 GOLPE = {forma: golpe for golpe, formas in {
@@ -548,7 +549,7 @@ PESO_RANK_ARMADURA = {"E": 1.0, "D": 1.2, "C": 1.5, "B": 1.7, "A": 1.8, "S": 1.8
 
 def arma_stats(forma, rank):
     classe, peso = CLASSE_ARMA[forma]
-    return {"dano_base": DANO_BASE[rank], "bonus_tecnica": BONUS_TECNICA[rank], "classe": classe,
+    return {"dano_base": DANO_BASE[rank] + AJUSTE_PESO[classe], "bonus_tecnica": BONUS_TECNICA[rank], "classe": classe,
             "atributo_dano": ATRIBUTO_DANO[classe], "tipo_golpe": GOLPE[forma], "peso_kg": round(peso * PESO_RANK_ARMA[rank], 1)}
 
 

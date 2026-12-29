@@ -1,6 +1,6 @@
 import {
-  acrescimoChakra, acrescimoVigor, ajusteDeCusto, atributoDaArma, barrierImpact, bonusTecnicaArma, commonHit, confronto, custoFinal, custoGolpe,
-  danoBaseArma, danoDesarmado, defesaAkimichi, defesaComDesgaste, defesaDoSet, defesaPeca, defesaTorax, elementalMultiplier, estadoDaArmadura,
+  acrescimoChakra, acrescimoVigor, ajusteDeCusto, atributoDaArma, barrierImpact, baseDaArma, bonusTecnicaArma, commonHit, confronto, custoFinal, custoGolpe,
+  danoDesarmado, defesaAkimichi, defesaComDesgaste, defesaDoSet, defesaPeca, defesaTorax, elementalMultiplier, estadoDaArmadura,
   guardReduction, hitDamage, kawarimiOutcome, mod, modTec, payJutsu, physicalReduction, rankByLevel, roundCombat, splitBunshin, techniqueBonus, vigorCost
 } from "./combate-calculos.js?v=revisao1";
 import { ranks } from "./expedicoes-modelo.js?v=revisao1";
@@ -194,7 +194,7 @@ export function renderCombatProfile(ficha, skills = [], bag = null, salvarDesgas
     const fist = commonHit(0, base.for), bodyBonus = techniqueBonus(base.for);
     const owned = weapon.value.startsWith("bolsa:") ? bagWeapons[Number(weapon.value.slice(6))] : null;
     const weaponClass = owned?.equip.classe ?? weapon.value;
-    const weaponBase = owned?.equip.dano ?? danoBaseArma[rank.value];
+    const weaponBase = owned?.equip.dano ?? baseDaArma(rank.value, weaponClass);
     const weaponBonus = owned?.equip.tecnica ?? bonusTecnicaArma[rank.value];
     const { sigla, pontos } = atributoDaArma(weaponClass, base);
     const armedHit = strike + techniqueBonus(pontos) + weaponBonus;
