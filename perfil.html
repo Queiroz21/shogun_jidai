@@ -591,11 +591,12 @@ height: auto;
   </div>
   <section class="attributes-section" id="ficha-reset" hidden></section>
   <section class="attributes-section" id="initial-attributes-setup" hidden>
-    <h2>Definir atributos iniciais</h2>
+    <h2>Distribuir atributos</h2>
+    <p id="base-aviso"></p>
     <p id="base-saldo" aria-live="polite"></p>
     <div id="base-grid" class="base-grid"></div>
     <p id="base-recursos"></p>
-    <button id="save-initial-attributes" class="btn-save-attr" type="button">Salvar distribuição inicial</button>
+    <button id="save-initial-attributes" class="btn-save-attr" type="button">Salvar atributos</button>
     <p id="initial-attributes-feedback" role="status"></p>
   </section>
   <section class="attributes-section" id="level-attributes-setup" style="scroll-margin-top:5rem" hidden></section>
@@ -1021,7 +1022,8 @@ if (!legacyFrozen) {
   setupLevelAttributes(fichaACarregar);
   const irParaDistribuicao = () => {
     selectProfileTab("ficha", { updateHash:location.hash !== "#level-attributes-setup" });
-    document.getElementById("level-attributes-setup").scrollIntoView({ behavior: "smooth" });
+    const inicial = document.getElementById("initial-attributes-setup");
+    (inicial.hidden ? document.getElementById("level-attributes-setup") : inicial).scrollIntoView({ behavior: "smooth" });
   };
   if (location.hash === "#level-attributes-setup") irParaDistribuicao();
   else avisarSubidaDeNivel(fichaACarregar, userData, irParaDistribuicao);
@@ -1137,6 +1139,10 @@ function setupDeferredAttributes(fichaId) {
   // Os 100 iniciais e os pontos de nível aparecem juntos. Os de nível podem ficar para depois.
   const nivel = Math.max(1, Number(userData.nivel) || 1), total = pontosIniciais + (nivel - 1) * pontosPorAvanco;
   setupBaseAttributes({ total, cla:userData.cla, nivel });
+  document.getElementById("base-aviso").textContent = `Seus atributos estão em 0 até você salvar. Você tem ${total} pontos para distribuir aqui${nivel > 1 ? `: ${pontosIniciais} iniciais e ${total - pontosIniciais} de nível` : ""}.`;
+  // Sobe para o começo da aba: abaixo da tabela zerada e do reset, o jogador não via o painel.
+  panel.parentElement.prepend(panel);
+  if (userData.resetAtributos) setTimeout(() => panel.scrollIntoView({ block:"center" }), 400);
   button.onclick = async () => {
     const values = readBaseAttributes(), numeros = Object.values(values);
     const soma = numeros.reduce((a, b) => a + b, 0);
