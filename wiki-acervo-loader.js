@@ -111,6 +111,7 @@ export function loadWikiCatalog() {
     if (typeof huntingSensorySkills === "undefined") await loadScript("wiki-skills-caca-sensorial.js?v=1");
     if (typeof jutsuPerks === "undefined") await loadScript("wiki-perks.js?v=pacote3");
     if (typeof articles === "undefined" || !Array.isArray(articles)) await loadScript("wiki-artigos.js?v=chamar1");
+    if (typeof lotePerksRevisado === "undefined") await loadScript("wiki-skills-lote-revisado.js?v=perks77");
     if (!Array.isArray(articles)) throw new Error("Não foi possível inicializar os artigos da Wiki.");
     await addCreatedJutsus();
     return { articles, styleGuides };
