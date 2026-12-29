@@ -196,7 +196,8 @@ export function readBaseAttributes() {
   ]));
 }
 
-export function setupBaseAttributes() {
+// Na criação são os 100 iniciais; no perfil (depois do reset) entram também os pontos de nível.
+export function setupBaseAttributes({ total = pontosIniciais, cla, nivel = 1 } = {}) {
   const grid = document.getElementById("base-grid");
   if (!grid) return;
   for (const [id, name] of Object.entries(atributosBase)) {
@@ -204,7 +205,7 @@ export function setupBaseAttributes() {
     label.htmlFor = `base-${id}`;
     label.textContent = `${id.toUpperCase()} — ${name}`;
     const input = document.createElement("input");
-    Object.assign(input, { id: `base-${id}`, type: "number", min: 0, max: pontosIniciais, step: 1, value: 0 });
+    Object.assign(input, { id: `base-${id}`, type: "number", min: 0, max: total, step: 1, value: 0 });
     const field = document.createElement("div");
     const help = document.createElement("details");
     help.className = "attribute-help";
@@ -219,15 +220,15 @@ export function setupBaseAttributes() {
   }
   const refresh = () => {
     const values = readBaseAttributes();
-    const spare = pontosIniciais - totalDistribuido(values);
+    const spare = total - totalDistribuido(values);
     const invalid = Object.entries(values).filter(([, value]) => Number.isFinite(value) && (value < 0 || !Number.isInteger(value)));
     document.getElementById("base-saldo").textContent = invalid.length
-      ? `Valor inválido em ${invalid.map(([id]) => id.toUpperCase()).join(", ")}: use só números inteiros de 0 a ${pontosIniciais}.`
+      ? `Valor inválido em ${invalid.map(([id]) => id.toUpperCase()).join(", ")}: use só números inteiros de 0 a ${total}.`
       : Number.isFinite(spare)
-      ? spare >= 0 ? `${spare} de ${pontosIniciais} pontos disponíveis.` : `Distribuição excedida em ${-spare} pontos.`
+      ? spare >= 0 ? `${spare} de ${total} pontos disponíveis.` : `Distribuição excedida em ${-spare} pontos.`
       : "Preencha os oito valores. Use 0 para um atributo sem investimento.";
     document.getElementById("base-recursos").textContent = Number.isFinite(spare) && !invalid.length
-      ? Object.entries(recursosDaFicha(values, { cla:document.getElementById("claSelect")?.value, nivel:1 })).map(([name, value]) => `${name} ${value}`).join(" · ")
+      ? Object.entries(recursosDaFicha(values, { cla:cla ?? document.getElementById("claSelect")?.value, nivel })).map(([name, value]) => `${name} ${value}`).join(" · ")
       : "";
   };
   grid.addEventListener("input", refresh);
@@ -236,7 +237,7 @@ export function setupBaseAttributes() {
   grid.addEventListener("change", event => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || !Number.isFinite(input.valueAsNumber)) return;
-    const fixed = Math.min(pontosIniciais, Math.max(0, Math.trunc(input.valueAsNumber)));
+    const fixed = Math.min(total, Math.max(0, Math.trunc(input.valueAsNumber)));
     if (fixed !== input.valueAsNumber) { input.value = fixed; refresh(); }
   });
   refresh();

@@ -1,5 +1,5 @@
 // Botões "Resetar atributos" e "Resetar Perks" da ficha. Cada um vale uma vez, até o prazo (reset-prazo.js).
-import { atributosBase } from "./ficha-base.js?v=revisao1";
+import { atributosBase, pontosIniciais, pontosPorAvanco } from "./ficha-base.js?v=revisao1";
 import { PRAZO_TEXTO, resetAberto } from "./reset-prazo.js?v=1";
 
 // Habilidades que a ficha ganha de graça (dōjutsu do clã e linhagem física): ficam, no nível 1.
@@ -25,7 +25,7 @@ export function renderResets(area, ficha, { gravar, agora, depois = () => locati
   const perks = perksResetadas(ficha);
   const opcoes = [
     { id:"reset-atributos", rotulo:"Resetar atributos", usado:ficha.resetAtributos, pode:temAtributos,
-      pergunta:"Zerar os 8 atributos para distribuir tudo de novo? Só dá para fazer uma vez.",
+      pergunta:`Zerar os 8 atributos para distribuir de novo os ${pontosIniciais + (Math.max(1, Number(ficha.nivel) || 1) - 1) * pontosPorAvanco} pontos (iniciais e de nível)? Só dá para fazer uma vez.`,
       campos:() => ({ atributosBase:Object.fromEntries(Object.keys(atributosBase).map(id => [id, 0])), resetAtributos:agora() }) },
     { id:"reset-perks", rotulo:"Resetar Perks", usado:ficha.resetPerks, pode:perks.devolvidas > 0,
       pergunta:`Tirar as Perks compradas e voltar a ter ${perks.pontos} ponto(s) para gastar? Só dá para fazer uma vez.`,

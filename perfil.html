@@ -829,7 +829,7 @@ height: auto;
 
 <script src="site-header.js?v=menu-fixo1"></script>
 <script type="module">
-import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=revisao1";
+import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=nivel1";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { atributosBase, distribuicaoInicialValida, dobraChakra, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=revisao1";
@@ -842,7 +842,7 @@ import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFi
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=revisao1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=revisao1";
 import { setupArmadilhas } from "./perfil-armadilhas.js?v=revisao1";
-import { renderResets } from "./reset-ficha.js?v=1";
+import { renderResets } from "./reset-ficha.js?v=2";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=ritmo1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
@@ -1134,16 +1134,29 @@ function setupDeferredAttributes(fichaId) {
   const button = document.getElementById("save-initial-attributes");
   const feedback = document.getElementById("initial-attributes-feedback");
   panel.hidden = false;
-  setupBaseAttributes();
+  // Os 100 iniciais e os pontos de nível aparecem juntos. Os de nível podem ficar para depois.
+  const nivel = Math.max(1, Number(userData.nivel) || 1), total = pontosIniciais + (nivel - 1) * pontosPorAvanco;
+  setupBaseAttributes({ total, cla:userData.cla, nivel });
   button.onclick = async () => {
-    const values = readBaseAttributes();
-    if (!distribuicaoInicialValida(values)) {
-      feedback.textContent = `Distribua exatamente ${pontosIniciais} pontos inteiros.`;
+    const values = readBaseAttributes(), numeros = Object.values(values);
+    const soma = numeros.reduce((a, b) => a + b, 0);
+    if (!numeros.every(v => Number.isInteger(v) && v >= 0) || soma < pontosIniciais || soma > total) {
+      feedback.textContent = total > pontosIniciais ? `Distribua de ${pontosIniciais} a ${total} pontos inteiros.` : `Distribua exatamente ${pontosIniciais} pontos inteiros.`;
       return;
     }
     button.disabled = true;
     try {
-      await updateDoc(doc(db, "fichas", fichaId), { atributosBase: values });
+      // O banco grava em duas etapas: primeiro os 100 iniciais, depois os pontos de nível.
+      let falta = pontosIniciais;
+      const iniciais = Object.fromEntries(Object.entries(values).map(([id, v]) => {
+        const parte = Math.min(v, falta);
+        falta -= parte;
+        return [id, parte];
+      }));
+      const ficha = doc(db, "fichas", fichaId);
+      await updateDoc(ficha, { atributosBase: iniciais });
+      userData.atributosBase = iniciais;
+      if (soma > pontosIniciais) await updateDoc(ficha, { atributosBase: values });
       userData.atributosBase = values;
       renderAttributeSheet();
       renderInuzukaCao();
@@ -1151,7 +1164,7 @@ function setupDeferredAttributes(fichaId) {
       setupLevelAttributes(fichaId);
     } catch (error) {
       console.error("Falha ao salvar atributos iniciais", error);
-      feedback.textContent = "Não foi possível salvar. Recarregue a página e tente novamente.";
+      feedback.textContent = "Não foi possível salvar tudo. Recarregue a página e tente novamente.";
     } finally {
       button.disabled = false;
     }
