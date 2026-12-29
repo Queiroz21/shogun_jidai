@@ -524,6 +524,7 @@ function renderHome() {
     ["Skills", "Habilidades do personagem e seus estágios", "#skills"],
     ["Regras", "Atributos, Chakra, combate e penalidades", "regras.html"],
     ["Como Era e Como Vai Ser", "O que mudou nas regras de combate", "como-era.html"],
+    ["Dúvidas rápidas", "Respostas curtas de regras, combos, clãs e itens", "duvidas.html"],
     ["Clãs", "Regiões, passivas e Jutsus de cada clã", "clas.html"],
     ["História", "O cenário e o lugar do seu personagem", "historia.html"],
     ["Expedições", "Como sair para caçar, pescar e coletar", "exploracao.html#expedicoes"],

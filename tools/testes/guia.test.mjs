@@ -96,7 +96,7 @@ test("dúvidas básicas de jogador chegam ao topo da busca da IA, com páginas q
   for (const [titulo, url, resposta] of guiaDoJogador) {
     const [pagina, ancora] = url.split("#");
     const html = fs.readFileSync(new URL(pagina.split("?")[0], raiz), "utf8");
-    if (ancora && !["oficios.html", "craft.html"].includes(pagina)) assert.ok(html.includes(`id="${ancora}"`), url);
+    if (ancora && !["oficios.html", "craft.html", "clas.html"].includes(pagina)) assert.ok(html.includes(`id="${ancora}"`), url);
     assert.ok(resposta.length <= 1250, `${titulo}: ${resposta.length}`);
   }
   const esperado = {
@@ -116,6 +116,52 @@ test("dúvidas básicas de jogador chegam ao topo da busca da IA, com páginas q
   const pocoes = ler("oficios.json").pocoes.map(({ funcao }) => funcao).join("\n");
   for (const trecho of ["12 HP inst", "24 HP inst", "45 HP no total", "75 HP no total", "130 HP no total", "125 HP no total", "Recupera 12 CH", "Recupera 20 VIG", "30 CH + 45 VIG no total", "35 HP + 32 CH + 40 VIG", "56 CH + 80 VIG", "150 HP + 64 CH + 100 VIG", "14 HP no total", "54 HP no total", "80 HP no total", "135 HP no total", "160 HP no total", "175 HP no total", "15 CH no total"]) assert.ok(pocoes.includes(trecho), trecho);
 });
+test("dúvidas de regra: pergunta com as palavras do jogador acha o verbete, e os números batem com as Regras", async () => {
+  const { gruposDeRegra, guiaDasRegras } = await import("../../guia-regras.js");
+  const { guiaDoJogador } = await import("../../guia-jogador.js");
+  const { criarBusca } = await import("../shogunito-ia/worker/src/busca.js");
+  const buscar = criarBusca(JSON.parse(fs.readFileSync(new URL("../shogunito-ia/worker/src/indice.json", import.meta.url), "utf8")));
+  assert.equal(new Set(guiaDoJogador.map(([titulo]) => titulo)).size, guiaDoJogador.length);
+  assert.ok(gruposDeRegra.length >= 5);
+  for (const [titulo, , resposta] of guiaDasRegras) {
+    assert.ok(resposta.length <= 620 && resposta.split("\n").length <= 6, `${titulo}: ${resposta.length}`);
+    assert.doesNotMatch(resposta, /undefined|NaN|null/, titulo);
+    assert.ok(/Trava: /.test(resposta) || /^Ainda não há regra publicada/.test(resposta), titulo);
+  }
+  const esperado = {
+    "tem crítico?":"Crítico", "como funciona o crítico?":"Crítico", "como fica a precisão de 20%?":"Precisão", "preciso rolar d20?":"Dados", "o que é raspão?":"Acerto pleno",
+    "8 portões acumula com as 7 respirações?":"Oito Portões com Sete", "posso usar oito portões com respiração dos sete paraísos?":"Oito Portões com Sete", "posso abrir o 5 portão nível 25?":"Oito Portões", "8 portões com Tsuga":"Oito Portões com jutsu", "oito portões aumenta dano de jutsu?":"Oito Portões com jutsu",
+    "qual o dano no 5º portão?":"Oito Portões: conta", "7 respirações com tsuga pode?":"Sete Respirações com", "exaustão e instabilidade acumulam?":"Exaustão com", "qual a fórmula de HP e dano?":"Fórmulas de combate",
+    "tabela de modificadores":"Escala de mod", "ctr dá desconto de chakra?":"Desconto de Chakra", "desconto em nintaijutsu misto":"Nintaijutsu", "hp da marionete shirogane":"HP de marionete", "qual o hp do cão inuzuka?":"HP e atributos do cão",
+    "teto de armadura":"Teto da armadura", "armadura reduz jutsu?":"Armadura contra", "qual o hp de uma barreira B?":"HP de barreira", "soco de inseto":"Aburame: Soco", "soco com enxame quanto dano?":"Aburame: Soco", "kurosuki ignora quanta defesa?":"Kurosuki", "akimichi ganha quanta DEF?":"Akimichi",
+    "bônus do hayabusa no arremesso":"Hayabusa", "neblina do otenki":"Otenki", "golpe garantido do kubisaki":"Kubisaki", "sakon dobra o tec?":"Sakon", "modo sábio imperfeito vira perfeito?":"Modo Sábio imperfeito",
+    "veneno de frasco acumula stack?":"Frasco", "bento tira instabilidade?":"Bento tira", "pílula de chakra tira exaustão?":"Pílulas", "como tiro a instabilidade?":"Como sai", "quantas marcas quebra a armadura?":"Marcas de desgaste", "quantos stacks um golpe aplica?":"Quantos stacks",
+    "dano da armadilha rank C":"Armadilha: dano", "quanto xp do nível 29 para o 30?":"XP de um nível", "Quantos níveis para pegar lendário em um atributo?":"Quantos níveis para", "Quantos quadrados eu ando por agilidade?":"Quantas casas", "Como eu sei a distância que eu ando por cena?":"Quantas casas", "que nível libera missões de cada rank?":"Rank de missão"
+  };
+  const faltando = Object.entries(esperado).filter(([pergunta, titulo]) => !buscar(pergunta).slice(0, 3).some(t => t.titulo.startsWith(titulo))).map(([pergunta, titulo]) => `${pergunta} -> ${titulo}: ${buscar(pergunta).map(t => t.titulo).join(" | ")}`);
+  assert.deepEqual(faltando, []);
+  const resposta = inicio => guiaDasRegras.find(([titulo]) => titulo.startsWith(inicio))[2];
+  // Os textos fixos repetem as tabelas das páginas.
+  const regras = fs.readFileSync(new URL("../../regras.html", import.meta.url), "utf8");
+  for (const [rank, direto, status, , ] of [["E", 15, 10], ["D", 25, 15], ["C", 40, 25], ["B", 60, 35], ["A", 85, 50], ["S", 120, 70]]) assert.match(regras.replace(/<[^>]+>/g, "|"), new RegExp(`\\|${rank}\\|+${direto}\\|+${status}\\|`));
+  const escala = regras.match(/id="escala"[\s\S]*?<\/section>/)[0], tabela = resposta("Escala de modificadores");
+  const faixas = [...escala.matchAll(/<td>(\d+)[–+](\d*)<\/td><td>([^<]+)<\/td>/g)];
+  assert.equal(faixas.length, 26);
+  for (const [, de, ate, valor] of faixas) assert.ok(tabela.includes(ate ? `${de} a ${ate} ${valor}` : `${de} ou mais ${valor}`), `${de} ${valor}`);
+  const bonecos = ler("clas-marionetes.json");
+  for (const [cla, base] of [["Chikamatsu", "5/10/20/30/40/55"], ["Shirogane", "5/10/15/25/35/50"]]) {
+    const { tabela:{ linhas } } = bonecos[cla].find(({ titulo }) => titulo === "Força de cada boneco");
+    assert.equal(linhas.map(linha => linha[2]).join("/"), base);
+    assert.ok(resposta("HP de marionete").includes(`${cla} ${base}`));
+    for (const [rank, hp] of linhas) assert.ok(resposta("HP de marionete").includes(`${rank} ${hp}`), `${cla} ${rank}`);
+  }
+  assert.match(resposta("Oito Portões com jutsu"), /causa 131\..*= 93\./);
+  assert.match(resposta("Exaustão com"), /\+60%: 64 CH/);
+  assert.match(resposta("Nintaijutsu"), /36 CH e 20 VIG\. Com 1 de Exaustão, 44 CH e 24 VIG/);
+  assert.match(resposta("XP de um nível"), /29 para o 30, 3\.900; do 49 para o 50, 7\.900/);
+  assert.match(resposta("Teto da armadura"), /E 5, D 10, C 15, B 21, A 27, S 36/);
+});
+
 test("afinidade: cada rank demora mais que o anterior, e uma cena de 4.000 XP nunca libera dois animais", async () => {
   const { AFINIDADE_DO_RANK, NIVEL_SABIO, RANKS, levelFromXp, progresso, xpForLevel } = await import("../../invocacoes-arvore.js");
   const custos = RANKS.map(rank => AFINIDADE_DO_RANK[rank]);

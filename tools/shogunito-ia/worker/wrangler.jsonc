@@ -14,7 +14,7 @@
     "MODELO": "@cf/google/gemma-4-26b-a4b-it",
     "NEURONIOS_ENTRADA": "9091",
     "NEURONIOS_SAIDA": "27273",
-    "MAX_SAIDA": "300",
+    "MAX_SAIDA": "450",
     // A Cloudflare dá 10.000 por dia. Parar em 9.500 (95%) deixa folga para diferença de contagem.
     "TETO_NEURONIOS": "9500",
     "POR_PESSOA": "30",

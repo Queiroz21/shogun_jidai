@@ -1,9 +1,9 @@
-import { areaQuery, clanQuery, expeditionAnswer, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=revisao1";
+import { areaQuery, clanQuery, expeditionAnswer, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=regras1";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=revisao1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=revisao1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
 import { puppetClans, puppetWiki } from "./receitas-marionetes.js?v=1";
-import { guiaDoJogador } from "./guia-jogador.js?v=sabio1";
+import { guiaDoJogador } from "./guia-jogador.js?v=regras1";
 import { aiEnabled, askAi, noteAnswer } from "./guia-ia.js?v=historico1";
 import { loadWikiCatalog } from "./wiki-acervo-loader.js?v=revisao1";
 
@@ -303,7 +303,7 @@ export function mountGuide(root, { embedded = false } = {}) {
 
   // A Wiki não traz a resposta: diz isso e mostra os verbetes próximos só como pista.
   function renderMissing(response, question, request, matches) {
-    response.textContent = "Não achei uma resposta certa para isso na Wiki, então prefiro não chutar. Tente com outras palavras ou diga o nome do jutsu, clã ou item.";
+    response.textContent = "Não encontrei essa regra escrita na Wiki, então prefiro não chutar. Tente com outras palavras ou diga o nome do jutsu, clã ou item.";
     const asked = words(question);
     const near = (request?.slots.flatMap(slot => slot.article ?? slot.options).map(article => [article.name, `index.html#${encodeURIComponent(article.id)}`])
       ?? matches.map(match => [match.title, match.url])).filter(([title]) => words(title).some(word => word.length >= 4 && asked.includes(word)));
@@ -562,7 +562,7 @@ export function mountGuide(root, { embedded = false } = {}) {
       const subject = modifierAnswer(question, /\bmodificador/.test(query) ? await currentFicha() : null)
         ?? areaQuery(question, catalog.zones, catalog.animals)
         ?? clanQuery(question, catalog.clans, catalog.lore);
-      const bento = /\bbentos?\b/.test(query) && !/\b(?:ingredientes?|receitas?|preparo|preparar|fazer|serve|cozinhar|fabricar)\b/.test(query);
+      const bento = /\bbentos?\b/.test(query) && !/\b(?:ingredientes?|receitas?|preparo|preparar|fazer|serve|cozinhar|fabricar|instabilidade|exaustao|stacks?|cansaco)\b/.test(query);
       const answer = training ? trainingAnswer(question, await currentFicha(), techniqueRequest(question, techniqueIndex)?.slots[0]?.article)
         : subject ?? (bento ? {
           message:"O bentô alimenta um viajante durante a rota. Leve um por pessoa, do rank exigido pela viagem ou superior. Você pode prepará-lo na própria cena. Uma caçada ou expedição simples até rank C na sua região dispensa bentô se durar menos de um dia inteiro.",
@@ -590,8 +590,10 @@ export function mountGuide(root, { embedded = false } = {}) {
       const picked = request?.slots.some(slot => slot.article);
       // Cálculos e verbetes certos continuam na busca. A IA fica com as perguntas abertas e, se falhar, a busca segue daqui.
       // "Como aprender o Gatsuga" junta o verbete com a regra de fillers, então também vai para a IA.
+      // "8 portões com Tsuuga" é pergunta de combo, não pedido da ficha do jutsu.
+      const combo = /\b(?:portao|portoes|respirac\w+)\b/.test(query) && /\b(?:tsu+ga|gatsu+ga|jutsus?|armas?|dano|acumul\w+|som\w+|combin\w+|juntos?)\b/.test(query) && firstMatch?.url.startsWith("regras.html");
       const learning = /\b(?:aprend\w+|trein\w+|domin(?:ar|o))\b/.test(query);
-      const named = picked && !learning && request.slots.every(({ article }) => article && [article.name, article.japanese].some(name =>
+      const named = picked && !learning && !combo && request.slots.every(({ article }) => article && [article.name, article.japanese].some(name =>
         name && words(name).length && words(name).every(word => words(question).includes(word))));
       if (aiEnabled && !analysis && !named) {
         const written = await askAi(question, conversation, currentFicha);
@@ -616,7 +618,7 @@ export function mountGuide(root, { embedded = false } = {}) {
         }
       }
       const strongReference = firstMatch && firstMatch.titleWords.some(word => word.length >= 5 && words(question).includes(word));
-      if (request && (picked || (!catalogMatch && !strongReference && !analysis))) {
+      if (request && !combo && (picked || (!catalogMatch && !strongReference && !analysis))) {
         presentTechniques(response, request);
         return;
       }
@@ -638,6 +640,7 @@ export function mountGuide(root, { embedded = false } = {}) {
         const link = reference(result.title, result.url);
         const answer = document.createElement("p");
         answer.textContent = result.answer;
+        answer.style.whiteSpace = "pre-line";
         section.append(link, answer);
         response.append(section);
       }

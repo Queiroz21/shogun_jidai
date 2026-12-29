@@ -57,7 +57,8 @@ export function trainingAnswer(text, ficha, technique) {
     }
   }
   const requirement = "O nível " + requiredLevel + " libera o Rank " + rank + ". ";
-  if (!level) return answer(requirement + "Qual é o nível do seu personagem?", true);
+  const base = ranks.map(([r]) => r).indexOf(rank) + 1;
+  if (!level) return answer(requirement + "Sem desconto, cada Jutsu desse Rank pede " + base + (base === 1 ? " filler" : " fillers") + ", e Moldar Chakra reduz esse número. Para eu calcular o seu, qual é o nível do seu personagem?", true);
   if (level < requiredLevel) return answer(requirement + "Você está no nível " + level + ". Atingindo o nível mínimo, você já pode treinar.");
   const noPerk = !namedBlock && ficha?.skills && !block;
   if (!noPerk && (!block || stage < 1 || stage > 5)) {

@@ -28,7 +28,7 @@ const sinonimos = {
   apr:["aprend", "filler"], aprend:["filler"], trein:["filler", "aprend"],
   cachorr:["cao", "cae", "lobo", "canin"], cao:["cachorr", "lobo"], cae:["cachorr", "lobo"],
   marmit:["bento"], bent:["marmit", "viag", "rank"], bicho:["animal"], pres:["animal", "cac"], fauna:["animal"], hp:["vida"], vida:["hp"], mana:["chakr"], ch:["chakr"],
-  soco:["punh", "fisic"], grana:["ryou"], dinheir:["ryou"], reputac:["aprovac"], fam:["aprovac"], ap:["aprovac"], filler:["trein", "aprend"], golp:["fisic"],
+  critic:["plen", "acert"], precis:["tec", "situacional"], d20:["dad"], rol:["dad"], tsug:["tsuug", "sobr"], tsuug:["tsug"], gatsug:["tsug"], baik:["akimich"], ninken:["cao"], frasc:["venen"], soco:["punh", "fisic"], grana:["ryou"], dinheir:["ryou"], reputac:["aprovac"], fam:["aprovac"], ap:["aprovac"], filler:["trein", "aprend"], golp:["fisic"],
   summon:["invocac"], kuchiyos:["invocac"], invoc:["invocac"], loot:["colet"], farm:["colet"], ach:["colet", "loc"], encontr:["loc", "colet"], peg:["colet"],
   fir:["fog", "katon"], katon:["fog"], suiton:["agu"], raiton:["rai"], doton:["terr"], fuuton:["vent"], futon:["vent", "fuuton"], renegad:["nukenin", "errant"],
   ganh:["bonus", "vantag", "venc"], fac:["receit"], faz:["receit"], craft:["receit"], acab:["falt", "reserv"], esgot:["falt", "reserv"], zer:["falt", "reserv"], venc:["vantag"], elemental:["vantag"], fraquez:["vantag", "desvantag"], viaj:["rot", "viag"], lev:["exig"],
