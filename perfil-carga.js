@@ -2,6 +2,7 @@
 // e o "Copiar ficha em texto" sai com a lista e o peso. Seleção e peso corporal ficam neste navegador (localStorage).
 // Peso oficial: armas e armaduras de data/oficios.json e itens comuns de data/kit-inicial.json (peso_kg), achados pelo nome. Bento: 0,6 kg por unidade.
 // Os outros itens não têm peso oficial ainda: o jogador informa e o texto copiado avisa.
+import { selarPeca } from "./selo-maldicao.js?v=1";
 import { boxId, boxLeft } from "./caixas-bento.js?v=caixas1";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -11,14 +12,22 @@ const PESO_BENTO = 0.6;
 
 let cache = null;
 // Também usada pela calculadora de combate, que lê "equip" (valores oficiais do catálogo).
+async function lerItens(db, fichaId) {
+  const ler = async () => (await getDocs(collection(db, "player_inventory", fichaId, "items"))).docs.map(d => ({ id: d.id, ...d.data() }));
+  const itens = await ler(), semSelo = itens.filter(item => item.selavel && !item.sorte && !item.vendido);
+  if (!semSelo.length) return itens;
+  await Promise.all(semSelo.map(item => selarPeca(db, fichaId, item.id).catch(() => null)));
+  return ler();
+}
+
 export function carregarBolsa(db, fichaId) {
   if (cache?.fichaId === fichaId) return cache.promise;
   const promise = Promise.all([
-    getDocs(collection(db, "player_inventory", fichaId, "items")).then(snap => snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+    lerItens(db, fichaId),
     fetch("data/oficios.json?v=revisao1").then(r => r.json()).catch(() => ({})),
     fetch("data/kit-inicial.json?v=revisao1").then(r => r.json()).catch(() => ({})),
     fetch("data/craft.json?v=revisao1").then(r => r.json()).catch(() => ({})),
-    fetch("data/mercado-negro.json?v=revisao1").then(r => r.json()).catch(() => ({}))
+    fetch("data/mercado-negro.json?v=maldicoes1").then(r => r.json()).catch(() => ({}))
   ]).then(([itens, oficios, kit, craft, negro]) => {
     const pesos = new Map();
     const catalogo = new Map();

@@ -2,11 +2,12 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { deleteDoc, doc, serverTimestamp, setDoc, writeBatch } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { ate, banco, comoConta, criarConta, encerrar, gravar, janela, ler, limpar, listar } from "./base.mjs";
 
 let uid, j;
+const sorteDaPeca = new Function(`return ${fs.readFileSync(new URL("../../selo-maldicao.js", import.meta.url), "utf8").match(/export (async function sorteDaPeca[\s\S]*?\n})/)[1]}`)();
 const ROTAS = JSON.parse(fs.readFileSync(new URL("../../data/mercadores.json", import.meta.url), "utf8"));
 const PECAS = JSON.parse(fs.readFileSync(new URL("../../data/mercado-negro.json", import.meta.url), "utf8")).itens;
 const NEGRO = PECAS.filter(item => !item.contrabando), CONTRABANDO = PECAS.filter(item => item.contrabando);
@@ -19,7 +20,7 @@ const passarPor = (id, pontos) => gravar(`map_routes/${id}`, { name:id, type:"tr
   points:pontos.map(([x, y]) => ({ x, y })) });
 // O mercado negro só vem dois dias por semana. A página do teste recebe a visita forçada ("hoje" ou "nunca");
 // a regra de verdade é conferida à parte, no módulo sem troca.
-const SORTEIO = "if (!days.includes(weekday)) return null;";
+const SORTEIO = "if (!visitDays(week, route).includes(weekday)) return null;";
 const FONTE = fs.readFileSync(new URL("../../mercadores.js", import.meta.url), "utf8");
 let visita = "hoje";
 const forcarVisita = pagina => pagina.route("**/mercadores.js?v=*", rota => rota.fulfill({ contentType:"text/javascript", body:FONTE.replace(SORTEIO, visita === "hoje" ? "" : "return null;") }));
@@ -177,7 +178,7 @@ test("mercado negro: peça única some para todos, e o Sharingan se vende uma ve
   await gravar(`fichas/${uid}`, { ...await ler(`fichas/${uid}`), ryous:30000000 });
   const linhas = await visitar("lua");
   const marcadas = await j.pagina.locator("#merchant-dialog li.marcada").count(), total = await linhas.count();
-  assert.ok(marcadas >= 6 && total - marcadas >= 4 && total - marcadas <= 5, `${marcadas} peças dele e ${total - marcadas} comuns`);
+  assert.ok(marcadas === 12 && total - marcadas >= 4 && total - marcadas <= 5, `${marcadas} peças dele e ${total - marcadas} comuns`);
   assert.equal(await j.pagina.locator("#merchant-dialog li.marcada .merchant-effect").count(), marcadas);
   assert.equal(await j.pagina.locator("#merchant-dialog li:not(.marcada) .merchant-effect").count(), 0);
   assert.match(await linhas.last().textContent(), /Par de Sharingan.*8\.340\.000/);
@@ -191,7 +192,11 @@ test("mercado negro: peça única some para todos, e o Sharingan se vende uma ve
     if (!marcada) { assert.ok(gasto > 0 && !peca.mercadoNegro, nome); continue; }
     const catalogo = NEGRO.find(item => item.nome === nome);
     assert.equal(gasto, catalogo.preco);
-    assert.ok(peca.descricao.includes(catalogo.maldicao) && /aura esverdeada/.test(peca.descricao));
+    assert.ok(/aura esverdeada/.test(peca.descricao));
+    if (catalogo.unico) { assert.ok(peca.descricao.includes(catalogo.maldicao) && !peca.sorte); continue; }
+    const selada = await ate(async () => (await listar(`player_inventory/${uid}/items`)).find(item => item.id === peca.id && item.sorte), `selo de ${nome}`);
+    assert.equal(selada.descricao.includes(catalogo.maldicao), selada.sorte !== "sem-maldicao", nome);
+    assert.equal(selada.descricao.includes(catalogo.efeito), selada.sorte !== "sem-efeito", nome);
   }
   await j.pagina.click(".merchant-close");
   await visitar("lua");
@@ -290,13 +295,22 @@ test("as rotas se espalham: nenhuma cruza outra, nenhuma fica na porta de um cl�
   assert.deepEqual(sem, []);
 });
 
-test("a carga do mercado negro muda a cada ciclo e só a ADM vê tudo sem rota", async () => {
-  const cargas = await j.pagina.evaluate(async pecas => {
-    const { blackGoodsFor } = await import("./mercadores.js?v=mercadores8");
-    return Array.from({ length:60 }, (_, c) => blackGoodsFor(pecas, 10400 + c).map(item => item.id));
-  }, NEGRO);
-  assert.ok(cargas.every(c => new Set(c).size === c.length && c.at(-1).endsWith("sharingan") && c.length >= 6 && c.length <= 7));
-  assert.equal(new Set(cargas.flat()).size, NEGRO.length, "todas as peças aparecem um dia");
+test("a carga do mercado negro tem 11 peças e o Sharingan, sem repetir a visita anterior, e só a ADM vê tudo sem rota", async () => {
+  assert.equal(NEGRO.length, 37);
+  const { cargas, numeros } = await j.pagina.evaluate(async ({ pecas, rotas }) => {
+    const { blackGoodsFor, blackVisit, visitNumber } = await import("./mercadores.js?original"), domingo = 7 * 2975 + 4;
+    return { cargas:Array.from({ length:120 }, (_, v) => blackGoodsFor(pecas, 5950 + v, 1).map(item => item.id)),
+      numeros:Array.from({ length:560 }, (_, d) => domingo + d).filter(dia => blackVisit(rotas, dia)).map(dia => visitNumber(dia)) };
+  }, { pecas:NEGRO, rotas:ROTAS });
+  assert.ok(numeros.every((numero, i) => !i || numero === numeros[i - 1] + 1), "cada visita tem o seu número, em ordem");
+  const unico = "maldito-s-par-de-sharingan";
+  cargas.forEach((carga, v) => {
+    assert.equal(new Set(carga).size, 12);
+    assert.equal(carga.at(-1), unico);
+    assert.equal(["e", "d", "c", "b", "a", "s"].map(rank => carga.filter(id => id.startsWith(`maldito-${rank}-`)).length).join(), "2,2,2,2,2,2");
+    if (v) assert.deepEqual(carga.filter(id => id !== unico && cargas[v - 1].includes(id)), []);
+  });
+  for (let v = 0; v + 8 <= cargas.length; v++) assert.equal(new Set(cargas.slice(v, v + 8).flat()).size, 37, "em um mês todas as peças passam");
   await criarConta("chefe", { admin:true });
   const adm = await janela("chefe");
   visita = "nunca";
@@ -320,4 +334,24 @@ test("arma e armadura amaldiçoadas são mais fortes que as comuns do mesmo rank
     const degrau = peca.dano_base && peca.ranking === "S" ? 4 : 0;
     assert.ok(peca[campo] <= maior(lista, campo, p => p.rank === seguinte) + degrau, `${peca.nome} não exagera`);
   }
+});
+
+test("o selo da peça amaldiçoada: a página e o banco fazem a mesma conta, só uma vez e sem escolher o resultado", async () => {
+  const dono = await criarConta("seladora", { ryous:50000000 }), db = comoConta(dono), id = "maldito-e-kunai-do-setimo-dono";
+  const sortes = new Set(), venda = CICLO;
+  for (let n = 0; n < 12; n++) {
+    await limparVendas();
+    const item = `${"s".repeat(16)}${String(n).padStart(4, "0")}`, saldo = (await ler(`fichas/${dono}`)).ryous, bolsa = doc(db, `player_inventory/${dono}/items/${item}`);
+    const lote = writeBatch(db);
+    lote.update(doc(db, `fichas/${dono}`), { ryous:saldo - 150, ultimaCompra:item });
+    lote.set(doc(db, `mercado_negro/${venda}/itens/${id}`), { fichaId:dono, purchaseId:item, price:150, soldAt:serverTimestamp() });
+    lote.set(bolsa, { nome:"Kunai", ranking:"E", preco:150, type:"Armas", catalogId:id, mercadoNegro:venda, selavel:true, descricao:"x", adquiridoEm:serverTimestamp() });
+    await lote.commit();
+    const { adquiridoEm } = (await getDoc(bolsa)).data(), certa = await sorteDaPeca(adquiridoEm, id);
+    for (const falsa of ["sem-maldicao", "sem-efeito", "normal"].filter(s => s !== certa)) await assertFails(updateDoc(bolsa, { sorte:falsa, descricao:"y" }));
+    await assertSucceeds(updateDoc(bolsa, { sorte:certa, descricao:"y" }));
+    await assertFails(updateDoc(bolsa, { sorte:certa, descricao:"z" }));
+    sortes.add(certa);
+  }
+  assert.ok(sortes.has("normal"));
 });

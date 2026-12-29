@@ -13,7 +13,7 @@ import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDang
 import { AREA_ZONE, clanRuins, clanVillage, LIMPEZAS } from "./mapa-clas.js?v=ruinas1";
 import { iconeDoLocal } from "./mapa-icones.js?v=locais1";
 import { openKitchen } from "./cozinha.js?v=revisao1";
-import { startMerchants } from "./mercadores.js?v=revisao1";
+import { startMerchants } from "./mercadores.js?v=maldicoes1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { estaBanido, fichaDoCla, registrosDaFicha } from "./ap.js?v=revisao1";
 import { gravarListas, juntarListas, listasRef, trancarListas } from "./listas-vila.js?v=2";

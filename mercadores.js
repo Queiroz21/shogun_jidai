@@ -8,6 +8,7 @@ import { db } from "./oauth.js";
 import { collection, doc, getDoc, getDocs, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { cyclePrice, ryous, stockCycle, stockCycleOffsetMs, stockLimits } from "./economia-exploracao.js?v=caixas1";
 import { compraveis, contaDaVenda, venderAoMercador } from "./venda-mercador.js?v=2";
+import { AVISOS, podeMentir, selarPeca } from "./selo-maldicao.js?v=1";
 import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=revisao1";
 
 const MINUTE = 60000, DAY = 24 * 60 * MINUTE;
@@ -62,20 +63,27 @@ export function goodsFor(route, stall, catalog, day = merchantDay(), cycle = sto
       .map(item => ({ ...item, cycle, preco:item.preco || cyclePrice(rank, `${item.id}:${cycle}`) }));
   });
 }
+const weekOf = day => [Math.floor((day + 3) / 7), (day + 3) % 7];
+function visitDays(week, route) {
+  const pairs = [0, 1, 2, 3, 4, 5, 6].flatMap(a => [0, 1, 2, 3, 4, 5, 6].filter(b => b >= a + 2).map(b => [a, b]));
+  const days = pairs[hash(`semana:${week}`) % pairs.length];
+  if (!route?.contrabando) return days;
+  const free = pairs.filter(pair => !pair.some(other => days.includes(other)));
+  return free[hash(`contrabando:${week}`) % free.length];
+}
 // Dois dias por semana, nunca seguidos na mesma semana, das 19h às 19h de Brasília, numa das estradas de terra.
 // A semana começa no domingo às 19h. Devolve a estrada do dia, ou null quando ele não está em lugar nenhum.
 // O contrabando segue a mesma regra na rota de um barco, sempre em dias que o mercado negro não usa.
 export function blackVisit(routes, day = merchantDay(), route = null) {
-  const week = Math.floor((day + 3) / 7), weekday = (day + 3) % 7;
-  const pairs = [0, 1, 2, 3, 4, 5, 6].flatMap(a => [0, 1, 2, 3, 4, 5, 6].filter(b => b >= a + 2).map(b => [a, b]));
-  let days = pairs[hash(`semana:${week}`) % pairs.length];
-  if (route?.contrabando) {
-    const free = pairs.filter(pair => !pair.some(other => days.includes(other)));
-    days = free[hash(`contrabando:${week}`) % free.length];
-  }
-  if (!days.includes(weekday)) return null;
+  const [week, weekday] = weekOf(day);
+  if (!visitDays(week, route).includes(weekday)) return null;
   const roads = routes.filter(other => !other.negro && Boolean(other.barco) === Boolean(route?.contrabando));
   return roads[hash(`estrada:${day}`) % roads.length];
+}
+// Número da visita do mercado negro: duas por semana, sempre crescendo.
+export function visitNumber(day = merchantDay()) {
+  const [week, weekday] = weekOf(day);
+  return week * 2 + (weekday >= visitDays(week)[1] ? 1 : 0);
 }
 // Onde cada mercador anda hoje: null para quem está fora do mapa.
 export function roadOf(routes, route, day = merchantDay()) {
@@ -93,21 +101,30 @@ export function commonGoodsFor(catalog, cycle = stockCycle(), who = "negro") {
       .map(item => ({ ...item, cycle, preco:item.preco || cyclePrice(rank, `${item.id}:${cycle}`) }));
   });
 }
-// Mercado negro: uma peça de cada rank, às vezes uma S, e o par de Sharingan até alguém levar.
 // O contrabando leva o porão cheio: duas de cada rank até B, uma A e uma S.
 const HOLD = { E:2, D:2, C:2, B:2, A:1, S:1 };
 export function contrabandFor(pieces, cycle = stockCycle()) {
   return Object.entries(HOLD).flatMap(([rank, amount]) => shuffled(pieces.filter(item => item.ranking === rank), `contrabando:${cycle}`).slice(0, amount))
     .map(item => ({ ...item, venda:String(cycle) }));
 }
-export function blackGoodsFor(pieces, cycle = stockCycle()) {
-  const pick = rank => shuffled(pieces.filter(item => item.ranking === rank && !item.unico), `negro:${cycle}`)[0];
-  const ranks = hash(`negro:s:${cycle}`) % 3 ? ["E", "D", "C", "B", "A"] : ["E", "D", "C", "B", "A", "S"];
-  return [...ranks.map(pick), ...pieces.filter(item => item.unico)].map(item => ({ ...item, venda:item.unico ? "unico" : String(cycle) }));
+// Mercado negro: duas de cada rank até A, uma S e o par de Sharingan até alguém levar.
+// Cada rank é um saco embaralhado: a peça só volta depois que as outras saíram, e nunca na visita seguinte.
+const CART = { E:2, D:2, C:2, B:2, A:2, S:1 }, FIRST_VISIT = 2974 * 2;  // semana de 27/12/2026
+function drawFrom(pieces, amount, visit) {
+  let bag = [], last = [];
+  for (let turn = FIRST_VISIT; turn <= visit; turn++) {
+    if (bag.length < amount) bag = [...bag, ...shuffled(pieces.filter(item => !bag.includes(item) && !last.includes(item)), `negro:${turn}`), ...last];
+    last = bag.splice(0, amount);
+  }
+  return last;
+}
+export function blackGoodsFor(pieces, visit = visitNumber(), cycle = stockCycle()) {
+  const drawn = Object.entries(CART).flatMap(([rank, amount]) => drawFrom(pieces.filter(item => item.ranking === rank && !item.unico), amount, visit));
+  return [...drawn, ...pieces.filter(item => item.unico)].map(item => ({ ...item, venda:item.unico ? "unico" : String(cycle) }));
 }
 const riskName = item => item.contrabando ? "Risco" : "Maldição";
 let blackMarket = null;
-const loadBlackMarket = () => blackMarket ||= fetch("data/mercado-negro.json?v=revisao1").then(response => {
+const loadBlackMarket = () => blackMarket ||= fetch("data/mercado-negro.json?v=maldicoes1").then(response => {
   if (!response.ok) throw new Error("Mercado negro indisponível.");
   return response.json();
 }).then(({ aura, itens }) => itens.map(item => ({ ...item, icone:`assets/itens/${item.id}.png`,
@@ -118,7 +135,7 @@ async function buyBlack(fichaId, item) {
   if (!item.unico && item.venda !== String(stockCycle())) throw new Error("A carga já foi trocada. Feche e volte.");
   const ficha = doc(db, "fichas", fichaId), owned = doc(collection(db, "player_inventory", fichaId, "items"));
   const sale = doc(db, "mercado_negro", item.venda, "itens", item.id);
-  return runTransaction(db, async transaction => {
+  const compra = await runTransaction(db, async transaction => {
     const player = await transaction.get(ficha), sold = await transaction.get(sale);
     const left = Number(player.data()?.ryous || 0) - item.preco;
     if (sold.exists()) throw new Error("Alguém já levou esta peça.");
@@ -126,9 +143,12 @@ async function buyBlack(fichaId, item) {
     transaction.update(ficha, { ryous:left, ultimaCompra:owned.id });
     transaction.set(sale, { fichaId, purchaseId:owned.id, price:item.preco, soldAt:serverTimestamp() });
     transaction.set(owned, { nome:item.nome, descricao:item.descricao, icone:item.icone, preco:item.preco, ranking:item.ranking,
-      regiao:"Errante", type:item.type, catalogId:item.id, mercadoNegro:item.venda, adquiridoEm:serverTimestamp() });
+      regiao:"Errante", type:item.type, catalogId:item.id, mercadoNegro:item.venda, adquiridoEm:serverTimestamp(), ...(podeMentir(item.id) ? { selavel:true } : {}) });
     return { ryous:left, restam:0 };
   });
+  // A compra já valeu: se o selo falhar aqui, a bolsa refaz a conta quando for aberta.
+  const sorte = podeMentir(item.id) ? await selarPeca(db, fichaId, owned.id).catch(() => null) : null;
+  return { ...compra, aviso:AVISOS[sorte] };
 }
 
 // O que está à venda agora, com o que resta de cada item, e como comprar.
@@ -141,7 +161,7 @@ async function offerOf(route) {
   const [pieces, ...gone] = await Promise.all([loadBlackMarket(), docsOf("mercado_negro", String(cycle), "itens"), ...(route.contrabando ? [] : [docsOf("mercado_negro", "unico", "itens")])]);
   const taken = new Set(gone.flat().map(entry => entry.id));
   const own = pieces.filter(item => Boolean(item.contrabando) === Boolean(route.contrabando));
-  const marked = (route.contrabando ? contrabandFor : blackGoodsFor)(own, cycle).map(item => ({ ...item, rota:route, marcada:true, left:taken.has(item.id) ? 0 : 1, buy:buyBlack }));
+  const marked = (route.contrabando ? contrabandFor(own, cycle) : blackGoodsFor(own, visitNumber(day), cycle)).map(item => ({ ...item, rota:route, marcada:true, left:taken.has(item.id) ? 0 : 1, buy:buyBlack }));
   if (route.contrabando) return [...marked.reverse(), ...withStock(commonGoodsFor(catalog, cycle, "contrabando"))];  // o mais raro abre a vitrine
   return [...shuffled([...marked.filter(item => !item.unico), ...withStock(commonGoodsFor(catalog, cycle, route.contrabando ? "contrabando" : "negro"))], `ordem:${cycle}`), ...marked.filter(item => item.unico)];
 }
@@ -405,8 +425,9 @@ async function openStall(merchant) {
         rows.forEach(row => row.lock());
         message.textContent = "Fechando negócio…";
         try {
-          ({ ryous:balance, restam:left } = await item.buy(fichaId, item));
-          message.textContent = `${item.nome} foi para a sua bolsa.`;
+          let aviso;
+          ({ ryous:balance, restam:left, aviso } = await item.buy(fichaId, item));
+          message.textContent = [`${item.nome} foi para a sua bolsa.`, aviso].filter(Boolean).join(" ");
         } catch (error) {
           message.textContent = error.code === "permission-denied" ? "O banco recusou a compra. Nenhum ryou foi gasto." : error.message;
         }

@@ -782,6 +782,7 @@ service cloud.firestore {
       function doMercadoNegro(data) {
         let venda = getAfter(/databases/$(database)/documents/mercado_negro/$(data.mercadoNegro)/itens/$(data.catalogId)).data;
         return venda.purchaseId == itemId && venda.fichaId == userId && !('quantidade' in data)
+          && !('sorte' in data) && data.adquiridoEm == request.time
           && !exists(/databases/$(database)/documents/mercado_negro/$(data.mercadoNegro)/itens/$(data.catalogId));
       }
       // Despensa e bentos prontos dos restaurantes: o preço mínimo segue a loja (cozinha.js).
@@ -889,9 +890,22 @@ service cloud.firestore {
               && depois.get('vendido', false) in [false, true]));
       }
 
+      // Selo da peça amaldiçoada (selo-maldicao.js): 5% sem maldição; senão, 10% sem efeito. Uma vez só, pela hora da compra.
+      function sorteDaPeca(item) {
+        let quando = item.adquiridoEm;
+        let sorteio = hashing.sha256(string(quando.toMillis()) + ':' + string(quando.nanos()) + ':' + item.catalogId).toHexString();
+        return sorteio.matches('^0[0-9A-Ca-c].*') ? 'sem-maldicao' : sorteio.matches('^..(0.|1[0-9]).*') ? 'sem-efeito' : 'normal';
+      }
+      function selagem(antes, depois) {
+        return depois.diff(antes).affectedKeys().hasOnly(['sorte', 'descricao'])
+          && antes.get('selavel', false) == true && 'mercadoNegro' in antes && !('sorte' in antes)
+          && antes.catalogId.matches('^maldito-.*') && antes.catalogId != 'maldito-s-par-de-sharingan'
+          && depois.descricao is string && depois.sorte == sorteDaPeca(antes);
+      }
+
       allow read: if ownsFicha(userId) || isAdmin();
       allow create: if (itemId.matches('^[A-Za-z0-9]{20}$') && ownsFicha(userId) && origemValida(request.resource.data)) || isAdmin();
-      allow update: if (ownsFicha(userId) && mudancaValida(resource.data, request.resource.data)) || isAdmin();
+      allow update: if (ownsFicha(userId) && (mudancaValida(resource.data, request.resource.data) || selagem(resource.data, request.resource.data))) || isAdmin();
       allow delete: if (ownsFicha(userId) && resource.data.get('forSale', false) != true) || isAdmin();
     }
 
@@ -1875,6 +1889,24 @@ service cloud.firestore {
           'maldito-a-pilula-do-coracao-alheio': 58000,
           'maldito-s-katana-da-lua-verde': 5900000,
           'maldito-s-sino-de-quem-nao-voltou': 690000,
+          'maldito-e-agulhas-da-rezadeira': 140,
+          'maldito-e-sandalias-de-quem-fugiu': 950,
+          'maldito-e-vela-do-velorio-vazio': 260,
+          'maldito-d-leque-da-dancarina-de-cinzas': 2900,
+          'maldito-d-guizo-do-cao-fiel': 11000,
+          'maldito-d-ataduras-do-curandeiro-cego': 5500,
+          'maldito-c-arco-da-cacadora-muda': 13000,
+          'maldito-c-caneleiras-do-prisioneiro': 190000,
+          'maldito-c-espelho-da-casa-fechada': 18000,
+          'maldito-b-martelo-do-oitavo-templo': 41000,
+          'maldito-b-kabuto-do-arauto-sem-rosto': 480000,
+          'maldito-b-incenso-das-sete-vozes': 34000,
+          'maldito-a-garras-do-tigre-enterrado': 81000,
+          'maldito-a-manto-do-velorio-eterno': 1900000,
+          'maldito-a-olho-de-vidro-do-adivinho': 420000,
+          'maldito-s-foice-da-colheita-silenciosa': 5600000,
+          'maldito-s-coroa-do-rei-de-ninguem': 4800000,
+          'maldito-s-livro-dos-nomes-riscados': 2900000,
           'maldito-s-par-de-sharingan': 8340000,
           'contrabando-e-faca-de-abrir-carga': 420,
           'contrabando-e-fumo-de-bordo': 350,
