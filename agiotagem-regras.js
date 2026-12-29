@@ -17,6 +17,9 @@ export const AGIOTAGEM = {
 export const ESTADOS = { aberto:"Esperando ofertas", ativo:"Em andamento", calote:"Calote", quitado:"Quitado", calote_pago:"Calote quitado", perdoado:"Dívida perdoada", cancelado:"Fechado sem acordo" };
 export const encerrado = ({ estado }) => ["quitado", "calote_pago", "perdoado", "cancelado"].includes(estado);
 export const tetoDe = pontos => AGIOTAGEM.tetos.find(({ de }) => pontos >= de)?.teto ?? 0;
+// Quanto deste pagamento fica para quem capturou o devedor: a parte prometida sai primeiro, depois recebe o agiota.
+export const parteDoCacador = ({ cacada, cacadorId, paraCacador }, pagamento) => cacadorId ? Math.min(pagamento, cacada.parte - paraCacador) : 0;
+export const cacadorPendente = ({ cacada, cacadorId, paraCacador }) => Boolean(cacadorId) && paraCacador < cacada.parte;
 export const jurosDe = (valor, taxa) => Math.floor(valor * taxa / 100);
 
 const DIA = 24 * 60 * 60 * 1000;

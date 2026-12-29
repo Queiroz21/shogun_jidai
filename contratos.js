@@ -26,7 +26,8 @@ export async function pedidos(fichaId) {
   return recentes((await Promise.all(docs.map(async item => ({ ...dados(await getDoc(contratoRef(item.id))), sigilo:item.data() })))).filter(({ estado }) => estado));
 }
 
-export async function criarContrato({ clienteId, vila, instrucoes, ...pedido }) {
+// "junto" grava mais alguma coisa na mesma transação, já com o código do contrato.
+export async function criarContrato({ clienteId, vila, instrucoes, ...pedido }, junto) {
   const contrato = doc(collection(db, "contratos")), recibo = `recibo-${doc(collection(db, "contratos_recibos")).id}`;
   await runTransaction(db, async transaction => {
     const cliente = (await transaction.get(fichaRef(clienteId))).data(), sobra = (cliente.ryous ?? 0) - pedido.premio;
@@ -36,6 +37,7 @@ export async function criarContrato({ clienteId, vila, instrucoes, ...pedido }) 
     transaction.set(sigiloRef(contrato.id), { clienteId, clienteAtivo:clienteId, clienteNick:cliente.nick, vilaId:vila?.id ?? "", vilaNome:vila?.nome ?? "", instrucoes, recibo });
     transaction.set(contrato, { ...pedido, estado:"aberto", criadoEm:serverTimestamp(), ninjaId:null, ninjaNick:"", ninjaAtivo:null, aceitoEm:null,
       entregueEm:null, cena:"", cancelar:"", acusacao:"", motivo:"", prova:"", voltaPara:"", fechadoEm:null, destino:"", movimentoId:"" });
+    junto?.(transaction, contrato.id);
   });
   return contrato.id;
 }

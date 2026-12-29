@@ -1,7 +1,7 @@
 // Aba "Contratos do submundo" da ADM: julga os contratos que o cliente contestou.
 import { observeSession } from "./oauth.js";
 import { ACUSACOES, CLAUSULAS } from "./fama-regras.js?v=1";
-import { emJulgamento, encerrar, semProva } from "./contratos.js?v=2";
+import { emJulgamento, encerrar, semProva } from "./contratos.js?v=3";
 import { ryous } from "./economia-exploracao.js?v=caixas1";
 
 const byId = id => document.getElementById(id);

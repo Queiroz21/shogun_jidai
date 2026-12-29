@@ -6,7 +6,7 @@ import { viradaDaSemana } from "./ap-regras.js?v=ap3";
 import { missionPay, ryous } from "./economia-exploracao.js?v=caixas1";
 import { ACUSACOES, CLAUSULAS, ESTADOS, FAMA, RANKS, contratoFechado, faixaFama, pagamentoAutomatico, prazoDe, proximaFaixa, valorEntrega } from "./fama-regras.js?v=1";
 import { entregarAoSubmundo, entregasUsadas, historicoFama, lerFama, pontosDe } from "./fama.js?v=2";
-import { aceitar, aceitos, acusar, conferir, criarContrato, encerrar, entregarContrato, pedidos, pedirCancelamento, proibemContra, quadro, tirarDaLista, trair } from "./contratos.js?v=2";
+import { aceitar, aceitos, acusar, conferir, criarContrato, encerrar, entregarContrato, pedidos, pedirCancelamento, proibemContra, quadro, tirarDaLista, trair } from "./contratos.js?v=3";
 import { criarAgiotagem } from "./agiotagem-tela.js?v=1";
 import { collection, doc, getDoc, getDocs, limit, query, runTransaction, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -168,18 +168,7 @@ function acoesDoQuadro(contrato, pedi) {
 }
 
 // ---------- Agiotagem ----------
-const agiotagem = criarAgiotagem({ el, botao, perguntar, agir, quando,
-  // Cobrar na marra é um contrato comum contra quem deve: só deixa o pedido meio escrito.
-  cobrar(nick, divida) {
-    byId("novo").open = true;
-    byId("novo-titulo").value = `Cobrar a dívida de ${nick}`.slice(0, 80);
-    byId("novo-resumo").value = `${nick} me deve ${ryous(divida)} e não pagou. Encontre e cobre em cena.`;
-    alvoTipo.value = "ninja";
-    byId("novo-alvo-ninja").value = nick;
-    ajustarNovo();
-    byId("novo-titulo").scrollIntoView({ block:"center" });
-    byId("novo-titulo").focus();
-  } });
+const agiotagem = criarAgiotagem({ el, botao, perguntar, agir, quando });
 
 // ---------- Telas ----------
 const mostrar = (id, cartoes, vazio) => byId(id).replaceChildren(...(cartoes.length ? cartoes : [el("p", { textContent:vazio })]));

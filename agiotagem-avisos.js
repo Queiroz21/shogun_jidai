@@ -14,6 +14,9 @@ function avisosDe(e) {
   const aviso = (fim, em, title, message) => ({ id:`agiotagem-${e.id}-${fim}`, em, title, message });
   if (lado === "convidado") return estado === "aberto" && !e.minhaOferta
     ? [aviso("pedido", e.criadoEm.toMillis(), "Pedido de agiotagem", `${devedorNick} quer ${ryous(valor)} por ${dias} dias. Faça a sua oferta no Submundo.`)] : [];
+  if (lado === "cacador") return [];
+  if (lado === "devedor" && e.contrato && ["aberto", "aceito", "entregue"].includes(e.contrato.estado) && ["ativo", "calote"].includes(estado))
+    return [aviso(`premio-${e.cacada.contratoId}`, e.contrato.criadoEm.toMillis(), "Você está a prêmio", `${credorNick} colocou um contrato no submundo para capturarem você.`)];
   if (estado === "aberto") return e.ofertas.map(oferta => aviso(`oferta-${oferta.credorId}-${oferta.criadoEm.toMillis()}`, oferta.criadoEm.toMillis(), "Nova oferta de agiota",
     `${oferta.credorNick} empresta ${ryous(valor)} a ${oferta.taxa}%${oferta.item ? ` mais 1 ${oferta.item.nome}` : ""}.`));
   if (estado === "ativo") {

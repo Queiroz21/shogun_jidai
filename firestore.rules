@@ -447,7 +447,8 @@ service cloud.firestore {
     function ryousDoEmprestimo(userId, antes, depois, id) {
       return userId == depois.devedorId
         ? (antes.estado == 'aberto' && depois.estado == 'ativo' ? depois.valor : antes.pago - depois.pago)
-        : userId == depois.credorId ? depois.pago - antes.pago
+        : userId == depois.credorId ? depois.pago - antes.pago - (depois.paraCacador - antes.paraCacador)
+        : (userId == depois.cacadorId && depois.sacado != antes.sacado) ? depois.sacado - antes.sacado
         // Oferta retirada ou recusada: o dinheiro preso volta para o agiota.
         : (!existsAfter(/databases/$(database)/documents/emprestimos/$(id)/ofertas/$(userId))
           ? get(/databases/$(database)/documents/emprestimos/$(id)/ofertas/$(userId)).data.valor : 0);
@@ -1262,7 +1263,8 @@ service cloud.firestore {
 
       function pedidoNovo(d) {
         let campos = ['devedorId', 'devedorNick', 'valor', 'dias', 'motivo', 'garantiaOferta', 'interessados', 'estado', 'criadoEm', 'credorId', 'credorNick',
-          'juros', 'item', 'inicioEm', 'garantia', 'garantiaPara', 'garantiaSaiu', 'itemPago', 'itemSaiu', 'divida', 'pago', 'fechadoEm', 'movimentoId', 'famaId'];
+          'juros', 'item', 'inicioEm', 'garantia', 'garantiaPara', 'garantiaSaiu', 'itemPago', 'itemSaiu', 'divida', 'pago', 'fechadoEm', 'movimentoId', 'famaId',
+          'cacada', 'cacadorId', 'cacadorNick', 'paraCacador', 'sacado'];
         let ficha = get(fichaDe(d.devedorId)).data;
         let total = /databases/$(database)/documents/fama/$(d.devedorId);
         let pontos = exists(total) ? get(total).data.pontos : famaInicial(d.devedorId);
@@ -1280,6 +1282,7 @@ service cloud.firestore {
           && d.credorId == '' && d.credorNick == '' && d.juros == 0 && d.item == null && d.inicioEm == null && d.garantia == null
           && d.garantiaPara == '' && d.garantiaSaiu == '' && d.itemPago == null && d.itemSaiu == '' && d.divida == 0 && d.pago == 0
           && d.fechadoEm == null && d.movimentoId == '' && d.famaId == ''
+          && d.cacada == null && d.cacadorId == '' && d.cacadorNick == '' && d.paraCacador == 0 && d.sacado == 0
           && getAfter(registro(d.devedorId)).data.emprestimoId == id;
       }
 
@@ -1308,12 +1311,41 @@ service cloud.firestore {
           && moveu(d.devedorId, d.valor)
           && (escolhida.garantia ? saiuDaBolsa(d, d.garantiaOferta.bolsaId, d.garantia, d.garantiaOferta) : d.garantia == null);
       }
+      function contrato(d) {
+        return get(/databases/$(database)/documents/contratos/$(d.cacada.contratoId)).data;
+      }
+      // Divide o pagamento: a parte de quem capturou sai primeiro e fica no empréstimo até ele recolher.
+      function dividiu(antes, d) {
+        let valor = d.pago - antes.pago;
+        let falta = antes.cacadorId == '' ? 0 : antes.cacada.parte - antes.paraCacador;
+        let parte = valor < falta ? valor : falta;
+        return d.paraCacador == antes.paraCacador + parte
+          && moveu(d.devedorId, -valor) && (valor == parte || moveu(d.credorId, valor - parte))
+          // Captura já cumprida e ainda não registrada: registra antes de mexer no dinheiro.
+          && (antes.cacadorId != '' || antes.cacada == null || contrato(antes).estado != 'cumprido');
+      }
+      // O devedor atrasado vai a prêmio: o contrato nasce junto, pedido pelo próprio agiota.
+      function aPremio(antes, d) {
+        let novo = /databases/$(database)/documents/contratos/$(d.cacada.contratoId);
+        return ownsFicha(d.credorId) && antes.cacadorId == ''
+          && (antes.estado == 'calote' || (antes.estado == 'ativo' && request.time > vence(antes)))
+          && (antes.cacada == null || contrato(antes).estado in ['quebrado', 'traido', 'cancelado'])
+          && d.cacada.keys().hasOnly(['contratoId', 'parte']) && d.cacada.parte is int && d.cacada.parte >= 0
+          && d.cacada.parte <= (antes.estado == 'calote' ? antes.divida - antes.pago : d.valor + d.juros + multa(d) + (d.item != null ? d.item.valor : 0))
+          && !exists(novo) && getAfter(novo).data.alvoId == d.devedorId
+          && getAfter(/databases/$(database)/documents/contratos_sigilo/$(d.cacada.contratoId)).data.clienteId == d.credorId;
+      }
+      function capturou(antes, d) {
+        return antes.cacadorId == '' && antes.cacada != null && antes.estado in ['ativo', 'calote'] && contrato(antes).estado == 'cumprido'
+          && d.cacadorId == contrato(antes).ninjaId && d.cacadorNick == contrato(antes).ninjaNick
+          && d.interessados == (d.cacadorId in antes.interessados ? antes.interessados : antes.interessados.concat([d.cacadorId]));
+      }
       function quitacao(antes, d, mudou) {
-        return mudou.hasOnly(['estado', 'pago', 'itemPago', 'garantiaPara', 'fechadoEm'])
+        return mudou.hasOnly(['paraCacador', 'estado', 'pago', 'itemPago', 'garantiaPara', 'fechadoEm'])
           && ownsFicha(d.devedorId) && fechou(d) && d.garantiaPara == 'devedor'
           && request.time <= vence(antes) + duration.value(5, 'd')
           && d.pago == d.valor + d.juros + multa(d) + (d.item != null && d.itemPago == null ? d.item.valor : 0)
-          && moveu(d.devedorId, -d.pago) && moveu(d.credorId, d.pago)
+          && dividiu(antes, d)
           // "daBolsa": de qual registro da bolsa o item saiu.
           && (d.itemPago == null || (d.item != null && saiuDaBolsa(d, d.itemPago.daBolsa, d.itemPago, d.item)));
       }
@@ -1325,13 +1357,14 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/fama/$(d.devedorId)/historico/$(d.movimentoId)).data.emprestimoId == id;
       }
       function parcela(antes, d, mudou) {
-        return mudou.hasOnly(['estado', 'pago', 'fechadoEm']) && (ownsFicha(d.devedorId) || ownsFicha(d.credorId))
+        return mudou.hasOnly(['paraCacador', 'estado', 'pago', 'fechadoEm']) && (ownsFicha(d.devedorId) || ownsFicha(d.credorId))
           && d.pago > antes.pago && d.pago <= d.divida
           && (d.pago == d.divida ? d.estado == 'calote_pago' && fechou(d) : d.estado == 'calote' && d.fechadoEm == null)
-          && moveu(d.devedorId, antes.pago - d.pago) && moveu(d.credorId, d.pago - antes.pago);
+          && dividiu(antes, d);
       }
       function perdao(antes, d, mudou) {
         return mudou.hasOnly(['estado', 'fechadoEm', 'garantiaPara']) && ownsFicha(d.credorId) && fechou(d)
+          && (antes.cacada == null || (antes.cacadorId == '' ? contrato(antes).estado != 'cumprido' : antes.paraCacador == antes.cacada.parte))
           && d.garantiaPara == (antes.estado == 'ativo' ? 'devedor' : 'credor');
       }
       function maisPrazo(antes, d, mudou) {
@@ -1354,7 +1387,7 @@ service cloud.firestore {
         return saiu.size() == 1 && d.interessados == antes.interessados.removeAll(saiu) && ownsFicha(saiu[0])
           && (saiu[0] == d.devedorId ? (acabou(d) && (d.garantia == null || d.garantiaPara != 'devedor' || d.garantiaSaiu != ''))
             : saiu[0] == d.credorId ? (acabou(d) && (d.garantia == null || d.garantiaPara != 'credor' || d.garantiaSaiu != '') && (d.itemPago == null || d.itemSaiu != ''))
-            : !existsAfter(oferta(saiu[0])));
+            : ((saiu[0] != d.cacadorId || (acabou(d) && d.sacado == d.paraCacador)) && !existsAfter(oferta(saiu[0]))));
       }
       function passoValido(antes, d) {
         let mudou = d.diff(antes).affectedKeys();
@@ -1363,6 +1396,9 @@ service cloud.firestore {
             && recolheu(antes, d, antes.garantiaPara == 'devedor' ? d.devedorId : d.credorId, 'garantiaSaiu'))
           : mudou.hasOnly(['itemSaiu']) ? (antes.itemPago != null && recolheu(antes, d, d.credorId, 'itemSaiu'))
           : mudou.hasOnly(['famaId']) ? emDia(antes, d)
+          : mudou.hasOnly(['cacada']) ? aPremio(antes, d)
+          : mudou.hasOnly(['cacadorId', 'cacadorNick', 'interessados']) ? capturou(antes, d)
+          : mudou.hasOnly(['sacado']) ? (d.sacado == antes.paraCacador && moveu(d.cacadorId, d.sacado - antes.sacado))
           : antes.estado == 'aberto' ? (d.estado == 'ativo' ? aceite(antes, d, mudou)
             : d.estado == 'cancelado' && mudou.hasOnly(['estado', 'fechadoEm']) && fechou(d)
               && (ownsFicha(d.devedorId) || (!pedidoAberto(antes) && convidado(d))))

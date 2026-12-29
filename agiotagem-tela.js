@@ -2,21 +2,25 @@
 import { ryous } from "./economia-exploracao.js?v=caixas1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { stockEntries } from "./estoque-vila.js?v=ap1";
-import { AGIOTAGEM, ESTADOS, caloteEm, devido, diasAtrasado, encerrado, fechaEm, jurosDe, tetoDe, topAgiotas, venceEm } from "./agiotagem-regras.js?v=1";
-import { aceitar, cancelar, conferir, darPrazo, meusEmprestimos, ofertar, pedir, perdoar, podeSair, quitar, retirarOferta, sair } from "./agiotagem.js?v=1";
+import { FAMA, RANKS } from "./fama-regras.js?v=1";
+import { AGIOTAGEM, ESTADOS, cacadorPendente, caloteEm, devido, diasAtrasado, encerrado, fechaEm, jurosDe, tetoDe, topAgiotas, venceEm } from "./agiotagem-regras.js?v=1";
+import { aceitar, cancelar, colocarAPremio, conferir, darPrazo, meusEmprestimos, ofertar, pedir, perdoar, podeSair, quitar, retirarOferta, sair } from "./agiotagem.js?v=1";
 
 const byId = id => document.getElementById(id);
 const RANKS_COM_ITEM = ["E", "D", "C", "B", "A", "S", "SS"];
 
-// "ferramentas": o que a página do submundo já tem pronto (el, botao, perguntar, agir, quando, cobrar).
-export function criarAgiotagem({ el, botao, perguntar, agir, quando, cobrar }) {
+// "ferramentas": o que a página do submundo já tem pronto (el, botao, perguntar, agir, quando).
+export function criarAgiotagem({ el, botao, perguntar, agir, quando }) {
   let ativa = null, pontos = 0, bolsa = [], agiotas = [], emprestimos = [];
   const plural = dias => `${dias} ${dias === 1 ? "dia" : "dias"}`;
   const campo = (texto, controle) => el("label", {}, texto, controle);
   const doItem = item => `1 ${item.nome} (rank ${item.rank})`;
 
+  // Um contrato de captura por vez; se ele acabar sem captura, dá para pôr outro.
+  const procurado = ({ contrato, cacadorId }) => !cacadorId && ["aberto", "aceito", "entregue", "disputa"].includes(contrato?.estado);
+
   function cartao(emprestimo, acoes, extra = []) {
-    const { id, lado, estado, valor, dias, motivo, juros, item, devedorNick, credorNick, garantia, garantiaOferta, garantiaPara, garantiaSaiu, divida, pago, inicioEm } = emprestimo;
+    const { id, lado, estado, valor, dias, motivo, juros, item, devedorNick, credorNick, garantia, garantiaOferta, garantiaPara, garantiaSaiu, divida, pago, inicioEm, cacada, cacadorId, cacadorNick, paraCacador } = emprestimo;
     const atraso = estado === "ativo" ? diasAtrasado(emprestimo) : 0, total = estado === "ativo" ? devido(emprestimo) : 0;
     const fatos = [
       lado !== "devedor" && ["Quem pede", devedorNick],
@@ -28,7 +32,8 @@ export function criarAgiotagem({ el, botao, perguntar, agir, quando, cobrar }) {
       garantia && !garantiaSaiu && !encerrado(emprestimo) && ["Garantia presa", garantia.nome || garantia.name],
       estado === "ativo" && ["Total hoje", item ? `${ryous(devido(emprestimo, true))} + o item, ou ${ryous(total)}` : ryous(total)],
       ["calote", "calote_pago"].includes(estado) && ["Dívida", `${ryous(pago)} pagos de ${ryous(divida)}`],
-      ["Situação", ESTADOS[estado]]
+      cacada && !encerrado(emprestimo) && ["Recompensa da dívida", cacadorId ? `${ryous(paraCacador)} de ${ryous(cacada.parte)} para ${cacadorNick}` : ryous(cacada.parte)],
+      ["Situação", ESTADOS[estado] + (procurado(emprestimo) ? ", a prêmio" : "")]
     ].filter(Boolean);
     const recados = [
       motivo && `Motivo: ${motivo}`,
@@ -38,7 +43,7 @@ export function criarAgiotagem({ el, botao, perguntar, agir, quando, cobrar }) {
       garantiaPara === lado && garantia && !garantiaSaiu && "A garantia entra na sua bolsa na próxima visita."
     ].filter(Boolean);
     const card = el("article", { className:"contrato" },
-      el("header", {}, el("h3", { textContent:lado === "devedor" ? "Meu empréstimo" : lado === "credor" ? `Emprestei a ${devedorNick}` : `Pedido de ${devedorNick}` }), el("span", { textContent:ryous(valor) })),
+      el("header", {}, el("h3", { textContent:lado === "devedor" ? "Meu empréstimo" : lado === "credor" ? `Emprestei a ${devedorNick}` : lado === "cacador" ? `Capturei ${devedorNick}` : `Pedido de ${devedorNick}` }), el("span", { textContent:ryous(valor) })),
       el("dl", {}, ...fatos.flatMap(([nome, texto]) => [el("dt", { textContent:nome }), el("dd", { textContent:texto })])),
       ...recados.map(textContent => el("p", { textContent })), ...extra,
       acoes.length ? el("div", { className:"acoes" }, ...acoes) : null);
@@ -84,7 +89,31 @@ export function criarAgiotagem({ el, botao, perguntar, agir, quando, cobrar }) {
       item && !tenho ? [el("p", { textContent:`Você não tem ${item.nome} na bolsa.` })] : []);
   }
 
+  // ---------- Quem capturou ----------
+  const doCacador = emprestimo => cartao(emprestimo, tirar(emprestimo), encerrado(emprestimo) ? [] : [el("p", { textContent:"A sua parte entra na ficha conforme a dívida é cobrada, antes da parte do agiota." })]);
+
   // ---------- Quem emprestou ----------
+  async function premiar(emprestimo) {
+    const { devedorNick } = emprestimo, divida = devido(emprestimo);
+    const rank = el("select", {}, ...RANKS.map(nome => new Option(`Rank ${nome} · mínimo ${ryous(FAMA.premioMinimo[nome])}`, nome)));
+    const premio = el("input", { type:"number", step:1, required:true, value:FAMA.premioMinimo.E }), parte = el("input", { type:"number", min:0, max:divida, step:1, required:true, value:Math.floor(divida / 2) });
+    const dias = el("input", { type:"number", min:1, max:FAMA.diasMaximo, step:1, required:true, value:7 });
+    const texto = el("textarea", { required:true, minLength:10, maxLength:300, rows:3, value:`Encontre ${devedorNick}, capture com vida e traga a prova em cena.` }), conta = el("p");
+    const atualizar = () => {
+      premio.min = FAMA.premioMinimo[rank.value];
+      conta.textContent = `Quem capturar recebe ${ryous(premio.valueAsNumber || 0)} na hora e até ${ryous(parte.valueAsNumber || 0)} conforme a dívida for cobrada.`;
+    };
+    rank.addEventListener("change", () => { premio.value = FAMA.premioMinimo[rank.value]; atualizar(); });
+    for (const controle of [premio, parte]) controle.addEventListener("input", atualizar);
+    atualizar();
+    if (!await perguntar(`Colocar ${devedorNick} a prêmio`, [`A dívida hoje é de ${ryous(divida)}. O contrato vai para o quadro do Submundo, aberto a todos.`,
+      campo("Rank da caçada", rank), campo("Prêmio que sai da sua ficha agora", premio), campo("Parte da dívida para quem capturar", parte), campo("Dias para capturar", dias), campo("O que precisa ser feito", texto), conta,
+      "Se a dívida for paga antes da captura, a parte da dívida deixa de existir e fica só o prêmio."], "Colocar a prêmio", true)) return "";
+    const resto = parte.valueAsNumber;
+    await colocarAPremio(emprestimo, { rank:rank.value, premio:premio.valueAsNumber, parte:resto, dias:dias.valueAsNumber,
+      resumo:`${texto.value.trim()}${resto ? ` Além do prêmio, quem capturar recebe até ${ryous(resto)} da dívida, conforme ela for cobrada.` : ""}` });
+    return `${devedorNick} está a prêmio. O contrato já aparece no quadro.`;
+  }
   function doCredor(emprestimo) {
     const { id, estado, devedorNick, dias, garantia } = emprestimo;
     if (encerrado(emprestimo)) return cartao(emprestimo, tirar(emprestimo));
@@ -95,8 +124,8 @@ export function criarAgiotagem({ el, botao, perguntar, agir, quando, cobrar }) {
         await darPrazo({ id, dias }, mais.valueAsNumber);
         return `${devedorNick} ganhou mais ${plural(mais.valueAsNumber)}.`;
       }),
-      (estado === "calote" || diasAtrasado(emprestimo) > 0) && botao("Contratar cobrança", async () => { cobrar(devedorNick, devido(emprestimo)); return ""; }),
-      botao("Perdoar", async () => {
+      (estado === "calote" || diasAtrasado(emprestimo) > 0) && !emprestimo.cacadorId && !procurado(emprestimo) && botao("Colocar a prêmio", () => premiar(emprestimo)),
+      !cacadorPendente(emprestimo) && botao("Perdoar", async () => {
         if (!await perguntar(`Perdoar ${devedorNick}?`, [`A dívida acaba agora e você não recebe o que falta.${garantia && estado === "ativo" ? " A garantia volta para quem pediu." : ""} Não dá para desfazer.`], "Perdoar a dívida", true)) return "";
         await perdoar(id);
         return "Dívida perdoada.";
@@ -183,7 +212,7 @@ export function criarAgiotagem({ el, botao, perguntar, agir, quando, cobrar }) {
   }
   byId("agi-gangues").addEventListener("toggle", mostrarChefoes);
 
-  const telas = { devedor:doDevedor, credor:doCredor, convidado:doConvidado };
+  const telas = { devedor:doDevedor, credor:doCredor, convidado:doConvidado, cacador:doCacador };
   const mostrar = (id, lados, vazio) => {
     const cartoes = emprestimos.filter(({ lado }) => lados.includes(lado)).map(emprestimo => telas[emprestimo.lado](emprestimo));
     byId(id).replaceChildren(...(cartoes.length ? cartoes : [el("p", { textContent:vazio })]));
@@ -203,7 +232,7 @@ export function criarAgiotagem({ el, botao, perguntar, agir, quando, cobrar }) {
       agiotas = top;
       mostrarPedido();
       mostrar("agi-meu", ["devedor"], "Você não deve nada a ninguém.");
-      mostrar("agi-emprestar", ["convidado", "credor"], "Ninguém pediu dinheiro a você. Os pedidos chegam para os 5 mais ricos.");
+      mostrar("agi-emprestar", ["convidado", "credor", "cacador"], "Ninguém pediu dinheiro a você. Os pedidos chegam para os 5 mais ricos.");
     }
   };
 }

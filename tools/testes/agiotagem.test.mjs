@@ -14,7 +14,7 @@ const foto = (j, nome, alvo) => process.env.FOTOS ? (alvo ? j.pagina.locator(alv
 let pobre, rico, rica, pobre2;
 const ryous = async uid => (await ler(`fichas/${uid}`)).ryous;
 const bolsa = async uid => (await listar(`player_inventory/${uid}/items`)).filter(item => !item.vendido);
-const VAZIO = { credorId:"", credorNick:"", juros:0, item:null, inicioEm:null, garantia:null, garantiaPara:"", garantiaSaiu:"", itemPago:null, itemSaiu:"", divida:0, pago:0, fechadoEm:null, movimentoId:"", famaId:"" };
+const VAZIO = { credorId:"", credorNick:"", juros:0, item:null, inicioEm:null, garantia:null, garantiaPara:"", garantiaSaiu:"", itemPago:null, itemSaiu:"", divida:0, pago:0, fechadoEm:null, movimentoId:"", famaId:"", cacada:null, cacadorId:"", cacadorNick:"", paraCacador:0, sacado:0 };
 const pedido = dados => ({ devedorId:pobre, devedorNick:"pobre", valor:10000, dias:7, motivo:"Comprar uma armadura.", garantiaOferta:null, interessados:[pobre, rico, rica], estado:"aberto", criadoEm:new Date(), ...VAZIO, ...dados });
 const divida = dados => pedido({ estado:"ativo", credorId:rico, credorNick:"rico", juros:3000, inicioEm:ha(1), criadoEm:ha(1), ...dados });
 const FERRO = { nome:"Barra D", ranking:"D", type:"Material" }, ITEM = { nome:"Barra D", rank:"D", valor:2000 };
@@ -149,8 +149,6 @@ test("na página: calote passa a garantia, tira Fama e desconta a ficha até qui
   await foto(r, "agi-7-calote", "#agi-emprestar");
   assert.deepEqual([await ryous(pobre), await ryous(rico), (await ler(`fama/${pobre}`)).pontos], [0, 904000, -25]);
   assert.equal((await ler(`emprestimos/${id("c")}`)).divida, 10000 + 3000 + 2000 + 5000);
-  await r.pagina.locator("#agi-emprestar button", { hasText:"Contratar cobrança" }).click();
-  assert.equal(await r.pagina.inputValue("#novo-alvo-ninja"), "pobre");
   await gravar(`fichas/${pobre}`, ficha(pobre, { nick:"pobre", ryous:50000 }));
   await r.abrir("submundo.html");
   await r.pagina.locator("#agi-emprestar .contrato[data-estado=calote_pago]").waitFor();
@@ -173,6 +171,59 @@ test("na página: atraso, mais prazo e perdão", async () => {
   await r.pagina.locator("#agi-emprestar .contrato[data-estado=perdoado]").waitFor();
   assert.equal((await ler(`emprestimos_devedores/${pobre}`)).emprestimoId, "");
   await r.fechar();
+});
+
+test("na página: a prêmio, o caçador captura e recebe a parte dele antes do agiota", async () => {
+  await gravar(`fichas/${pobre}`, ficha(pobre, { nick:"pobre", ryous:0 }));
+  await gravar(`fichas/${pobre2}`, ficha(pobre2, { nick:"vizinho", ryous:10 }));
+  await por("p", divida({ estado:"calote", inicioEm:ha(13), divida:18000 }));
+  const r = await janela("rico"), c = await janela("vizinho"), p = await janela("pobre");
+  await r.abrir("submundo.html");
+  await r.pagina.locator("#agi-emprestar button", { hasText:"Colocar a prêmio" }).click();
+  await r.pagina.locator("#sub-dialogo[open]").waitFor();
+  assert.equal(await r.pagina.locator("#dialogo-corpo label", { hasText:"Parte da dívida" }).locator("input").inputValue(), "9000");
+  await foto(r, "agi-8-premio", "#sub-dialogo");
+  await r.pagina.click("#dialogo-sim");
+  await r.pagina.locator("#agi-emprestar", { hasText:"Calote, a prêmio" }).waitFor();
+  assert.equal(await ryous(rico), 899000);
+  assert.equal(await r.pagina.locator("#agi-emprestar button", { hasText:"Colocar a prêmio" }).count(), 0, "um contrato de captura por vez");
+
+  await passarTempo(p);
+  await p.abrir("perfil.html#profile-panel-notificacoes");
+  await p.pagina.locator("#perfil-avisos", { hasText:"Você está a prêmio" }).waitFor();
+
+  await c.abrir("submundo.html");
+  const cartaz = c.pagina.locator("#lista-quadro .contrato", { hasText:"A PRÊMIO: pobre" });
+  assert.match(await cartaz.textContent(), /até 9\.000 ryous da dívida/);
+  await foto(c, "agi-9-quadro", "#lista-quadro");
+  await cartaz.locator("button").click();
+  await c.pagina.click("#dialogo-sim");
+  await c.pagina.locator("#lista-aceitos button", { hasText:"Entregar" }).click();
+  await c.pagina.fill("#dialogo-corpo input", "https://www.facebook.com/groups/cena/9");
+  await c.pagina.click("#dialogo-sim");
+  await c.pagina.locator("#lista-aceitos .contrato[data-estado=entregue]").waitFor();
+
+  await r.abrir("submundo.html");
+  await r.pagina.locator("#lista-pedidos button", { hasText:"Confirmar e pagar" }).click();
+  await r.pagina.click("#dialogo-sim");
+  await r.pagina.locator("#agi-emprestar", { hasText:"0 ryous de 9.000 ryous para vizinho" }).waitFor();
+  assert.equal(await r.pagina.locator("#agi-emprestar button", { hasText:"Perdoar" }).count(), 0);
+  // 12.000 caem na ficha de quem deve: 9.000 são do caçador, 3.000 do agiota.
+  await gravar(`fichas/${pobre}`, ficha(pobre, { nick:"pobre", ryous:12000 }));
+  await r.abrir("submundo.html");
+  await r.pagina.locator("#agi-emprestar", { hasText:"12.000 ryous pagos de 18.000" }).waitFor();
+  assert.deepEqual([await ryous(pobre), await ryous(rico), await ryous(pobre2)], [0, 902000, 1010]);
+  await c.abrir("submundo.html");
+  await ate(async () => await ryous(pobre2) === 10010, "parte do caçador");
+  await r.pagina.locator("#agi-emprestar button", { hasText:"Perdoar" }).waitFor();
+  await gravar(`fichas/${pobre}`, ficha(pobre, { nick:"pobre", ryous:7000 }));
+  await r.abrir("submundo.html");
+  await r.pagina.locator("#agi-emprestar .contrato[data-estado=calote_pago]").waitFor();
+  assert.deepEqual([await ryous(pobre), await ryous(rico), await ryous(pobre2)], [1000, 908000, 10010]);
+  await c.abrir("submundo.html");
+  await c.pagina.locator("#agi-emprestar button", { hasText:"Tirar da lista" }).click();
+  await c.pagina.locator("#agi-emprestar", { hasText:"Ninguém pediu dinheiro" }).waitFor();
+  await r.fechar(); await c.fechar(); await p.fechar();
 });
 
 // ---------- O que o banco recusa ----------
@@ -267,4 +318,29 @@ test("banco: calote antes da hora não existe, e ninguém se livra da lista deve
   await assertFails(updateDoc(doc(comoConta(pobre), `emprestimos/${id("u")}`), { dias:30 }));
   await assertSucceeds(updateDoc(doc(comoConta(rica), `emprestimos/${id("u")}`), { interessados:[pobre, rico] }));
   await assertFails(gravacao(pobre, [`emprestimos/${id("u")}`, { estado:"perdoado", fechadoEm:serverTimestamp(), garantiaPara:"devedor" }], [`emprestimos_devedores/${pobre}`, { emprestimoId:"" }]));
+});
+
+test("banco: a parte do caçador não some, não se inventa e não vai para outro", async () => {
+  const caca = { cacada:{ contratoId:id("z"), parte:9000 } }, contrato = { estado:"cumprido", ninjaId:pobre2, ninjaNick:"vizinho", alvoId:pobre };
+  await gravar(`fichas/${pobre}`, ficha(pobre, { nick:"pobre", ryous:5000 }));
+  await gravar(`contratos/${id("z")}`, contrato);
+  await por("q", divida({ estado:"calote", inicioEm:ha(13), divida:18000, ...caca }));
+  const cobrar = (paraCacador, entra) => gravacao(rico, [`emprestimos/${id("q")}`, { pago:5000, paraCacador }], [`fichas/${pobre}`, { ryous:0, ultimaCompra:marca("q") }],
+    ...(entra ? [[`fichas/${rico}`, { ryous:900000 + entra, ultimaCompra:marca("q") }]] : []));
+  const ligar = (uid, quem, nick) => updateDoc(doc(comoConta(uid), `emprestimos/${id("q")}`), { cacadorId:quem, cacadorNick:nick, interessados:[pobre, rico, rica, ...(quem === rica ? [] : [quem])] });
+  await assertFails(cobrar(0, 5000), "a captura precisa ser registrada antes");
+  await assertFails(gravacao(rico, [`emprestimos/${id("q")}`, { estado:"perdoado", fechadoEm:serverTimestamp(), garantiaPara:"credor" }], [`emprestimos_devedores/${pobre}`, { emprestimoId:"" }]));
+  await assertFails(ligar(rico, rica, "rica"));
+  await assertSucceeds(ligar(rico, pobre2, "vizinho"));
+  await assertFails(cobrar(0, 5000));
+  await assertFails(cobrar(5000, 5000));
+  await assertSucceeds(cobrar(5000, 0));
+  const saldo = await ryous(pobre2), sacar = (uid, entra) => gravacao(uid, [`emprestimos/${id("q")}`, { sacado:5000 }], [`fichas/${uid}`, { ryous:(uid === rico ? 900000 : saldo) + entra, ultimaCompra:marca("q") }]);
+  await assertFails(sacar(rico, 5000));
+  await assertFails(sacar(pobre2, 9000));
+  await assertSucceeds(sacar(pobre2, 5000));
+  await assertFails(sacar(pobre2, 10000));
+  // Antes do vencimento ninguém vai a prêmio.
+  await por("y", divida());
+  await assertFails(updateDoc(doc(comoConta(rico), `emprestimos/${id("y")}`), { cacada:{ contratoId:id("z"), parte:100 } }));
 });

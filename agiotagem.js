@@ -2,9 +2,11 @@
 // emprestimos/{id}: o pedido e depois a dívida. "interessados" são as fichas que ainda veem o empréstimo: uma consulta só acha todos.
 // emprestimos/{id}/ofertas/{fichaId}: a oferta de cada agiota, com o dinheiro já fora da ficha dele. Sumir a oferta devolve o dinheiro.
 // emprestimos_devedores/{fichaId}: o empréstimo aberto da ficha (um por vez) e a semana em que ela já ganhou Fama por pagar em dia.
+// "cacada": o contrato que pôs o devedor a prêmio e quanto da dívida vai para quem o capturar. Essa parte fica no empréstimo até o caçador recolher.
 // Item preso ou pago em item fica guardado dentro do empréstimo até o dono certo recolher.
 import { db } from "./oauth.js";
-import { AGIOTAGEM, caloteEm, devido, encerrado, fechaEm, jurosDe, multa, tetoDe, venceEm } from "./agiotagem-regras.js?v=1";
+import { AGIOTAGEM, cacadorPendente, caloteEm, devido, encerrado, fechaEm, jurosDe, multa, parteDoCacador, tetoDe, venceEm } from "./agiotagem-regras.js?v=1";
+import { criarContrato } from "./contratos.js?v=3";
 import { famaRef, gravarFama, pontosDe } from "./fama.js?v=2";
 import { semanaAtual } from "./ap-regras.js?v=ap3";
 import {
@@ -24,8 +26,10 @@ export async function meusEmprestimos(fichaId) {
   const { docs } = await getDocs(query(collection(db, "emprestimos"), where("interessados", "array-contains", fichaId), limit(30)));
   return Promise.all(docs.map(async item => {
     const emprestimo = { id:item.id, ...item.data() }, { devedorId, credorId, estado } = emprestimo;
-    if (devedorId === fichaId) return { ...emprestimo, lado:"devedor", ofertas:estado === "aberto" ? await ofertasDe(item.id) : [] };
-    if (credorId === fichaId) return { ...emprestimo, lado:"credor" };
+    if (devedorId === fichaId) return { ...emprestimo, contrato:emprestimo.cacada ? (await getDoc(doc(db, "contratos", emprestimo.cacada.contratoId))).data() : null, lado:"devedor", ofertas:estado === "aberto" ? await ofertasDe(item.id) : [] };
+    const contrato = emprestimo.cacada ? (await getDoc(doc(db, "contratos", emprestimo.cacada.contratoId))).data() : null;
+    if (credorId === fichaId) return { ...emprestimo, contrato, lado:"credor" };
+    if (emprestimo.cacadorId === fichaId) return { ...emprestimo, lado:"cacador" };
     return { ...emprestimo, lado:"convidado", minhaOferta:(await getDoc(ofertaRef(item.id, fichaId))).data() ?? null };
   })).then(lista => lista.sort((a, b) => (b.criadoEm?.toMillis() ?? 0) - (a.criadoEm?.toMillis() ?? 0)));
 }
@@ -41,7 +45,8 @@ export async function pedir({ fichaId, agiotas, valor, dias, motivo, garantia })
     transaction.set(devedorRef(fichaId), { emprestimoId:novo.id, semana:registro?.semana ?? 0 });
     transaction.set(novo, { devedorId:fichaId, devedorNick:ficha.nick, valor, dias, motivo, garantiaOferta:garantia, interessados:[fichaId, ...agiotas],
       estado:"aberto", criadoEm:serverTimestamp(), credorId:"", credorNick:"", juros:0, item:null, inicioEm:null, garantia:null, garantiaPara:"", garantiaSaiu:"",
-      itemPago:null, itemSaiu:"", divida:0, pago:0, fechadoEm:null, movimentoId:"", famaId:"" });
+      itemPago:null, itemSaiu:"", divida:0, pago:0, fechadoEm:null, movimentoId:"", famaId:"",
+      cacada:null, cacadorId:"", cacadorNick:"", paraCacador:0, sacado:0 });
   });
 }
 
@@ -93,14 +98,33 @@ export const cancelar = id => runTransaction(db, async transaction => {
 export const perdoar = id => runTransaction(db, async transaction => {
   const [emprestimo] = await ler(transaction, emprestimoRef(id));
   if (!["ativo", "calote"].includes(emprestimo.estado)) throw new RangeError(MUDOU);
+  if (cacadorPendente(emprestimo)) throw new RangeError(`Parte desta dívida já é de ${emprestimo.cacadorNick}, que capturou o devedor.`);
   soltar(transaction, emprestimo);
   transaction.update(emprestimoRef(id), { estado:"perdoado", fechadoEm:serverTimestamp(), ...(emprestimo.estado === "ativo" ? { garantiaPara:"devedor" } : {}) });
 });
 export const darPrazo = ({ id, dias }, mais) => updateDoc(emprestimoRef(id), { dias:dias + mais });
 
-function moverRyous(transaction, id, { devedorId, credorId }, devedor, credor, valor) {
+// Põe o devedor a prêmio: um contrato comum contra ele, com ryous presos, mais uma parte da dívida.
+export const colocarAPremio = ({ id, credorId, devedorId, devedorNick }, { rank, premio, parte, dias, resumo }) => criarContrato({ clienteId:credorId, vila:null, instrucoes:"",
+  titulo:`A PRÊMIO: ${devedorNick}`.slice(0, 80), resumo, rank, premio, dias, clausulas:[], alvoTipo:"ninja", alvoId:devedorId, alvoNome:devedorNick },
+(transaction, contratoId) => transaction.update(emprestimoRef(id), { cacada:{ contratoId, parte } }));
+// O contrato foi cumprido: a parte prometida passa a ser do ninja que capturou.
+const ligarCacador = ({ id, interessados }, { ninjaId, ninjaNick }) => updateDoc(emprestimoRef(id), { cacadorId:ninjaId, cacadorNick:ninjaNick,
+  interessados:interessados.includes(ninjaId) ? interessados : [...interessados, ninjaId] });
+const sacar = (id, fichaId) => runTransaction(db, async transaction => {
+  const [{ paraCacador, sacado }, ficha] = await ler(transaction, emprestimoRef(id), fichaRef(fichaId)), valor = paraCacador - sacado;
+  if (valor <= 0) return 0;
+  transaction.update(fichaRef(fichaId), { ryous:(ficha.ryous ?? 0) + valor, ultimaCompra:marca(id) });
+  transaction.update(emprestimoRef(id), { sacado:paraCacador });
+  return valor;
+});
+
+// O que sai do devedor vai para o agiota, menos a parte do caçador. Devolve o que muda no empréstimo.
+function moverRyous(transaction, id, emprestimo, devedor, credor, valor) {
+  const { devedorId, credorId } = emprestimo, parte = parteDoCacador(emprestimo, valor);
   transaction.update(fichaRef(devedorId), { ryous:(devedor.ryous ?? 0) - valor, ultimaCompra:marca(id) });
-  transaction.update(fichaRef(credorId), { ryous:(credor.ryous ?? 0) + valor, ultimaCompra:marca(id) });
+  if (valor > parte) transaction.update(fichaRef(credorId), { ryous:(credor.ryous ?? 0) + valor - parte, ultimaCompra:marca(id) });
+  return parte ? { paraCacador:emprestimo.paraCacador + parte } : {};
 }
 // Quita tudo de uma vez. "bolsaId": o item combinado; sem ele, o valor do item vai em ryous.
 export const quitar = (id, bolsaId) => runTransaction(db, async transaction => {
@@ -110,9 +134,9 @@ export const quitar = (id, bolsaId) => runTransaction(db, async transaction => {
   const [devedor, credor, item] = await ler(transaction, fichaRef(devedorId), fichaRef(credorId), ...(bolsaId ? [bolsaRef(devedorId, bolsaId)] : []));
   if ((devedor.ryous ?? 0) < total) throw new RangeError("Você não tem ryous suficientes para quitar.");
   const itemPago = bolsaId ? tirarDaBolsa(transaction, id, devedorId, bolsaId, item) : null;
-  moverRyous(transaction, id, emprestimo, devedor, credor, total);
+  const doCacador = moverRyous(transaction, id, emprestimo, devedor, credor, total);
   soltar(transaction, emprestimo);
-  transaction.update(emprestimoRef(id), { estado:"quitado", pago:total, itemPago, garantiaPara:"devedor", fechadoEm:serverTimestamp() });
+  transaction.update(emprestimoRef(id), { ...doCacador, estado:"quitado", pago:total, itemPago, garantiaPara:"devedor", fechadoEm:serverTimestamp() });
   return total;
 });
 
@@ -135,10 +159,10 @@ const descontar = id => runTransaction(db, async transaction => {
   const [devedor, credor] = await ler(transaction, fichaRef(devedorId), fichaRef(credorId));
   const parcela = Math.min(Math.floor(devedor.ryous ?? 0), divida - pago);
   if (parcela <= 0) return 0;
-  moverRyous(transaction, id, emprestimo, devedor, credor, parcela);
+  const doCacador = moverRyous(transaction, id, emprestimo, devedor, credor, parcela);
   const acabou = pago + parcela === divida;
   if (acabou) soltar(transaction, emprestimo);
-  transaction.update(emprestimoRef(id), { pago:pago + parcela, ...(acabou ? { estado:"calote_pago", fechadoEm:serverTimestamp() } : {}) });
+  transaction.update(emprestimoRef(id), { ...doCacador, pago:pago + parcela, ...(acabou ? { estado:"calote_pago", fechadoEm:serverTimestamp() } : {}) });
   return parcela;
 });
 // "garantia" ou "item": o que está guardado no empréstimo entra na bolsa de quem tem direito.
@@ -164,7 +188,7 @@ const famaEmDia = (id, autor) => runTransaction(db, async transaction => {
 const pagouEmDia = emprestimo => emprestimo.estado === "quitado" && emprestimo.fechadoEm.toMillis() <= venceEm(emprestimo).getTime();
 const garantiaDe = ({ garantia, garantiaPara, garantiaSaiu, lado }) => garantia && !garantiaSaiu && garantiaPara === lado;
 const itemDe = ({ itemPago, itemSaiu, lado }) => itemPago && !itemSaiu && lado === "credor";
-export const podeSair = emprestimo => encerrado(emprestimo) && !garantiaDe(emprestimo) && !itemDe(emprestimo);
+export const podeSair = emprestimo => encerrado(emprestimo) && (emprestimo.lado !== "cacador" || emprestimo.sacado === emprestimo.paraCacador) && !garantiaDe(emprestimo) && !itemDe(emprestimo);
 
 // O que se resolve sozinho na visita de qualquer um dos lados. Devolve frases do que aconteceu com esta ficha,
 // e se algo foi tentado: outra aba pode ter resolvido antes, e a lista lida já não vale. Uma falha não impede as outras.
@@ -188,6 +212,14 @@ export async function conferir(emprestimos, fichaId, autor) {
         ? `${devedorNick} não ficou com a sua oferta. ${valor.toLocaleString("pt-BR")} ryous voltaram para a ficha.` : `O pedido de ${devedorNick} já fechou.`);
       continue;
     }
+    if (lado === "cacador") {
+      const valorSacado = emprestimo.paraCacador > emprestimo.sacado && await tentar(() => sacar(id, fichaId));
+      if (valorSacado) contar(emprestimo, `caca-${agora}`, "Recompensa da caçada", `${valorSacado.toLocaleString("pt-BR")} ryous da dívida de ${devedorNick} entraram na sua ficha.`);
+      continue;
+    }
+    // Antes de qualquer desconto: a parte do caçador sai primeiro.
+    if (!encerrado(emprestimo) && emprestimo.contrato?.estado === "cumprido" && !emprestimo.cacadorId && await tentar(() => ligarCacador(emprestimo, emprestimo.contrato).then(() => true)))
+      contar(emprestimo, "captura", "Devedor capturado", lado === "devedor" ? `${emprestimo.contrato.ninjaNick} capturou você pela dívida com ${credorNick}.` : `${emprestimo.contrato.ninjaNick} capturou ${devedorNick}. A parte prometida da dívida sai primeiro.`);
     if (atual === "ativo" && agora > caloteEm(emprestimo).getTime() && await tentar(() => darCalote(id, autor).then(() => true))) {
       atual = "calote";
       if (emprestimo.garantia) emprestimo.garantiaPara = "credor";
