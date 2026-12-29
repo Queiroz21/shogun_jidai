@@ -147,7 +147,7 @@ const lotePerksRevisado = [
     "id": "estocada-rapida",
     "name": "Estocada Rápida",
     "branch": "Físico",
-    "req": "Estocada de Perfuração 2",
+    "req": "Estocada e Perfuração 2",
     "effects": [
       "Dois movimentos de ponta na mesma ação, com um ataque e um resultado de dano.",
       "O primeiro movimento testa a guarda e o segundo pode escolher linha alta ou baixa antes de rolar.",

@@ -2,18 +2,18 @@
 const physicalSkillComplementLoaded = true;
 Object.assign(skillArticleMetadata, {
   "manuseio-de-haste": { type: "Passiva", activation: "Integrada ao uso da haste", prerequisites: [] },
-  "atribuicao-de-caracteristica": { type: "Ativa sustentada", activation: "Durante Revestimento de Chakra", cost: "Incluído no revestimento; a propriedade pode cobrar custo próprio", duration: "Enquanto o revestimento durar", concentration: "Sim", prerequisites: [{ id: "revestimento-de-chakra", name: "Revestimento de Chakra", level: 3 }] },
-  "tempestade-de-aco": { type: "Ação ofensiva em área", activation: "Ação principal", cost: "Munição real", duration: "Instantânea", prerequisites: [{ id: "saraivada", name: "Saraivada", level: 5 }] },
+  "atribuicao-de-caracteristica": { type: "Ativa sustentada", activation: "Durante Revestimento de Chakra", cost: "Incluído no revestimento; a propriedade pode cobrar custo próprio", duration: "Enquanto o revestimento durar", concentration: "Sim", prerequisites: [{ id: "revestimento-de-chakra", name: "Revestimento de Chakra", level: 1 }, { id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 5 }] },
+  "tempestade-de-aco": { type: "Ação ofensiva em área", activation: "Ação principal", cost: "Munição real", duration: "Instantânea", prerequisites: [{"id":"saraivada","name":"Saraivada","level":1}] },
   "precisao": { type: "Passiva", activation: "Integrada ao ataque direcionado", prerequisites: [] },
-  "mira-basica": { type: "Passiva", activation: "Integrada ao ataque contra alvo em movimento", prerequisites: [{ id: "precisao", name: "Precisão", level: 2 }] },
-  "mira-intermediaria": { type: "Passiva", activation: "Integrada ao ataque com múltiplos alvos", prerequisites: [{ id: "mira-basica", name: "Mira Básica", level: 3 }] },
-  "compensacao-do-ambiente": { type: "Passiva condicional", activation: "Ao sofrer penalidade ambiental", prerequisites: [{ id: "precisao", name: "Precisão", level: 3 }] },
-  "interceptar-projeteis": { type: "Resposta ativa", activation: "Após um projétil visível ser declarado", cost: "1 projétil e uma resposta", duration: "Uma interceptação", prerequisites: [{ id: "precisao", name: "Precisão", level: 4 }] },
-  "precisao-indireta": { type: "Passiva aplicada", activation: "Ao declarar ricochete preparado", prerequisites: [{ id: "interceptar-projeteis", name: "Interceptar Projéteis", level: 3 }] },
-  "mira-avancada": { type: "Ativa de preparação", activation: "Ação bônus", cost: "Concentração", duration: "Até o ataque ou fim do próximo turno", concentration: "Sim", prerequisites: [{ id: "mira-intermediaria", name: "Mira Intermediária", level: 5 }, { id: "precisao-indireta", name: "Precisão Indireta", level: 3 }] },
-  "ponto-vital-assassinato": { type: "Passiva condicional", activation: "Após ataque direcionado bem-sucedido", prerequisites: [{ id: "mira-avancada", name: "Mira Avançada", level: 2 }] },
-  "ponto-vital-perseguicao": { type: "Passiva condicional", activation: "Contra alvo previamente marcado", duration: "Até o fim da cena", prerequisites: [{ id: "ponto-vital-assassinato", name: "Ponto Vital: Assassinato", level: 3 }] },
-  "ponto-vital-massacre": { type: "Ativa", activation: "Ação principal após preparação", cost: "Munição declarada", duration: "Uma ação", prerequisites: [{ id: "ponto-vital-perseguicao", name: "Ponto Vital: Perseguição", level: 5 }, { id: "arremessos-multiplos", name: "Arremessos Múltiplos", level: 5 }] },
+  "mira-basica": { type: "Passiva", activation: "Integrada ao ataque contra alvo em movimento", prerequisites: [{"id":"precisao","name":"Precisão","level":1}] },
+  "mira-intermediaria": { type: "Passiva", activation: "Integrada ao ataque com múltiplos alvos", prerequisites: [{"id":"mira-basica","name":"Mira Básica","level":5}] },
+  "compensacao-do-ambiente": { type: "Passiva condicional", activation: "Ao sofrer penalidade ambiental", prerequisites: [{"id":"mira-intermediaria","name":"Mira Intermediária","level":1}] },
+  "interceptar-projeteis": { type: "Resposta ativa", activation: "Após um projétil visível ser declarado", cost: "1 projétil e uma resposta", duration: "Uma interceptação", prerequisites: [{"id":"mira-intermediaria","name":"Mira Intermediária","level":1}] },
+  "precisao-indireta": { type: "Passiva aplicada", activation: "Ao declarar ricochete preparado", prerequisites: [{"id":"interceptar-projeteis","name":"Interceptar Projéteis","level":1}] },
+  "mira-avancada": { type: "Ativa de preparação", activation: "Ação bônus", cost: "Concentração", duration: "Até o ataque ou fim do próximo turno", concentration: "Sim", prerequisites: [{"id":"mira-intermediaria","name":"Mira Intermediária","level":5}] },
+  "ponto-vital-assassinato": { type: "Passiva condicional", activation: "Após ataque direcionado bem-sucedido", prerequisites: [{"id":"mira-avancada","name":"Mira Avançada","level":3}] },
+  "ponto-vital-perseguicao": { type: "Passiva condicional", activation: "Contra alvo previamente marcado", duration: "Até o fim da cena", prerequisites: [{"id":"ponto-vital-assassinato","name":"Ponto Vital: Assassinato","level":3},{"id":"mira-avancada","name":"Mira Avançada","level":4}] },
+  "ponto-vital-massacre": { type: "Ativa", activation: "Ação principal após preparação", cost: "Munição declarada", duration: "Uma ação", prerequisites: [{"id":"ponto-vital-perseguicao","name":"Ponto Vital: Perseguição","level":4},{"id":"ponto-vital-assassinato","name":"Ponto Vital: Assassinato","level":4},{"id":"mira-avancada","name":"Mira Avançada","level":5}] },
   "fios-do-arsenal": { type: "Técnica de preparação", activation: "Durante preparação do projétil", cost: "Fio e projétil reais", duration: "Enquanto o fio permanecer conectado", prerequisites: [] }
 });
 
@@ -21,22 +21,22 @@ Object.assign(skillArticleMetadata, {
   "punhos-de-chakra-bloqueio": { type: "Resposta ativa", activation: "Antes do dano", cost: "10% do Chakra máximo", duration: "Um bloqueio", prerequisites: [{ id: "mantendo-a-guarda", name: "Mantendo a Guarda", level: 1 }, { id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 3 }] },
   "corpo-de-chakra-tanque-de-guerra": { type: "Ativa sustentada", activation: "Ação extra", cost: "15% / 14% / 13% / 12% / 10% do Chakra máximo por turno", duration: "Enquanto imóvel", concentration: "Sim", prerequisites: [{ id: "punhos-de-chakra-bloqueio", name: "Punhos de Chakra: Bloqueio", level: 1 }] },
   "esquiva-agil": { type: "Resposta ativa", activation: "Contra ameaça percebida", cost: "5% do Vigor máximo", duration: "Uma esquiva", prerequisites: [{ id: "reflexos-de-combate", name: "Reflexos de Combate", level: 1 }] },
-  "esquiva-acrobatica": { type: "Passiva aplicada", activation: "Durante Esquiva Ágil", prerequisites: [{ id: "esquiva-agil", name: "Esquiva Ágil", level: 3 }] },
+  "esquiva-acrobatica": { type: "Passiva aplicada", activation: "Durante Esquiva Ágil", prerequisites: [{"id":"esquiva-agil","name":"Esquiva Ágil","level":5}] },
   "as-dos-ares": { type: "Resposta aérea", activation: "Durante salto ou queda", duration: "Uma correção", prerequisites: [{ id: "esquiva-acrobatica", name: "Esquiva Acrobática", level: 5 }] },
-  "pe-alado": { type: "Ativa com Chakra", activation: "Movimento ou resposta", cost: "15% / 14% / 13% / 12% / 10% do Chakra máximo", duration: "Um impulso", cooldown: "Uma vez por rodada", prerequisites: [{ id: "as-dos-ares", name: "Ás dos Ares", level: 3 }, { id: "chakra-nos-pes", name: "Chakra nos Pés", level: 3 }] },
+  "pe-alado": { type: "Ativa com Chakra", activation: "Movimento ou resposta", cost: "15% / 14% / 13% / 12% / 10% do Chakra máximo", duration: "Um impulso", cooldown: "Uma vez por rodada", prerequisites: [{"id":"as-dos-ares","name":"Ás dos Ares","level":3}] },
   "esquiva-terrestre": { type: "Passiva aplicada", activation: "Durante Esquiva Ágil no solo", prerequisites: [{ id: "esquiva-agil", name: "Esquiva Ágil", level: 5 }] },
-  "derrapando": { type: "Resposta de movimento", activation: "Durante Esquiva Terrestre", cost: "5 Vigor", duration: "Um deslizamento", prerequisites: [{ id: "esquiva-terrestre", name: "Esquiva Terrestre", level: 3 }] },
-  "jogo-de-pes": { type: "Resposta ativa", activation: "Contra ataque corpo a corpo percebido", duration: "Uma defesa", prerequisites: [{ id: "esquiva-terrestre", name: "Esquiva Terrestre", level: 3 }] },
-  "aceleracao": { type: "Resposta com Chakra", activation: "Durante Jogo de Pés", cost: "10 Chakra", duration: "Um passo", cooldown: "Uma vez por rodada", prerequisites: [{ id: "jogo-de-pes", name: "Jogo de Pés", level: 3 }, { id: "chakra-nos-pes", name: "Chakra nos Pés", level: 2 }] },
+  "derrapando": { type: "Resposta de movimento", activation: "Durante Esquiva Terrestre", cost: "5 Vigor", duration: "Um deslizamento", prerequisites: [{"id":"esquiva-terrestre","name":"Esquiva Terrestre","level":5}] },
+  "jogo-de-pes": { type: "Resposta ativa", activation: "Contra ataque corpo a corpo percebido", duration: "Uma defesa", prerequisites: [{"id":"esquiva-terrestre","name":"Esquiva Terrestre","level":5}] },
+  "aceleracao": { type: "Resposta com Chakra", activation: "Durante Jogo de Pés", cost: "10 Chakra", duration: "Um passo", cooldown: "Uma vez por rodada", prerequisites: [{"id":"jogo-de-pes","name":"Jogo de Pés","level":3}] },
   "mergulhador": { type: "Resposta aquática", activation: "Durante Esquiva Ágil", cost: "5% do Vigor máximo", duration: "Uma esquiva", prerequisites: [{ id: "esquiva-agil", name: "Esquiva Ágil", level: 5 }] },
   "guerreiro-das-profundezas": { type: "Passiva", activation: "Durante ação submersa", prerequisites: [{ id: "mergulhador", name: "Mergulhador", level: 4 }] },
   "pegada-basica": { type: "Ação ofensiva", activation: "Ação principal ou parte de técnica compatível", cost: "5 Vigor", duration: "Até ser solta ou rompida", prerequisites: [] },
-  "imobilizacao": { type: "Ação de contenção", activation: "Após Pegada válida", cost: "10 Vigor", duration: "Até 2 turnos, renovável", prerequisites: [{ id: "pegada-basica", name: "Pegada Básica", level: 2 }] },
-  "el-macho": { type: "Passiva condicional", activation: "Ao tentar escapar de contenção", prerequisites: [{ id: "imobilizacao", name: "Imobilização", level: 3 }] },
-  "atordoamento-por-supressao": { type: "Ativa durante contenção", activation: "Ação bônus", cost: "15 Vigor", duration: "Até o próximo turno do alvo", prerequisites: [{ id: "imobilizacao-dolorosa", name: "Imobilização Dolorosa", level: 3 }] },
-  "punho-escanor": { type: "Passiva aplicada", activation: "Durante Imobilização", prerequisites: [{ id: "imobilizacao-dolorosa", name: "Imobilização Dolorosa", level: 2 }, { id: "forca-nos-ombros", name: "Força nos Ombros", level: 5 }] },
-  "imobilizacao-negra": { type: "Técnica de transição", activation: "Durante contenção mantida", cost: "5 Vigor", duration: "Uma troca de apoio", prerequisites: [{ id: "imobilizacao", name: "Imobilização", level: 3 }] },
-  "imobilizacao-aerea": { type: "Resposta de agarrão", activation: "Contra alvo em salto simples", cost: "10 Vigor", duration: "Até a aterrissagem", prerequisites: [{ id: "imobilizacao-negra", name: "Imobilização Negra", level: 3 }] }
+  "imobilizacao": { type: "Ação de contenção", activation: "Após Pegada válida", cost: "10 Vigor", duration: "Até 2 turnos, renovável", prerequisites: [{"id":"pegada-basica","name":"Pegada Básica","level":1}] },
+  "el-macho": { type: "Passiva condicional", activation: "Ao tentar escapar de contenção", prerequisites: [{"id":"imobilizacao","name":"Imobilização","level":1}] },
+  "atordoamento-por-supressao": { type: "Ativa durante contenção", activation: "Ação bônus", cost: "15 Vigor", duration: "Até o próximo turno do alvo", prerequisites: [{"id":"imobilizacao-dolorosa","name":"Imobilização Dolorosa","level":1}] },
+  "punho-escanor": { type: "Passiva aplicada", activation: "Durante Imobilização", prerequisites: [{"id":"imobilizacao-dolorosa","name":"Imobilização Dolorosa","level":1}] },
+  "imobilizacao-negra": { type: "Técnica de transição", activation: "Durante contenção mantida", cost: "5 Vigor", duration: "Uma troca de apoio", prerequisites: [{"id":"imobilizacao","name":"Imobilização","level":1}] },
+  "imobilizacao-aerea": { type: "Resposta de agarrão", activation: "Contra alvo em salto simples", cost: "10 Vigor", duration: "Até a aterrissagem", prerequisites: [{"id":"imobilizacao-negra","name":"Imobilização Negra","level":1}] }
 });
 
 Object.assign(skillArticleMetadata, {
@@ -44,8 +44,8 @@ Object.assign(skillArticleMetadata, {
   "adaptacao-a-energia-natural": { type: "Passiva de Senjutsu", activation: "Durante Senjutsu no próprio corpo", prerequisites: [{ id: "vitalidade-continua", name: "Vitalidade Contínua", level: 5 }, { id: "mestre-do-senjutsu", name: "Mestre do Senjutsu", level: 5 }] },
   "regeneracao-do-sabio": { type: "Passiva automática", activation: "Ao chegar vivo a 20% ou menos do HP", cost: "50% do HP efetivamente curado em Chakra", duration: "3 turnos", cooldown: "Uma vez por cena", prerequisites: [{ id: "adaptacao-a-energia-natural", name: "Adaptação à Energia Natural", level: 5 }] },
   "forca-nos-ombros": { type: "Passiva aplicada à carga", activation: "Ao erguer ou sustentar", prerequisites: [{ id: "levantamento-de-peso", name: "Levantamento de Peso", level: 3 }] },
-  "o-exibido": { type: "Passiva aplicada à carga", activation: "Ao erguer acima da cabeça", prerequisites: [{ id: "forca-nos-ombros", name: "Força nos Ombros", level: 5 }] },
-  "o-grande-golias": { type: "Ativa sustentada com Chakra", activation: "Ação principal para erguer", cost: "18% / 16% / 14% / 12% / 10% do Chakra máximo por turno", duration: "Enquanto sustentada", concentration: "Sim", prerequisites: [{ id: "o-exibido", name: "O Exibido", level: 5 }] },
+  "o-exibido": { type: "Passiva aplicada à carga", activation: "Ao erguer acima da cabeça", prerequisites: [{"id":"forca-nos-ombros","name":"Força nos Ombros","level":3}] },
+  "o-grande-golias": { type: "Ativa sustentada com Chakra", activation: "Ação principal para erguer", cost: "18% / 16% / 14% / 12% / 10% do Chakra máximo por turno", duration: "Enquanto sustentada", concentration: "Sim", prerequisites: [{"id":"o-exibido","name":"O Exibido","level":3}] },
   "postura-estoica": { type: "Ativa sustentada", activation: "Ação extra", cost: "5% do Chakra máximo por turno", duration: "Enquanto imóvel", concentration: "Sim", prerequisites: [{ id: "resistencia-de-aco", name: "Resistência de Aço", level: 5 }, { id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 2 }] }
 });
 
@@ -100,7 +100,7 @@ physicalSkillArticles.push(
   {
     id: "atribuicao-de-caracteristica", name: "Atribuição de Característica", category: "Skill · Físico · Bukijutsu · Chakra", status: "Aprovada com dependência Elemental",
     summary: "Transmite à arma revestida uma propriedade que o personagem realmente domina; não ensina elemento nem propriedade nova.",
-    facts: { "Estágios": "5", "Rank máximo": "E / D / C / B / A", "Pré-requisito": "Revestimento de Chakra 3" },
+    facts: { "Estágios": "5", "Rank máximo": "E / D / C / B / A", "Pré-requisito": "Revestimento de Chakra 1 + Fluxo de Chakra 5" },
     sections: [
       ["Estágios", "Cada nível permite atribuir uma propriedade conhecida de Rank máximo E, D, C, B ou A. A propriedade precisa declarar que pode ser transmitida a uma arma e conserva seu custo, limites e duração."],
       ["Relação elemental", "Vantagem dá +50% e desvantagem dá −50% somente ao bônus energético do Revestimento. O dano físico da arma não muda."],
@@ -122,7 +122,7 @@ physicalSkillArticles.push(
   {
     id: "mira-basica", name: "Mira Básica", category: "Skill · Físico · Shurikenjutsu · Mira", status: "Aprovada",
     summary: "Treina acompanhamento de um alvo em movimento sem transformar deslocamento em penalidade universal.",
-    facts: { "Estágios": "5", "Deslocamento acompanhado": "2 / 4 / 6 / 8 / 10 casas", "Pré-requisito": "Precisão 2" },
+    facts: { "Estágios": "5", "Deslocamento acompanhado": "2 / 4 / 6 / 8 / 10 casas", "Pré-requisito": "Precisão 1" },
     sections: [
       ["Funcionamento", "Durante sua observação, acompanhe um alvo visível que tenha percorrido até o limite do estágio desde o início do turno dele. Dentro desse limite, o movimento comum não gera penalidade adicional de acompanhamento."],
       ["Exemplo", "Mira Básica 2 acompanha até quatro casas. Um alvo corre três casas em campo aberto: nenhuma penalidade de acompanhamento é aplicada. Se correr seis, a dificuldade excedente é determinada pela ação ou cenário."],
@@ -132,7 +132,7 @@ physicalSkillArticles.push(
   {
     id: "mira-intermediaria", name: "Mira Intermediária", category: "Skill · Físico · Shurikenjutsu · Mira", status: "Aprovada",
     summary: "Distribui atenção entre vários alvos visíveis durante uma única ação de arremesso múltiplo.",
-    facts: { "Estágios": "5", "Alvos sem penalidade adicional": "2 / 2 / 3 / 4 / 5", "Pré-requisito": "Mira Básica 3" },
+    facts: { "Estágios": "5", "Alvos sem penalidade adicional": "2 / 2 / 3 / 4 / 5", "Pré-requisito": "Mira Básica 5" },
     sections: [
       ["Estágios", "Níveis 1 e 2: até dois alvos. Nível 3: três. Nível 4: quatro. Nível 5: cinco. A munição e a quantidade total de projéteis continuam limitadas por Arremessos Múltiplos."],
       ["Exemplo", "Com nível 3, o usuário divide oito projéteis entre três alvos visíveis sem penalidade adicional por dividir atenção. Um quarto alvo receberia a penalidade definida para alvo excedente."],
@@ -142,7 +142,7 @@ physicalSkillArticles.push(
   {
     id: "compensacao-do-ambiente", name: "Compensação do Ambiente", category: "Skill · Físico · Shurikenjutsu · Mira", status: "Aprovada",
     summary: "Lê vento, chuva, instabilidade e iluminação para reduzir penalidades ambientais de um arremesso.",
-    facts: { "Estágios": "5", "Redução": "1 / 1 / 2 / 3 / 4", "Pré-requisito": "Precisão 3" },
+    facts: { "Estágios": "5", "Redução": "1 / 1 / 2 / 3 / 4", "Pré-requisito": "Mira Intermediária 1" },
     sections: [
       ["Funcionamento", "Reduza o total de penalidades classificadas como ambientais pelo valor do estágio: 1, 1, 2, 3 ou 4. Isso inclui vento, chuva, terreno instável e iluminação quando afetarem a execução do arremesso."],
       ["Exemplo", "Vento forte aplica −2 e chuva aplica −1, total −3 ambiental. Compensação 3 reduz 2, restando −1. Cobertura −2 permanece inteira porque não é ambiente."],

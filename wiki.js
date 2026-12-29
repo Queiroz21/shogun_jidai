@@ -11,6 +11,7 @@ for (const article of articles) {
   article.skill = { ...skillDefaults, ...(skillMetadata[article.id] ?? {}) };
   article.skill.prerequisites ??= [];
   for (const requirement of [...article.skill.prerequisites, ...(article.skill.prerequisiteAlternatives ?? [])]) {
+    if (!requirement.id) continue;
     if (!skillDependents.has(requirement.id)) skillDependents.set(requirement.id, []);
     skillDependents.get(requirement.id).push({ id: article.id, name: article.name, level: requirement.level });
   }
@@ -689,7 +690,8 @@ function renderPage() {
     for (const [label, value] of Object.entries(standardFacts)) {
       facts.append(element("dt", label), element("dd", value));
     }
-    appendSkillLinks(facts, "Pré-requisitos", article.skill.prerequisites, "Nenhum");
+    const prerequisiteText = article.skill.prerequisitesText || "Nenhum";
+    appendSkillLinks(facts, "Pré-requisitos", article.skill.prerequisites, prerequisiteText);
     if (article.skill.prerequisiteAlternatives?.length) appendSkillLinks(facts, "Além dos requisitos: uma das alternativas", article.skill.prerequisiteAlternatives, "Nenhuma");
     appendSkillLinks(facts, "Desbloqueia", skillDependents.get(article.id) ?? [], "Nenhuma Skill publicada");
   }
@@ -698,6 +700,7 @@ function renderPage() {
     if (section === "skills") {
       const standardLabels = ["tipo", "ativacao", "custo", "duracao", "manutencao", "recarga", "limite de uso", "concentracao", "pre-requisito"];
       if (standardLabels.some(standard => normalized(label).includes(standard))) continue;
+      if (label === "Requisitos de compra" && value === article.skill.prerequisitesText) continue;
     }
     const description = element("dd", value);
     if (label === "Usuários na obra") description.dataset.semLinksCla = "";

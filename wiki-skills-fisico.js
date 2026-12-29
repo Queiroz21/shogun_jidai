@@ -31,17 +31,17 @@ const skillArticleMetadata = {
   "imobilizacao-dolorosa": { type: "Ativa", activation: "Ação bônus durante Imobilização", cost: "10 Vigor", duration: "Instantânea", prerequisites: [{ id: "imobilizacao", name: "Imobilização", level: 1 }] },
   "projecao-e-arremessos": { type: "Ativa", activation: "Ação após pegada válida", cost: "Não definido", duration: "Instantânea", prerequisites: [{ id: "pegada-basica", name: "Pegada Básica", level: 1 }] },
   "contra-golpe-de-arremesso": { type: "Passiva condicional", activation: "Após bloqueio completo", duration: "Até o fim do próximo turno", prerequisites: [{ id: "projecao-e-arremessos", name: "Projeção e Arremessos", level: 2 }] },
-  "el-luchador": { type: "Passiva aplicada à Projeção", activation: "Ao projetar contra chão sólido", prerequisites: [{ id: "pegada-basica", name: "Pegada Básica", level: 5 }, { id: "projecao-e-arremessos", name: "Projeção e Arremessos", level: 3 }] },
+  "el-luchador": { type: "Passiva aplicada à Projeção", activation: "Ao projetar contra chão sólido", prerequisites: [{"id":"contra-golpe-de-arremesso","name":"Contra-Golpe de Arremesso","level":1}] },
   "chutes-pesados": { type: "Passiva com manobra ativa", activation: "Ao declarar o chute", cost: "2 Vigor adicionais no Chute Giratório", prerequisites: [] },
   "pes-marciais": { type: "Passiva", activation: "Integrada ao chute", prerequisites: [{ id: "chutes-pesados", name: "Chutes Pesados", level: 1 }] },
-  "pes-de-chakra-esmagamento": { type: "Ativa", activation: "Declarada antes do chute", cost: "5 Chakra", duration: "Um chute", prerequisites: [{ id: "pes-marciais", name: "Pés Marciais", level: 4 }] },
+  "pes-de-chakra-esmagamento": { type: "Ativa", activation: "Declarada antes do chute", cost: "5 Chakra", duration: "Um chute", prerequisites: [{"id":"pes-marciais","name":"Pés Marciais","level":1}] },
   "punho-basico": { type: "Passiva", activation: "Automática em soco permitido", prerequisites: [] },
   "sequencia-de-punhos": { type: "Ativa", activation: "Ação principal", cost: "10 Vigor", duration: "Dois socos", prerequisites: [{ id: "punho-basico", name: "Punho Básico", level: 1 }] },
   "punho-perfurante": { type: "Ativa", activation: "Declarada antes do soco", cost: "5 Chakra", duration: "Um soco", prerequisites: [{ id: "sequencia-de-punhos", name: "Sequência de Punhos", level: 1 }] },
   "imobilizacao-acrobatica": { type: "Ativa", activation: "Parte da ação de aproximação e Imobilização", cost: "Movimento e salto normais", duration: "Até resolver a tentativa", prerequisites: [{ id: "imobilizacao-negra", name: "Imobilização Negra", level: 1 }] },
   "quebra-de-defesa-parcial": { type: "Passiva opcional", activation: "Durante Imobilização mantida", duration: "Enquanto a contenção durar", prerequisites: [{ id: "imobilizacao", name: "Imobilização", level: 1 }] },
   "mamilos-doloridos": { type: "Ativa", activation: "Durante Imobilização válida", cost: "Não definido", duration: "Até o fim do próximo turno do alvo", prerequisites: [{ id: "quebra-de-defesa-parcial", name: "Quebra de Defesa Parcial", level: 1 }] },
-  "quebra-de-defesa-completa": { type: "Passiva aplicada à contenção", activation: "Durante Imobilização mantida", duration: "Enquanto a contenção durar", prerequisites: [{ id: "mamilos-doloridos", name: "Mamilos Doloridos", level: 5 }] },
+  "quebra-de-defesa-completa": { type: "Passiva aplicada à contenção", activation: "Durante Imobilização mantida", duration: "Enquanto a contenção durar", prerequisites: [{"id":"mamilos-doloridos","name":"Mamilos Doloridos","level":1}] },
   "reflexos-de-combate": { type: "Passiva", activation: "Ao interpretar ameaça visível", prerequisites: [] },
   "aparo-de-maos-nuas": { type: "Resposta ativa", activation: "Resposta defensiva", cost: "5% do Vigor máximo", duration: "Uma tentativa", prerequisites: [{ id: "reflexos-de-combate", name: "Reflexos de Combate", level: 1 }] },
   "aparo-avancado": { type: "Passiva aplicada ao aparo", activation: "Ao vencer Aparo de Mãos Nuas", prerequisites: [{ id: "aparo-de-maos-nuas", name: "Aparo de Mãos Nuas", level: 5 }] },
@@ -58,17 +58,17 @@ const skillArticleMetadata = {
   "ambidestria": { type: "Passiva", activation: "Integrada ao uso de armas empunhadas", prerequisites: [{ id: "guarda-basica", name: "Guarda Básica", level: 1 }] },
   "aparar-com-armas": { type: "Resposta defensiva armada", activation: "Após a declaração de um ataque corpo a corpo armado e antes do dano", cost: "5% do Vigor máximo", duration: "Uma tentativa", prerequisites: [{ id: "guarda-basica", name: "Guarda Básica", level: 4 }] },
   "passos-de-duelista": { type: "Passiva de reposicionamento", activation: "Após resolver uma defesa armada", cost: "Movimento, salvo benefício do estágio 3", duration: "Imediata", prerequisites: [{ id: "guarda-basica", name: "Guarda Básica", level: 1 }] },
-  "cacetada": { type: "Ataque ativo", activation: "Ação ofensiva com extremidade contundente", cost: "5 Vigor adicionais", duration: "Um ataque", prerequisites: [{ id: "manuseio-de-haste", name: "Manuseio de Haste", level: 3 }] },
+  "cacetada": { type: "Ataque ativo", activation: "Ação ofensiva com extremidade contundente", cost: "5 Vigor adicionais", duration: "Um ataque", prerequisites: [{ id: "manuseio-de-haste", name: "Manuseio de Haste", level: 3 }, { name: "Nível 2", plain: true }] },
   "impulso-circular": { type: "Ação ofensiva em área", activation: "Ação principal", cost: "10 Vigor mais o custo normal da arma", duration: "Uma varredura", prerequisites: [{ id: "manuseio-de-haste", name: "Manuseio de Haste", level: 3 }] },
   "movimentos-de-corte": { type: "Fundamento passivo", activation: "Integrada ao uso de arma cortante", prerequisites: [] },
   "lamina-longa": { type: "Especialização passiva", activation: "Integrada ao uso de lâmina longa", prerequisites: [{ id: "movimentos-de-corte", name: "Movimentos de Corte", level: 2 }] },
   "lamina-pequena": { type: "Especialização passiva", activation: "Integrada ao uso de lâmina pequena", prerequisites: [{ id: "movimentos-de-corte", name: "Movimentos de Corte", level: 1 }] },
-  "revestimento-de-chakra": { type: "Ativa sustentada", activation: "10 Chakra", cost: "10 Chakra", duration: "Enquanto sustentada", maintenance: "5 Chakra por turno", concentration: "Sim", prerequisites: [{ id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 2 }] },
+  "revestimento-de-chakra": { type: "Ativa sustentada", activation: "10 Chakra", cost: "10 Chakra", duration: "Enquanto sustentada", maintenance: "5 Chakra por turno", concentration: "Sim", prerequisites: [{ name: "Nível 1", plain: true }] },
   "arremesso-com-chakra": { type: "Preparação ativa", activation: "Uma ação compatível de preparação", cost: "10 Chakra por conjunto", duration: "Até o projétil ser usado ou a cena terminar", prerequisites: [{ id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 2 }] },
   "impulso-de-projetil": { type: "Passiva aplicada ao revestimento", activation: "Integrada ao Arremesso com Chakra", cost: "Sem custo adicional", duration: "Um lançamento", prerequisites: [{ id: "arremesso-com-chakra", name: "Arremesso com Chakra", level: 1 }] },
   "imbuicao-de-projetil": { type: "Aplicação elemental", activation: "Durante o revestimento", cost: "Definido pela propriedade aplicada", duration: "Até o projétil ser usado ou a cena terminar", prerequisites: [{ id: "impulso-de-projetil", name: "Impulso de Projétil", level: 1 }] },
   "arremessos-multiplos": { type: "Ação ofensiva múltipla", activation: "Ação principal", cost: "Munição declarada", duration: "Um arremesso", prerequisites: [] },
-  "saraivada": { type: "Ação ofensiva em área", activation: "Ação principal", cost: "Munição declarada", duration: "Uma saraivada", prerequisites: [{ id: "arremessos-multiplos", name: "Arremessos Múltiplos", level: 3 }] }
+  "saraivada": { type: "Ação ofensiva em área", activation: "Ação principal", cost: "Munição declarada", duration: "Uma saraivada", prerequisites: [{"id":"arremessos-multiplos","name":"Arremessos Múltiplos","level":1}] }
 };
 
 const physicalSkillArticles = [
@@ -329,7 +329,7 @@ const physicalSkillArticles = [
     category: "Skill · Físico · Shurikenjutsu · Volume",
     status: "Aprovada",
     summary: "Converte Arremessos Múltiplos em cobertura de uma área frontal.",
-    facts: { "Estágios": "5", "Pré-requisito": "Arremessos Múltiplos 3", "Área máxima": "1 / 2 / 3 / 4 / 5 casas", "Forma": "Cone frontal compacto", "Munição gratuita": "Não" },
+    facts: { "Estágios": "5", "Pré-requisito": "Arremessos Múltiplos 1", "Área máxima": "1 / 2 / 3 / 4 / 5 casas", "Forma": "Cone frontal compacto", "Munição gratuita": "Não" },
     sections: [
       ["O que a Skill faz", "Saraivada troca a concentração de Arremessos Múltiplos por cobertura de terreno. Em uma ação principal, o usuário lança vários projéteis para ameaçar simultaneamente um conjunto de casas à sua frente. Ela não aumenta o dano de cada projétil e não permite concentrar vários acertos no mesmo alvo."],
       ["1. Escolha da direção", "Escolha uma das direções válidas do mapa. A ponta do cone sempre começa na casa imediatamente à frente do usuário. O modelo pode ser girado para acompanhar a direção escolhida e pode ser espelhado para a esquerda ou para a direita."],
@@ -625,7 +625,7 @@ const physicalSkillArticles = [
     category: "Skill · Físico · Movimentação Ofensiva · Chutes",
     status: "Aprovada",
     summary: "Reforça um chute com Chakra para aumentar o dano e esmagar a mitigação de bloqueios.",
-    facts: { "Estágios": "5", "Pré-requisito": "Pés Marciais 4", "Custo": "5 Chakra", "Dano e redução": "2 / 4 / 6 / 8 / 10" },
+    facts: { "Estágios": "5", "Pré-requisito": "Pés Marciais 1", "Custo": "5 Chakra", "Dano e redução": "2 / 4 / 6 / 8 / 10" },
     sections: [
       ["Funcionamento", "Declare antes do chute e pague 5 Chakra. Ao acertar, acrescente o dano do estágio e reduza em igual quantidade a mitigação de bloqueio compatível, até o mínimo de zero."],
       ["Exemplo numérico", "No estágio 3, um chute de 10 ganha 6 e chega a 16. Se o bloqueio mitigaria 8, passa a mitigar 2; o alvo recebe 14."],
@@ -727,7 +727,7 @@ const physicalSkillArticles = [
     summary: "Ignora progressivamente o bônus da guarda específica comprometida pela contenção.",
     facts: {
       "Estágios": "5",
-      "Pré-requisito": "Mamilos Doloridos 5",
+      "Pré-requisito": "Mamilos Doloridos 1",
       "Bônus de guarda ignorado": "20% / 40% / 60% / 80% / 100%",
       "Arredondamento": "Sempre para baixo"
     },
