@@ -268,6 +268,15 @@ function trilhaAfinidade(prog) {
   return wrap;
 }
 
+// As bolinhas são o subrank, não o rank do animal: diz isso ao lado delas.
+function legendaDasBolinhas(prog) {
+  const p = el("p", "inv-status-prox", `As bolinhas são os subranks (E, D, C, B, A e S) dentro de cada rank. ${prog.subIdx + 1} de ${NIVEIS_POR_RANK} acesas no rank ${prog.rank}: subrank ${prog.subrank}, e o animal continua rank ${prog.rank}. A família ganha metade do XP das cenas em que participa. `);
+  const link = el("a", null, "Entenda a afinidade");
+  link.href = "como-invocar.html#afinidade";
+  p.append(link);
+  return p;
+}
+
 export function desenharPergaminho(container, catalogo, regiao, animal, contratos) {
   container.replaceChildren();
   if (!animal) { container.hidden = true; return; }
@@ -318,7 +327,7 @@ export function desenharPergaminho(container, catalogo, regiao, animal, contrato
   const linha = el("p", "inv-status-linha");
   linha.append(el("strong", null, `Rank ${p.rank} · subrank ${p.subrank}`));
   linha.append(document.createTextNode(` · nível ${p.nivel} de afinidade (${p.afinidade} XP)`));
-  status.append(linha, barraXp(`Afinidade total com ${animal.nome}`, p.afinidade, XP_LINHAGEM, "grande total"), barraAfinidade(p, true), trilhaAfinidade(p));
+  status.append(linha, barraXp(`Afinidade total com ${animal.nome}`, p.afinidade, XP_LINHAGEM, "grande total"), barraAfinidade(p, true), trilhaAfinidade(p), legendaDasBolinhas(p));
   if (p.proximoNivel != null) {
     const falta = Math.max(0, p.xpProximo - p.afinidade);
     status.append(el("p", "inv-status-prox", `Próxima invocação liberada no nível ${p.proximoNivel} (${p.xpProximo} XP de afinidade, faltam ${falta}).`));

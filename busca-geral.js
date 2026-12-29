@@ -5,7 +5,7 @@ import { buildCatalogIndex } from "./catalogo.js?v=4";
 import { guiaDoJogador } from "./guia-jogador.js?v=6";
 
 const PAGINAS = [["regras.html", "Regras"], ["exploracao.html", "Exploração"], ["aprovacao-publica.html", "Aprovação Pública (AP)"],
-  ["fama-no-submundo.html", "Fama no Submundo"], ["historia.html", "História"], ["caca-sensoriamento.html", "Caça e sensoriamento"]];
+  ["fama-no-submundo.html", "Fama no Submundo"], ["como-invocar.html", "Como funcionam as invocações"], ["historia.html", "História"], ["caca-sensoriamento.html", "Caça e sensoriamento"]];
 export const GRUPOS = ["Páginas e regras", "Clãs", "Jutsus", "Skills", "Itens e receitas", "Caça e pesca", "Lugares e construções", "Invocações"];
 const GRUPO_DO_CATALOGO = { "Caça e pesca":"Caça e pesca", "Lugares de coleta":"Lugares e construções", "Regiões":"Lugares e construções", "Construções":"Lugares e construções" };
 const VAZIAS = new Set("a as o os um uma de da das do dos em na nas no nos e ou para pra por com que qual quais como onde quando".split(" "));

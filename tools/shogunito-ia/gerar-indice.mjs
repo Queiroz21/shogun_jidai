@@ -58,6 +58,7 @@ pagina("regras.html", "Regras", 1.5);
 pagina("exploracao.html", "Exploração", 1.4);
 pagina("aprovacao-publica.html", "Aprovação Pública (AP)", 1.3);
 pagina("fama-no-submundo.html", "Fama no Submundo", 1.3);
+pagina("como-invocar.html", "Como funcionam as invocações", 1.3);
 pagina("historia.html", "História", 1.1);
 pagina("caca-sensoriamento.html", "Caça e sensoriamento", 1.1);
 

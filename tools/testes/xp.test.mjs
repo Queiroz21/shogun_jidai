@@ -293,4 +293,5 @@ test("invocação usada: a ADM vê só as da ficha, e o contrato novo fica à pa
   await J.pagina.locator(".inv-card", { hasText:"Morcego" }).click();
   const arvore = await J.pagina.textContent("#inv-pergaminho");
   assert.ok(/Noir/.test(arvore) && /Muur/.test(arvore) && !/Umbresp/.test(arvore));
+  assert.match(arvore, /2 de 6 acesas no rank E: subrank D, e o animal continua rank E/);
 });
