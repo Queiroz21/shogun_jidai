@@ -501,7 +501,7 @@ height: auto;
   <link rel="stylesheet" href="armadilhas.css?v=1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
-  <script src="portal-theme.js?v=revisao1"></script>
+  <script src="portal-theme.js?v=reset1"></script>
 </head>
 <body class="ficha-look ficha-art">
 <div class="ficha-leaves" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -589,6 +589,7 @@ height: auto;
       </figure>
     </div>
   </div>
+  <section class="attributes-section" id="ficha-reset" hidden></section>
   <section class="attributes-section" id="initial-attributes-setup" hidden>
     <h2>Definir atributos iniciais</h2>
     <p id="base-saldo" aria-live="polite"></p>
@@ -841,6 +842,7 @@ import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFi
 import { carregarSkillsDaWiki, resumoDaSkill } from "./skill-resumo.js?v=revisao1";
 import { carregarJutsusDaFicha, linhaDoJutsu, mostrarJutsus } from "./perfil-jutsus.js?v=revisao1";
 import { setupArmadilhas } from "./perfil-armadilhas.js?v=revisao1";
+import { renderResets } from "./reset-ficha.js?v=1";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=ritmo1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
@@ -1105,6 +1107,8 @@ if (!base) {
 }
 renderAttributeSheet();
 renderInuzukaCao();
+renderResets(document.getElementById("ficha-reset"), userData, {
+  gravar:campos => updateDoc(doc(db, "fichas", currentFichaUID), campos), agora:serverTimestamp });
 }
 
 function renderInuzukaCao() {

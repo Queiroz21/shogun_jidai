@@ -1,7 +1,7 @@
 // Criar a própria ficha: cadastro, origem e kit, segunda ficha na mesma conta e conta secundária.
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
 import { assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { ate, ATRIBUTOS, comoConta, criarConta, encerrar, ficha, gravar, janela, ler, limpar, listar, SENHA } from "./base.mjs";
 
@@ -195,5 +195,26 @@ test("a roleta abre com as fichas de exemplo", async () => {
   const j = await janela();
   await j.abrir("expedicoes.html");
   await ate(async () => (await j.pagina.locator("#encounter-catalog article").count()) === 4, "quatro fichas de exemplo");
+  await j.fechar();
+});
+
+test("reset: atributos e Perks voltam uma vez só, pelo botão da ficha, e o banco não deixa inventar pontos", async () => {
+  const uid = await criarConta("reseteiro", { cla:"Uchiha", elementoCla:{ elemento:"Katon" }, doujutsus:["sharingan"], nivel:10, pontos:1, atributosBase:{ ...ATRIBUTOS, for:130, agi:42 }, skills:{ primeiro_tomoe:3, socos_pesados:4 } });
+  const j = await janela("reseteiro"), p = j.pagina;
+  await j.abrir("perfil.html");
+  await p.locator("#reset-atributos:not([disabled])").waitFor({ state:"attached" });
+  await p.locator("#anuncio-reset a", { hasText:"Ler as novas regras" }).waitFor();
+  const ficha = doc(comoConta(uid), `fichas/${uid}`);
+  await assertFails(updateDoc(ficha, { skills:{ primeiro_tomoe:1 }, pontos:99, resetPerks:serverTimestamp() }));
+  await assertFails(updateDoc(ficha, { skills:{ primeiro_tomoe:1, socos_pesados:4 }, pontos:7, resetPerks:serverTimestamp() }));
+  await p.locator("#reset-perks").click();
+  await ate(async () => (await ler(`fichas/${uid}`)).resetPerks, "Perks resetadas");
+  const depois = await ler(`fichas/${uid}`);
+  assert.deepEqual([depois.skills, depois.pontos], [{ primeiro_tomoe:1 }, 7]);
+  await p.locator("#reset-perks", { hasText:"já usado" }).waitFor({ state:"attached" });
+  await p.locator("#reset-atributos").click();
+  await ate(async () => (await ler(`fichas/${uid}`)).resetAtributos, "atributos zerados");
+  assert.deepEqual(Object.values((await ler(`fichas/${uid}`)).atributosBase), [0, 0, 0, 0, 0, 0, 0, 0]);
+  await p.locator("#initial-attributes-setup:not([hidden])").waitFor({ state:"attached" });
   await j.fechar();
 });

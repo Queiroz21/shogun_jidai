@@ -240,6 +240,39 @@ service cloud.firestore {
         && ownsFicha(userId);
     }
 
+    // Reset de atributos e Perks (reset-ficha.js): uma vez cada, até 31/12/2026 às 23h de Brasília.
+    function dentroDoPrazoDeReset() {
+      return request.time.toMillis() < 1798768800000;
+    }
+    function validResetAtributos(userId) {
+      return request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['atributosBase', 'resetAtributos'])
+        && !('resetAtributos' in resource.data)
+        && request.resource.data.resetAtributos == request.time && dentroDoPrazoDeReset()
+        && resource.data.atributosBase is map && !isLegacyFrozen(resource.data)
+        && isValidInitialAttributes(request.resource.data.atributosBase, 0)
+        && ownsFicha(userId);
+    }
+    // Só saem Perks: nenhuma entra nem sobe; as de graça ficam no nível 1. Pontos: até 2 por nível.
+    function validResetPerks(userId) {
+      return request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['skills', 'pontos', 'resetPerks'])
+        && !('resetPerks' in resource.data)
+        && request.resource.data.resetPerks == request.time && dentroDoPrazoDeReset()
+        && !isLegacyFrozen(resource.data)
+        && perksSoSaem(request.resource.data.skills, resource.data.get('skills', {}))
+        && request.resource.data.pontos is int && request.resource.data.pontos >= resource.data.pontos
+        && (request.resource.data.pontos == resource.data.pontos || request.resource.data.pontos <= 2 * resource.data.nivel)
+        && ownsFicha(userId);
+    }
+    function perksSoSaem(depois, antes) {
+      return depois is map
+        && depois.keys().hasOnly(['ativacao_inicial', 'primeiro_tomoe', 'corpo_compartilhado', 'moldagem_ossea'])
+        && depois.diff(antes).addedKeys().size() == 0
+        && depois.get('ativacao_inicial', 0) in [0, 1] && depois.get('primeiro_tomoe', 0) in [0, 1]
+        && depois.get('corpo_compartilhado', 0) in [0, 1] && depois.get('moldagem_ossea', 0) in [0, 1];
+    }
+
     // Marcas de desgaste da armadura: o dono só acrescenta. Quem tira, depois do reparo, é a ADM.
     function validDesgaste(userId) {
       return request.auth != null
@@ -611,6 +644,9 @@ service cloud.firestore {
       allow update: if request.auth != null && ryousDoTerritorio(userId);
       allow update: if request.auth != null && premioDeContrato(userId);
       allow update: if request.auth != null && vendaAoMercador(userId);
+      // Por último: o limite de 1000 expressões é dividido com as regras acima.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasAny(['resetAtributos', 'resetPerks'])
+        && (validResetAtributos(userId) || validResetPerks(userId));
       allow delete: if false;
     }
 
