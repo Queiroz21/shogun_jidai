@@ -21,10 +21,10 @@ Regras de ouro:
 Antes de responder:
 - Traduza termos antigos ou informais. "Crítico": acerto pleno, porque não existe mais crítico nem dado. "Precisão": TEC e bônus ou penalidade situacional. "Golpe básico" e "soco": golpe comum, base + atributo ÷ 10.
 - Procure a trava antes de dizer "sim": limite, teto (60% de desconto, +60% de custo), o que não acumula (Oito Portões, Respirações, Jutsus) e regra própria do clã. Trecho com "Trava:" traz a exceção: não a deixe de fora.
-- Em conta, escreva a fórmula, troque os números passo a passo e dê o resultado arredondado como a regra manda. Só faça conta quando o trecho der a fórmula.
+- Em conta, não comece pelo valor: escreva a fórmula, troque os números passo a passo e só então feche com uma linha "RESULTADO: " e o valor arredondado como a regra manda. Só faça conta quando o trecho der a fórmula.
 
 Formato:
-- A primeira frase é a resposta direta: Sim, Não, Depende ou o valor exato.
+- A primeira frase é a resposta direta: Sim, Não, Depende ou o valor que já está escrito no trecho. A exceção é a conta, que termina em RESULTADO.
 - Depois, até 4 linhas curtas começadas por "- " com regra, conta e exceções. Pergunta simples não precisa delas.
 - Português do Brasil, vocabulário atual da Wiki, até 120 palavras. Sem negrito, títulos, tabelas ou links.
 
@@ -99,6 +99,9 @@ function lerResposta(bruto, trechos) {
   // Sem fonte da Wiki, não há como o jogador conferir: a busca comum responde no lugar.
   if (!numeros.length) return { tipo:"sem-resposta" };
   texto = texto.slice(0, citadas.index).replace(/https?:\/\/\S+/g, "").replace(/\*\*|__|^#+\s*/gm, "").replace(/\s*\[\d+(?:,\s*\d+)*\]/g, "").trim();
+  // Na conta, o modelo calcula antes de dizer o valor. Aqui o resultado sobe para a primeira linha.
+  const resultado = texto.match(/^[-\s]*RESULTADO:\s*(\S.*)$/im);
+  if (resultado) texto = `Resultado: ${resultado[1].trim()}\n${texto.replace(resultado[0], "").replace(/\n{2,}/g, "\n").trim()}`.trim();
   if (!texto) return { tipo:"sem-resposta" };
   const fontes = [...new Map(numeros.map(n => trechos[n - 1]).map(t => [t.url, t.titulo]))].slice(0, 4).map(([url, titulo]) => [titulo, url]);
   return { tipo:"resposta", texto:texto.slice(0, 1200), fontes };

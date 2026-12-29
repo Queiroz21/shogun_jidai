@@ -50,6 +50,10 @@ test("responde com fontes da Wiki e sem links de fora", async () => {
   assert.doesNotMatch(r.texto, /http|\*\*|FONTES|\[1\]/);
   assert.ok(r.fontes.length && r.fontes.every(([, url]) => /^[a-z-]+\.html/.test(url)));
 });
+test("na conta, o resultado calculado vai para a primeira linha", async () => {
+  const r = await perguntar("qual a conta final do custo?", { ip:"1.1.1.9", cota:"conta" });
+  assert.equal(r.texto, "Resultado: 44 CH.\n- 40 − 12% = 36 CH.\n- 36 + 20% = 44 CH.");
+});
 test("pergunta repetida sai do que já foi respondido, sem gastar cota", async () => {
   const antes = await chamadas();
   assert.equal((await perguntar("Como funciona o roubo do estoque?", { ip:"1.1.1.2" })).tipo, "resposta");
