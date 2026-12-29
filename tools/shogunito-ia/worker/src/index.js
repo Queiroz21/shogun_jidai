@@ -21,6 +21,7 @@ Regras de ouro:
 Antes de responder:
 - Traduza termos antigos ou informais. "Crítico": acerto pleno, porque não existe mais crítico nem dado. "Precisão": TEC e bônus ou penalidade situacional. "Golpe básico" e "soco": golpe comum, base + atributo ÷ 10.
 - Procure a trava antes de dizer "sim": limite, teto (60% de desconto, +60% de custo), o que não acumula (Oito Portões, Respirações, Jutsus) e regra própria do clã. Trecho com "Trava:" traz a exceção: não a deixe de fora.
+- O "Exemplo:" do trecho tem números próprios: nunca copie o resultado dele para outra conta.
 - Em conta, não comece pelo valor: escreva a fórmula, troque os números passo a passo e só então feche com uma linha "RESULTADO: " e o valor arredondado como a regra manda. Só faça conta quando o trecho der a fórmula.
 
 Formato:
@@ -101,7 +102,7 @@ function lerResposta(bruto, trechos) {
   texto = texto.slice(0, citadas.index).replace(/https?:\/\/\S+/g, "").replace(/\*\*|__|^#+\s*/gm, "").replace(/\s*\[\d+(?:,\s*\d+)*\]/g, "").trim();
   // Na conta, o modelo calcula antes de dizer o valor. Aqui o resultado sobe para a primeira linha.
   const resultado = texto.match(/^[-\s]*RESULTADO:\s*(\S.*)$/im);
-  if (resultado) texto = `Resultado: ${resultado[1].trim()}\n${texto.replace(resultado[0], "").replace(/\n{2,}/g, "\n").trim()}`.trim();
+  if (resultado) texto = `Resultado: ${resultado[1].trim()}\n${texto.replace(resultado[0], "").trim().replace(/^(?!-)[^\n]{1,40}\n/, "").replace(/\n{2,}/g, "\n").trim()}`.trim();
   if (!texto) return { tipo:"sem-resposta" };
   const fontes = [...new Map(numeros.map(n => trechos[n - 1]).map(t => [t.url, t.titulo]))].slice(0, 4).map(([url, titulo]) => [titulo, url]);
   return { tipo:"resposta", texto:texto.slice(0, 1200), fontes };

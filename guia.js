@@ -1,4 +1,5 @@
 import { areaQuery, clanQuery, expeditionAnswer, modifierAnswer, trainingAnswer, trainingQuestion, weeklyTrainingAnswer } from "./guia-consultas.js?v=regras1";
+import { contaAnswer } from "./guia-contas.js?v=1";
 import { analyzeCombatQuestion, fireballQuestion } from "./guia-combate.js?v=revisao1";
 import { buildTechniqueIndex, compareTechniques, confirmedTechnique as confirmChoice, describeTechnique, fireballId, techniqueRequest } from "./guia-jutsus.js?v=revisao1";
 import { buildRecipeBook, describeRecipe, recipeRequest } from "./guia-receitas.js?v=validacao2";
@@ -560,6 +561,7 @@ export function mountGuide(root, { embedded = false } = {}) {
       const query = normalize(question);
       const training = trainingQuestion(question);
       const subject = modifierAnswer(question, /\bmodificador/.test(query) ? await currentFicha() : null)
+        ?? contaAnswer(question, catalog.clans?.clas?.map(({ id }) => id))
         ?? areaQuery(question, catalog.zones, catalog.animals)
         ?? clanQuery(question, catalog.clans, catalog.lore);
       const bento = /\bbentos?\b/.test(query) && !/\b(?:ingredientes?|receitas?|preparo|preparar|fazer|serve|cozinhar|fabricar|instabilidade|exaustao|stacks?|cansaco)\b/.test(query);

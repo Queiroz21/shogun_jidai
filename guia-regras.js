@@ -80,7 +80,7 @@ export const gruposDeRegra = [
       `Exemplo: nível 20, CON 40 e katana C com AGI 100. HP ${hp(20, 40)}, golpe comum ${golpeKatana}, técnica C ${tecnicaKatana}.`, "Trava: use os pontos do atributo, não o modificador, e arredonde cada divisão para baixo."].join("\n"), "formula formulas conta contas calculo todas lista resumo hp dano golpe tecnica tabela base"],
     ["Golpe comum ou técnica: qual a diferença", "regras.html#equipamentos", texto("O golpe comum divide o atributo por 10. A técnica divide por 8 e parte do dano do Rank.",
       "soco usa FOR, arma leve AGI, média o maior entre FOR e AGI, pesada FOR. Ninjutsu usa POT. A técnica com arma soma E 2, D 4, C 6, B 8, A 10 ou S 12.",
-      `katana C com AGI 100: golpe comum 20 + 10 = ${golpeKatana}; técnica C 40 + 12 + 6 = ${tecnicaKatana}.`,
+      `katana C com AGI 100: golpe comum 20 + 10 = ${golpeKatana}; técnica C 40 + 12 (AGI ÷ 8) + 6 (bônus da arma) = ${tecnicaKatana}.`,
       "o bônus do atributo entra uma vez por ação. No golpe comum não entra o bônus de técnica da arma."), "golpe basico comum tecnica diferenca soco ataque arma atributo dividido 10 8 formula katana espada"],
     ["Escala de modificadores e a escala do TEC", "regras.html#escala", ["Atributos comuns: 0 a 19 −4; 20 a 39 −3; 40 a 59 −2; 60 a 79 −1; 80 a 119 0; 120 a 159 +1; 160 a 199 +2; 200 a 249 +3; 250 a 299 +4; 300 a 349 +5; 350 a 399 +6; 400 a 499 +7; 500 ou mais +8.",
       "TEC: 0 a 39 −4; 40 a 79 −3; 80 a 119 −2; 120 a 159 −1; 160 a 239 0; 240 a 319 +1; 320 a 399 +2; 400 a 499 +3; 500 a 599 +4; 600 a 699 +5; 700 a 799 +6; 800 a 999 +7; 1000 ou mais +8.",

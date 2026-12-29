@@ -27,7 +27,7 @@ export default {
         if (/semfonte/.test(pergunta)) return responde("Uma resposta sem dizer de onde veio.");
         if (/esgotada/.test(pergunta)) throw new Error("3036: You have used up your daily free allocation of 10,000 neurons.");
         if (/semregra/.test(pergunta)) return responde("Ainda não há regra publicada sobre isso.\n\nFONTES: 1");
-        if (/conta final/.test(pergunta)) return responde("- 40 − 12% = 36 CH.\n- 36 + 20% = 44 CH.\nRESULTADO: 44 CH.\n\nFONTES: 1");
+        if (/conta final/.test(pergunta)) return responde("O custo é 44 CH.\n- 40 − 12% = 36 CH.\n- 36 + 20% = 44 CH.\nRESULTADO: 44 CH.\n\nFONTES: 1");
         if (/quebrada/.test(pergunta)) throw new Error("3040: Capacity temporarily exceeded");
         return responde(`Resposta de teste https://mau.exemplo **sobre** a Wiki [1].\n\nFONTES: 1, 2`);
       }

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { clanQuery, expeditionAnswer, modifierAnswer } from "../../guia-consultas.js";
+import { contaAnswer } from "../../guia-contas.js";
 import { adjustedDamage } from "../../combate-calculos.js";
 import { trocarTextos } from "../skills/regra-elemental-unica.mjs";
 import { buildTechniqueIndex, techniqueRequest } from "../../guia-jutsus.js";
@@ -197,4 +198,16 @@ test("tabela de dano dos Jutsus nas Regras e no Shogunito é a mesma da calculad
     assert.ok(resposta.includes(`${rank} ${baixo}, ${padrao} e ${alto}`), rank);
   }
   assert.deepEqual([hitDamage(40, 200), hitDamage(40, 200, "fogo", "vento"), hitDamage(40, 200, "fogo", "agua")], [65, 100, 35]);
+});
+
+test("contas com todos os números saem da calculadora, e as incompletas ficam para a Wiki", () => {
+  for (const [pergunta, inicio] of [
+    ["jutsu de 40 de chakra com CTR 120 e 1 de exaustão custa quanto?", "Custa 44 CH."], ["quanto custa um jutsu rank B com CTR 120 e clã de 10%?", "Custa 32 CH."],
+    ["quanto gasto num jutsu B com 2 stacks de exaustão e 2 de instabilidade?", "Custa 64 CH."], ["jutsu de 40 CH com 700 de controle custa quanto?", "Custa 16 CH."],
+    ["qual o HP no nível 20 com CON 40?", "240 de HP."], ["quantas casas eu ando com 260 de agilidade?", "7 casas"], ["com AGI 50 ando quantos quadrados?", "3 casas"],
+    ["técnica rank C com katana C e AGI 100 causa quanto de dano?", "58 de dano"], ["quanto dano causa minha katana C com 100 de agilidade?", "30 de dano no golpe comum"], ["dano da nodachi B com FOR 200", "48 de dano"]
+  ]) assert.ok(contaAnswer(pergunta)?.message.startsWith(inicio), `${pergunta}: ${contaAnswer(pergunta)?.message}`);
+  for (const pergunta of ["quanto chakra gasta um jutsu rank B?", "tenho 40 de chakra e CTR 120, quanto custa um clone?", "exaustão aumenta o custo?", "como calculo HP?", "qual o hp do cão no nível 20 com CON 40?", "katana C com AGI 100 contra DEF 15 causa quanto de dano?", "quantas casas eu ando por turno?", "técnica com katana C e AGI 100 causa quanto de dano?", "onde compro katana C?"])
+    assert.equal(contaAnswer(pergunta), null, pergunta);
+  assert.equal(contaAnswer("jutsu de 40 de chakra com CTR 120 sendo Sabaku custa quanto?", clas.clas.map(({ id }) => id)), null);
 });
