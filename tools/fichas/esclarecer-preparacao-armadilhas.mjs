@@ -1,0 +1,51 @@
+// Prévia: node tools/fichas/esclarecer-preparacao-armadilhas.mjs
+// Aplicação: node tools/fichas/esclarecer-preparacao-armadilhas.mjs --aplicar
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const apply=process.argv.includes('--aplicar');
+const project='shogunjidai-11c32';
+const base=`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/game_data/skills_v1`;
+const config=JSON.parse(fs.readFileSync(path.join(os.homedir(),'.config','configstore','firebase-tools.json'),'utf8'));
+const refresh=config.tokens?.refresh_token;
+if(!refresh) throw new Error('Firebase CLI sem login.');
+const auth=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:refresh,client_id:'563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com',client_secret:'j9iVZfS8kkCEFUPaAeJV0sAi'})});
+const token=(await auth.json()).access_token;
+if(!token) throw new Error('Firebase CLI sem acesso.');
+const headers={authorization:`Bearer ${token}`,'content-type':'application/json'};
+const decode=v=>!v?undefined:'stringValue'in v?v.stringValue:'integerValue'in v?Number(v.integerValue):'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'arrayValue'in v?(v.arrayValue.values??[]).map(decode):'mapValue'in v?Object.fromEntries(Object.entries(v.mapValue.fields??{}).map(([k,x])=>[k,decode(x)])):undefined;
+const encode=v=>v===null?{nullValue:null}:Array.isArray(v)?{arrayValue:{values:v.map(encode)}}:typeof v==='object'?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,encode(x)]))}}:typeof v==='number'?{integerValue:String(v)}:typeof v==='boolean'?{booleanValue:v}:{stringValue:String(v)};
+const context={skillArticleMetadata:{}};
+vm.createContext(context);
+vm.runInContext(fs.readFileSync(path.resolve('wiki-skills-mental.js'),'utf8')+';globalThis.mentalExport=mentalSkillArticles;',context);
+const article=context.mentalExport.find(item=>item.id==='preparacao-armadilhas');
+if(!article) throw new Error('Artigo ausente.');
+const stages=article.sections.find(([title])=>title==='Estágios')?.[1]??'';
+const matches=[...stages.matchAll(/Nível\s+(\d)(?:\s*[:—,.-])?\s+(.+?)(?=\s+Nível\s+\d(?:\s*[:—,.-])?\s+|$)/g)];
+if(matches.length!==5) throw new Error('São necessários cinco estágios.');
+const fixed=article.sections.filter(([title])=>['O que o limite conta','Tempo e ação','Ficha obrigatória','Fraquezas e contrajogo'].includes(title));
+const description=[`Descrição: ${article.summary}`,...matches.map(m=>`lvl ${m[1]} → ${m[2].trim()}`),'Regras fixas:',...fixed.map(([title,text])=>`• ${title}: ${text}`)].join('\n');
+const response=await fetch(base,{headers});
+if(!response.ok) throw new Error(`Leitura ${response.status}`);
+const document=await response.json();
+const field=document.fields.Skills?'Skills':'skills';
+const skills=decode(document.fields[field]);
+const skill=skills.find(item=>item.id==='preparacao_armadilhas');
+if(!skill||skill.max!==5) throw new Error('Skill de produção ausente ou alterada.');
+console.log(`Descrição atual: ${skill.desc.length} caracteres; nova: ${description.length}.`);
+if(!apply){console.log('Prévia concluída. Nada gravado.');process.exit(0);}
+const backupDir=path.join('backups','skill-publications');
+fs.mkdirSync(backupDir,{recursive:true});
+const backup=path.join(backupDir,`preparacao-armadilhas-${new Date().toISOString().replace(/[:.]/g,'-')}.json`);
+fs.writeFileSync(backup,JSON.stringify(document,null,2));
+skill.desc=description;
+const body={writes:[{update:{name:document.name,fields:{[field]:encode(skills)}},updateMask:{fieldPaths:[field]},currentDocument:{updateTime:document.updateTime}}]};
+const saved=await fetch(base.replace('/game_data/skills_v1',':commit'),{method:'POST',headers,body:JSON.stringify(body)});
+if(!saved.ok) throw new Error(`Gravação ${saved.status}: ${(await saved.text()).slice(0,500)}`);
+const verify=await fetch(base,{headers});
+if(!verify.ok) throw new Error(`Releitura ${verify.status}`);
+const stored=decode((await verify.json()).fields[field]).find(item=>item.id==='preparacao_armadilhas');
+if(stored?.desc!==description) throw new Error('Releitura divergente.');
+console.log(`Publicado e relido. Backup: ${backup}`);
