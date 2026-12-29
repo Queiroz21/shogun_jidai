@@ -41,7 +41,7 @@ const invocacoesParaFichas = () => [
 ];
 async function carregarInvocacoesArvore() {
   try {
-    const resp = await fetch("data/invocacoes.json?v=lideres1");
+    const resp = await fetch("data/invocacoes.json?v=familias1");
     if (!resp.ok) return;
     const catalogo = await resp.json();
     invocacoesArvore = (catalogo.regioes || []).flatMap(regiao => (regiao.invocacoes || [])
@@ -62,7 +62,7 @@ async function carregarInvocacoesArvore() {
 
 /* Regras de contrato: cada ficha tem 2 contratos (3 para alguns clãs), cada invocação tem até 3 líderes naturais
    e cada líder ensina até 4 alunos. O contrato de aluno também conta no limite da ficha. */
-let regrasContrato = { lideres_por_invocacao: 3, alunos_por_lider: 4, contratos_por_pessoa: 2, clas_com_3_contratos: ["Hattori", "Kamizuru", "Aburame"] };
+let regrasContrato = { lideres_por_invocacao: 3, alunos_por_lider: 4, contratos_por_pessoa: 2, clas_com_3_contratos: ["Hattori", "Kamizuru"] };
 function contratosDaFicha(data) {
   const chaves = new Set();
   Object.values(data?.Familia_Invocação || {}).forEach(lista => {

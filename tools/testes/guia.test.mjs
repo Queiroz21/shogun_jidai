@@ -127,3 +127,8 @@ test("afinidade: cada rank demora mais que o anterior, e uma cena de 4.000 XP nu
   for (let afinidade = 0; afinidade <= 100000; afinidade += 100) assert.ok(progresso(afinidade + 2000).rankIdx - progresso(afinidade).rankIdx <= 1, String(afinidade));
   assert.deepEqual([progresso(776).rank, progresso(776).subrank, progresso(99999).maximo, progresso(250000).maximo], ["E", "C", false, true]);
 });
+test("limite de famílias: só Hattori e Kamizuru têm 3, na ficha, na ADM e no guia", () => {
+  assert.deepEqual(ler("invocacoes.json").regras_contrato.clas_com_3_contratos, ["Hattori", "Kamizuru"]);
+  assert.match(fs.readFileSync(new URL("../../admin.js", import.meta.url), "utf8"), /clas_com_3_contratos: \["Hattori", "Kamizuru"\]/);
+  assert.match(fs.readFileSync(new URL("../../como-invocar.html", import.meta.url), "utf8"), /Aburame<\/th><td>[^<]+<\/td><td>2 famílias/);
+});
