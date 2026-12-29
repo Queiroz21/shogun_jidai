@@ -50,6 +50,9 @@ const WIKI_SKILL_SLUGS = {
 };
 
 export function wikiSkillSlug(skill) {
+  if (typeof skill.wikiArticleId === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(skill.wikiArticleId)) {
+    return skill.wikiArticleId;
+  }
   if (Object.hasOwn(WIKI_ARTICLE_BY_SKILL_ID, skill.id)) return WIKI_ARTICLE_BY_SKILL_ID[skill.id];
   if (Object.hasOwn(WIKI_SKILL_SLUGS, skill.name)) return WIKI_SKILL_SLUGS[skill.name];
   return String(skill.name || skill.id || "")

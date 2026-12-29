@@ -2455,6 +2455,11 @@
         {
           "id": "sapo",
           "nome": "Sapo",
+          "treinamento_sabio": {
+            "marco": "treinamento_sabio_sapo",
+            "habilidade": "fundamentos_de_senjutsu",
+            "concessao": "Após confirmação do pacto e do treinamento pela ADM."
+          },
           "regiao": "fogo",
           "marcado_ok": true,
           "marcador_no_mapa": null,

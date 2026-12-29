@@ -5,7 +5,7 @@ import { fichaAtiva } from "./ficha-ativa.js";
 import { pontosPorAvanco } from "./ficha-base.js";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { avisarSubidaDeNivel } from "./subida-nivel.js?v=2";
-import { wikiSkillSlug } from "./skill-wiki.js?v=elemental25";
+import { wikiSkillSlug } from "./skill-wiki.js?v=arvore77";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=sem-extras1";
 import {
   doc, getDoc, updateDoc, collection, getDocs, runTransaction
@@ -372,6 +372,7 @@ onAuthStateChanged(auth, async user => {
   }
 
   await checkLevelUp();
+  await syncPhysicalLineageGrant(fichaACarregar);
   render(skillFromLink());
   document.getElementById("skill-search-input").disabled = false;
   document.getElementById("skill-search-submit").disabled = false;
@@ -497,6 +498,34 @@ const xpTotalForLevel = xpParaNivel;
 
 // Detecta level up e distribui rewards (pontos árvore + atributo)
 // Mostra popup com informações dos ganhos
+async function syncPhysicalLineageGrant(fichaId) {
+  const clanSkills = { Sakon: "corpo_compartilhado", Kaguya: "moldagem_ossea" };
+  const id = Object.hasOwn(clanSkills, userData.cla) ? clanSkills[userData.cla] : null;
+  const skill = skills.find(item => item.id === id);
+  if (isLegacyFrozen() || !skill?.max || userData.nivel < 10 || skillsState[id] > 0) return;
+
+  const ref = doc(db, "fichas", fichaId);
+  try {
+    const owned = await runTransaction(db, async transaction => {
+      const snap = await transaction.get(ref);
+      const current = snap.data();
+      if (!current || isLegacyFrozen(current) || current.cla !== userData.cla || current.nivel < 10) return null;
+      const previous = current.skills ?? {};
+      if (previous[id] > 0) return previous;
+      const next = { ...previous, [id]: 1 };
+      transaction.update(ref, { skills: next });
+      return next;
+    });
+    if (owned) {
+      userData.skills = owned;
+      skillsState = owned;
+      for (const item of skills) item.level = Number(owned[item.id]) || 0;
+    }
+  } catch (error) {
+    console.error("Falha ao sincronizar a concessão da linhagem.", error);
+  }
+}
+
 async function checkLevelUp() {
   if (isLegacyFrozen()) return;
   if (userData.nivel >= progressionLevelCap(userData.nivel) || userData.xp < xpTotalForLevel(userData.nivel + 1)) return;

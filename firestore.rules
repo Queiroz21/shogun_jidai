@@ -304,6 +304,21 @@ service cloud.firestore {
           : skillRequirementsMet(requirements, ficha));
     }
 
+    function validPhysicalLineageGrant(userId) {
+      let old = resource.data;
+      let next = request.resource.data;
+      let clan = old.get('cla', '');
+      let id = clan == 'Sakon' ? 'corpo_compartilhado' : 'moldagem_ossea';
+      let previous = old.get('skills', {});
+      return request.auth != null && ownsFicha(userId) && !isLegacyFrozen(old)
+        && clan in ['Sakon', 'Kaguya'] && old.nivel is int && old.nivel >= 10
+        && next.diff(old).affectedKeys().hasOnly(['skills'])
+        && previous is map && next.skills is map
+        && next.skills.diff(previous).affectedKeys().hasOnly([id])
+        && previous.get(id, 0) == 0 && next.skills.get(id, 0) == 1
+        && exists(/databases/$(database)/documents/skill_purchase_rules/$(id));
+    }
+
     function validSkillPurchase(userId) {
       let old = resource.data;
       let next = request.resource.data;
@@ -555,6 +570,7 @@ service cloud.firestore {
           )
         );
       allow update: if validSkillPurchase(userId);
+      allow update: if validPhysicalLineageGrant(userId);
       allow update: if request.auth != null && ryousDoTerritorio(userId);
       allow update: if request.auth != null && premioDeContrato(userId);
       allow update: if request.auth != null && vendaAoMercador(userId);
