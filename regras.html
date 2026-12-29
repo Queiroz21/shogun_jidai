@@ -89,7 +89,7 @@
         <h2>Recursos e atributos compostos</h2>
         <div class="rules-table-wrap"><table><thead><tr><th>Valor</th><th>Fórmula</th><th>Uso</th></tr></thead><tbody>
           <tr><th>HP</th><td>3 × (FOR + CON)</td><td>Integridade física.</td></tr>
-          <tr><th>TEC</th><td>PER + AGI</td><td>Leitura e execução física de golpes, projéteis e ações direcionadas.</td></tr>
+          <tr><th>TEC</th><td>PER + AGI</td><td>Precisão e coordenação em ações físicas disputadas, como acertar ataques, passar despercebido, ocultar vestígios ou operar mecanismos. <a href="#usos-do-tec">Ver usos de TEC e exemplos</a>.</td></tr>
           <tr><th>Chakra</th><td>2 × (ESP + INT)</td><td>Reserva consumida por técnicas.</td></tr>
           <tr><th>Vigor</th><td>2 × (ESP + CON)</td><td>Reserva para esforço físico e sustentação corporal.</td></tr>
         </tbody></table></div>
@@ -363,6 +363,22 @@
 
       <section id="exemplos">
         <h2>Exemplos completos</h2>
+        <h3 id="usos-do-tec">Como usar TEC</h3>
+        <p><strong>TEC = PER + AGI.</strong> A ficha calcula o valor. Em um confronto, compare o modificador de TEC com o modificador da resposta indicada na tabela ou na ficha da técnica.</p>
+        <div class="rules-table-wrap"><table>
+          <thead><tr><th scope="col">Situação</th><th scope="col">Confronto</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Acertar golpe ou projétil direcionado</th><td>TEC de quem ataca × AGI de quem esquiva. Resolva o dano e a resistência ao impacto à parte.</td></tr>
+            <tr><th scope="row">Passar despercebido</th><td>TEC de quem se oculta × PER de quem procura, ou a Skill aplicável.</td></tr>
+            <tr><th scope="row">Encontrar vestígios ou armadilhas ocultas</th><td>PER de quem procura × TEC de quem escondeu a pista ou instalou a armadilha.</td></tr>
+            <tr><th scope="row">Evitar ou desarmar armadilha</th><td>AGI × TEC do instalador para evitar o gatilho, quando houver janela de resposta. TEC × TEC do instalador para desarmar, quando disputado.</td></tr>
+            <tr><th scope="row">Interpretar uma finta corporal ou evidência adulterada</th><td>INT de quem analisa × TEC de quem executou a finta ou adulterou o vestígio, quando a Skill prever esse teste.</td></tr>
+          </tbody>
+        </table></div>
+        <h4>Exemplo de furtividade contra o faro Inuzuka</h4>
+        <p>Um ninja passa em silêncio por um guarda e mascara o cheiro com perfume. TEC × PER resolve se o guarda percebe a aproximação. O Inuzuka ainda pode captar o cheiro pelo faro se houver um odor acessível. Se o rastro for conhecido e ainda existir, <a href="index.html#leitura-olfativa">Leitura Olfativa 5</a> permite confrontar o mascaramento com PER contra TEC ou o conhecimento de quem preparou o disfarce. Se a água corrente apagar o rastro, o Inuzuka precisa buscar outra pista. Consulte também <a href="index.html#olfato-agucado">Olfato Aguçado</a>.</p>
+        <h4>Exemplo de furtividade contra um Jutsu Sensor</h4>
+        <p>Um ninja evita ser visto ou ouvido pelos guardas, mas entra no alcance de um Jutsu Sensor ativo que capta assinaturas de chakra. O sensor pode percebê-lo conforme a área coberta, a duração e as condições da técnica. A ficha do Jutsu diz se ele detecta presença, direção ou localização. Se houver ocultação de chakra, compare as fichas. Quando elas deixarem a interação em aberto, a ADM decide o confronto.</p>
         <h3>Projétil contra esquiva</h3><p>O atacante possui TEC +2, mas recebe −2 de vento: fica em 0. O defensor possui AGI +1 e começa com um patamar de vantagem. Precisão, Mira, cobertura e a defesa escolhida ainda são verificadas.</p>
         <h3>Jutsu contra Jutsu</h3><p>Um Katon com POT +4 enfrenta um Suiton com POT +2. A diferença inicial é dois, mas elemento, Rank, domínio e propriedades ainda podem alterar a colisão.</p>
         <h3>Genjutsu</h3><p>CTR +3 enfrenta ESP +2. O usuário começa com um patamar de vantagem; perceber o efeito, domínio e Skills de ruptura continuam relevantes.</p>
