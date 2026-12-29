@@ -136,7 +136,7 @@ test("dúvidas de regra: pergunta com as palavras do jogador acha o verbete, e o
     "teto de armadura":"Teto da armadura", "armadura reduz jutsu?":"Armadura contra", "qual o hp de uma barreira B?":"HP de barreira", "soco de inseto":"Aburame: Soco", "soco com enxame quanto dano?":"Aburame: Soco", "kurosuki ignora quanta defesa?":"Kurosuki", "akimichi ganha quanta DEF?":"Akimichi",
     "bônus do hayabusa no arremesso":"Hayabusa", "neblina do otenki":"Otenki", "golpe garantido do kubisaki":"Kubisaki", "sakon dobra o tec?":"Sakon", "modo sábio imperfeito vira perfeito?":"Modo Sábio imperfeito",
     "veneno de frasco acumula stack?":"Frasco", "bento tira instabilidade?":"Bento tira", "pílula de chakra tira exaustão?":"Pílulas", "como tiro a instabilidade?":"Como sai", "quantas marcas quebra a armadura?":"Marcas de desgaste", "quantos stacks um golpe aplica?":"Quantos stacks",
-    "dano da armadilha rank C":"Armadilha: dano", "quanto xp do nível 29 para o 30?":"XP de um nível", "Quantos níveis para pegar lendário em um atributo?":"Quantos níveis para", "Quantos quadrados eu ando por agilidade?":"Quantas casas", "Como eu sei a distância que eu ando por cena?":"Quantas casas", "que nível libera missões de cada rank?":"Rank de missão"
+    "dano da armadilha rank C":"Armadilha: dano", "quanto xp do nível 29 para o 30?":"XP de um nível", "Quantos níveis para pegar lendário em um atributo?":"Quantos níveis para", "Quantos quadrados eu ando por agilidade?":"Quantas casas", "Como eu sei a distância que eu ando por cena?":"Quantas casas", "que nível libera missões de cada rank?":"Rank de missão", "quantas casas eu ando com 200 de agilidade?":"Quantas casas", "nível 10 pode fazer missão B?":"Rank de missão"
   };
   const faltando = Object.entries(esperado).filter(([pergunta, titulo]) => !buscar(pergunta).slice(0, 3).some(t => t.titulo.startsWith(titulo))).map(([pergunta, titulo]) => `${pergunta} -> ${titulo}: ${buscar(pergunta).map(t => t.titulo).join(" | ")}`);
   assert.deepEqual(faltando, []);
@@ -159,6 +159,16 @@ test("dúvidas de regra: pergunta com as palavras do jogador acha o verbete, e o
   assert.match(resposta("Exaustão com"), /\+60%: 64 CH/);
   assert.match(resposta("Nintaijutsu"), /36 CH e 20 VIG\. Com 1 de Exaustão, 44 CH e 24 VIG/);
   assert.match(resposta("XP de um nível"), /29 para o 30, 3\.900; do 49 para o 50, 7\.900/);
+  // Movimento e nível de missão, decididos em 29/12.
+  const { mod } = await import("../../combate-calculos.js"), exploracao = fs.readFileSync(new URL("../../exploracao.html", import.meta.url), "utf8");
+  const passos = [...regras.match(/id="movimento"[\s\S]*?<\/table>/)[0].matchAll(/<td>(\d+)[–+]\d*<\/td><td>(\d+)<\/td>/g)];
+  assert.equal(passos.length, 9);
+  for (const [, agi, casas] of passos) assert.equal(3 + Math.max(0, mod(Number(agi))), Number(casas), agi);
+  assert.match(resposta("Quantas casas"), /AGI 100 anda 3 casas, AGI 160 anda 5 e AGI 500 anda 11/);
+  for (const [rank, nivel] of [["E", 1], ["D", 3], ["C", 8], ["B", 15], ["A", 25], ["S", 35]]) {
+    assert.ok(exploracao.match(/id="nivel-de-missao"[\s\S]*?<\/table>/)[0].includes(`<th scope="row">${rank}</th><td>${nivel}</td>`));
+    assert.ok(resposta("Rank de missão").includes(`${rank} ${nivel}`));
+  }
   assert.match(resposta("Teto da armadura"), /E 5, D 10, C 15, B 21, A 27, S 36/);
 });
 

@@ -1,7 +1,7 @@
 // Dúvidas de regra (revisão de 29/12/2026) no formato: resposta direta, Regra, Exemplo e Trava.
 // Entram em guiaDoJogador (guia-jogador.js) e na página duvidas.html. Mudou a regra em regras.html? Mude aqui também.
 // Os exemplos saem das contas oficiais de combate-calculos.js, para não ficarem velhos.
-import { acrescimoChakra, atributoDaArma, baseDaArma, bonusTecnicaArma, commonHit, custoFinal, danoDesarmado, defesaAkimichi, defesaDoSet, defesaPeca, defesaTorax, fimDoTurno, hitDamage, physicalReduction, techniqueBonus } from "./combate-calculos.js?v=revisao1";
+import { acrescimoChakra, atributoDaArma, baseDaArma, bonusTecnicaArma, commonHit, custoFinal, danoDesarmado, defesaAkimichi, defesaDoSet, defesaPeca, defesaTorax, fimDoTurno, hitDamage, mod, physicalReduction, techniqueBonus } from "./combate-calculos.js?v=revisao1";
 import { pontosIniciais, pontosPorAvanco } from "./ficha-base.js?v=revisao1";
 import { xpParaNivel } from "./nivel-xp.js";
 
@@ -17,6 +17,7 @@ const katana = { agi:100, for:60 }, golpeKatana = commonHit(baseDaArma("C", "med
 const tecnicaKatana = hitDamage(40, 100) + bonusTecnicaArma.C;
 const jutsuB = estados => custoFinal({ chakra:40 }, { estados }).chakra;
 const misto = estados => custoFinal({ chakra:40, vigor:20 }, { control:120, estados });
+const casas = agi => 3 + Math.max(0, mod(agi));
 const montante = commonHit(baseDaArma("C", "pesada"), 100);
 const pontosLendario = 400, nivelLendario = 1 + Math.ceil((pontosLendario - pontosIniciais) / pontosPorAvanco);
 
@@ -186,8 +187,14 @@ export const gruposDeRegra = [
       `Lendário é +7 e pede ${pontosLendario} pontos. A ficha começa com ${pontosIniciais} e ganha ${pontosPorAvanco} por nível.`,
       `no nível ${nivelLendario} são ${pontosIniciais + pontosPorAvanco * (nivelLendario - 1)} pontos no total.`,
       "Sobrenatural (+8) pede 500. No TEC, +7 pede 800, somando PER e AGI."), "lendario lendaria atributo quantos niveis nivel pontos chegar sobrenatural mestre elite 400"],
-    ["Quantas casas o ninja anda por turno", "regras.html#atributos", `${semRegra("quantas casas o ninja anda por turno ou por cena")} A AGI ajuda a reagir, perseguir e sair de área, mas não está ligada a um número de casas. O que tem número: Skills e técnicas que citam casas na ficha, asas do Hayabusa e marionetes. Congelamento tira 1 casa por stack.`, "quantas quantos casas quadrados ando andar anda movimento mover deslocamento distancia agilidade turno cena velocidade metros"],
-    ["Rank de missão e nível do personagem", "exploracao.html#limite-de-coleta", `${semRegra("o nível mínimo para cada Rank de missão")} O nível libera o Rank de Jutsu que você pode aprender: E 1, D 3, C 8, B 15, A 25 e S 35. Quem narra expedição: de E a C os jogadores, B jogadores e staff juntos, A e S a staff.`, "missao missoes rank nivel minimo libera liberar exigido qual posso fazer patente"]
+    ["Quantas casas o ninja anda por turno", "regras.html#movimento", texto("O ninja anda 3 casas + o modificador de AGI por rodada.",
+      "modificador negativo conta como 0, então o mínimo é 3. Cada casa tem 2 m. O trajeto é um só, dividido entre o seu turno e as suas respostas.",
+      `AGI 100 anda ${casas(100)} casas, AGI 160 anda ${casas(160)} e AGI 500 anda ${casas(500)}. Com AGI 160, quem andou 2 no turno ainda tem 3 para reagir.`,
+      "Congelamento tira 1 casa por stack, e algumas Skills também reduzem, mesmo abaixo de 3. Marionetes e asas têm número próprio."), "quantas quantos casas quadrados ando andar anda movimento mover deslocamento distancia agilidade turno rodada cena velocidade metros grid"],
+    ["Rank de missão e nível do personagem", "exploracao.html#nivel-de-missao", texto("O nível mínimo é: missão E 1, D 3, C 8, B 15, A 25 e S 35.",
+      "é a mesma régua dos Jutsus. Quem alcança um rank também pode fazer os menores.",
+      "no nível 10, você faz missões E, D e C. A B abre no 15.",
+      "o nível libera a missão, mas quem narra muda na expedição: E a C os jogadores, B jogadores e staff juntos, A e S a staff."), "missao missoes rank nivel minimo libera liberar exigido qual posso fazer patente"]
   ]]
 ];
 export const guiaDasRegras = gruposDeRegra.flatMap(([, linhas]) => linhas);
