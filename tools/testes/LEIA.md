@@ -25,6 +25,7 @@ npm test
 - `territorios.test.mjs`: territórios de bandidos: espionar, atacar, texto da cena, posse, colheita da semana, limpeza e os avisos.
 - `errantes.test.mjs`: clãs errantes sem base, conselheiros e a casa perdida reaberta como ruína.
 - `bairros.test.mjs`: moradia dos clãs globais no bairro neutro da região.
+- `top5.test.mjs`: Top 5 da ficha, com o clã separado do nome.
 - `descricoes.test.mjs`: Ficha 360° da Wiki com a descrição inteira do jutsu.
 - `busca.test.mjs`: busca do início da Wiki (plural, acento, palavras curtas, mais próximo).
 - `armadilhas.test.mjs`: cadastrar armadilha na ficha, marcar na cena, a ADM aprovar ou pedir ajuste, e o que o banco recusa.

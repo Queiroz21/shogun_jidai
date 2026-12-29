@@ -463,13 +463,14 @@ height: auto;
 
     .leaderboard-meta {
       display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
       font-size: 0.78rem;
       color: rgba(255, 255, 255, 0.7);
     }
     .leaderboard-meta span:last-child { color:#f2d995; font-weight:600; white-space:nowrap; }
-    .leaderboard-meta span:first-child { min-width:0; overflow-wrap:anywhere; }
+    .leaderboard-meta .leaderboard-clan { min-width:0; overflow-wrap:anywhere; padding:1px 6px; border-radius:4px; background:rgba(255, 255, 255, 0.14); color:#fff; font-weight:600; }
     #leaderboard li > span:first-child { overflow-wrap:anywhere; }
 
     #leaderboard li:nth-child(1) { color: gold; }
@@ -886,6 +887,20 @@ max: s.max ?? 0
 }));
 }
 
+  // Compara nomes sem acento, sem "Clã" na frente e sem vogal dobrada: Hyuga = Hyuuga, Hoozuki = Hōzuki.
+  const chaveDoCla = texto => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/^cla\s+/, "").replace(/([aeiou])\1+/g, "$1").replace(/[^a-z0-9]+/g, "");
+  // "Gregor Aburame", do clã Aburame, vira "Gregor". Sobrenome de outro clã fica.
+  function nomeSemCla(nick, cla) {
+    const partes = nick.trim().split(/\s+/), chave = chaveDoCla(cla);
+    if (!chave) return nick;
+    for (let corte = 1; corte < partes.length; corte++) {
+      if (chaveDoCla(partes.slice(corte).join(" ")) === chave) return partes.slice(0, corte).join(" ");
+      if (chaveDoCla(partes.slice(0, corte).join(" ")) === chave) return partes.slice(corte).join(" ");
+    }
+    return nick;
+  }
+
   async function loadLeaderboard() {
     const leaderboard = document.getElementById("leaderboard");
     const emptyState = document.getElementById("leaderboard-empty");
@@ -910,11 +925,14 @@ max: s.max ?? 0
         const rank = document.createElement("span");
         rank.className = "leaderboard-rank";
         rank.textContent = `${index + 1}º`;
-        title.append(rank, document.createTextNode(player.nick));
+        title.append(rank, document.createTextNode(nomeSemCla(player.nick, player.cla)));
+        title.title = player.nick;
         const meta = document.createElement("span");
         meta.className = "leaderboard-meta";
         const clan = document.createElement("span");
-        clan.textContent = player.cla || "Sem clã";
+        clan.className = "leaderboard-clan";
+        const semCla = !player.cla || /^(sem[ _]cl[aã]|sem|nenhum)$/i.test(player.cla);
+        clan.textContent = semCla ? "Sem clã" : /^clã /i.test(player.cla) ? player.cla : `Clã ${player.cla}`;
         const balance = document.createElement("span");
         balance.textContent = `${player.ryous.toLocaleString("pt-BR")} ryous`;
         meta.append(clan, balance);
