@@ -1,6 +1,6 @@
 // admin.js — Painel Administrativo para Admins
 
-import { setupCaoAlfa } from "./admin-cao.js?v=revisao1";
+import { setupCaoAlfa } from "./admin-cao.js?v=cao1";
 import { setupDesgaste } from "./admin-desgaste.js?v=revisao1";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { auth, db } from "./oauth.js";

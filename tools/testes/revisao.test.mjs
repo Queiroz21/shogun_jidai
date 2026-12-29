@@ -5,7 +5,7 @@ import fs from "node:fs";
 import * as c from "../../combate-calculos.js";
 import { atributosBase, hpDaFicha, recursosDaFicha } from "../../ficha-base.js";
 import { danoNaRespiracao, danoNoPortao, portoes, respiracoes } from "../../portoes.js";
-import { fichaCaoInuzuka, PONTOS_DO_CAO } from "../../inuzuka-cao.js";
+import { evolucaoDoCao, FASES, fichaCaoInuzuka, PONTOS_DO_CAO } from "../../inuzuka-cao.js";
 import { gastoDoJutsu, textoGasto } from "../../jutsu-custo.js";
 import { modifierAnswer } from "../../guia-consultas.js";
 import { hpRange, ranks } from "../../expedicoes-modelo.js";
@@ -132,6 +132,18 @@ test("catálogo: toda arma e armadura segue a tabela por Rank e mantém os ids",
     assert.equal(arma.atk, undefined, arma.nome);
   }
   for (const peca of armaduras.filter(a => a.def)) assert.equal(peca.def, (peca.slot === "Tórax" ? c.defesaTorax : c.defesaPeca)[peca.rank], peca.nome);
+});
+
+test("cão Inuzuka: fases E/D, C/B, A e S, e o S só com o Alfa", () => {
+  const quinzena = 14 * 24 * 60 * 60 * 1000, desde = new Date(0);
+  const passo = (n, alfa) => {
+    const { rank, ordem } = evolucaoDoCao({ desde, ...(alfa && { alfa:true, alfaEm:desde }) }, n * quinzena);
+    return `${rank}${ordem}`;
+  };
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(n => passo(n, true)), ["E1", "D1", "C2", "B2", "A3", "S4", "S4"]);
+  assert.equal(passo(9, false), "A3");
+  assert.equal(evolucaoDoCao({ desde, alfa:true, alfaEm:desde }, 5 * quinzena).proxima, null);
+  assert.deepEqual(FASES.map(fase => fase.nome), ["Ranks E e D", "Ranks C e B", "Rank A", "Rank S, Alfa"]);
 });
 
 test("cão Inuzuka: pontos próprios e teto no maior atributo do dono até o Rank A", () => {

@@ -1,5 +1,5 @@
 import { atributosBase } from "./ficha-base.js?v=revisao1";
-import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=revisao1";
+import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=cao1";
 import { prepareAvatar } from "./perfil-ficha.js?v=submundo1";
 
 const el = (tag, props = {}, ...filhos) => {
@@ -17,7 +17,7 @@ const dia = ms => new Date(ms).toLocaleDateString("pt-BR");
 function textoDaEvolucao(cao, { proxima, esperaAlfa }) {
   if (!cao.desde) return "Salve o nome para registrar o cão: a contagem do Rank começa nesse dia.";
   if (esperaAlfa) return "Para passar do Rank A, o cão precisa ser Alfa.";
-  return proxima ? `Próxima evolução em ${dia(proxima)}.` : "O cão chegou à última fase.";
+  return proxima ? `Próxima evolução em ${dia(proxima)}.` : "O cão chegou ao Rank S, a última fase.";
 }
 
 // salvar(campos) grava só os campos alterados ({ "caoInuzuka.nome": valor }); registro() é a data do servidor.

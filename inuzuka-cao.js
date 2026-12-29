@@ -4,9 +4,9 @@ const DUAS_SEMANAS = 14 * 24 * 60 * 60 * 1000;
 
 // Uma etapa a cada duas semanas reais, contadas do registro do cão. Passar do Rank A exige o check de Alfa (ADM).
 const ETAPAS = [
-  { rank: "E", ordem: 1 }, { rank: "D", ordem: 1 }, { rank: "C", ordem: 1 },
-  { rank: "B", ordem: 2 }, { rank: "A", ordem: 2 },
-  { rank: "S", ordem: 3 }, { rank: "S", ordem: 4 }
+  { rank: "E", ordem: 1 }, { rank: "D", ordem: 1 },
+  { rank: "C", ordem: 2 }, { rank: "B", ordem: 2 },
+  { rank: "A", ordem: 3 }, { rank: "S", ordem: 4 }
 ];
 const ETAPA_S = 5;
 
@@ -17,10 +17,10 @@ const PERFIL = { for: 20, agi: 22, per: 20, con: 16, int: 4, esp: 10, ctr: 5, po
 
 // Aparências que o jogador cadastra; a do momento segue o Rank atual. Os ids f1 a f4 já estão gravados nas fichas.
 export const FASES = [
-  { id: "f1", ordem: 1, nome: "Ranks E a C" },
-  { id: "f2", ordem: 2, nome: "Ranks B e A" },
-  { id: "f3", ordem: 3, nome: "Rank S" },
-  { id: "f4", ordem: 4, nome: "Rank S, última fase" }
+  { id: "f1", ordem: 1, nome: "Ranks E e D" },
+  { id: "f2", ordem: 2, nome: "Ranks C e B" },
+  { id: "f3", ordem: 3, nome: "Rank A" },
+  { id: "f4", ordem: 4, nome: "Rank S, Alfa" }
 ];
 
 // O segundo cão só existe a partir do nível 30.

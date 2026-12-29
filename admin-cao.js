@@ -1,6 +1,6 @@
 // Check de "Alfa" do cão Inuzuka: só a ADM marca, e só com ele o cão passa do Rank A.
 import { deleteField, doc, getDoc, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { caesDaFicha } from "./inuzuka-cao.js?v=revisao1";
+import { caesDaFicha } from "./inuzuka-cao.js?v=cao1";
 
 export function setupCaoAlfa(db, getPlayers) {
   const select = document.getElementById("cao-alfa-player");
