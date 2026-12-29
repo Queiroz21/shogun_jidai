@@ -183,18 +183,18 @@ const lotePerksRevisado = [
     "id": "ponto-vital-patife",
     "name": "Ponto Vital — Patife",
     "branch": "Físico",
-    "req": "Ignorar Armadura 3 e ponta afiada",
+    "req": "Ignorar Armadura 3",
     "effects": [
-      "Em acerto pleno em abertura real, aplique sangramento superficial de 5 HP uma vez no fim do próximo turno, se a técnica admitir.",
+      "Em acerto pleno numa abertura real, use o Sangramento autorizado pela fonte e registre a ferida superficial.",
       "Pode explorar abertura criada por um aliado.",
-      "Em margem de 2 ou mais e ferida profunda acessível, sangramento profundo de 5 HP por dois turnos, encerrável por tratamento.",
+      "Em acerto pleno e com acesso ao foco profundo, registre a profundidade para o tratamento; use os mesmos acúmulos da fonte.",
       "Escolha uma segunda abertura elegível antes do ataque se a primeira estiver coberta.",
-      "Em acerto pleno, a vítima ainda sangra se só recuperar a guarda; tratamento ou contenção adequada encerra."
+      "Só recuperar a guarda não remove Sangramento. Aplique o tratamento ou a contenção conforme sua ficha."
     ],
-    "rules": "Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado.",
+    "rules": "Uso: arma de ponta afiada. Use uma única fonte de Sangramento por ação, se a arma ou técnica autorizar. Arma em acerto pleno dá 1 acúmulo. Técnica E/D dá 1, C/B dá 2 e A/S dá 3. Em raspão, arma dá zero e técnica dá no máximo 1 pela regra geral, sem disparar o efeito desta perk de acerto pleno. Teto de 5, pulso de 2 HP por acúmulo e queda de 1 acúmulo ao fim do turno.",
     "tests": [
-      "Margem 2 em foco profundo acessível; 50 HP caem para 45 e 40 em dois pulsos.",
-      "Costura Básica 3 entre os pulsos preserva 45 HP; foco interno exigiria outra técnica."
+      "Técnica C elegível em acerto pleno aplica 2 acúmulos. Sem acúmulos prévios, pulsa 4 HP e cai para 1 acúmulo.",
+      "Tratamento compatível pode intervir antes do pulso; ferida profunda segue a ficha médica correspondente."
     ]
   },
   {
@@ -205,21 +205,21 @@ const lotePerksRevisado = [
     "effects": [
       "Abra mão da guarda até o próximo turno e concentre a sequência em duas aberturas do mesmo alvo; um único ataque.",
       "Em acerto pleno, escolha qual abertura recebe o sangramento.",
-      "Em margem de 2 ou mais, 10 HP de sangramento no próximo turno ou 5 por dois turnos, sem acumular com outro sangramento da perk.",
+      "Em acerto pleno, mantenha a quantidade de acúmulos da fonte e registre um único foco mecânico.",
       "Pode mudar a linha após um passo, antes da defesa ser resolvida.",
-      "Uma vez por cena, se as duas aberturas ainda existirem, pode dividir os 10 HP de sangramento entre elas, mantendo o teto total e registrando o tratamento de cada foco."
+      "Uma vez por cena, se as duas aberturas existirem, descreva ambas e escolha um único foco para tratamento."
     ],
-    "rules": "Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado.",
+    "rules": "Use uma única fonte de Sangramento por ação, se a arma ou técnica autorizar. Arma em acerto pleno dá 1 acúmulo. Técnica E/D dá 1, C/B dá 2 e A/S dá 3. Em raspão, arma dá zero e técnica dá no máximo 1 pela regra geral, sem disparar o efeito desta perk de acerto pleno. Teto de 5, pulso de 2 HP por acúmulo e queda de 1 acúmulo ao fim do turno.",
     "tests": [
-      "Sem guarda, margem 2 permite escolher 10 HP num pulso ou 5 HP em dois.",
-      "O adversário defende com sucesso; não entra sangramento e o atacante continua sem guarda."
+      "Técnica C elegível soma 2 a 2 acúmulos prévios. O pulso causa 8 HP e sobra 3 acúmulos.",
+      "Golpe de arma em raspão aplica zero acúmulos; a guarda sacrificada continua indisponível."
     ]
   },
   {
     "id": "ponto-vital-monge",
     "name": "Ponto Vital — Monge",
     "branch": "Físico",
-    "req": "Ignorar Armadura 3 e ponta contundente",
+    "req": "Ignorar Armadura 3",
     "effects": [
       "Em acerto pleno contra alvo exposto, −1 AGI no próximo confronto de reposicionamento até o fim do próximo turno do alvo.",
       "Pode usar abertura de projeção ou aparo aliado.",
@@ -227,7 +227,7 @@ const lotePerksRevisado = [
       "Pode escolher empurrão curto se a ficha autorizar.",
       "Em acerto pleno, se aplicar penalidade no confronto de reposicionamento, ela pode afetar até dois confrontos pertinentes dentro da mesma janela. Contusão não gera sangramento por si."
     ],
-    "rules": "Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado.",
+    "rules": "Uso: arma contundente. Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado.",
     "tests": [
       "Ponta contundente e margem 2; escolha −2 AGI no reposicionamento ou uma casa a menos.",
       "Sem abertura válida, a perk não gera a penalidade; este efeito não causa sangramento."
@@ -260,10 +260,10 @@ const lotePerksRevisado = [
       "Golpe contundente de haste pesada para pressionar escudo ou postura, com −2 TEC para o atacante na disputa de acerto desta manobra.",
       "A penalidade do atacante cai para −1 TEC.",
       "+1 FOR total no confronto de pressão.",
-      "Em acerto pleno, −1 FOR na próxima resistência física do alvo contra empuxo, até o fim do próximo turno dele, ou danifique o escudo, conforme o alvo declarado.",
+      "Em acerto pleno, escolha −1 FOR na próxima resistência a empuxo até o fim do próximo turno do alvo, ou pressione o escudo com o desgaste do próprio impacto.",
       "Zere a penalidade de precisão e suba para +2 FOR total; mantenha o efeito do estágio 4."
     ],
-    "rules": "Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado.",
+    "rules": "Registre uma única faixa de desgaste por impacto. Quando quebra e arma pesada coincidirem, use a maior faixa aplicável (2 marcas nesse exemplo). Use a DEF restante conforme o contador de desgaste.",
     "tests": [
       "Estágio 5, TEC base +3 sem penalidade e FOR +2 mais 2 supera resistência +3.",
       "Estágio 1, −2 TEC deixa o atacante em +1 contra defesa +2; não aplica desvantagem ao defensor."
@@ -293,13 +293,13 @@ const lotePerksRevisado = [
     "branch": "Físico",
     "req": "Arremessando 4",
     "effects": [
-      "Por 10 CH, impacto localizado, escolha FOR em golpe físico ou POT canalizada contra integridade da defesa.",
+      "Por 10 CH, faça um impacto localizado. Use FOR em golpe físico ou POT canalizada contra o HP da seção de barreira ou estrutura.",
       "Em vitória, comprometa a seção atingida em 5 de integridade além do dano estrutural previsto.",
       "Por 15 CH, espalhe a vibração por uma casa adjacente conectada; sustentação só é contestada se a ficha prever interrupção.",
       "Por 20 CH, chegue a duas casas conectadas, com um confronto de equilíbrio por alvo afetado.",
       "Em margem de 2 ou mais frente à integridade, ameace duas seções contíguas; abra passagem apenas se a integridade delas chegar a zero."
     ],
-    "rules": "Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado.",
+    "rules": "Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado. A integridade aqui é o HP de uma seção de barreira ou estrutura. Contra equipamento, siga a trilha de marcas; o bônus de 5 se aplica só a HP estrutural.",
     "tests": [
       "POT +4 supera resistência +3 por 15 CH; vibração alcança uma casa conectada.",
       "Superfície desconectada não transmite a vibração; uma seção intacta não vira passagem."
@@ -331,14 +331,14 @@ const lotePerksRevisado = [
     "effects": [
       "Crave a haste pesada cortante em peça ou escudo exposto, com −2 na velocidade da manobra.",
       "Penalidade cai para −1.",
-      "Em acerto pleno, marque a peça exposta como danificada.",
+      "Em acerto pleno contra peça exposta, aplique a faixa de quebra de 2 marcas se ela for a maior do impacto.",
       "Em margem de 2 ou mais, ganhe opção de manter a peça presa até o oponente se soltar ou você liberar a arma.",
       "Zere a penalidade; em margem de 2 ou mais, comprometa a fixação exposta se a ficha da peça autorizar."
     ],
-    "rules": "Uma ação para o ataque ou uma resposta para o aparo. A ficha da arma e da técnica define o alcance, as janelas, a compatibilidade e o efeito autorizado.",
+    "rules": "Registre uma única faixa de desgaste por impacto. Quando quebra e arma pesada coincidirem, use a maior faixa aplicável (2 marcas nesse exemplo). Use a DEF restante conforme o contador de desgaste.",
     "tests": [
-      "Acerto pleno em escudo interposto marca a peça como danificada.",
-      "Equipamento sem regra para dano de peça conserva a proteção numérica, sem durabilidade inventada."
+      "Arma pesada e quebra coincidem e produzem 2 marcas uma única vez.",
+      "Com 2 marcas, a DEF da armadura cai à metade; com 4, vai a zero."
     ]
   },
   {
@@ -515,7 +515,7 @@ const lotePerksRevisado = [
       "+5 à guarda parcial com escudo, respeitando o teto. Exemplo: físico C padrão de 35 contra guarda 10 + 5, passam 20 HP.",
       "Reoriente a guarda no seu turno sem outra ação, uma vez por turno. A próxima defesa ainda gasta uma resposta e protege um alvo."
     ],
-    "rules": "ID mm_3915475325. Guarda Básica 2. Uma resposta e 0 CH adicional.",
+    "rules": "ID mm_3915475325. Guarda Básica 2. Uma resposta e 0 CH adicional. Se Defesa Básica também valer, use o maior bônus das duas na mesma guarda. O aliado usa a própria DEF compatível.",
     "tests": [
       "Físico C de 35, guarda 10 mais 5; teto 15 e dano final 20 HP.",
       "Físico de 7, proteção teórica 9; o teto arredonda a zero e o piso reduz 1, passando 6 HP."
@@ -533,7 +533,7 @@ const lotePerksRevisado = [
       "24 · 45 HP · Mantém C e soma +1 CTR no confronto.",
       "40 · 60 HP · Jutsu B, conserva +1 CTR."
     ],
-    "rules": "ID mm_3915480239. Defensor 3 e Fluxo de Chakra 2. Pague o CH numa resposta contra Jutsu interceptável pela frente. CTR contra POT, salvo regra da ficha. Vitória coloca a barreira na linha. Empate conserva a defesa convencional se ela for válida; derrota falha. O custo é pago mesmo na falha. Se a barreira interceptar, calcule apenas dano menos capacidade, mínimo zero; não reaplique escudo ou guarda à mesma resposta. Ataque que contorna o escudo ou aparece por trás não é interceptável por esse efeito. A defesa não se estende a A e S.",
+    "rules": "ID mm_3915480239. Defensor 3 e Fluxo de Chakra 2. Pague o CH numa resposta contra Jutsu interceptável pela frente. CTR contra POT, salvo regra da ficha. Vitória coloca a barreira na linha. Empate conserva a defesa convencional se ela for válida; derrota falha. O custo é pago mesmo na falha. Se a barreira interceptar, calcule apenas dano menos capacidade, mínimo zero; não reaplique escudo ou guarda à mesma resposta. Ataque que contorna o escudo ou aparece por trás não é interceptável por esse efeito. A defesa não se estende a A e S. A barreira reduz o dano uma vez. Só avalie desgaste se o excedente efetivamente chegar à armadura e preencher a regra de desgaste.",
     "tests": [
       "CTR +4 vence POT +3; por 40 CH, capacidade 60 segura Jutsu B padrão de 60.",
       "Com o mesmo custo e vitória, B alto de 80 deixa 20 HP excedentes; guarda não reduz uma segunda vez."

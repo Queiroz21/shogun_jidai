@@ -19,7 +19,7 @@ Object.assign(skillArticleMetadata, {
 
 Object.assign(skillArticleMetadata, {
   "punhos-de-chakra-bloqueio": { type: "Resposta ativa", activation: "Antes do dano", cost: "10% do Chakra máximo", duration: "Um bloqueio", prerequisites: [{ id: "mantendo-a-guarda", name: "Mantendo a Guarda", level: 1 }, { id: "fluxo-de-chakra", name: "Fluxo de Chakra", level: 3 }] },
-  "corpo-de-chakra-tanque-de-guerra": { type: "Ativa sustentada", activation: "Ação extra", cost: "15% / 14% / 13% / 12% / 10% do Chakra máximo por turno", duration: "Enquanto imóvel", concentration: "Sim", prerequisites: [{ id: "punhos-de-chakra-bloqueio", name: "Punhos de Chakra: Bloqueio", level: 3 }] },
+  "corpo-de-chakra-tanque-de-guerra": { type: "Ativa sustentada", activation: "Ação extra", cost: "15% / 14% / 13% / 12% / 10% do Chakra máximo por turno", duration: "Enquanto imóvel", concentration: "Sim", prerequisites: [{ id: "punhos-de-chakra-bloqueio", name: "Punhos de Chakra: Bloqueio", level: 1 }] },
   "esquiva-agil": { type: "Resposta ativa", activation: "Contra ameaça percebida", cost: "5% do Vigor máximo", duration: "Uma esquiva", prerequisites: [{ id: "reflexos-de-combate", name: "Reflexos de Combate", level: 1 }] },
   "esquiva-acrobatica": { type: "Passiva aplicada", activation: "Durante Esquiva Ágil", prerequisites: [{ id: "esquiva-agil", name: "Esquiva Ágil", level: 3 }] },
   "as-dos-ares": { type: "Resposta aérea", activation: "Durante salto ou queda", duration: "Uma correção", prerequisites: [{ id: "esquiva-acrobatica", name: "Esquiva Acrobática", level: 5 }] },
@@ -58,9 +58,9 @@ physicalSkillArticles.push(
       ["Nível 1 · Medida da haste", "Empunhe e ataque normalmente com uma haste compatível sem a penalidade de familiaridade básica. O alcance continua sendo o da arma; a Skill não cria casas extras."],
       ["Nível 2 · Troca de pegada", "Uma vez por turno, alterne entre empunhadura curta e longa sem gastar ação. A curta permite operar em espaço apertado, mas não amplia o alcance; a longa usa todo o alcance registrado pela arma."],
       ["Nível 3 · Extremidades treinadas", "Use ponta, lâmina ou extremidade contundente existente na ficha da arma sem penalidade de troca. Libera Cacetada e Impulso Circular. Não transforma uma extremidade inexistente em arma."],
-      ["Nível 4 · Linha de contenção", "Quando um alvo visível entrar voluntariamente no alcance frontal da haste, use sua resposta disponível para realizar uma tentativa de contenção. Resolva TEC contra AGI; em sucesso, interrompa somente a casa final daquele deslocamento, sem causar ataque gratuito."],
+      ["Nível 4 · Linha de contenção", "Quando um alvo visível entrar voluntariamente no alcance frontal da haste, use sua resposta disponível para realizar uma tentativa de contenção. Dispute TEC da haste contra TEC de quem entra. Com margem de pelo menos +2 para a haste, negue só a última casa desse deslocamento. Em margem menor, o alvo segue o movimento declarado. A resposta não causa dano nem desgaste."],
       ["Nível 5 · Controle integral", "Uma vez por rodada, depois de vencer Guarda Básica ou Aparar com Armas usando uma haste, ajuste uma casa sem custo de movimento, desde que permaneça dentro do alcance do adversário ou se afaste dele. Não concede outra resposta."],
-      ["Exemplo", "Um lanceiro no nível 4 cobre a passagem de um corredor. Um inimigo tenta entrar em sua casa de alcance: o lanceiro gasta a resposta e confronta TEC contra AGI. Se vencer, o inimigo para na casa anterior; se perder, ele conclui o movimento normalmente."],
+      ["Exemplo", "Um lanceiro no nível 4 cobre a passagem de um corredor. Um inimigo tenta entrar em sua casa de alcance: o lanceiro gasta a resposta. TEC +3 contra TEC +1 dá margem +2 e o inimigo para na casa anterior à entrada. Contra TEC +2, a margem +1 não contém e o inimigo conclui o deslocamento."],
       ["Limites", "Parede, aliado ou teto baixo pode impedir a empunhadura longa e a rotação. A Skill não aumenta dano, não ataca automaticamente e não substitui a ficha da arma."]
     ], related: ["cacetada", "impulso-circular", "guarda-basica"]
   },
@@ -80,9 +80,9 @@ physicalSkillArticles.push(
     summary: "Especialização em medida, guarda e controle de espaço com lâminas longas, sem bônus artificial de dano.",
     facts: { "Estágios": "5", "Dano": "Definido pela arma", "Pré-requisito": "Movimentos de Corte 2" },
     sections: [
-      ["Estágios", "Nível 1: identifique a medida segura da sua lâmina. Nível 2: receba +1 técnico no primeiro confronto para impedir aproximação frontal por rodada. Nível 3: após defesa armada bem-sucedida, ajuste uma casa pagando movimento. Nível 4: ignore a primeira penalidade −1 de espaço amplo ou terreno irregular, nunca de corredor estreito. Nível 5: uma vez por rodada, se um alvo sair voluntariamente do alcance da lâmina, use sua resposta para tentar mantê-lo na última casa, confrontando TEC contra AGI."],
+      ["Estágios", "Nível 1: identifique a medida segura da sua lâmina. Nível 2: receba +1 TEC no primeiro confronto elegível por rodada para impedir aproximação frontal. A perk não cria uma janela de resposta própria nesse estágio. Nível 3: após defesa armada bem-sucedida, ajuste uma casa pagando movimento. Nível 4: ignore a primeira penalidade −1 de espaço amplo ou terreno irregular, nunca de corredor estreito. Nível 5: uma vez por rodada, se um alvo sair voluntariamente do alcance da lâmina, use sua resposta para tentar mantê-lo na última casa, usando TEC da lâmina contra TEC de quem sai. Só uma margem de pelo menos +2 para a lâmina nega a casa de saída. O alvo fica na última casa dentro do alcance, sem dano ou desgaste."],
       ["Uso no combate", "O bônus técnico do nível 2 só decide o confronto de espaço; não entra no dano. O nível 5 não é ataque de oportunidade e não causa dano: representa fechar a linha de fuga com a lâmina."],
-      ["Exemplo", "O espadachim mantém uma ponte. Um alvo tenta ultrapassá-lo. No nível 2, ele recebe +1 apenas no confronto TEC contra AGI para negar aquela aproximação; vencendo, o alvo para antes de entrar na medida curta."],
+      ["Exemplo", "O espadachim mantém uma ponte. Um alvo tenta ultrapassá-lo. No nível 2, ele recebe +1 apenas no confronto TEC contra TEC de uma contenção frontal que outra regra já permita. No estágio 5, TEC +4 contra TEC +2 nega a casa de saída. Contra TEC +3, o alvo sai normalmente."],
       ["Limites", "Exige espaço de manobra e lâmina classificada como longa. Não acumula o +1 consigo mesmo, não concede resposta extra e não aumenta o alcance além da ficha da arma."]
     ], related: ["movimentos-de-corte", "lamina-pequena"]
   },
@@ -236,10 +236,10 @@ physicalSkillArticles.push(
   {
     id: "punhos-de-chakra-bloqueio", name: "Punhos de Chakra: Bloqueio", category: "Skill · Físico · Movimentação Defensiva · Bloqueio", status: "Aprovada",
     summary: "Reveste mãos e antebraços para bloquear armas sem tratar o corpo inteiro como armadura.",
-    facts: { "Estágios": "5", "Custo": "10% do Chakra máximo por bloqueio", "Mitigação na derrota": "10% / 20% / 30% / 40% / 50%" },
+    facts: { "Estágios": "5", "Custo": "10% do Chakra máximo por bloqueio", "Mitigação em acerto pleno": "10% / 20% / 30% / 40% / 50%" },
     sections: [
-      ["Resolução", "Declare como resposta antes do dano e confronte FOR mais domínio defensivo contra TEC ou FOR do ataque. Vitória bloqueia; empate recebe 50% do dano; derrota reduz o dano em 10%, 20%, 30%, 40% ou 50%, arredondando para baixo."],
-      ["Exemplo", "Uma espada causaria 30. O defensor perde usando nível 3: reduz 30% = 9 e recebe 21 antes das demais mitigações."],
+      ["Resolução", "Use uma resposta válida. Calcule a margem como TEC do atacante menos TEC do defensor, com os ajustes aplicáveis. Margem −2 ou menor bloqueia. De −1 a +1, o raspão causa 50% do dano-base uma vez. Margem +2 ou maior é acerto pleno e a resposta reduz 10% / 20% / 30% / 40% / 50% conforme o estágio. Arredonde para baixo o dano restante. A proteção física compatível segue o teto acumulado da regra geral e a mesma resposta entra uma vez."],
+      ["Exemplo", "Dano-base 30. Margem +1 deixa 15 por raspão. Margem +2 no estágio 3 deixa 21 antes das proteções independentes."],
       ["Limites", "Protege somente a linha alcançada pelos braços. Não funciona contra área, gás, ataque pelas costas não percebido ou arma grande demais para bloquear. Não acumula com outra redução de bloqueio na mesma resposta; use a melhor."]
     ], related: ["mantendo-a-guarda", "corpo-de-chakra-tanque-de-guerra"]
   },
@@ -248,8 +248,8 @@ physicalSkillArticles.push(
     summary: "Assume postura imóvel e expande o bloqueio de Chakra ao corpo contra ataques físicos direcionados.",
     facts: { "Estágios": "5", "Ativação": "Ação extra", "Manutenção": "15% / 14% / 13% / 12% / 10% do Chakra máximo", "Movimento": "Zero" },
     sections: [
-      ["Estágios", "Enquanto mantida e sem sair da casa, a redução de derrota de Punhos de Chakra passa a 30%, 35%, 40%, 45% ou 50% contra armas e projéteis físicos percebidos. Cada ataque ainda consome uma resposta válida."],
-      ["Exemplo", "No nível 3, um projétil causaria 40 e o defensor perde o bloqueio: reduz 16 e recebe 24. Se já tiver gasto sua resposta, a postura não bloqueia outro ataque por si só."],
+      ["Estágios", "Enquanto mantida e imóvel, substitua a redução de Punhos de Chakra: Bloqueio contra acerto pleno (margem +2 ou maior) pela do estágio, 30% / 35% / 40% / 45% / 50%. Cada ataque exige resposta própria. Nas outras margens vale o resultado do bloqueio original. Arredonde para baixo o dano restante. A proteção física compatível segue o teto acumulado da regra geral e a mesma resposta entra uma vez."],
+      ["Exemplo", "Dano-base 40 e margem +2. No estágio 3 do Tanque, aplique os 40% uma única vez e receba 24 antes das proteções independentes."],
       ["Limites", "Não acumula com Pele de Chakra nem concede respostas. Mover-se, ser derrubado, perder concentração ou não pagar a manutenção encerra a postura. Área, gás e energia sem corpo físico não são cobertos."]
     ], related: ["punhos-de-chakra-bloqueio", "pele-de-chakra"]
   },

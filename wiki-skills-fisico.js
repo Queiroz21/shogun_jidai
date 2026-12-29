@@ -122,11 +122,11 @@ const physicalSkillArticles = [
     category: "Skill · Físico · Bukijutsu · Defesa Armada",
     status: "Aprovada",
     summary: "Usa uma arma empunhada para interceptar um ataque corpo a corpo compatível.",
-    facts: { "Estágios": "5", "Custo": "5% do Vigor máximo", "Redução na derrota": "5% / 10% / 15% / 20% / 25%" },
+    facts: { "Estágios": "5", "Custo": "5% do Vigor máximo", "Redução em acerto pleno": "5% / 10% / 15% / 20% / 25%" },
     sections: [
       ["Como usar", "Depois que o ataque for declarado contra você e antes do dano, gaste uma resposta defensiva e 5% do seu Vigor máximo. Você precisa estar consciente do ataque, empunhar uma arma capaz de interceptá-lo e possuir espaço para colocar essa arma na linha do golpe. Compare os atributos e as Skills pertinentes do atacante e do defensor."],
-      ["Resultado", "Em vitória, o ataque é bloqueado. Em empate, receba 50% do dano. Em derrota, o ataque acerta, mas reduza o dano em 5%, 10%, 15%, 20% ou 25%, conforme o estágio. Arredonde a redução para baixo e depois aplique as demais mitigações cabíveis."],
-      ["Exemplo numérico", "Um golpe causaria 40 de dano e o defensor perde o confronto usando Guarda Básica 3. A redução de 15% equivale a 6; ele recebe 34 antes das outras mitigações. Em empate, receberia 20."],
+      ["Resultado", "Use uma resposta válida. Calcule a margem como TEC do atacante menos TEC do defensor, com os ajustes aplicáveis. Margem −2 ou menor bloqueia. De −1 a +1, o raspão causa 50% do dano-base uma vez. Margem +2 ou maior é acerto pleno e a resposta reduz 5% / 10% / 15% / 20% / 25% conforme o estágio. Arredonde para baixo o dano restante. A proteção física compatível segue o teto acumulado da regra geral e a mesma resposta entra uma vez."],
+      ["Exemplo numérico", "Dano-base 40. Margem +1 deixa 20 antes das proteções independentes. Margem +2 com Guarda Básica 3 deixa 34 antes delas."],
       ["Limites", "Não concede resposta extra, contra-ataque ou desarme. Não bloqueia automaticamente efeitos de área, gases, ataques envolventes, energia contínua ou algo grande demais para a arma interceptar; esses casos exigem uma capacidade apropriada."]
     ],
     related: ["ambidestria"]
@@ -151,12 +151,12 @@ const physicalSkillArticles = [
     category: "Skill · Físico · Bukijutsu · Defesa Armada",
     status: "Aprovada",
     summary: "Desvia um ataque corpo a corpo armado com uma arma fisicamente compatível.",
-    facts: { "Estágios": "5", "Custo": "5% do Vigor máximo", "Redução na derrota": "10% / 20% / 30% / 40% / 50%" },
+    facts: { "Estágios": "5", "Custo": "5% do Vigor máximo", "Redução em acerto pleno": "10% / 20% / 30% / 40% / 50%" },
     sections: [
-      ["Funcionamento", "Gaste uma resposta defensiva e confronte os atributos e Skills pertinentes. Em vitória, desvie a trajetória e não receba dano. Em empate, receba 25% do dano. Em derrota, reduza o dano em 10%, 20%, 30%, 40% ou 50%, conforme o estágio."],
+      ["Funcionamento", "Use uma resposta válida. Calcule a margem como TEC do atacante menos TEC do defensor, com os ajustes aplicáveis. Margem −2 ou menor desvia. De −1 a +1, o raspão causa 50% do dano-base. Em margem 0, esta perk substitui os 50% por 25%. Em +2 ou maior, reduza o acerto pleno em 10% / 20% / 30% / 40% / 50% conforme o estágio. Arredonde para baixo o dano restante. A proteção física compatível segue o teto acumulado da regra geral e a mesma resposta entra uma vez."],
       ["Compatibilidade", "A arma usada precisa alcançar e suportar o contato necessário para desviar o golpe. Ataques envolventes, de área, gasosos, contínuos ou grandes demais exigem outra capacidade."],
       ["Limites", "Não concede resposta adicional, contra-ataque ou desarme. Arredonde a redução para baixo e depois aplique as demais mitigações cabíveis."],
-      ["Exemplo", "Um ataque causaria 40 e o defensor perde usando Aparar com Armas 3. A redução de 30% remove 12, restando 28 antes das demais mitigações."]
+      ["Exemplo", "Dano-base 40. Margem 0 causa 10, margem +1 causa 20, e margem +2 no estágio 3 deixa 28 antes das proteções independentes."]
     ],
     related: ["guarda-basica", "passos-de-duelista"]
   },
@@ -428,8 +428,8 @@ const physicalSkillArticles = [
     summary: "Mitiga passivamente cada impacto físico recebido.",
     facts: { "Estágios": "5", "Mitigação": "2 / 4 / 6 / 8 / 10 HP por impacto", "Ativação": "Passiva" },
     sections: [
-      ["Funcionamento", "Reduza cada impacto físico, inclusive golpe físico reforçado por jutsu. Não reduz fogo direto, veneno, doença ou efeito sem impacto físico."],
-      ["Exemplo", "No estágio 3, dois golpes de 10 causam 4 HP cada após reduzir 6 de cada impacto; a mitigação não é uma reserva única por rodada."],
+      ["Funcionamento", "Reduza cada impacto físico conforme o estágio, inclusive um golpe físico reforçado por Jutsu. Some à proteção física compatível até o teto da regra geral, normalmente 50% do impacto. Fogo direto, veneno e doença ficam fora."],
+      ["Exemplo", "No estágio 3, dois golpes de 10 causam 5 HP cada pelo teto geral de 50%, embora o estágio ofereça até 6 de redução por impacto."],
       ["Quando não funciona", "Uma nuvem venenosa causa seu efeito normalmente porque não é impacto físico."]
     ], related: ["resistencia-de-aco", "pele-de-chakra"]
   },
@@ -771,11 +771,11 @@ const physicalSkillArticles = [
     name: "Aparo de Mãos Nuas",
     category: "Skill · Físico · Movimentação Defensiva · Aparo",
     status: "Aprovada",
-    summary: "Desvia ataques físicos desarmados por confronto de Agilidade e técnica.",
-    facts: { "Estágios": "5", "Redução na derrota": "5% / 10% / 15% / 20% / 25%", "Empate": "Recebe 50% do dano" },
+    summary: "Desvia ataques físicos desarmados em confronto de TEC.",
+    facts: { "Estágios": "5", "Redução em acerto pleno": "5% / 10% / 15% / 20% / 25%", "Empate": "Recebe 50% do dano de −1 a +1" },
     sections: [
-      ["Funcionamento", "Use uma resposta defensiva, pague 5% do Vigor máximo e compare AGI e as Skills pertinentes. Vitória desvia o golpe; empate recebe metade; derrota recebe o dano reduzido pelo estágio."],
-      ["Exemplo numérico", "Um golpe causaria 40. Em empate, causa 20. Em derrota contra Aparo 3, reduza 15%, ou 6, e receba 34."],
+      ["Funcionamento", "Pague 5% do Vigor máximo. Use uma resposta válida. Calcule a margem como TEC do atacante menos TEC do defensor, com os ajustes aplicáveis. Margem −2 ou menor bloqueia. De −1 a +1, o raspão causa 50% do dano-base uma vez. Margem +2 ou maior é acerto pleno e a resposta reduz 5% / 10% / 15% / 20% / 25% conforme o estágio. Arredonde para baixo o dano restante. A proteção física compatível segue o teto acumulado da regra geral e a mesma resposta entra uma vez."],
+      ["Exemplo numérico", "Dano-base 40. Margem 0 causa 20. Margem +2 no estágio 3 deixa 34 antes das proteções independentes."],
       ["Limites", "A Skill funciona contra golpe desarmado corpo a corpo e não causa dano no atacante."]
     ], related: ["reflexos-de-combate", "aparo-avancado"]
   },
@@ -787,10 +787,10 @@ const physicalSkillArticles = [
     summary: "Transforma um aparo desarmado vitorioso em contra-impacto no membro atacante.",
     facts: { "Estágios": "5", "Contra-impacto": "10% / 20% / 30% / 40% / 50% do ataque desarmado básico" },
     sections: [
-      ["Funcionamento", "Ao vencer Aparo de Mãos Nuas, cause ao membro atacante a porcentagem do seu dano desarmado básico, arredondando para baixo, sem gastar ação ofensiva adicional."],
+      ["Funcionamento", "Em Aparo de Mãos Nuas com margem de TEC do atacante menos TEC do defensor de −2 ou menor, aplique o contra-impacto do estágio, arredondado para baixo, na mesma resposta."],
       ["Punho Básico", "Punho Básico aumenta o dano-base usado no cálculo. Bônus de técnicas, jutsus e manobras especiais não entram."],
       ["Exemplo numérico", "Seu ataque básico causa 20 e Punho Básico acrescenta 4: base 24. No nível 3, o contra-impacto causa 30%, ou 7 após arredondar para baixo."],
-      ["Quando não funciona", "Não há contra-impacto em empate ou derrota."]
+      ["Quando não funciona", "De −1 em diante, resolva o ataque pelo aparo de base; esta melhoria não ativa contra-impacto."]
     ], related: ["aparo-de-maos-nuas", "aparar-o-aco", "punho-basico"]
   },
   {
@@ -799,10 +799,10 @@ const physicalSkillArticles = [
     category: "Skill · Físico · Movimentação Defensiva · Aparo",
     status: "Aprovada",
     summary: "Permite desviar armas corpo a corpo com o próprio corpo, assumindo dano residual.",
-    facts: { "Estágios": "5", "Dano residual na vitória": "50% / 40% / 30% / 20% / 10%" },
+    facts: { "Estágios": "5", "Dano de contato com margem −2 ou menor": "50% / 40% / 30% / 20% / 10%" },
     sections: [
-      ["Funcionamento", "Pague 8% do Vigor máximo e tente atingir a lateral, haste ou região segura da arma. Empate ou derrota recebe dano integral; vitória desvia e recebe o dano residual do estágio."],
-      ["Exemplo numérico", "Uma arma causaria 50. Aparar o Aço 4 vence o confronto e recebe 20%, ou 10 de dano residual antes das resistências aplicáveis."],
+      ["Funcionamento", "Pague 8% do Vigor máximo e use uma região segura da arma. Use uma resposta válida. Calcule a margem como TEC do atacante menos TEC do defensor, com os ajustes aplicáveis. Com −2 ou menor, desvie a arma e receba 50% / 40% / 30% / 20% / 10% como dano de contato do estágio. De −1 a +1, aplique o raspão de 50%; com +2 ou mais, o acerto pleno. Arredonde para baixo o dano restante. A proteção física compatível segue o teto acumulado da regra geral e a mesma resposta entra uma vez."],
+      ["Exemplo numérico", "Dano-base 50. Margem −2 no nível 4 deixa 10 de contato, margem 0 deixa 25 por raspão, margem +2 deixa 50 antes das proteções independentes."],
       ["Quando não funciona", "Não serve contra área, arma flexível fora de controle, energia contínua ou arma grande demais para ser desviada."]
     ], related: ["aparo-avancado", "punhos-de-chakra-aparar"]
   },
@@ -814,9 +814,9 @@ const physicalSkillArticles = [
     summary: "Reforça o membro com Chakra para eliminar o dano residual de um aparo vitorioso.",
     facts: { "Estágios": "5", "Custo de Chakra": "10% / 9% / 8% / 7% / 6% do máximo" },
     sections: [
-      ["Funcionamento", "Aplique Chakra durante a resposta. Em sucesso, elimine o dano residual de Aparar o Aço e permita contato seguro com arma compatível."],
-      ["Exemplo", "Aparar o Aço 3 normalmente deixaria 30% de dano residual. Com esta Skill e vitória, esse residual cai a zero."],
-      ["Limites", "Não quebra ou desarma automaticamente. Empate ou derrota ainda recebe dano normal. A aplicação instantânea não ocupa concentração sustentada."]
+      ["Funcionamento", "Pague o Chakra durante a mesma resposta de Aparar o Aço. Na margem −2 ou menor, elimine o dano de contato. Nas outras margens, preserve o resultado de ataque de Aparar o Aço."],
+      ["Exemplo", "Com Aparar o Aço 3 e dano-base 40, margem −2 causaria 12 de contato e passa a zero. Margem 0 continua em 20 por raspão."],
+      ["Limites", "A aplicação instantânea dispensa concentração sustentada. Desarme ou quebra precisam de efeito próprio."]
     ], related: ["aparar-o-aco", "aparar-projeteis", "fluxo-de-chakra"]
   },
   {

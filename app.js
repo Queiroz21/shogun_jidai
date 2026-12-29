@@ -5,6 +5,7 @@ import { fichaAtiva } from "./ficha-ativa.js";
 import { pontosPorAvanco } from "./ficha-base.js?v=revisao1";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { avisarSubidaDeNivel } from "./subida-nivel.js?v=revisao1";
+import { physicalTextOverrides } from "./fisico-textos-revisados.js";
 import { wikiSkillSlug } from "./skill-wiki.js?v=arvore77";
 import { PONTOS_EXTRAS_DE_CLA_ATIVOS, reservaPara, resumoReservas, escolherEspecialidadeHaruno } from "./clan-pontos.js?v=sem-extras1";
 import {
@@ -300,6 +301,7 @@ async function loadSkills() {
 
   loaded.forEach(s => {
     Object.assign(s, skillPresentationOverrides[s.id] ?? {});
+    s.desc = physicalTextOverrides[s.id] ?? s.desc;
     s.level = Number(skillsState[s.id]) || 0;
     s.requires = s.requires ?? [];
     // ✅ NÃO forçar max = 5 (mantém max 0 nas skills-guia)
