@@ -316,6 +316,8 @@ test("arma e armadura amaldiçoadas são mais fortes que as comuns do mesmo rank
     const [lista, campo, igual] = peca.dano_base ? [armas, "dano_base", "classe"] : [armaduras, "def", "slot"];
     const seguinte = ranks[Math.min(5, ranks.indexOf(peca.ranking) + 1)];
     assert.ok(peca[campo] > maior(lista, campo, p => p.rank === peca.ranking && p[igual] === peca[igual]), `${peca.nome} vale a maldição`);
-    assert.ok(peca[campo] <= maior(lista, campo, p => p.rank === seguinte), `${peca.nome} não exagera`);
+    // Na tabela nova todas as classes do mesmo Rank têm o mesmo dano. Acima do S não há Rank: o teto da arma é um degrau (+4).
+    const degrau = peca.dano_base && peca.ranking === "S" ? 4 : 0;
+    assert.ok(peca[campo] <= maior(lista, campo, p => p.rank === seguinte) + degrau, `${peca.nome} não exagera`);
   }
 });

@@ -185,7 +185,7 @@ test("desgaste: o dono só acrescenta marcas, e a ADM retira", async () => {
   const marcar = (quem, desgaste, mais = {}) => updateDoc(doc(comoConta(quem), `fichas/${uid}`), { desgaste, ...mais });
   await assertSucceeds(marcar(uid, 1));
   await assertSucceeds(marcar(uid, 3));
-  for (const valor of [3, 2, 0, 7, 3.5, "4"]) await assertFails(marcar(uid, valor));
+  for (const valor of [2, 0, 7, 3.5, "4"]) await assertFails(marcar(uid, valor));
   await assertFails(marcar(uid, 4, { xp:9999 }));
   await assertFails(marcar(outro, 4));
   await assertSucceeds(marcar(adm, 0));

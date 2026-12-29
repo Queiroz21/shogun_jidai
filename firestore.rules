@@ -219,15 +219,18 @@ service cloud.firestore {
 
     // Cão Inuzuka: o dono grava nome, fotos e, uma vez só, a data de registro (a do servidor).
     // O Rank sai dessa data; o jogador só pede o Alfa (alfaPedido); marcar é só da ADM. O segundo cão exige nível 30.
+    // A porta barata (qual campo mudou) vem antes dos lets: cada regra de fichas gasta do mesmo limite de 1000 expressões.
     function validCaoUpdate(userId, campo, nivelMinimo) {
-      let old = resource.data;
-      let next = request.resource.data;
-      let antes = old.get(campo, {});
-      let depois = next.get(campo, {});
-      let mudou = depois.diff(antes).affectedKeys();
       return request.auth != null
-        && next.diff(old).affectedKeys().hasOnly([campo])
-        && !isLegacyFrozen(old)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([campo])
+        && caoValido(userId, campo, nivelMinimo);
+    }
+    function caoValido(userId, campo, nivelMinimo) {
+      let old = resource.data;
+      let antes = old.get(campo, {});
+      let depois = request.resource.data.get(campo, {});
+      let mudou = depois.diff(antes).affectedKeys();
+      return !isLegacyFrozen(old)
         && old.cla == 'Inuzuka' && old.get('nivel', 1) >= nivelMinimo
         && mudou.hasOnly(['nome', 'fotos', 'foto', 'desde', 'alfaPedido'])
         && (!mudou.hasAny(['nome']) || (depois.nome is string && depois.nome.size() > 0 && depois.nome.size() <= 60))
@@ -239,11 +242,11 @@ service cloud.firestore {
 
     // Marcas de desgaste da armadura: o dono só acrescenta. Quem tira, depois do reparo, é a ADM.
     function validDesgaste(userId) {
-      let marcas = request.resource.data.get('desgaste', 0);
       return request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desgaste'])
         && !isLegacyFrozen(resource.data)
-        && marcas is int && marcas > resource.data.get('desgaste', 0) && marcas <= 6
+        && request.resource.data.desgaste is int
+        && request.resource.data.desgaste > resource.data.get('desgaste', 0) && request.resource.data.desgaste <= 6
         && ownsFicha(userId);
     }
 
