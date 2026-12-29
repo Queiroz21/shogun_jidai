@@ -131,7 +131,7 @@
       // Um ponto por clã regional (data/zonas-mundo.json → clas_pontos); clãs globais não têm ponto.
       const clans = zones.clas_pontos || [];
       // Cada ponto é a base do clã, na escala Povoado (ícone de escala), com nome próprio.
-      const clanPins = clans.map((clan, index) => `<button type="button" class="map-clan-pin${clan.bloqueado ? " bloqueado" : ""}" data-clan="${index}" style="left:${clan.x}%;top:${clan.y}%" title="${esc(clan.nome_local || "Clã " + clan.cla)}"><img src="assets/map-icons/escala-${esc(clan.escala || "povoado")}.png" alt=""><span>${esc(clan.nome_local || clan.cla)} · ${esc(clan.cla)}</span></button>`).join("");
+      const clanPins = clans.map((clan, index) => `<button type="button" class="map-clan-pin${clan.bloqueado ? " bloqueado" : ""}" data-clan="${index}" style="left:${clan.x}%;top:${clan.y}%" title="${esc(clan.nome_local || "Clã " + clan.cla)}"><img src="assets/map-icons/vilas/${esc(clan.escala || "povoado")}-vermelho.png" alt=""><span>${esc(clan.nome_local || clan.cla)} · ${esc(clan.cla)}</span></button>`).join("");
       layer.innerHTML = svg + `<div class="map-zone-labels">${labels}</div><div class="map-clan-pins">${clanPins}</div><div class="map-collect-pins">${pins}</div>`;
 
       panel.innerHTML = `<p class="map-filter-title">Mostrar no mapa</p>

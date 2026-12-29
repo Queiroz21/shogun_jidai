@@ -11,6 +11,7 @@ import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap,
 import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=3";
 import { AREA_ZONE, clanRuins, clanVillage, LIMPEZAS } from "./mapa-clas.js?v=ruinas1";
+import { iconeDoLocal } from "./mapa-icones.js?v=locais1";
 import { openKitchen } from "./cozinha.js?v=missoes2";
 import { startMerchants } from "./mercadores.js?v=mercadores8";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
@@ -576,24 +577,19 @@ async function exportVillageMap() {
   } catch (error) { alert(`Não foi possível montar a foto da vila: ${error.message}`); }
   finally { button.disabled = false; button.textContent = originalText; }
 }
-// Ícones montados com as construções dos tiles (assets/map-icons, gerados por gerar-icones.py).
-const TILE_ICONS = { dojo:1, territorio:1, ponto:1, evento:1, bandidos:1, covil:1, esconderijo:1, ruinas:1, santuario:1, adm:1 };
 function placeLabel(item) {
   return item?.type === "vila" ? villageScale(item).label : typeLabel(item?.type);
 }
 function locationIcon(type, item = null) {
   const safeType = iconType(type);
-  if (safeType === "vila") {
+  if (safeType === "vila" && !isRuin(item)) {
     const scale = villageScale(item);
     return `<span class="map-location-icon tile-icon village-icon" data-type="vila" data-scale="${scale.id}"><img src="assets/map-icons/vilas/${scale.id}-${villageColor(item).id}.png?v=predios2" alt="" draggable="false"></span>`;
   }
   if (ROAD_STOPS[safeType]) return `<span class="map-location-icon tile-icon village-icon stop-icon" data-type="${safeType}"><img src="assets/map-icons/tipo-${safeType}.png?v=paradas1" alt="" draggable="false"></span>`;
-  if (item?.territorio) {
-    const flag = banditState[item.id]?.fichaId ? `<i class="territory-flag" style="background:${CORES[banditState[item.id].cor]}"></i>` : "";
-    return `<span class="map-location-icon tile-icon territory-icon" data-type="bandidos"><img src="assets/map-icons/tipo-bandidos.png?v=icones1" alt="" draggable="false">${flag}</span>`;
-  }
-  if (TILE_ICONS[safeType]) return `<span class="map-location-icon tile-icon" data-type="${safeType}"><img src="assets/map-icons/tipo-${safeType}.png?v=icones1" alt="" draggable="false"></span>`;
-  return `<span class="map-location-icon" data-type="${safeType}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[safeType]}</svg></span>`;
+  const owner = item?.territorio && banditState[item.id]?.fichaId ? banditState[item.id] : null;
+  const flag = owner ? `<i class="territory-flag" style="background:${CORES[owner.cor]}"></i>` : "";
+  return `<span class="map-location-icon tile-icon village-icon place-icon" data-type="${safeType}"><img src="assets/map-icons/locais/${iconeDoLocal(safeType, item)}.png?v=locais1" alt="" draggable="false">${flag}</span>`;
 }
 function rpgMiniIcon(type) {
   const safeType = iconType(type);

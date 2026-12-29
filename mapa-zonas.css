@@ -45,15 +45,15 @@
 /* Grande Mar: sem contorno (a costa já é desenhada pelas regiões de terra). */
 #map-zones .map-zone.mar { stroke:none; }
 /* Pontos dos clãs regionais. */
-.map-clan-pin { transform:translate(-50%,-50%); width:30px; height:30px; padding:0; border:0; background:none; filter:drop-shadow(0 2px 3px #000); }
+.map-clan-pin { transform:translate(-50%,-50%); width:44px; height:30px; padding:0; border:0; background:none; filter:drop-shadow(0 2px 3px #000); }
 .map-clan-pin img { width:100%; height:100%; object-fit:contain; display:block; }
-#map-stage.zoom-far .map-clan-pin { width:20px; height:20px; }
+#map-stage.zoom-far .map-clan-pin { width:28px; height:20px; }
 .map-clan-pin.bloqueado img { filter:grayscale(1) brightness(.7); }
 .map-clan-pin span { display:none; position:absolute; left:50%; top:100%; transform:translateX(-50%); margin-top:4px; padding:2px 6px; border-radius:4px; background:#000d; color:#fff; font-size:12px; white-space:nowrap; }
 .map-clan-pin:hover span, .map-clan-pin:focus-visible span { display:block; }
 .map-clan-pin[hidden] { display:none; }
 .map-zone-label[hidden] { display:none; }
-.map-clan-pin.own-clan { z-index:2; outline:3px solid #ffcf71; border-radius:5px; }
+.map-clan-pin.own-clan { z-index:2; filter:drop-shadow(0 0 2px #ffe08a) drop-shadow(0 0 7px #ffcf71); }
 .map-clan-pin.own-clan span { display:block; color:#ffcf71; }
 
 /* Vegetais e madeiras: selo colorido, para não se perder no meio da mata, e nome à vista com o mapa ampliado. */

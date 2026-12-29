@@ -315,7 +315,6 @@ body.map-page #top-header { position:sticky; }
 .map-location-icon.tile-icon[data-scale="aldeia-oculta"] { width:58px; height:58px; }
 .map-location-icon.tile-icon[data-scale="pais"] { width:64px; height:64px; }
 .map-location-icon.tile-icon[data-scale="reino"] { width:72px; height:72px; }
-.map-location-icon.tile-icon[data-type="adm"] img { box-shadow:0 0 0 2px #ffb347; }
 .map-marker.is-here .map-location-icon.tile-icon { box-shadow:0 0 0 3px #ffe08a,0 0 18px #ffcf71; border-radius:10px; }
 .map-marker:hover .map-location-icon.tile-icon, .map-marker:focus-visible .map-location-icon.tile-icon { transform:translateY(-2px); }
 .map-marker .map-location-icon.tile-icon + span { margin-top:9px; }
@@ -832,3 +831,12 @@ li.marcada .merchant-image i:nth-of-type(3) { left:72%; animation-delay:-2s; }
 .territory-attack { margin-top:12px; padding:2px 12px 10px; border:1px solid #b0593f; border-radius:9px; }
 .territory-status:not(:empty) { padding:9px 11px; background:rgba(255,176,122,.14); border-radius:8px; }
 .territory-flag { position:absolute; right:-7px; top:-9px; width:17px; height:12px; border:1px solid #1a0f0c; border-radius:1px 5px 5px 1px; box-shadow:-2px 0 0 #e9dcc4; }
+/* Desenho próprio de cada local (mapa-icones.js), solto no mapa como as vilas. */
+.map-marker .place-icon { width:62px; }
+#map-stage.zoom-far .map-marker .place-icon { width:38px; }
+.map-marker:has(.place-icon)::after { top:24px; }
+.map-marker:has(.place-icon):hover, .map-marker:has(.place-icon):focus-visible { z-index:5; }
+#region-icon .map-location-icon.place-icon { position:relative; }
+/* Local secreto da ADM: brilho dourado no contorno. */
+.map-marker[data-id^="secret-"]:not(.is-here) .place-icon { filter:drop-shadow(0 0 1px #ffcf5a) drop-shadow(0 0 5px #ffb347); }
+.place-icon .territory-flag { right:2px; top:-4px; }

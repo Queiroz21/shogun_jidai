@@ -30,6 +30,7 @@ npm test
 - `descricoes.test.mjs`: Ficha 360° da Wiki com a descrição inteira do jutsu.
 - `busca.test.mjs`: busca do início da Wiki (plural, acento, palavras curtas, mais próximo).
 - `armadilhas.test.mjs`: cadastrar armadilha na ficha, marcar na cena, a ADM aprovar ou pedir ajuste, e o que o banco recusa.
+- `icones.test.mjs`: o desenho de cada local no mapa mundi, sem moldura.
 - `regras.test.mjs`: o que o banco precisa recusar.
 
 Rode antes de publicar qualquer mudança em `firestore.rules`, na loja ou no cadastro.
