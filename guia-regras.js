@@ -90,7 +90,7 @@ export const gruposDeRegra = [
       "CH = (2 × ESP) + (3 × INT), antes de bônus de clã, linhagem, Jinchūriki ou Perks. Nos Uzumaki, o total vale o dobro.",
       `ESP 50 e INT 60: 100 + 180 = ${recursosDaFicha({ con:0, int:60, esp:50, per:0, agi:0 }, { nivel:1 }).Chakra} de Chakra.`,
       "ESP continua dando +2 CH e +2 VIG."), "quanto chakra ch intelecto int inteligencia ponto formula calcular reserva espirito esp maximo total"],
-    ["Como funciona a previsão / Leitura Tática de INT?", "regras.html#leitura-tatica", texto("Você ganha 1 uso por cena a cada 60 pontos de INT, no máximo 1 por rodada.",
+    ["Como funciona a previsão / Leitura Tática de INT?", "regras.html#leitura-tatica", texto("Você ganha 1 uso por cena a cada 60 pontos de INT, no máximo 1 por rodada. É ação extra: não gasta a ação do turno.",
       "confronte seu modificador de INT com o TEC (finta física) ou o INT (encenação ou armadilha) do alvo, sempre sobre algo já observado na cena. Vencendo, revela 1 informação e ganha 1 efeito tático. Empate não dá bônus, e derrota gasta o uso.",
       `INT ${leitor} dá ${Math.floor(leitor / 60)} usos e +${mod(leitor)}. Vence a finta de quem tem TEC 260 (+${modTec(260)}).`,
       "não acumula com outros bônus situacionais de leitura ou estratégia na mesma jogada, nem desfaz ação já postada."), "leitura tatica previsao prever previsoes antecipar int intelecto inteligencia usos quantas vezes cena rodada finta confronto 60"],
