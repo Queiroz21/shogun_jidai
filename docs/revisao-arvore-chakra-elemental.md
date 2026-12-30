@@ -25,13 +25,15 @@ A simulação de compra com o catálogo real conferiu 20 Perks para Domínio 1 e
 
 **Decisão da revisão.** Nos Suiton compatíveis, Pressão Aquática pode acrescentar uma casa ao empurrão base, até duas casas no total. Declare a ampliação com o Jutsu e mantenha a posição durante todo o seu turno. Depois de um acerto pleno, vença **POT contra CON** para aplicar a casa adicional. Em empate ou derrota, aplique o efeito base da ficha. Um obstáculo para o empurrão sem dano extra. O bônus dos estágios só vale nessa disputa.
 
-| Estágio | Bônus no confronto do empurrão adicional |
+| Estágio | Bônus ao modificador de POT na disputa do empurrão adicional |
 |---|---:|
 | 1 | +0, libera a tentativa |
 | 2 | +1 |
 | 3 | +2 |
 | 4 | +3 |
 | 5 | +4 |
+
+Com Pressão 2 e modificador de POT −2, use −1 contra o modificador de CON do alvo nessa disputa. Os pontos brutos de POT e o dano do jato seguem a ficha.
 
 Use o menor nível entre a Skill e o teto da técnica. **Ondas Furiosas (Mizurappa) aceita Pressão até 3.** A forma base registrada é um jato reto contra um alvo, até 6 casas, com 35 HP de dano base, 25 CH, uma rodada completa de recarga e empurrão de até 1 casa livre. A ampliação sobe o empurrão total para até 2 casas. A forma base pode ser usada sem a Skill. A combinação com Lâmina Aquática exige as duas propriedades autorizadas na técnica.
 

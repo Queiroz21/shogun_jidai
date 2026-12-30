@@ -67,7 +67,7 @@ const elementalSkillArticles = [
     summary: "Amplia o empurrão dos Suiton compatíveis em uma casa, até duas casas no total.",
     facts: { "Estágios": "5", "Limite deste empurrão": "2 casas no total", "Confronto": "POT contra CON após acerto pleno" },
     sections: [
-      ["Estágios", "1 — Dispute o empurrão extra com POT contra CON. 2 — Receba +1 nesse confronto. 3 — O bônus total passa a +2. 4 — O bônus total passa a +3. 5 — O bônus total passa a +4. Use o menor nível entre a Skill e o teto da técnica."],
+      ["Estágios", "1 — Dispute o empurrão extra com POT contra CON. 2 — Some +1 ao modificador de POT nessa disputa. 3 — O bônus total passa a +2. 4 — O bônus total passa a +3. 5 — O bônus total passa a +4. Use o menor nível entre a Skill e o teto da técnica."],
       ["Funcionamento", "Declare a ampliação junto com o Jutsu e mantenha a posição durante todo o seu turno. Após um acerto pleno, vença POT contra CON para acrescentar até uma casa ao empurrão base, com limite de duas no total. Em empate ou derrota, aplique o efeito base da ficha."],
       ["Ondas Furiosas (Mizurappa)", "O jato empurra até uma casa na forma base, mesmo sem a Skill. Aceita Pressão até 3. Com a perk e vitória no confronto, pode empurrar até duas casas livres na direção do jato."],
       ["Limites", "Obstáculos interrompem o empurrão e não causam dano extra. O bônus vale apenas no confronto do empurrão adicional. Dano, acerto, colisões, alcance e custo seguem o Jutsu. Corte e perfuração exigem previsão expressa da técnica."]

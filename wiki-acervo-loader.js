@@ -97,7 +97,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-chakra.js?v=chamar1");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-elemental.js?v=pressao-aquatica");
+      await loadScript("wiki-skills-elemental.js?v=pressao-aquatica-2");
     }
     if (typeof elementalExpansionCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-elemental-expansao.js?v=elemental-expansao1");

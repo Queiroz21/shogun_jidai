@@ -1,5 +1,5 @@
 (() => {
-  import("./wiki-acervo-loader.js?v=pressao-aquatica")
+  import("./wiki-acervo-loader.js?v=pressao-aquatica-2")
     .then(async ({ loadWikiCatalog, loadScript }) => {
       await loadWikiCatalog();
       await loadScript("wiki.js?v=fisico-requisitos");
