@@ -1081,7 +1081,12 @@ function loadEncounterData() {
   }))).then(([zones, collect]) => { zonasMundo ||= zones; encounterBands = collect.faixas; renderRoutes(); })
     .catch(error => { encounterLoad = null; console.warn("Encontros da rota indisponíveis", error); });
 }
-const encountersOf = route => encounterBands && zonasMundo ? routeEncounters(route, zonasMundo.areas, encounterBands) : [];
+const canViewRouteEncounters = route => Boolean(currentUser && (
+  isAdmin || route.createdBy === currentUser.uid || traveledBy(route)
+  || route.companheiros?.includes(currentFichaId)
+));
+const encountersOf = route => encounterBands && zonasMundo && canViewRouteEncounters(route)
+  ? routeEncounters(route, zonasMundo.areas, encounterBands) : [];
 const encounterPins = route => route.sceneApproved === true ? "" : encountersOf(route).map((item, index) =>
   `<g class="route-encounter${item.elite ? " elite" : ""}" data-encounter-route="${escapeHtml(route.id)}" data-encounter="${index}" role="button" tabindex="0" aria-label="${escapeHtml(encounterText(item))}" transform="translate(${item.x} ${item.y}) scale(${WORLD_MAP.height / WORLD_MAP.width} 1)"><circle/><text>${item.rank}</text></g>`).join("");
 const encounterList = route => {
