@@ -507,6 +507,8 @@ async function setCenterLot(button) {
   try {
     const centerLot = lotKey(dx, dy);
     await updateDoc(doc(db, "map_locations", home.id), { centerLot });
+    // Sem a lista guardada, reabrir o mapa mostra o lote central novo.
+    try { localStorage.removeItem(`shogun-jidai:lugares:${currentUser.uid}`); } catch { /* armazenamento bloqueado */ }
     home.centerLot = centerLot; if (currentRegion !== home) currentRegion.centerLot = centerLot;
     const item = locations.find(location => location.id === home.id); if (item) item.centerLot = centerLot;
     renderLotNav();
