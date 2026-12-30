@@ -1,7 +1,7 @@
 const catalogFiles = [
   ["wiki-fuinjutsu.js", () => typeof fuinjutsuArticles !== "undefined"],
   ["wiki-kekkai.js", () => typeof kekkaiArticles !== "undefined"],
-  ["wiki-acervo.js?v=afinidades", () => typeof archiveJutsu !== "undefined"],
+  ["wiki-acervo.js?v=dosekidake-v2", () => typeof archiveJutsu !== "undefined"],
   ["wiki-nomes.js?v=1", () => typeof jutsuNomes !== "undefined"],
   ["wiki-origem.js?v=origem1", () => typeof jutsuOrigem !== "undefined"],
   ["wiki-jutsus-teste.js?v=revisao1", () => typeof jutsuDrafts !== "undefined"],
