@@ -1,5 +1,5 @@
 // Botões "Resetar atributos" e "Resetar Perks" da ficha. Cada um vale uma vez, até o prazo (reset-prazo.js).
-import { atributosBase, pontosIniciais, pontosPorAvanco } from "./ficha-base.js?v=revisao1";
+import { atributosBase, pontosIniciais, pontosPorAvanco } from "./ficha-base.js?v=int1";
 import { PRAZO_TEXTO, resetAberto } from "./reset-prazo.js?v=1";
 
 // Habilidades que a ficha ganha de graça (dōjutsu do clã e linhagem física): ficam, no nível 1.

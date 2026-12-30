@@ -1,7 +1,7 @@
 // Aviso de subida de nível e distribuição dos pontos de atributo ganhos.
 // Nada extra é gravado na ficha: o saldo é o total permitido pelo nível menos o que já foi distribuído.
 // Assim funciona igual para XP aprovado pela staff, por script ou pela própria árvore.
-import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=int1";
 
 const ids = Object.keys(atributosBase);
 const somar = atributos => ids.reduce((total, id) => total + (Number(atributos?.[id]) || 0), 0);

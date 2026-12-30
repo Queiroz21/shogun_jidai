@@ -58,9 +58,12 @@ for (const topic of topics) {
   }
 }
 
+// Link para um subtítulo (como #escala-tec) abre o artigo onde ele está.
+const inner = id => id ? document.getElementById(id) : null;
+const innerOnly = id => topics.some(topic => topic.section.contains(inner(id)) && topic.id !== id && !topic.questions.some(question => question.id === id));
 function route() {
   const id = location.hash.slice(1);
-  const selected = topics.find(topic => topic.id === id || topic.questions.some(question => question.id === id));
+  const selected = topics.find(topic => topic.id === id || topic.questions.some(question => question.id === id)) ?? topics.find(topic => topic.section.contains(inner(id)));
   const question = selected?.questions.find(entry => entry.id === id);
   const title = question?.name || selected?.name || originalHeading;
   heading.textContent = title;
@@ -90,6 +93,8 @@ function route() {
 
 window.addEventListener("hashchange", () => {
   route();
-  article.scrollIntoView({ block: "start" });
+  const id = location.hash.slice(1);
+  (innerOnly(id) ? inner(id) : article).scrollIntoView({ block: "start" });
 });
 route();
+if (innerOnly(location.hash.slice(1))) inner(location.hash.slice(1)).scrollIntoView({ block: "start" });

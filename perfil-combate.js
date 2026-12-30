@@ -4,7 +4,7 @@ import {
   guardReduction, hitDamage, kawarimiOutcome, mod, modTec, payJutsu, physicalReduction, rankByLevel, roundCombat, splitBunshin, techniqueBonus, vigorCost
 } from "./combate-calculos.js?v=revisao1";
 import { ranks } from "./expedicoes-modelo.js?v=revisao1";
-import { recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { recursosDaFicha } from "./ficha-base.js?v=int1";
 import { atributosNoPortao, custoNoPortao, danoNaRespiracao, danoNoPortao, faltaParaOPortao, portoes, respiracoes, temOitoPortoes, temRespiracao } from "./portoes.js?v=revisao1";
 
 // [disputa, atributos, atributo da ficha, como ler a margem]. Tabela completa em regras.html#matriz.

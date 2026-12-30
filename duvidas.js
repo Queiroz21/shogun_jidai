@@ -1,6 +1,6 @@
 // Página Dúvidas rápidas: mostra a mesma lista que o Shogunito usa (guia-jogador.js e guia-regras.js).
-import { guiaDoJogador } from "./guia-jogador.js?v=regras1";
-import { gruposDeRegra, guiaDasRegras } from "./guia-regras.js?v=regras1";
+import { guiaDoJogador } from "./guia-jogador.js?v=int1";
+import { gruposDeRegra, guiaDasRegras } from "./guia-regras.js?v=int1";
 
 const fold = texto => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const ancora = texto => fold(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

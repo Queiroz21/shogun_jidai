@@ -1,4 +1,4 @@
-import { atributosBase, recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { atributosBase, recursosDaFicha } from "./ficha-base.js?v=int1";
 
 const DUAS_SEMANAS = 14 * 24 * 60 * 60 * 1000;
 

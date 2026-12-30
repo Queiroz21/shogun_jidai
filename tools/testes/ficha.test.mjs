@@ -127,7 +127,7 @@ test("Uchiha grava o sorteio de elemento uma vez só", async () => {
 
 test("Perfil usa a escala oficial de modificadores e dobra o Chakra só dos Uzumaki", async () => {
   const atributosBase = { for:0, agi:20, per:36, con:20, int:20, esp:40, ctr:20, pot:0 };
-  for (const [nome, cla, chakra] of [["ruiva", "Uzumaki", "240"], ["neve", "Yuki", "120"]]) {
+  for (const [nome, cla, chakra] of [["ruiva", "Uzumaki", "280"], ["neve", "Yuki", "140"]]) {
     await criarConta(nome, { cla, atributosBase, nivel:8, xp:2920 });
     const j = await janela(nome);
     await j.abrir("perfil.html");

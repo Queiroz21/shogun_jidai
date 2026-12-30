@@ -51,6 +51,7 @@
         <a href="#resolucao">Como resolver confrontos</a>
         <a href="#margens">Diferença entre patamares</a>
         <a href="#matriz">Matriz de combate</a>
+        <a href="#intelecto">Intelecto e Leitura Tática</a>
         <a href="#movimento">Movimento por rodada</a>
         <a href="#dano-jutsu">Dano dos Jutsus</a>
         <a href="#equipamentos">Dano físico, armas e armaduras</a>
@@ -84,7 +85,7 @@
           <tr><th>AGI · Agilidade</th><td>Esquiva, reação, coordenação, perseguição curta, saída de área e reposicionamento.</td><td>Percepção automática ou dano adicional fora das <a href="#equipamentos">armas leves e médias</a>.</td></tr>
           <tr><th>PER · Percepção</th><td>Localização, leitura de movimentos, trajetória, rastreamento, emboscadas e ambiente.</td><td>Acerto automático ou execução corporal.</td></tr>
           <tr><th>CON · Constituição</th><td>Resistência corporal, veneno, doença, desgaste, impacto resistível, HP e Vigor.</td><td>Armadura ou redução de dano sem uma regra.</td></tr>
-          <tr><th>INT · Intelecto</th><td>Análise, estratégia, conhecimento, complexidade técnica e reserva de Chakra.</td><td>Controle ou potência automática.</td></tr>
+          <tr><th>INT · Intelecto</th><td>Análise, estratégia, conhecimento, complexidade técnica, reserva de Chakra e <a href="#leitura-tatica">Leitura Tática</a>.</td><td>Controle ou potência automática.</td></tr>
           <tr><th>ESP · Espírito</th><td>Vontade, estabilidade mental, resistência espiritual, Chakra e Vigor.</td><td>Controle de Chakra ou imunidade mental.</td></tr>
           <tr><th>CTR · Controle</th><td>Precisão, refinamento, manutenção e manipulação fina de Chakra. Reduz o <a href="#custos-jutsus">custo em Chakra</a> em 1% a cada 10 pontos.</td><td>Reserva ou força bruta do Jutsu.</td></tr>
           <tr><th>POT · Potência</th><td>Intensidade exteriorizada, pressão energética, colisões e <a href="#dano-jutsu">dano dos Jutsus</a>.</td><td>Reserva de Chakra ou domínio técnico.</td></tr>
@@ -96,7 +97,7 @@
         <div class="rules-table-wrap"><table><thead><tr><th>Valor</th><th>Fórmula</th><th>Uso</th></tr></thead><tbody>
           <tr><th>HP</th><td>40 + 4 × nível + 3 × CON</td><td>Integridade física. A FOR não entra.</td></tr>
           <tr><th>TEC</th><td>PER + AGI</td><td>Acertar e esquivar de ataques dirigidos, ocultar vestígios e operar mecanismos. Tem uma <a href="#escala-tec">escala própria</a>. <a href="#usos-do-tec">Ver usos de TEC e exemplos</a>.</td></tr>
-          <tr><th>Chakra</th><td>2 × (ESP + INT)</td><td>Reserva consumida por técnicas. Nos Uzumaki, vale o dobro.</td></tr>
+          <tr><th>Chakra</th><td>(2 × ESP) + (3 × INT)</td><td>Reserva consumida por técnicas. Nos Uzumaki, vale o dobro.</td></tr>
           <tr><th>Vigor</th><td>2 × (ESP + CON)</td><td>Reserva para esforço físico e sustentação corporal.</td></tr>
         </tbody></table></div>
         <p>HP, Chakra e Vigor são reservas. Eles não usam a escala de modificadores.</p>
@@ -277,8 +278,76 @@
           <tr><td>Armadilhas e rastros escondidos</td><td>PER de quem procura</td><td>TEC de quem escondeu</td></tr>
           <tr><td>Manipulação fina</td><td>CTR</td><td>Dificuldade ou resistência indicada</td></tr>
           <tr><td>Análise técnica</td><td>INT</td><td>Complexidade indicada</td></tr>
+          <tr><td><a href="#leitura-tatica">Leitura Tática</a></td><td>INT</td><td>TEC contra finta física, INT contra encenação ou armadilha</td></tr>
         </tbody></table></div>
         <p><b>Ataque surpresa.</b> Vença primeiro AGI × PER. O alvo surpreendido fica sem defesa válida contra aquele ataque. Skills de aproximação, como Passos de Caçador, somam na AGI.</p>
+      </section>
+
+      <section id="intelecto">
+        <h2>Intelecto (INT): Chakra e Leitura Tática</h2>
+        <h3>Reserva de Chakra</h3>
+        <ul>
+          <li><b>Intelecto (INT):</b> raciocínio, memória e estratégia. Serve para analisar padrões, compreender técnicas e antecipar jogadas em cena. <b>Cada ponto em INT dá +3 de Chakra (CH).</b></li>
+          <li><b>Espírito (ESP):</b> continua dando <b>+2 de Chakra (CH)</b> e <b>+2 de Vigor (VIG)</b> por ponto.</li>
+          <li><b>Fórmula:</b> CH = (2 × ESP) + (3 × INT), antes de bônus de clã, linhagem, Jinchūriki ou Perks.</li>
+        </ul>
+
+        <h3 id="leitura-tatica">Leitura Tática (previsões por INT)</h3>
+        <p>Um personagem com Intelecto treinado pode converter o que observou em cena em leituras objetivas e vantagem tática imediata.</p>
+        <h4>Usos por cena</h4>
+        <p><b>1 uso a cada 60 pontos de INT</b> por cena, arredondado para baixo.</p>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">INT</th><th scope="col">Usos por cena</th></tr></thead><tbody>
+          <tr><td>0–59</td><td>Nenhum</td></tr>
+          <tr><td>60–119</td><td>1</td></tr>
+          <tr><td>120–179</td><td>2</td></tr>
+          <tr><td>180–239</td><td>3</td></tr>
+          <tr><td>240–299</td><td>4</td></tr>
+          <tr><td>300–359</td><td>5, e assim por diante</td></tr>
+        </tbody></table></div>
+        <ul>
+          <li><b>Cadência:</b> no máximo 1 Leitura Tática por rodada, por personagem.</li>
+          <li><b>Recarga:</b> os usos só voltam no início de uma nova cena ou combate.</li>
+        </ul>
+        <h4>O que pode ser previsto</h4>
+        <ul>
+          <li>O personagem <b>não lê mentes nem prevê o futuro no vazio</b>. Toda Leitura Tática precisa se apoiar em <b>algo já observado ou ouvido na cena</b>: um ataque, selo de mão, postura, deslocamento, rastro de chakra, padrão repetido ou objeto suspeito.</li>
+          <li>Não dá para usar contra alvo oculto que ainda não deu nenhum sinal observável.</li>
+        </ul>
+        <h4>Confronto</h4>
+        <p>Ao declarar a Leitura Tática, compare o <b>modificador de INT</b> do leitor com:</p>
+        <ul>
+          <li><b>TEC do alvo</b>, quando ele disfarça um movimento corporal, golpe ou finta física. O TEC usa a <a href="#escala-tec">escala própria</a>.</li>
+          <li><b>INT do alvo</b>, quando ele esconde uma encenação intelectual, armadilha, clone, ilusão ou plano.</li>
+        </ul>
+        <div class="rules-table-wrap"><table><thead><tr><th scope="col">Resultado</th><th scope="col">O que acontece</th></tr></thead><tbody>
+          <tr><th scope="row">Vitória</th><td>Você escolhe 1 informação da lista e aplica 1 efeito tático imediato.</td></tr>
+          <tr><th scope="row">Empate</th><td>A incerteza continua. O narrador pode dar um indício vago, sem bônus numérico.</td></tr>
+          <tr><th scope="row">Derrota</th><td>O uso da cena é gasto sem benefício. Se a finta do inimigo deu certo, você pode tirar uma conclusão falsa.</td></tr>
+        </tbody></table></div>
+        <h4>O que ela pode revelar (escolha 1 por uso)</h4>
+        <ol>
+          <li><b>Natureza de Chakra observada:</b> ao ver uma moldagem, selo ou técnica em cena, identifica o elemento ou a categoria usada (Yin, Yang, Fūinjutsu, Senjutsu).</li>
+          <li><b>Fraqueza elemental:</b> a partir de uma natureza já vista na cena, confirma qual elemento tem <a href="#dano-jutsu">vantagem</a> (×1,5) ou qual brecha física ou energética anula melhor aquela técnica. Não revela o elemento de quem ainda não usou chakra na cena.</li>
+          <li><b>Clone ou ilusão:</b> pelo comportamento, pegadas, eco, padrão de ataque ou fluxo inconsistente, identifica se o alvo ou efeito observado é um clone ou uma ilusão (Genjutsu).</li>
+          <li><b>Finta ou ataque real:</b> percebe se a preparação do inimigo é isca para forçar gasto de defesa ou resposta, ou se a investida é verdadeira.</li>
+          <li><b>Próxima rota ou recuo provável:</b> deduz para qual direção, casa ou cobertura o alvo tende a recuar ou se reposicionar depois do ataque.</li>
+          <li><b>Gatilho de armadilha ou emboscada:</b> ao observar terreno, cobertura ou objeto suspeito em cena, identifica se há armadilha armada ou ponto de emboscada antes de ativá-lo.</li>
+          <li><b>Ponto de quebra ou concentração:</b> ao observar um jutsu contínuo, barreira ou invocação ativa, identifica se depende de manutenção e qual ação ou janela pode interrompê-lo.</li>
+          <li><b>Estado geral e desgaste:</b> pelos movimentos, respiração ou postura já vistos na luta, percebe se o alvo está sem fôlego, protegendo um ferimento ou com armadura avariada. Nunca revela números exatos de HP, CH ou VIG.</li>
+        </ol>
+        <h4>Efeito tático imediato (escolha 1 por vitória)</h4>
+        <ul>
+          <li><b>Antecipação Defensiva:</b> <b>+1 situacional</b> na próxima defesa (AGI, CON ou TEC) contra a ação ou o alvo previsto. Vale para <b>você</b> ou para <b>1 aliado</b> que consiga ouvir ou ver seu aviso antes da resolução.</li>
+          <li><b>Janela de Contra-jogada:</b> se a sua próxima ação explorar diretamente a informação descoberta, recebe <b>+1 situacional em TEC ou CTR</b> nessa ação. Exemplos: atacar com o elemento vantajoso, mirar no corpo real ao descobrir um clone ou interromper a concentração identificada.</li>
+          <li><b>Quebra de Surpresa:</b> se a leitura revelou uma finta, emboscada ou clone oculto, você ou o aliado avisado <b>anula a condição de <a href="#matriz">ataque surpresa</a></b> daquela jogada.</li>
+        </ul>
+        <h4>Travas e limites</h4>
+        <ul>
+          <li><b>Não acumula bônus iguais:</b> o +1 da Leitura Tática não soma com outros bônus situacionais de leitura ou estratégia na mesma jogada, como <a href="index.html#leitura-corporal-basica">Leitura Corporal</a> de Dōjutsu, <a href="index.html#estrategista-paciente">Estrategista Paciente</a> ou <a href="index.html#estrategista-relampago">Estrategista Relâmpago</a>. Vale só o maior.</li>
+          <li><b>Não volta no tempo:</b> não cancela nem reescreve posts ou ações já declaradas. Atua só na próxima defesa ou na próxima ação.</li>
+          <li><b>Validade curta:</b> se o alvo mudar completamente de plano ou outro inimigo não previsto assumir o ataque, o bônus se perde.</li>
+          <li><b>As Skills de Estratégia continuam válidas:</b> Estrategista Paciente e Estrategista Relâmpago ainda são a única forma de montar planos coordenados para vários aliados ao mesmo tempo (até 3 participantes), com duração de plano em equipe.</li>
+        </ul>
       </section>
 
       <section id="movimento">
@@ -539,7 +608,7 @@
             <tr><th scope="row">Passar despercebido</th><td>AGI de quem se oculta × PER de quem procura. Skills como Passos de Caçador somam na AGI.</td></tr>
             <tr><th scope="row">Encontrar vestígios ou armadilhas ocultas</th><td>PER de quem procura × TEC de quem escondeu a pista ou instalou a armadilha.</td></tr>
             <tr><th scope="row">Evitar ou desarmar armadilha</th><td>AGI × TEC do instalador para evitar o gatilho, quando houver janela de resposta. TEC × TEC do instalador para desarmar, quando disputado.</td></tr>
-            <tr><th scope="row">Interpretar uma finta corporal ou evidência adulterada</th><td>INT de quem analisa × TEC de quem executou a finta ou adulterou o vestígio, quando a Skill prever esse confronto.</td></tr>
+            <tr><th scope="row">Interpretar uma finta corporal ou evidência adulterada</th><td>INT de quem analisa × TEC de quem executou a finta ou adulterou o vestígio, quando a Skill ou a <a href="#leitura-tatica">Leitura Tática</a> prever esse confronto.</td></tr>
           </tbody>
         </table></div>
         <h4>Exemplo de furtividade contra o faro Inuzuka</h4>
@@ -559,7 +628,7 @@
       </section>
     </main>
   </div>
-  <script type="module" src="wiki-topicos.js?v=1"></script>
+  <script type="module" src="wiki-topicos.js?v=2"></script>
   <script type="module" src="clas-links.js?v=revisao1"></script>
 </body>
 </html>

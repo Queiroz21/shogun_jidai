@@ -1,4 +1,4 @@
-import { atributosBase, pontosIniciais, pontosPorAvanco, hpDaFicha, recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { atributosBase, pontosIniciais, pontosPorAvanco, hpDaFicha, recursosDaFicha } from "./ficha-base.js?v=int1";
 import { hitDamage, roundCombat, mod } from "./combate-calculos.js?v=revisao1";
 import { missionPay } from "./economia-exploracao.js";
 

@@ -1,8 +1,8 @@
 // Dúvidas de regra (revisão de 29/12/2026) no formato: resposta direta, Regra, Exemplo e Trava.
 // Entram em guiaDoJogador (guia-jogador.js) e na página duvidas.html. Mudou a regra em regras.html? Mude aqui também.
 // Os exemplos saem das contas oficiais de combate-calculos.js, para não ficarem velhos.
-import { acrescimoChakra, atributoDaArma, baseDaArma, bonusTecnicaArma, commonHit, custoFinal, danoDesarmado, defesaAkimichi, defesaDoSet, defesaPeca, defesaTorax, fimDoTurno, hitDamage, mod, physicalReduction, techniqueBonus } from "./combate-calculos.js?v=revisao1";
-import { pontosIniciais, pontosPorAvanco } from "./ficha-base.js?v=revisao1";
+import { acrescimoChakra, atributoDaArma, baseDaArma, bonusTecnicaArma, commonHit, custoFinal, danoDesarmado, defesaAkimichi, defesaDoSet, defesaPeca, defesaTorax, fimDoTurno, hitDamage, mod, modTec, physicalReduction, techniqueBonus } from "./combate-calculos.js?v=revisao1";
+import { pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=int1";
 import { xpParaNivel } from "./nivel-xp.js";
 
 export const semRegra = assunto => `Ainda não há regra publicada sobre ${assunto}. Combine com a ADM antes de jogar a cena.`;
@@ -19,6 +19,7 @@ const jutsuB = estados => custoFinal({ chakra:40 }, { estados }).chakra;
 const misto = estados => custoFinal({ chakra:40, vigor:20 }, { control:120, estados });
 const casas = agi => 3 + Math.max(0, mod(agi));
 const montante = commonHit(baseDaArma("C", "pesada"), 100);
+const leitor = 160;
 const pontosLendario = 400, nivelLendario = 1 + Math.ceil((pontosLendario - pontosIniciais) / pontosPorAvanco);
 
 // Grupo da página duvidas.html e, em cada linha: título, página, resposta, palavras que os jogadores usam.
@@ -76,7 +77,7 @@ export const gruposDeRegra = [
       "no Vigor só a Exaustão pesa. A Instabilidade não encarece técnica paga em VIG."), "exaustao instabilidade juntas acumula acumular teto limite maximo custo chakra aumenta 60 % stack"]
   ]],
   ["Fórmulas", [
-    ["Fórmulas de combate lado a lado", "regras.html#equipamentos", ["HP: 40 + 4 × nível + 3 × CON.", "Golpe comum: base + atributo ÷ 10 (sem arma, base 10).", "Técnica ou Jutsu: dano do Rank + atributo ÷ 8 + bônus da arma, se houver.", "TEC: PER + AGI. Chakra: 2 × (ESP + INT). Vigor: 2 × (ESP + CON).",
+    ["Fórmulas de combate lado a lado", "regras.html#equipamentos", ["HP: 40 + 4 × nível + 3 × CON.", "Golpe comum: base + atributo ÷ 10 (sem arma, base 10).", "Técnica ou Jutsu: dano do Rank + atributo ÷ 8 + bônus da arma, se houver.", "TEC: PER + AGI. Chakra: 2 × ESP + 3 × INT. Vigor: 2 × (ESP + CON).",
       `Exemplo: nível 20, CON 40 e katana C com AGI 100. HP ${hp(20, 40)}, golpe comum ${golpeKatana}, técnica C ${tecnicaKatana}.`, "Trava: use os pontos do atributo, não o modificador, e arredonde cada divisão para baixo."].join("\n"), "formula formulas conta contas calculo todas lista resumo hp dano golpe tecnica tabela base"],
     ["Golpe comum ou técnica: qual a diferença", "regras.html#equipamentos", texto("O golpe comum divide o atributo por 10. A técnica divide por 8 e parte do dano do Rank.",
       "soco usa FOR, arma leve AGI, média o maior entre FOR e AGI, pesada FOR. Ninjutsu usa POT. A técnica com arma soma E 2, D 4, C 6, B 8, A 10 ou S 12.",
@@ -85,6 +86,18 @@ export const gruposDeRegra = [
     ["Escala de modificadores e a escala do TEC", "regras.html#escala", ["Atributos comuns: 0 a 19 −4; 20 a 39 −3; 40 a 59 −2; 60 a 79 −1; 80 a 119 0; 120 a 159 +1; 160 a 199 +2; 200 a 249 +3; 250 a 299 +4; 300 a 349 +5; 350 a 399 +6; 400 a 499 +7; 500 ou mais +8.",
       "TEC: 0 a 39 −4; 40 a 79 −3; 80 a 119 −2; 120 a 159 −1; 160 a 239 0; 240 a 319 +1; 320 a 399 +2; 400 a 499 +3; 500 a 599 +4; 600 a 699 +5; 700 a 799 +6; 800 a 999 +7; 1000 ou mais +8.",
       "Exemplo: AGI 200 é +3, mas TEC 200 é 0.", "Trava: HP, Chakra e Vigor não usam escala."].join("\n"), "modificador modificadores escala tabela atributo atributos tec pontos lista completa valor"],
+    ["Quanto de Chakra o Intelecto (INT) dá agora?", "regras.html#intelecto", texto("Cada ponto em INT dá +3 de Chakra (CH). Antes era +2.",
+      "CH = (2 × ESP) + (3 × INT), antes de bônus de clã, linhagem, Jinchūriki ou Perks. Nos Uzumaki, o total vale o dobro.",
+      `ESP 50 e INT 60: 100 + 180 = ${recursosDaFicha({ con:0, int:60, esp:50, per:0, agi:0 }, { nivel:1 }).Chakra} de Chakra.`,
+      "ESP continua dando +2 CH e +2 VIG."), "quanto chakra ch intelecto int inteligencia ponto formula calcular reserva espirito esp maximo total"],
+    ["Como funciona a previsão / Leitura Tática de INT?", "regras.html#leitura-tatica", texto("Você ganha 1 uso por cena a cada 60 pontos de INT, no máximo 1 por rodada.",
+      "confronte seu modificador de INT com o TEC (finta física) ou o INT (encenação ou armadilha) do alvo, sempre sobre algo já observado na cena. Vencendo, revela 1 informação e ganha 1 efeito tático. Empate não dá bônus, e derrota gasta o uso.",
+      `INT ${leitor} dá ${Math.floor(leitor / 60)} usos e +${mod(leitor)}. Vence a finta de quem tem TEC 260 (+${modTec(260)}).`,
+      "não acumula com outros bônus situacionais de leitura ou estratégia na mesma jogada, nem desfaz ação já postada."), "leitura tatica previsao prever previsoes antecipar int intelecto inteligencia usos quantas vezes cena rodada finta confronto 60"],
+    ["Leitura Tática: o que revela e qual o bônus", "regras.html#leitura-tatica", texto("Cada vitória revela 1 informação e dá 1 efeito.",
+      "a informação é natureza de chakra, fraqueza elemental já vista, clone ou ilusão, finta, rota de recuo, armadilha, concentração ou desgaste sem números. O efeito é +1 situacional na próxima defesa (sua ou de 1 aliado), +1 em TEC ou CTR ao explorar a brecha, ou anular a surpresa.",
+      "você descobre qual é o clone e ataca o corpo real com +1 de TEC.",
+      "não lê mentes nem funciona contra alvo oculto que não deu sinal."), "leitura tatica revela revelar descobrir informacao bonus efeito clone ilusao genjutsu armadilha fraqueza elemento recuo surpresa desgaste intelecto int"],
     ["Desconto de Chakra pelo Controle (CTR)", "regras.html#custos-jutsus", texto("Sim, CTR barateia o Chakra: 1% a cada 10 pontos completos.",
       "some CTR, passiva do clã e Perks. Arredonde o custo para cima, com mínimo de 1 CH.",
       `Jutsu B de 40 CH com CTR 120 e clã de −10%: 22% a menos, ${custoFinal({ chakra:40 }, { control:120, percentual:-10 }).chakra} CH.`,

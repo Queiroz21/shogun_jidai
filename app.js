@@ -2,7 +2,7 @@
 
 import { auth, db, requireAuth } from "./oauth.js";
 import { fichaAtiva } from "./ficha-ativa.js";
-import { pontosPorAvanco } from "./ficha-base.js?v=revisao1";
+import { pontosPorAvanco } from "./ficha-base.js?v=int1";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { avisarSubidaDeNivel } from "./subida-nivel.js?v=revisao1";
 import { physicalTextOverrides } from "./fisico-textos-revisados.js";

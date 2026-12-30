@@ -1,7 +1,7 @@
 // Animais da Roleta de encontros: quem aparece, em que estado está e o que o grupo pode fazer além de matar.
 // Valores de piloto, na mesma escala de nível e dano dos ninjas (expedicoes-modelo.js).
 import { ranks, encounterRanks, distribute, points, rollEncounter } from "./expedicoes-modelo.js?v=revisao1";
-import { recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { recursosDaFicha } from "./ficha-base.js?v=int1";
 import { hitDamage, roundCombat, mod } from "./combate-calculos.js?v=revisao1";
 
 // Peso de FOR, AGI, PER, CON, INT, ESP, CTR e POT.

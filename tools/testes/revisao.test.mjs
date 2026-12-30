@@ -41,6 +41,7 @@ test("cinco arquétipos: HP, reservas e dano", () => {
   const antesDepois = ler("como-era.html");
   for (const valor of hp) assert.ok(antesDepois.includes(`→ ${valor}<`), `como-era.html mostra ${valor}`);
   assert.deepEqual(recursosDaFicha(conjurador, { cla:"Uzumaki", nivel:30 }).Chakra, 2 * recursosDaFicha(conjurador, { nivel:30 }).Chakra);
+  assert.equal(recursosDaFicha(conjurador, { nivel:30 }).Chakra, 250);   // 2 × ESP 50 + 3 × INT 50
   assert.equal(hpDaFicha(40, 20), 240);
   assert.deepEqual([5, 15, 30, 45, 62, 80].map(nivel => hpRange(nivel)[1]), [111, 181, 286, 391, 510, 636]);
 });

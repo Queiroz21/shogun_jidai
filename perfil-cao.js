@@ -1,4 +1,4 @@
-import { atributosBase } from "./ficha-base.js?v=revisao1";
+import { atributosBase } from "./ficha-base.js?v=int1";
 import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=cao1";
 import { prepareAvatar } from "./perfil-ficha.js?v=submundo1";
 

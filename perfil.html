@@ -833,7 +833,7 @@ height: auto;
 import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "./oauth.js?v=nivel1";
 import { fichaAtiva } from "./ficha-ativa.js";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
-import { atributosBase, distribuicaoInicialValida, dobraChakra, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=revisao1";
+import { atributosBase, distribuicaoInicialValida, dobraChakra, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=int1";
 import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=revisao1";
 import { extrasDosCaes } from "./inuzuka-cao.js?v=cao1";
 import { renderCaes } from "./perfil-cao.js?v=cao1";
@@ -1227,7 +1227,7 @@ function modificadorDaFicha(pontos, escala = mod) {
 function renderAttributeSheet() {
 // Mesmas fórmulas de recursosDaFicha (ficha-base.js), para exibição nos cartões.
 const formulasDosRecursos = {
-  HP: "40 + 4 × nível + 3 × CON", Chakra: dobraChakra(userData.cla) ? "2 × (ESP + INT) × 2 · Distorção Ruiva" : "2 × (ESP + INT)", Vigor: "2 × (ESP + CON)", TEC: `PER + AGI · modificador ${modificadorDaFicha((Number(userData.atributosBase?.per) || 0) + (Number(userData.atributosBase?.agi) || 0), modTec)}`
+  HP: "40 + 4 × nível + 3 × CON", Chakra: dobraChakra(userData.cla) ? "(2 × ESP + 3 × INT) × 2 · Distorção Ruiva" : "2 × ESP + 3 × INT", Vigor: "2 × (ESP + CON)", TEC: `PER + AGI · modificador ${modificadorDaFicha((Number(userData.atributosBase?.per) || 0) + (Number(userData.atributosBase?.agi) || 0), modTec)}`
 };
 const base = userData.atributosBase;
 renderCombatProfile(userData, allSkills, { key:currentFichaUID, load:() => carregarBolsa(db, currentFichaUID) }, async marcas => {

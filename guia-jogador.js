@@ -1,14 +1,14 @@
 // Dúvidas básicas de jogador, com as palavras que eles usam. O Shogunito lê esta lista de duas formas:
 // na busca do chat (guia.js) e na base da IA (tools/shogunito-ia/gerar-indice.mjs).
 // Regra nova ou alterada: mudar aqui também. Números que já existem no código vêm de lá.
-import { atributosBase, ajudaAtributos, pontosIniciais, pontosPorAvanco } from "./ficha-base.js?v=revisao1";
+import { atributosBase, ajudaAtributos, pontosIniciais, pontosPorAvanco } from "./ficha-base.js?v=int1";
 import { xpParaNivel } from "./nivel-xp.js";
 import { VILLAGE_SCALES } from "./vila-escalas.js";
 import { vigorCost } from "./combate-calculos.js?v=revisao1";
 import { REGUA } from "./jutsu-custo.js?v=revisao1";
 import { BENTO_KM, DAY_KM } from "./mapa-provisoes.js";
 import { BOXES } from "./caixas-bento.js";
-import { guiaDasRegras, semRegra } from "./guia-regras.js?v=regras1";
+import { guiaDasRegras, semRegra } from "./guia-regras.js?v=int1";
 import { NIVEIS_POR_RANK, NIVEL_SABIO, RANKS, xpForLevel } from "./invocacoes-arvore.js";
 
 const numero = valor => String(valor).replace(/\B(?=(\d{3})+$)/g, ".");
@@ -81,7 +81,7 @@ export const guiaDoJogador = [
   ["Caçar e pescar", "exploracao.html#expedicoes", "Caça e pesca são expedições. Escolha a presa em Ofícios, que mostra onde vive, o horário, a isca e o jeito de capturar. Trace a rota, jogue a cena, diga quantos conseguiu e peça a avaliação. A aba Caça de Ofícios tem o passo a passo, o grupo mínimo e o XP de cada rank, e como caçar com armadilha. Para pescar, basta declarar um utensílio comum ou um Jutsu compatível: vara e isca não são obrigatórias.", "cacar caco caca pescar pesco pesca peixe animal bicho onde presa"],
   ["Fabricar armas, poções e outros itens", "craft.html#receitas", "Escolha a receita em Ofícios ou em Craft e coleta, junte os ingredientes e narre o preparo em cena, no lugar que a receita pede. No pedido de XP, diga o que fez e o que gastou. A primeira vez de cada tipo rende 500 XP no rank E e mais 250 por rank. Repetir o mesmo tipo rende 20%.", "fabricar fabrico craft craftar forjar forjo fazer faco arma pocao pergaminho receita criar item oficina onde materiais"],
   ["TEC: o que é", "regras.html#compostos", "TEC é a técnica corporal, igual a PER mais AGI. Ela serve para acertar e para esquivar de golpes, projéteis e Jutsus dirigidos: TEC contra TEC. Tem escala própria: 160 a 239 vale 0, 240 vale +1, 320 vale +2, 400 vale +3 e 1000 vale +8. Andar escondido usa AGI contra PER.", "tec tecnica atributo sigla significa serve calcular escala"],
-  ["O que mudou nas regras", "como-era.html", "Em 29/12/2026 as regras de combate foram revisadas: HP com nível, escala própria de TEC, combate sem dados, dano novo de armas e Jutsus, desconto de Chakra pelo Controle, stacks de status e desgaste de armadura. A página Como Era e Como Vai Ser compara tudo em tabelas.", "mudou mudanca novo nova regras revisao antes depois atualizacao diferenca era vai ser"],
+  ["O que mudou nas regras", "como-era.html", "Em 29/12/2026 as regras de combate foram revisadas: HP com nível, escala própria de TEC, combate sem dados, dano novo de armas e Jutsus, desconto de Chakra pelo Controle, stacks de status e desgaste de armadura. Em 30/12/2026, o INT passou a dar +3 de Chakra por ponto e ganhou a Leitura Tática. A página Como Era e Como Vai Ser compara tudo em tabelas.", "mudou mudanca novo nova regras revisao antes depois atualizacao diferenca era vai ser"],
   ["Status e stacks", "regras.html#status", "Sangramento e Veneno: até 5 stacks, 2 de dano verdadeiro por stack no fim do turno, e perdem 1 por turno. Congelamento: até 3, −1 casa por stack, e no 3º imobiliza por 1 turno. Exaustão: até 3, +20% no custo em Vigor e Chakra por stack. Instabilidade de Chakra: até 3, +20% no custo em Chakra por stack. Exaustão e Instabilidade não saem com o tempo: use pílula, bento ou Iryōjutsu.", "status stack stacks sangramento veneno congelamento exaustao instabilidade sangrando envenenado"],
   ["Armadura quebrada: desgaste e reparo", "regras.html#desgaste", "O conjunto tem de 0 a 4 marcas. Com 2 ou 3, a DEF cai pela metade; com 4, não protege. Técnica do mesmo Rank em acerto pleno deixa 1 marca; Rank maior, quebra ou arma pesada deixa 2. O reparo é depois da cena, com Tecer e Costurar, Tratamento Térmico ou Reparo e Reaproveitamento.", "desgaste reparo reparar consertar armadura quebrada avariada rompida marcas durabilidade"],
   ["HP: como calcular", "regras.html#compostos", "HP = 40 + 4 × nível + 3 × CON. No nível 20 com CON 40, são 240 de HP.", "hp vida calcular calculo formula pontos quanto tenho constituicao"],
