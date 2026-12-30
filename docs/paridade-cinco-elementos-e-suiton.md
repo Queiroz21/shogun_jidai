@@ -61,7 +61,7 @@ Controla 1–5 casas conectadas de água já existente ou criada. Não causa dan
 
 ### Pressão Aquática
 
-Aplica níveis de pressão 1–5 a Jutsu compatível. Cada ficha traduz o nível em empurrão, impacto, perfuração ou corte, sem receber todos simultaneamente. O nível de pressão limita a propriedade, não acrescenta dano genérico.
+Em Suiton compatível, declare a ampliação e mantenha a posição no próprio turno. Após acerto pleno, vencer POT contra CON acrescenta uma casa ao empurrão base, até duas no total. Os estágios 1 a 5 dão bônus de +0, +1, +2, +3 e +4 nessa disputa, limitados pelo teto da técnica. Veja a [decisão e os testes de Ondas Furiosas](revisao-arvore-chakra-elemental.md#pressão-aquática-e-ondas-furiosas).
 
 ### Alteração de Viscosidade
 

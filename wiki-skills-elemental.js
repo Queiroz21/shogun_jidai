@@ -64,14 +64,14 @@ const elementalSkillArticles = [
   },
   {
     id: "pressao-aquatica", name: "Pressão Aquática", category: "Skill · Chakra Elemental · Suiton · Pressão", status: "Aprovada",
-    summary: "Autoriza níveis de pressão 1–5 em Jutsus que convertam fluxo em impacto, empurrão, perfuração ou corte.",
-    facts: { "Estágios": "5", "Nível de pressão máximo": "1 / 2 / 3 / 4 / 5", "Dano genérico": "Nenhum" },
+    summary: "Amplia o empurrão dos Suiton compatíveis em uma casa, até duas casas no total.",
+    facts: { "Estágios": "5", "Limite deste empurrão": "2 casas no total", "Confronto": "POT contra CON após acerto pleno" },
     sections: [
-      ["Funcionamento", "O estágio limita o nível de pressão que uma ficha pode usar. A ficha escolhe quais propriedades aceita e traduz cada nível em deslocamento, impacto, perfuração ou corte. Uma técnica não recebe todas as propriedades por padrão."],
-      ["Exemplo", "Um jato informa: Pressão 3 permite empurrar até duas casas após confronto. Com Pressão Aquática 2, o usuário só pode usar a versão de pressão 2 descrita na própria ficha."],
-      ["Colisões", "Use POT em colisões energéticas e TEC contra defesa quando for ataque direcionado. Pressão não substitui o atributo de resolução."],
-      ["Limites", "Não soma seu nível ao dano, não rompe defesa automaticamente e não transforma água parada em ataque sem Jutsu."]
-    ], related: ["manipulacao-de-correntes", "dominio-suiton"]
+      ["Estágios", "1 — Dispute o empurrão extra com POT contra CON. 2 — Receba +1 nesse confronto. 3 — O bônus total passa a +2. 4 — O bônus total passa a +3. 5 — O bônus total passa a +4. Use o menor nível entre a Skill e o teto da técnica."],
+      ["Funcionamento", "Declare a ampliação junto com o Jutsu e mantenha a posição durante todo o seu turno. Após um acerto pleno, vença POT contra CON para acrescentar até uma casa ao empurrão base, com limite de duas no total. Em empate ou derrota, aplique o efeito base da ficha."],
+      ["Ondas Furiosas (Mizurappa)", "O jato empurra até uma casa na forma base, mesmo sem a Skill. Aceita Pressão até 3. Com a perk e vitória no confronto, pode empurrar até duas casas livres na direção do jato."],
+      ["Limites", "Obstáculos interrompem o empurrão e não causam dano extra. O bônus vale apenas no confronto do empurrão adicional. Dano, acerto, colisões, alcance e custo seguem o Jutsu. Corte e perfuração exigem previsão expressa da técnica."]
+    ], related: ["manipulacao-de-correntes", "dominio-suiton", "acervo-estilo-agua-ondas-furiosas"]
   },
   {
     id: "alteracao-de-viscosidade", name: "Alteração de Viscosidade", category: "Skill · Chakra Elemental · Suiton · Viscosidade", status: "Aprovada",

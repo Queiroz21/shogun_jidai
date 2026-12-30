@@ -21,6 +21,36 @@ A rota de Katon exige Centelha Interna 3 para Fluxo Térmico e Combustão Aprimo
 
 A simulação de compra com o catálogo real conferiu 20 Perks para Domínio 1 e 30 para Domínio 5 em ambos os ramos. Nível 24, estágio insuficiente na afinidade ou especialização e estágio 2 nas novas portas mantiveram as respectivas compras bloqueadas. Lâmina Aquática permanece opcional para o Domínio.
 
+### Pressão Aquática e Ondas Furiosas
+
+**Decisão da revisão.** Nos Suiton compatíveis, Pressão Aquática pode acrescentar uma casa ao empurrão base, até duas casas no total. Declare a ampliação com o Jutsu e mantenha a posição durante todo o seu turno. Depois de um acerto pleno, vença **POT contra CON** para aplicar a casa adicional. Em empate ou derrota, aplique o efeito base da ficha. Um obstáculo para o empurrão sem dano extra. O bônus dos estágios só vale nessa disputa.
+
+| Estágio | Bônus no confronto do empurrão adicional |
+|---|---:|
+| 1 | +0, libera a tentativa |
+| 2 | +1 |
+| 3 | +2 |
+| 4 | +3 |
+| 5 | +4 |
+
+Use o menor nível entre a Skill e o teto da técnica. **Ondas Furiosas (Mizurappa) aceita Pressão até 3.** A forma base registrada é um jato reto contra um alvo, até 6 casas, com 35 HP de dano base, 25 CH, uma rodada completa de recarga e empurrão de até 1 casa livre. A ampliação sobe o empurrão total para até 2 casas. A forma base pode ser usada sem a Skill. A combinação com Lâmina Aquática exige as duas propriedades autorizadas na técnica.
+
+#### Simulação de aproximação
+
+Usei a distribuição de nível 20 do [Renji](progressao-renji-inuzuka.md), com AGI 60, CON 32, **216 HP** pela fórmula atual e 3 casas de movimento. O conjurador de teste tinha POT 80 e 126 CH, suficiente para cinco jatos a 25 CH. Usei **45 HP por acerto pleno** (35 + POT ÷ 8). O conjurador age primeiro, começa a quatro casas do Renji e lança o jato quando está em alcance. Depois do jato e do recuo, Renji gasta o movimento restante para se aproximar e pode socar a uma casa.
+
+O teste dura até nove rodadas ou até o Renji cair. A Ficha 360° informa uma rodada completa de recarga, então os cinco disparos mais cedo saem nas rodadas 1, 3, 5, 7 e 9. O teste conta as janelas para golpear, com as defesas do conjurador e os efeitos desses golpes fora do recorte. Para medir o pior caso de deslocamento, os jatos acertam plenamente e vencem os confrontos de empurrão, salvo na linha com uma esquiva. Nas colunas de recuo livre, o conjurador tenta recuar todas as rodadas. Na coluna da decisão, ele fica parado no turno em que declara a ampliação e pode recuar na rodada de recarga.
+
+| Cenário | Forma base, 1 casa | 2 casas com recuo livre | 3 casas com recuo livre | Decisão, até 2 casas com posição fixa |
+|---|---:|---:|---:|---:|
+| Corredor reto, conjurador parado | 7 janelas | 7 | 7 | 7 |
+| Corredor reto, recuo de 1 casa | 7 janelas | 5 | 2 | 7 |
+| Corredor reto, recuo de 2 casas | 3 janelas | 0 | 0 | 6 |
+| Recuo de 1 casa, lutador com 4 casas de movimento | 7 janelas | 7 | 7 | 7 |
+| Recuo de 1 casa, Renji esquiva do segundo jato e gasta 1 casa na resposta | 8 janelas, 36 HP ao fim | 7, 36 HP | 3, 36 HP | 8, 36 HP |
+
+Cinco acertos de 45 HP bastam para derrubar o Renji. Com a recarga, três casas de empurrão e conjurador parado ainda permitem a aproximação na segunda rodada. O problema aparece quando o conjurador recua duas casas a cada turno. Nesse cenário, duas casas de empurrão com recuo livre zeram as janelas de ataque do Renji, contra três na forma base. Com posição fixa no turno da ampliação, Renji volta a alcançar o conjurador na terceira rodada. A escolha do usuário de Suiton passa a ser entre empurrar mais longe naquele acerto ou manter a mobilidade.
+
 ### Lâmina Aquática
 
 Proposta para preencher o nó existente, com cinco estágios de 1 Perk e requisitos de Suiton 2 e Criação de Água 1. É uma propriedade aplicável a Jutsus Suiton que autorizem corte. A ficha do Jutsu define custo, UA, dano, alcance e alvos. A propriedade usa a ação do Jutsu.
