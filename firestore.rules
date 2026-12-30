@@ -78,7 +78,8 @@ service cloud.firestore {
           && data.manutencao is int && data.manutencao >= 0 && data.manutencao <= 500
           && data.custoRank in ['E', 'D', 'C', 'B', 'A', 'S']
           && data.naturezas is list && data.tipos is list && data.novo is bool
-          && data.descricao is string && data.descricao.size() <= 1500
+          // Texto maior só passa se já estava gravado (pela manutenção): a aprovação o regrava sem mudar.
+          && data.descricao is string && (data.descricao.size() <= 1500 || data.descricao == resource.data.descricao)
           && data.atualizadoEm == request.time && data.atualizadoPor == request.auth.uid;
       }
       allow read: if true;
