@@ -1,5 +1,5 @@
-import { atributosBase } from "./ficha-base.js?v=int1";
-import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=cao1";
+import { atributosBase, recursosDaFicha, totalDistribuido } from "./ficha-base.js?v=int1";
+import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=cao2";
 import { prepareAvatar } from "./perfil-ficha.js?v=submundo1";
 
 const el = (tag, props = {}, ...filhos) => {
@@ -48,12 +48,12 @@ export function renderCaes(panel, userData, salvar, registro) {
           el("div", { className: "inuzuka-cao-fase" }, el("span", { textContent: nome }), retrato(null))))));
   }
 
-  function cartao({ campo, cao, nome, rank, fase, pontos, foto, evolucao, atributos, recursos }, indice) {
+  function cartao({ campo, cao, nome, rank, fase, pontos, teto, foto, evolucao, atributos, recursos }, indice) {
     const status = el("p", { className: "inuzuka-cao-status" });
     status.setAttribute("role", "status");
-    const usados = Object.values(atributos).reduce((soma, valor) => soma + valor, 0);
+    const usados = totalDistribuido(atributos);
     const atual = el("div", { className: "inuzuka-cao-atual" }, retrato(foto, "Aparência atual do cão"),
-      el("p", {}, el("strong", { textContent: "Rank: " }), `${rank} · ${usados} pontos próprios${usados < pontos ? ` de ${pontos}. Os outros entram quando o seu maior atributo subir` : ""}`));
+      el("p", {}, el("strong", { textContent: "Rank: " }), `${rank} · ${usados} de ${pontos} pontos próprios${cao.atributos ? "" : " · sugestão automática"}`));
 
     const andamento = el("p", { textContent: textoDaEvolucao(cao, evolucao) });
 
@@ -86,10 +86,10 @@ export function renderCaes(panel, userData, salvar, registro) {
       const registrar = subcampo === "nome" && !userData[campo]?.desde;
       await salvar({ [`${campo}.${subcampo}`]: valor, ...(registrar && { [`${campo}.desde`]: registro() }) });
       const dados = userData[campo] = { ...userData[campo], ...(registrar && { desde: new Date() }) };
-      const novo = caesDaFicha(userData).find(outro => outro.campo === campo);
-      andamento.textContent = textoDaEvolucao(novo.cao, novo.evolucao);
       const [chave, fase] = subcampo.split(".");
       dados[chave] = fase ? { ...dados[chave], [fase]: valor } : valor;
+      const novo = caesDaFicha(userData).find(outro => outro.campo === campo);
+      andamento.textContent = textoDaEvolucao(novo.cao, novo.evolucao);
       if (registrar) mostrarAlfa();
     };
 
@@ -134,18 +134,83 @@ export function renderCaes(panel, userData, salvar, registro) {
         el("label", { htmlFor: arquivo.id, textContent: id === fase.id ? `${nomeFase} (atual)` : nomeFase }), quadro, arquivo);
     }));
 
-    const linhas = el("tbody", {}, ...Object.entries(atributosBase).map(([id, label]) =>
-      el("tr", {}, el("th", { scope: "row", textContent: label }), el("td", { textContent: atributos[id] }))));
+    const campos = Object.entries(atributosBase).map(([id, label]) => {
+      const campoPontos = el("input", {
+        type: "number", min: cao.atributos?.[id] ?? 0, max: teto, step: 1, value: atributos[id],
+        id: `${campo}-${id}`, disabled: true
+      });
+      return { id, label, campoPontos };
+    });
+    const linhas = el("tbody", {}, ...campos.map(({ label, campoPontos }) =>
+      el("tr", {}, el("th", { scope: "row" }, el("label", { htmlFor: campoPontos.id, textContent: label })),
+        el("td", {}, campoPontos))));
     const tabela = el("table", { className: "base-attributes-table" }, el("caption", { textContent: "Atributos do cão" }),
       el("thead", {}, el("tr", {}, el("th", { scope: "col", textContent: "Atributo" }), el("th", { scope: "col", textContent: "Pontos" }))), linhas);
     const listaRecursos = el("dl", { className: "base-resources", ariaLabel: "Recursos derivados do cão" },
       ...Object.entries(recursos).map(([chave, valor]) => el("div", {}, el("dt", { textContent: chave }), el("dd", { textContent: valor }))));
+
+    const editar = el("button", { type: "button", textContent: "Distribuir pontos" });
+    const salvarPontos = el("button", { type: "button", textContent: "Salvar pontos", hidden: true });
+    const cancelar = el("button", { type: "button", textContent: "Cancelar", hidden: true });
+    const saldo = el("p", { ariaLive: "polite" });
+    const controles = el("div", { className: "inuzuka-cao-alfa" }, editar, salvarPontos, cancelar);
+    const rascunho = () => Object.fromEntries(campos.map(({ id, campoPontos }) => [id, campoPontos.valueAsNumber]));
+    const atualizar = () => {
+      const valores = rascunho();
+      const livres = pontos - totalDistribuido(valores);
+      const validos = campos.every(({ campoPontos }) => campoPontos.value !== "" && campoPontos.validity.valid);
+      const minimo = cao.atributos ? usados : 0;
+      salvarPontos.disabled = !validos || livres < 0 || pontos - livres <= minimo;
+      saldo.textContent = !validos ? "Confira os limites de cada atributo."
+        : livres < 0 ? `Retire ${-livres} ponto(s) para respeitar o limite.`
+        : `${livres} de ${pontos} pontos livres · Máximo por atributo ${teto}.`;
+      if (validos) {
+        const previa = recursosDaFicha(valores, { nivel: userData.nivel });
+        const resultados = listaRecursos.querySelectorAll("dd");
+        Object.values(previa).forEach((valor, indice) => { resultados[indice].textContent = valor; });
+      }
+    };
+    for (const { campoPontos } of campos) campoPontos.oninput = atualizar;
+    editar.onclick = () => {
+      editar.hidden = true;
+      salvarPontos.hidden = cancelar.hidden = false;
+      for (const { campoPontos } of campos) campoPontos.disabled = false;
+      atualizar();
+      campos[0].campoPontos.focus();
+    };
+    cancelar.onclick = () => {
+      for (const { id, campoPontos } of campos) {
+        campoPontos.value = atributos[id];
+        campoPontos.disabled = true;
+      }
+      atualizar();
+      saldo.textContent = "";
+      salvarPontos.hidden = cancelar.hidden = true;
+      editar.hidden = false;
+    };
+    salvarPontos.onclick = async () => {
+      if (!confirm("Confirmar a distribuição? Depois de salvar, você só poderá acrescentar pontos aos atributos.")) return;
+      const valores = rascunho();
+      salvarPontos.disabled = cancelar.disabled = true;
+      for (const { campoPontos } of campos) campoPontos.disabled = true;
+      try {
+        await guardar("atributos", valores);
+        renderCaes(panel, userData, salvar, registro);
+        document.getElementById(`${campo}-for`).closest("article").querySelector(".inuzuka-cao-status").textContent = "Pontos salvos.";
+      } catch (error) {
+        console.error("Falha ao salvar atributos do cão", error);
+        cancelar.disabled = false;
+        editar.onclick();
+        saldo.textContent = "Não foi possível salvar. Atualize a ficha e confira os pontos disponíveis.";
+      }
+    };
+    editar.hidden = !teto || Boolean(cao.atributos && usados >= Math.min(pontos, teto * campos.length));
 
     return el("article", { className: "inuzuka-cao-cartao" },
       el("h3", { textContent: `${indice + 1}º cão` }),
       atual, andamento, alfa, el("label", { htmlFor: input.id, textContent: "Nome do cão" }),
       el("div", { className: "inuzuka-cao-name" }, input, botao),
       el("p", { textContent: "Aparências (JPG ou PNG): cadastre as quatro quando quiser. A foto troca sozinha quando o cão muda de fase." }),
-      fases, status, tabela, listaRecursos);
+      fases, status, tabela, saldo, controles, listaRecursos);
   }
 }

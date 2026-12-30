@@ -58,10 +58,12 @@ function repartir(total, teto) {
 }
 
 // Até o Rank A, nenhum atributo do cão passa do maior atributo do dono. O HP usa o nível do dono.
-export function fichaCaoInuzuka(base, { rank, ordem } = ETAPAS[0], nivel = 1) {
+export function fichaCaoInuzuka(base, { rank, ordem } = ETAPAS[0], nivel = 1, distribuicao) {
   const maior = Math.max(0, ...Object.keys(atributosBase).map(id => Number(base?.[id]) || 0));
-  const valores = repartir(PONTOS_DO_CAO[rank], rank === "S" ? Infinity : maior);
-  return { rank, ordem, pontos: PONTOS_DO_CAO[rank], atributos: valores, recursos: recursosDaFicha(valores, { nivel }) };
+  const pontos = PONTOS_DO_CAO[rank];
+  const teto = rank === "S" ? pontos : Math.min(pontos, maior);
+  const atributos = distribuicao ?? repartir(pontos, teto);
+  return { rank, ordem, pontos, teto, atributos, recursos: recursosDaFicha(atributos, { nivel }) };
 }
 
 const fotoValida = foto => typeof foto === "string" && /^data:image\/(jpeg|png);base64,/.test(foto) ? foto : null;
@@ -84,7 +86,7 @@ export function caesDaFicha(userData, { bloqueados = false } = {}) {
   return VAGAS.filter(vaga => aberta(vaga) !== bloqueados).map(({ campo, nivel }) => {
     const cao = bloqueados ? {} : userData[campo] ?? {};
     const evolucao = evolucaoDoCao(cao);
-    const ficha = fichaCaoInuzuka(base, evolucao, userData.nivel);
+    const ficha = fichaCaoInuzuka(base, evolucao, userData.nivel, cao.atributos);
     return { ...ficha, evolucao, campo, nivelMinimo: nivel, cao, nome: cao.nome ?? "", fase: FASES.find(fase => fase.ordem === ficha.ordem), foto: fotoAtual(cao, ficha.ordem) };
   });
 }
@@ -93,7 +95,7 @@ export function caesDaFicha(userData, { bloqueados = false } = {}) {
 export function extrasDosCaes(userData) {
   return caesDaFicha(userData).map(({ nome, rank, pontos, foto, atributos, recursos }) => ({
     name: nome || "Filhote sem nome",
-    summary: `Rank ${rank} · ${pontos} pontos próprios`,
+    summary: `Rank ${rank} · ${Object.values(atributos).reduce((soma, n) => soma + n, 0)} de ${pontos} pontos próprios`,
     foto,
     attributes: Object.keys(atributosBase).map(id => [id.toUpperCase(), atributos[id]]),
     resources: Object.entries(recursos)

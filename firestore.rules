@@ -226,6 +226,34 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([campo])
         && caoValido(userId, campo, nivelMinimo);
     }
+    function pontosDoCao(cao) {
+      let idade = request.time.toMillis() - cao.desde.toMillis();
+      let quinzena = 1209600000;
+      return idade < quinzena ? 80 : idade < 2 * quinzena ? 150
+        : idade < 3 * quinzena ? 220 : idade < 4 * quinzena ? 300
+        : idade >= 5 * quinzena && cao.get('alfa', false) == true
+          && cao.get('alfaEm', cao.desde) <= request.time ? 500 : 400;
+    }
+    function maiorPar(a, b) {
+      return a > b ? a : b;
+    }
+    function maiorAtributo(a) {
+      return maiorPar(
+        maiorPar(maiorPar(a.for, a.agi), maiorPar(a.per, a.con)),
+        maiorPar(maiorPar(a.int, a.esp), maiorPar(a.ctr, a.pot)));
+    }
+    function distribuicaoDoCao(cao, base, valores) {
+      let pontos = pontosDoCao(cao);
+      let teto = pontos == 500 ? pontos : maiorAtributo(base);
+      let total = valores.for + valores.agi + valores.per + valores.con
+        + valores.int + valores.esp + valores.ctr + valores.pot;
+      let antes = cao.get('atributos', {});
+      return isValidInitialAttributes(valores, total)
+        && total > 0 && total <= pontos && maiorAtributo(valores) <= teto
+        && (antes.size() == 0 || (valores.for >= antes.for && valores.agi >= antes.agi
+          && valores.per >= antes.per && valores.con >= antes.con && valores.int >= antes.int
+          && valores.esp >= antes.esp && valores.ctr >= antes.ctr && valores.pot >= antes.pot));
+    }
     function caoValido(userId, campo, nivelMinimo) {
       let old = resource.data;
       let antes = old.get(campo, {});
@@ -233,7 +261,9 @@ service cloud.firestore {
       let mudou = depois.diff(antes).affectedKeys();
       return !isLegacyFrozen(old)
         && old.cla == 'Inuzuka' && old.get('nivel', 1) >= nivelMinimo
-        && mudou.hasOnly(['nome', 'fotos', 'foto', 'desde', 'alfaPedido'])
+        && mudou.hasOnly(['nome', 'fotos', 'foto', 'desde', 'alfaPedido', 'atributos'])
+        && (!mudou.hasAny(['atributos']) || (mudou.hasOnly(['atributos']) && 'desde' in antes
+          && distribuicaoDoCao(antes, old.atributosBase, depois.atributos)))
         && (!mudou.hasAny(['nome']) || (depois.nome is string && depois.nome.size() > 0 && depois.nome.size() <= 60))
         && (!mudou.hasAny(['fotos']) || (depois.fotos is map && depois.fotos.keys().hasOnly(['f1', 'f2', 'f3', 'f4'])))
         && (!mudou.hasAny(['desde']) || (!('desde' in antes) && depois.desde == request.time))

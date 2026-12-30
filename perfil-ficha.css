@@ -38,6 +38,16 @@
 .inuzuka-cao-name button:disabled, .inuzuka-cao-alfa button:disabled { opacity: .6; cursor: default; }
 .inuzuka-cao-alfa { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin: .6rem 0; }
 .inuzuka-cao-alfa p { margin: 0; }
+.inuzuka-cao-cartao input[type="number"] {
+  width: 5rem;
+  padding: .4rem;
+  text-align: right;
+  background: transparent;
+  color: inherit;
+  border: 1px solid #a781b9;
+  border-radius: 5px;
+}
+.inuzuka-cao-cartao input[type="number"]:disabled { border-color: transparent; opacity: 1; }
 .inuzuka-cao-previa { opacity: .4; filter: grayscale(1); }
 
 .profile-avatar-control {
