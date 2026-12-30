@@ -90,3 +90,15 @@ test("o membro sai da vila de qualquer lugar da lista", async () => {
     await assertSucceeds(sair({ members:resto, memberNicks:resto.map(n => `${n} N`), vices:[] }));
   }
 });
+
+test("ficha do jutsu na Wiki: descrição longa só passa se já estava gravada", async () => {
+  const adm = comoConta("chefe"), longa = "x".repeat(6200);
+  const por = (nome, descricao) => setDoc(doc(adm, `wiki_jutsu_fichas/${nome}`), { nome:"X", custo:5, custoRank:"E", manutencao:0, naturezas:[], tipos:[],
+    novo:false, descricao, atualizadoEm:serverTimestamp(), atualizadoPor:"chefe" });
+  await assertFails(por("nova", longa));
+  await assertSucceeds(por("nova", "curta"));
+  await assertFails(por("nova", longa));
+  await gravar("wiki_jutsu_fichas/antiga", { descricao:longa });
+  await assertSucceeds(por("antiga", longa));
+  await assertFails(por("antiga", `${longa}y`));
+});

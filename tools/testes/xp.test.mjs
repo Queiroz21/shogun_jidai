@@ -184,6 +184,9 @@ test("link que não é de página não abre no painel, e o pedido pode ser avali
 
 test("jutsu aprendido: o pedido leva a fonte e os fillers, a ADM vê a conta e a ficha recebe", async () => {
   await gravar("wiki_jutsu_ranks/chicote-de-agua", { rank:"D" });
+  // Descrição longa, posta pela manutenção: não pode travar a aprovação.
+  const descricao = "x".repeat(6200);
+  await gravar("wiki_jutsu_fichas/chicote-de-agua", { nome:"Chicote", custo:15, custoRank:"D", manutencao:0, naturezas:["Água"], tipos:[], novo:false, descricao });
   await J.abrir("solicitar_xp.html");
   const p = J.pagina;
   await p.locator(`#participants-list input[value="${bia}"]`).waitFor({ state:"attached" });
@@ -210,6 +213,15 @@ test("jutsu aprendido: o pedido leva a fonte e os fillers, a ADM vê a conta e a
   await ate(async () => (await ler(`fichas/${ana}`)).jutsus?.["chicote-de-agua"], "jutsu na ficha");
   const jutsu = (await ler(`xp_requests/${enviado.id}`)).jutsu;
   assert.deepEqual([jutsu.status, jutsu.fonte, jutsu.treinos], ["approved", "mestre", [CENA]]);
+  // Nada foi ajustado: a página da Wiki fica intocada. Mudar o gasto grava só o gasto, sem mexer no nome nem no texto.
+  const naWiki = await ler("wiki_jutsu_fichas/chicote-de-agua");
+  assert.deepEqual([naWiki.descricao, naWiki.nome, naWiki.atualizadoPor], [descricao, "Chicote", undefined]);
+  await A.pagina.locator(`[data-jutsu-request="${enviado.id}"]`).click();
+  await A.pagina.locator("[data-ajustar] summary").click();
+  await A.pagina.fill("[data-custo]", "17");
+  await A.pagina.click("[data-aprovar]");
+  const ajustado = await ate(async () => { const w = await ler("wiki_jutsu_fichas/chicote-de-agua"); return w.custo === 17 && w; }, "gasto ajustado na Wiki");
+  assert.deepEqual([ajustado.descricao, ajustado.nome, Boolean(ajustado.atualizadoPor)], [descricao, "Chicote", true]);
 });
 
 test("invocação usada: a ADM vê só as da ficha, e o contrato novo fica à parte", async () => {

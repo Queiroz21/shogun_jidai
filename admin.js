@@ -12,7 +12,7 @@ import { onAuthStateChanged } from
 import { alunosDoLider, lideresDaFamilia, mesmoAnimal, motivoSemVaga, normCla } from "./invocacoes-contratos.js?v=lideres1";
 import { formasDaFamilia } from "./invocacoes-arvore.js?v=ritmo1";
 import { stockEntries } from "./estoque-vila.js?v=flecha-sayuri1";
-import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=revisao1";
+import { abrirAvaliacao, jutsuPendente, publicarFichas360, resumoJutsu, soJutsu } from "./admin-jutsu.js?v=texto1";
 import { returnedBox } from "./caixas-bento.js?v=caixas1";
 import { activeMission, endMission, isMissionRequest, missionPrize, missionReward, missionRyous, missionState, owesBento } from "./missoes-paradas.js?v=3";
 import { gastarNasArmadilhas, mostrarFila, mostrarNaAvaliacao, prepararArmadilha } from "./admin-armadilhas.js?v=revisao1";

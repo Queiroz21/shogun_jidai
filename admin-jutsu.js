@@ -291,8 +291,11 @@ async function gravar(requestId, d) {
         t.set(historico, { before:rankAntes, after:d.rank, changedAt:serverTimestamp(), reason:d.motivo, adminUid:uid,
           adminName:dados.nick || dados.nome || auth.currentUser.email });
       }
-      t.set(wikiRef, { nome:d.nome, custo:d.custo, custoRank:d.rank, manutencao:d.manutencao, naturezas:d.naturezas, tipos:d.tipos,
-        novo:wikiAntes?.novo ?? d.novo, descricao:d.descricao || wikiAntes?.descricao || "", atualizadoEm:serverTimestamp(), atualizadoPor:uid });
+      // Jutsu que já está na Wiki: a aprovação nunca mexe no texto dele; só grava se a ADM ajustou o gasto, a natureza ou o tipo.
+      const gasto = { custo:d.custo, custoRank:d.rank, manutencao:d.manutencao, naturezas:d.naturezas, tipos:d.tipos };
+      const autoria = { atualizadoEm:serverTimestamp(), atualizadoPor:uid };
+      if (!wikiAntes) t.set(wikiRef, { nome:d.nome, ...gasto, novo:d.novo, descricao:d.descricao, ...autoria });
+      else if (Object.keys(gasto).some(campo => JSON.stringify(gasto[campo]) !== JSON.stringify(wikiAntes[campo]))) t.update(wikiRef, { ...gasto, ...autoria });
     }
     t.update(requestRef, { jutsu:{ articleId:d.id || "", nome:d.nome, descricao:d.descricao || pedido.jutsu?.descricao || "",
       aprendizes:d.aprendizes, ...(pedido.jutsu?.fonte ? { fonte:pedido.jutsu.fonte, origem:pedido.jutsu.origem || "", treinos:pedido.jutsu.treinos || [] } : {}),
