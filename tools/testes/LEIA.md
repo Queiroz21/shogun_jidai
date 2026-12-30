@@ -19,6 +19,7 @@ npm test
 - `mercadores.test.mjs`: mercadores andando no mapa, banca do dia e compra.
 - `venda-mercador.test.mjs`: vender item ao mercador, na loja e nas carroças, e as contas conferidas pelo banco.
 - `rotas.test.mjs`: bentos por km, encontros no caminho e a lista para a ADM.
+- `nitido.test.mjs`: pintura nítida do mapa mundi, baixando só o que está na tela.
 - `tela-cheia.test.mjs`: tela cheia do mapa no computador e no celular.
 - `leituras.test.mjs`: quantas leituras cada página gasta, para não estourar a cota grátis.
 - `submundo.test.mjs`: Fama, contratos com prêmio preso, prazo, traição, entrega de item e julgamento da ADM.

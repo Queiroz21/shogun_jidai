@@ -940,7 +940,7 @@ function openClanBase(clan) {
 
 // Amostra pequena da imagem do mapa para saber se um ponto é mar ou terra.
 let mapSample = null;
-loadCanvasImage("assets/ninja-world-map.png").then(image => {
+loadCanvasImage("assets/mapa-mundi/amostra.png").then(image => {
   const canvas = document.createElement("canvas");
   canvas.width = 320; canvas.height = 213;
   const context = canvas.getContext("2d", { willReadFrequently:true });
@@ -1543,8 +1543,11 @@ async function exportWorldMap() {
     const canvas = document.createElement("canvas");
     canvas.width = WORLD_MAP.width; canvas.height = WORLD_MAP.height;
     const context = canvas.getContext("2d");
-    const background = await loadCanvasImage("assets/ninja-world-map.png");
-    context.drawImage(background, 0, 0, canvas.width, canvas.height);
+    const pedaco = 512 * canvas.width / 3072;
+    await Promise.all(Array.from({ length:24 }, async (_, i) => {
+      const x = i % 6, y = Math.floor(i / 6), image = await loadCanvasImage(`assets/mapa-mundi/2-${x}-${y}.webp?v=1`);
+      context.drawImage(image, Math.floor(x * pedaco), Math.floor(y * pedaco), Math.ceil(pedaco) + 1, Math.ceil(pedaco) + 1);
+    }));
     const routeColors = { commercial:"#74e59a", sea:"#72d8ff", danger:"#ff6d63", trail:"#ffd16a" };
     routesInCurrentScope().forEach(route => {
       const points = route.points?.length >= 2 ? route.points : [route.start, route.end].filter(Boolean);

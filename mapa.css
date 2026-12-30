@@ -35,7 +35,11 @@ body.map-page #top-header { position:sticky; }
 #map-viewport { flex:1; display:grid; min-width:0; min-height:0; overflow:auto; background:#020711; cursor:grab; overscroll-behavior:contain; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
 #map-stage { margin:auto; }
 #map-viewport.dragging { cursor:grabbing; }
-#map-stage { position:relative; width:3200px; height:2133px; background:url('assets/ninja-world-map.png') center/100% 100% no-repeat; transform-origin:top left; box-shadow:inset 0 0 80px #000; }
+#map-stage { position:relative; width:3200px; height:2133px; background:url('assets/mapa-mundi/base.webp') center/100% 100% no-repeat; transform-origin:top left; box-shadow:inset 0 0 80px #000; }
+#map-nitido { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+#map-nitido img { position:absolute; display:block; max-width:none; opacity:0; transition:opacity .2s; }
+#map-nitido img.pronto { opacity:1; }
+#map-nitido::after { content:""; position:absolute; inset:0; z-index:9; box-shadow:inset 0 0 80px #000; }
 #map-markers { position:absolute; inset:0; z-index:2; pointer-events:none; }
 .map-coordinate-pointer { position:absolute; z-index:5; width:22px; height:22px; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 2px 5px #000); }
 .map-coordinate-pointer[hidden] { display:none; }

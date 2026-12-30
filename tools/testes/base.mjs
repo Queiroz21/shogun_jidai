@@ -13,7 +13,7 @@ const CONTAS = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? "127.0.0.1:9099";
 const RAIZ = path.resolve(import.meta.dirname, "../..");
 const SDK = path.join(import.meta.dirname, "node_modules/firebase");
 const SITE = "http://localhost:5600";
-const TIPOS = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".png":"image/png", ".jpg":"image/jpeg", ".svg":"image/svg+xml" };
+const TIPOS = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".png":"image/png", ".webp":"image/webp", ".jpg":"image/jpeg", ".svg":"image/svg+xml" };
 export const SENHA = "senha-de-teste";
 
 export const banco = await initializeTestEnvironment({ projectId:"demo-shogun",
