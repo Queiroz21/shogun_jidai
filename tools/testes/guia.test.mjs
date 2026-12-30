@@ -115,7 +115,7 @@ test("dúvidas básicas de jogador chegam ao topo da busca da IA, com páginas q
   assert.match(guiaDoJogador.find(([titulo]) => titulo === "Consumo de bento na viagem")[2], /D 1\.000 km, .*S 7\.500 km/);
   // As curas citadas são as mesmas da lista de poções.
   const pocoes = ler("oficios.json").pocoes.map(({ funcao }) => funcao).join("\n");
-  for (const trecho of ["12 HP inst", "24 HP inst", "45 HP no total", "75 HP no total", "130 HP no total", "125 HP no total", "Recupera 12 CH", "Recupera 20 VIG", "30 CH + 45 VIG no total", "35 HP + 32 CH + 40 VIG", "56 CH + 80 VIG", "150 HP + 64 CH + 100 VIG", "14 HP no total", "54 HP no total", "80 HP no total", "135 HP no total", "160 HP no total", "175 HP no total", "15 CH no total"]) assert.ok(pocoes.includes(trecho), trecho);
+  for (const trecho of ["12 HP inst", "24 HP inst", "45 HP no total", "75 HP no total", "130 HP no total", "150 HP no total", "Recupera 12 CH", "Recupera 35 VIG", "30 CH + 45 VIG no total", "35 HP + 48 CH + 60 VIG", "84 CH + 80 VIG", "190 HP + 100 CH + 120 VIG", "14 HP no total", "54 HP no total", "80 HP no total", "135 HP no total", "160 HP no total", "175 HP no total", "15 CH no total"]) assert.ok(pocoes.includes(trecho), trecho);
 });
 test("dúvidas de regra: pergunta com as palavras do jogador acha o verbete, e os números batem com as Regras", async () => {
   const { gruposDeRegra, guiaDasRegras } = await import("../../guia-regras.js");

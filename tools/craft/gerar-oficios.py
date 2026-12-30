@@ -564,7 +564,7 @@ PERG = [
  ("pergaminho-de-selo-medico", "Pergaminho de Selo Médico", ["C", "B", "A", "S"], lambda r: [{"categoria": "erva-medicinal", "rank": r, "qtd": 2}],
   "Guarda uma pomada do mesmo rank para abrir no meio da luta sem gastar ação de preparo.", "Hospital Ninja (fase 4)", "Ninjutsu médico ou Fuinjutsu C"),
  ("pergaminho-de-barreira", "Pergaminho de Barreira", ["B", "A", "S"], lambda r: [{"categoria": "minerio", "rank": r, "qtd": 1}],
-  "Levanta uma barreira de 1 turno: bloqueia B 200 · A 350 · S 500 de dano.", "Sala de Fuinjutsu", "Fuinjutsu B"),
+  "Levanta uma barreira de 1 turno: bloqueia B 90 · A 135 · S 200 de dano.", "Sala de Fuinjutsu", "Fuinjutsu B"),
  ("pergaminho-de-tecnica", "Pergaminho de Técnica", ["C", "B", "A", "S"], lambda r: [{"item": "agua-ritual" if RI[r] >= 4 else "agua-pura", "qtd": 1}],
   lambda r: f"Vem em branco. Depois de escrito, guarda um jutsu de rank {r} e ensina {TECNICA[r][0]}. O uso é gasto ao começar o treino, e a ADM aprova.",
   "Arquivo da Vila / Biblioteca", lambda r: f"para escrever, ter o jutsu na ficha há {TECNICA[r][1]} dias"),

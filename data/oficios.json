@@ -26414,7 +26414,7 @@
    "nome": "Pílula Pequena de Stamina",
    "rank": "C",
    "subtipo": "pilula",
-   "funcao": "Recupera 20 VIG; remove 1 stack de Exaustão; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 35 VIG; remove 1 stack de Exaustão; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-pequena-de-stamina",
    "status": "guia"
   },
@@ -26486,7 +26486,7 @@
    "nome": "Pílula Média Total",
    "rank": "A",
    "subtipo": "pilula",
-   "funcao": "Recupera 35 HP + 32 CH + 40 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 35 HP + 48 CH + 60 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-media-total",
    "status": "guia"
   },
@@ -26513,7 +26513,7 @@
    "nome": "Pomada Heroica (5T)",
    "rank": "S",
    "subtipo": "pomada",
-   "funcao": "25 HP por turno durante 5 turnos (125 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose",
+   "funcao": "30 HP por turno durante 5 turnos (150 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pomada-heroica-5t",
    "status": "guia"
   },
@@ -26522,7 +26522,7 @@
    "nome": "Pílula Suprema",
    "rank": "S",
    "subtipo": "pilula",
-   "funcao": "Recupera 56 CH + 80 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 84 CH + 80 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-suprema",
    "status": "guia"
   },
@@ -26549,7 +26549,7 @@
    "nome": "Elixir da Vida Curta",
    "rank": "SS",
    "subtipo": "elixir",
-   "funcao": "Recupera 150 HP + 64 CH + 100 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose",
+   "funcao": "Recupera 190 HP + 100 CH + 120 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose",
    "receita": "receita-elixir-da-vida-curta",
    "status": "guia"
   },
@@ -36574,7 +36574,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Levanta uma barreira de 1 turno: bloqueia B 200 · A 350 · S 500 de dano.",
+   "efeito": "Levanta uma barreira de 1 turno: bloqueia B 90 · A 135 · S 200 de dano.",
    "onde": "Sala de Fuinjutsu",
    "requisito": "Fuinjutsu B",
    "sprite": "perg-barreira-b",
@@ -36607,7 +36607,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Levanta uma barreira de 1 turno: bloqueia B 200 · A 350 · S 500 de dano.",
+   "efeito": "Levanta uma barreira de 1 turno: bloqueia B 90 · A 135 · S 200 de dano.",
    "onde": "Sala de Fuinjutsu",
    "requisito": "Fuinjutsu B",
    "sprite": "perg-barreira-a",
@@ -36640,7 +36640,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Levanta uma barreira de 1 turno: bloqueia B 200 · A 350 · S 500 de dano.",
+   "efeito": "Levanta uma barreira de 1 turno: bloqueia B 90 · A 135 · S 200 de dano.",
    "onde": "Sala de Fuinjutsu",
    "requisito": "Fuinjutsu B",
    "sprite": "perg-barreira-s",

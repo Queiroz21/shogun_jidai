@@ -915,7 +915,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "C",
-   "funcao": "Recupera 20 VIG; remove 1 stack de Exaustão; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 35 VIG; remove 1 stack de Exaustão; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-pequena-de-stamina",
    "loja": {
     "preco": null,
@@ -1051,7 +1051,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "A",
-   "funcao": "Recupera 35 HP + 32 CH + 40 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 35 HP + 48 CH + 60 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-media-total",
    "loja": {
     "preco": null,
@@ -1102,7 +1102,7 @@
    "tipo": "consumivel",
    "subtipo": "pomada",
    "rank": "S",
-   "funcao": "25 HP por turno durante 5 turnos (125 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose",
+   "funcao": "30 HP por turno durante 5 turnos (150 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pomada-heroica-5t",
    "loja": {
     "preco": null,
@@ -1119,7 +1119,7 @@
    "tipo": "consumivel",
    "subtipo": "pilula",
    "rank": "S",
-   "funcao": "Recupera 56 CH + 80 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "funcao": "Recupera 84 CH + 80 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "receita": "receita-pilula-suprema",
    "loja": {
     "preco": null,
@@ -1170,7 +1170,7 @@
    "tipo": "consumivel",
    "subtipo": "elixir",
    "rank": "SS",
-   "funcao": "Recupera 150 HP + 64 CH + 100 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose",
+   "funcao": "Recupera 190 HP + 100 CH + 120 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose",
    "receita": "receita-elixir-da-vida-curta",
    "loja": {
     "preco": null,
@@ -1271,7 +1271,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "E",
-   "funcao": "anti-inflamatório",
+   "funcao": "3 HP por turno durante 2 turnos (6 HP no total); limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/broto-de-fogo-fraco.png"
@@ -1292,7 +1292,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "E",
-   "funcao": "cura leve",
+   "funcao": "6 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/folha-clara.png"
@@ -1313,7 +1313,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "E",
-   "funcao": "alívio de dor",
+   "funcao": "Recupera 6 VIG; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/raiz-doce.png"
@@ -1334,7 +1334,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "E",
-   "funcao": "pomada cicatrizante",
+   "funcao": "6 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/seda-musgo.png"
@@ -1356,7 +1356,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "D",
-   "funcao": null,
+   "funcao": "12 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/balsamo-brilhante.png"
@@ -1380,7 +1380,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "D",
-   "funcao": "pílula fraca",
+   "funcao": "Recupera 6 CH; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/erva-de-chakra-manso.png"
@@ -1406,7 +1406,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "D",
-   "funcao": null,
+   "funcao": "4 HP por turno durante 3 turnos (12 HP no total); limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/folha-fria-restauradora.png"
@@ -1431,7 +1431,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "D",
-   "funcao": null,
+   "funcao": "12 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/raiz-curativa-densa.png"
@@ -1450,7 +1450,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "C",
-   "funcao": "cura",
+   "funcao": "22 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "so_no_local": true,
    "loja": {
     "preco": null,
@@ -1480,7 +1480,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "C",
-   "funcao": "pomada leve",
+   "funcao": "22 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/flor-sopro-vindo.png"
@@ -1502,7 +1502,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "C",
-   "funcao": null,
+   "funcao": "Recupera 17 VIG; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/gomo-tonico.png"
@@ -1525,7 +1525,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "C",
-   "funcao": "estamina",
+   "funcao": "Recupera 17 VIG; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/gota-pedra.png"
@@ -1550,7 +1550,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "C",
-   "funcao": "stamina por 3 turnos",
+   "funcao": "Recupera 6 VIG por turno durante 3 turnos (18 VIG no total); limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/semente-de-passo-longo.png"
@@ -1571,7 +1571,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "B",
-   "funcao": "pomada estável",
+   "funcao": "37 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/balsamo-nobre.png"
@@ -1594,7 +1594,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "B",
-   "funcao": null,
+   "funcao": "Recupera 15 CH; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/flor-ressonante.png"
@@ -1617,7 +1617,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "B",
-   "funcao": "chakra + estamina",
+   "funcao": "Recupera 8 CH + 11 VIG; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/raiz-perola.png"
@@ -1643,7 +1643,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "B",
-   "funcao": "cura em 5 turnos",
+   "funcao": "7 HP por turno durante 5 turnos (35 HP no total); limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/sangue-verde.png"
@@ -1667,7 +1667,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "A",
-   "funcao": "cura alta",
+   "funcao": "65 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/alma-branca.png"
@@ -1689,7 +1689,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "A",
-   "funcao": "regeneração de 20 HP + 10 CH por 5 turnos",
+   "funcao": "10 HP + 4 CH por turno durante 5 turnos (50 HP + 20 CH no total); limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/pomada-perola.png"
@@ -1712,7 +1712,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "A",
-   "funcao": "chakra/estamina +50",
+   "funcao": "Recupera 24 CH + 30 VIG; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/pulso-de-ferro.png"
@@ -1736,7 +1736,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "A",
-   "funcao": "calma e foco",
+   "funcao": "Recupera 24 CH; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/sopro-estelar.png"
@@ -1755,7 +1755,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "S",
-   "funcao": "pomada 40 HP / 25 CH",
+   "funcao": "40 HP + 25 CH instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/essencia-nova.png"
@@ -1774,7 +1774,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "S",
-   "funcao": null,
+   "funcao": "18 HP por turno durante 4 turnos (72 HP no total); limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/folha-eterna.png"
@@ -1797,7 +1797,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "S",
-   "funcao": "forte, raro",
+   "funcao": "75 HP instantâneos; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/nectar-biju.png"
@@ -1818,7 +1818,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "S",
-   "funcao": "pílula grande, +100",
+   "funcao": "Recupera 42 CH + 40 VIG; limite de 25% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/raiz-astral.png"
@@ -1833,7 +1833,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "SS",
-   "funcao": "cura total 1x por dia",
+   "funcao": "190 HP instantâneos, 1 vez por dia; limite de 30% de cada reserva máxima por dose",
    "loja": {
     "preco": null,
     "icone": "assets/itens/alma-renascida.png"
@@ -6512,7 +6512,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "E",
-   "funcao": "chá que aquece: cura leve e tira o frio leve",
+   "funcao": "6 HP instantâneos; tira o frio leve; limite de 25% de cada reserva máxima por dose",
    "descricao": "Arbusto baixo de folhas peludas por baixo. O chá esquenta o corpo.",
    "bioma": "neve",
    "areas": [
@@ -6535,7 +6535,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "D",
-   "funcao": "tira o cansaço e recupera um pouco de chakra",
+   "funcao": "Recupera 3 CH + 5 VIG; limite de 25% de cada reserva máxima por dose",
    "descricao": "Raiz que cheira a rosa quando cortada.",
    "bioma": "neve",
    "areas": [
@@ -6558,7 +6558,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "C",
-   "funcao": "pomada para queimadura de frio, cura média",
+   "funcao": "22 HP instantâneos; trata queimadura de frio; limite de 25% de cada reserva máxima por dose",
    "descricao": "Estrela branca e felpuda que só nasce nas encostas altas.",
    "bioma": "neve",
    "areas": [
@@ -6627,7 +6627,7 @@
    "usado_em": [],
    "tipo": "erva-medicinal",
    "rank": "S",
-   "funcao": "cura grande; só floresce sob a aurora",
+   "funcao": "75 HP instantâneos; só floresce sob a aurora; limite de 25% de cada reserva máxima por dose",
    "descricao": "Abre uma vez por ano, na noite de aurora, e brilha nas cores do céu.",
    "bioma": "neve",
    "areas": [
@@ -7439,7 +7439,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 20 VIG; remove 1 stack de Exaustão; limite de 25% de cada reserva máxima por dose",
+   "efeito": "Recupera 35 VIG; remove 1 stack de Exaustão; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7639,7 +7639,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 35 HP + 32 CH + 40 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "efeito": "Recupera 35 HP + 48 CH + 60 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7714,7 +7714,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "25 HP por turno durante 5 turnos (125 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose",
+   "efeito": "30 HP por turno durante 5 turnos (150 HP no total); reduz em 10 HP o dano recebido uma vez por turno, durante 5 turnos; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7739,7 +7739,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 56 CH + 80 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
+   "efeito": "Recupera 84 CH + 80 VIG; remove toda a Exaustão e a Instabilidade de Chakra; −1 nos confrontos por 1 turno; limite de 25% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },
@@ -7812,7 +7812,7 @@
      "qtd": 1
     }
    ],
-   "efeito": "Recupera 150 HP + 64 CH + 100 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose",
+   "efeito": "Recupera 190 HP + 100 CH + 120 VIG instantaneamente; −2 nos confrontos por 2 turnos; limite de 30% de cada reserva máxima por dose",
    "observacoes": null,
    "estacao": "pendente (o guia não diz onde se faz)"
   },

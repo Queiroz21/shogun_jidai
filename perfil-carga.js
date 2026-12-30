@@ -31,7 +31,7 @@ export function carregarBolsa(db, fichaId) {
   ]).then(([itens, oficios, kit, craft, negro]) => {
     const pesos = new Map();
     const catalogo = new Map();
-    const consumiveis = new Map((craft.itens || []).filter(item => item.tipo === "consumivel")
+    const consumiveis = new Map((craft.itens || []).filter(item => item.tipo === "consumivel" || (item.tipo === "erva-medicinal" && item.funcao))
       .flatMap(item => [[fold(item.id), item], [fold(item.nome), item]]));
     // Itens comuns do kit inicial (kunai/shuriken comuns, bomba de fumaça, etiqueta, pomada, antídoto) também têm peso oficial.
     for (const e of [...(negro.itens || []), ...(oficios.armas || []), ...(oficios.armaduras || []), ...(oficios.bentos || []), ...(oficios.pocoes || []), ...(oficios.pergaminhos || []), ...(kit.comum || []), ...(kit.extras || []).flatMap(x => x.itens || [])]) {
@@ -69,7 +69,7 @@ export function carregarBolsa(db, fichaId) {
       g.descricao ||= entrada?.descricao || "";
       if (entrada?.porcoes != null && entrada.alcance) g.descricao = entrada.alcance;
       if (consumivel) g.descricao = consumivel.funcao;
-      if (entrada?.familia === "etiqueta-explosiva") g.descricao = entrada.efeito;
+      if (["etiqueta-explosiva", "pergaminho-de-barreira"].includes(entrada?.familia)) g.descricao = entrada.efeito;
       // Arma e armadura valem pelo catálogo atual, mesmo que o item da bolsa guarde números ou texto antigos.
       g.propriedade = entrada?.propriedade || g.propriedade;
       if (entrada?.dano_base > 0 && entrada.classe) g.equip = { tipo:"arma", dano:entrada.dano_base, tecnica:entrada.bonus_tecnica, golpe:entrada.tipo_golpe, classe:fold(entrada.classe), rank:entrada.rank ?? entrada.ranking };
