@@ -161,6 +161,7 @@ test("cadastro: enquadra na escolha, mostra a prévia e grava na ficha nova", as
   const foto = await previa.getAttribute("src");
   parecida(await cor(foto, .5, .45), [240, 195, 162]);
   await pagina.fill("#nick", "Segunda"); await pagina.fill("#idade", "18");
+  await pagina.fill("#aniversario", "15/06");
   await pagina.selectOption("#claSelect", "Uzumaki");
   await pagina.click("#btnCriar");
   await pagina.waitForURL("**/perfil.html");

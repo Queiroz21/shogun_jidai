@@ -42,8 +42,15 @@
   </div>
 
   <div class="form-group">
-    <label for="idade">Idade</label>
-    <input type="number" id="idade" placeholder="Ex: 16" min="1" max="120">
+    <label for="idade">Idade do personagem</label>
+    <input type="number" id="idade" min="15" step="1" required placeholder="Ex.: 16">
+  </div>
+
+  <div class="form-group">
+    <label for="aniversario">Aniversário do personagem</label>
+    <input id="aniversario" type="text" placeholder="DD/MM" maxlength="5" required autocomplete="off"
+      pattern="[0-9]{2}/[0-9]{2}" aria-describedby="aniversario-ajuda">
+    <small id="aniversario-ajuda">Informe o dia e o mês. Só a ADM e as contas vinculadas à ficha podem consultar a data.</small>
   </div>
 
   <div class="form-group">
@@ -125,7 +132,7 @@
     localLink.textContent = "Abrir cadastro local";
     errorMessage.append(localLink);
   } else {
-    import("./oauth.js?v=convite1").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
+    import("./oauth.js?v=aniversario1").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
       console.error("Falha ao iniciar cadastro", error);
       showStartupError("Não foi possível iniciar o cadastro. Confira a conexão e recarregue a página.");
     });

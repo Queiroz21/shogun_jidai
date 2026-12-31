@@ -13,6 +13,7 @@ async function preencher(pagina, { email, nick, cla, atributos }) {
   if (email) { await pagina.fill("#email", email); await pagina.fill("#senha", SENHA); }
   await pagina.fill("#nick", nick);
   await pagina.fill("#idade", "16");
+  await pagina.fill("#aniversario", "29/02");
   await pagina.selectOption("#claSelect", cla);
   for (const [id, valor] of Object.entries(atributos ?? {})) await pagina.fill(`#base-${id}`, String(valor));
 }
@@ -28,6 +29,8 @@ for (const [cla, skills, atributos] of [["Uzumaki", {}, ATRIBUTOS], ["Uchiha", {
     const f = await porNick(`Novo ${cla}`);
     assert.deepEqual([f.xp, f.nivel, f.pontos, f.cla, f.progressionStatus], [0, 1, 2, cla, "active"]);
     assert.deepEqual(f.skills, skills);
+    assert.deepEqual(await ler(`fichas_privadas/${f.id}`), { idade:16, aniversario:"02-29" });
+    assert.ok(!("idade" in f) && !("aniversario" in f));
     if (atributos) assert.deepEqual(f.atributosBase, atributos);
     assert.deepEqual((await ler(`user_account_links/${f.id}`)).fichas, [f.id]);
     await j.fechar();

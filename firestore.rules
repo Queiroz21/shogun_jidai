@@ -324,7 +324,6 @@ service cloud.firestore {
       return userId.matches('^[A-Za-z0-9]{20}$')
         && data.isPrimary == false && data.linkedTo == uid
         && data.nick is string && data.nick.size() > 0
-        && data.idade is int && data.idade >= 1 && data.idade <= 120
         && isValidStartingAttributes(data.atributosBase)
         && getAfter(linksPath).data.fichas.hasAny([userId]);
     }
@@ -585,12 +584,30 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Dados de cadastro gravados no mesmo lote da ficha, fora da coleção pública.
+    match /fichas_privadas/{fichaId} {
+      allow get: if ownsFicha(fichaId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+        && !exists(/databases/$(database)/documents/fichas/$(fichaId))
+        && existsAfter(/databases/$(database)/documents/fichas/$(fichaId))
+        && (request.auth.uid == fichaId || isNewSessionFicha(fichaId,
+          getAfter(/databases/$(database)/documents/fichas/$(fichaId)).data))
+        && request.resource.data.keys().hasOnly(['idade', 'aniversario'])
+        && request.resource.data.idade is int && request.resource.data.idade >= 15
+        && request.resource.data.aniversario is string
+        && request.resource.data.aniversario.matches(
+          '^(0[1-9]|1[0-2])-(0[1-9]|1[0-9]|2[0-9])$|^(0[13-9]|1[0-2])-30$|^(0[13578]|1[02])-31$');
+    }
+
     match /fichas/{userId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
         && (request.auth.uid == userId || isNewSessionFicha(userId, request.resource.data))
+        && !exists(/databases/$(database)/documents/fichas_privadas/$(userId))
+        && existsAfter(/databases/$(database)/documents/fichas_privadas/$(userId))
         && request.resource.data.keys().hasOnly([
-          'nick', 'idade', 'cla', 'xp', 'nivel', 'pontos', 'skills',
+          'nick', 'cla', 'xp', 'nivel', 'pontos', 'skills',
           'isPrimary', 'linkedTo', 'createdAt', 'atributosBase', 'avatar',
           'progressionStatus', 'inicialBonus2', 'doujutsus'
         ])
@@ -2042,7 +2059,7 @@ service cloud.firestore {
     }
     match /{collection}/{document=**} {
       // GodMode: acesso amplo exclusivamente para contas administradoras.
-      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'fama', 'fama_pares', 'contratos', 'contratos_sigilo', 'contratos_recibos', 'emprestimos', 'emprestimos_devedores', 'expedition_rolls', 'store_stock', 'fichas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
+      allow read, write: if !(collection in ['wiki_jutsu_ranks', 'wiki_jutsu_peic', 'wiki_jutsu_fichas', 'wiki_jutsu_360', 'guild_stock', 'ap_vilas', 'roubos_vilas', 'fama', 'fama_pares', 'contratos', 'contratos_sigilo', 'contratos_recibos', 'emprestimos', 'emprestimos_devedores', 'expedition_rolls', 'store_stock', 'fichas', 'fichas_privadas', 'skill_purchase_rules', 'xp_requests']) && isAdmin();
     }
 
     function ownsFicha(fichaId) {

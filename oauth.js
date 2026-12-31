@@ -120,6 +120,15 @@ export function requireAuth() {
 ========================================================= */
 const registrationClans = new Map();
 
+function aniversarioDoPersonagem(texto) {
+  const partes = /^(\d{1,2})\/(\d{1,2})$/.exec(texto.trim());
+  if (!partes) return null;
+  const dia = Number(partes[1]), mes = Number(partes[2]);
+  const diasPorMes = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (mes < 1 || mes > 12 || dia < 1 || dia > diasPorMes[mes - 1]) return null;
+  return `${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
 function initialOcularProgression(clanId) {
   if (clanId === "Hyuuga") return { skills: { ativacao_inicial: 1 }, doujutsus: ["byakugan"] };
   if (clanId === "Uchiha") return { skills: { primeiro_tomoe: 1 }, doujutsus: ["sharingan"] };
@@ -304,8 +313,17 @@ if (document.getElementById("btnCriar")) {
       ? (document.getElementById("uidSecundario")?.value.trim() || "")
       : "";
 
-    if (!nick || !Number.isInteger(idade) || idade < 1 || idade > 120 || !registrationClans.has(cla)) {
-      alert("Preencha nome, idade e clã.");
+    const aniversario = aniversarioDoPersonagem(document.getElementById("aniversario").value);
+    if (!Number.isSafeInteger(idade) || idade < 15) {
+      alert("O personagem precisa ter pelo menos 15 anos. Informe a idade em anos completos.");
+      return;
+    }
+    if (!aniversario) {
+      alert("Informe um aniversário válido no formato DD/MM.");
+      return;
+    }
+    if (!nick || !registrationClans.has(cla)) {
+      alert("Preencha o nome e escolha o clã.");
       return;
     }
     if (!additionalFicha && (!email || senha.length < 6)) {
@@ -330,12 +348,16 @@ if (document.getElementById("btnCriar")) {
       const photo = photoInput?.files[0];
       if (photo && !framedPhoto) framedPhoto = await prepareAvatar(photo);
       const avatarFields = framedPhoto ? { avatar: framedPhoto } : {};
+      const gravarDadosPrivados = (batch, id) => {
+        batch.set(doc(db, "fichas_privadas", id), { idade, aniversario });
+      };
       if (additionalFicha) {
         const fichaRef = doc(collection(db, "fichas"));
         const linksRef = doc(db, "user_account_links", sessionUser.uid);
         const batch = writeBatch(db);
+        gravarDadosPrivados(batch, fichaRef.id);
         batch.set(fichaRef, {
-          nick, idade, cla,
+          nick, cla,
           xp: 0, nivel: 1, pontos: 2, inicialBonus2: true, ...initialOcularProgression(cla),
           progressionStatus: "active",
           atributosBase: atributos,
@@ -384,9 +406,9 @@ if (document.getElementById("btnCriar")) {
         }
 
         const batch = writeBatch(db);
+        gravarDadosPrivados(batch, newUID);
         batch.set(doc(db, "fichas", newUID), {
           nick,
-          idade,
           cla,
           xp: 0,
           nivel: 1,
@@ -423,9 +445,9 @@ if (document.getElementById("btnCriar")) {
 
         // criar documento da ficha primária
         const batch = writeBatch(db);
+        gravarDadosPrivados(batch, newUID);
         batch.set(doc(db, "fichas", newUID), {
           nick,
-          idade,
           cla,
           xp: 0,
           nivel: 1,
