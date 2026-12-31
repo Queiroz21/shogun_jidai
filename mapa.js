@@ -8,7 +8,7 @@ import { drawDay, encounterForecast, encounterText, MAX_ROUTE_KM, routeEncounter
 import { stageStockChanges, stockEntries, villageBalances } from "./estoque-vila.js?v=travessias1";
 import { constructionMaterialLabel, newConstructionPieces, planConstruction } from "./construcao-vila.js?v=2";
 import { allowedInZone, buildingAt, drawTile, generateLotMap, generateRegionMap, loadTileset, MINE_CHANCE, renderRegionMap, seededRandom, zoneById, zoneFor } from "./mapa-tiles.js?v=legendas1";
-import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=5";
+import { collectTileFor, drawLocalItems, guaranteeItems, herbsWithAreas, isBentoVegetable, LOCAL_KINDS, localCollectGroups, placeCollectSpots } from "./coleta-regioes.js?v=6";
 import { drawDangers, ELITE_CHANCE, eliteGroup, fierceAnimals, PERIGO, placeDangers, spectreTiles } from "./perigos-mapa.js?v=revisao1";
 import { AREA_ZONE, clanRuins, clanVillage, LIMPEZAS } from "./mapa-clas.js?v=ruinas1";
 import { iconeDoLocal } from "./mapa-icones.js?v=locais1";
@@ -873,7 +873,7 @@ const ownSettlement = () => {
 const ownStartingPlace = () => ownSettlement() || ownClanBase();
 
 async function loadClanBases() {
-  zonasMundo ||= await fetch("data/zonas-mundo.json?v=errantes1").then(response => {
+  zonasMundo ||= await fetch("data/zonas-mundo.json?v=bases2").then(response => {
     if (!response.ok) throw new Error("Catálogo das bases de clã indisponível.");
     return response.json();
   });
@@ -1075,7 +1075,7 @@ function routesInCurrentScope() {
 // Encontros de estrada (rota-encontros.js): marcados no caminho até a cena ser aprovada.
 let encounterBands = null, encounterLoad = null;
 function loadEncounterData() {
-  return encounterLoad ||= Promise.all(["data/zonas-mundo.json?v=errantes1", "data/coleta-mundo.json?v=origem1"].map(url => fetch(url).then(response => {
+  return encounterLoad ||= Promise.all(["data/zonas-mundo.json?v=bases2", "data/coleta-mundo.json?v=origem1"].map(url => fetch(url).then(response => {
     if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
     return response.json();
   }))).then(([zones, collect]) => { zonasMundo ||= zones; encounterBands = collect.faixas; renderRoutes(); })
@@ -1691,7 +1691,7 @@ const pointInRing = (x, y, ring) => {
   return inside;
 };
 async function routeBentoNeed(points, type, checkHome) {
-  zonasMundo ||= await fetch("data/zonas-mundo.json?v=errantes1").then(response => response.json());
+  zonasMundo ||= await fetch("data/zonas-mundo.json?v=bases2").then(response => response.json());
   const samples = [];
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i], b = points[i + 1];

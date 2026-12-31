@@ -3,7 +3,7 @@
 export const RANK_ORDER = ["E", "D", "C", "B", "A", "S", "SS"];
 export const COLLECT_KINDS = {
   vegetais:{ icon:"🍄", label:"Vegetais e recursos naturais", short:"Vegetais", tipo:"recurso", cor:"#7ddc5a" },
-  madeira:{ icon:"🪵", label:"Madeiras", short:"Madeiras", tipo:"madeira", cor:"#ffb35c" }
+  madeira:{ icon:"🌲", label:"Madeiras", short:"Madeiras", tipo:"madeira", cor:"#ffb35c" }
 };
 // Nos mapas locais entram também as ervas. No mapa mundi e na wiki elas já têm os locais próprios do guia.
 export const LOCAL_KINDS = { ...COLLECT_KINDS,
