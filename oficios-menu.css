@@ -1,4 +1,4 @@
-/* Visual da wiki de ofícios (craft.html, oficios.html e catalogo.html): painéis em pixel art com moldura vermelha, em versão escura e clara,
+/* Visual da wiki de ofícios (craft.html, oficios.html e catalogo.html): painéis em pixel art com a paleta do portal, em versão escura e clara,
    com o menu lateral de oficios-menu.js. Vem depois de craft.css e oficios.css. Só vale em body.of-page. */
 @font-face { font-family: "Jersey 15"; src: url("assets/fonts/jersey-15-latin-400-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
@@ -9,12 +9,12 @@
 .px-marionete { --n: 14; } .px-martelo { --n: 15; } .px-castelo { --n: 16; } .px-cha { --n: 17; } .px-livro { --n: 18; } .px-lupa { --n: 19; }
 
 .of-page .layout {
-  /* Preto e vermelho do banner. Versão escura (lua), a padrão; a clara (sol) vem logo abaixo. */
-  --background: #191314; --surface: #261b1c; --line: #54302f; --text: #f0e2cf; --muted: #c0a591; --accent: #ffab6b; --chakra: #6cb8ff;
-  --escuro: #050303; --borda: #6b1c16; --madeira: #8f2119; --madeira-clara: #c8382b; --madeira-escura: #521410;
-  --titulo: #ffcf8a; --campo: #120d0e; --dica: #a08874; --foco: #ffcf8a;
-  --tabua: #2a1113; --tabua-risco: #1b0a0b; --brilho: #ffffff14; --sombra: #120b0c; --realce: #3a2526;
-  --ativo: #a8261c; --ativo-texto: #fff3e0; --ativo-sombra: #6b130e; --desligado: #151011; --desligado-texto: #927d70;
+  /* Vinho, roxo e azul da ficha. Versão escura (lua), a padrão; a clara (sol) vem logo abaixo. */
+  --background: #1a162b; --surface: #231d34; --line: #74547d; --text: #f8efff; --muted: #d0bcd9; --accent: #f0a7bd; --chakra: #6cb8ff;
+  --escuro: #151222; --borda: #5a4269; --madeira: #775481; --madeira-clara: #b487bf; --madeira-escura: #523759;
+  --titulo: #f6e7fd; --campo: #131426; --dica: #bda6c8; --foco: #f6e7fd;
+  --tabua: #271b32; --tabua-risco: #20162b; --brilho: #ffffff14; --sombra: #130f22; --realce: #3c2b4b;
+  --ativo: #3b4e79; --ativo-texto: #f8efff; --ativo-sombra: #263557; --desligado: #1b172a; --desligado-texto: #ae9dba;
   --aviso: #4a1218; --aviso-texto: #ffe3df; --aviso-borda: #e0564a;
   --et-laranja: #ffb27a; --et-azul: #a9c4ff; --et-verde: #a8e0a8; --et-roxo: #cfa3ff;
   --pixel: "Jersey 15", system-ui, sans-serif;
@@ -29,14 +29,14 @@
   align-items: start;
   background: none;
 }
-/* O modo claro inverte a página inteira; aqui o filtro é desfeito e as cores claras vêm prontas, num pergaminho sem brilho forte. */
+/* O modo claro inverte a página inteira; aqui o filtro é desfeito e as cores claras vêm prontas, com superfícies lilás claras. */
 html[data-portal-theme="sol"] .of-page .layout {
   filter: hue-rotate(180deg) invert(1); background: none; color-scheme: light;
-  --background: #e9d9bb; --surface: #ddc8a1; --line: #b98f68; --text: #2b1612; --muted: #5f3d2d; --accent: #8c1f14; --chakra: #1d4f8f;
-  --escuro: #1c0f0e; --borda: #1c0f0e; --madeira: #a32a20; --madeira-clara: #d0503f; --madeira-escura: #651711;
-  --titulo: #6e1a12; --campo: #f3e8d1; --dica: #765a45; --foco: #1d4f8f;
-  --tabua: #4a1613; --tabua-risco: #330d0b; --brilho: #ffffff4d; --sombra: #bf9f74; --realce: #f0dfb9;
-  --ativo: #a8261c; --ativo-texto: #fff3e0; --ativo-sombra: #6b130e; --desligado: #bfa780; --desligado-texto: #59402f;
+  --background: #f0e9f6; --surface: #e8dff0; --line: #a991b4; --text: #2e213b; --muted: #584660; --accent: #833958; --chakra: #244e83;
+  --escuro: #756381; --borda: #9b85aa; --madeira: #9b7da8; --madeira-clara: #80558f; --madeira-escura: #897295;
+  --titulo: #412a54; --campo: #fbf6ff; --dica: #65506f; --foco: #1d4f8f;
+  --tabua: #e3d6eb; --tabua-risco: #d8c8e3; --brilho: #ffffff4d; --sombra: #bfaace; --realce: #f5ecfa;
+  --ativo: #425684; --ativo-texto: #fff5ff; --ativo-sombra: #304268; --desligado: #d8cdde; --desligado-texto: #574660;
   --aviso: #efc4b4; --aviso-texto: #55110d; --aviso-borda: #8f1f1d;
   --et-laranja: #7d3604; --et-azul: #1f4784; --et-verde: #235b28; --et-roxo: #63348c;
 }
@@ -44,10 +44,9 @@ html[data-portal-theme="sol"] .of-page .layout img { filter: none; }
 
 /* ---------- Painéis ---------- */
 .of-page :is(.of-menu, .layout > aside, .layout > main) {
-  border: 4px solid var(--escuro);
-  box-shadow: inset 0 0 0 4px var(--madeira), inset 0 0 0 6px var(--madeira-escura), 0 6px 0 #0007;
-  /* cantos recortados, como moldura de pixel */
-  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+  border: 1px solid var(--madeira);
+  border-radius: .65rem;
+  box-shadow: 0 0 1rem #9a659833, 0 .3rem .7rem #140d2033;
 }
 .of-page .layout > main { grid-area: pagina; order: 0; min-width: 0; padding: 1.4rem clamp(1rem, 2vw, 1.75rem) 1.75rem; background: var(--background); }
 .of-page .layout > aside { grid-area: busca; display: block; padding: 1rem 1.1rem; background: var(--surface); }
