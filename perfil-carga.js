@@ -241,7 +241,9 @@ const kitsDeCena = [
   ["Expedição", ["bento", "kunai", "pomada", "antidoto"]],
   ["Evento", ["bento", "armadura", "pomada"]],
   ["Luta", ["arma", "armadura", "shuriken", "kunai", "etiqueta explosiva"]],
-  ["Resgate", ["pomada", "antidoto", "bomba de fumaca", "bento"]]
+  ["Resgate", ["pomada", "antidoto", "bomba de fumaca", "bento"]],
+  ["Personalizado 1", []],
+  ["Personalizado 2", []]
 ];
 
 function montarKits(box, grupos, rows, estado, fichaId, calcular) {
