@@ -221,14 +221,27 @@ function showUchihaDraw(ficha, onSave) {
 
 
 // Kit inicial: escolhe 1 de 2 armas e 1 de 2 armaduras da área de origem; o resto do kit vem igual para todos.
-const KIT_CSS = `.kit-grupo{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.3rem 0 .8rem}
-  .kit-opcao{display:grid;grid-template-columns:48px 1fr;gap:.5rem;align-items:start;text-align:left;padding:.55rem;border:1px solid #444;border-radius:.5rem;background:#1d2029;color:inherit;cursor:pointer;font:inherit}
-  .kit-opcao[aria-pressed="true"]{border-color:#e2bd62;background:#2a2617}
-  .kit-opcao img{width:48px;height:48px;image-rendering:pixelated}
-  .kit-opcao b{display:block}.kit-opcao small{display:block;color:#aaa;line-height:1.3}
-  .kit-lista{margin:.3rem 0 .6rem;padding-left:1.1rem;line-height:1.45}
-  .kit-lista small{color:#aaa}
-  @media (max-width:520px){.kit-grupo{grid-template-columns:1fr}}`;
+const KIT_CSS = `
+  .origem-caixa.kit-inicial{box-sizing:border-box;width:min(760px,100%);background:linear-gradient(145deg,#24172e,#161a32);border-color:#9569a1;color:#f8efff}
+  .kit-inicial h2{font:700 1.65rem Georgia,serif;color:#fff0fc}
+  .kit-inicial .kit-etapas{display:flex;gap:.65rem;margin-bottom:1rem;color:#dbc5e7;font-size:.85rem}
+  .kit-etapas span{flex:1;border-top:3px solid #895269;padding-top:.45rem}
+  .kit-etapas strong{flex:1;border-top:3px solid #9b89d1;padding-top:.45rem}
+  .kit-grupo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.3rem 0 .8rem}
+  .kit-opcao{display:grid;grid-template-columns:56px 1fr;gap:.65rem;align-items:center;text-align:left;padding:.7rem;border:1px solid #775a88;border-radius:.6rem;background:#181629;color:inherit;cursor:pointer;font:inherit}
+  .kit-opcao[aria-pressed="true"]{border-color:#f0ad8e;background:linear-gradient(120deg,#4a2844,#29395f);box-shadow:0 0 0 1px #f0ad8e}
+  .kit-opcao img{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}
+  .kit-opcao b,.kit-opcao small{display:block;line-height:1.4}
+  .kit-opcao small{color:#dbcce8}
+  .kit-opcao small:first-of-type{color:#c2d6ff;margin:.2rem 0}
+  .kit-lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem 1rem;list-style:none;margin:.65rem 0;padding:0;font-size:.9rem}
+  .kit-lista li{display:flex;align-items:center;gap:.5rem;line-height:1.35}
+  .kit-lista img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated}
+  .kit-lista li:last-child{color:#f6d999;font-weight:700}
+  .kit-inicial .origem-acoes button{width:100%;background:linear-gradient(108deg,#8e2d50,#663c90 58%,#315c99);color:#fff}
+  @media(max-width:620px){.kit-grupo{grid-template-columns:1fr}.kit-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:400px){.kit-lista{grid-template-columns:1fr}}
+`;
 
 function kitItemDoc(item, qtd, area) {
   return { nome:item.nome, descricao:item.descricao || "", icone:`assets/itens/${item.sprite || item.id}.png`, preco:0,
@@ -249,7 +262,7 @@ function showKitChooser({ kit, areaId, cla, onSave }) {
   const area = kit.areas[areaId];
   return new Promise(resolve => {
     const fundo = el("div", { class:"origem-fundo", role:"dialog", "aria-modal":"true", "aria-labelledby":"kit-titulo" });
-    const caixa = el("div", { class:"origem-caixa" });
+    const caixa = el("div", { class:"origem-caixa kit-inicial" });
     const erro = el("p", { class:"origem-erro", role:"alert" });
     const escolha = { arma:null, armadura:null };
     const botao = el("button", { type:"button", text:"Receber kit" });
@@ -259,7 +272,7 @@ function showKitChooser({ kit, areaId, cla, onSave }) {
       for (const item of lista) {
         const b = el("button", { type:"button", class:"kit-opcao", "aria-pressed":"false" },
           el("img", { src:`assets/itens/${item.sprite}.png`, alt:"" }),
-          el("span", {}, el("b", { text:`${item.nome} (${item.rank})` }), el("small", { text:item.resumo }), el("small", { text:item.propriedade || "" })));
+          el("span", {}, el("b", { text:`${item.nome} (${item.rank})` }), el("small", { text:item.resumo.replace(/(\d)\.(\d) kg/, "$1,$2 kg") }), el("small", { text:item.propriedade || "" })));
         b.addEventListener("click", () => {
           escolha[chave] = item;
           box.querySelectorAll(".kit-opcao").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
@@ -271,10 +284,12 @@ function showKitChooser({ kit, areaId, cla, onSave }) {
     };
     const comuns = el("ul", { class:"kit-lista" });
     for (const item of [...area.bentos, ...kit.comum, ...kitExtras(kit, areaId, cla)]) {
-      comuns.append(el("li", {}, document.createTextNode(`${item.qtd}× ${item.nome} `), el("small", { text:`(${item.rank})` })));
+      comuns.append(el("li", {}, el("img", { src:`assets/itens/${item.sprite || item.id}.png`, alt:"" }),
+        el("span", { text:`${item.qtd}× ${item.nome}` })));
     }
     comuns.append(el("li", { text:`${new Intl.NumberFormat("pt-BR").format(kit.ryous)} ryous` }));
-    caixa.append(el("h2", { id:"kit-titulo", text:"Kit inicial" }),
+    caixa.append(el("div", { class:"kit-etapas", "aria-hidden":"true" }, el("span", { text:"Origem" }), el("strong", { text:"Kit inicial" })),
+      el("h2", { id:"kit-titulo", text:"Seu kit inicial" }),
       el("p", { text:`Todo ninja de ${area.nome} sai de casa com o básico. Escolha uma arma e uma armadura; o resto vem junto.` }),
       el("label", { text:"Arma" }), grupo(area.armas, "arma"),
       el("label", { text:"Armadura" }), grupo(area.armaduras, "armadura"),
@@ -289,6 +304,7 @@ function showKitChooser({ kit, areaId, cla, onSave }) {
       try {
         await onSave(escolha.arma, escolha.armadura);
         entregue = true;
+        window.dispatchEvent(new CustomEvent("kit-entregue"));
         caixa.querySelectorAll(".kit-opcao").forEach(x => { x.disabled = true; });
         erro.replaceWith(el("p", { "aria-live":"polite", text:"Kit entregue! Os itens já estão na sua bolsa (loja e ficha)." }));
         botao.textContent = "Fechar";

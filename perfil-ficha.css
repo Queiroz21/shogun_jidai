@@ -251,3 +251,95 @@
 .aviso-item p { margin: 6px 0; line-height: 1.5; }
 .aviso-detalhes { margin: 6px 0; padding: 8px 10px 8px 26px; border-radius: 7px; background: #0000002e; }
 .aviso-vazio { padding: 14px; text-align: center; }
+
+/* Revisão da distribuição antes de gravar na ficha. */
+.confirmar-pontos {
+  box-sizing: border-box;
+  width: min(27rem, 94vw);
+  max-height: 90dvh;
+  padding: 1.25rem;
+  background: var(--ficha-panel);
+  color: var(--ficha-text);
+  border: 1px solid var(--ficha-line);
+  border-radius: .8rem;
+  box-shadow: 0 .75rem 3rem #08051199;
+  text-align: left;
+}
+.confirmar-pontos::backdrop { background: #080511b8; }
+.confirmar-pontos h2 { margin: 0 2.2rem .45rem 0; font-size: 1.35rem; }
+.confirmar-pontos p { margin: 0; color: var(--ficha-soft); line-height: 1.45; }
+.confirmar-pontos dl { margin: 1rem 0; }
+.confirmar-pontos dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem 0;
+  border-top: 1px solid #b18abb55;
+}
+.confirmar-pontos dt { color: var(--ficha-soft); }
+.confirmar-pontos dd { margin: 0; text-align: right; font-weight: 700; }
+.confirmar-pontos dd span { display: block; color: var(--ficha-sky); font-size: .85rem; }
+.confirmar-pontos footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; }
+.confirmar-pontos button {
+  padding: .7rem .95rem;
+  border: 1px solid var(--ficha-line);
+  border-radius: .45rem;
+  background: transparent;
+  color: inherit;
+  font: 600 .95rem system-ui, sans-serif;
+  cursor: pointer;
+}
+.confirmar-pontos button[aria-label] { position: absolute; right: .65rem; top: .65rem; border: 0; font-size: 1.3rem; }
+.confirmar-pontos footer button:last-child { background: var(--ficha-button); }
+.confirmar-pontos button:focus-visible { outline: 2px solid #ffc6bb; outline-offset: 2px; }
+
+/* Bolsa e kits de cena */
+.carga-box summary { font: 700 1.35rem Georgia, serif; }
+.carga-links, .carga-atalhos, .carga-editar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.carga-links { justify-content: flex-end; margin: -1.8rem 0 .7rem; }
+.carga-links a, .carga-kits button {
+  padding: .55rem .8rem;
+  border: 1px solid var(--ficha-line);
+  border-radius: .45rem;
+  background: #261c36;
+  color: var(--ficha-text);
+  font: 600 .9rem system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.carga-links a:first-child, .carga-kits button[aria-pressed="true"] {
+  background: linear-gradient(110deg, #593152, #3f3469 52%, #294973);
+  border-color: #bc9ad3;
+}
+.carga-kits { margin: 1rem 0; }
+.carga-atalhos button { overflow-wrap: anywhere; max-width: 100%; }
+.carga-editar { margin-top: .6rem; }
+.carga-editar input {
+  flex: 1 1 10rem;
+  max-width: 20rem;
+  min-width: 0;
+  padding: .55rem;
+  background: var(--ficha-field);
+  border: 1px solid var(--ficha-line-soft);
+  border-radius: .4rem;
+  color: inherit;
+}
+.carga-kits p { margin: .5rem 0; color: var(--ficha-muted); font-size: .9rem; }
+.carga-layout { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.15rem; align-items: start; }
+.carga-resumo { padding: 1rem; background: #30223fc9; border: 1px solid #765681; border-radius: .65rem; }
+.carga-total { margin: 0; color: var(--ficha-soft); }
+.carga-total b { display: block; color: var(--ficha-text); font-size: 1.65rem; }
+.carga-resumo .carga-corpo { display: grid; margin: 1rem 0 0; }
+.carga-resumo #carga-peso-corporal { width: 100%; box-sizing: border-box; }
+.carga-item img { float: left; width: 42px; height: 42px; margin: .15rem .6rem .3rem 0; object-fit: contain; image-rendering: pixelated; }
+.carga-tabela td { padding-block: .7rem; }
+.carga-tabela tr:has(.carga-levar:checked) { background: #51345666; }
+.carga-levar { accent-color: #a868a5; }
+@media (max-width: 840px) {
+  .carga-layout { grid-template-columns: minmax(0, 1fr); }
+  .carga-resumo { grid-row: 1; display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; justify-content: space-between; }
+  .carga-resumo .carga-corpo { margin: 0; }
+  .carga-links { margin: .8rem 0; justify-content: flex-start; }
+  .carga-atalhos button { flex: 1 1 8rem; }
+}

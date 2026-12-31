@@ -1,3 +1,4 @@
+import { confirmarPontos } from "./subida-nivel.js?v=confirmar1";
 import { atributosBase, recursosDaFicha, totalDistribuido } from "./ficha-base.js?v=int1";
 import { FASES, caesDaFicha, fotoDaFase } from "./inuzuka-cao.js?v=cao2";
 import { prepareAvatar } from "./perfil-ficha.js?v=submundo1";
@@ -189,8 +190,8 @@ export function renderCaes(panel, userData, salvar, registro) {
       editar.hidden = false;
     };
     salvarPontos.onclick = async () => {
-      if (!confirm("Confirmar a distribuição? Depois de salvar, você só poderá acrescentar pontos aos atributos.")) return;
       const valores = rascunho();
+      if (salvarPontos.disabled || !await confirmarPontos(cao.atributos, valores, pontos)) return;
       salvarPontos.disabled = cancelar.disabled = true;
       for (const { campoPontos } of campos) campoPontos.disabled = true;
       try {

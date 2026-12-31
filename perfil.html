@@ -497,7 +497,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=cao2">
+  <link rel="stylesheet" href="perfil-ficha.css?v=kits1">
   <link rel="stylesheet" href="armadilhas.css?v=1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
@@ -834,9 +834,9 @@ import { auth, db, requireAuth, readBaseAttributes, setupBaseAttributes } from "
 import { fichaAtiva } from "./ficha-ativa.js";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { atributosBase, distribuicaoInicialValida, dobraChakra, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=int1";
-import { avisarSubidaDeNivel, montarDistribuicaoDeNivel } from "./subida-nivel.js?v=revisao1";
+import { avisarSubidaDeNivel, montarDistribuicaoDeNivel, confirmarPontos } from "./subida-nivel.js?v=confirmar1";
 import { extrasDosCaes } from "./inuzuka-cao.js?v=cao2";
-import { renderCaes } from "./perfil-cao.js?v=cao2";
+import { renderCaes } from "./perfil-cao.js?v=confirmar1";
 import { renderCombatProfile } from "./perfil-combate.js?v=revisao1";
 import { mod, modTec } from "./combate-calculos.js?v=revisao1";
 import { doujutsusDaFicha, downloadSheetImage, familiasDeInvocacao, filiacaoDaFicha, formatSheetText, getSheetSpecialty, prepareAvatar } from "./perfil-ficha.js?v=ritmo1";
@@ -849,7 +849,7 @@ import { progresso } from "./invocacoes-arvore.js?v=ritmo1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
 import { mostrarAP } from "./ap.js?v=revisao1";
 import { setupNotificacoes } from "./perfil-notificacoes.js?v=revisao1";
-import { carregarBolsa, setupCarga } from "./perfil-carga.js?v=maldicoes1";
+import { carregarBolsa, setupCarga } from "./perfil-carga.js?v=kits1";
   import {
     collection,
     doc,
@@ -1150,6 +1150,7 @@ function setupDeferredAttributes(fichaId) {
       feedback.textContent = total > pontosIniciais ? `Distribua de ${pontosIniciais} a ${total} pontos inteiros.` : `Distribua exatamente ${pontosIniciais} pontos inteiros.`;
       return;
     }
+    if (button.disabled || !await confirmarPontos(base, values, total)) return;
     button.disabled = true;
     try {
       // O banco grava em duas etapas: primeiro os 100 iniciais, depois os pontos de nível.
@@ -1339,8 +1340,10 @@ mostrarJutsus(document.getElementById("perfil-jutsus"), jutsusDaFicha).catch(err
   document.getElementById("perfil-jutsus").textContent = "Não foi possível carregar os jutsus desta ficha.";
   console.error(error);
 });
-setupCarga({ db, fichaId: currentFichaUID, forca: base ? Number(base.for) : NaN,
+const montarBolsa = () => setupCarga({ db, fichaId: currentFichaUID, forca: base ? Number(base.for) : NaN,
   sheet, anchor: document.querySelector("#new-attributes .base-sheet-actions") }).catch(error => console.error("Falha ao montar a carga", error));
+window.addEventListener("kit-entregue", montarBolsa, { once:true });
+montarBolsa();
 }
 
 function setupProfileAvatar(fichaId) {
@@ -1780,6 +1783,8 @@ if (errors.length > 0) {
   return;
 }
 
+const rotulos = Object.fromEntries(Object.keys(attrValues).map(id => [id, id.toUpperCase()]));
+if (!await confirmarPontos(savedAttributeValues, attrValues, totalAtributos, rotulos)) return;
 try {
   await setDoc(doc(db, "fichas", currentFichaUID), {
     atributos: attrValues
@@ -2045,6 +2050,6 @@ document.getElementById("btnAdmin")?.addEventListener("click", () => {
 </script>
 
 <script src="folhas.js?v=1"></script>
-<script type="module" src="origem-ficha.js?v=revisao1"></script>
+<script type="module" src="origem-ficha.js?v=kit2"></script>
 </body>
 </html>

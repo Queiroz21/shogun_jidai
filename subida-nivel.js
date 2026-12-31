@@ -3,6 +3,55 @@
 // Assim funciona igual para XP aprovado pela staff, por script ou pela própria árvore.
 import { atributosBase, pontosIniciais, pontosPorAvanco, recursosDaFicha } from "./ficha-base.js?v=int1";
 
+import { mod } from "./combate-calculos.js?v=revisao1";
+
+export function confirmarPontos(antes, depois, total, rotulos = atributosBase) {
+  const dialogo = document.createElement("dialog");
+  dialogo.className = "confirmar-pontos";
+  dialogo.setAttribute("aria-labelledby", "confirmar-pontos-titulo");
+  const criar = (tag, texto) => Object.assign(document.createElement(tag), { textContent: texto });
+  const formatar = valor => valor > 0 ? `+${valor}` : String(valor).replace("-", "−");
+  const lista = document.createElement("dl");
+  let usados = 0, livres = total;
+  for (const [id, nome] of Object.entries(rotulos)) {
+    const atual = antes?.[id] ?? 0, novo = depois[id];
+    livres -= novo;
+    if (atual === novo) continue;
+    usados += novo - atual;
+    const valor = criar("dd", `${atual} → ${novo}`);
+    if (rotulos === atributosBase && mod(atual) !== mod(novo)) {
+      valor.append(criar("span", `Modificador ${formatar(mod(atual))} → ${formatar(mod(novo))}`));
+    }
+    const linha = document.createElement("div");
+    linha.append(criar("dt", nome), valor);
+    lista.append(linha);
+  }
+  if (!usados) return Promise.resolve(false);
+  const titulo = criar("h2", `Salvar ${usados} ${usados === 1 ? "ponto" : "pontos"}?`);
+  titulo.id = "confirmar-pontos-titulo";
+  const saldo = livres === 0 ? "Você usou todos os pontos disponíveis."
+    : livres === 1 ? "Resta 1 ponto livre." : `Restam ${livres} pontos livres.`;
+  const aviso = criar("p", `Pontos salvos não podem ser retirados. ${saldo}`);
+  const fechar = criar("button", "×");
+  fechar.setAttribute("aria-label", "Fechar");
+  const cancelar = criar("button", "Cancelar");
+  const salvar = criar("button", "Salvar pontos");
+  const acoes = document.createElement("footer");
+  acoes.append(cancelar, salvar);
+  fechar.onclick = cancelar.onclick = () => dialogo.close();
+  salvar.onclick = () => dialogo.close("salvar");
+  dialogo.append(titulo, fechar, aviso, lista, acoes);
+  document.body.append(dialogo);
+  return new Promise(resolve => {
+    dialogo.onclose = () => {
+      dialogo.remove();
+      resolve(dialogo.returnValue === "salvar");
+    };
+    dialogo.showModal();
+    cancelar.focus();
+  });
+}
+
 const ids = Object.keys(atributosBase);
 const somar = atributos => ids.reduce((total, id) => total + (Number(atributos?.[id]) || 0), 0);
 
@@ -89,7 +138,7 @@ export function montarDistribuicaoDeNivel(painel, ficha, salvar, aoSalvar) {
   grade.addEventListener("input", atualizar);
   botao.onclick = async () => {
     const novos = atualizar();
-    if (botao.disabled) return;
+    if (botao.disabled || !await confirmarPontos(atuais, novos, somar(atuais) + pendentes)) return;
     botao.disabled = true;
     retorno.textContent = "Salvando...";
     try {
