@@ -30,9 +30,9 @@ export const readCatalogs = Promise.all([lerJSON("data/craft.json?v=revisao1"), 
   }
   const tipos = { armas:"Armas", armaduras:"Armaduras", pergaminhos:"Pergaminhos", pocoes:"Poção" };
   const crafted = Object.entries(tipos).flatMap(([lista, type]) => (oficios[lista] || [])
-    .map(item => ({ id:`oficio-${item.id}`, nome:item.nome, ranking:item.rank, type, regiao:item.regiao, criador:item.criador,
+    .map(item => ({ id:`oficio-${item.id}`, nome:item.nome, ranking:item.rank, type, regiao:item.regiao, criador:item.criador, detalhes:{ tipo:item.tipo_desc || item.tipo, classe:item.classe, dano:item.dano_base, bonus:item.bonus_tecnica, alcance:item.alcance, atributo:item.atributo_dano, defesa:item.def, slot:item.slot, efeito:item.propriedade || item.efeito },
       icone:`assets/itens/${item.sprite || item.id}.png`,
-      descricao:item.efeito || item.funcao || item.descricao || [item.tipo, item.dano_base && `dano ${item.dano_base}, +${item.bonus_tecnica} em técnica`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
+      descricao:item.descricao || item.efeito || item.funcao || [item.tipo, item.dano_base && `dano ${item.dano_base}, +${item.bonus_tecnica} em técnica`, item.slot, item.def && `DEF ${item.def}`].filter(Boolean).join(", ") })));
   const pool = crafted.filter(item => Object.hasOwn(carouselMix, item.ranking));
   const consumables = new Map([
     ...craft.itens.filter(item => item.tipo === "consumivel"),

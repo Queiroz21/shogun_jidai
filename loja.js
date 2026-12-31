@@ -8,7 +8,7 @@ import {
   query, where, limit, deleteDoc, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { basicPrice, carouselMix, cyclePrice, itemReferencePrice, priceBand, stockCycle, stockCycleEnd, stockLimits } from "./economia-exploracao.js?v=fio1";
-import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=revisao1";
+import { comprarDaLoja, readCatalogs, readKitStaples, storefrontRank } from "./loja-comum.js?v=detalhes1";
 import { compraveis, contaDaVenda, ofertaDoMercador, venderAoMercador } from "./venda-mercador.js?v=2";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -18,6 +18,7 @@ requireAuth();
 let currentUID = null;
 let fichaACarregar = null; // UID da ficha selecionada (usada para múltiplas fichas)
 let userData = {};
+let detalhesDoCatalogo = new Map();
 let itensDisponiveis = [];
 let itensDoJogo = [];
 let basics = [];
@@ -148,6 +149,7 @@ async function carregarDados() {
     const catalogs = await readCatalogs;
     basics = [...catalogs.staples, ...await readKitStaples];
     carouselPool = catalogs.pool;
+    detalhesDoCatalogo = new Map(catalogs.crafted.map(item => [item.nome, item]));
     consumablesById = catalogs.consumables;
 
     // Carregar inventário do jogador
@@ -286,18 +288,73 @@ function limiteHTML(item) {
   const pct = Math.round(100 * item.remaining / item.total);
   return `<span class="estoque-barra" style="--resta:${pct}%" aria-hidden="true"></span>Restam ${item.remaining} de ${item.total}`;
 }
-function cartaoHTML({ tipo, nome, icone, rank, qtd, desc, meta, preco, unidade, status, botao }) {
+function cartaoHTML({ tipo, nome, icone, rank, qtd, desc, meta, preco, unidade, status, botao, detalhes, chave }) {
+  const item = detalhesDoCatalogo.get(nome);
+  const dados = { nome, tipo, rank, qtd, desc: desc || item?.descricao, preco, unidade, detalhes: detalhes || item?.detalhes };
   return `
-      <article class="item-card" data-type="${escapeHTML(tipo || 'Outros')}" data-nome="${escapeHTML((nome || '').toLowerCase())}">
+      <article class="item-card" data-detail-key="${escapeHTML(chave || nome)}" data-detail="${escapeHTML(JSON.stringify(dados))}" data-type="${escapeHTML(tipo || 'Outros')}" data-nome="${escapeHTML((nome || '').toLowerCase())}">
         ${qtd > 1 ? `<span class="item-qty">×${Number(qtd)}</span>` : ''}
         <div class="item-icon">${iconeHTML(icone, nome)}${rankSeloHTML(rank)}</div>
-        <h3 class="item-name">${escapeHTML(nome)}</h3>
+        <h3 class="item-name"><button type="button" class="item-detail-trigger" aria-controls="shop-detail" aria-pressed="false">${escapeHTML(nome)}</button></h3>
         <p class="item-type">${escapeHTML(tipo || 'Sem tipo')}</p>
         ${desc ? `<p class="item-desc">${escapeHTML(desc)}</p>` : ''}
         ${meta ? `<p class="item-meta">${meta}</p>` : ''}
         <div class="item-foot">${preco !== undefined ? precoHTML(preco, unidade) : `<span class="item-status">${status || ''}</span>`}${botao}</div>
       </article>`;
 }
+
+const catalogo = document.querySelector(".shop-catalog");
+const painelItem = document.getElementById("shop-detail");
+const selecaoPorAba = new Map();
+
+function mostrarDetalhes() {
+  const aba = catalogo.querySelector(".prateleira:not([hidden])");
+  if (!aba) { painelItem.hidden = true; return; }
+  const cartas = [...aba.querySelectorAll(".item-card:not([hidden])")];
+  const selecionada = cartas.find(carta => carta.dataset.detailKey === selecaoPorAba.get(aba.id)) || cartas[0];
+  painelItem.hidden = !selecionada;
+  if (!selecionada) { painelItem.replaceChildren(); return; }
+  const { nome, tipo, rank, qtd, desc, preco, unidade, detalhes = {} } = JSON.parse(selecionada.dataset.detail);
+  for (const carta of aba.querySelectorAll(".item-card")) {
+    carta.classList.toggle("selected", carta === selecionada);
+    carta.querySelector(".item-detail-trigger").setAttribute("aria-pressed", carta === selecionada);
+  }
+  const contagem = numero => Number(numero).toLocaleString("pt-BR");
+  const precoEmRyous = numero => `${contagem(numero)} ryous`;
+  const faltam = Number(preco) - Number(userData.ryous || 0);
+  const compra = selecionada.querySelector(".item-foot [onclick^='abrirModalCompra']");
+  const linhas = [
+    ["Categoria", detalhes.tipo], ["Classe", detalhes.classe], ["Dano base", detalhes.dano], ["Bônus em técnica", detalhes.bonus],
+    ["Alcance", detalhes.alcance], ["Atributo de dano", detalhes.atributo], ["Defesa", detalhes.defesa], ["Espaço", detalhes.slot],
+    ["Estoque", detalhes.estoque], ["Quantidade", qtd], [unidade ? `Preço por ${unidade}` : "Preço", preco == null ? null : precoEmRyous(preco)],
+    ["Faltam", compra && faltam > 0 ? precoEmRyous(faltam) : null]
+  ].filter(([, valor]) => valor != null && valor !== "" && valor !== false);
+  painelItem.innerHTML = `
+    <div class="item-icon"></div>
+    <h2>${escapeHTML(nome)}</h2>
+    <p class="item-type">${escapeHTML([tipo, rank && `Rank ${rank}`].filter(Boolean).join(" · "))}</p>
+    ${desc ? `<p>${escapeHTML(desc)}</p>` : ""}
+    ${detalhes.efeito && detalhes.efeito !== desc ? `<p><strong>Efeito especial</strong> ${escapeHTML(detalhes.efeito)}</p>` : ""}
+    <dl>${linhas.map(([rotulo, valor]) => `<div><dt>${escapeHTML(rotulo)}</dt><dd>${escapeHTML(valor)}</dd></div>`).join("")}</dl>
+    <p class="item-meta"></p><div class="detail-actions"></div>`;
+  const icone = selecionada.querySelector(".item-icon");
+  painelItem.querySelector(".item-icon").replaceWith(icone.cloneNode(true));
+  const meta = selecionada.querySelector(".item-meta");
+  if (meta) painelItem.querySelector(".item-meta").replaceWith(meta.cloneNode(true));
+  const botao = selecionada.querySelector(".item-foot button");
+  if (botao) painelItem.querySelector(".detail-actions").append(botao.cloneNode(true));
+}
+
+catalogo.addEventListener("click", event => {
+  const carta = event.target.closest(".item-card");
+  if (!carta || (event.target.closest("button") && !event.target.closest(".item-detail-trigger"))) return;
+  selecaoPorAba.set(carta.closest(".prateleira").id, carta.dataset.detailKey);
+  mostrarDetalhes();
+  if (matchMedia("(max-width: 760px)").matches) painelItem.scrollIntoView({ block:"nearest" });
+});
+new MutationObserver(mostrarDetalhes).observe(catalogo, {
+  childList:true, subtree:true, attributes:true, attributeFilter:["hidden"]
+});
 
 function renderMarketListings() {
   const container = document.getElementById("mercadoItens");
@@ -307,7 +364,7 @@ function renderMarketListings() {
     return;
   }
   container.innerHTML = marketListings.map(l => cartaoHTML({
-    tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, rank: l.ranking, desc: l.descricao,
+    chave: l.id, tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, rank: l.ranking, desc: l.descricao,
     meta: `Vendido por ${escapeHTML(l.sellerNick || l.sellerId)}<br>Valor de mercado/un.: ${valorMercado(l) ?? "?"} ryous<br>Preço por unidade`,
     preco: l.precoVenda,
     botao: anuncioProprio(l) ? `<button class="item-btn" disabled>Anúncio da sua conta</button>` : `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(l.id)}','listing')">Comprar</button>`
@@ -322,7 +379,7 @@ function renderMyListings() {
     return;
   }
   container.innerHTML = myListings.map(l => cartaoHTML({
-    tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, rank: l.ranking, desc: l.descricao,
+    chave: l.id, tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, rank: l.ranking, desc: l.descricao,
     meta: (l.status === "active" ? "Anúncio ativo" : "Vendido") + "<br>Preço por unidade",
     preco: l.precoVenda,
     botao: `<button class="item-btn secundario" onclick="retirarListing('${escapeHTML(l.id)}')">Retirar</button>`
@@ -361,7 +418,7 @@ function atualizarDisplay() {
 
   const cartaoLoja = item => cartaoHTML({
     tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, preco: item.preco, unidade: item.unidade,
-    desc: item.descricao, meta: limiteHTML(item),
+    chave: item.id, desc: item.descricao, detalhes: { ...item.detalhes, estoque: item.remaining }, meta: limiteHTML(item),
     botao: item.remaining === 0 ? '<button class="item-btn" disabled>Esgotado</button>'
       : `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(item.id)}')">Comprar</button>`
   });
@@ -407,7 +464,7 @@ function atualizarDisplay() {
     inventDiv.innerHTML = '<div class="empty-state">Você não tem itens para vender</div>';
   } else {
     inventDiv.innerHTML = Object.values(groupedItems).map(item => cartaoHTML({
-      tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, qtd: item.quantidade,
+      tipo: item.type, nome: item.nome, icone: item.icone, rank: item.ranking || item.rank, qtd: item.quantidade, desc: item.descricao, chave: item.allIds[0],
       status: item.quantidade > 1 ? `${item.quantidade} na bolsa` : '1 na bolsa',
       meta: melhorOferta(item) ? `Mercador paga ${melhorOferta(item).toLocaleString("pt-BR")} ryous` : "",
       botao: `<button class="item-btn" onclick="abrirModalVenda('${escapeHTML(item.allIds[0])}')">Vender</button>`

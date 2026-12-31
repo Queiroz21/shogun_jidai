@@ -8,11 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-  <link rel="stylesheet" href="loja.css?v=venda1">
+  <link rel="stylesheet" href="loja.css?v=fachada2">
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
+  <link rel="stylesheet" href="portal-ficha.css?v=3">
   <script src="portal-theme.js?v=reset1"></script>
 </head>
-<body>
+<body class="ficha-art">
 
 <header id="top-header">
   <div id="header-left">
@@ -35,17 +36,20 @@
     <div class="telhado" aria-hidden="true"></div>
     <span class="chochin esq" aria-hidden="true">商</span>
     <span class="chochin dir" aria-hidden="true">店</span>
+    <div class="vitrines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <div class="noren">
       <div class="noren-panos" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="noren-marca">
         <span class="mon" aria-hidden="true">商</span>
-        <h1>Loja</h1>
       </div>
     </div>
     <div class="balcao">
-      <div class="ryous" title="Seus ryous"><i class="koban" aria-hidden="true"></i><span id="playerRyous">0</span> ryous</div>
       <p id="sorteioInfo" class="sorteio">Novo estoque em <strong id="nextSorteio" class="relogio">—</strong></p>
-      <a class="atalho-bolsa" href="perfil.html#profile-carga">Minha bolsa</a>
+      <h1>Loja</h1>
+      <div class="loja-conta">
+        <div class="ryous" title="Seus ryous"><i class="koban" aria-hidden="true"></i><span id="playerRyous">0</span> ryous</div>
+        <a class="atalho-bolsa" href="perfil.html#profile-carga">Minha bolsa</a>
+      </div>
     </div>
   </header>
 
@@ -56,6 +60,7 @@
     <button class="aba" role="tab" id="aba-anuncios" aria-controls="sec-anuncios" aria-selected="false">Meus anúncios <span class="conta" data-conta="meusAnuncios">0</span></button>
   </nav>
 
+  <div class="shop-layout"><div class="shop-catalog">
   <section class="prateleira" id="sec-geral" role="tabpanel" aria-labelledby="aba-geral">
     <div class="ferramentas"><label class="busca"><input type="search" placeholder="Buscar item" aria-label="Buscar item"></label><div class="filtros"></div></div>
     <div class="carrossel" aria-roledescription="carrossel" aria-label="Carrossel do ciclo">
@@ -89,6 +94,7 @@
   <section class="prateleira" id="sec-anuncios" role="tabpanel" aria-labelledby="aba-anuncios" hidden>
     <div id="meusAnuncios" class="items-grid"><div class="empty-state">Você ainda não anunciou nada. Abra "Vender da bolsa" para começar.</div></div>
   </section>
+  </div><aside id="shop-detail" class="shop-detail" aria-label="Detalhes do item selecionado" aria-live="polite" hidden></aside></div>
 </main>
 
 <!-- MODAL DE COMPRA -->
@@ -140,7 +146,7 @@
 </div>
 
 <script src="site-header.js?v=menu-fixo1"></script>
-<script type="module" src="loja.js?v=anuncios2"></script>
+<script type="module" src="loja.js?v=fachada2"></script>
 <script src="loja-ui.js?v=carrossel2"></script>
 
 </body>
