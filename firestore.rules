@@ -695,7 +695,7 @@ service cloud.firestore {
         let tx = getAfter(/databases/$(database)/documents/market_transactions/$(data.pendingTransaction)).data;
         return resource.data.status == 'active' && data.status == 'pending'
           && data.diff(resource.data).affectedKeys().hasOnly(['status', 'pendingBuyer', 'pendingTransaction'])
-          && ownsFicha(data.pendingBuyer) && data.pendingBuyer != data.sellerId
+          && ownsFicha(data.pendingBuyer) && data.pendingBuyer != data.sellerId && !ownsFicha(data.sellerId)
           && tx.status == 'pending' && tx.listingId == listingId
           && tx.buyerId == data.pendingBuyer && tx.sellerId == data.sellerId
           && tx.quantidade is int && tx.quantidade > 0 && tx.quantidade <= resource.data.quantidade
@@ -732,7 +732,7 @@ service cloud.firestore {
         return tx.status == 'pending' && listing.status == 'active'
           && reserved.status == 'pending' && reserved.pendingTransaction == txId
           && reserved.pendingBuyer == tx.buyerId && tx.sellerId == listing.sellerId
-          && tx.sellerId != tx.buyerId && tx.quantidade is int
+          && tx.sellerId != tx.buyerId && !ownsFicha(tx.sellerId) && tx.quantidade is int
           && tx.quantidade > 0 && tx.quantidade <= listing.quantidade
           && tx.unitPrice == listing.precoVenda && tx.price is int && tx.price > 0
           && tx.price == tx.unitPrice * tx.quantidade

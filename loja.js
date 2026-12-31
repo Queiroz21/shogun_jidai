@@ -35,6 +35,8 @@ let vendendo = false;
 
 // mercado peer-to-peer
 let marketListings = [];
+let fichasDaConta = new Set();
+const anuncioProprio = listing => fichasDaConta.has(listing?.sellerId);
 let myListings = [];
 
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -86,7 +88,9 @@ onAuthStateChanged(auth, async (user) => {
   }
   currentUID = user.uid;
 
-  fichaACarregar = (await fichaAtiva(currentUID)).id;
+  const ficha = await fichaAtiva(currentUID);
+  fichaACarregar = ficha.id;
+  fichasDaConta = new Set([currentUID, ficha.id, ...ficha.ids]);
 
   // Setup navegação
   const btnPerfil = document.getElementById("btnPerfil");
@@ -306,7 +310,7 @@ function renderMarketListings() {
     tipo: l.type, nome: l.itemName, icone: l.icone, qtd: l.quantidade, rank: l.ranking, desc: l.descricao,
     meta: `Vendido por ${escapeHTML(l.sellerNick || l.sellerId)}<br>Valor de mercado/un.: ${valorMercado(l) ?? "?"} ryous<br>Preço por unidade`,
     preco: l.precoVenda,
-    botao: `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(l.id)}','listing')">Comprar</button>`
+    botao: anuncioProprio(l) ? `<button class="item-btn" disabled>Anúncio da sua conta</button>` : `<button class="item-btn" onclick="abrirModalCompra('${escapeHTML(l.id)}','listing')">Comprar</button>`
   })).join("");
 }
 
@@ -418,6 +422,7 @@ window.abrirModalCompra = function(itemId, type = 'store') {
   document.getElementById('compraQuantidade').hidden = type !== 'listing';
   if (type === 'listing') {
     itemSelecionado = marketListings.find(l => l.id === itemId);
+    if (anuncioProprio(itemSelecionado)) { itemSelecionado = null; return; }
     if (!itemSelecionado) return;
     document.getElementById("modalItemImg").src = itemSelecionado.icone || "assets/icons/kuchiyose.png";
     document.getElementById("modalItemName").textContent = itemSelecionado.itemName;
@@ -482,7 +487,7 @@ window.confirmarCompra = async function() {
 
   // validar que não está comprando seu próprio item
 
-  if (isListing && itemSelecionado.sellerId === fichaACarregar) {
+  if (isListing && anuncioProprio(itemSelecionado)) {
     alert("❌ Você não pode comprar seu próprio anúncio!");
     comprando = false;
     return;
@@ -501,7 +506,7 @@ window.confirmarCompra = async function() {
         const [listingSnap, buyerSnap] = await Promise.all([transaction.get(listingRef), transaction.get(buyerRef)]);
         const fresh = listingSnap.data();
         const buyer = buyerSnap.data();
-        if (!fresh || fresh.status !== "active" || fresh.sellerId === buyerId ||
+        if (!fresh || fresh.status !== "active" || anuncioProprio(fresh) ||
             !quantidadeValida(quantidade, unidadesDoAnuncio(fresh)) || fresh.precoVenda !== listing.precoVenda) {
           throw new Error("O anúncio mudou ou não tem mais essa quantidade. Abra novamente.");
         }
