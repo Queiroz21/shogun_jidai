@@ -318,7 +318,7 @@ if (document.getElementById("btnCriar")) {
       return;
     }
     if (isSecondaryRegistration && !uidSecundario) {
-      alert("Informe o ID de vínculo da conta principal.");
+      alert("Informe o código de convite.");
       return;
     }
 
@@ -362,7 +362,7 @@ if (document.getElementById("btnCriar")) {
         const [principal, codigo] = uidSecundario.split(".");
         if (!principal || !/^[a-f0-9]{32}$/.test(codigo ?? "")) {
           await deleteUser(cred.user);
-          alert("❌ Este ID de vínculo é antigo ou está incompleto. Abra o Perfil da conta principal e copie o ID de novo.");
+          alert("❌ O código de convite está incompleto ou é inválido.");
           return;
         }
         mainUID = principal;
@@ -370,7 +370,7 @@ if (document.getElementById("btnCriar")) {
         const mainFichSnap = await getDoc(doc(db, "fichas", mainUID));
         if (!mainFichSnap.exists()) {
           await deleteUser(cred.user);
-          alert("❌ ID de vínculo não encontrado. Confirme o código exibido no Perfil da conta principal.");
+          alert("❌ Convite não encontrado. Confira o código recebido.");
           return;
         }
 

@@ -22,7 +22,7 @@
     <label for="tipoCadastro">Tipo de ficha</label>
     <select id="tipoCadastro">
       <option value="primary">Minha primeira ficha</option>
-      <option value="secondary">Ficha adicional vinculada</option>
+      <option value="secondary">Cadastro com convite</option>
     </select>
   </div>
 
@@ -71,9 +71,9 @@
   </section>
 
   <div class="form-group" id="secondary-fields" style="display:none">
-    <label for="uidSecundario">ID de vínculo da conta principal</label>
-    <input type="text" id="uidSecundario" placeholder="Cole o ID exibido no Perfil principal">
-    <small style="color: #aaa; display: block; margin-top: 4px; line-height:1.4;">A nova ficha terá login próprio, mas aparecerá junto das demais contas vinculadas.</small>
+    <label for="uidSecundario">Código de convite</label>
+    <input type="password" id="uidSecundario" autocomplete="off" placeholder="Informe o convite recebido">
+    <small style="color: #aaa; display: block; margin-top: 4px; line-height:1.4;">Para criar outra ficha com o mesmo login, use o botão no seu perfil.</small>
   </div>
 
   <button id="btnCriar" disabled>Criar Conta</button>
@@ -125,7 +125,7 @@
     localLink.textContent = "Abrir cadastro local";
     errorMessage.append(localLink);
   } else {
-    import("./oauth.js?v=nivel1").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
+    import("./oauth.js?v=convite1").then(({ startRegistration }) => startRegistration({ additionalFicha })).catch(error => {
       console.error("Falha ao iniciar cadastro", error);
       showStartupError("Não foi possível iniciar o cadastro. Confira a conexão e recarregue a página.");
     });

@@ -497,7 +497,7 @@ height: auto;
     }
 </style>
   <link rel="stylesheet" href="portal-theme.css?v=modos1">
-  <link rel="stylesheet" href="perfil-ficha.css?v=kits1">
+  <link rel="stylesheet" href="perfil-ficha.css?v=ap2">
   <link rel="stylesheet" href="armadilhas.css?v=1">
   <link rel="stylesheet" href="atributos-ajuda.css">
   <link rel="stylesheet" href="portal-ficha.css?v=3">
@@ -531,12 +531,17 @@ height: auto;
     </p>
   </aside>
 <div class="ficha-header">
+<div class="ficha-acoes">
+  <a class="profile-action" href="cadastro.html?mode=additional">Criar outra ficha</a>
+</div>
 <h1>Ficha do Personagem</h1>
 <aside class="ficha-ap" id="ficha-ap" aria-label="Aprovação Pública nas vilas">
-  <table>
-    <caption><abbr title="Aprovação Pública">AP</abbr>:</caption>
-    <tbody><tr><td>Carregando…</td></tr></tbody>
-  </table>
+  <strong><abbr title="Aprovação Pública">AP</abbr></strong>
+  <div class="ficha-ap-lista" role="region" aria-label="Aprovação por vila" tabindex="0">
+    <table aria-label="Aprovação Pública">
+      <tbody><tr><td>Carregando…</td></tr></tbody>
+    </table>
+  </div>
   <a href="estoques.html#guild-stock">Doar a uma vila</a>
 </aside>
 <div class="profile-avatar-control">
@@ -805,15 +810,6 @@ height: auto;
   </section>
 </section>
 
-<section style="margin:18px 0 28px;padding:16px;background:rgba(177,138,187,.08);border:1px solid rgba(177,138,187,.35);border-radius:10px;text-align:left">
-  <h2 style="margin:0 0 8px;color: #f6e7fd;font-size:18px">Contas e fichas vinculadas</h2>
-  <p style="color:#aebbd2;margin:0 0 10px">Crie outra ficha com esta conta. Use o ID de vínculo para cadastrar uma ficha com login próprio.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <code id="profile-link-id" style="flex:1;min-width:220px;padding:10px;background:#131426;border-radius:7px;color:#ffca7a;overflow-wrap:anywhere">Carregando…</code>
-    <button id="btnCopyLinkId" class="btn-save-attr" type="button">Copiar ID</button>
-    <a href="cadastro.html?mode=additional" class="btn-save-attr">Criar outra ficha</a>
-  </div>
-</section>
 </div>
 
 <!-- MODAL -->
@@ -847,7 +843,7 @@ import { renderResets } from "./reset-ficha.js?v=2";
 import { setupProfileTabs, selectProfileTab } from "./perfil-abas.js?v=1";
 import { progresso } from "./invocacoes-arvore.js?v=ritmo1";
 import { fichasAtivas } from "./fichas-ativas.js?v=1";
-import { mostrarAP } from "./ap.js?v=revisao1";
+import { mostrarAP } from "./ap.js?v=ap2";
 import { setupNotificacoes } from "./perfil-notificacoes.js?v=revisao1";
 import { carregarBolsa, setupCarga } from "./perfil-carga.js?v=kits2";
   import {
@@ -1042,20 +1038,6 @@ if (primaryUID === currentUID) {
   if (!linksSnap.exists()) {
     await setDoc(linksRef, { primaryUID: currentUID, fichas: [currentUID], criadoEm: new Date() });
   }
-}
-// O ID de vínculo leva um código que só quem joga com a conta principal lê: sem ele, ninguém se vincula a esta conta.
-const inviteRef = doc(db, "account_invites", primaryUID);
-const linkIdBox = document.getElementById("profile-link-id");
-try {
-  let codigo = (await getDoc(inviteRef)).data()?.codigo;
-  if (!codigo && primaryUID === currentUID) {
-    codigo = crypto.randomUUID().replaceAll("-", "");
-    await setDoc(inviteRef, { codigo });
-  }
-  linkIdBox.textContent = codigo ? `${primaryUID}.${codigo}` : "Abra o Perfil uma vez com a conta principal para gerar o ID.";
-} catch (error) {
-  console.error("ID de vínculo indisponível", error);
-  linkIdBox.textContent = "Não foi possível carregar o ID de vínculo. Recarregue a página.";
 }
 if (principalData.admin) {
   const btnAdmin = document.getElementById("btnAdmin");
@@ -1438,13 +1420,6 @@ document.getElementById("btnSaveAttributes").addEventListener("click", saveAttri
 document.getElementById("btnCopyBuild").addEventListener("click", copyBuild);
 
 // Botão de copiar skills
-
-document.getElementById("btnCopyLinkId")?.addEventListener("click", async () => {
-  const value = document.getElementById("profile-link-id").textContent.trim();
-  if (!/^\w+\.[a-f0-9]{32}$/.test(value)) return;
-  await navigator.clipboard.writeText(value);
-  alert("ID de vínculo copiado.");
-});
 
 // Inicializar gráfico radar
 initializeRadarChart();

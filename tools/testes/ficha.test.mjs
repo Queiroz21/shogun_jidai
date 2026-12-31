@@ -56,7 +56,9 @@ test("ficha nova escolhe a origem e recebe o kit uma vez só", async () => {
 test("mesma conta cria outra ficha e joga com ela", async () => {
   const uid = await criarConta("duasfichas");
   const j = await janela("duasfichas");
-  await j.abrir("cadastro.html?mode=additional");
+  await j.abrir("perfil.html");
+  await j.pagina.getByRole("link", { name:"Criar outra ficha" }).click();
+  await j.pagina.waitForURL("**/cadastro.html?mode=additional");
   await preencher(j.pagina, { nick:"Segunda ficha", cla:"Uzumaki", atributos:ATRIBUTOS });
   await j.pagina.click("#btnCriar");
   await j.pagina.waitForURL("**/perfil.html");
@@ -67,11 +69,16 @@ test("mesma conta cria outra ficha e joga com ela", async () => {
   await j.fechar();
 });
 
-test("conta secundária entra com o ID de vínculo do Perfil; sem o código, não", async () => {
+test("conta secundária usa convite sem expor o código no Perfil", async () => {
   const uid = await criarConta("principal");
+  const codigo = "a".repeat(32);
+  const id = `${uid}.${codigo}`;
+  await gravar(`account_invites/${uid}`, { codigo });
   const dona = await janela("principal");
   await dona.abrir("perfil.html");
-  const id = await ate(async () => { const t = await dona.pagina.textContent("#profile-link-id"); return t.includes(".") && t; }, "ID de vínculo no Perfil");
+  await dona.pagina.waitForSelector(".ficha-acoes a");
+  assert.equal(await dona.pagina.locator("#profile-link-id, #btnCopyLinkId").count(), 0);
+  assert.ok(!(await dona.pagina.locator("body").innerText()).includes(id));
   const cadastrar = async (nick, codigo) => {
     const j = await janela();
     await j.abrir("cadastro.html");
@@ -94,7 +101,8 @@ test("conta secundária entra com o ID de vínculo do Perfil; sem o código, nã
   const f = await porNick("secundaria");
   assert.deepEqual((await ler(`user_account_links/${uid}`)).fichas, [uid, f.id]);
   await j.abrir("perfil.html");
-  await ate(async () => (await j.pagina.textContent("#profile-link-id")) === id, "a secundária vê o mesmo ID");
+  await j.pagina.waitForSelector(".ficha-acoes a");
+  assert.ok(!(await j.pagina.locator("body").innerText()).includes(id));
   await j.fechar();
   await dona.fechar();
 });

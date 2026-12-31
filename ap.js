@@ -108,7 +108,7 @@ function marcarProcurado(caixa, vilas) {
   marca.innerHTML = bandanaRiscada;
   marca.append(Object.assign(document.createElement("strong"), { textContent:"Nukenin" }),
     Object.assign(document.createElement("small"), { textContent:`Procurado por ${juntar(vilas)}` }));
-  caixa.before(marca);
+  cartaz.querySelector(".ficha-acoes").append(marca);
 }
 
 // Devolve o que a imagem da ficha usa: a AP de cada vila e, se for de um Nukenin, os dados do cartaz.
