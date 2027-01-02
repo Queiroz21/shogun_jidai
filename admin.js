@@ -5,7 +5,7 @@ import { setupDesgaste } from "./admin-desgaste.js?v=revisao1";
 import { xpParaNivel } from "./nivel-xp.js?v=1";
 import { auth, db } from "./oauth.js";
 import {
-  doc, getDoc, updateDoc, setDoc, collection, getCountFromServer, getDocs, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField
+  doc, getDoc, updateDoc, setDoc, collection, getCountFromServer, getDocs, getDocsFromServer, addDoc, query, orderBy, where, limit, serverTimestamp, runTransaction, deleteField
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { onAuthStateChanged } from
   "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -3071,6 +3071,23 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
           byItem.set(itemId, (byItem.get(itemId) || 0) + quantidade);
           routeSpends.set(owner, byItem);
         }
+      }
+      const provision = routeSpends.get(routeOwner);
+      if (provision?.size) {
+        // The request was read in this transaction. Any earlier evaluation and its XP log
+        // were committed together before that read. On a retry, read the logs again.
+        const logs = await getDocsFromServer(query(collection(db, "xp_logs"), where("requestId", "==", requestId)));
+        for (const log of logs.docs) {
+          const { playerId: buyer, itemsRemoved } = log.data();
+          if (buyer !== routeOwner) continue;
+          for (const { itemId, quantidade } of itemsRemoved || []) {
+            const remaining = provision.get(itemId);
+            if (!remaining || !Number.isSafeInteger(quantidade) || quantidade < 1) continue;
+            if (quantidade >= remaining) provision.delete(itemId);
+            else provision.set(itemId, remaining - quantidade);
+          }
+        }
+        if (!provision.size) routeSpends.delete(routeOwner);
       }
       const own = new Map(removalQuantities);
       for (const [id, qty] of routeSpends.get(playerId) || []) own.set(id, Math.max(qty, own.get(id) || 0));
