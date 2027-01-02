@@ -75,11 +75,20 @@ function applyRequestKind() {
   renderTraps();
 }
 
+let linkManual = null;
+
 function applySourceRequest() {
   const source = isJutsuOnly() && myRequests.find(item => item.id === document.getElementById("source-request").value);
   const url = document.getElementById("scene-url");
   url.readOnly = Boolean(source);
-  if (!source) return;
+  if (!source) {
+    if (linkManual !== null) {
+      url.value = linkManual;
+      linkManual = null;
+    }
+    return;
+  }
+  if (linkManual === null) linkManual = url.value;
   url.value = source.sceneUrl || "";
   const present = new Set((source.participants || []).map(item => item.id));
   document.querySelectorAll("#participants-list input:not(:disabled)").forEach(input => { input.checked = present.has(input.value); });
@@ -353,6 +362,7 @@ document.getElementById("request-form").addEventListener("submit", async event =
   message.textContent = "Enviando…";
 
   try {
+    const sceneUrl = document.getElementById("scene-url").value.trim();
     const jutsu = readLearnedJutsu();
     const jutsuOnly = isJutsuOnly();
     const sourceRequestId = jutsuOnly ? document.getElementById("source-request").value : "";
@@ -380,7 +390,6 @@ document.getElementById("request-form").addEventListener("submit", async event =
     if (traps.length > LIMITES.porPedido) throw new Error(`Marque até ${LIMITES.porPedido} armadilhas por solicitação.`);
     const requestRef = doc(collection(db, "xp_requests"));
     const batch = writeBatch(db);
-    const sceneUrl = document.getElementById("scene-url").value.trim();
     batch.set(requestRef, {
       requesterId: currentUser.uid,
       requesterFichaId: currentFichaId,
@@ -405,6 +414,7 @@ document.getElementById("request-form").addEventListener("submit", async event =
     }
     await batch.commit();
 
+    linkManual = null;
     form.reset();
     jutsuDesmarcados = new Set();
     jutsuBusca.limpar();
