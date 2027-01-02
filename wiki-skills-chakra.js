@@ -36,13 +36,14 @@ const chakraSkillArticles = [
   },
   {
     id: "moldar-chakra-intermediario", name: "Moldar Chakra Intermediário", category: "Skill · Chakra · Fundamentos · Molde", status: "Aprovada",
-    summary: "Complexidade 6–10. Intermediário 1 reduz o treino de C e dos ranks superiores em mais um filler, a partir do nível 8.",
-    facts: { "Estágios": "5", "Complexidade": "6 / 7 / 8 / 9 / 10", "Aprendizado": "C em 1 filler com Intermediário 1" },
+    summary: "Básico 5 permite comprar Intermediário. O nível do personagem libera o Rank do Jutsu. Só o estágio 1 de Intermediário reduz os fillers.",
+    facts: { "Estágios": "5", "Complexidade": "6 / 7 / 8 / 9 / 10", "Aprendizado": "Rank C em 1 filler a partir do nível 8" },
     sections: [
-      ["Nível e treino", "O nível do personagem libera o Rank. Moldar Chakra reduz o número de fillers. Cada filler ensina um único Jutsu, com mínimo de um filler por técnica."],
-      ["Estágios", "A Complexidade de Molde vai de 6–10. Intermediário 1 reduz o treino de C e dos ranks superiores em mais um filler, a partir do nível 8."],
-      ["Exemplo", "No nível 8, um Jutsu C leva dois fillers com Básico 3 ou um com Intermediário 1."],
-      ["Limites", "Não libera automaticamente múltiplos alvos, barreira, sustentação ou alteração de forma; essas propriedades vêm da ficha e das especializações."]
+      ["Estágios","1 — Complexidade 6. A partir do nível 8, desconte 1 filler do treino de Rank C ou superior, uma única vez. 2 — Complexidade 7. O desconto continua o mesmo. 3 — Complexidade 8. O desconto continua o mesmo. 4 — Complexidade 9. O desconto continua o mesmo. 5 — Complexidade 10. O desconto continua o mesmo."],
+      ["Exemplo de Rank C","No nível 8, um Jutsu C começa com 3 fillers. Básico 3 reduz para 2. Com Básico 5 e Intermediário 1, sobra 1 filler, que já é a prova final."],
+      ["Requisito da técnica","Se a ficha do Jutsu exigir Complexidade 8, você precisa de Intermediário 3. O treino desse Jutsu C continua em 1 filler."],
+      ["Fillers por Rank","Com Intermediário 1 a 5 e o nível exigido pelo Rank, E, D e C levam 1 filler cada, B leva 2, A leva 3 e S leva 4."],
+      ["Limites","Cada filler ensina um único Jutsu. Criar um Jutsu exige 5 fillers, sem desconto de Molde. As propriedades do Jutsu dependem da ficha e das especializações."],
     ], related: ["moldar-chakra-basico", "moldar-chakra-avancado", "manipulacao-refinada"]
   },
   {

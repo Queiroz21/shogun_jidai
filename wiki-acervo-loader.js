@@ -94,7 +94,7 @@ export function loadWikiCatalog() {
       await loadScript("wiki-skills-fisico-complemento.js?v=fisico-requisitos");
     }
     if (typeof chakraSkillCatalogLoaded === "undefined") {
-      await loadScript("wiki-skills-chakra.js?v=chamar1");
+      await loadScript("wiki-skills-chakra.js?v=molde-intermediario1");
     }
     if (typeof elementalSkillCatalogLoaded === "undefined") {
       await loadScript("wiki-skills-elemental.js?v=pressao-aquatica-2");
