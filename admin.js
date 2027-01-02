@@ -3030,18 +3030,13 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
       if (endsMission && activeMission(missions, mission.open.id)?.aceitaEm !== mission.open.aceitaEm) throw new Error("A missão do jogador mudou. Abra a avaliação de novo.");
       const newXP = (Number(playerData.xp) || 0) + amount;
       const progression = progressionAfterXP(playerData.nivel, playerData.pontos, newXP);
-      const inventorySpends = await Promise.all([...removalQuantities].map(async ([itemId, quantidade]) => {
-        const ref = doc(db, "player_inventory", playerId, "items", itemId);
-        const snapshot = await transaction.get(ref);
-        const data = snapshot.data();
-        if (!snapshot.exists() || xpAvailableQuantity(data) < quantidade) throw new Error(`Saldo insuficiente de ${data?.nome || itemId} no inventário. Recarregue os itens.`);
-        return { ref, itemId, name:data.nome || data.name || itemId, quantidade, box:returnedBox(data, quantidade), remaining:xpAvailableQuantity(data) - quantidade };
-      }));
       const gravarReputacao = reputacao ? await prepararReputacao(transaction, reputacao, { fichaId:playerId, comentario:comment, autor:currentUID }) : null;
       const aprovarArmadilhas = await Promise.all(armadilhas.map(item => prepararArmadilha(transaction, item, { pedidoId:requestId, cena:activeXPRequestContext.sceneUrl })));
+      let requestUpdate, routeOwner, approvedRoutes = [];
       if (requestRef) {
         const request = await transaction.get(requestRef);
         if (!request.exists() || !["pending", "in_review"].includes(request.data().status)) throw new Error("Esta solicitação não está mais pendente.");
+        routeOwner = request.data().requesterFichaId || request.data().requesterId;
         const participants = request.data()?.participants || [];
         const participant = participants.find(item => item.id === playerId);
         if (!participant || participant.status === "evaluated" || participant.status === "cancelled") throw new Error("Esta avaliação já foi concluída ou o participante não está na solicitação.");
@@ -3049,30 +3044,77 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
           ? { ...item, status: "evaluated", xpGranted: amount, evaluatedAt: new Date(), evaluatorId: currentUID } : item);
         const completed = evaluated.every(item => item.status === "evaluated");
         if (completed) {
-          const routes = await Promise.all((sceneRoutes?.docs || []).map(route => transaction.get(route.ref)));
-          for (const route of routes) {
-            if (route.exists() && route.data().sceneId === requestId && route.data().sceneApproved !== true) {
-              transaction.update(route.ref, { sceneApproved:true, sceneApprovedAt:serverTimestamp() });
-            }
-          }
+          const refs = new Map((sceneRoutes?.docs || []).map(route => [route.id, route.ref]));
+          for (const id of request.data().routeIds || []) refs.set(id, doc(db, "map_routes", id));
+          const snapshots = await Promise.all([...refs.values()].map(ref => transaction.get(ref)));
+          approvedRoutes = snapshots.filter(route => route.exists() && route.data().sceneId === requestId && route.data().sceneApproved !== true);
         }
-        transaction.update(requestRef, { participants: evaluated,
+        requestUpdate = { participants: evaluated,
           status: completed ? "completed" : "in_review",
           ...(endsMission ? { missao:{ id:mission.open.id, titulo:mission.open.titulo, objetivo:mission.open.objetivo, parada:mission.open.parada,
             rank:mission.open.rank, bento:mission.open.bento, fichaId:playerId, aceitaEm:mission.open.aceitaEm, cumprida:missionDone } } : {}),
-          updatedAt: serverTimestamp() });
+          updatedAt: serverTimestamp() };
       }
+
+      const routeSpends = new Map();
+      for (const snapshot of approvedRoutes) {
+        const route = snapshot.data();
+        if (route.bentoDispensado || route.bentoEmCena) continue;
+        const owner = route.routeFichaId || route.createdBy;
+        const items = route.bentoSelecionados?.length ? route.bentoSelecionados
+          : (route.bentoItens || []).map(itemId => ({ itemId, quantidade:1 }));
+        for (const { itemId, quantidade } of items) {
+          if (!owner || owner !== routeOwner || typeof itemId !== "string" || !itemId || !Number.isSafeInteger(quantidade) || quantidade < 1) {
+            throw new Error("Uma rota tem provisões inválidas. Confira o bento antes de concluir a cena.");
+          }
+          const byItem = routeSpends.get(owner) || new Map();
+          byItem.set(itemId, (byItem.get(itemId) || 0) + quantidade);
+          routeSpends.set(owner, byItem);
+        }
+      }
+      const own = new Map(removalQuantities);
+      for (const [id, qty] of routeSpends.get(playerId) || []) own.set(id, Math.max(qty, own.get(id) || 0));
+      const expenses = new Map(routeSpends);
+      expenses.set(playerId, own);
+      const inventorySpends = (await Promise.all([...expenses].flatMap(([owner, items]) => [...items].map(async ([itemId, quantidade]) => {
+        const ref = doc(db, "player_inventory", owner, "items", itemId);
+        const snapshot = await transaction.get(ref);
+        const data = snapshot.data();
+        if (!snapshot.exists() || xpAvailableQuantity(data) < quantidade) {
+          throw new Error(`Saldo insuficiente de ${data?.nome || itemId} na bolsa que forneceu o item.`);
+        }
+        if (routeSpends.get(owner)?.has(itemId) && !/^bento$/i.test(data.type || data.tipo || "") && !/^bento\b/i.test(data.nome || "")) {
+          throw new Error("O item selecionado na rota não é um bento.");
+        }
+        return { owner, ref, itemId, name:data.nome || data.name || itemId, quantidade,
+          box:returnedBox(data, quantidade), remaining:xpAvailableQuantity(data) - quantidade };
+      }))));
+      for (const route of approvedRoutes) transaction.update(route.ref, { sceneApproved:true, sceneApprovedAt:serverTimestamp() });
+      if (requestUpdate) transaction.update(requestRef, requestUpdate);
       transaction.update(player.ref, { xp: newXP, ryous: (Number(playerData.ryous) || 0) + ryous,
         nivel: progression.level, pontos: progression.points, ...(endsMission ? { missaoParada:endMission(missions, mission.open.id, missionDone) } : {}) });
       for (const award of inventoryAwards) transaction.set(award.ref, award.data);
       for (const spend of inventorySpends) transaction.update(spend.ref, spend.remaining > 0
         ? { quantidade:spend.remaining } : { vendido:true, vendidoEm:serverTimestamp() });
       // A caixa do bento gasto volta vazia para a bolsa.
-      const boxes = inventorySpends.flatMap(({ box }) => box || []);
-      for (const box of boxes) transaction.set(doc(collection(db, "player_inventory", playerId, "items")), { ...box, adquiridoEm:serverTimestamp() });
+      const ownSpends = inventorySpends.filter(spend => spend.owner === playerId);
+      const boxes = ownSpends.flatMap(({ box }) => box || []);
+      for (const { owner, box } of inventorySpends) {
+        if (box) transaction.set(doc(collection(db, "player_inventory", owner, "items")), { ...box, adquiridoEm:serverTimestamp() });
+      }
+      for (const owner of routeSpends.keys()) {
+        if (owner === playerId) continue;
+        const routeItems = inventorySpends.filter(spend => spend.owner === owner);
+        transaction.set(doc(collection(db, "notifications")), {
+          receiverId:owner, requestId, type:"route_bento_spent", createdAt:serverTimestamp(),
+          title:"Bento da rota descontado", message:"A cena vinculada à rota foi aprovada.",
+          details:{ itemsRemoved:routeItems.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade })),
+            itemsAdded:routeItems.flatMap(({ box }) => box ? [boxAward(box)] : []) }
+        });
+      }
       aprovarArmadilhas.forEach(aprovar => aprovar());
       const ganhos = gravarReputacao?.() ?? {};
-      const spentItems = inventorySpends.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
+      const spentItems = ownSpends.map(({ itemId, name, quantidade }) => ({ itemId, name, quantidade }));
       transaction.set(logRef, {
         playerId, playerNick:playerData.nick || playerData.nome || playerId,
         playerClan:playerData.cla || playerData.clan || "Nenhum", xpAmount:amount, ryous, newXPTotal:newXP,
@@ -3082,6 +3124,9 @@ async function addXPToPlayer(playerId, amount, ryous, comment, usedInvocation, i
         invocationForms:invocationForms.map(({ familia, nome, rank }) => ({ familia, nome, rank })),
         invocationRegion:invocationRegion || null, treeBonus:treeBonus || null,
         itemsAdded:[...awardedItems, ...boxes.map(boxAward)], itemsRemoved:spentItems,
+        ...(routeSpends.size ? { bentosDaRota:inventorySpends
+          .filter(({ owner, itemId }) => routeSpends.get(owner)?.has(itemId))
+          .map(({ owner, itemId, name }) => ({ fichaId:owner, itemId, name, quantidade:routeSpends.get(owner).get(itemId) })) } : {}),
         dateAdded:serverTimestamp(), date:serverTimestamp(), source:"fichas",
         ...(armadilhas.length ? { armadilhas:armadilhas.map(({ armadilha }) => ({ id:armadilha.id, nome:armadilha.nome })) } : {}),
         ...ganhos, ...(requestId ? { requestId } : {})
