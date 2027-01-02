@@ -1221,8 +1221,24 @@
     </div>
   </div>
 
+  <dialog id="cancelar-xp" aria-labelledby="cancelar-xp-titulo"
+    style="width:min(92vw,32rem);box-sizing:border-box;background:#21172e;color:#f8efff;border:1px solid #9569a1;border-radius:12px;padding:1.25rem">
+    <form method="dialog">
+      <h2 id="cancelar-xp-titulo">Cancelar solicitação</h2>
+      <p>O XP já concedido será mantido. As rotas pendentes voltarão para a ficha.</p>
+      <div class="form-group">
+        <label for="cancelar-xp-motivo">O que o jogador precisa corrigir no post?</label>
+        <textarea id="cancelar-xp-motivo" rows="5" required autofocus maxlength="2000"
+          placeholder="Escreva o motivo que será enviado ao jogador."></textarea>
+      </div>
+      <div style="display:flex;gap:.75rem;justify-content:flex-end;flex-wrap:wrap">
+        <button type="button" id="cancelar-xp-voltar">Voltar</button>
+        <button type="submit" class="btn-submit" value="cancelar">Cancelar e avisar</button>
+      </div>
+    </form>
+  </dialog>
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="admin.js?v=texto1"></script>
+  <script type="module" src="admin.js?v=motivo-xp1"></script>
   <script type="module" src="admin-submundo.js?v=3"></script>
   <script type="module" src="admin-territorios.js?v=revisao1"></script>
   <script type="module" src="admin-shogunito.js?v=consumo1"></script>

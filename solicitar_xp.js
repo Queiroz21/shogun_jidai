@@ -192,15 +192,20 @@ async function loadMyRequests() {
     const completed = ["completed", "jutsu_done"].includes(request.status);
     const cancelled = request.status === "cancelled";
     const evaluated = (request.participants || []).filter(item => item.status === "evaluated").length;
-    return `<div class="status-item">
+    const cena = /^https?:\/\//i.test(request.sceneUrl || "") ? request.sceneUrl : "";
+    return `<div class="status-item" id="pedido-${escapeHtml(request.id)}">
       <span class="status-pill ${completed ? "completed" : ""}">${cancelled ? "Cancelada" : completed ? "Concluída" : "Em avaliação"}</span>
       <strong style="display:block;margin:7px 0">${jutsuOnly ? "Pedido só de jutsu" : `${evaluated}/${(request.participants || []).length} participante(s)`}</strong>
       ${request.routeIds?.length ? `<small style="display:block">${request.routeIds.length} rota(s) vinculada(s)</small>` : ""}
       ${request.armadilhas?.length ? `<small style="display:block">🪤 ${escapeHtml(request.armadilhas.map(trap => trap.nome).join(", "))}</small>` : ""}
-      ${cancelled ? "" : jutsuStatusLine(request.jutsu)}
+      ${cancelled ? `<p class="cancel-reason"><strong>Motivo do cancelamento</strong><br>${escapeHtml(request.cancelReason || "Motivo não informado.")}</p>
+        ${cena ? `<a href="${escapeHtml(cena)}" target="_blank" rel="noopener noreferrer">Abrir cena ↗</a>` : ""}` : jutsuStatusLine(request.jutsu)}
       <small>${formatDate(request.createdAt)}</small>
     </div>`;
   }).join("");
+  if (location.hash.startsWith("#pedido-")) {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block:"start" });
+  }
 }
 
 // Missões aceitas em restaurantes e casas de chá do mapa (cozinha.js) sem pedido enviado: a aberta e as que tiveram o pedido cancelado.

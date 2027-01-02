@@ -39,6 +39,9 @@
     .request-submit { width:100%; padding:11px; border:1px solid #4af; border-radius:8px; background:#087ab8; color:white; font-weight:bold; cursor:pointer; }
     .request-submit:disabled { opacity:.5; }
     .status-item,.notice-item { border-left:3px solid #4af; background:rgba(74,170,255,.07); border-radius:7px; padding:10px; margin-bottom:9px; }
+    .status-item[id] { scroll-margin-top: 8rem; }
+    .status-item[id]:target { border-color:#ffca7a; }
+    .cancel-reason, .notice-item p { white-space:pre-wrap; overflow-wrap:anywhere; }
     #notifications-list { max-height:420px; overflow-y:auto; padding-right:5px; scrollbar-gutter:stable; }
     .notice-details { display:grid; gap:4px; margin-top:8px; padding-top:8px; border-top:1px solid rgba(74,170,255,.2); color:#c8d4e8; font-size:12px; }
     .notice-positive { color:#73e69a; }
@@ -156,6 +159,6 @@
   </main>
 
   <script src="site-header.js?v=menu-fixo1"></script>
-  <script type="module" src="solicitar_xp.js?v=revisao1"></script>
+  <script type="module" src="solicitar_xp.js?v=motivo-xp1"></script>
 </body>
 </html>

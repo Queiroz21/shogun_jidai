@@ -4742,10 +4742,12 @@ async function loadXPRequests() {
     container.querySelectorAll(".btn-cancel-xp").forEach(button => {
       button.addEventListener("click", async () => {
         const request = requests.find(item => item.id === button.dataset.requestId);
-        if (!request || !confirm(`Cancelar a solicitação de ${request.requesterNick || "XP"}? O XP já concedido será mantido e as rotas ainda pendentes voltarão para a ficha.`)) return;
+        if (!request) return;
+        const motivo = await pedirMotivoCancelamento(request);
+        if (!motivo) return;
         button.disabled = true;
         try {
-          await cancelXPRequest(request.id);
+          await cancelXPRequest(request.id, motivo);
           if (activeXPRequestContext?.requestId === request.id) clearXPRequestContext();
           await loadXPRequests();
         } catch (error) {
@@ -4772,7 +4774,23 @@ document.getElementById("publicar-360")?.addEventListener("click", async event =
   } finally { event.target.disabled = false; }
 });
 
-async function cancelXPRequest(requestId) {
+function pedirMotivoCancelamento(request) {
+  const dialogo = document.getElementById("cancelar-xp");
+  const campo = document.getElementById("cancelar-xp-motivo");
+  dialogo.returnValue = "";
+  campo.value = "";
+  campo.setCustomValidity("");
+  campo.oninput = () => campo.setCustomValidity(campo.value.trim() ? "" : "Informe o motivo do cancelamento.");
+  document.getElementById("cancelar-xp-titulo").textContent = `Cancelar solicitação de ${request.requesterNick || "XP"}?`;
+  document.getElementById("cancelar-xp-voltar").onclick = () => dialogo.close();
+  return new Promise(resolve => {
+    dialogo.onclose = () => resolve(dialogo.returnValue === "cancelar" ? campo.value.trim() : "");
+    dialogo.showModal();
+  });
+}
+
+async function cancelXPRequest(requestId, motivo) {
+  if (!motivo.trim()) throw new Error("Informe o motivo do cancelamento.");
   const requestRef = doc(db, "xp_requests", requestId);
   const sceneRoutes = await getDocs(query(collection(db, "map_routes"), where("sceneId", "==", requestId)));
   await runTransaction(db, async transaction => {
@@ -4791,8 +4809,17 @@ async function cancelXPRequest(requestId) {
         travelers:[...new Set([data.createdBy, routeFichaId, ...(data.companheiros || [])])], lastCancelledSceneId:requestId });
     }
     transaction.update(requestRef, { status:"cancelled", cancelledAt:serverTimestamp(), cancelledBy:currentUID,
-      cancelReason:"Cancelada pela administração.", participants:(request.participants || []).map(participant =>
+      cancelReason:motivo, participants:(request.participants || []).map(participant =>
         participant.status === "evaluated" ? participant : { ...participant, status:"cancelled" }) });
+    const resumo = String(request.summary || request.jutsu?.nome || "").trim();
+    const cena = resumo.length > 100 ? resumo.slice(0, 100) + "…" : resumo;
+    transaction.set(doc(collection(db, "notifications")), {
+      receiverId:request.requesterFichaId || request.requesterId,
+      requestId, type:"xp_cancelled", createdAt:serverTimestamp(),
+      title:soJutsu(request) ? "Pedido de jutsu cancelado" : "Solicitação de XP cancelada",
+      message:[cena, motivo].filter(Boolean).join("\n\n"),
+      link:`solicitar_xp.html#pedido-${requestId}`, linkLabel:"Ver solicitação e abrir a cena"
+    });
   });
 }
 

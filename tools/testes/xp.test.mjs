@@ -133,7 +133,24 @@ test("ADM cancela um pedido: ninguém recebe XP", async () => {
   await pedir();
   await abrirPedidos();
   await A.pagina.locator(".btn-cancel-xp").first().click();
-  await ate(() => pedido("cancelled"), "pedido cancelado");
+  const motivo = "Indique no post quem protegeu a caravana.";
+  const campo = A.pagina.locator("#cancelar-xp-motivo");
+  await campo.fill("   ");
+  await A.pagina.getByRole("button", { name:"Cancelar e avisar" }).click();
+  assert.ok(await campo.isVisible());
+  await campo.fill(motivo);
+  await A.pagina.getByRole("button", { name:"Cancelar e avisar" }).click();
+  const cancelado = await ate(() => pedido("cancelled"), "pedido cancelado");
+  assert.equal(cancelado.cancelReason, motivo);
+  const avisos = (await listar("notifications")).filter(n => n.requestId === cancelado.id);
+  assert.equal(avisos.length, 1);
+  assert.equal(avisos[0].receiverId, ana);
+  assert.ok(avisos[0].message.includes(motivo));
+  await J.abrir(avisos[0].link);
+  const item = J.pagina.locator(`#pedido-${cancelado.id}`);
+  await item.waitFor();
+  assert.ok((await item.innerText()).includes(motivo));
+  assert.equal(await item.locator("a").getAttribute("href"), CENA);
   assert.equal((await ler(`fichas/${ana}`)).xp, 320);
 });
 
